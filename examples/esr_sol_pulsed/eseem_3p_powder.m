@@ -1,9 +1,10 @@
 % Powder-averaged stimulated-echo ESEEM on a model electron-proton
 % pair, comparing ideal and 25 ns rectangular 90-degree pulses after
-% transverse preparation. The timing and interaction parameters follow
-% Goodwin et al., https://doi.org/10.1016/j.jmro.2026.100218. Spinach
-% uses its own spherical quadrature and a uniform electron offset
-% distribution spanning 30 MHz; the receiver phase is zero (Lx).
+% transverse preparation, following Fig. 2C of Goodwin et al.,
+% https://doi.org/10.1016/j.jmro.2026.100218. The experiment uses
+% the same timing and interaction parameters, but with Spinach's
+% spherical quadrature and a 256-point storage trace. The electron
+% offset distribution is uniform over 30 MHz, with an Lx receiver.
 %
 % Calculation time: about one minute with four local workers
 %

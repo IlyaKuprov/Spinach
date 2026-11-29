@@ -7,18 +7,19 @@
 %
 % Parameters:
 %
-%     parameters.rho0           - prepared state, column vector
+%     parameters.rho0           - prepared transverse state, column vector
 %     parameters.coil           - detection state, column vector
-%     parameters.pulse_op       - unit-amplitude RF commutator
+%     parameters.pulse_op       - unit-amplitude electron RF commutator
 %     parameters.pulse_duration - rectangular pulse duration, seconds;
 %                                 zero selects instantaneous pulses
 %     parameters.tau            - fixed outer delay, seconds
 %     parameters.timestep       - storage delay increment, seconds
 %     parameters.npoints        - number of storage delays, including zero
 %
-%     H, R, K - Hamiltonian, relaxation, and kinetics matrices from
-%               the context, in a complete single-substance Liouville
-%               basis (sphten-liouv or zeeman-liouv)
+%     H, R, K - Hamiltonian, relaxation, and kinetics matrices from a
+%               static context (powder or crystal), in a complete
+%               single-substance Liouville basis (sphten-liouv or
+%               zeeman-liouv)
 %
 % Outputs:
 %
@@ -27,23 +28,25 @@
 %
 % Selection retains total electron order zero with total nuclear
 % orders -1, 0, or +1. H, R, and K act during the free delays and
-% during finite pulses, but not during instantaneous pulses. Supply the offset through
-% the context, not the pulse sequence.
+% during finite pulses, but not during instantaneous pulses.
+% Supply the electron offset in Hz through the context.
 %
 % Talos <talos@spindynamics.org>
 
 function fid=eseem_3p(spin_system,parameters,H,R,K)
 
 % Check consistency
-grumble(spin_system,parameters,H,R,K);
+grumble(spin_system,parameters);
 
 % Build the free and integrated pulse generators
 L=H+1i*R+1i*K;
 P=parameters.pulse_duration*L+(pi/2)*parameters.pulse_op;
 
-% Prepare the selected storage state
+% Evolve up to the storage interval
 rho=step(spin_system,L,parameters.rho0,parameters.tau);
 rho=step(spin_system,P,rho,1);
+
+% Select the stored coherence pathway
 rho=coherence(spin_system,rho,{{'electrons',0},{'nuclei',[-1 0 1]}});
 
 % Pull the detector back through the last delay and pulse
@@ -57,16 +60,13 @@ fid=evolution(spin_system,L,coil,rho,parameters.timestep,...
 end
 
 % Consistency enforcement
-function grumble(spin_system,parameters,H,R,K)
+function grumble(spin_system,parameters)
 if ~ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})||...
    (spin_system.bas.nsubst~=1)||...
    (spin_system.bas.offsets(end)~=prod(spin_system.comp.mults)^2)
     error('a complete single-substance Liouville basis is required.');
 end
 dim=spin_system.bas.offsets(end);
-validateattributes(H,{'numeric'},{'size',[dim dim],'finite'});
-validateattributes(R,{'numeric'},{'size',[dim dim],'finite'});
-validateattributes(K,{'numeric'},{'size',[dim dim],'finite'});
 validateattributes(parameters.rho0,{'numeric'},{'size',[dim 1],'finite'});
 validateattributes(parameters.coil,{'numeric'},{'size',[dim 1],'finite'});
 validateattributes(parameters.pulse_op,{'numeric'},{'size',[dim dim],'finite'});

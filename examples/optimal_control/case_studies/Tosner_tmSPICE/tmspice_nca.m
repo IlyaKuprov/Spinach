@@ -1,6 +1,7 @@
 % Reduced tmSPICE N-to-CA transfer replay after Tosner et al. (2018).
 % Uses the four-spin model and two sampled trajectories from the 3.2 mm
-% probe map. The tabulated spatial weights already include carbon receive
+% probe map. Reference: https://doi.org/10.1002/anie.201805002
+% The tabulated spatial weights already include carbon receive
 % magnitude. This short replay is not the full powder or pulse design.
 %
 % Talos <talos@spindynamics.org>
@@ -32,12 +33,13 @@ pairs=[1 2;1 3;1 4;2 3;2 4;3 4];
 dip=[1019.17737 224.75205 207.87002 -2153.96075 -2119.03837 -476.30486];
 angles=[63.76109 113.83214;92.27945 88.65551;75.88146 149.71407;...
         61.21563 -115.71998;88.50250 -0.56171;105.97922 29.37194];
-inter.coupling.matrix=cell(4);
+inter.coupling.eigs=cell(4);
+inter.coupling.euler=cell(4);
 for n=1:6
 
     % Orient the dipolar axis in the molecular frame
-    D=euler2dcm(deg2rad(angles(n,2)),deg2rad(angles(n,1)),0);
-    inter.coupling.matrix{pairs(n,1),pairs(n,2)}=dip(n)*D*diag([-1 -1 2])*D';
+    inter.coupling.eigs{pairs(n,1),pairs(n,2)}=dip(n)*[-1 -1 2];
+    inter.coupling.euler{pairs(n,1),pairs(n,2)}=deg2rad([angles(n,[2 1]) 0]);
 
 end
 inter.coupling.scalar=cell(4);
@@ -45,10 +47,13 @@ inter.coupling.scalar{1,2}=-11;
 inter.coupling.scalar{2,3}=55;
 inter.coupling.scalar{2,4}=35;
 
-% Spinach housekeeping
+% Basis set
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
-spin_system=basis(create(sys,inter),bas);
+
+% Spinach housekeeping
+spin_system=create(sys,inter);
+spin_system=basis(spin_system,bas);
 spin_system=assume(spin_system,'labframe');
 
 % Use two orientations, two initial phases, and six midpoints per revolution

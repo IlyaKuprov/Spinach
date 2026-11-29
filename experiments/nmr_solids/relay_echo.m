@@ -1,35 +1,54 @@
 % Repeated double-quantum-selected recoupling in the singlerot context.
-% Compiles the finite RF schedule once, applies the requested number
-% of blocks, selects total order +/-2, and repeats the same blocks
-% before detection. Zero blocks return the initial overlap.
+% Compiles one rotor-synchronised block, applies the requested number
+% of blocks on both sides of a total order +/-2 filter, and detects
+% the resulting state. Zero blocks return the initial receiver overlap.
 %
-% Syntax: signal=relay_echo(spin_system,parameters,H,R,K)
+% Syntax:
+%
+%          signal=relay_echo(spin_system,parameters,H,R,K)
 %
 % Parameters:
-%    isotope       - irradiated isotope label
-%    phases        - chronological pulse phases (radians)
-%    widths        - two alternating widths (SR26), or one per phase
-%    rf            - RF amplitude (rad/s)
-%    sr26          - logical selecting the two-width compiler
-%    counts        - row of successive counts starting at zero
-%    spc_dim       - rotor-space dimension from singlerot
-%    rho0,coil     - lifted preparation and receiver columns
-%    H,R,K         - lifted Hamiltonian, relaxation, and kinetics
 %
-% Outputs: complex row in count order.
+%    parameters.spins   - single RF channel, a one-element cell
+%                         array containing an isotope label
+%
+%    parameters.phases  - column of chronological pulse phases (rad)
+%
+%    parameters.widths  - row of two alternating widths when sr26 is
+%                         true, or one width per phase otherwise (s)
+%
+%    parameters.rf      - positive RF amplitude (rad/s)
+%
+%    parameters.sr26    - logical selecting the SR26 two-width compiler
+%
+%    parameters.counts  - row of successive counts starting at zero
+%
+%    parameters.rate    - rotor frequency (Hz), from singlerot settings
+%
+%    parameters.spc_dim - rotor-space dimension from singlerot
+%
+%    parameters.rho0    - preparation column, lifted by singlerot
+%
+%    parameters.coil    - receiver column, lifted by singlerot
+%
+%    H,R,K              - matrix generators from singlerot
+%
+% Outputs:
+%
+%    signal             - complex row of echoes in count order
 %
 % talos@spindynamics.org
 
 function signal=relay_echo(spin_system,parameters,H,R,K)
 
 % Check consistency
-grumble(spin_system,parameters,H,R,K);
+grumble(spin_system,parameters,H);
 
 % Form spatially replicated RF controls and the MAS drift
 L=H+1i*R+1i*K;
 space_id=speye(parameters.spc_dim);
-Sx=kron(space_id,operator(spin_system,'Lx',parameters.isotope));
-Sy=kron(space_id,operator(spin_system,'Ly',parameters.isotope));
+Sx=kron(space_id,operator(spin_system,'Lx',parameters.spins{1}));
+Sy=kron(space_id,operator(spin_system,'Ly',parameters.spins{1}));
 if parameters.sr26
 
     % Reuse the distinct phase-duration segments of SR26
@@ -38,72 +57,96 @@ if parameters.sr26
 
 else
 
-    % Compile the S3 composite elements without changing their order
+    % Compile finite pulses with one duration per phase
     blocks=cell(size(parameters.phases));
     order=1:numel(blocks);
     for n=order
+
+        % Add the phased drive to the drift for this segment
         phase=parameters.phases(n);
         drive=parameters.rf*(cos(phase)*Sx+sin(phase)*Sy);
         blocks{n}=propagator(spin_system,L+drive,parameters.widths(n));
+
     end
 
 end
 
 % Accumulate the chronological product once
-U=speye(size(L));
+P=speye(size(L));
 for n=1:numel(order)
-    U=blocks{order(n)}*U;
+
+    % Each new segment acts after the previous ones
+    P=blocks{order(n)}*P;
+
 end
 
-% Advance preparation and receiver independently and select DQ coherence
+% Set the zero-count sample before coherence selection
 rho=parameters.rho0;
 coil=parameters.coil;
 signal=zeros(size(parameters.counts));
 signal(1)=coil'*rho;
+
+% Advance the two arms and retain only total double-quantum coherence
 for n=2:numel(signal)
-    rho=U*rho;
-    coil=U'*coil;
+
+    % Propagate the preparation forward and the receiver by the adjoint
+    rho=P*rho;
+    coil=P'*coil;
     signal(n)=coil'*coherence(spin_system,rho,{{'all',[-2 2]}});
+
 end
 
 end
 
 % Consistency enforcement
-function grumble(spin_system,parameters,H,R,K)
+function grumble(spin_system,parameters,H)
 if ~ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
-    error('DQ relay requires Liouville-space singlerot.');
+    error('relay_echo requires a Liouville-space singlerot calculation.');
 end
-if ~ischar(parameters.isotope)||~ismember(parameters.isotope,spin_system.comp.isotopes)
-    error('Supply an irradiated isotope present in the system.');
+if ~isnumeric(H)
+    error('relay_echo requires a matrix generator, not a polyadic.');
 end
-if ~isnumeric(H)||~isnumeric(R)||~isnumeric(K)||...
-   ~isequal(size(H),size(R),size(K),[numel(parameters.rho0) numel(parameters.rho0)])
-    error('Lifted generators must match the state dimension.');
+if numel(parameters.spins)~=1
+    error('relay_echo requires exactly one RF channel in parameters.spins.');
 end
-if ~iscolumn(parameters.rho0)||~isequal(size(parameters.coil),size(parameters.rho0))
-    error('Preparation and receiver must be matching column states.');
+if ~isfield(parameters,'rho0')||~isfield(parameters,'coil')
+    error('Specify both preparation and receiver states.');
 end
-validateattributes(parameters.phases,{'numeric'},{'column','real','finite','nonempty'});
-validateattributes(parameters.widths,{'numeric'},{'row','real','finite','positive'});
-validateattributes(parameters.rf,{'numeric'},{'scalar','real','finite','positive'});
-validateattributes(parameters.sr26,{'logical'},{'scalar'});
-if ~isequal(parameters.counts,0:numel(parameters.counts)-1)||isempty(parameters.counts)
+if ~iscolumn(parameters.rho0)||~isequal(size(parameters.coil),size(parameters.rho0))||...
+   numel(parameters.rho0)~=size(H,1)
+    error('Preparation and receiver must be column states matching the generator.');
+end
+if ~isnumeric(parameters.phases)||~iscolumn(parameters.phases)||isempty(parameters.phases)||...
+   ~isreal(parameters.phases)||any(~isfinite(parameters.phases))
+    error('Pulse phases must be a nonempty column of finite real numbers.');
+end
+if ~isnumeric(parameters.widths)||~isrow(parameters.widths)||...
+   ~isreal(parameters.widths)||any(~isfinite(parameters.widths)|parameters.widths<=0)
+    error('Pulse widths must be a row of finite positive real numbers.');
+end
+if ~isnumeric(parameters.rf)||~isscalar(parameters.rf)||...
+   ~isreal(parameters.rf)||~isfinite(parameters.rf)||parameters.rf<=0
+    error('RF amplitude must be a finite positive real scalar.');
+end
+if ~islogical(parameters.sr26)||~isscalar(parameters.sr26)
+    error('The SR26 compiler switch must be a logical scalar.');
+end
+if isempty(parameters.counts)||~isequal(parameters.counts,0:numel(parameters.counts)-1)
     error('Supply successive counts from zero in a nonempty row.');
 end
 if parameters.sr26
     if numel(parameters.widths)~=2||mod(numel(parameters.phases),2)~=0
         error('The SR26 compiler needs paired phases and two alternating widths.');
     end
-elseif numel(parameters.widths)~=numel(parameters.phases)
-    error('Supply one duration for each phase.');
-end
-if parameters.sr26
     duration=sum(parameters.widths)*numel(parameters.phases)/2;
 else
+    if numel(parameters.widths)~=numel(parameters.phases)
+        error('Supply one duration for each phase.');
+    end
     duration=sum(parameters.widths);
 end
 rotations=duration*abs(parameters.rate);
-if abs(rotations-round(rotations))>eps(rotations)*numel(parameters.phases)
+if ~isfinite(rotations)||abs(rotations-round(rotations))>eps(rotations)*numel(parameters.phases)
     error('The repeated block duration must be an integer number of rotor periods.');
 end
 end

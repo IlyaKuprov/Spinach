@@ -825,15 +825,8 @@ end
 % Read the optional quadrature weights in drift order
 if isfield(control,'drift_weights')
 
-    % Require one weight per physical drift
-    weights=control.drift_weights;
-    if ~isnumeric(weights)||~isvector(weights)||~isreal(weights)||...
-       numel(weights)~=spin_system.control.ndrifts||...
-       any(~isfinite(weights))||any(weights<0)
-        error('Spinach:optimcon:badDriftWeights',...
-              'control.drift_weights must contain one finite nonnegative real weight per drift.');
-    end
-    spin_system.control.drift_weights=double(weights(:));
+    % Store the weights in drift order
+    spin_system.control.drift_weights=double(control.drift_weights(:));
     control=rmfield(control,'drift_weights');
 
 end
@@ -1588,6 +1581,15 @@ if ~isstruct(spin_system)
 end
 if ~isstruct(control)
     error('control must be a structure.');
+end
+if isfield(control,'drift_weights')
+    weights=control.drift_weights;
+    if ~isfield(control,'drifts')||~isnumeric(weights)||~isvector(weights)||...
+       ~isreal(weights)||numel(weights)~=numel(control.drifts)||...
+       any(~isfinite(weights))||any(weights<0)
+        error('Spinach:optimcon:badDriftWeights',...
+              'control.drift_weights must contain one finite nonnegative real weight per drift.');
+    end
 end
 if isfield(control,'method')&&ismember(control.method,{'newton','goodwin'})&&...
    isfield(control,'keyholes')&&iscell(control.keyholes)&&...

@@ -6,6 +6,8 @@
 %
 % Parameters:
 %
+%    parameters.spc_dim     - rotor dimension supplied by singlerot
+%
 %    parameters.spins       - {recoupled, observed} isotope labels
 %
 %    parameters.rate        - signed rotor rate, Hz
@@ -21,12 +23,14 @@
 %                             [0,half a rotor period] for X,Y
 %                             blocks; must be zero for X-only
 %
-%    parameters.rho0        - initial state, usually observed Lx
+%    parameters.rho0        - initial state column, usually observed
+%                             Lx before singlerot lifts it to rotor space
 %
-%    parameters.coil        - detection state, usually observed L+
+%    parameters.coil        - detection state column, usually observed
+%                             L+ before singlerot lifts it to rotor space
 %
-%    H,R,K                  - Hamiltonian, relaxation, and kinetics
-%                             generators, supplied by singlerot
+%    H,R,K                  - numeric Hamiltonian, relaxation, and kinetics
+%                             matrices in rotor space, supplied by singlerot
 %
 % Outputs:
 %
@@ -44,34 +48,41 @@ function signal=dipshift(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(spin_system,parameters,H,R,K);
 
-% Compose the drift and lift the RF generators into rotor space
+% Compose the drift and lift the X and echo pulses into rotor space
 L=H+1i*R+1i*K;
 rotor_id=speye(parameters.spc_dim);
-Ix=kron(rotor_id,operator(spin_system,'Lx',parameters.spins{1}));
-Iy=kron(rotor_id,operator(spin_system,'Ly',parameters.spins{1}));
-Sy=kron(rotor_id,operator(spin_system,'Ly',parameters.spins{2}));
+rf_x=kron(rotor_id,operator(spin_system,'Lx',parameters.spins{1}));
+rf_echo=rf_x+kron(rotor_id,operator(spin_system,'Ly',parameters.spins{2}));
 
-% Put the pulse centres on their respective rotor schedules
-period=1/abs(parameters.rate);
-width=parameters.pulse_width;
+% Set the recoupling train for each arm
 if parameters.xy_block
-    rf={Ix,Iy,Ix+Sy,Ix,Iy};
-    centres=period*[1/2 1 3 5 11/2];
-    shifts=[1 1 0 -1 -1];
-    end_time=6*period;
+
+    % Apply X then Y in both arms
+    rf_y=kron(rotor_id,operator(spin_system,'Ly',parameters.spins{1}));
+    rf={rf_x,rf_y,rf_echo,rf_x,rf_y};
+
 else
-    rf={Ix,Ix+Sy,Ix};
-    centres=period*[1/2 2 7/2];
-    shifts=[1 0 -1];
-    end_time=4*period;
+
+    % Apply one X pulse in each arm
+    rf={rf_x,rf_echo,rf_x};
+
 end
+
+% Set the rotor clock and pulse-edge separation within an X,Y pair
+half_period=0.5/abs(parameters.rate);
+period=2*half_period;
+width=parameters.pulse_width;
+pair_gap=half_period-width;
 
 % Integrate pi rotations with drift, or use instantaneous rotations
 if width>0
 
-    % Scale the integrated generator to avoid dividing by a vanishing width
+    % Incorporate drift into each finite pulse
     for n=1:numel(rf)
+
+        % Use pi as the step length even for vanishing pulse widths
         rf{n}=rf{n}+(width/pi)*L;
+
     end
 
 end
@@ -80,19 +91,34 @@ end
 signal=complex(zeros(size(parameters.time_shift)));
 for n=1:numel(signal)
 
-    % Compute drift intervals between pulse edges
-    times=centres+shifts*parameters.time_shift(n);
-    delays=[times(1)-width/2 diff(times)-width end_time-times(end)-width/2];
+    % Compute the symmetric free intervals directly from pulse edges
+    shift=parameters.time_shift(n);
+    edge_gap=(period-width)/2+shift;
+    echo_gap=period+(half_period-shift);
+    if parameters.xy_block
 
-    % Remove round-off at coincident pulse edges
-    delays=max(delays,0);
+        % Count the additional half rotor period occupied by each X,Y arm
+        echo_gap=echo_gap+pair_gap;
+        delays=[edge_gap pair_gap echo_gap echo_gap pair_gap edge_gap];
+
+    else
+
+        % The X-only arms contain no inter-pulse gap
+        delays=[edge_gap echo_gap echo_gap edge_gap];
+
+    end
 
     % Alternate drift and RF before detecting the echo
     rho=parameters.rho0;
     for k=1:numel(rf)
+
+        % Evolve to the pulse edge and apply the pi rotation
         rho=step(spin_system,L,rho,delays(k));
         rho=step(spin_system,rf{k},rho,pi);
+
     end
+
+    % Finish the last rotor interval and detect the complex echo
     rho=step(spin_system,L,rho,delays(end));
     signal(n)=parameters.coil'*rho;
 

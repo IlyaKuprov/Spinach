@@ -32,12 +32,13 @@ parameters.time_shift=[0 0.13 0.37 0.5]/parameters.rate;
 parameters.rho0=state(spin_system,'Lx','13C');
 parameters.coil=coil_state(spin_system,'L+','13C');
 
-% Compare all three schedules to dense Hilbert-space propagation
+% Compare pulse timing and touching edges to dense propagation
 result=new_test_result('kernel/dipshift','DIPSHIFT echoes',...
                        'Pulse timing and complex detection under singlerot.');
-curves=complex(zeros(3,numel(parameters.time_shift)));
-widths=[0 5e-6 0];
-labels={'X-only','finite X,Y','zero-width X,Y'};
+widths=[0 5e-6 0 0.5/parameters.rate];
+labels={'X-only','finite X,Y','zero-width X,Y','touching X,Y'};
+curves=complex(zeros(numel(widths),numel(parameters.time_shift)));
+overlap=parameters.coil'*parameters.rho0;
 for n=1:numel(widths)
 
     % Compute the echo through the production context
@@ -46,8 +47,7 @@ for n=1:numel(widths)
     curves(n,:)=singlerot(spin_system,@dipshift,parameters,'nmr');
 
     % Use a direct four-level calculation with the literal delay arms
-    overlap=parameters.coil'*parameters.rho0;
-    ref=dense_echo(parameters,7800);
+    ref=dense_echo(parameters,inter.coupling.scalar{1,2});
     result=test_close(result,labels{n},curves(n,:),overlap*ref,1e-9,1e-9,...
                       'DIPSHIFT must preserve the signed complex echo.');
 
@@ -81,14 +81,14 @@ function signal=dense_echo(parameters,coupling)
 X=[0 1; 1 0]/2;
 Y=[0 -1i; 1i 0]/2;
 Z=diag([1 -1])/2;
-Iz=kron(Z,eye(2));
-Sz=kron(eye(2),Z);
-H=2*pi*(coupling*Iz*Sz+parameters.offset(1)*Iz+parameters.offset(2)*Sz);
+iz=kron(Z,eye(2));
+sz=kron(eye(2),Z);
+H=2*pi*(coupling*iz*sz+parameters.offset(1)*iz+parameters.offset(2)*sz);
 rho0=kron(eye(2),X);
 coil=kron(eye(2),X+1i*Y);
-Ix=kron(X,eye(2));
-Iy=kron(Y,eye(2));
-Sy=kron(eye(2),Y);
+ix=kron(X,eye(2));
+iy=kron(Y,eye(2));
+sy=kron(eye(2),Y);
 
 % Use the pulse width to form the integrated pulse Hamiltonians
 period=1/parameters.rate;
@@ -96,9 +96,9 @@ width=parameters.pulse_width;
 quarter=period/4;
 half=period/2;
 exp_drift=@(delay)expm(-1i*H*delay);
-pulse_x=expm(-1i*(pi*Ix+H*width));
-pulse_y=expm(-1i*(pi*Iy+H*width));
-pulse_echo=expm(-1i*(pi*(Ix+Sy)+H*width));
+pulse_x=expm(-1i*(pi*ix+H*width));
+pulse_y=expm(-1i*(pi*iy+H*width));
+pulse_echo=expm(-1i*(pi*(ix+sy)+H*width));
 echo_delay=exp_drift(period-width/2);
 echo=echo_delay*pulse_echo*echo_delay;
 

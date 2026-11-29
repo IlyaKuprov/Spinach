@@ -14,8 +14,6 @@
 
 * **No uninformative output:** You must not produce usless or uninformative output. If you are unsure about something, you must read the existing *Spinach* code and find missing information to make sure that your output is useful and informative. Generic placeholder phrases must be removed from your output if they appear. Avoid cosmetic churn unless explicitly requested and clearly beneficial.
 
-* **Pull request merging requires permission:** When asked to submit a pull request, prepare it and address Codex bot review comments, but do not merge the pull request. Merging is something the user will do after reviewing the pull request.
-
 ### Preservation and Scientific Correctness
 
 * **Preserve content:** Before proposing a code or documentation rewrite or updating the agent skill or knowledge base, run an information-preservation gate: compare proposed content against existing content and flag content-drop risks. Block removal of substantial existing code or documentation, or useful existing skill or knowledge-base records, unless the user explicitly approves that removal.
@@ -34,6 +32,18 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **No bloat, no garbage:** Your code must be minimalist. Remove dead code, unused variables, redundant conversions, unnecessary aliases, speculative branches, unrequested options, and other redundant items from functions you create or edit. Do not create trivial or single-use helpers; the required local `grumble` and substantive repeatedly evaluated numerical callbacks, objectives, or calculations are explicit exceptions. Elegantly extend an existing function or reuse existing Spinach features instead of adding a parallel implementation. Never implement an option or structure you have not been directly asked to implement, and never add anything unnecessary. Avoid object-oriented nonsense and use strict functional programming everywhere.
 
+### Information ownership and call boundaries
+
+* **Trace a shipped example before extending a module.** Follow its data from the public inputs through construction, context, experiment, and kernel. For a utility or importer, trace the actual caller instead. The [architecture map](interfaces/agents/spinach-arch/architecture.json) locates the code; the [development guide](interfaces/agents/spinach-skill/references/development.md#where-information-lives) describes ownership and its documented exceptions.
+
+* **Give each quantity one owner.** Describe the physical system in `sys` and `inter`, the basis in `bas`, and read the constructed fields of `spin_system` thereafter. When compiling a reusable model, return the updated `spin_system` with the model in its own subfield. Pass experiment settings in `parameters`, not in a second model, options object, or copy of the system. Use `sys.tols` for tolerance overrides and the existing pool, feature-switch, and reporting mechanisms.
+
+* **Use the context's actual sequence signature.** In the common `sequence(spin_system,parameters,H,R,K)` contract, the context constructs the generators and manages averaging; the sequence applies the pulses, evolves the state, and acquires the observable. Keep unused argument slots as `~`. Pass the generators as operands rather than packing them into a new structure. Do not impose a sequence signature on a numerical utility or an experiment documented for direct calls.
+
+* **Use the native calculation, not a parallel implementation.** Read the declared formalism rather than guessing from an array shape: a square stack of Liouville states is not a Hilbert-space density matrix. Prefer the existing Hamiltonian, state, operator, and propagation routines. Keep dimensions and adjoints with their representation; use its ordinary algebra. Prepare invariant ensemble data once and give each worker only what it needs.
+
+* **Keep scientific examples on the public path.** The importer reads the supplied physical data; an intentional transformation such as isotope substitution belongs to the routine that owns it. Examples specify the system, vary the experiment, and show the result. Leave reusable physics in the library. Keep test fixtures, batch exports, and regression machinery out of the demonstration unless they are its subject.
+
 ### Interfaces and Defaults
 
 * **Optional arguments and shapes:** Prefer fixed signatures; avoid optional arguments, `varargin`, and `varargout` wherever a fixed signature is possible. For new inputs, require all arguments: do not add `nargin` defaults, optional arguments, `varargin`, or `varargout`. Do not write array shape adaptation code. Document input and output shapes, units, and meanings in the header and validate them in the grumbler where required. Preserve existing documented call patterns when modifying a legacy function; do not introduce unsolicited API breaks.
@@ -42,7 +52,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 ### Input Validation
 
-* **Input Validation with `grumble`:** All non-example `.m` files must perform input argument validation at the start of the main function using the `grumble` helper. After the function definition and the setting of default argument values, call an internal helper function named `grumble` to check the validity of arguments. Define the full `grumble` helper at the end of the same file. Do not add a `grumble` to an example merely because library functions have one; reusable non-example functions still require it.
+* **Input Validation with `grumble`:** All non-example `.m` files must perform input argument validation at the start of the main function using the `grumble` helper. After the function definition and the setting of default argument values, call an internal helper function named `grumble` to check the validity of arguments. Define the full `grumble` helper at the end of the same file. Do not add a `grumble` to an example merely because library functions have one.
 
 * **Validation Helper Requirements:** Put ordinary input checks in the local `grumble`, verifying every input argument’s caller-controlled properties needed by the algorithm. Follow the exact style and messaging of existing helpers in `kernel` and `experiments`: concise, informative, well-formatted errors, and no comments inside the helper. Keep genuinely computed-domain checks beside the quantity they inspect, as in relaxation calibration. Reject unsupported cases clearly; do not catch an error and silently substitute different physics.
 
@@ -92,7 +102,7 @@ Keep the scientific model, algorithm, and numerical costs directly readable. App
 
 - **Use direct data flow.** Arrange the body in dependency order, with one conceptually distinct operation per captioned block. Prefer ordinary matrices, arrays, cells, and existing Spinach structures. Do not introduce a class, dispatcher framework, configuration parser, or mutable cache for a routine calculation.
 
-- **Abstract scientific reuse, not typing effort.** Apply the helper and reuse rules above. Do not force distinct physical cases through a more complicated universal mechanism merely to eliminate repeated lines.
+- **Abstract scientific reuse, not typing effort.** Do not force distinct physical cases through a more complicated universal mechanism merely to eliminate repeated lines.
 
 - **Do not make ugly penny-pinching edits.** It is acceptable to incur small additional computational costs if that produces more elegant and compact code.
 
@@ -107,12 +117,6 @@ Keep the scientific model, algorithm, and numerical costs directly readable. App
 - **Give numerical decisions a reason.** Derive scales, convergence decisions, and bounds from the algorithm and data where possible; reuse the relevant Spinach tolerance policy. Distinguish exact mathematical constants from numerical tolerances and performance cutoffs. Do not introduce an unexplained epsilon, iteration cap, size threshold, or regulariser. Do not silently change established thresholds during restyling, and do not claim a performance improvement without measurement.
 
 - **Preserve the scientific contract.** Keep units, signs, normalisation, basis order, shapes, and operator conventions explicit. For propagation, retain the convention `exp(-1i*L*t)`. Do not silently symmetrise, renormalise, clip, transpose, or regularise an input to make the calculation work; such operations need a documented mathematical role and compatibility with the requested behaviour.
-
-### Review before delivery
-
-- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the required house-style checker, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness.
-
-- **Final review question:** Can a Spinach scientist see the model, the algorithm, and the numerical costs directly, without mentally dismantling software scaffolding? If not, simplify the design before polishing its formatting.
 
 ## Spinach example coding style
 
@@ -174,8 +178,6 @@ The common shape is **physical specification → basis and numerical options →
 
 - Construct states and operators after the required basis is available. Make assumptions explicit where the example constructs Hamiltonians directly.
 
-- Instead of Matlab plot decoration functions (xlabel, title, legend, etc.) use Spinach plot decoration commands from `kernel/plotting` directory.
-
 - For standard experiments, call the appropriate context with an existing sequence handle, such as `liquid(spin_system,@acquire,parameters,'nmr')`. Direct Hamiltonian construction and propagation are appropriate when those operations are themselves the demonstration.
 
 - Keep acquisition, apodisation, Fourier transformation, coherence combination, and plotting distinct. Use the signal component and transform dimensions appropriate to the experiment; never make `real`, `imag`, or `abs` an interchangeable cosmetic choice.
@@ -218,9 +220,11 @@ The intervening experiment-parameter block is omitted here; this is a layout exc
 
 - End ordinary assignments with semicolons. Short, closely related operations may share a line; do not compress a scientific stage into a dense chain of unrelated statements.
 
-- Wrap long calls and expressions with `...`, aligning continuations with the relevant argument or expression. Align tensor and coordinate rows where that improves readability.
+- Wrap long calls and expressions with `...`. Align tensor and coordinate rows where that improves readability.
 
 #### 7. End with the scientific result
+
+- Instead of Matlab plot decoration functions (xlabel, title, legend, etc.) use Spinach plot decoration commands from `kernel/plotting` directory.
 
 - Prefer Spinach's plotting conventions: `kfigure`, `plot_1d` or `plot_2d` for spectra, and `kxlabel`, `kylabel`, `klegend`, and `kgrid` where appropriate. Use standard MATLAB plotting when the result is not a standard spectrum.
 
@@ -259,6 +263,16 @@ Choose a nearby example from the same scientific family as the starting point, t
 * **No line-by-line code regurgitation:** A knowledge entry explains what a function or example does and why; it never restates the source one line at a time. Bullets of the form "Lines 40-41: magnet field; implemented by `sys.magnet=6.9156`" or "Line 18: computes `root_dir` using `root_dir=fileparts(...)`", and sections that list execution stages, control flow, state assignments, or local helper signatures with line numbers, carry no information beyond the source file and are prohibited. Do not add a "Code-derived implementation details" section or any of its subsections to an entry; mechanically generated text of that kind must be deleted before the entry is committed.
 
 * **Local knowledge edits only:** Organise the knowledge base by source-file path: a change to one source file updates its corresponding knowledge entry, if the change warrants documentation, and any other entry whose substantive description is actually affected. Do not ship aggregate category or repository indexes, cross-file registries, generated navigation tables, or other knowledge files that must be refreshed when unrelated source files change. Use the directory layout and file search to discover entries. Keep each test declaration in its own source file. Never maintain a global test list; use `list_tests()` to inspect the discovered suite. Never recreate the removed section-wide indexes (`etc.md`, `examples.md`, `experiments.md`, `interfaces.md`, `kernel.md`, `tests.md`).
+
+## Delivery
+
+### Review before delivery
+
+- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the required house-style checker, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness.
+
+- **Final review question:** Can a Spinach scientist see the model, the algorithm, and the numerical costs directly, without mentally dismantling software scaffolding? If not, simplify the design before polishing its formatting.
+
+* **Pull request merging requires permission:** When asked to submit a pull request, prepare it and address Codex bot review comments, but do not merge the pull request. Merging is something the user will do after reviewing the pull request.
 
 ## Confession After Work is Done
 

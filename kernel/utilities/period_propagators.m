@@ -1,21 +1,40 @@
 % Builds chronological within-period prefixes of coherent MAS evolution.
-% Prefix{1} is the identity; prefix{end} is the complete period.
-% H, R, K, and parameters use the periodic_acquire callback convention.
+% Each Fourier node is held for one tick. Drift and RF rotate together
+% when start_tick changes. The tick exponential uses the Hermitian part
+% of the generator after checking the drift against the Liouvillian tolerance.
+%
 % Syntax:
 %
-%   [prefix,dt]=period_propagators(spin_system,parameters,H,R,K)
+%         [prefix,dt]=period_propagators(spin_system,parameters,H,R,K)
+%
+% Parameters:
+%
+%    parameters.rate       - non-zero signed rotor rate in Hz
+%    parameters.tick_rf    - empty cell or a cell vector of Hermitian RF
+%                            matrices in chronological order, in rad/s
+%    parameters.start_tick - one-based index of the first chronological tick
+%    H                     - cell vector of square Hamiltonians in rad/s
+%                            in Fourier grid order from singlerot
+%    R,K                   - zero relaxation and kinetics matrices
+%
+% Outputs:
+%
+%    prefix                - cell row, from identity to the full period
+%    dt                    - tick length in seconds
 %
 % talos@spindynamics.org
 
 function [prefix,dt]=period_propagators(spin_system,parameters,H,R,K)
 
-% Validate coherent dynamics and a complete rotor period
+% Check consistency
 grumble(spin_system,parameters,H,R,K);
 
-% Assemble chronological ticks and rotate the combined period
+% Number of ticks in one rotor period
 count=numel(H);
-order=mod(-sign(parameters.rate)*(0:count-1),count)+1;
-order=circshift(order,1-parameters.start_tick);
+
+% Rotate chronological tick indices, then map to Fourier nodes
+ticks=mod((0:count-1)+parameters.start_tick-1,count);
+order=mod(-sign(parameters.rate)*ticks,count)+1;
 dt=1/(abs(parameters.rate)*count);
 
 % Compute prefixes and the one-period propagator
@@ -24,11 +43,15 @@ prefix{1}=eye(size(H{1}));
 for n=1:count
 
     % Add the control belonging to the same chronological tick
-    index=order(n);
-    L=H{index};
+    L=H{order(n)};
     if ~isempty(parameters.tick_rf)
-        L=L+parameters.tick_rf{mod(n+parameters.start_tick-2,count)+1};
+
+        % RF is already indexed in chronological order
+        L=L+parameters.tick_rf{ticks(n)+1};
+
     end
+
+    % Form a unitary tick propagator for the period product
     prefix{n+1}=expm(-0.5i*full(L+L')*dt)*prefix{n};
 
 end
@@ -56,9 +79,6 @@ if ~iscell(parameters.tick_rf)||(~isempty(parameters.tick_rf)&&...
    (~isvector(parameters.tick_rf)||numel(parameters.tick_rf)~=numel(H)||...
     any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&ishermitian(x),parameters.tick_rf))))
     error('Supply either no RF or exactly one period of Hermitian RF matrices.');
-end
-if ~isequal(size(parameters.rho0),size(parameters.coil),shape)
-    error('Initial state and receiver must match the Hamiltonian dimensions.');
 end
 validateattributes(parameters.rate,{'numeric'},{'scalar','real','finite','nonzero'});
 validateattributes(parameters.start_tick,{'numeric'},{'scalar','integer','positive','<=',numel(H)});

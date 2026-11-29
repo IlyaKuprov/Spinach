@@ -32,45 +32,59 @@
 % The generator at each Fourier node is held for one tick, starting
 % at that node, with decreasing phase for positive rates. This is
 % a left-endpoint rule; refine the rotor grid for continuous MAS.
+% The tick exponential uses the Hermitian part of each generator
+% after checking the drift against the Liouvillian tolerance.
 %
 % talos@spindynamics.org
 
 function fid=periodic_acquire(spin_system,parameters,H,R,K)
 
 % Check consistency
-grumble(parameters);
+grumble(parameters,H);
 
-% Build one coherent rotor period
-[prefix,~]=period_propagators(spin_system,parameters,H,R,K);
+% Recover a synchronous dwell before building the period
 count=numel(H);
+ticks=parameters.dwell*abs(parameters.rate)*count;
+dwell_ticks=round(ticks);
+if ~isfinite(ticks)||dwell_ticks<1||abs(ticks-dwell_ticks)>(3*eps)*dwell_ticks
+
+    % Reject an asynchronous sampling grid
+    error('Acquisition dwell must be a positive integer number of rotor ticks.');
+
+end
+
+% Build the shared chronological prefixes
+[prefix,~]=period_propagators(spin_system,parameters,H,R,K);
 
 % Decompose the unitary period in an orthonormal basis
 [V,T]=schur(prefix{end},'complex');
 phase=angle(diag(T));
 rho=V'*parameters.rho0*V;
 fid=complex(zeros(1,parameters.npoints));
-ticks=parameters.dwell*abs(parameters.rate)*numel(H);
-nearest=round(ticks);
-tolerance=(3*eps)*nearest;
-if ~isfinite(ticks)||nearest<1||abs(ticks-nearest)>tolerance
-    error('Acquisition dwell must be a positive integer number of rotor ticks.');
-end
-dwell_ticks=nearest;
 
-% Combine the integer period power with the residual prefix
+% Sample the complex FID
 for n=1:numel(fid)
+
+    % Combine the integer period power with the residual prefix
     ticks=(n-1)*dwell_ticks;
     periods=floor(ticks/count);
     U=prefix{mod(ticks,count)+1}*V;
     phase_factor=exp(1i*periods*phase);
     evolved=U*(rho.*(phase_factor*phase_factor'))*U';
-    fid(n)=trace(parameters.coil'*evolved);
+
+    % Hilbert-Schmidt receiver projection
+    fid(n)=dot(parameters.coil(:),evolved(:));
+
 end
 
 end
 
 % Consistency enforcement
-function grumble(parameters)
+function grumble(parameters,H)
+if iscell(H)&&~isempty(H)&&...
+   ~isequal(size(parameters.rho0),size(parameters.coil),size(H{1}))
+    error('Initial state and receiver must match the Hamiltonian dimensions.');
+end
 validateattributes(parameters.dwell,{'numeric'},{'scalar','real','finite','positive'});
 validateattributes(parameters.npoints,{'numeric'},{'scalar','integer','positive'});
 end

@@ -37,6 +37,19 @@ signal=lines(:,2).'*exp(-2i*pi*real(lines(:,1))*time);
 result=test_close(result,'noncommuting complex reconstruction',signal,fid,1e-11,0,...
                   'Folded lines retain the phase and amplitude of the complex FID.');
 
+% Check reverse rotor order and the common RF shift without using a receiver
+parameters.rate=-parameters.rate;
+parameters.tick_rf={2*pi*120*Y,2*pi*90*Z,2*pi*70*X};
+prefix=period_propagators(spin_system,rmfield(parameters,{'rho0','coil'}),H,zero,zero);
+tick_time=1/(3*abs(parameters.rate));
+P=expm(-1i*(H{2}+parameters.tick_rf{2})*tick_time);
+Q=expm(-1i*(H{3}+parameters.tick_rf{3})*tick_time)*P;
+U=expm(-1i*(H{1}+parameters.tick_rf{1})*tick_time)*Q;
+result=test_close(result,'signed shifted prefixes',[prefix{2:end}],[P Q U],1e-12,0,...
+                  'Reverse the rotor direction and shift drift and RF together.');
+parameters.rate=-parameters.rate;
+parameters.tick_rf={};
+
 % Check both a bin-centred tone and an off-bin tone in the same finite window
 for freq=[500 537]
 

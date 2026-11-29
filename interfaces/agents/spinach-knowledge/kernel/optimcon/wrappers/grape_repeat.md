@@ -6,3 +6,5 @@ so this is not propagation by a repeated unitary. Gradients sum over
 tied copies and Hessians contract both axes by the replication map.
 Penalties and trajectories describe the expanded waveform. Waveform bases
 and independent freeze masks cannot be used with this wrapper.
+Hessians use the same integrator and distortion restrictions as
+`grape_xy`.

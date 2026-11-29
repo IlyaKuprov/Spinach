@@ -75,6 +75,22 @@ optimised=fmaxnewton(spin_system,@grape_repeat,waveform);
 result=test_true(result,'short guess optimisation',isequal(size(optimised),size(waveform))&&...
                  improved(1)>fid(1),'the public optimiser improves fidelity without untying the repeats.');
 
+% Reject a block that does not tile the full timing grid
+try
+
+    % Test the wrapper's domain check through the optimiser
+    fmaxnewton(spin_system,@grape_repeat,[2 4 3]);
+    bad_guess='';
+
+catch err
+
+    % Preserve the reason for refusal
+    bad_guess=err.message;
+
+end
+result=test_true(result,'incomplete tiling',contains(bad_guess,'block length must divide'),...
+                 'the objective must reject a guess that cannot tile the full timing grid.');
+
 end
 
 

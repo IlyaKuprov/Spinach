@@ -13,13 +13,20 @@ sys.output='hush';
 inter.zeeman.scalar={0};
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
-spin_system=basis(create(sys,inter),bas);
-S=pauli(2);
+
+% Spinach housekeeping
+spin_system=create(sys,inter);
+spin_system=basis(spin_system,bas);
+
+% Specify the transverse controls and longitudinal-to-transverse transfer
+Lx=operator(spin_system,'Lx','1H');
+Ly=operator(spin_system,'Ly','1H');
+Lz=operator(spin_system,'Lz','1H');
 control.isotopes={'1H'};
 control.channels=[1 1];
-control.operators={S.x,S.y};
-control.rho_init={S.z};
-control.rho_targ={S.x};
+control.operators={Lx,Ly};
+control.rho_init={Lz};
+control.rho_targ={Lx};
 control.drifts={{sparse(2,2)}};
 control.pwr_levels=1;
 control.pulse_dt=[0.05 0.15];

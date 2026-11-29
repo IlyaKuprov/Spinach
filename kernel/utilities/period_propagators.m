@@ -1,0 +1,87 @@
+% Builds chronological within-period prefixes of coherent MAS evolution.
+% Each Fourier node is held for one tick. Drift and RF rotate together
+% when start_tick changes. The tick exponential uses the Hermitian part
+% of the generator after checking the drift against the Liouvillian tolerance.
+%
+% Syntax:
+%
+%         [prefix,dt]=period_propagators(spin_system,parameters,H,R,K)
+%
+% Parameters:
+%
+%    parameters.rate       - non-zero signed rotor rate in Hz
+%    parameters.tick_rf    - empty cell or a cell vector of Hermitian RF
+%                            matrices in chronological order, in rad/s
+%    parameters.start_tick - one-based index of the first chronological tick
+%    H                     - cell vector of square Hamiltonians in rad/s
+%                            in Fourier grid order from singlerot
+%    R,K                   - zero relaxation and kinetics matrices
+%
+% Outputs:
+%
+%    prefix                - cell row, from identity to the full period
+%    dt                    - tick length in seconds
+%
+% talos@spindynamics.org
+
+function [prefix,dt]=period_propagators(spin_system,parameters,H,R,K)
+
+% Check consistency
+grumble(spin_system,parameters,H,R,K);
+
+% Number of ticks in one rotor period
+count=numel(H);
+
+% Rotate chronological tick indices, then map to Fourier nodes
+ticks=mod((0:count-1)+parameters.start_tick-1,count);
+order=mod(-sign(parameters.rate)*ticks,count)+1;
+dt=1/(abs(parameters.rate)*count);
+
+% Compute prefixes and the one-period propagator
+prefix=cell(1,count+1);
+prefix{1}=eye(size(H{1}));
+for n=1:count
+
+    % Add the control belonging to the same chronological tick
+    L=H{order(n)};
+    if ~isempty(parameters.tick_rf)
+
+        % RF is already indexed in chronological order
+        L=L+parameters.tick_rf{ticks(n)+1};
+
+    end
+
+    % Form a unitary tick propagator for the period product
+    prefix{n+1}=expm(-0.5i*full(L+L')*dt)*prefix{n};
+
+end
+
+end
+
+% Consistency enforcement
+function grumble(spin_system,parameters,H,R,K)
+if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')
+    error('Periodic acquisition requires zeeman-hilb formalism.');
+end
+if ~isnumeric(R)||~isnumeric(K)||any(R(:)~=0)||any(K(:)~=0)
+    error('Periodic acquisition requires zero relaxation and kinetics.');
+end
+if ~iscell(H)||~isvector(H)||isempty(H)
+    error('H must contain one rotor period of Hamiltonians.');
+end
+shape=size(H{1});
+if numel(shape)~=2||shape(1)~=shape(2)||...
+   any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&...
+                    norm(x-x','fro')<=spin_system.tols.liouv_zero*numel(x),H))
+    error('The rotor Hamiltonians must be equally sized Hermitian matrices.');
+end
+if ~iscell(parameters.tick_rf)||(~isempty(parameters.tick_rf)&&...
+   (~isvector(parameters.tick_rf)||numel(parameters.tick_rf)~=numel(H)||...
+    any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&ishermitian(x),parameters.tick_rf))))
+    error('Supply either no RF or exactly one period of Hermitian RF matrices.');
+end
+validateattributes(parameters.rate,{'numeric'},{'scalar','real','finite','nonzero'});
+validateattributes(parameters.start_tick,{'numeric'},{'scalar','integer','positive','<=',numel(H)});
+end
+
+

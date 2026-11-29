@@ -24,8 +24,8 @@ bas.approximation={'none'};
 for n=1:numel(deck_names)
 
     % Build each bundled spin system through the public interface
-    deck=dir(fullfile(root_dir,'examples','standard_systems','**',deck_names{n}));
-    [sys,inter]=s2spinach(fullfile(deck.folder,deck.name));
+    deck_file=fullfile(root_dir,'examples','standard_systems','simpson',deck_names{n});
+    [sys,inter]=s2spinach(deck_file);
     sys.magnet=9.4;
     sys.parallel={'processes',1};
     sys.output='hush';
@@ -103,6 +103,18 @@ levels=diag(full(H))/(2*pi);
 result=test_close(result,'signed isotope shifts',levels,...
                   [1 1; 1 -1; -1 1; -1 -1]*shift_hz.'/2,1e-8,0,...
                   'identical ppm shifts give opposite signed frequencies.');
+
+% Check tilted anisotropic J and the dipole record with explicit asymmetry
+file_id=fopen(file_name,'w');
+fprintf(file_id,'%s\n','spinsys {','nuclei 13C 15N',...
+                       'jcoupling 2 1 127 19 0.3 19 37 53',...
+                       'dipole 1 2 -7 0.3 19 37 53','}');
+fclose(file_id);
+[~,inter]=s2spinach(file_name);
+pair_proj=sum((directions*inter.coupling.matrix{1,2}).*directions,2);
+result=test_close(result,'tilted pair projections',pair_proj,...
+                  (2*(19-7)/30)*(shift_ref-8),1e-11,0,...
+                  'oppositely signed anisotropic contributions add once in the common frame.');
 
 % Reject malformed and unsupported records at their original file line
 bad_records={'dipole 1 3 10 0 0 0','s2spinach:index';...

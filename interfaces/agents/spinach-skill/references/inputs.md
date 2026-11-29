@@ -67,7 +67,8 @@ distance over which spins count as proximate.
 Use `[sys,inter]=s2spinach(filename)` for a single literal `spinsys` block.
 Add `sys.magnet` before `create`; nonzero chemical shifts must be in ppm
 with the `p` suffix. The reader does not evaluate pulse programs or set the
-Hamiltonian approximation.
+Hamiltonian approximation. It converts the file's passive ZYZ angles in
+degrees to the active Spinach convention in radians.
 
 ## Isotope naming
 

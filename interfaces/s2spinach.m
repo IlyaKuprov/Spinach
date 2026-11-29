@@ -25,6 +25,7 @@
 % Chemical shift anisotropy is zz minus isotropic shift. Dipolar and
 % anisotropic J inputs are half the corresponding traceless zz value.
 % Euler angles are passive ZYZ in degrees, and eta uses yy minus xx.
+% anas2mat uses zz-(xx+yy)/2, so a unit traceless zz has anisotropy 3/2.
 
 function [sys,inter]=s2spinach(filename)
 
@@ -40,7 +41,9 @@ for n=1:numel(lines)
 
     % Discard blank lines and comments
     line=strtrim(regexprep(lines{n},'#.*$',''));
-    if isempty(line), continue; end
+    if isempty(line)
+        continue;
+    end
 
     % Identify the block and its records
     if ~opened&&~isempty(regexp(line,'^spinsys\s*\{$','once'))
@@ -111,14 +114,19 @@ for n=record_lines
     words=records{n};
     tag=words{1};
     args=words(2:end);
-    if strcmp(tag,'nuclei'), continue; end
+    if strcmp(tag,'nuclei')
+        continue;
+    end
     if strcmp(tag,'channels')
+
+        % Validate the RF channel labels without adding spins
         if channels_seen||isempty(args)||~all(ismember(args,sys.isotopes))||...
            numel(unique(args))~=numel(args)
             error('s2spinach:channels','%s:%d: expected distinct channels from the nuclei list.',filename,n);
         end
         channels_seen=true;
         continue;
+
     end
 
     % Validate the record type and number of arguments
@@ -153,16 +161,25 @@ for n=record_lines
 
     % Convert passive ZYZ degrees to active ZYZ radians
     eulers=-deg2rad(values(end:-1:end-2));
+    alpha=eulers(1);
+    beta=eulers(2);
+    gamma=eulers(3);
 
-    % Convert to native units and store each pair only once
+    % Convert the physical amplitudes using a unit-zz anisotropic tensor
     switch tag
+
         case 'shift'
+
+            % Add the isotropic shift to the rotated anisotropy
             if ~isempty(inter.zeeman.matrix{first})
                 error('s2spinach:duplicate','%s:%d: repeated shift record for spin %d.',filename,n,first);
             end
-            inter.zeeman.matrix{first}=values(2)*eye(3)+...
-                                       pas_tensor(values(3),values(4),eulers);
+            inter.zeeman.matrix{first}=values(2)*eye(3)+values(3)*...
+                                       anas2mat(0,3/2,values(4),alpha,beta,gamma);
+
         case 'dipole'
+
+            % Read the signed dipole with axial symmetry when eta is absent
             if dipole_seen(first,last)
                 error('s2spinach:duplicate','%s:%d: repeated dipole record.',filename,n);
             end
@@ -172,14 +189,20 @@ for n=record_lines
             else
                 eta=values(4);
             end
-            pair_tensor=pas_tensor(2*values(3),eta,eulers);
+            pair_tensor=2*values(3)*anas2mat(0,3/2,eta,alpha,beta,gamma);
+
         case 'jcoupling'
+
+            % Keep the isotropic J separate from its traceless tensor
             if ~isempty(inter.coupling.scalar{first,last})
                 error('s2spinach:duplicate','%s:%d: repeated jcoupling record.',filename,n);
             end
             inter.coupling.scalar{first,last}=values(3);
-            pair_tensor=pas_tensor(2*values(4),values(5),eulers);
+            pair_tensor=2*values(4)*anas2mat(0,3/2,values(5),alpha,beta,gamma);
+
         case 'quadrupole'
+
+            % Convert Cq using the spin quantum number and native eta sign
             if ~isempty(inter.coupling.matrix{first,first})
                 error('s2spinach:duplicate','%s:%d: repeated quadrupole record for spin %d.',filename,n,first);
             end
@@ -187,6 +210,7 @@ for n=record_lines
                 error('s2spinach:quadrupole','%s:%d: quadrupole requires spin >= 1 and order 1, 2, or 3.',filename,n);
             end
             inter.coupling.matrix{first,first}=eeqq2nqi(values(3),-values(4),(mult(first)-1)/2,eulers);
+
     end
 
     % Add the traceless dipolar and J tensors without duplicating scalar J
@@ -199,15 +223,6 @@ for n=record_lines
     end
 
 end
-
-end
-
-% Rotate a traceless principal-axis tensor into the molecular frame
-function T=pas_tensor(delta,eta,eulers)
-
-% Set the principal values using the signed zz and yy-minus-xx convention
-R=euler2dcm(eulers);
-T=R*diag([-delta*(1+eta)/2 -delta*(1-eta)/2 delta])*R';
 
 end
 

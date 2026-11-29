@@ -18,7 +18,6 @@ parameters.max_rank=8;
 parameters.grid='leb_2ang_rank_5';
 parameters.ncycles=0:12;
 parameters.rf=150e3;
-parameters.npoints=1;
 parameters.offset=[0 0];
 
 % Define the two source spin pairs and signed dipole constants
@@ -42,23 +41,33 @@ for n=1:2
     spin_system=basis(spin_system,bas);
 
     % Prepare and detect the source carbon observable
-    parameters.spins=sys.isotopes;
+    parameters.spins=spin_system.comp.isotopes;
     parameters.sequence=sequences{n};
     parameters.rate=rates(n);
     parameters.rho0=state(spin_system,'Lx','13C');
     if n==1
+
+        % Use the transverse Cartesian receiver for element selection
         parameters.coil=coil_state(spin_system,'Lx','13C');
+
     else
+
+        % Use the complex receiver for signed cycling
         parameters.coil=coil_state(spin_system,'L+','13C');
+
     end
+
+    % Run the selected experiment
     curves(n,:)=singlerot(spin_system,@tedor,parameters,'nmr');
 
 end
 
 % Plot the signed real component without normalising the two signals
-kfigure(); plot(times(1,:),real(curves(1,:)),'o-',times(2,:),real(curves(2,:)),'s-');
+kfigure(); plot(times(1,:),real(curves(1,:)),'o-',...
+                times(2,:),real(curves(2,:)),'s-');
 kxlabel('Total variable recoupling time, ms');
-kylabel('Real echo amplitude'); klegend({'13C-15N element filter','13C-31P phase cycle'}); kgrid;
+kylabel('Real echo amplitude');
+klegend({'13C-15N element filter','13C-31P phase cycle'}); kgrid;
 
 end
 

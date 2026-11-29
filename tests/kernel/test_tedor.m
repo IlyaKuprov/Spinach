@@ -30,7 +30,7 @@ parameters.max_rank=0;
 parameters.grid='single_crystal';
 parameters.serial=true;
 parameters.offset=[355 -215];
-parameters.ncycles=[1 0 3];
+parameters.ncycles=[1 0 3 1];
 parameters.npoints=4;
 parameters.rf=25e3;
 
@@ -46,39 +46,49 @@ width=0.5/parameters.rf;
 period=1/parameters.rate;
 delay=@(t) expm(-1i*H*t);
 gap=period/2-width;
-Ipulse=expm(-1i*(H+drive*Ix)*width);
-Xpulse=expm(-1i*(H+drive*Sx)*width);
-Ypulse=expm(-1i*(H+drive*Sy)*width);
+rot_ix=expm(-1i*(H+drive*Ix)*width);
+rot_sx=expm(-1i*(H+drive*Sx)*width);
+rot_sy=expm(-1i*(H+drive*Sy)*width);
 rot_i=expm(-1i*pi*Ix/2);
 rot_s=expm(-1i*pi*Sx/2);
 
-% Calculate the first direct point and stored-propagator acquisition
-mix=delay(gap/2)*Xpulse*delay(gap)*Xpulse*delay(gap/2);
-receive=delay(gap/2)*Ipulse*delay(gap)*Ipulse*delay(gap/2);
+% Calculate direct transfer and rotor-period acquisition
+mix=delay(gap/2)*rot_sx*delay(gap)*rot_sx*delay(gap/2);
+receive=delay(gap/2)*rot_ix*delay(gap)*rot_ix*delay(gap/2);
 convert=expm(-1i*(H+drive*(Ix+Sx))*width/2);
 receiver=Sx+1i*Sy;
 ref=zeros(parameters.npoints,numel(parameters.ncycles));
 for n=1:numel(parameters.ncycles)
 
-    % Read the signal before each acquisition block
+    % Step through the acquisition samples
     for k=1:parameters.npoints
+
+        % Read the signal after k-1 acquisition blocks
         U=receive^(k-1)*convert*mix^parameters.ncycles(n);
         ref(k,n)=trace(receiver'*U*Ix*U')/4;
+
     end
 
 end
+
+% Test chronological ordering and column mapping in the production FID
 parameters.sequence='direct';
 parameters.rho0=state(spin_system,'Lx','15N');
 parameters.coil=coil_state(spin_system,'L+','13C');
 signal=singlerot(spin_system,@tedor,parameters,'nmr');
 result=test_close(result,'direct complex FID',signal,ref,1e-10,0,...
-                  'Finite 90-degree conversion and readout use the stored sender inversion train.');
+                  'Finite conversion and readout preserve unsorted, repeated mixing counts.');
 
+% Check the immediate point when no acquisition interval is requested
+parameters.npoints=1;
+single_point=singlerot(spin_system,@tedor,parameters,'nmr');
+result=test_close(result,'immediate single point',single_point,ref(1,:),1e-10,0,...
+                  'The first and only point precedes the receiver-period train.');
 
 % Construct both ZF paths on the same complete basis
-first=Ypulse*delay(gap)*Xpulse*delay(gap);
-second=delay(gap)*Ypulse*delay(gap)*Xpulse;
-echo=delay(period-width/2)*Ipulse*delay(period-width/2);
+first=rot_sy*delay(gap)*rot_sx*delay(gap);
+second=delay(gap)*rot_sy*delay(gap)*rot_sx;
+echo=delay(period-width/2)*rot_ix*delay(period-width/2);
 mask=zeros(4);
 mask([3 8 9 14])=1;
 ref=zeros(2,numel(parameters.ncycles));
@@ -99,6 +109,9 @@ for n=1:numel(parameters.ncycles)
     rejected(n)=norm(rho_minus-filtered,'fro');
 
 end
+
+% ZF detection requires no direct-acquisition length
+parameters=rmfield(parameters,'npoints');
 parameters.coil=coil_state(spin_system,'Lx','15N');
 parameters.sequence='zf-cycle';
 cycled=singlerot(spin_system,@tedor,parameters,'nmr');
@@ -115,6 +128,7 @@ inter.coupling.eigs={[] [1000 1000 -2000]; [] []};
 inter.coupling.euler={[] [0.23 0.68 0]; [] []};
 spin_system=test_spin_system(sys,inter,bas);
 parameters.max_rank=8;
+parameters.npoints=4;
 parameters.sequence='direct';
 parameters.coil=coil_state(spin_system,'L+','13C');
 dipolar=singlerot(spin_system,@tedor,parameters,'nmr');
@@ -128,7 +142,7 @@ spin_system=test_spin_system(sys,inter,bas);
 parameters.sequence='direct';
 parameters.coil=coil_state(spin_system,'L+','13C');
 uncoupled=singlerot(spin_system,@tedor,parameters,'nmr');
-result=test_close(result,'uncoupled direct transfer',uncoupled,zeros(size(ref,2),parameters.npoints).',1e-10,0,...
+result=test_close(result,'uncoupled direct transfer',uncoupled,zeros(size(dipolar)),1e-10,0,...
                   'Independent spins cannot transfer magnetisation.');
 
 end

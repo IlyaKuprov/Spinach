@@ -189,7 +189,7 @@ Cross polarisation is `cp_powder_static_nh.m` and
 `pdsd_simple.m`. For TEDOR, `tedor_filter.m` demonstrates the ZF element
 mask and signed receiver cycle as distinct selections. The `tedor` callback
 also supports direct heteronuclear acquisition with one FID column per
-mixing count.
+mixing count. Specify `parameters.npoints` for direct acquisition only.
 
 For a direct single-crystal MAS route check, run
 `examples/fundamentals/mas_fplanck_slices.m`. It compares midpoint-sliced

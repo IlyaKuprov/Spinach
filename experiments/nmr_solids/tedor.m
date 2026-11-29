@@ -1,6 +1,6 @@
 % Finite-pulse TEDOR for the Liouville-space singlerot context.
 % The direct variant prepares the first channel and acquires the
-% second with a stored rotor-period propagator. The two ZF variants
+% second once per rotor period. The two ZF variants
 % prepare and detect the first channel; they differ in selection.
 %
 % Syntax:
@@ -15,7 +15,7 @@
 %    parameters.rate      - non-zero signed MAS rate in Hz
 %    parameters.ncycles   - non-negative integer row of mixing counts
 %    parameters.rf        - positive common pulse amplitude in Hz
-%    parameters.npoints   - positive integer direct acquisition length
+%    parameters.npoints   - positive integer acquisition length (direct only)
 %    parameters.rho0      - lifted starting column state
 %    parameters.coil      - lifted detection column state
 %    parameters.spc_dim   - spatial dimension supplied by singlerot
@@ -35,41 +35,49 @@ function signal=tedor(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(spin_system,parameters,H,R,K);
 
-% Lift transverse controls and retain the drift during finite pulses
+% Compose the drift and lift the two x-phase controls
 L=H+1i*R+1i*K;
 space_id=speye(parameters.spc_dim);
 Ix=kron(space_id,operator(spin_system,'Lx',parameters.spins{1}));
 Sx=kron(space_id,operator(spin_system,'Lx',parameters.spins{2}));
-Sy=kron(space_id,operator(spin_system,'Ly',parameters.spins{2}));
+
+% Set finite pulse timing from the rotor period and RF strength
 rf=2*pi*parameters.rf;
 width=0.5/parameters.rf;
 period=1/abs(parameters.rate);
 half_gap=period/2-width;
-signal=complex(zeros(1,numel(parameters.ncycles)));
 
 % Direct transfer and rotor-synchronised acquisition
 if strcmp(parameters.sequence,'direct')
 
-    % Use separate receiver and sender inversion trains
+    % Use partner inversions for mixing and prepared-channel inversions for readout
     times=[half_gap/2 width half_gap width half_gap/2];
     mix={L,L+rf*Sx,L,L+rf*Sx,L};
     detect={L,L+rf*Ix,L,L+rf*Ix,L};
-    signal=complex(zeros(parameters.npoints,numel(parameters.ncycles)));
-    for n=1:numel(parameters.ncycles)
+    L_conv=L+rf*(Ix+Sx);
 
-        % Prepare antiphase coherence, then convert on both channels
-        rho=parameters.rho0;
-        for k=1:parameters.ncycles(n)
-            rho=prop_train(spin_system,mix,times,rho);
-        end
-        rho=step(spin_system,L+rf*(Ix+Sx),rho,width/2);
+    % Follow one mixing trajectory while retaining the requested column order
+    [counts,columns]=sort(parameters.ncycles);
+    signal=complex(zeros(parameters.npoints,numel(counts)));
+    mixed=parameters.rho0;
+    prev_count=0;
+    for n=1:numel(counts)
 
-        % Acquire before applying each stored receiver-period block
-        for k=1:parameters.npoints
-            signal(k,n)=parameters.coil'*rho;
-            if k<parameters.npoints
-                rho=prop_train(spin_system,detect,times,rho);
-            end
+        % Extend the antiphase preparation only by the additional rotor periods
+        mixed=prop_train(spin_system,mix,times,counts(n)-prev_count,mixed);
+        prev_count=counts(n);
+
+        % Convert on both channels without overwriting the mixing state
+        rho=step(spin_system,L_conv,mixed,width/2);
+
+        % Acquire the immediate point and then read after each rotor period
+        signal(1,columns(n))=parameters.coil'*rho;
+        for k=2:parameters.npoints
+
+            % Apply the acquisition train and detect the result
+            rho=prop_train(spin_system,detect,times,1,rho);
+            signal(k,columns(n))=parameters.coil'*rho;
+
         end
 
     end
@@ -78,6 +86,7 @@ if strcmp(parameters.sequence,'direct')
 end
 
 % Set up the two ZF recoupling arms and their central echo
+Sy=kron(space_id,operator(spin_system,'Ly',parameters.spins{2}));
 first={L,L+rf*Sx,L,L+rf*Sy};
 second={L+rf*Sx,L,L+rf*Sy,L};
 first_times=[half_gap width half_gap width];
@@ -85,19 +94,16 @@ second_times=[width half_gap width half_gap];
 echo={L,L+rf*Ix,L};
 echo_times=[period-width/2 width period-width/2];
 
-% Opposite and equal phase combinations of the two ideal conversion pulses
+% Echoes for the requested mixing counts
+signal=complex(zeros(1,numel(parameters.ncycles)));
 for n=1:numel(parameters.ncycles)
 
     % Prepare before conversion using the source order of both arms
     count=parameters.ncycles(n);
     rho=parameters.rho0;
-    for k=1:count
-        rho=prop_train(spin_system,first,first_times,rho);
-    end
-    rho=prop_train(spin_system,echo,echo_times,rho);
-    for k=1:count
-        rho=prop_train(spin_system,second,second_times,rho);
-    end
+    rho=prop_train(spin_system,first,first_times,count,rho);
+    rho=prop_train(spin_system,echo,echo_times,1,rho);
+    rho=prop_train(spin_system,second,second_times,count,rho);
 
     % The two ideal quarter turns commute and combine into pi rotations
     minus=step(spin_system,Ix,rho,pi);
@@ -114,25 +120,29 @@ for n=1:numel(parameters.ncycles)
     end
 
     % Repeat the same recoupling sandwich and detect the signed echo
-    for k=1:count
-        rho=prop_train(spin_system,first,first_times,rho);
-    end
-    rho=prop_train(spin_system,echo,echo_times,rho);
-    for k=1:count
-        rho=prop_train(spin_system,second,second_times,rho);
-    end
+    rho=prop_train(spin_system,first,first_times,count,rho);
+    rho=prop_train(spin_system,echo,echo_times,1,rho);
+    rho=prop_train(spin_system,second,second_times,count,rho);
     signal(n)=parameters.coil'*rho;
 
 end
 
 end
 
-% Apply a chronological train of finite-duration generators
-function rho=prop_train(spin_system,generators,times,rho)
+% Apply a repeated train of finite-duration generators
+function rho=prop_train(spin_system,generators,times,count,rho)
 
-% Advance the state through each pulse or free interval
-for n=1:numel(times)
-    rho=step(spin_system,generators{n},rho,times(n));
+% Repeat the complete train in chronological order
+for k=1:count
+
+    % Advance the state through each pulse or free interval
+    for n=1:numel(times)
+
+        % Apply the generator over its finite interval
+        rho=step(spin_system,generators{n},rho,times(n));
+
+    end
+
 end
 
 end
@@ -163,7 +173,9 @@ end
 validateattributes(parameters.rate,{'numeric'},{'scalar','real','finite','nonzero'});
 validateattributes(parameters.rf,{'numeric'},{'scalar','real','finite','positive'});
 validateattributes(parameters.ncycles,{'numeric'},{'row','nonempty','real','finite','nonnegative','integer'});
-validateattributes(parameters.npoints,{'numeric'},{'scalar','real','finite','positive','integer'});
+if strcmp(parameters.sequence,'direct')
+    validateattributes(parameters.npoints,{'numeric'},{'scalar','real','finite','positive','integer'});
+end
 if parameters.rf<abs(parameters.rate)
     error('The pi pulse must fit within half a rotor period.');
 end

@@ -14,8 +14,15 @@ sys.parallel={'processes',2};
 sys.output='hush';
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
-spin_system=basis(create(sys,struct()),bas);
-S=pauli(2);
+
+% Spinach housekeeping
+spin_system=create(sys,struct());
+spin_system=basis(spin_system,bas);
+
+% Construct the Cartesian spin operators used in the control and target
+Lx=operator(spin_system,'Lx','1H');
+Ly=operator(spin_system,'Ly','1H');
+Lz=operator(spin_system,'Lz','1H');
 
 % Read the source waveform without changing its amplitudes or phases
 seed=readmatrix(fullfile(fileparts(mfilename('fullpath')),'burbop_seed.txt'));
@@ -25,7 +32,7 @@ control.pulse_dt=0.5e-6*ones(size(phase));
 control.pwr_levels=2*pi*1e4;
 control.isotopes={'1H'};
 control.channels=[1;1];
-control.operators={S.x,S.y};
+control.operators={Lx,Ly};
 control.method='lbfgs';
 control.max_iter=2;
 control.penalties={'none'};
@@ -37,13 +44,13 @@ dispersion=pi*(sum(control.pulse_dt)/25e-6)*0.25*(1-(offsets/40e3).^2);
 control.ens_corrs={'rho_drift'};
 control.drifts=cell(size(offsets));
 control.gate_targets=cell(size(offsets));
+controls={Lx,Ly,Lz};
 for n=1:numel(offsets)
 
     % Construct and check the complete target rotation
-    control.drifts{n}={2*pi*offsets(n)*S.z};
+    control.drifts{n}={2*pi*offsets(n)*Lz};
     axis=[cos(dispersion(n));sin(dispersion(n));0];
-    target=expm(-1i*(pi/2)*(axis(1)*S.x+axis(2)*S.y));
-    controls={S.x,S.y,S.z};
+    target=expm(-1i*(pi/2)*(axis(1)*Lx+axis(2)*Ly));
     rotation=zeros(3);
     for k=1:3
         for j=1:3

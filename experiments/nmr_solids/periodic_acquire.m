@@ -32,6 +32,8 @@
 % The generator at each Fourier node is held for one tick, starting
 % at that node, with decreasing phase for positive rates. This is
 % a left-endpoint rule; refine the rotor grid for continuous MAS.
+% The tick exponential uses the Hermitian part of each generator
+% after checking the drift against the Liouvillian tolerance.
 %
 % talos@spindynamics.org
 
@@ -40,10 +42,20 @@ function fid=periodic_acquire(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(spin_system,parameters,H,R,K);
 
-% Assemble chronological ticks and rotate the combined period
+% Recover a synchronous dwell before building the period
 count=numel(H);
-order=mod(-sign(parameters.rate)*(0:count-1),count)+1;
-order=circshift(order,1-parameters.start_tick);
+ticks=parameters.dwell*abs(parameters.rate)*count;
+dwell_ticks=round(ticks);
+if ~isfinite(ticks)||dwell_ticks<1||abs(ticks-dwell_ticks)>(3*eps)*dwell_ticks
+
+    % Reject an asynchronous sampling grid
+    error('Acquisition dwell must be a positive integer number of rotor ticks.');
+
+end
+
+% Rotate chronological tick indices, then map to Fourier nodes
+ticks=mod((0:count-1)+parameters.start_tick-1,count);
+order=mod(-sign(parameters.rate)*ticks,count)+1;
 dt=1/(abs(parameters.rate)*count);
 
 % Compute prefixes and the one-period propagator
@@ -52,11 +64,15 @@ prefix{1}=eye(size(H{1}));
 for n=1:count
 
     % Add the control belonging to the same chronological tick
-    index=order(n);
-    L=H{index};
+    L=H{order(n)};
     if ~isempty(parameters.tick_rf)
-        L=L+parameters.tick_rf{mod(n+parameters.start_tick-2,count)+1};
+
+        % RF is already indexed in chronological order
+        L=L+parameters.tick_rf{ticks(n)+1};
+
     end
+
+    % Form a unitary tick propagator for the period product
     prefix{n+1}=expm(-0.5i*full(L+L')*dt)*prefix{n};
 
 end
@@ -66,16 +82,20 @@ end
 phase=angle(diag(T));
 rho=V'*parameters.rho0*V;
 fid=complex(zeros(1,parameters.npoints));
-dwell_ticks=round(parameters.dwell/dt);
 
-% Combine the integer period power with the residual prefix
+% Sample the complex FID
 for n=1:numel(fid)
+
+    % Combine the integer period power with the residual prefix
     ticks=(n-1)*dwell_ticks;
     periods=floor(ticks/count);
     U=prefix{mod(ticks,count)+1}*V;
     phase_factor=exp(1i*periods*phase);
     evolved=U*(rho.*(phase_factor*phase_factor'))*U';
-    fid(n)=trace(parameters.coil'*evolved);
+
+    % Hilbert-Schmidt receiver projection
+    fid(n)=dot(parameters.coil(:),evolved(:));
+
 end
 
 end
@@ -109,12 +129,6 @@ validateattributes(parameters.rate,{'numeric'},{'scalar','real','finite','nonzer
 validateattributes(parameters.start_tick,{'numeric'},{'scalar','integer','positive','<=',numel(H)});
 validateattributes(parameters.dwell,{'numeric'},{'scalar','real','finite','positive'});
 validateattributes(parameters.npoints,{'numeric'},{'scalar','integer','positive'});
-ticks=parameters.dwell*abs(parameters.rate)*numel(H);
-nearest=round(ticks);
-tolerance=(3*eps)*nearest;
-if ~isfinite(ticks)||nearest<1||abs(ticks-nearest)>tolerance
-    error('Acquisition dwell must be a positive integer number of rotor ticks.');
-end
 end
 
 

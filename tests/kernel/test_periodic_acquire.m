@@ -34,10 +34,15 @@ steps={expm(-1i*(H{2}+parameters.tick_rf{2})*parameters.dwell),...
 rho=parameters.rho0;
 ref=complex(zeros(1,parameters.npoints));
 for n=1:numel(ref)
+
+    % Detect, then advance by one noncommuting tick
     ref(n)=trace(parameters.coil'*rho);
     U=steps{mod(n-1,2)+1};
     rho=U*rho*U';
+
 end
+
+% Compare against the periodic callback
 fid=periodic_acquire(spin_system,parameters,H,zero,zero);
 result=test_close(result,'shifted combined period',fid,ref,1e-12,0,...
                   'Keep RF and drift aligned across noncommuting ticks.');

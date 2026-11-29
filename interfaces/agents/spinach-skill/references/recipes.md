@@ -187,7 +187,11 @@ together. `gridfree` takes the same three but no grid, `doublerot` handles DOR.
 Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
 `pdsd_simple.m`.
-Use `windowed_lg.m`: Compares the dominant magnitude-peak FWHM for two acquisition windows and three RF amplitudes.
+
+For windowed LG4 homonuclear decoupling under MAS, use
+`examples/nmr_solids/windowed_lg.m`. It varies the transverse RF amplitude
+and acquisition window independently and reports the dominant magnitude
+peak width on the unscaled frequency axis.
 
 For a direct single-crystal MAS route check, run
 `examples/fundamentals/mas_fplanck_slices.m`. It compares midpoint-sliced

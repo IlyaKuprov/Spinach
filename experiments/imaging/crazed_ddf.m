@@ -32,36 +32,30 @@
 % normalisation, or initial-point rescaling is applied. Include volume
 % weights in the receive phantom. Check spatial and time-step convergence
 % separately: nonlinear mixing can generate unresolved spatial harmonics.
+%
+% talos@spindynamics.org
 
 function fid=crazed_ddf(spin_system,parameters,H,R,K,~,F)
 
 % Check consistency
 grumble(spin_system,parameters,H,R,K,F);
 
-% Cache the spin commutators and the corresponding unweighted probes
+% Prepare a common rotating frame for the selected isotope
 isotope=parameters.spins{1};
-labels={'Lx','Ly','Lz'};
-ops=cell(1,3);
-probe_cols=cell(1,3);
-for n=1:3
-    ops{n}=operator(spin_system,labels{n},isotope);
-    probe_cols{n}=coil_state(spin_system,labels{n},isotope);
-end
-
-% Calibrate the longitudinal projection once against the declared reference
-probes=[probe_cols{:}];
-ref=probes(:,3)'*parameters.rho_ref;
-if (~isfinite(ref))||(real(ref)==0)||...
-   (abs(imag(ref))>spin_system.tols.liouv_zero*abs(real(ref)))
-    error('rho_ref must have a real nonzero longitudinal projection.');
-end
-scale=parameters.magnetisation/real(ref);
+parameters.groups={1:spin_system.comp.nspins};
+parameters.frames=1;
+direction=parameters.direction;
+demag_factor=parameters.demag_factor;
+parameters.field=@(magn)ddf_field(magn,direction,demag_factor);
+[feedback,ops]=ddf_hamiltonian(spin_system,parameters);
 
 % Check periodicity without rounding the imposed area
 gamma=spin(isotope);
 turns=gamma*parameters.gradient_areas*parameters.dims/(2*pi);
 if any(abs(turns-round(turns))>8*eps(max(1,abs(turns))))
+
     error('each gradient area must encode whole pitches over the sample.');
+
 end
 
 % Construct the bare Zeeman ramp on the periodic cell centres
@@ -73,12 +67,15 @@ pulse=kron(speye(npts),ops{1});
 % Apply the instantaneous X pulses and their signed gradient kicks
 rho=parameters.rho0;
 for n=1:2
+
     rho=step(spin_system,pulse,rho,parameters.flip_angles(n));
     rho=step(spin_system,gradient,rho,parameters.gradient_areas(n));
+
 end
 
 % Acquire the fixed receiver at the end of preparation
-fixed=sparse(H+F+1i*R+1i*K);
+fixed=H+F+1i*R+1i*K;
+generator=@(~,stage)fixed+feedback(stage);
 fid=zeros(parameters.npoints,1);
 fid(1)=parameters.coil'*rho;
 dt=1/(parameters.sweep*parameters.ddf_steps);
@@ -88,37 +85,23 @@ for n=2:parameters.npoints
 
     % Evolve either the linear control or the self-consistent state
     if parameters.magnetisation==0
+
         rho=step(spin_system,fixed,rho,1/parameters.sweep);
     else
+
         for k=1:parameters.ddf_steps
+
             time=((n-2)*parameters.ddf_steps+k-1)*dt;
-            rho=step(spin_system,{@generator,time,'LG4'},rho,dt);
+            rho=step(spin_system,{generator,time,'LG4'},rho,dt);
+
         end
+
     end
 
     % Detect without a state-dependent receiver phase
     fid(n)=parameters.coil'*rho;
 
 end
-
-    % Assemble the local Zeeman feedback from the current stage state
-    function L=generator(~,stage)
-
-        % A Hermitian state has real Cartesian moments in every voxel
-        moments=transpose(probes'*reshape(stage,parameters.spn_dim,npts));
-        if any(max(abs(imag(moments)),[],2)>spin_system.tols.liouv_zero*...
-               max(abs(real(ref)),max(abs(real(moments)),[],2)))
-            error('non-real Cartesian spin projections in the DDF source.');
-        end
-
-        % Convert the Cartesian magnetisation to tesla and then rad/s
-        field=ddf_field(scale*full(real(moments)),parameters.direction,parameters.demag_factor);
-        L=fixed;
-        for a=1:3
-            L=L+kron(spdiags(-gamma*field(:,a),0,npts,npts),ops{a});
-        end
-
-    end
 
 end
 
@@ -127,7 +110,7 @@ function grumble(spin_system,parameters,H,R,K,F)
 if ~ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     error('a Liouville-space basis is required.');
 end
-if ~all(cellfun(@isnumeric,{H,R,K,F}))
+if ~all(cellfun(@(op)isa(op,'double')||isa(op,'single'),{H,R,K,F}))
     error('numeric imaging generators are required; disable polyadic storage.');
 end
 if (~iscell(parameters.spins))||(~isscalar(parameters.spins))||...
@@ -145,17 +128,12 @@ end
 if ~ismember(parameters.deriv{1},{'period','fourier'})
     error('the spatial derivative must be periodic.');
 end
-if (~isfloat(parameters.rho_ref))||(any(~isfinite(parameters.rho_ref(:))))||...
-   (~isequal(size(parameters.rho_ref),[parameters.spn_dim 1]))
-    error('parameters.rho_ref must be a finite local spin-state column.');
+dim=spin_system.bas.offsets(end)*prod(parameters.npts);
+if ~isfloat(parameters.rho0)||~isequal(size(parameters.rho0),[dim 1])||any(~isfinite(parameters.rho0))
+    error('rho0 must be a finite column on the spin-space grid.');
 end
-if (~isfloat(parameters.rho0))||(any(~isfinite(parameters.rho0(:))))||...
-   (~isequal(size(parameters.rho0),[parameters.spn_dim*parameters.npts 1]))
-    error('parameters.rho0 must be a finite column matching the spin-space dimension.');
-end
-if (~isfloat(parameters.coil))||(any(~isfinite(parameters.coil(:))))||...
-   (~isequal(size(parameters.coil),[parameters.spn_dim*parameters.npts 1]))
-    error('parameters.coil must be a finite column matching the spin-space dimension.');
+if ~isfloat(parameters.coil)||~isequal(size(parameters.coil),[dim 1])||any(~isfinite(parameters.coil))
+    error('coil must be a finite column on the spin-space grid.');
 end
 if (~isfloat(parameters.direction))||(~isvector(parameters.direction))||...
    (numel(parameters.direction)~=3)||(~isreal(parameters.direction))||...

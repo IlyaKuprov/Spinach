@@ -19,6 +19,8 @@
 % Output: time axes (s), native FFT axes (Hz), complex single-pulse and
 % 2D spectra for off/on/reversed ramps and two shift controls, isolated
 % component absorptive linewidths (Hz), and half-pitches (m).
+%
+% talos@spindynamics.org
 
 function data=ddf_homogenized()
 
@@ -37,55 +39,39 @@ data.width=zeros(size(data.distance));
 data.sq=complex(zeros(5,256));
 data.spectrum=complex(zeros(1024,256,5));
 
-% Set the solvent dipolar time, mixing angle, and echo buildup time
-tau_d=1;
-beta=pi/4;
-echo=0.02;
-decay=exp(-pi*data.t1);
-direct=exp(-pi*data.t2);
+% Set the solvent grating, hard mixing pulse, and receive aperture
+parameters.t1=data.t1;
+parameters.t2=data.t2;
+parameters.tau_d=1;
+parameters.beta=pi/4;
+parameters.echo=0.02;
+parameters.aperture=0.01;
+parameters.linewidth=1;
+parameters.distance=data.distance(1);
 
-% Build the native-grid spectra with the same receiver and no zero filling
+% Acquire and Fourier transform each doublet on its native grid
 for c=1:numel(ramp)
 
-    % Integrate direct phase over the rectangular receiver along the ramp
-    receive=direct.*sinc(0.01*ramp(c)*data.t2);
-    offsets=solute(c)+[-4 4];
-    sq=mean(exp(2i*pi*(common(c)+offsets(:))*data.t2),1).*receive;
-    data.sq(c,:)=fftshift(fft(sq))/numel(data.t2);
-
-    % Evaluate the solvent's wound Fourier mode including the Lorentz cavity
-    k=pi/data.distance(1);
-    winding=2*pi*ramp(c)*data.t1;
-    field=1/3-(winding/sqrt(3)).^2./(k^2+winding.^2);
-    angle=sin(beta)*field*(echo+data.t2)/tau_d;
-
-    % Project the 45x-mixed, 180x-conjugated grating onto the uniform receiver
-    fid=complex(zeros(size(angle)));
-    for offset=offsets
-
-        % Keep both zero-quantum branches with their hard-pulse amplitudes
-        water=exp(2i*pi*common(c)*data.t1);
-        reporter=exp(2i*pi*(common(c)+offset)*data.t1);
-        beat=reporter.*conj(water);
-        mixed=cos(beta/2)^2*conj(beat)-sin(beta/2)^2*beat;
-        fid=fid+(mixed.*decay)*(exp(2i*pi*(common(c)+offset)*data.t2).*receive)/2;
-
-    end
-
-    % Select the first Bessel harmonic of the longitudinal solvent field
-    fid=fid.*besselj(1,angle);
+    % Use the same receiver for the solvent-referenced and conventional spectra
+    parameters.ramp=ramp(c);
+    parameters.solvent=common(c);
+    parameters.solute=solute(c)+[-4 4];
+    [fid,sq]=homogenized(parameters);
+    data.sq(c,:)=fftshift(fft(sq))/numel(sq);
     data.spectrum(:,:,c)=fftshift(fft2(fid))/numel(fid);
 
 end
 
-% Measure the isolated strong branch at the echo, not a blended doublet
+% At zero offset both branches have the same line shape with constant weights
+parameters.t2=0;
+parameters.solute=0;
+parameters.solvent=0;
+parameters.ramp=ramp(2);
 for n=1:numel(data.distance)
 
-    % Compute the real absorption line on its acquired frequency grid
-    k=pi/data.distance(n);
-    winding=2*pi*ramp(2)*data.t1;
-    field=1/3-(winding/sqrt(3)).^2./(k^2+winding.^2);
-    line=decay.*besselj(1,sin(beta)*echo*field/tau_d);
+    % Measure the isolated absorption linewidth at the echo centre
+    parameters.distance=data.distance(n);
+    line=homogenized(parameters);
     line(1)=line(1)/2;
     spectrum=real(fftshift(fft(line)));
     centre=find(data.f1==0);

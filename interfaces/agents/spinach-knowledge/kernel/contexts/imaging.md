@@ -14,6 +14,8 @@ The spin-space dimension is `spn_dim=spin_system.bas.offsets(end)`; the spatial 
 
 ## Grid, transport, and units
 
+With a finite-volume mask, `parameters.deriv` selects reflecting or periodic box faces, independently of any magnetic boundary condition. The three grid counts may include singleton axes. Pass scalar or per-substance diffusivities through `parameters.diff`; `v2fplanck` assembles the spin–space generator supplied to the sequence.
+
 `parameters.dims` gives box lengths in metres and `parameters.npts` gives point counts along the axes. The flow fields `u`, `v`, and `w` are X-, Y-, and Z-velocity components at each sample point, in m/s. For spatially uniform diffusion, `parameters.diff` is a diffusion coefficient or 3-by-3 tensor in m^2/s. For voxel-dependent diffusion, the source documents Cartesian tensor-component fields from `dxx` through `dzz`, specified at each voxel.
 
 The documented derivative choices are `parameters.deriv={'fourier'}` for Fourier differentiation, or `parameters.deriv={'period',n}` for n-point central finite differences with periodic boundary conditions.

@@ -33,12 +33,16 @@ oracle=[ 0.2155816309073895   0.8175897386134489 -3.410611583222289;...
          0.03177422107908884  0.3620022140468250 -0.9763982913433374;...
         -0.03670283575015490  0.3338057788818423 -0.1587016715588386];
 for n=1:2
+
     for k=1:2
+
         symbol=ddf_regularised(npts,spacing,radii(n),terms{k});
         field=ddf_cartesian(magn,npts,symbol)*(-4*pi/1.25663706127e-6);
         result=test_close(result,'bounded corner field',field(1,:),oracle(2*n-2+k,:),...
                           1e-12,0,'all three secular components match at the wall');
+
     end
+
 end
 
 % Reproduce the archived voxel decay errors and refine to the continuum

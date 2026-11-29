@@ -34,14 +34,20 @@ dz=(z(:)-z(:).')*spacing(3);
 [nodes,weights]=gaussleg(-0.5,0.5,31);
 direct=eye(prod(npts))/3;
 for a=1:numel(nodes)
+
     for b=1:numel(nodes)
+
         radial=(dx-nodes(a)*spacing(1)).^2+(dy-nodes(b)*spacing(2)).^2;
         for c=[-1 1]
+
             axial=dz-c*spacing(3)/2;
             direct=direct+c*weights(a)*weights(b)*prod(spacing(1:2))*...
                           axial./(4*pi*(radial+axial.^2).^(3/2));
+
         end
+
     end
+
 end
 symbol=ddf_bounded(npts,spacing);
 field=ddf_cartesian(magn,npts,symbol);
@@ -63,8 +69,10 @@ result=test_close(result,'vacuum padding',reshape(inner,[],3)/mu0,target,1e-11,0
 seed=magn;
 reference=magn;
 for n=1:20
+
     seed=seed+0.005*cross(seed,ddf_cartesian(seed,npts,symbol)/mu0,2);
     reference=reference+0.005*cross(reference,(direct*reference).*[-0.5 -0.5 1],2);
+
 end
 signal=seed(:,1)-1i*seed(:,2);
 oracle=reference(:,1)-1i*reference(:,2);

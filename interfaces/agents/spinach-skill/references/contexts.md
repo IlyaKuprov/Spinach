@@ -117,6 +117,29 @@ context on an imported mesh, needs five phantom pairs on the same pattern:
 
 For imaging flow/diffusion with `parameters.deriv={'fourier'}` and polyadics enabled, `hydrodynamics` retains FFT derivative cores rather than dense matrices. These outputs and the inherited `v2fplanck` flow/diffusion generators are action-only: neither `inflate` nor `full` can materialise them. Disable polyadics when a sparse numeric operator is required. Tensor ordering, physical lengths, and products of first derivatives in `v2fplanck` are unchanged, including even-grid Nyquist treatment. The periodic finite-difference option is unchanged.
 
+### Distant dipolar fields in imaging
+
+For an absolutely referenced one-axis distant-dipolar CRAZED FID, call
+`imaging(spin_system,@crazed_ddf,parameters)` with a periodic uniform grid
+and independently specified equilibrium magnetisation in A/m. The pulse
+sequence recomputes the macroscopic field of the evolving magnetisation;
+its receiver is not the source of that field. Use the ideal `crazed`
+sequence instead when the question is which molecular coherence pathway
+survives a prescribed filter. The two calculations are not alternative
+implementations of the same observable.
+For a matched encode/decode pair, see `ddf_chen_helix` for representing
+the final kick in the receiver and measuring the signed dipolar phase slope.
+
+For finite, overlapping Cartesian gradient and RF segments with feedback,
+use `imaging(spin_system,@ddf_sequence,parameters)`. Specify `parameters.magnetisation` in A/m per group and the local
+`rho_ref` that corresponds to those densities. Groups in a common frame
+share transverse fields; all see the longitudinal field. A zero density
+makes the group a passive reporter. The receiver is set independently.
+Choose the magnetostatic boundary using the field callback and the molecular
+transport boundary with `deriv={'faces','reflecting'}` or `{'faces','periodic'}`,
+a voxel `mask`, and `diff` in m²/s (one value or one per substance). The two need not coincide.
+See `ddf_tracer` for a two-substance setup with separate diffusivities.
+
 ### What the context hands to the sequence
 
 The three or five positional arguments after `parameters` are not always what
@@ -530,22 +553,3 @@ For one orientation, set `parameters.orientation` to a radian Euler triple. For 
 Each orientation runs independent complete dynamics. The task's cce.averaging selects expansion-first averaging or raw-record averaging before expansion with a common cluster family; the observed-only reference participates in both. Hamiltonians are never averaged. Orientations are serial; nested cluster/configuration scheduling may use the existing pool, but becomes serial inside an outer worker.
 
 The clexpn native boundary rejects parameters.sequence, including empty arrays. Use finite_drive, refocusing_train, or a named echo experiment with native physical descriptors; free_evolution is uncontrolled.
-
-For an absolutely referenced one-axis distant-dipolar CRAZED FID, call
-`imaging(spin_system,@crazed_ddf,parameters)` with a periodic uniform grid
-and independently specified equilibrium magnetisation in A/m. The pulse
-sequence recomputes the macroscopic field of the evolving magnetisation;
-its receiver is not the source of that field. Use the ideal `crazed`
-sequence instead when the question is which molecular coherence pathway
-survives a prescribed filter. The two calculations are not alternative
-implementations of the same observable.
-For a matched encode/decode pair, see `ddf_chen_helix` for representing
-the final kick in the receiver and measuring the signed dipolar phase slope.
-
-For finite, overlapping Cartesian gradient and RF segments with feedback,
-use `imaging(spin_system,@ddf_sequence,parameters)`. Declare each source group's
-moment-to-A/m calibration and rotating frame independently of the receiver;
-zero source scale selects a passive reporter, not an undetectable spin.
-Choose the magnetostatic boundary using the field callback and the molecular
-transport boundary using the diffusion operator. The two need not coincide.
-See `ddf_tracer` for a two-substance setup with separate diffusivities.

@@ -17,6 +17,8 @@
 % This comparison kernel is not the cell-integrated Lorentz cavity.
 % To obtain the BlochDDFGalerkin angular-frequency field for scalar
 % k_ddf, multiply the output of ddf_cartesian by -4*pi*k_ddf/mu0.
+%
+% talos@spindynamics.org
 
 function symbol=ddf_regularised(npts,spacing,radius,self_term)
 
@@ -26,7 +28,9 @@ grumble(npts,spacing,radius,self_term);
 % Construct all distinct displacements for a linear convolution
 offsets=cell(1,3);
 for n=1:3
+
     offsets{n}=[0:(npts(n)-1) (1-npts(n)):-1]*spacing(n);
+
 end
 [x,y,z]=ndgrid(offsets{:});
 squared=x.^2+y.^2+z.^2;
@@ -37,7 +41,9 @@ away=(squared>0);
 cos_sq(away)=z(away).^2./squared(away);
 weights=prod(spacing)*(3*cos_sq-1)./(4*pi*(squared+radius^2).^(3/2));
 if strcmp(self_term,'omit')
+
     weights(1)=0;
+
 end
 symbol=real(fftn(weights));
 

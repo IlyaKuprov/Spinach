@@ -11,6 +11,8 @@
 % Outputs:
 %
 %    field  - prod(npts)-by-3 secular rotating-frame field in tesla
+%
+% talos@spindynamics.org
 
 function field=ddf_cartesian(magn,npts,symbol)
 
@@ -21,11 +23,13 @@ grumble(magn,npts,symbol);
 fft_size=size(symbol,1:3);
 field=zeros(size(magn));
 for n=1:3
+
     source=reshape(magn(:,n),npts);
     density=fftn(source,fft_size);
     local=ifftn(symbol.*density,'symmetric');
     local=local(1:npts(1),1:npts(2),1:npts(3));
     field(:,n)=local(:);
+
 end
 
 % Convert to tesla and impose the transverse secular tensor components

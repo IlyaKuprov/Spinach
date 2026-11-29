@@ -14,12 +14,9 @@ result=new_test_result('kernel/ddf_waveform','Finite DDF waveform',...
                        'Compare concurrent RF, gradient, and dipolar evolution with Bloch integration.');
 sys.magnet=1;
 sys.isotopes={'1H'};
-sys.parallel={'processes',1};
-sys.output='hush';
-sys.disable={'hygiene'};
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
-s=basis(create(sys,struct()),bas);
+s=test_spin_system(sys,struct(),bas);
 parameters.npts=[10 10 10];
 parameters.dims=[1 2 3]*1e-3;
 parameters.deriv={'period',3};
@@ -36,14 +33,13 @@ parameters.coil_ph={zeros(parameters.npts)};
 parameters.coil_ph{1}(1,1,8)=1;
 parameters.rlx_ph={ones(parameters.npts)};
 parameters.rlx_op={sparse(numel(z),numel(z))};
-dim=prod(parameters.npts)*numel(z);
-parameters.transport=sparse(dim,dim);
+parameters.rho_ref=z;
 
 % Match the mean to the axial-wave symbol so that feedback is local
 symbol=ddf_periodic(parameters.npts,parameters.dims./parameters.npts,1);
 parameters.field=@(m)ddf_cartesian(m,parameters.npts,symbol);
 density=0.04;
-parameters.scale=density/real(z'*z);
+parameters.magnetisation=density;
 parameters.duration=[2;3;5]*1e-3;
 parameters.steps=[12;18;30];
 parameters.acquire=true(3,1);
@@ -58,12 +54,14 @@ dipolar=gamma*1.25663706127e-6*density;
 moment=[0;0;1];
 expected=zeros(3,1);
 for n=1:3
+
     external=[real(parameters.rf(n));imag(parameters.rf(n));-gamma*coord*parameters.gradient(n,3)];
     rhs=@(~,m)cross(external+[0;0;dipolar*m(3)],m);
     [~,trajectory]=ode45(rhs,[0 parameters.duration(n)],moment,...
                          odeset('AbsTol',1e-12,'RelTol',1e-10));
     moment=trajectory(end,:).';
     expected(n)=real(z'*z)*(moment(1)-1i*moment(2));
+
 end
 result=test_close(result,'three waveform edges',fid,expected,2e-5,0,...
                   'the axial tensor reduces to an Mz-dependent offset for any tilt');
@@ -78,10 +76,30 @@ parameters.steps=160;
 damping=1/(gamma*density*parameters.duration);
 parameters.field=@(m)repmat(damping*[-mean(m(:,2)) mean(m(:,1)) 0],size(m,1),1);
 damped=imaging(s,@ddf_sequence,parameters);
-parameters.scale=0;
+parameters.magnetisation=0;
 control=imaging(s,@ddf_sequence,parameters);
 result=test_close(result,'uniform-coil radiation damping',damped/control,sech(1),...
                   1e-6,0,'an initially transverse moment relaxes as sech(t/T_rd)');
+
+% Check all four refocused transients before taking a magnitude
+parameters.npts=[1 1 4];
+parameters.mask=true(parameters.npts);
+parameters.deriv={'faces','reflecting'};
+parameters.rho0_ph={ones(parameters.npts)};
+parameters.rho0_st={z};
+parameters.coil_ph={ones(parameters.npts)/prod(parameters.npts)};
+parameters.rlx_ph={};
+parameters.rlx_op={};
+parameters.echo_times=[0.018;0.024];
+parameters.t1=0.005;
+parameters.pulse_dur=10e-6;
+parameters.grad_dur=0.002;
+parameters.enc_grad=[0 0 0];
+parameters.max_step=0.002;
+shots=imaging(s,@crazed_echo,parameters);
+expected=-1i*real(z'*z)*[1 0 -1 0];
+result=test_close(result,'raw refocused phase cycle',shots,repmat(expected,2,1),1e-10,0,...
+                  'at zero gradient the four raw shots cancel in the DQ channel');
 
 end
 

@@ -4,6 +4,8 @@
 % comparison is Eq. (13) of https://doi.org/10.1063/1.4721637 for
 % equal angular factors at zero and nonzero spatial frequency. This
 % tests the ideal echo magnitude, not experimental water amplitudes.
+%
+% talos@spindynamics.org
 
 function ddf_crazed_water()
 
@@ -15,7 +17,6 @@ inter.zeeman.scalar={0};
 % Complete spherical tensor basis
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
-sys.parallel={'processes',1};
 
 % Spinach housekeeping
 spin_system=create(sys,inter);
@@ -25,7 +26,6 @@ spin_system=basis(spin_system,bas);
 parameters.dims=0.01;
 parameters.npts=32;
 parameters.deriv={'period',3};
-parameters.u=zeros(parameters.npts,1);
 parameters.diff=0;
 parameters.rlx_ph={};
 parameters.rlx_op={};
@@ -34,8 +34,10 @@ parameters.rlx_op={};
 parameters.spins={'1H'};
 parameters.offset=0;
 parameters.rho_ref=state(spin_system,'Lz','1H');
-parameters.rho0=kron(ones(parameters.npts,1),parameters.rho_ref);
-parameters.coil=kron(ones(parameters.npts,1)/parameters.npts,coil_state(spin_system,'L+','1H'));
+parameters.rho0_ph={ones(parameters.npts,1)};
+parameters.rho0_st={parameters.rho_ref};
+parameters.coil_ph={ones(parameters.npts,1)/parameters.npts};
+parameters.coil_st={coil_state(spin_system,'L+','1H')};
 
 % Set the equilibrium magnetisation by the chosen dipolar time in seconds
 tau_d=0.1;

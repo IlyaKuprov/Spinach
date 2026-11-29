@@ -26,12 +26,9 @@ result=test_close(result,'field null',field/mu0,zeros(2,3),1e-14,0,...
 % Build a single-proton system and calibrate the raw transverse receiver
 sys.magnet=1;
 sys.isotopes={'1H'};
-sys.output='hush';
-sys.parallel={'processes',1};
-sys.disable={'hygiene'};
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
-s=basis(create(sys,struct()),bas);
+s=test_spin_system(sys,struct(),bas);
 parameters=phantom(s,24);
 parameters.flip_angles=[pi/2 0];
 pulse=imaging(s,@crazed_ddf,parameters);
@@ -43,12 +40,14 @@ time=(0:parameters.npoints-1)'/parameters.sweep;
 % Compare the entire complex trajectory including precession direction
 parameters.flip_angles=[pi/3 0];
 for shape=[1/3 0 1]
+
     parameters.demag_factor=shape;
     signal=imaging(s,@crazed_ddf,parameters)/gain;
     rate=10*cos(pi/3)*(3*shape-1)/2;
     target=1i*sin(pi/3)*exp(-1i*rate*time);
     result=test_close(result,sprintf('tilt Nz=%g',shape),...
                       max(abs(signal-target)),0,1e-6,0,'signed uniform precession');
+
 end
 
 % Detect longitudinal magnetisation without changing the source calibration
@@ -72,16 +71,20 @@ parameters=phantom(s,24);
 area=2*pi/(spin('1H')*parameters.dims);
 parameters.flip_angles=[pi/2 pi/2];
 for zcos=[1 0 sqrt(1/3)]
+
     parameters.direction=[sqrt(1-zcos^2) 0 zcos];
     parameters.demag_factor=zcos^2;
     arg=10*(3*zcos^2-1)*time/2;
     for n=1:3
+
         parameters.gradient_areas=area*[1 n];
         target=-(1i)^n*(besselj(n-1,arg)+besselj(n+1,arg))/2;
         signal=imaging(s,@crazed_ddf,parameters)/gain;
         result=test_close(result,sprintf('Bessel order=%d cos=%g',n,zcos),...
                           max(abs(signal-target)),0,1e-5,0,'complex echo in single-pulse units');
+
     end
+
 end
 
 % Detect the encoded harmonic directly with a fixed phase-sensitive coil
@@ -103,7 +106,7 @@ coupling=11;
 inter.zeeman.scalar=num2cell(-2*pi*1e6*shifts/spin('1H'));
 inter.coupling.scalar=cell(2);
 inter.coupling.scalar{1,2}=coupling;
-s=basis(create(sys,inter),bas);
+s=test_spin_system(sys,inter,bas);
 parameters=phantom(s,32);
 parameters.diff=2e-9;
 parameters.flip_angles=[1.1 0.9];
@@ -185,12 +188,14 @@ mom=zeros(16,3);
 rot=zeros(16,16,3);
 H=zeros(4);
 for k=1:3
+
     first=kron(pauli{k},eye(2));
     second=kron(eye(2),pauli{k});
     total=first+second;
     mom(:,k)=total(:);
     rot(:,:,k)=-1i*(kron(eye(4),total)-kron(total.',eye(4)));
     H=H+2*pi*coupling*first*second;
+
 end
 H=H+2*pi*(shifts(1)*first+shifts(2)*second);
 linear=-1i*(kron(eye(4),H)-kron(H.',eye(4)));
@@ -201,14 +206,18 @@ rho=zeros(16,numel(modes));
 rho(:,halfwidth+1)=mom(:,3);
 orders=diag(total)-diag(total).';
 for k=1:2
+
     rho=expm(parameters.flip_angles(k)*rot(:,:,1))*rho;
     pitch=round(parameters.gradient_areas(k)*spin('1H')*parameters.dims/(2*pi));
     for n=1:16
+
         shift=orders(n)*pitch;
         keep=abs(modes-shift)<=halfwidth;
         rho(n,keep)=rho(n,find(keep)-shift);
         rho(n,~keep)=0;
+
     end
+
 end
 
 % Differentiate the Fourier series by a non-circular coefficient convolution
@@ -227,10 +236,13 @@ fid=traj(:,16*halfwidth+(1:16))*conj(coil)/norm(mom(:,3))^2;
         density=reshape(vec,16,[]);
         change=linear*density-density.*decay;
         for a=1:3
+
             coeff=field_scale(a)*weight.*(mom(:,a)'*density);
             change=change+conv2(rot(:,:,a)*density,coeff,'same');
+
         end
         slope=change(:);
+
     end
 
 end

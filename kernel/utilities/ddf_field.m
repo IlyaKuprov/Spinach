@@ -20,6 +20,8 @@
 % The spatial mean sees the sample shape; all nonzero Fourier modes see
 % the modulation direction. This is not a finite-object field solver.
 % See https://doi.org/10.1063/1.4721637 for the underlying physics.
+%
+% talos@spindynamics.org
 
 function field=ddf_field(magn,direction,demag_factor)
 

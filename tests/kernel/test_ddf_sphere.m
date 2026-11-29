@@ -9,9 +9,24 @@
 
 function result=test_ddf_sphere()
 
-% Compare the radial Neumann mode with its continuum decay
+% Set up the diffusion and cavity comparisons
 result=new_test_result('kernel/ddf_sphere','Reflecting sphere',...
                        'Diffusion and cavity fields on refined voxel spheres.');
+
+% Distinguish two faces of a periodic two-cell line from one reflecting face
+mask=true(1,1,2);
+spacing=[1 1 2];
+wall=voxel_laplacian(mask,spacing,'reflecting');
+ring=voxel_laplacian(mask,spacing,'periodic');
+result=test_close(result,'reflecting pair',full(wall),[-1 1;1 -1]/4,0,0,...
+                  'one shared face at two metres spacing');
+result=test_close(result,'periodic pair',full(ring),2*full(wall),0,0,...
+                  'two distinct faces join the same pair of cells');
+mask(1)=false;
+result=test_close(result,'isolated voxel',full(voxel_laplacian(mask,spacing,'periodic')),...
+                  zeros(2),0,0,'masked faces carry zero flux across a periodic seam');
+
+% Compare the radial Neumann mode with its continuum decay
 root=fzero(@(q) sin(q)-q*cos(q),[pi 1.5*pi]);
 errors=zeros(2,1);
 for n=1:2
@@ -27,12 +42,14 @@ for n=1:2
     mode(mask)=sin(root*radius(mask))./(root*radius(mask));
 
     % Propagate the eigenmode with stable explicit conservative fluxes
-    rate=ddf_diffusion(mask,pitch*[1 1 1],1);
+    rate=voxel_laplacian(mask,pitch*[1 1 1],'reflecting');
     duration=1/root^2;
     steps=ceil(12*duration/pitch^2);
     density=mode(:);
     for k=1:steps
+
         density=density+(duration/steps)*(rate*density);
+
     end
     errors(n)=norm(density-exp(-1)*mode(:))/norm(mode(:));
     result=test_close(result,'mass balance',sum(density),sum(mode(:)),1e-11,0,...

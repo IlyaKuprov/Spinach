@@ -11,6 +11,8 @@
 % The result structure contains the complex FIDs and magnitude spectra
 % (indirect frequency x direct frequency x X/XY/XZ), frequency axes (Hz),
 % peak comparison table, and measured and predicted hetero/homo ratios.
+%
+% talos@spindynamics.org
 
 function result=ddf_maxcrazed()
 

@@ -11,6 +11,8 @@
 % Outputs:
 %
 %    symbol       - longitudinal Fourier multiplier for ddf_cartesian()
+%
+% talos@spindynamics.org
 
 function symbol=ddf_periodic(npts,spacing,demag_factor)
 
@@ -20,8 +22,10 @@ grumble(npts,spacing,demag_factor);
 % Assemble reciprocal axes in native FFT order
 axes_k=cell(1,3);
 for n=1:3
+
     modes=-floor(npts(n)/2):(ceil(npts(n)/2)-1);
     axes_k{n}=ifftshift(modes)/(npts(n)*spacing(n));
+
 end
 [kx,ky,kz]=ndgrid(axes_k{:});
 

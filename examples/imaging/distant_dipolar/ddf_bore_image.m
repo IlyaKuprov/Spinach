@@ -27,86 +27,83 @@
 %              (-256:256)/8 image pixels, normalised to unit peak
 %    signal  - complex transverse magnetisation in A/m at the end of
 %              each shot, prod(npts)-by-2, before Fourier encoding
+%
+% talos@spindynamics.org
 
 function [kspace,img,profile,psf,signal]=ddf_bore_image(npts,steps)
 
-% Specify a centred cylinder and an empty bore at X=2 mm
+% Check the input grid before constructing coordinates
 if (~isa(npts,'double'))||(~isequal(size(npts),[1 3]))||(~isreal(npts))||...
    (any(~isfinite(npts(:))))||(any(npts(:)~=fix(npts(:))))||(any(npts(:)<=0))
     error('npts must be a 1-by-3 double row of positive integers.');
+
 end
-if (~isa(steps,'double'))||(~isequal(size(steps),[1 3]))||(~isreal(steps))||...
-   (any(~isfinite(steps(:))))||(any(steps(:)~=fix(steps(:))))||(any(steps(:)<=0))
-    error('steps must be a 1-by-3 double row of positive integers.');
-end
+
+% Voxelise the cylinder with an empty bore at X=2 mm
 spacing=[8 8 10]*1e-3./npts;
 axes_m=cell(1,3);
 for n=1:3
+
     axes_m{n}=((1:npts(n))-(npts(n)+1)/2)*spacing(n);
+
 end
 [x,y,z]=ndgrid(axes_m{:});
 mask=(x.^2+y.^2<0.004^2)&((x-0.002).^2+y.^2>0.001^2);
 
-% Specify water at equilibrium and reflecting diffusion
-gamma=spin('1H');
-m0=1/(gamma*1.25663706127e-6*0.098);
-equilibrium=m0*mask(:);
-rate=ddf_diffusion(mask,spacing,2.15e-9);
-symbol=ddf_bounded(npts,spacing);
-field=@(m) ddf_cartesian(m,npts,symbol);
-rhs=@(m) gamma*cross(m,field(m),2)+rate*m+...
-         [-m(:,1)/0.250 -m(:,2)/0.250 (equilibrium-m(:,3))/0.288];
+% Specify the water phantom, finite gradient areas, and build-up interval
+parameters.isotope='1H';
+gamma=spin(parameters.isotope);
+parameters.magnetisation=1/(gamma*1.25663706127e-6*0.098);
+parameters.diff=2.15e-9;
+parameters.r1=1/0.288;
+parameters.r2=1/0.250;
+parameters.mask=mask;
+parameters.spacing=spacing;
+parameters.gradient_areas=2*pi*[1 2]/(gamma*1e-3);
+parameters.duration=[0.002 0.002 0.030];
+parameters.steps=steps;
+
+% Prepare axial and oblique gratings in the same cylinder
+positions=[z(:) (x(:)+z(:))/sqrt(2)];
+signal=crazed_bloch(parameters,positions);
 
 % Integrate the piecewise-constant voxel model over the readout moments
 freq=(-32:31)'/0.012;
 encode_x=exp(-2i*pi*freq*axes_m{1}).*sinc(freq*spacing(1));
 encode_y=exp(-2i*pi*freq*axes_m{2}).*sinc(freq*spacing(2));
 kspace=zeros(64,64,2);
-signal=zeros(prod(npts),2);
-directions=[0 0 1; 1/sqrt(2) 0 1/sqrt(2)];
-duration=[0.002 0.002 0.030];
-
-% Compare axial and oblique preparations with identical readout
 for n=1:2
 
-    % Wind the grating along the selected preparation axis
-    coord=directions(n,1)*x(:)+directions(n,3)*z(:);
-    magn=[zeros(numel(mask),2) equilibrium];
-    for k=1:3
-
-        % Apply a hard positive X pulse before each finite lobe
-        if k<=2
-            magn(:,2:3)=[-magn(:,3) magn(:,2)];
-            angle=-2*pi*k*coord/(1e-3*steps(k));
-        else
-            angle=zeros(size(coord));
-        end
-        phase=exp(1i*angle/2);
-        dt=duration(k)/steps(k);
-
-        % Split exact gradient rotation around the midpoint torque step
-        for j=1:steps(k)
-            transverse=(magn(:,1)+1i*magn(:,2)).*phase;
-            magn(:,1:2)=[real(transverse) imag(transverse)];
-            magn=magn+dt*rhs(magn+(dt/2)*rhs(magn));
-            transverse=(magn(:,1)+1i*magn(:,2)).*phase;
-            magn(:,1:2)=[real(transverse) imag(transverse)];
-        end
-
-    end
-
     % Fourier encode the projected transverse moment in physical units
-    signal(:,n)=magn(:,1)-1i*magn(:,2);
     density=reshape(signal(:,n),npts);
     kspace(:,:,n)=prod(spacing)*encode_x*sum(density,3)*encode_y.';
 
 end
 
 % Reconstruct on centred pixels and refer both shots to one hard X pulse
-reference=1i*sum(equilibrium)*prod(spacing);
+reference=1i*parameters.magnetisation*nnz(mask)*prod(spacing);
 img=fftshift(fftshift(ifft2(ifftshift(ifftshift(kspace,1),2)),1),2)/reference;
 profile=reshape(img(:,33,:),64,2);
 psf=mean(exp(2i*pi*(-256:256)'*(-32:31)/(8*64)),2);
+
+% Display the absolute projection on the common single-pulse scale
+if nargout==0
+
+    kfigure();
+    titles={'Axial grating','Oblique grating'};
+    for n=1:2
+
+        subplot(1,2,n);
+        imagesc((-32:31)*12/64,(-32:31)*12/64,abs(img(:,:,n)).');
+        axis xy equal tight;
+        kxlabel('X, mm');
+        kylabel('Y, mm');
+        ktitle(titles{n});
+        colorbar();
+
+    end
+
+end
 
 end
 

@@ -36,14 +36,20 @@ mask=(x.^2+y.^2<0.004^2)&(x.^2+(y-0.002).^2>0.001^2);
 weights=zeros(npts);
 [nodes,w]=gaussleg(-0.5,0.5,23);
 for j=1:numel(nodes)
+
     for k=1:numel(nodes)
+
         radial=(dx-spacing(1)*nodes(j)).^2+(dy-spacing(2)*nodes(k)).^2;
         for h=[-1 1]
+
             axial=dz-h*spacing(3)/2;
             weights=weights+h*w(j)*w(k)*prod(spacing(1:2))*...
                             axial./(4*pi*(radial+axial.^2).^(3/2));
+
         end
+
     end
+
 end
 weights(1)=weights(1)+1/3;
 
@@ -85,18 +91,24 @@ for n=1:2
     % Rotate the original gradient with the cylinder around the Z axis
     coord=z(mask);
     if n==2
+
         coord=(y(mask)+z(mask))/sqrt(2);
+
     end
     magn=[zeros(count,2) ones(count,1)];
     for k=1:3
+
         omega=zeros(count,1);
         if k<=2
+
             magn(:,2:3)=[-magn(:,3) magn(:,2)];
             omega=2*pi*k*coord/(1e-3*duration(k));
+
         end
         fun=@(~,m) torque(m,omega,coupling,rate);
         [~,trajectory]=ode45(fun,[0 duration(k)],magn(:),opts);
         magn=reshape(trajectory(end,:),[],3);
+
     end
 
     % Undo the spatial rotation before comparing complex voxel signals
@@ -111,7 +123,9 @@ for n=1:2
     [kx,ky]=ndgrid((-32:31)/0.012);
     moments=zeros(64);
     for j=1:numel(voxels)
+
         moments=moments+voxels(j)*exp(-2i*pi*(kx*x(j)+ky*y(j)));
+
     end
     moments=moments.*sinc(kx*spacing(1)).*sinc(ky*spacing(2));
     oracle=fftshift(ifft2(ifftshift(moments)))/(1i*count);

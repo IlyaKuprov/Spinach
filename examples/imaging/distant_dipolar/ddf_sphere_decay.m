@@ -11,6 +11,8 @@
 % Outputs:
 %    trace      - columns: time (s), voxel and continuum amplitudes
 %    mode_error - relative spatial L2 error at the final time
+%
+% talos@spindynamics.org
 
 function [trace,mode_error]=ddf_sphere_decay(count,radius)
 
@@ -27,7 +29,7 @@ mask=(radii<=radius+eps(radius));
 root=fzero(@(q) sin(q)-q*cos(q),[2*pi 2.5*pi]);
 mode=sinc((root/(pi*radius))*radii(mask));
 density=0.1*mode;
-rate=ddf_diffusion(mask,[1 1 1]/count,1e-3);
+rate=1e-3*voxel_laplacian(mask,[1 1 1]/count,'reflecting');
 rate=rate(mask,mask)-speye(nnz(mask))/5;
 
 % Match the archive step unless refinement requires explicit substeps
@@ -37,14 +39,29 @@ times=(0:200)'*step;
 trace=[times zeros(size(times)) 0.1*exp(-(1e-3*(root/radius)^2+1/5)*times)];
 trace(1,2)=0.1;
 for n=2:numel(times)
+
     for k=1:substeps
+
         density=density+(step/substeps)*(rate*density);
+
     end
     trace(n,2)=(mode'*density)/(mode'*mode);
+
 end
 
 % Compare the complete local magnetisation, not its radial projection alone
 mode_error=norm(density-trace(end,3)*mode)/norm(trace(end,3)*mode);
+
+% Compare the projected amplitudes when running the example interactively
+if nargout==0
+
+    kfigure();
+    plot(times,trace(:,2:3));
+    kxlabel('time, s');
+    kylabel('mode amplitude');
+    klegend('voxel model','continuum');
+
+end
 
 end
 

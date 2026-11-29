@@ -9,23 +9,28 @@
 % dipolar-on/off complex echo ratios (time x tip x direction, axial then
 % magic angle). omega contains their phase slopes (rad/s, tip x direction);
 % offset_omega is the phase slope of a separate +1 Hz offset control.
+%
+% talos@spindynamics.org
 
 function result=ddf_chen_helix()
 
-% Spherical water and its reported dipolar time
+% Water protons at resonance
 sys.magnet=7;
 sys.isotopes={'1H'};
-sys.parallel={'processes',1};
-sys.output='hush';
-sys.disable={'hygiene'};
 tau_d=0.130;
-gamma=spin('1H');
-magn=1/(gamma*1.25663706127e-6*tau_d);
+inter.zeeman.scalar={0};
 
-% Spinach housekeeping
+% Basis set
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
-spin_system=basis(create(sys,struct()),bas);
+
+% Spinach housekeeping
+spin_system=create(sys,inter);
+spin_system=basis(spin_system,bas);
+
+% Set equilibrium magnetisation from the reported dipolar time
+gamma=spin('1H');
+magn=1/(gamma*spin_system.tols.mu0*tau_d);
 
 % Encode one turn of the helix in an ideal periodic cell
 parameters.npts=16;

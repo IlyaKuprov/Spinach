@@ -17,12 +17,9 @@ result=new_test_result('kernel/ddf_pgse','Finite gradient diffusion',...
                        'Test evolution during rectangular lobes with feedback off.');
 sys.magnet=9.4;
 sys.isotopes={'1H'};
-sys.parallel={'processes',1};
-sys.output='hush';
-sys.disable={'hygiene'};
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
-s=basis(create(sys,struct()),bas);
+s=test_spin_system(sys,struct(),bas);
 
 % Barros doped-water diffusivity with diagnostic rectangular pulse timings
 diffusivity=2.15e-9;
@@ -35,7 +32,8 @@ target=exp(-diffusivity*wave_number^2*(separation-delta/3));
 % Prepare a transverse state and a balanced pair without RF refocusing
 parameters.groups={1};
 parameters.frames=1;
-parameters.scale=0;
+parameters.magnetisation=0;
+parameters.rho_ref=state(s,'Lz',1);
 parameters.field=@(magn)zeros(size(magn));
 parameters.duration=[delta;separation-delta;delta];
 parameters.steps=ones(3,1);
@@ -43,8 +41,8 @@ parameters.acquire=[false;false;true];
 parameters.rf=zeros(3,1);
 parameters.spins={'1H'};
 parameters.offset=0;
-parameters.diff=0;
-parameters.deriv={'period',3};
+parameters.diff=diffusivity;
+parameters.deriv={'faces','reflecting'};
 parameters.rho0_st={state(s,'Lx','1H')};
 parameters.coil_st={coil_state(s,'L+','1H')};
 parameters.rlx_ph={};
@@ -52,14 +50,14 @@ parameters.rlx_op={};
 
 % Rotate the slab and receiver together from transverse to axial encoding
 for axis_id=[1 3]
+
     parameters.npts=[10 10 10];
     parameters.npts(axis_id)=60;
     spacing=2e-6;
     parameters.dims=spacing*parameters.npts;
     mask=true(parameters.npts);
     parameters.rho0_ph={double(mask)};
-    rate=ddf_diffusion(mask,parameters.dims./parameters.npts,diffusivity);
-    parameters.transport=1i*kron(rate,speye(s.bas.offsets(end)));
+    parameters.mask=mask;
 
     % Detect the interior, five diffusion lengths from the reflecting walls
     centre={':',':',':'};
@@ -86,6 +84,7 @@ for axis_id=[1 3]
     lattice=exp(2*diffusivity*area/spacing^2);
     result=test_close(result,sprintf('axis %d, lattice oracle',axis_id),...
                       ratio,lattice,2e-6,0,'separate spatial error from propagation error');
+
 end
 
 end

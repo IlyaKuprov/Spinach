@@ -17,20 +17,20 @@ result=new_test_result('kernel/cce_noise','Additive bath noise',...
 sys.isotopes={'1H','1H','1H'};
 sys.magnet=0;
 sys.output='hush';
+sys.tols.cce_atol=1e-8;
+sys.tols.cce_rtol=1e-8;
+sys.tols.cce_mem=1e8;
 inter.zeeman.scalar={0,0,0};
 inter.coupling.scalar=cell(3);
 s=create(sys,inter);
 s.inter.zeeman.matrix{2}(3,3)=1.3;
 s.inter.zeeman.matrix{3}(3,3)=0.7;
-s.inter.coupling.matrix{2,3}=diag([0.4 0.5 0.9]);
+s=cce_test_write(s,[2 3],diag([0.4 0.5 0.9]));
 p=struct('observed',1,'output','correlation','times',linspace(0,2,31),...
          'orientation',[0 0 0]);
 p.cce=struct('bath_spins',[2 3],'expansion','standard','order',2,...
              'interaction_cutoff',Inf,'meanfield','none');
-p.cce.graph=struct('mode','complete');
-p.cce.bath_state=struct('mode','mixed_product');
 p.transition=struct('spins',1,'alpha',[1;0],'beta',[0;1]);
-p.cce.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',1e8);
 x=[0 1;1 0]/2;
 y=[0 -1i;1i 0]/2;
 z=diag([1 -1])/2;
@@ -49,7 +49,8 @@ result=test_close(result,'C7 numerical check',r,reference,1e-12,1e-12,'Full-orde
 exact_error=max(abs(r-reference));
 
 % Honour an explicitly supplied bath state independently of parameter defaults
-model=cce_compile(s,p,'labframe');
+model_p=cce_options(s,p,@cce_compile,'labframe');
+model=cce_compile(s,model_p,'labframe');
 state_parameters=diagnostics.parameters;
 state_parameters.rho0=eye(2)/2;
 ensemble=diagnostics.ensemble;
@@ -57,8 +58,7 @@ spin_config=rmfield(ensemble.spin_config(1),'assignment');
 observed_state=diag([0 1]);
 spin_config.bath_rho={diag([0.8 0.2]),[1 1;1 1]/2};
 spin_config.expectations=[0 0 0.3;0.5 0 0];
-contract=cce_capabilities(@noise_correlation);
-schedule=struct('pulse_sequence',@noise_correlation,'contract',contract);
+schedule=@noise_correlation;
 cluster=struct('id',1,'sites',[2 3]);
 rho=kron(spin_config.bath_rho{1},spin_config.bath_rho{2});
 
@@ -66,9 +66,9 @@ rho=kron(spin_config.bath_rho{1},spin_config.bath_rho{2});
 q=state_parameters;
 q.rho0=observed_state;
 q.times=linspace(0,1,128);
-local=cce_subsystem(model,cluster.sites,spin_config,[]);
-[ham,R,K,q]=cce_generators(local,q,[]);
-q.cce.numerics.max_memory_bytes=4096;
+local=cce_subsystem(model,model_p,cluster.sites,spin_config,[]);
+[ham,R,K,local]=cce_generators(local,q,[]);
+local.tols.cce_mem=4096;
 refused=false;
 try
     noise_correlation(local,q,ham,R,K);
@@ -82,7 +82,7 @@ for ordering={'ordered','symmetrized'}
     q.rho0=observed_state;
     q.noise.ordering=ordering{1};
     q.noise.connected=true;
-    raw=contract.evaluator(model,cluster,spin_config,schedule,q);
+    raw=cce_evaluate(model,cluster,spin_config,schedule,q);
     supplied_reference=zeros(numel(p.times),1);
     for k=1:numel(p.times)
         U=expm(-1i*H*p.times(k));
@@ -101,7 +101,7 @@ for ordering={'ordered','symmetrized'}
 end
 
 % Check factorisation into independent connected single-spin correlations
-s.inter.coupling.matrix{2,3}=zeros(3);
+s=cce_test_write(s,[2 3],zeros(3));
 p.cce.order=1;
 first=clexpn(s,@noise_correlation,p,'labframe');
 p.cce.order=2;
@@ -111,7 +111,7 @@ result=test_close(result,'C7 numerical check',first,reference,1e-12,1e-12,'Disco
 result=test_close(result,'C7 numerical check',second,first,1e-12,1e-12,'Disconnected pair cumulant vanishes.');
 
 % Exercise unequal-time quantum ordering in a polarised bath
-p.cce.bath_state=struct('mode','explicit_product','rho',{{diag([0.8 0.2]),eye(2)/2}});
+p.bath_state={diag([0.8 0.2]),eye(2)/2};
 p.noise.terms=struct('support',2,'operator',x);
 ordered=clexpn(s,@noise_correlation,p,'labframe');
 reference=(cos(1.3*p.times(:))+0.6i*sin(1.3*p.times(:)))/4;
@@ -128,8 +128,9 @@ result=test_close(result,'C7 numerical check',classical,repmat(0.16,numel(p.time
 
 % Retain classical ensemble variance in a sampled connected correlation
 q=p;
-q.cce.bath_state=struct('mode','sampled','samples',64,'seed',31,...
-                        'basis','uniform','probabilities','uniform');
+q=rmfield(q,'bath_state');
+q.bath_samples=64;
+q.bath_seed=31;
 q.rho0=eye(2)/2;
 [~,diagnostics]=clexpn(s,@noise_correlation,q,'labframe');
 ensemble=diagnostics.ensemble;
@@ -176,32 +177,8 @@ fprintf('R1236 sampled covariance %.16g; empirical variance %.16g.\n',...
 fprintf('Noise full-order error %.3g; quantum ordering error %.3g\n',...
         exact_error,max(abs(ordered-reference)));
 
-% Refuse routing a master-equation request through the noise evaluator
-q=p;
-q.rho0=ones(2)/2;
-q.cce.basis=struct('formalism','zeeman-liouv');
-clean=rmfield(q,'noise');
-clean.output='signal';
-model=cce_compile(s,clean,'labframe');
-model.formalism='zeeman-liouv';
-q.cce=model.parameters.cce;
-contract=cce_capabilities(@noise_correlation);
-schedule=struct('pulse_sequence',@free_evolution,'contract',cce_capabilities(@free_evolution));
-cluster=struct('id',uint64(1),'sites',[2 3]);
-foreign_config=struct('bath_ids',[2 3],'bath_rho',{p.cce.bath_state.rho},'weight',1);
-rejected=false;
-try
-    contract.evaluator(model,cluster,foreign_config,schedule,q);
-catch exception
-    rejected=strcmp(exception.identifier,'clexpn:noise');
-    fprintf('Foreign experiment validation: %s: %s\n',exception.identifier,exception.message);
-end
-result=test_true(result,'Noise evaluator rejects foreign method',rejected,...
-                 'Direct evaluator calls must not silently use Hamiltonian noise dynamics for a master-equation method.');
-
 % Reject non-Hermitian bath operators independently of their physical units
 q=p;
-q.cce.graph=struct('mode','complete');
 q.noise.terms(1).operator=1e-20*[0 1;0 0];
 rejected=false;
 try
@@ -218,8 +195,7 @@ fprintf('R6 scaled noise rejection %d\n',rejected);
 s=create(sys,inter);
 p.cce.order=2;
 p.times=[0 0.3 0.8];
-p.cce.graph=struct('mode','coupling','threshold',0);
-p.cce.bath_state=struct('mode','explicit_product','rho',{{diag([1 0]),diag([1 0])}});
+p.bath_state={diag([1 0]),diag([1 0])};
 p.noise=struct('ordering','ordered','connected',false,'manifold','bath_only',...
                'terms',struct('support',{2,3},'operator',{z,z}));
 uncoupled=clexpn(s,@noise_correlation,p,'labframe');
@@ -257,8 +233,9 @@ for ordering={'ordered','symmetrized'}
 end
 
 % Preserve cross-site covariance of the actual finite sampled mixture
-p.cce.bath_state=struct('mode','sampled','samples',16,'seed',31,...
-                        'basis','uniform','probabilities','uniform');
+p=rmfield(p,'bath_state');
+p.bath_samples=16;
+p.bath_seed=31;
 p.noise.connected=true;
 p.rho0=eye(2)/2;
 [~,diagnostics]=clexpn(s,@noise_correlation,p,'labframe');

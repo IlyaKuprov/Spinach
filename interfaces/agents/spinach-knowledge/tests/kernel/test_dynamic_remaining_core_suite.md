@@ -5,6 +5,10 @@ for deterministic utility contracts that are not covered by more specialised
 suites. Failed assertions are retained in the result rather than silently
 accepted.
 
+The isotope substitution checks cover matrix and scalar pair couplings, removal
+of quadratic self-couplings, substitution without coupling data, and rejection
+of a zero-gamma source isotope.
+
 The physical checks cover adiabatic elimination and its induced relaxation,
 interaction-frame transformations, dipolar geometry and units, isotope
 rescaling, and magnetic pumping. The Clebsch–Gordan check uses the shared
@@ -21,3 +25,5 @@ compiled fixtures use per-substance descriptors and offsets.
 
 The source test retains the exact fixtures and tolerances; this entry records
 the guarantees rather than duplicating that executable specification.
+
+The point-dipole fixture checks both directed proximity keys and one half-weight tensor.

@@ -1,5 +1,6 @@
 % Test: kernel/cce_examples | Native CCE examples and independent references
-% Smoke and independent-reference checks for the CCE application examples. Syntax:
+% Independent-reference checks for compact CCE calculations and signature
+% checks for public CCE figures. Syntax:
 %
 %                    [result,reference_capture]=test_cce_examples()
 %
@@ -15,22 +16,34 @@
 
 function [result,reference_capture]=test_cce_examples()
 
-% Make the CCE examples available for the duration of this test
+% Initialise the standard test record
+result=new_test_result('kernel/cce_examples','CCE application examples',...
+                       'Compact calculations and independently evaluated small limits.');
+reference_capture=struct();
+
+% Verify the public figure signatures without running the calculations
+root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+example_dir=fullfile(root,'examples','cce');
+files=dir(fullfile(example_dir,'*.m'));
+result=test_true(result,'Public CCE figures present',~isempty(files),...
+                 'Discover the public MATLAB entry points, not private helpers.');
 saved_path=path;
 path_cleanup=onCleanup(@() path(saved_path));
-root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
-addpath(fullfile(root,'examples','cce'));
+addpath(example_dir);
+for n=1:numel(files)
 
-% Initialise the standard test record and preserve figure visibility
-result=new_test_result('kernel/cce_examples','CCE application examples',...
-                       'Runnable categories and independently evaluated small limits.');
-reference_capture=struct();
-visibility=get(groot,'defaultFigureVisible');
-cleanup=onCleanup(@() set(groot,'defaultFigureVisible',visibility));
-set(groot,'defaultFigureVisible','off');
+    % Require unambiguous resolution to a zero-input, zero-output function
+    [~,name]=fileparts(files(n).name);
+    public_file=fullfile(example_dir,files(n).name);
+    result=test_true(result,[name ' public signature'],...
+                     strcmp(which(name),public_file)&&nargin(name)==0&&nargout(name)==0,...
+                     'The public example presents figures without accepting or returning data.');
+
+end
+clear('path_cleanup');
 
 % Pair stable reference keys with the compact calculations that produce them
-cases={'cce_single_nucleus', @cce_single_nucleus;...
+cases={'cce_single_nucleus', @cce_one_nucleus;...
        'cce_nv_diamond', @cce_nv_four_spin;...
        'cce_sip_donor', @cce_sip_small;...
        'cce_sic_divacancy', @cce_sic_small;...
@@ -40,12 +53,12 @@ cases={'cce_single_nucleus', @cce_single_nucleus;...
        'gcce_votpp', @votpp_density_case;...
        'cce_erbium_cawo4', @cce_erbium_cawo4_small;...
        'gcce_highspin_siv', @cce_siv_three_spin;...
-       'cce_hbn_quadrupoles', @cce_hbn_quadrupoles;...
-       'cce_polarized_bath', @cce_polarized_bath;...
+       'cce_hbn_quadrupoles', @cce_hbn_small;...
+       'cce_polarized_bath', @cce_polarised_small;...
        'gcce_two_centres', @fixture_cce_two;...
-       'gcce_finite_drive', @gcce_finite_drive;...
-       'cce_deer_bandwidth', @cce_deer_bandwidth;...
-       'cce_noise_spectrum', @cce_noise_spectrum;...
+       'gcce_finite_drive', @gcce_drive_small;...
+       'cce_deer_bandwidth', @cce_deer_small;...
+       'cce_noise_spectrum', @cce_noise_small;...
        'mecce_dissipative_bath', @mecce_density_case;...
        'cce_methyl_molecular', @fixture_cce_methyl;...
        'cce_molecular_powder', @fixture_cce_powder};
@@ -108,11 +121,7 @@ for n=1:size(cases,1)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,8*pi/abs(omega),101);
-
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-9,'rtol',1e-9,'max_memory_bytes',2^28);
 
                 % Run CCE and calculate an independent analytic echo
                 ref_result=struct('value',answer,'times',ref_params.times(:),'valid',true(size(answer)));
@@ -206,7 +215,6 @@ for n=1:size(cases,1)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=1e-3*[0 0.012500000000000001 0.025000000000000001 0.037500000000000006 0.050000000000000003 0.0625 ...
                                        0.075000000000000011 0.087500000000000008 0.10000000000000001 0.1125 0.125 ...
                                        0.13750000000000001 0.15000000000000002 0.16250000000000001 0.17500000000000002 0.1875 ...
@@ -217,9 +225,6 @@ for n=1:size(cases,1)
                                        0.45000000000000001 0.46250000000000002 0.47500000000000003 0.48750000000000004 0.5];
                 a=ref_params.transition.alpha;
                 b=ref_params.transition.beta;
-
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-3,'rtol',1e-3,'max_memory_bytes',2^28);
 
                 % The projected PyCCE signal uses the same fixed physical receiver
                 ref_result=struct('value',answer,'times',ref_params.times(:),'valid',true(size(answer)));
@@ -294,7 +299,7 @@ for n=1:size(cases,1)
                 % Compile physical metadata without a full-bath basis
                 spin_system=create(sys,inter);
 
-                % Projected observed-spin Hahn signal and a complete small-bath graph
+                % Projected observed-spin Hahn signal for the small bath
                 ref_params.observed_spins=1;
                 ref_params.bath_spins=2:3;
                 ref_params.expansion='standard';
@@ -307,11 +312,7 @@ for n=1:size(cases,1)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,200e-6,41);
-
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-3,'rtol',1e-3,'max_memory_bytes',2^28);
 
                 % Keep the electron and its nitrogen in the same physical group
                 ref_params.expansion='partition';
@@ -430,6 +431,9 @@ for n=1:size(cases,1)
                 sys.isotopes={'E','E','E','E'};
                 sys.output='hush';
                 sys.parallel={'local',1};
+                sys.tols.cce_atol=1e-5;
+                sys.tols.cce_rtol=1e-5;
+                sys.tols.cce_mem=2^28;
 
                 % Coordinates in Angstrom, zero electron g, nuclear shifts in ppm
                 inter.coordinates={[0 0 0];[20 0 0];[21 0 0];[0 30 0]};
@@ -456,7 +460,7 @@ for n=1:size(cases,1)
                 % Compile physical metadata without a full-bath basis
                 spin_system=create(sys,inter);
 
-                % Projected observed-spin Hahn signal and a complete small-bath graph
+                % Projected observed-spin Hahn signal for the small bath
                 ref_params.observed_spins=1;
                 ref_params.bath_spins=2:4;
                 ref_params.expansion='standard';
@@ -469,11 +473,7 @@ for n=1:size(cases,1)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,200e-6,41);
-
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-5,'rtol',1e-5,'max_memory_bytes',2^28);
 
                 % Freeze the strongly coupled pair as one partition
                 ref_params.expansion='partition';
@@ -492,8 +492,7 @@ for n=1:size(cases,1)
                 full_parameters.order=3;
                 native_parameters=struct('observed',1,'times',ref_params.times,...
                                          'transition',struct('spins',1,'ms',[1/2 -1/2]),...
-                                         'cce',struct('bath_spins',2:4,'order',3,'approximation','projected',...
-                                                      'graph',ref_params.graph,'numerics',ref_params.numerics));
+                                         'cce',struct('bath_spins',2:4,'order',3,'approximation','projected'));
                 [full_result.value,full_diagnostics]=clexpn(spin_system,@hahn_echo,native_parameters,'labframe');
                 ref_result.reference_error=max(abs(ref_result.value-full_result.value));
                 fprintf('Partition/full-order maximum difference: %.3g (same Hamiltonian).\n',...
@@ -1604,10 +1603,7 @@ for n=1:size(cases,1)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,200e-6,31);
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^28);
 
                 % Run full order for the small bath, retaining all observed density-matrix off-diagonal elements
                 ref_result=diagnostics.reduction;
@@ -1744,10 +1740,7 @@ for n=1:size(cases,1)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,200e-6,31);
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^28);
                 jump=[0 1;0 0];
                 rate=3000;
                 ref_params.jumps=struct('support',2,'operator',jump,'rate',rate);
@@ -1912,7 +1905,7 @@ for n=1:size(cases,1)
                     h=h+tensor(3,a)*operators{j,a};
                 end
                 for k=j:3
-                    tensor=spin_system.inter.coupling.matrix{j,k};
+                    tensor=cce_test_read(spin_system,[j k]);
                     if isempty(tensor)
                         continue;
                     end
@@ -1967,6 +1960,9 @@ for n=1:size(cases,1)
         sys.isotopes={'E','1H','1H'};
         sys.output='hush';
         sys.parallel={'local',1};
+        sys.tols.cce_atol=1e-8;
+        sys.tols.cce_rtol=1e-8;
+        sys.tols.cce_mem=2^28;
         inter.zeeman.matrix={zeros(3),zeros(3),zeros(3)};
         inter.coupling.matrix=cell(3);
         inter.coupling.matrix{1,2}=[0 0 0;0 0 0;15000 0 8000].';
@@ -1975,10 +1971,9 @@ for n=1:size(cases,1)
         spin_system=create(sys,inter);
 
         % The same physical populations, averaged exhaustively rather than sampled
-        ref_params=diagnostics.parameters;
+        ref_params=rmfield(diagnostics.parameters,{'bath_samples','bath_seed','bath_probs'});
         population=[0.8;0.2];
-        ref_params.cce.bath_state=struct('mode','explicit_product',...
-                                         'rho',{{diag(population),diag(population)}});
+        ref_params.bath_state={diag(population),diag(population)};
         [exact,exact_diagnostics]=clexpn(spin_system,@hahn_echo,ref_params,'labframe');
         sampling_error=max(abs(answer-exact));
         snapshot=struct('population',population,'exact',exact,...
@@ -2083,8 +2078,7 @@ for n=1:size(cases,1)
                           'The normalized initial Hahn signal is unity.');
 
     end
-    fprintf('Example %s completed in %.3f s.\n',name,toc(started));
-    close all;
+    fprintf('Fixture %s completed in %.3f s.\n',name,toc(started));
 
 end
 

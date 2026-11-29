@@ -6,14 +6,9 @@
 % unit time for each of the two jumps on each site. The blue markers are
 % digitised from the paper's full-bath calculation, not simulated here.
 %
-% Syntax: [coherence,times]=mecce_dissipative_bath()
-%
-% coherence is a 201-by-5 array of normalised coherence magnitudes, with
-% ME-CCE orders in columns. times is a row of 201 plotted time coordinates.
-%
 % ilya.kuprov@weizmann.ac.il
 
-function [coherence,times]=mecce_dissipative_bath()
+function mecce_dissipative_bath()
 
 % Central-spin and periodic nearest-neighbour bath couplings from Table S1
 probe_coupling=[1.023643 1.900927 0.288319 1.897299 0.623663 0.846653 ...
@@ -28,7 +23,6 @@ neighbours=[sites(2:end) sites(1)];
 sys.magnet=0;
 sys.isotopes=[{'E'} repmat({'13C'},1,nbath)];
 sys.output='hush';
-sys.parallel={'processes',1};
 inter.zeeman.matrix=repmat({zeros(3)},1,nbath+1);
 inter.coupling.matrix=cell(nbath+1);
 for n=1:nbath
@@ -39,9 +33,16 @@ for n=1:nbath
 
 end
 
-% Neel product state and equal raising and lowering jump rates
-configuration.bath_ids=sites;
-configuration.bath_rho=repmat({diag([1 0]),diag([0 1])},1,nbath/2);
+% Allow for accumulated error in the order-five product and its denominator
+sys.tols.cce_atol=1e-7;
+sys.tols.cce_rtol=1e-8;
+sys.tols.cce_mem=2^29;
+
+% Spinach housekeeping
+spin_system=create(sys,inter);
+
+% Néel product state and equal raising and lowering jump rates
+bath_rho=repmat({diag([1 0]),diag([0 1])},1,nbath/2);
 jumps=repmat(struct('support',0,'operator','L+','rate',0.01),1,2*nbath);
 for n=1:nbath
 
@@ -52,64 +53,38 @@ for n=1:nbath
 
 end
 
-% Compile the projected model with frozen exterior Néel fields
+% Projected free induction of the central spin in the relaxing bath
 times=0:0.1:20;
 parameters.observed=1;
 parameters.transition=struct('spins',1,'ms',[0.5 -0.5]);
 parameters.times=times;
 parameters.output='signal';
-parameters.cce.approximation='projected';
+parameters.bath_state=bath_rho;
+parameters.bath_jumps=jumps;
+
+% Periodic segments of the ring in a frozen exterior Néel state
+parameters.cce.expansion='periodic_segments';
+parameters.cce.order=5;
 parameters.cce.meanfield='static';
-parameters.cce.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^28);
-spin_system=create(sys,inter);
-model=cce_compile(spin_system,parameters,'labframe');
-model.formalism='zeeman-liouv';
-parameters=model.parameters;
+parameters.cce.approximation='projected';
 
-% Propagate each contiguous segment, with jumps active only on retained sites
-coherence=zeros(numel(times),5);
-shorter=ones(numel(times),1);
-for n=1:5
-
-    % Compute the twelve raw segment signals at this expansion order
-    segments=zeros(numel(times),nbath);
-    for k=1:nbath
-
-        % Build the native projected GKSL generator for the selected physical sites
-        retained=sites(mod(k-1+(0:n-1),nbath)+1);
-        parameters.bath_jumps=jumps(ismember([jumps.support],retained));
-        subsystem=cce_subsystem(model,retained,configuration,[]);
-        [H,R,K,cluster_params]=cce_generators(subsystem,parameters,[]);
-
-        % Keep the local-jump Liouvillian sparse during exponential action
-        H.left=sparse(H.left);
-        H.right=sparse(H.right);
-        H.dissipator=sparse(H.dissipator);
-        segments(:,k)=free_evolution(subsystem,cluster_params,H,R,K);
-
-    end
-
-    % Only maximal segments and their adjacent overlaps survive on the ring
-    segment_product=prod(segments,2);
-    coherence(:,n)=abs(segment_product./shorter);
-    shorter=segment_product;
-
-end
+% Simulation
+[~,details]=clexpn(spin_system,@free_evolution,parameters,'labframe');
+coherence=abs(reshape(details.reduction.by_order(:,1,2:end),numel(times),[]));
 
 % Plot the five ME-CCE curves and the published exact marker centres
 exact=readmatrix(fullfile(fileparts(mfilename('fullpath')),...
                           'mecce_dissipative_bath_exact.csv'));
 kfigure();
-main_axes=gca();
 lines=plot(times,coherence);
 hold on;
 exact_markers=plot(exact(:,1),exact(:,2),'.','Color',[0 0.65 0.78]);
-xlabel('Time (published units)');
-ylabel('Coherence');
+kxlabel('Time ($2\pi/\langle a_j\rangle$)');
+kylabel('Coherence');
 xlim([0 20]);
 ylim([0 1.03]);
 klegend([lines;exact_markers],{'ME-CCE1','ME-CCE2','ME-CCE3',...
-                             'ME-CCE4','ME-CCE5','Exact (published)'},...
+                             'ME-CCE4','ME-CCE5','Exact (digitised)'},...
         'Location','southwest');
 kgrid();
 
@@ -118,9 +93,8 @@ kgrid();
 inset=axes('Position',[0.58 0.59 0.29 0.29]);
 plot(inset,exact(:,1),coherence(exact_idx,:)-exact(:,2));
 xlim(inset,[0 20]);
-ylim(inset,[-0.1 0.2]);
-ylabel(inset,'\Delta');
-axes(main_axes);
+ylim(inset,[-0.1 0.1]);
+kylabel(inset,'$\Delta$');
 
 end
 

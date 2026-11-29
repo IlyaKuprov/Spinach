@@ -170,7 +170,7 @@ dissipator is completely positive by construction. `R2>=R1/2` is enforced on
 thermodynamic grounds here and on every Weizmann and Nottingham rate pair.
 The Weizmann matrices `inter.weiz_r1d` and `inter.weiz_r2d` are
 nspins-by-nspins and non-negative, carrying longitudinal flip-flop and
-transverse ZZ cross-relaxation respectively.
+transverse ZZ cross-relaxation respectively. The compiled tables contain nonzero `{from,to,rate}` records; R2d does not require an R1d record for the same pair, and neither table contributes diagonal rates to the cross-relaxation operator.
 
 `inter.damp_rate` is a real scalar or a 3x3 matrix with non-negative
 eigenvalues, in hertz. Given Euler angles it is projected onto the
@@ -199,7 +199,7 @@ inter.srfk_mdepth{1,4}=20;    % RMS modulation depth, Hz
 giving the exponential components of the correlation function.
 `inter.srfk_mdepth` is an nspins-by-nspins cell array of empty matrices or
 non-negative scalars in hertz, the root mean square modulation depth of the
-corresponding coupling, with zero diagonal. The coupling Hamiltonian is
+corresponding coupling, with zero diagonal. The compiled table stores nonempty depths (including explicit zeros) as `{from,to,depth}` records. The coupling Hamiltonian is
 rebuilt with the couplings replaced by their modulation depths and
 integrated against the background Hamiltonian; the Redfield validity
 condition is retested against each `srfk_tau_c{n}(2)`.
@@ -453,6 +453,39 @@ observable is symmetric under the corresponding reflections; antisymmetric
 interaction components or tensors that do not share principal axes need the
 full sphere.
 
+### Checking a reduced grid
+
+Establish a hemisphere or octant reduction for the signal itself, and test
+grid convergence separately; neither follows from the other.
+
+1. Write down the complete Hamiltonian, the tensor frames, the initial and
+   detection states, and the angles the grid integrates. Equal energy
+   levels at two orientations do not make the signals equal: the
+   transition intensities must agree as well.
+2. Find the symmetry operations. For one quadrupolar nucleus in a magnetic
+   field, with the tensor specified in its principal axis frame, each of
+   the three pi rotations about the principal axes reverses two components
+   of the field direction, and time reversal reverses all three. The eight
+   sign combinations are then equivalent and an octant suffices; an axial
+   tensor needs `betas` only. A second tensor with different principal
+   axes removes the octant equivalence. The `_oct` grids sample `betas`
+   and `gammas` within a quarter turn of zero, so the octant argument
+   holds only when the principal axes coincide with the frame in which
+   the interactions are specified.
+3. Test pointwise before averaging. Build a small Hilbert-space reference
+   from `pauli` and `eeqq2nqi`, keeping the non-secular terms, pick random
+   field directions, apply the sign combinations, and compare transition
+   frequencies and intensities. Sum the intensities over degenerate levels
+   before comparing them.
+4. Add a negative control: a deliberately non-coaxial tensor must make the
+   same test fail.
+5. Converge the reduced grid on its own by going to the next grid up.
+   Agreement between sphere and octant results shows the symmetry, not the
+   quality of the quadrature.
+6. Repeat the test on the full preparation, evolution, and detection
+   signal before carrying a reduction found for a weak-excitation spectrum
+   over to a finite-pulse experiment.
+
 For a quick check `rep_2ang_100pts_sph` shows whether a lineshape is roughly
 right; `rep_2ang_800pts_sph` is the commonest choice across the examples and
 a sensible default; `rep_2ang_6400pts_sph` and above are for converged
@@ -482,4 +515,4 @@ rather than `inter.tau_c`, the latter being read only by Redfield theory.
 
 ## Explicit point-to-point flux relaxation
 
-Set inter.relaxation={'redfield','flux'} (or select 'flux' alone) and supply inter.flux_rate and inter.flux_type. These user fields are stored as spin_system.rlx.flux_rate and spin_system.rlx.flux_type; flux is not chemistry-owned. Rates alone do not activate flux: relaxation calls rlx_flux(spin_system) only when 'flux' is selected in spin_system.rlx.theories. With flux disabled, no point-to-point contribution is added. When enabled, it is appended exactly once after retention and thermalisation. Imaging does not inject flux; callers supply the complete relaxation operator R.
+Set inter.relaxation={'redfield','flux'} (or select 'flux' alone) and supply inter.flux_rate and inter.flux_type. The nonzero entries of the input matrix become `{source,destination,rate}` rows in spin_system.rlx.flux_rate, including diagonal bath rates, and the selector is stored in spin_system.rlx.flux_type; flux is not chemistry-owned. Rates alone do not activate flux: relaxation calls rlx_flux(spin_system) only when 'flux' is selected in spin_system.rlx.theories. With flux disabled, no point-to-point contribution is added. When enabled, it is appended exactly once after retention and thermalisation. Imaging does not inject flux; callers supply the complete relaxation operator R.

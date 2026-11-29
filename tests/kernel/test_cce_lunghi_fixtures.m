@@ -47,6 +47,9 @@ for case_id=1:2
     sys.output='hush';
     sys.disable={'hygiene'};
     sys.parallel={'local',1};
+    sys.tols.cce_atol=1e-8;
+    sys.tols.cce_rtol=1e-8;
+    sys.tols.cce_mem=2^28;
     inter.zeeman.matrix=repmat({zeros(3)},1,4);
     inter.coupling.matrix=cell(4);
     ss=create(sys,inter);
@@ -72,8 +75,8 @@ for case_id=1:2
     end
     d=input.center.D_kHz(1);
     e=input.center.D_kHz(2);
-    ss.inter.coupling.matrix{1,1}=2*pi*1000*diag([-d/3+e -d/3-e 2*d/3]);
-    ss.inter.coupling.matrix{1,2}=2*pi*1000*input.center.A_kHz.';
+    ss=cce_test_write(ss,[1 1],2*pi*1000*diag([-d/3+e -d/3-e 2*d/3]));
+    ss=cce_test_write(ss,[1 2],2*pi*1000*input.center.A_kHz.');
 
     % Construct source-convention point dipoles independently of the CCE builder
     for j=1:4
@@ -82,7 +85,7 @@ for case_id=1:2
             distance=norm(r);
             tensor=1.05457172*(eye(3)-3*(r.'*r)/distance^2)/distance^3;
             tensor=gyros{j}*tensor*gyros{k};
-            ss.inter.coupling.matrix{j,k}=1000*tensor.';
+            ss=cce_test_write(ss,[j k],1000*tensor.');
         end
     end
 
@@ -94,16 +97,14 @@ for case_id=1:2
     p.cce.order=2;
     p.orientation=[0 0 0];
     p.cce.interaction_cutoff=Inf;
-    p.cce.graph=struct('mode','complete','score','coupling_norm');
     p.cce.meanfield='none';
-    p.cce.bath_state.mode='mixed_product';
     p.times=input.compute.times_ms(:).'*1e-3;
-    p.cce.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^28);
     p.transition.spins=p.observed;
     p.transition.alpha=eye(observed_dim,1);
     p.transition.beta=circshift(p.transition.alpha,1);
-    model=cce_compile(ss,p,'labframe');
-    [hamiltonian,~]=cce_hamiltonian(model,[],struct());
+    model_p=cce_options(ss,p,@cce_compile,'labframe');
+    model=cce_compile(ss,model_p,'labframe');
+    [hamiltonian,~]=cce_hamiltonian(model,model_p,[],struct());
     states=jsondecode(fileread(fullfile(states_folder,[name '_states.json'])));
     a=states.alpha_real+1i*states.alpha_imag;
     b=states.beta_real+1i*states.beta_imag;
@@ -126,7 +127,7 @@ for case_id=1:2
     actual=clexpn(ss,@hahn_echo,p,'labframe');
 
     % Separate the stored source pulse from the unitary Spinach selective pulse
-    [full_hamiltonian,~]=cce_hamiltonian(model,[3 4],struct());
+    [full_hamiltonian,~]=cce_hamiltonian(model,model_p,[3 4],struct());
 
     % Permute bath-first PyCCE ordering into the observed-first native basis
     permutation=reshape(1:4*observed_dim,observed_dim,4).';

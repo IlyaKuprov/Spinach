@@ -33,7 +33,8 @@ for n=1:3
 end
 
 % Convert to tesla and impose the transverse secular tensor components
-field=1.25663706127e-6*field.*[-1/2 -1/2 1];
+constants=spin_constants();
+field=constants.mu0*field.*[-1/2 -1/2 1];
 
 end
 

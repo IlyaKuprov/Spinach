@@ -2,16 +2,15 @@
 % build-up interval. Uses the single-species Bloch reduction on an
 % isolated sample with reflecting walls. Syntax:
 %
-%                  signal=crazed_bloch(parameters,positions)
+%                  signal=crazed_bloch(spin_system,parameters)
 %
+% The constructed single-spin system supplies its gyromagnetic ratio,
+% inter.magnetisation (A/m), and scalar t1_t2 relaxation rates (1/s).
 % Parameters:
 %
 %   mask           - logical [X Y Z] grid of occupied voxels
 %   spacing        - 1-by-3 voxel widths (m)
-%   isotope        - isotope label for the signed gyromagnetic ratio
-%   magnetisation  - equilibrium magnetisation density (A/m)
 %   diff           - isotropic diffusivity (m^2/s)
-%   r1, r2         - longitudinal and transverse relaxation rates (1/s)
 %   gradient_areas - signed areas of the two gradient lobes (T s/m)
 %   duration       - 1-by-3 lobe and build-up durations (s)
 %   steps          - 1-by-3 integration substep counts
@@ -21,23 +20,25 @@
 %
 % talos@spindynamics.org
 
-function signal=crazed_bloch(parameters,positions)
+function signal=crazed_bloch(spin_system,parameters)
 
 % Check consistency
-grumble(parameters,positions);
+grumble(spin_system,parameters);
 
 % Prepare isolated magnetostatics and reflecting face diffusion once
 npts=size(parameters.mask,1:3);
 symbol=ddf_bounded(npts,parameters.spacing);
 rate=parameters.diff*voxel_laplacian(parameters.mask,parameters.spacing,'reflecting');
-gamma=spin(parameters.isotope);
-equilibrium=parameters.magnetisation*parameters.mask(:);
+gamma=spin_system.inter.gammas(1);
+r1=spin_system.rlx.r1_rates{1};
+r2=spin_system.rlx.r2_rates{1};
+equilibrium=spin_system.inter.magnetisation*parameters.mask(:);
 rhs=@(m)gamma*cross(m,ddf_cartesian(m,npts,symbol),2)+rate*m+...
-        [-parameters.r2*m(:,1) -parameters.r2*m(:,2) parameters.r1*(equilibrium-m(:,3))];
+        [-r2*m(:,1) -r2*m(:,2) r1*(equilibrium-m(:,3))];
 
 % Start each shot from the same longitudinal preparation
-signal=zeros(size(positions));
-for n=1:size(positions,2)
+signal=zeros(size(parameters.positions));
+for n=1:size(parameters.positions,2)
 
     % Apply the two 90-degree X rotations before their gradient lobes
     magn=[zeros(numel(equilibrium),2) equilibrium];
@@ -48,7 +49,7 @@ for n=1:size(positions,2)
         if k<=2
 
             magn(:,2:3)=[-magn(:,3) magn(:,2)];
-            phase=exp(-1i*gamma*parameters.gradient_areas(k)*positions(:,n)/(2*parameters.steps(k)));
+            phase=exp(-1i*gamma*parameters.gradient_areas(k)*parameters.positions(:,n)/(2*parameters.steps(k)));
 
         end
         dt=parameters.duration(k)/parameters.steps(k);
@@ -72,16 +73,23 @@ end
 end
 
 % Consistency enforcement
-function grumble(parameters,positions)
-if ~isa(positions,'double')||~isreal(positions)||~ismatrix(positions)||isempty(positions)||...
-   (size(positions,1)~=numel(parameters.mask))||any(~isfinite(positions),'all')
+function grumble(spin_system,parameters)
+if (spin_system.comp.nspins~=1)||(spin_system.comp.mults(1)~=2)||~isfield(spin_system.inter,'magnetisation')
+    error('the Bloch reduction requires one spin-half site with inter.magnetisation.');
+end
+if ~isequal(spin_system.rlx.theories,{'t1_t2'})||~isnumeric(spin_system.rlx.r1_rates{1})||...
+   ~isscalar(spin_system.rlx.r1_rates{1})||~isnumeric(spin_system.rlx.r2_rates{1})||...
+   ~isscalar(spin_system.rlx.r2_rates{1})
+    error('the Bloch reduction requires scalar t1_t2 rates for the water resonance.');
+end
+if ~isa(parameters.positions,'double')||~isreal(parameters.positions)||~ismatrix(parameters.positions)||...
+   isempty(parameters.positions)||(size(parameters.positions,1)~=numel(parameters.mask))||...
+   any(~isfinite(parameters.positions),'all')
     error('positions must give a real finite coordinate for each voxel and shot.');
 end
-for value={parameters.magnetisation,parameters.diff,parameters.r1,parameters.r2}
-    if ~isnumeric(value{1})||~isreal(value{1})||~isscalar(value{1})||...
-       ~isfinite(value{1})||(value{1}<0)
-        error('magnetisation density, diffusivity, and relaxation rates must be finite and nonnegative.');
-    end
+if ~isnumeric(parameters.diff)||~isreal(parameters.diff)||~isscalar(parameters.diff)||...
+   ~isfinite(parameters.diff)||(parameters.diff<0)
+    error('diff must be a finite nonnegative diffusivity in square metres per second.');
 end
 if ~isnumeric(parameters.gradient_areas)||~isreal(parameters.gradient_areas)||...
    ~isequal(size(parameters.gradient_areas),[1 2])||any(~isfinite(parameters.gradient_areas))

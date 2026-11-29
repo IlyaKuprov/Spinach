@@ -18,6 +18,9 @@ inter.chem.parts={1,2};
 inter.chem.concs=[1 1];
 bas.formalism='sphten-liouv';
 bas.approximation={'none','none'};
+inter.magnetisation=[0.05 0];
+passive=test_spin_system(sys,inter,bas);
+inter.magnetisation=[0.05 0.03];
 s=test_spin_system(sys,inter,bas);
 
 % Prepare both species at 45 degrees in a uniform periodic needle
@@ -26,9 +29,9 @@ parameters.dims=[1 2 3]*1e-3;
 parameters.deriv={'faces','reflecting'};
 parameters.diff=0;
 parameters.mask=true(parameters.npts);
-parameters.spins=sys.isotopes;
+parameters.spins=s.comp.isotopes;
 parameters.offset=[0 0];
-parameters.groups={1,2};
+parameters.needs={'ddf'};
 parameters.frames=[1 2];
 nvox=prod(parameters.npts);
 parameters.rlx_ph={};
@@ -44,8 +47,8 @@ for q=1:2
     parameters.rho0_st{q}=z+coil_state(s,'Lx',q);
 
 end
-symbol=ddf_periodic(parameters.npts,parameters.dims./parameters.npts,0);
-parameters.field=@(m)ddf_cartesian(m,parameters.npts,symbol);
+parameters.field='periodic';
+parameters.demag_factor=0;
 parameters.coil_ph={ones(parameters.npts)/nvox};
 parameters.duration=[0;0.01];
 parameters.steps=[1;16];
@@ -55,15 +58,15 @@ parameters.acquire=true(2,1);
 
 % Test passive and reciprocal limits with independent fixed receivers
 mu0=1.25663706127e-6;
-for carbon=[0 0.03]
+for sample={passive,s}
 
-    density=[0.05 carbon];
-    parameters.magnetisation=density;
+    density=sample{1}.inter.magnetisation;
+    carbon=density(2);
     for q=1:2
 
         parameters.coil_st={coil_state(s,'L+',q)};
-        fid=imaging(s,@ddf_sequence,parameters);
-        rate=spin(sys.isotopes{q})*mu0*(sum(density)+density(q)/2)/3;
+        fid=imaging(sample{1},@ddf_sequence,parameters);
+        rate=s.inter.gammas(q)*mu0*(sum(density)+density(q)/2)/3;
         result=test_close(result,sprintf('group %d, carbon %g A/m',q,carbon),...
                           fid(2)/fid(1),exp(1i*rate*parameters.duration(2)),2e-7,0,...
                           'only the matching frame supplies transverse feedback');
@@ -73,7 +76,7 @@ for carbon=[0 0.03]
 end
 
 % Decay the first reflecting-slab eigenmode at two independent rates
-parameters.magnetisation=[0 0];
+parameters.needs={};
 diffusivity=[2e-9 7e-10];
 spacing=parameters.dims./parameters.npts;
 profile=repmat(cos(pi*((1:parameters.npts(1))'-0.5)/parameters.npts(1)),[1 parameters.npts(2:3)]);
@@ -94,14 +97,14 @@ end
 
 % Detect carbon at rest in the field of a diffusing longitudinal proton mode
 parameters.diff=[diffusivity(1) 0];
-parameters.magnetisation=[0.05 0];
+parameters.needs={'ddf'};
 parameters.rho0_st={coil_state(s,'Lz',1),coil_state(s,'Lx',2)};
 parameters.rho0_ph={profile,ones(parameters.npts)};
 parameters.coil_st={coil_state(s,'L+',2)};
 parameters.coil_ph={zeros(parameters.npts)};
 parameters.coil_ph{1}(1,1,1)=1;
 parameters.duration(2)=0.2;
-fid=imaging(s,@ddf_sequence,parameters);
+fid=imaging(passive,@ddf_sequence,parameters);
 decay=diffusivity(1)*(2*sin(pi/(2*parameters.npts(1)))/spacing(1))^2;
 phase=spin('13C')*mu0*(0.05/3)*profile(1)*(-expm1(-decay*parameters.duration(2)))/decay;
 result=test_close(result,'tracer in a decaying proton grating',fid(2)/fid(1),...
@@ -109,7 +112,7 @@ result=test_close(result,'tracer in a decaying proton grating',fid(2)/fid(1),...
 
 % Rotate only carbon, then encode its phase along all three axes
 parameters.diff=0;
-parameters.magnetisation=[0 0];
+parameters.needs={};
 parameters.rho0_st={coil_state(s,'Lz',1),coil_state(s,'Lz',2)};
 parameters.rho0_ph={ones(parameters.npts),ones(parameters.npts)};
 parameters.duration=[1e-3;2e-3];
@@ -125,6 +128,20 @@ phase=spin('13C')*dot(coord,parameters.gradient(2,:))*parameters.duration(2);
 result=test_close(result,'finite RF and oblique encoding',fid,...
                   ref(2)*[1;exp(1i*phase)],2e-8,0,...
                   'selective Y rotation then cell-centred carbon Zeeman phase');
+
+% Source densities follow sites through input merging and particle removal
+left=sys;
+left.isotopes={'1H'};
+right=sys;
+right.isotopes={'13C'};
+water.magnetisation=0.05;
+reporter.magnetisation=-0.03;
+[~,material]=merge_inp({left,right},{water,reporter});
+result=test_close(result,'merged source densities',material.magnetisation,[0.05 -0.03],0,0,...
+                  'signed densities are concatenated in isotope order');
+reduced=kill_spin(s,1);
+result=test_close(result,'retained source density',reduced.inter.magnetisation,0.03,0,0,...
+                  'removing the proton retains the carbon value');
 
 end
 

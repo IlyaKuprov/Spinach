@@ -28,7 +28,8 @@ sys.magnet=1;
 sys.isotopes={'1H'};
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
-s=test_spin_system(sys,struct(),bas);
+inter.magnetisation=10/(spin('1H')*mu0);
+s=test_spin_system(sys,inter,bas);
 parameters=phantom(s,24);
 parameters.flip_angles=[pi/2 0];
 pulse=imaging(s,@crazed_ddf,parameters);
@@ -61,7 +62,7 @@ result=test_close(result,'conserved longitudinal component',...
 parameters=phantom(s,24);
 parameters.flip_angles=[pi/2 0];
 parameters.offset=3;
-parameters.magnetisation=0;
+parameters.needs={};
 signal=imaging(s,@crazed_ddf,parameters)/gain;
 result=test_close(result,'offset sign',max(abs(signal-1i*exp(-6i*pi*time))),...
                   0,1e-7,0,'positive rotating-frame offset rotates L+ detection negatively');
@@ -88,7 +89,7 @@ for zcos=[1 0 sqrt(1/3)]
 end
 
 % Detect the encoded harmonic directly with a fixed phase-sensitive coil
-parameters.magnetisation=0;
+parameters.needs={};
 parameters.flip_angles=[pi/2 0];
 parameters.gradient_areas=area*[2 0];
 parameters.diff=2e-9;
@@ -101,6 +102,7 @@ result=test_close(result,'diffusion of second harmonic',...
 
 % Resolve unequal offsets and scalar coupling in the presence of diffusion
 sys.isotopes={'1H','1H'};
+inter.magnetisation=[1 1]*5/(spin('1H')*mu0);
 shifts=[9 -13];
 coupling=11;
 inter.zeeman.scalar=num2cell(-2*pi*1e6*shifts/spin('1H'));
@@ -114,16 +116,16 @@ parameters.gradient_areas=area*[1 -2];
 parameters.demag_factor=1/3;
 parameters.sweep=400;
 parameters.ddf_steps=8;
-ref=pair_reference(parameters,shifts,coupling,12);
-wide=pair_reference(parameters,shifts,coupling,18);
+ref=pair_reference(parameters,shifts,coupling,12,sum(s.inter.magnetisation));
+wide=pair_reference(parameters,shifts,coupling,18,sum(s.inter.magnetisation));
 result=test_close(result,'Galerkin bandwidth',max(abs(ref-wide)),0,1e-9,0,...
                   'zero-padded convolution converges under independent mode refinement');
 
 % Verify that the receiver distinguishes scalar coupling and transport
-uncoupled=pair_reference(parameters,shifts,0,12);
+uncoupled=pair_reference(parameters,shifts,0,12,sum(s.inter.magnetisation));
 static=parameters;
 static.diff=0;
-immobile=pair_reference(static,shifts,coupling,12);
+immobile=pair_reference(static,shifts,coupling,12,sum(s.inter.magnetisation));
 result=test_true(result,'resolved coupling',max(abs(uncoupled-ref))>1e-5,...
                  'omitting scalar coupling changes the trace above its acceptance tolerance');
 result=test_true(result,'resolved transport',max(abs(immobile-ref))>1e-5,...
@@ -164,7 +166,9 @@ parameters.spins={'1H'};
 parameters.offset=0;
 parameters.direction=[0 0 1];
 parameters.demag_factor=1/3;
-parameters.magnetisation=10/(spin('1H')*1.25663706127e-6);
+parameters.frames=ones(1,s.comp.nspins);
+parameters.field='grating';
+parameters.needs={'ddf'};
 parameters.rho_ref=state(s,'Lz','1H');
 parameters.rho0_st={parameters.rho_ref};
 parameters.rho0_ph={ones(count,1)};
@@ -180,7 +184,7 @@ parameters.ddf_steps=16;
 end
 
 % Propagate a two-proton Hilbert density matrix for each spatial harmonic
-function fid=pair_reference(parameters,shifts,coupling,halfwidth)
+function fid=pair_reference(parameters,shifts,coupling,halfwidth,density)
 
 % Assemble scalar coupling and magnetic moments from Cartesian Pauli matrices
 pauli={[0 1;1 0]/2,[0 -1i;1i 0]/2,diag([1 -1])/2};
@@ -223,7 +227,7 @@ end
 % Differentiate the Fourier series by a non-circular coefficient convolution
 weight=ones(size(modes))*(3*parameters.direction(3)^2-1)/2;
 weight(halfwidth+1)=(3*parameters.demag_factor-1)/2;
-field_scale=-spin('1H')*1.25663706127e-6*parameters.magnetisation*[1 1 -2]/(3*norm(mom(:,3))^2);
+field_scale=-spin('1H')*1.25663706127e-6*density*[1 1 -2]/(3*norm(mom(:,3))^2);
 decay=parameters.diff*(2*pi*modes/parameters.dims).^2;
 time=(0:parameters.npoints-1)'/parameters.sweep;
 opts=odeset('AbsTol',1e-13,'RelTol',1e-11);

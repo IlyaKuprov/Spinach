@@ -3,7 +3,8 @@
 % along X; the static ramp is perpendicular to X at the magic angle to
 % Z. The receive aperture is uniform along the ramp. Syntax:
 %
-%                      [fid,sq]=homogenized(parameters)
+%    [fid,sq]=homogenized(t1,t2,solute,solvent,linewidth,ramp,aperture,...
+%                         distance,tau_d,beta,echo)
 %
 % Parameters:
 %
@@ -25,55 +26,53 @@
 %
 % talos@spindynamics.org
 
-function [fid,sq]=homogenized(parameters)
+function [fid,sq]=homogenized(t1,t2,solute,solvent,linewidth,ramp,aperture,...
+                              distance,tau_d,beta,echo)
 
 % Check consistency
-grumble(parameters);
+grumble(t1,t2,solute,solvent,linewidth,ramp,aperture,distance,tau_d,beta,echo);
 
 % Average direct phase over the rectangular receive aperture
-t1=parameters.t1;
-t2=parameters.t2;
-receive=exp(-pi*parameters.linewidth*t2).*sinc(parameters.aperture*parameters.ramp*t2);
-direct=exp(2i*pi*(parameters.solvent+parameters.solute(:))*t2).*receive;
+receive=exp(-pi*linewidth*t2).*sinc(aperture*ramp*t2);
+direct=exp(2i*pi*(solvent+solute(:))*t2).*receive;
 sq=mean(direct,1);
 
 % Mix the two zero-quantum branches and refocus the solute
-phase=exp(2i*pi*t1*parameters.solute);
-beta=parameters.beta;
+phase=exp(2i*pi*t1*solute);
 mixed=cos(beta/2)^2*conj(phase)-sin(beta/2)^2*phase;
-fid=(mixed*direct)/numel(parameters.solute);
+fid=(mixed*direct)/numel(solute);
 
 % Select the first harmonic of the wound longitudinal solvent field
-wave_num=pi/parameters.distance;
-winding=2*pi*parameters.ramp*t1;
+wave_num=pi/distance;
+winding=2*pi*ramp*t1;
 field=wave_num^2./(3*(wave_num^2+winding.^2));
-angle=sin(beta)*field*(parameters.echo+t2)/parameters.tau_d;
-fid=fid.*exp(-pi*parameters.linewidth*t1).*besselj(1,angle);
+angle=sin(beta)*field*(echo+t2)/tau_d;
+fid=fid.*exp(-pi*linewidth*t1).*besselj(1,angle);
 
 end
 
 % Consistency enforcement
-function grumble(parameters)
-if ~isnumeric(parameters.t1)||~isreal(parameters.t1)||~iscolumn(parameters.t1)||...
-   isempty(parameters.t1)||any(~isfinite(parameters.t1))||any(parameters.t1<0)
+function grumble(t1,t2,solute,solvent,linewidth,ramp,aperture,distance,tau_d,beta,echo)
+if ~isnumeric(t1)||~isreal(t1)||~iscolumn(t1)||...
+   isempty(t1)||any(~isfinite(t1))||any(t1<0)
     error('t1 must be a column of finite nonnegative times.');
 end
-if ~isnumeric(parameters.t2)||~isreal(parameters.t2)||~isrow(parameters.t2)||...
-   isempty(parameters.t2)||any(~isfinite(parameters.t2))||any(parameters.t2<0)
+if ~isnumeric(t2)||~isreal(t2)||~isrow(t2)||...
+   isempty(t2)||any(~isfinite(t2))||any(t2<0)
     error('t2 must be a row of finite nonnegative times.');
 end
-if ~isnumeric(parameters.solute)||~isreal(parameters.solute)||~isrow(parameters.solute)||...
-   isempty(parameters.solute)||any(~isfinite(parameters.solute))
+if ~isnumeric(solute)||~isreal(solute)||~isrow(solute)||...
+   isempty(solute)||any(~isfinite(solute))
     error('solute must be a row of finite real offsets in Hz.');
 end
-for value={parameters.solvent,parameters.ramp,parameters.beta,parameters.aperture,...
-           parameters.distance,parameters.tau_d,parameters.echo,parameters.linewidth}
+for value={solvent,ramp,beta,aperture,...
+           distance,tau_d,echo,linewidth}
     if ~isnumeric(value{1})||~isreal(value{1})||~isscalar(value{1})||~isfinite(value{1})
         error('offset, ramp, angle, aperture, distance, dipolar time, echo, and linewidth must be real finite scalars.');
     end
 end
-if any([parameters.aperture parameters.distance parameters.tau_d]<=0)||...
-   any([parameters.echo parameters.linewidth]<0)
+if any([aperture distance tau_d]<=0)||...
+   any([echo linewidth]<0)
     error('lengths and dipolar time must be positive; echo time and linewidth must be nonnegative.');
 end
 end

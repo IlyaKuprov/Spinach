@@ -11,11 +11,11 @@
 %    grad_dur      - duration of each rectangular gradient lobe (s)
 %    enc_grad      - correlation gradient, 1-by-3 in T/m
 %    balance_grad  - first of the balanced gradients, 1-by-3 in T/m
-%    delay         - row of gaps between the balanced lobes (s)
-%    recovery      - matched row of delays from the last lobe to readout (s)
+%    delay         - gap between the balanced lobes (s)
+%    recovery      - delay from the last lobe to readout (s)
 %    max_step      - maximum nonlinear integration substep (s)
 %
-% Output: complex FID, ordered [indirect time, direct time, delay].
+% Output: complex FID, ordered [indirect time, direct time].
 % The first direct point follows recovery. Zero balanced gradients give
 % the equal-duration X-CRAZED control.
 %
@@ -29,7 +29,7 @@ grumble(parameters);
 % Two X pulses separated by t1 and the first correlation lobe
 nt1=parameters.npoints(1);
 nt2=parameters.npoints(2);
-parameters.rf=zeros(8+nt2,numel(parameters.groups));
+parameters.rf=zeros(8+nt2,spin_system.comp.nspins);
 parameters.rf([1 4],:)=pi/(2*parameters.pulse_dur);
 
 % Double the correlation lobe and balance the second encoding axis
@@ -37,23 +37,19 @@ parameters.gradient=zeros(8+nt2,3);
 parameters.gradient([3 5 6 8],:)=[parameters.enc_grad;2*parameters.enc_grad;...
                                   parameters.balance_grad;-parameters.balance_grad];
 parameters.acquire=[false(8,1);true(nt2,1)];
-fid=zeros(nt1,nt2,numel(parameters.delay));
+fid=zeros(nt1,nt2);
 
-% Increment the indirect evolution time for each gap
-for n=1:numel(parameters.delay)
+% Increment the indirect evolution time
+for k=1:nt1
 
-    for k=1:nt1
-
-        % The first acquired point is at the end of recovery
-        parameters.duration=[parameters.pulse_dur;(k-1)/parameters.sweep(1);...
-                             parameters.grad_dur;parameters.pulse_dur;...
-                             parameters.grad_dur;parameters.grad_dur;...
-                             parameters.delay(n);parameters.grad_dur;parameters.recovery(n);...
-                             ones(nt2-1,1)/parameters.sweep(2)];
-        parameters.steps=max(1,ceil(parameters.duration/parameters.max_step));
-        fid(k,:,n)=transpose(ddf_sequence(spin_system,parameters,H,R,K,G,F));
-
-    end
+    % The first acquired point is at the end of recovery
+    parameters.duration=[parameters.pulse_dur;(k-1)/parameters.sweep(1);...
+                         parameters.grad_dur;parameters.pulse_dur;...
+                         parameters.grad_dur;parameters.grad_dur;...
+                         parameters.delay;parameters.grad_dur;parameters.recovery;...
+                         ones(nt2-1,1)/parameters.sweep(2)];
+    parameters.steps=max(1,ceil(parameters.duration/parameters.max_step));
+    fid(k,:)=transpose(ddf_sequence(spin_system,parameters,H,R,K,G,F));
 
 end
 
@@ -82,13 +78,10 @@ for value={parameters.enc_grad,parameters.balance_grad}
         error('enc_grad and balance_grad must be real finite Cartesian gradient rows.');
     end
 end
-if ~isequal(size(parameters.delay),size(parameters.recovery))||isempty(parameters.delay)
-    error('delay and recovery must specify matching non-empty timing series.');
-end
 for value={parameters.delay,parameters.recovery}
-    if ~isnumeric(value{1})||~isrow(value{1})||~isreal(value{1})||...
+    if ~isnumeric(value{1})||~isscalar(value{1})||~isreal(value{1})||...
        any(~isfinite(value{1}))||any(value{1}<0)
-        error('delay and recovery must be rows of finite nonnegative times.');
+        error('delay and recovery must be finite nonnegative times.');
     end
 end
 end

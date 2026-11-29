@@ -73,6 +73,11 @@
 % where PhN have the same dimension as the sample voxel grid and rhoN are 
 % spin states obtained from state() function.
 %
+% Set parameters.needs={'ddf'} to pass a state-dependent Hamiltonian
+% H(time,rho) to a DDF-aware sequence. ddf_hamiltonian() documents the
+% grid field law, frames, and reference preparation. Without this request
+% the Hamiltonian is the ordinary static matrix or polyadic.
+%
 % Outputs:
 %
 %  This function returns whatever the pulse sequence returns.
@@ -187,6 +192,13 @@ if ~ismember('polyadic',spin_system.sys.enable)
     H=complex(inflate(H)); R=complex(inflate(R)); 
     K=complex(inflate(K)); G=complex(inflate(G)); 
     F=complex(inflate(F));
+end
+
+% Assemble the state-dependent Zeeman term once per requested DDF experiment
+if isfield(parameters,'needs')&&ismember('ddf',parameters.needs)
+
+    H=ddf_hamiltonian(spin_system,parameters,H);
+
 end
 
 % Call the pulse sequence

@@ -6,13 +6,12 @@
 % Parameters (in addition to the ordinary imaging parameters):
 %
 %   spins          - one isotope label in a cell; all spins must match
-%   direction      - unit three-vector along the grating in lab axes,
-%                    with the static magnetic field along Z
-%   demag_factor   - axial demagnetising factor in [0,1]
-%   magnetisation  - equilibrium magnetisation density in A/m;
-%                    zero switches off feedback without changing rho0
-%   rho_ref        - local equilibrium state column corresponding to
-%                    that density, with a real, nonzero Z projection
+%   needs          - {'ddf'} for nonlinear acquisition, {} for the linear control
+%   field          - 'grating' for the periodic one-axis model
+%   frames         - common rotating-frame label for each spin site
+%   direction      - unit grating direction relative to laboratory Z
+%   demag_factor   - axial demagnetising factor for the uniform mode
+%   rho_ref        - local reference corresponding to inter.magnetisation (A/m per site)
 %   flip_angles    - two signed X rotation angles in radians
 %   gradient_areas - two signed instantaneous gradient areas in T s/m;
 %                    each must wind an integer number of pitches
@@ -40,17 +39,13 @@ function fid=crazed_ddf(spin_system,parameters,H,R,K,~,F)
 % Check consistency
 grumble(spin_system,parameters,H,R,K,F);
 
-% Prepare a common rotating frame for the selected isotope
+% Collective X pulses and bare longitudinal gradient kicks
 isotope=parameters.spins{1};
-parameters.groups={1:spin_system.comp.nspins};
-parameters.frames=1;
-direction=parameters.direction;
-demag_factor=parameters.demag_factor;
-parameters.field=@(magn)ddf_field(magn,direction,demag_factor);
-[feedback,ops]=ddf_hamiltonian(spin_system,parameters);
+Lx=operator(spin_system,'Lx',isotope);
+Lz=operator(spin_system,'Lz',isotope);
 
 % Check periodicity without rounding the imposed area
-gamma=spin(isotope);
+gamma=spin_system.inter.gammas(1);
 turns=gamma*parameters.gradient_areas*parameters.dims/(2*pi);
 if any(abs(turns-round(turns))>8*eps(max(1,abs(turns))))
 
@@ -61,8 +56,8 @@ end
 % Construct the bare Zeeman ramp on the periodic cell centres
 npts=parameters.npts;
 coord=((0:npts-1)'-(npts-1)/2)*(parameters.dims/npts);
-gradient=kron(spdiags(-gamma*coord,0,npts,npts),ops{3});
-pulse=kron(speye(npts),ops{1});
+gradient=kron(spdiags(-gamma*coord,0,npts,npts),Lz);
+pulse=kron(speye(npts),Lx);
 
 % Apply the instantaneous X pulses and their signed gradient kicks
 rho=parameters.rho0;
@@ -74,8 +69,16 @@ for n=1:2
 end
 
 % Acquire the fixed receiver at the end of preparation
-fixed=H+F+1i*R+1i*K;
-generator=@(~,stage)fixed+feedback(stage);
+fixed=F+1i*R+1i*K;
+if isa(H,'function_handle')
+
+    generator=@(t,stage)fixed+H(t,stage);
+
+else
+
+    fixed=fixed+H;
+
+end
 fid=zeros(parameters.npoints,1);
 fid(1)=parameters.coil'*rho;
 dt=1/(parameters.sweep*parameters.ddf_steps);
@@ -84,7 +87,7 @@ dt=1/(parameters.sweep*parameters.ddf_steps);
 for n=2:parameters.npoints
 
     % Evolve either the linear control or the self-consistent state
-    if parameters.magnetisation==0
+    if ~isa(H,'function_handle')
 
         rho=step(spin_system,fixed,rho,1/parameters.sweep);
     else
@@ -107,10 +110,17 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,parameters,H,R,K,F)
+if ~isfield(parameters,'needs')||~(isequal(parameters.needs,{})||isequal(parameters.needs,{'ddf'}))
+    error('request dipolar feedback with parameters.needs={''ddf''}, or specify {} for a linear control.');
+end
+if isa(H,'function_handle')~=isequal(parameters.needs,{'ddf'})
+    error('the requested field and the imaging Hamiltonian do not match.');
+end
 if ~ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     error('a Liouville-space basis is required.');
 end
-if ~all(cellfun(@(op)isa(op,'double')||isa(op,'single'),{H,R,K,F}))
+if ~(isa(H,'function_handle')||isa(H,'double')||isa(H,'single'))||...
+   ~all(cellfun(@(op)isa(op,'double')||isa(op,'single'),{R,K,F}))
     error('numeric imaging generators are required; disable polyadic storage.');
 end
 if (~iscell(parameters.spins))||(~isscalar(parameters.spins))||...
@@ -134,24 +144,6 @@ if ~isfloat(parameters.rho0)||~isequal(size(parameters.rho0),[dim 1])||any(~isfi
 end
 if ~isfloat(parameters.coil)||~isequal(size(parameters.coil),[dim 1])||any(~isfinite(parameters.coil))
     error('coil must be a finite column on the spin-space grid.');
-end
-if (~isfloat(parameters.direction))||(~isvector(parameters.direction))||...
-   (numel(parameters.direction)~=3)||(~isreal(parameters.direction))||...
-   (any(~isfinite(parameters.direction(:))))
-    error('parameters.direction must be a real finite floating-point 3-element vector.');
-end
-if abs(norm(parameters.direction)-1)>3*eps(class(parameters.direction))
-    error('direction must be a unit vector.');
-end
-if (~isfloat(parameters.demag_factor))||(~isscalar(parameters.demag_factor))||...
-   (~isreal(parameters.demag_factor))||(parameters.demag_factor<0)||(parameters.demag_factor>1)||...
-   (~isfinite(parameters.demag_factor))
-    error('parameters.demag_factor must be a real scalar in the interval [0,1].');
-end
-if (~isfloat(parameters.magnetisation))||(~isscalar(parameters.magnetisation))||...
-   (~isreal(parameters.magnetisation))||(~isfinite(parameters.magnetisation))||...
-   (parameters.magnetisation<0)
-    error('parameters.magnetisation must be a real finite nonnegative floating-point scalar.');
 end
 if (~isfloat(parameters.flip_angles))||(~isequal(size(parameters.flip_angles),[1 2]))||...
    (~isreal(parameters.flip_angles))||(any(~isfinite(parameters.flip_angles(:))))

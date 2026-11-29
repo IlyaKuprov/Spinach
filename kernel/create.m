@@ -20,6 +20,11 @@
 %  spin_system   - the primary object used by Spinach
 %                  to store simulation information
 %
+% Note: inter.magnetisation gives the signed equilibrium magnetisation
+%       density attributable to each spin site, as a row in A/m. This
+%       material input is used by distant dipolar imaging; a zero entry
+%       marks a passive reporter. It does not change chemical populations.
+%
 % Note: inter.modes.carriers declares, for each bosonic mode, the labo-
 %       ratory frequency of the rotating frame in which inter.modes.frqs
 %       is specified; declared frequencies are then detunings and may be
@@ -456,6 +461,13 @@ spin_system.inter.magnet=sys.magnet; sys=rmfield(sys,'magnet');
 report(spin_system,['magnetic induction of ' num2str(spin_system.inter.magnet,'%0.5g') ' Tesla ('...
                     num2str(-1e-6*spin_system.inter.magnet*spin('1H')/(2*pi),'%0.5g') ' MHz proton frequency, '...
                     num2str(-1e-9*spin_system.inter.magnet*spin('E' )/(2*pi),'%0.5g') ' GHz electron frequency).']);
+
+% Absorb the physical source densities for distant dipolar feedback
+if isfield(inter,'magnetisation')
+
+    spin_system.inter.magnetisation=inter.magnetisation;
+
+end
 
 % Compute carrier frequencies
 spin_system.inter.basefrqs=-spin_system.inter.gammas*spin_system.inter.magnet;
@@ -1478,6 +1490,12 @@ if isfield(inter,'order_matrix')
     end
     if isfield(inter,'chem')&&isfield(inter.chem,'parts')&&(numel(inter.order_matrix)~=numel(inter.chem.parts))
         error('the number of matrices in inter.order_matrix much match the number of chemical subsystems.');
+    end
+end
+if isfield(inter,'magnetisation')
+    if ~isa(inter.magnetisation,'double')||~isreal(inter.magnetisation)||...
+       ~isequal(size(inter.magnetisation),[1 numel(sys.isotopes)])||any(~isfinite(inter.magnetisation))
+        error('inter.magnetisation must supply a finite real density in A/m for each spin site.');
     end
 end
 if ~isfield(sys,'magnet')

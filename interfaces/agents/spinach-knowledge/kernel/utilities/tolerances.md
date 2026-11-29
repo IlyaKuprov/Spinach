@@ -56,3 +56,5 @@ Sets the accuracy cut-offs, constants and tolerances used by the Spinach kernel.
 
 - [Spinach Wiki: tolerances.m](https://spindynamics.org/wiki/index.php?title=tolerances.m)
 - [Source file on GitHub](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/tolerances.m)
+
+The SI fundamental constants installed in `spin_system.tols` are taken from `spin_constants()`; pre-construction unit conversions therefore use the same values as the spin propagators.

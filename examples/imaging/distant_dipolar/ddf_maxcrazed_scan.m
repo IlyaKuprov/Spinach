@@ -16,6 +16,11 @@ if ~isa(npts,'double')||~isreal(npts)||~isequal(size(npts),[1 3])||...
 
 end
 
+% Pair each inter-lobe delay with its specified recovery interval
+if ~isrow(delay)||isempty(delay)||~isequal(size(delay),size(recovery))
+    error('delay and recovery must be matching, non-empty timing rows.');
+end
+
 % Water and acetone are separately diffusing proton resonances
 gamma=spin('1H');
 proton_freq=360e6;
@@ -27,6 +32,15 @@ inter.zeeman.scalar=num2cell(1e6*(offset_hz-carrier)/proton_freq);
 inter.chem.parts={1,2};
 inter.chem.concs=[1 1];
 
+% Equal initial solvent volumes give the proton number densities
+density=[997 785];
+molar_mass=[18.01528 58.080]*1e-3;
+number_density=0.5*6.02214076e23*density.*[2 6]./molar_mass;
+temperature=298.15;
+constants=spin_constants();
+inter.magnetisation=number_density*(constants.hbar*gamma)^2*sys.magnet/...
+                    (4*constants.kbol*temperature);
+
 % Complete independent spin-half spaces
 bas.formalism='sphten-liouv';
 bas.approximation={'none','none'};
@@ -35,19 +49,12 @@ bas.approximation={'none','none'};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
-% Equal initial solvent volumes give the proton number densities
-density=[997 785];
-molar_mass=[18.01528 58.080]*1e-3;
-number_density=0.5*6.02214076e23*density.*[2 6]./molar_mass;
-temperature=298.15;
-parameters.magnetisation=number_density*(spin_system.tols.hbar*gamma)^2*sys.magnet/...
-                         (4*spin_system.tols.kbol*temperature);
 parameters.diff=[2 2]*1e-9;
 
 % Use a bulk cell with one X pitch and two pitches along each strong axis
 pitch=1e-3;
 parameters.dims=pitch*[1 0.2 0.2];
-parameters.groups={1,2};
+parameters.needs={'ddf'};
 parameters.frames=[1 2];
 
 % Set the initial longitudinal states and magnetisation-weighted receiver
@@ -62,7 +69,7 @@ for q=1:2
 
     % Each solvent contributes its equilibrium moment to the signal
     probe=coil_state(spin_system,'Lz',q);
-    receiver=receiver+(parameters.magnetisation(q)/real(probe'*parameters.rho_ref))*...
+    receiver=receiver+(spin_system.inter.magnetisation(q)/real(probe'*parameters.rho_ref))*...
                        coil_state(spin_system,'L+',q);
 
 end
@@ -76,8 +83,6 @@ parameters.npoints=[nt1 nt2];
 parameters.sweep=[nt1*split nt2*split/2];
 parameters.grad_dur=1.5e-3;
 parameters.pulse_dur=10e-6;
-parameters.delay=delay;
-parameters.recovery=recovery;
 parameters.max_step=max_step;
 strength=2*pi/(gamma*parameters.grad_dur*pitch);
 parameters.enc_grad=strength*[1 0 0];
@@ -95,10 +100,18 @@ for n=1:3
     parameters.mask=true(grid_size);
     parameters.rho0_ph={ones(grid_size)};
     parameters.coil_ph={ones(grid_size)/prod(grid_size)};
-    symbol=ddf_periodic(grid_size,parameters.dims./grid_size,1/3);
-    parameters.field=@(magn)ddf_cartesian(magn,grid_size,symbol);
+    parameters.field='periodic';
+    parameters.demag_factor=1/3;
     parameters.balance_grad=strength*strong(n,:);
-    result.fid(:,:,n,:)=imaging(spin_system,@maxcrazed,parameters);
+
+    % Scan the delay while retaining the same material and basis
+    for k=1:numel(delay)
+
+        parameters.delay=delay(k);
+        parameters.recovery=recovery(k);
+        result.fid(:,:,n,k)=imaging(spin_system,@maxcrazed,parameters);
+
+    end
 
 end
 

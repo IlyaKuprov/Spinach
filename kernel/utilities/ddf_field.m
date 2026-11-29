@@ -34,7 +34,8 @@ bulk=(3*demag_factor-1)/2;
 grating=(3*direction(3)^2-1)/2;
 
 % Apply the secular dipolar tensor using SI vacuum permeability
-field=(1.25663706127e-6/3)*(bulk*uniform+grating*(magn-uniform)).*[1 1 -2];
+constants=spin_constants();
+field=(constants.mu0/3)*(bulk*uniform+grating*(magn-uniform)).*[1 1 -2];
 
 end
 

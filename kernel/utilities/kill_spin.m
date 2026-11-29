@@ -144,6 +144,13 @@ spin_system.comp.labels(hit_list)=[];
 spin_system.comp.mults(hit_list)=[];
 spin_system.inter.gammas(hit_list)=[];
 
+% Remove the same sites from the distant dipolar source densities
+if isfield(spin_system.inter,'magnetisation')
+
+    spin_system.inter.magnetisation(hit_list)=[];
+
+end
+
 % Update base frequencies
 spin_system.inter.basefrqs(hit_list)=[];
 

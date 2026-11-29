@@ -39,6 +39,8 @@ inter.r2_rates={1/t_two};
 inter.equilibrium='zero';
 diffusivity=2.15e-9;
 tau_d=0.098;
+constants=spin_constants();
+inter.magnetisation=1/(constants.mu0*spin('1H')*tau_d);
 diameter=8e-3;
 
 % Pulse and gradient settings from Fig. 2
@@ -58,9 +60,8 @@ bas.approximation={'none'};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
-% Equilibrium magnetisation from the reported dipolar time
-gamma=spin('1H');
-magn_eq=1/(spin_system.tols.mu0*gamma*tau_d);
+% Signed gradient calibration
+gamma=spin_system.inter.gammas(1);
 
 % Restore unit longitudinal polarisation at the measured T1
 rho_z=state(spin_system,'Lz','1H');
@@ -89,9 +90,8 @@ parfor (k=1:8,curve_workers)
     parameters=struct();
     parameters.spins={'1H'};
     parameters.offset=0;
-    parameters.groups={1};
+    parameters.needs={'ddf'};
     parameters.frames=1;
-    parameters.magnetisation=magn_eq;
     parameters.rho_ref=rho_z;
     parameters.diff=diffusivity;
     if periods>0
@@ -102,7 +102,9 @@ parfor (k=1:8,curve_workers)
         parameters.dims=parameters.npts.*spacing;
         parameters.mask=true(parameters.npts);
         parameters.deriv={'faces','periodic'};
-        parameters.field=@(magn)ddf_field(magn,axis_dir,1/3);
+        parameters.field='grating';
+        parameters.direction=axis_dir;
+        parameters.demag_factor=1/3;
 
     else
 
@@ -114,9 +116,7 @@ parfor (k=1:8,curve_workers)
         [xx,yy,zz]=ndgrid(axis_pos,axis_pos,axis_pos);
         parameters.mask=(xx.^2+yy.^2+zz.^2)<=(diameter/2)^2;
         parameters.deriv={'faces','reflecting'};
-        grid_size=parameters.npts;
-        symbol=ddf_bounded(grid_size,spacing);
-        parameters.field=@(magn)ddf_cartesian(magn,grid_size,symbol);
+        parameters.field='isolated';
 
     end
 
@@ -130,7 +130,7 @@ parfor (k=1:8,curve_workers)
 
     % Calibrate against a separate gradient-free 90-degree readout
     calibration=parameters;
-    calibration.magnetisation=0;
+    calibration.needs={};
     calibration.rlx_ph={};
     calibration.rlx_op={};
     calibration.duration=rf_width;

@@ -17,8 +17,12 @@ function result=ddf_chen_helix()
 % Water protons at resonance
 sys.magnet=7;
 sys.isotopes={'1H'};
-tau_d=0.130;
 inter.zeeman.scalar={0};
+
+% Equilibrium source density from the dipolar time
+constants=spin_constants();
+tau_d=0.130;
+inter.magnetisation=1/(spin('1H')*constants.mu0*tau_d);
 
 % Basis set
 bas.formalism='sphten-liouv';
@@ -28,9 +32,8 @@ bas.approximation={'none'};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
-% Set equilibrium magnetisation from the reported dipolar time
-gamma=spin('1H');
-magn=1/(gamma*spin_system.tols.mu0*tau_d);
+% Signed gyromagnetic ratio of the constructed water spin
+gamma=spin_system.inter.gammas(1);
 
 % Encode one turn of the helix in an ideal periodic cell
 parameters.npts=16;
@@ -39,6 +42,8 @@ parameters.deriv={'fourier'};
 parameters.diff=0;
 parameters.spins={'1H'};
 parameters.offset=0;
+parameters.frames=1;
+parameters.field='grating';
 parameters.demag_factor=1/3;
 parameters.rho_ref=state(spin_system,'Lz','1H');
 parameters.rho0_st={parameters.rho_ref};
@@ -67,11 +72,11 @@ for n=1:numel(result.tips)
     % Obtain a dipolar-off reference dividing out the preparation phase
     parameters.flip_angles=[deg2rad(result.tips(n)) 0];
     parameters.direction=directions(1,:);
-    parameters.magnetisation=0;
+    parameters.needs={};
     reference=imaging(spin_system,@crazed_ddf,parameters);
 
     % Compare phase evolution with the gradient on each axis
-    parameters.magnetisation=magn;
+    parameters.needs={'ddf'};
     for k=1:size(directions,1)
 
         parameters.direction=directions(k,:);
@@ -85,7 +90,7 @@ for n=1:numel(result.tips)
 end
 
 % Calibrate the signed phase convention against a positive Zeeman offset
-parameters.magnetisation=0;
+parameters.needs={};
 parameters.offset=1;
 signal=imaging(spin_system,@crazed_ddf,parameters);
 coeff=polyfit(result.time,unwrap(angle(signal./reference)),1);

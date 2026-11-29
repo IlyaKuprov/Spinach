@@ -50,22 +50,31 @@ end
 [x,y,z]=ndgrid(axes_m{:});
 mask=(x.^2+y.^2<0.004^2)&((x-0.002).^2+y.^2>0.001^2);
 
+% Doped water at the Barros operating point
+sys.isotopes={'1H'};
+sys.magnet=9.4;
+constants=spin_constants();
+inter.magnetisation=1/(spin('1H')*constants.mu0*0.098);
+inter.relaxation={'t1_t2'};
+inter.rlx_keep='diagonal';
+inter.equilibrium='zero';
+inter.r1_rates={1/0.288};
+inter.r2_rates={1/0.250};
+
+% The Bloch reduction needs the physical system but no Liouville basis
+spin_system=create(sys,inter);
+
 % Specify the water phantom, finite gradient areas, and build-up interval
-parameters.isotope='1H';
-gamma=spin(parameters.isotope);
-parameters.magnetisation=1/(gamma*1.25663706127e-6*0.098);
 parameters.diff=2.15e-9;
-parameters.r1=1/0.288;
-parameters.r2=1/0.250;
 parameters.mask=mask;
 parameters.spacing=spacing;
-parameters.gradient_areas=2*pi*[1 2]/(gamma*1e-3);
+parameters.gradient_areas=2*pi*[1 2]/(spin_system.inter.gammas(1)*1e-3);
 parameters.duration=[0.002 0.002 0.030];
 parameters.steps=steps;
 
 % Prepare axial and oblique gratings in the same cylinder
-positions=[z(:) (x(:)+z(:))/sqrt(2)];
-signal=crazed_bloch(parameters,positions);
+parameters.positions=[z(:) (x(:)+z(:))/sqrt(2)];
+signal=crazed_bloch(spin_system,parameters);
 
 % Integrate the piecewise-constant voxel model over the readout moments
 freq=(-32:31)'/0.012;
@@ -81,7 +90,7 @@ for n=1:2
 end
 
 % Reconstruct on centred pixels and refer both shots to one hard X pulse
-reference=1i*parameters.magnetisation*nnz(mask)*prod(spacing);
+reference=1i*spin_system.inter.magnetisation*nnz(mask)*prod(spacing);
 img=fftshift(fftshift(ifft2(ifftshift(ifftshift(kspace,1),2)),1),2)/reference;
 profile=reshape(img(:,33,:),64,2);
 psf=mean(exp(2i*pi*(-256:256)'*(-32:31)/(8*64)),2);

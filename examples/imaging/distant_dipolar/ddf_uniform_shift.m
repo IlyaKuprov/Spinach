@@ -12,6 +12,11 @@ sys.magnet=7;
 sys.isotopes={'1H'};
 inter.zeeman.scalar={0};
 
+% Equilibrium source density from the dipolar time
+constants=spin_constants();
+tau_d=0.1;
+inter.magnetisation=1/(spin('1H')*constants.mu0*tau_d);
+
 % Complete spherical tensor basis
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
@@ -31,15 +36,16 @@ parameters.rlx_op={};
 % Longitudinal preparation and uniform volume-average receiver
 parameters.spins={'1H'};
 parameters.offset=0;
+parameters.frames=1;
+parameters.field='grating';
+parameters.needs={'ddf'};
 parameters.rho_ref=state(spin_system,'Lz','1H');
 parameters.rho0_ph={ones(parameters.npts,1)};
 parameters.rho0_st={parameters.rho_ref};
 parameters.coil_ph={ones(parameters.npts,1)/parameters.npts};
 parameters.coil_st={coil_state(spin_system,'L+','1H')};
 
-% Set the equilibrium magnetisation by the chosen dipolar time in seconds
-tau_d=0.1;
-parameters.magnetisation=1/(spin('1H')*spin_system.tols.mu0*tau_d);
+% Correlation grating and acquisition settings
 parameters.direction=[0 0 1];
 parameters.sweep=200;
 parameters.npoints=21;

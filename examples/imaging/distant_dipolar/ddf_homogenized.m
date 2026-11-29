@@ -40,38 +40,29 @@ data.sq=complex(zeros(5,256));
 data.spectrum=complex(zeros(1024,256,5));
 
 % Set the solvent grating, hard mixing pulse, and receive aperture
-parameters.t1=data.t1;
-parameters.t2=data.t2;
-parameters.tau_d=1;
-parameters.beta=pi/4;
-parameters.echo=0.02;
-parameters.aperture=0.01;
-parameters.linewidth=1;
-parameters.distance=data.distance(1);
+tau_d=1;
+beta=pi/4;
+echo=0.02;
+aperture=0.01;
+linewidth=1;
 
 % Acquire and Fourier transform each doublet on its native grid
 for c=1:numel(ramp)
 
     % Use the same receiver for the solvent-referenced and conventional spectra
-    parameters.ramp=ramp(c);
-    parameters.solvent=common(c);
-    parameters.solute=solute(c)+[-4 4];
-    [fid,sq]=homogenized(parameters);
+    offsets=solute(c)+[-4 4];
+    [fid,sq]=homogenized(data.t1,data.t2,offsets,common(c),linewidth,ramp(c),...
+                         aperture,data.distance(1),tau_d,beta,echo);
     data.sq(c,:)=fftshift(fft(sq))/numel(sq);
     data.spectrum(:,:,c)=fftshift(fft2(fid))/numel(fid);
 
 end
 
 % At zero offset both branches have the same line shape with constant weights
-parameters.t2=0;
-parameters.solute=0;
-parameters.solvent=0;
-parameters.ramp=ramp(2);
 for n=1:numel(data.distance)
 
     % Measure the isolated absorption linewidth at the echo centre
-    parameters.distance=data.distance(n);
-    line=homogenized(parameters);
+    line=homogenized(data.t1,0,0,0,linewidth,ramp(2),aperture,data.distance(n),tau_d,beta,echo);
     line(1)=line(1)/2;
     spectrum=real(fftshift(fft(line)));
     centre=find(data.f1==0);

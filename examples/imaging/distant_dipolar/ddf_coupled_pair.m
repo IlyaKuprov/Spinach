@@ -15,6 +15,11 @@ inter.zeeman.scalar={0,0.02};
 inter.coupling.scalar=cell(2);
 inter.coupling.scalar{1,2}=7;
 
+% Equilibrium source density from the dipolar time
+constants=spin_constants();
+tau_d=0.1;
+inter.magnetisation=[1 1]/(2*spin('1H')*constants.mu0*tau_d);
+
 % Complete spherical tensor basis
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
@@ -34,15 +39,16 @@ parameters.rlx_op={};
 % Longitudinal preparation and uniform volume-average receiver
 parameters.spins={'1H'};
 parameters.offset=0;
+parameters.frames=[1 1];
+parameters.field='grating';
+parameters.needs={'ddf'};
 parameters.rho_ref=state(spin_system,'Lz','1H');
 parameters.rho0_ph={ones(parameters.npts,1)};
 parameters.rho0_st={parameters.rho_ref};
 parameters.coil_ph={ones(parameters.npts,1)/parameters.npts};
 parameters.coil_st={coil_state(spin_system,'L+','1H')};
 
-% Set the equilibrium magnetisation by the chosen dipolar time in seconds
-tau_d=0.1;
-parameters.magnetisation=1/(spin('1H')*spin_system.tols.mu0*tau_d);
+% Correlation grating and acquisition settings
 parameters.direction=[0 0 1];
 parameters.sweep=200;
 parameters.npoints=1;
@@ -58,11 +64,11 @@ ref=imaging(spin_system,@crazed_ddf,parameters);
 parameters.npoints=21;
 time_axis=(0:parameters.npoints-1)'/parameters.sweep;
 parameters.flip_angles=[pi/2 pi/2];
-parameters.gradient_areas=[1 2]*2*pi/(spin('1H')*parameters.dims);
+parameters.gradient_areas=[1 2]*2*pi/(spin_system.inter.gammas(1)*parameters.dims);
 echo=imaging(spin_system,@crazed_ddf,parameters)/ref;
 
 % Repeat with feedback disabled but the same molecular Hamiltonian
-parameters.magnetisation=0;
+parameters.needs={};
 control=imaging(spin_system,@crazed_ddf,parameters)/ref;
 
 % Display both receiver quadratures on a common single-pulse scale

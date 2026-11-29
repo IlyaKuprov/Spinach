@@ -5,19 +5,11 @@
 %
 % Parameters (in addition to ordinary numeric 3D imaging inputs):
 %
-%   groups     - 1-by-Q cell of site-index rows partitioning the spins;
-%                each group must contain only one isotope
-%   frames     - 1-by-Q integer labels; groups in a common rotating
-%                frame share transverse fields and must be one isotope
-%   magnetisation - signed equilibrium magnetisation per group (1-by-Q,
-%                A/m); zero makes that group a passive target
-%   rho_ref    - local equilibrium spin-state column for this calibration
-%   field      - linear field handle mapping N-by-3 real magnetisation
-%                densities (A/m) to N-by-3 real secular fields (T),
-%                with voxels in MATLAB [X Y Z] linear order
+%   needs      - {'ddf'} for feedback, {} for the linear control
+%   frames, rho_ref, field - imaging inputs to ddf_hamiltonian()
 %   duration   - S-by-1 segment durations (s); zero allows initial read
 %   gradient   - S-by-3 Cartesian gradients (T/m) on voxel centres
-%   rf         - S-by-Q nutation frequencies (rad/s), real X, imag Y
+%   rf         - one column per spin of nutation frequencies (rad/s), real X, imag Y
 %   steps      - S-by-1 positive integer substep counts
 %   acquire    - S-by-1 logical enabling detection at segment ends
 %
@@ -37,8 +29,15 @@ function fid=ddf_sequence(spin_system,parameters,H,R,K,G,F)
 % Check consistency
 grumble(spin_system,parameters,H,R,K,G,F);
 
-% Prepare the dipolar feedback and group-selective RF commutators
-[feedback,ops]=ddf_hamiltonian(spin_system,parameters);
+% RF controls on each spin site in its working frame
+nspins=spin_system.comp.nspins;
+rf_ops=cell(nspins,2);
+for q=1:nspins
+
+    rf_ops{q,1}=operator(spin_system,'Lx',q);
+    rf_ops{q,2}=operator(spin_system,'Ly',q);
+
+end
 
 % Convert endpoint-to-endpoint context ramps into cell-centred ramps
 for a=1:3
@@ -48,7 +47,12 @@ for a=1:3
 end
 
 % Assemble the common drift and initialise the receiver
-fixed=H+F+1i*R+1i*K;
+fixed=F+1i*R+1i*K;
+if ~isa(H,'function_handle')
+
+    fixed=fixed+H;
+
+end
 rho=parameters.rho0;
 fid=zeros(nnz(parameters.acquire),1);
 sample=0;
@@ -57,16 +61,16 @@ time=0;
 % Hold the external controls constant between waveform edges
 for n=1:numel(parameters.duration)
 
-    % Combine group-selective RF and three simultaneous gradient axes
+    % Combine site-selective RF and three simultaneous gradient axes
     segment=fixed;
     for a=1:3
 
         segment=segment+parameters.gradient(n,a)*G{a};
 
     end
-    for q=1:numel(parameters.groups)
+    for q=1:nspins
 
-        pulse=real(parameters.rf(n,q))*ops{q,1}+imag(parameters.rf(n,q))*ops{q,2};
+        pulse=real(parameters.rf(n,q))*rf_ops{q,1}+imag(parameters.rf(n,q))*rf_ops{q,2};
         segment=segment+kron(speye(parameters.spc_dim),pulse);
 
     end
@@ -74,9 +78,9 @@ for n=1:numel(parameters.duration)
     % Evaluate the field at the internal stages of each nonlinear step
     if parameters.duration(n)>0
 
-        if any(parameters.magnetisation)
+        if isa(H,'function_handle')
 
-            generator=@(~,stage)segment+feedback(stage);
+            generator=@(t,stage)segment+H(t,stage);
             dt=parameters.duration(n)/parameters.steps(n);
             for k=1:parameters.steps(n)
 
@@ -106,10 +110,17 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,parameters,H,R,K,G,F)
+if ~isfield(parameters,'needs')||~(isequal(parameters.needs,{})||isequal(parameters.needs,{'ddf'}))
+    error('request dipolar feedback with parameters.needs={''ddf''}, or specify {} for a linear control.');
+end
+if isa(H,'function_handle')~=isequal(parameters.needs,{'ddf'})
+    error('the requested field and the imaging Hamiltonian do not match.');
+end
 if ~ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     error('a Liouville-space basis is required.');
 end
-if ~all(cellfun(@(op)isa(op,'double')||isa(op,'single'),[{H,R,K,F} G]))
+if ~(isa(H,'function_handle')||isa(H,'double')||isa(H,'single'))||...
+   ~all(cellfun(@(op)isa(op,'double')||isa(op,'single'),[{R,K,F} G]))
     error('numeric imaging generators are required.');
 end
 if (~isnumeric(parameters.npts))||(~isequal(size(parameters.npts),[1 3]))||...
@@ -133,9 +144,9 @@ if (~isfloat(parameters.duration))||(~iscolumn(parameters.duration))||...
     error('parameters.duration must be a non-empty real finite nonnegative floating-point column.');
 end
 count=numel(parameters.duration);
-if (~isfloat(parameters.rf))||(~isequal(size(parameters.rf),[count numel(parameters.groups)]))||...
+if (~isfloat(parameters.rf))||(~isequal(size(parameters.rf),[count spin_system.comp.nspins]))||...
    (any(~isfinite(parameters.rf(:))))
-    error('parameters.rf must be a finite RF array with one row per segment and one column per group.');
+    error('parameters.rf must be a finite RF array with one row per segment and one column per spin.');
 end
 if (~isfloat(parameters.gradient))||(~isequal(size(parameters.gradient),[count 3]))||...
    (~isreal(parameters.gradient))||(any(~isfinite(parameters.gradient(:))))

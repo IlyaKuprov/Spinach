@@ -30,11 +30,7 @@ wave_number=spin('1H')*strength*delta;
 target=exp(-diffusivity*wave_number^2*(separation-delta/3));
 
 % Prepare a transverse state and a balanced pair without RF refocusing
-parameters.groups={1};
-parameters.frames=1;
-parameters.magnetisation=0;
-parameters.rho_ref=state(s,'Lz',1);
-parameters.field=@(magn)zeros(size(magn));
+parameters.needs={};
 parameters.duration=[delta;separation-delta;delta];
 parameters.steps=ones(3,1);
 parameters.acquire=[false;false;true];

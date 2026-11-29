@@ -26,8 +26,9 @@ grumble(parameters);
 pulse=parameters.pulse_dur;
 delta=parameters.grad_dur;
 t1=parameters.t1;
-parameters.rf=zeros(8,1);
-parameters.rf([4 7])=[-1i*pi/2;pi]/pulse;
+parameters.rf=zeros(8,spin_system.comp.nspins);
+parameters.rf(4,:)=-1i*pi/(2*pulse);
+parameters.rf(7,:)=pi/pulse;
 parameters.gradient=zeros(8,3);
 parameters.gradient([2 5],:)=repmat(parameters.enc_grad,2,1);
 parameters.acquire=[false(7,1);true];
@@ -45,7 +46,7 @@ for n=1:numel(parameters.echo_times)
     % Advance the first pulse phase by a quarter turn per transient
     for k=1:4
 
-        parameters.rf(1)=exp(1i*pi*(k-1)/2)*pi/(2*pulse);
+        parameters.rf(1,:)=exp(1i*pi*(k-1)/2)*pi/(2*pulse);
         shots(n,k)=ddf_sequence(spin_system,parameters,H,R,K,G,F);
 
     end
@@ -56,9 +57,6 @@ end
 
 % Consistency enforcement
 function grumble(parameters)
-if numel(parameters.groups)~=1
-    error('this sequence requires one resonant spin group.');
-end
 for value={parameters.t1,parameters.grad_dur,parameters.pulse_dur,parameters.max_step}
     if ~isnumeric(value{1})||~isreal(value{1})||~isscalar(value{1})||...
        ~isfinite(value{1})||(value{1}<=0)

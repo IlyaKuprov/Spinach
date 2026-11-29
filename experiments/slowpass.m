@@ -204,15 +204,13 @@ for k=1:nblocks
             if saturated
                 [P,Q]=ilu(A+1e-6*speye(size(A)),struct('type','crout','droptol',1e-3));
                 action=@(x)A*(Q\(P\x));
-            else
-                action=A;
-            end
-            [rho,flag]=gmres(action,rho0_subs,10,1e-6,numel(rho0_subs),M1,M2);
-            flags(n)=flag;
-            if saturated
+                [rho,flag]=gmres(action,rho0_subs,10,1e-6,numel(rho0_subs));
                 rho=Q\(P\rho);
                 residuals(n)=norm(A*rho-rho0_subs);
+            else
+                [rho,flag]=gmres(A,rho0_subs,10,1e-6,numel(rho0_subs),M1,M2);
             end
+            flags(n)=flag;
         else
             rho=A\rho0_subs;
         end

@@ -87,20 +87,20 @@ parameters.spins={'E'};
 % Transverse detection state
 parameters.coil=coil_state(spin_system,'L+','E');
 
-% Centre of the nitroxide spectrum on the Spinach offset axis
-g_iso=mean(inter.zeeman.eigs{1});
-free_g=spin_system.tols.freeg;
-larmor_e=abs(spin('E'))*sys.magnet/(2*pi);
-centre_freq=-(g_iso-free_g)/free_g*larmor_e;
+% Isotropic nitroxide resonance relative to the free electron
+[shift_ppm,shift_hz]=chemshifts(spin_system);
+centre_freq=shift_hz(1);
+g_iso=(1+1e-6*shift_ppm(1))*spin_system.tols.freeg;
+hz_per_gauss=1e6*gauss2mhz(1,g_iso);
 
 % Frequency interval corresponding to the displayed 3300 to 3420 Gauss
 parameters.mode='saturated';
-parameters.sweep=centre_freq+1e6*gauss2mhz(1,g_iso)*[-60 60];
+parameters.sweep=centre_freq+hz_per_gauss*[-60 60];
 parameters.npoints=512;
 
 % Magnetic field axis in Gauss, ascending with the offset grid
 freq_axis=linspace(parameters.sweep(1),parameters.sweep(2),parameters.npoints)';
-field_axis=sys.magnet*1e4+(freq_axis-centre_freq)/(1e6*gauss2mhz(1,g_iso));
+field_axis=spin_system.inter.magnet*1e4+(freq_axis-centre_freq)/hz_per_gauss;
 
 % Isotropic rotational diffusion at 1e8 1/s
 parameters.tau_c=1/(6*1e8);
@@ -120,7 +120,7 @@ region_idx=(centre_idx-half_window):(centre_idx+half_window);
 for n=1:numel(b1_grid)
 
     % Electron nutation frequency for this B1
-    parameters.irr_powers=abs(spin('E'))*b1_grid(n)*1e-4/(2*pi);
+    parameters.irr_powers=abs(spin_system.inter.gammas(1))*b1_grid(n)*1e-4/(2*pi);
 
     % Steady state of the driven stochastic Liouville equation
     spectrum=gridfree(spin_system,@slowpass,parameters,'esr');
@@ -159,7 +159,7 @@ b1_fine=logspace(log10(min(b1_grid)),log10(max(b1_grid)),200);
 kfigure('Position',[100 100 1000 760]);
 plot(b1_grid,ptp_amp,'o'); hold on;
 plot(b1_fine,sat_model(p_opt,b1_fine),'-');
-kxlabel('B_1, Gauss');
+kxlabel('$B_1$, Gauss');
 kylabel('central-window peak-to-peak amplitude, a.u.');
 klegend('SLE simulation','empirical law','Location','Best'); box on;
 

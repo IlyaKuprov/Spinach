@@ -83,23 +83,23 @@ parameters.spins={'E'};
 % Transverse detection state
 parameters.coil=coil_state(spin_system,'L+','E');
 
-% Centre of the nitroxide spectrum on the Spinach offset axis
-g_iso=mean(inter.zeeman.eigs{1});
-free_g=spin_system.tols.freeg;
-larmor_e=abs(spin('E'))*sys.magnet/(2*pi);
-centre_freq=-(g_iso-free_g)/free_g*larmor_e;
+% Isotropic nitroxide resonance relative to the free electron
+[shift_ppm,shift_hz]=chemshifts(spin_system);
+centre_freq=shift_hz(1);
+g_iso=(1+1e-6*shift_ppm(1))*spin_system.tols.freeg;
+hz_per_gauss=1e6*gauss2mhz(1,g_iso);
 
 % Frequency interval corresponding to the displayed 3300 to 3420 Gauss
 parameters.mode='saturated';
-parameters.sweep=centre_freq+1e6*gauss2mhz(1,g_iso)*[-60 60];
+parameters.sweep=centre_freq+hz_per_gauss*[-60 60];
 parameters.npoints=512;
 
 % Magnetic field axis in Gauss, ascending with the offset grid
 freq_axis=linspace(parameters.sweep(1),parameters.sweep(2),parameters.npoints)';
-field_axis=sys.magnet*1e4+(freq_axis-centre_freq)/(1e6*gauss2mhz(1,g_iso));
+field_axis=spin_system.inter.magnet*1e4+(freq_axis-centre_freq)/hz_per_gauss;
 
 % Microwave field amplitude of 0.5 Gauss, as a nutation frequency
-parameters.irr_powers=abs(spin('E'))*0.5*1e-4/(2*pi);
+parameters.irr_powers=abs(spin_system.inter.gammas(1))*0.5*1e-4/(2*pi);
 
 % Isotropic rotational diffusion rates for the four panels, 1/s
 r_grid=10.^[7 7.5 8 9];

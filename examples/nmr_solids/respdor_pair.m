@@ -2,7 +2,12 @@
 % at matched field, MAS rate, offsets, and saturation RF amplitude.
 % Uses the Grenoble R and S pulse schedules with common interactions
 % and echo RF. A reduced quadrupolar coupling and a small powder
-% grid keep this first-order high-field demonstration short.
+% grid keep the first-order high-field demonstration short.
+% This is a schedule comparison, not a reproduction of a particular
+% material or figure. See the two sequence references:
+%
+%                https://doi.org/10.1039/B611447D
+%            https://doi.org/10.1016/j.jmr.2011.12.009
 %
 % talos@spindynamics.org
 
@@ -26,7 +31,7 @@ spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
 % Shared experimental settings
-parameters.spins=sys.isotopes;
+parameters.spins=spin_system.comp.isotopes;
 parameters.rate=10000;
 parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
 parameters.offset=[0 0];
@@ -42,6 +47,8 @@ parameters.sat_time=2/parameters.rate;
 parameters.rho0=state(spin_system,'Lz','13C');
 parameters.coil=-coil_state(spin_system,'Lz','13C');
 curve_r=singlerot(spin_system,@respdor,parameters,'nmr');
+
+% Two rotor periods per R arm
 time_r=4*parameters.ncycles/parameters.rate;
 
 % S-RESPDOR with transverse preparation and detection
@@ -51,6 +58,8 @@ parameters.sat_time=1/parameters.rate;
 parameters.rho0=state(spin_system,'Lx','13C');
 parameters.coil=coil_state(spin_system,'L+','13C');
 curve_s=singlerot(spin_system,@respdor,parameters,'nmr');
+
+% Six rotor periods per S arm
 time_s=12*parameters.ncycles/parameters.rate;
 
 % Normalise only after powder averaging and omit unresolved references

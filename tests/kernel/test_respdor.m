@@ -26,7 +26,7 @@ inter.coupling.matrix{2,2}=eeqq2nqi(36e3,0,1,[-0.28 0.72 0]);
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
 
-% Specify MAS timing and retain both pulse branches at each count
+% Specify MAS timing and exercise gapped, unordered, and repeated counts
 parameters.spins=sys.isotopes;
 parameters.rate=10000;
 parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
@@ -34,7 +34,7 @@ parameters.offset=[270 -750];
 parameters.max_rank=24;
 parameters.grid='single_crystal';
 parameters.serial=true;
-parameters.ncycles=[2 0 1];
+parameters.ncycles=[3 0 1 3];
 parameters.sat_rf=40e3;
 
 % Retain the active quadrupolar interaction in the dipole-off system
@@ -78,7 +78,8 @@ for n=1:2
         else
 
             % Require zero contrast without removing quadrupolar evolution
-            result=test_close(result,[seq ' dipole-off null'],observed(3,:),zeros(1,3),1e-10,0,...
+            result=test_close(result,[seq ' dipole-off null'],...
+                              observed(3,:),zeros(size(parameters.ncycles)),1e-10,0,...
                               'A driven but uncoupled spin cannot change the carbon signal.');
 
         end

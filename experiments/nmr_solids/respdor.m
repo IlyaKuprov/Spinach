@@ -28,8 +28,10 @@
 %
 % Outputs:
 %
-%    curve                - complex rows: reference, irradiated echo,
-%                           and reference minus irradiated echo
+%    curve                - complex 3-by-numel(parameters.ncycles)
+%                           matrix: reference, irradiated echo, and
+%                           reference minus irradiated echo, in the
+%                           requested count order
 %
 % talos@spindynamics.org
 
@@ -62,10 +64,13 @@ else
     dwell=period/4;
 
 end
+
+% Reuse one drift-inclusive generator per distinct RF phase
+[phases,~,pulse_idx]=unique(phases);
 block_gen=cell(1,numel(phases));
 for n=1:numel(phases)
 
-    % Keep the full drift during every recoupling pulse
+    % Include the drift during each finite pulse
     block_gen{n}=L+2*pi*block_rf*(cos(phases(n))*Ix+sin(phases(n))*Iy);
 
 end
@@ -78,16 +83,26 @@ L_sat=L+2*pi*parameters.sat_rf*Sx;
 L_echo=L+2*pi*parameters.echo_rf*Ix;
 L_both=L_sat+2*pi*parameters.echo_rf*Ix;
 
-% Advance the state and back-propagate the receiver by one block per count
+% Traverse distinct requested counts in increasing order
+[counts,~,count_idx]=unique(parameters.ncycles);
+block_counts=diff([0 counts]);
 rho=parameters.rho0;
 coil=parameters.coil;
-echoes=repmat(coil'*rho,2,max(parameters.ncycles)+1);
-for n=1:max(parameters.ncycles)
+echoes=repmat(coil'*rho,2,numel(counts));
+for n=find(counts>0)
 
-    % Apply the same chronological recoupling block in both arms
-    for k=1:numel(block_gen)
-        rho=step(spin_system,block_gen{k},rho,dwell);
-        coil=step(spin_system,block_gen{end+1-k}',coil,-dwell);
+    % Extend both arms by the increment to the next requested count
+    for c=1:block_counts(n)
+
+        % Use the chronological pulse order in both recoupling arms
+        for k=1:numel(pulse_idx)
+
+            % The reversed adjoint action gives the same chronological second arm
+            rho=step(spin_system,block_gen{pulse_idx(k)},rho,dwell);
+            coil=step(spin_system,block_gen{pulse_idx(end+1-k)}',coil,-dwell);
+
+        end
+
     end
 
     % Refocus both branches with identical elapsed time
@@ -99,12 +114,12 @@ for n=1:max(parameters.ncycles)
     deph=step(spin_system,L_both,deph,echo_width);
     deph=step(spin_system,L_sat,deph,sat_flank);
     post=step(spin_system,L,[ref deph],outer_delay);
-    echoes(:,n+1)=(coil'*post).';
+    echoes(:,n)=(coil'*post).';
 
 end
 
-% Select requested counts and retain the signed complex difference
-echoes=echoes(:,parameters.ncycles+1);
+% Restore the requested count order and retain the signed complex difference
+echoes=echoes(:,count_idx);
 curve=[echoes; echoes(1,:)-echoes(2,:)];
 
 end

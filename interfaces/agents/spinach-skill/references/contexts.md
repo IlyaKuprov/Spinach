@@ -235,7 +235,8 @@ Use distinct spectral widths: the indirect width is 9/17 times the
 rotor rate, whereas the direct width is the rotor rate. For a high-field
 powder shift diagnostic use `quad_iso_shift` with the signed Zeeman
 coefficient. `famn_conversion` compares signed and length-penalised
-finite-pulse MQ-to-CT conversion on separate design and validation sets.
+finite-pulse MQ-to-CT conversion on separate design and validation sets. The
+time grid follows the rotor phase continuously across pulse boundaries.
 
 `dnp_freq_scan` honours the polyadic enable switch for `fp-gmres`, using FFT phase differentiation and a spin-sized Fourier-block preconditioner. Nonconverged implicit solves fail explicitly. `fp-backs` retains direct matrix solves, and LvN methods are unchanged. This is a CPU steady-state route, not GPU GMRES.
 

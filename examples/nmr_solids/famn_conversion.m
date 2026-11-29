@@ -7,7 +7,7 @@
 
 function famn_conversion()
 
-% Set the field, MAS rate, and finite RF amplitude
+% Set the field, basis, and rotor parameters
 sys.magnet=2*pi*800e6/spin('1H');
 sys.isotopes={'17O'};
 sys.parallel={'processes',1};
@@ -20,8 +20,15 @@ parameters.spins={'17O'};
 parameters.offset=0;
 parameters.rframes={{'17O',2}};
 parameters.masframe='rotor';
+
+% Set the RF amplitude and discrete pulse duration grid
 rf_amp=2*pi*140e3;
 dwell=0.05e-6;
+pulse_ticks=round(0.2e-6/dwell):round(3e-6/dwell);
+pulse_count=6;
+seed_tick=round(1e-6/dwell);
+rotor_ticks=round(1/(parameters.rate*dwell));
+train_ticks=pulse_count*pulse_ticks(end);
 
 % Build a distinct hold-out set by changing both coupling and orientation
 cq_hz=[7.1 7.1 6.8 7.4]*1e6;
@@ -29,73 +36,90 @@ angles=[0.2 0.7 0.4; 1.2 1.4 2.3; 0.9 1.1 0.5; 2.5 0.8 1.5];
 prefix=cell(1,numel(cq_hz));
 for n=1:numel(cq_hz)
 
-    % Sample the rotor Hamiltonian and construct cumulative pulse propagators
+    % Spinach housekeeping
     inter.coupling.matrix={eeqq2nqi(cq_hz(n),0.6,5/2,[0 0 0])};
     spin_system=basis(create(sys,inter),bas);
+
+    % Interpolate the native rotor Hamiltonian onto the pulse time grid
     parameters.orientation=angles(n,:);
     stack=rotor_stack(spin_system,parameters,'labframe');
     stack=cellfun(@full,stack,'UniformOutput',false);
-    lx=full(operator(spin_system,'Lx',1));
-    rotor_ticks=round(1/(parameters.rate*dwell));
     drift=interpft(cat(3,stack{:}),rotor_ticks,3);
-    prefix{n}=repmat(eye(6),1,1,361,2);
-    for k=1:360
 
-        % Retain both phases on the same time grid
-        midpoint=(drift(:,:,k)+drift(:,:,k+1))/2;
-        for phase=1:2
-            prefix{n}(:,:,k+1,phase)=expm(-1i*dwell*(midpoint+(-1)^(phase-1)*rf_amp*lx))*...
-                                      prefix{n}(:,:,k,phase);
-        end
+    % Construct cumulative pulse propagators for the longest allowed train
+    rf=rf_amp*full(operator(spin_system,'Lx',1));
+    dim=spin_system.bas.offsets(end);
+    prefix{n}=repmat(eye(dim),1,1,train_ticks+1,2);
+    for k=1:train_ticks
+
+        % Advance both RF phases over the same interval, wrapping at one turn
+        left=1+mod(k-1,rotor_ticks);
+        right=1+mod(k,rotor_ticks);
+        midpoint=(drift(:,:,left)+drift(:,:,right))/2;
+        prefix{n}(:,:,k+1,1)=expm(-1i*dwell*(midpoint+rf))*prefix{n}(:,:,k,1);
+        prefix{n}(:,:,k+1,2)=expm(-1i*dwell*(midpoint-rf))*prefix{n}(:,:,k,2);
 
     end
 
 end
 
 % Use matched phase conventions for the input and signed CT measurement
-rho=sparse(5,2,1,6,6);
-coil=centrans(6,'-');
+rho=sparse(5,2,1,dim,dim);
+coil=coil_state(spin_system,'CT-',1);
+
+% Report the quadrupolar shift and label the transfer results
 nu_hz=-sys.magnet*spin('17O')/(2*pi);
 fprintf('CT second-order isotropic correction: %.4f Hz\n',...
         quad_iso_shift(5/2,cq_hz(1),0.6,nu_hz,0.5,-0.5));
 fprintf('Objective      Pulses  Duration/us   Train signed   Hold-out signed\n');
 
 % Optimise one pulse, then append the opposite phase and retune all durations
+objectives={'Signed','Rate'};
 for penalty=[0 1]
 
-    % Optimise over the physical range 0.2 to 3 microseconds per pulse
-    seed=20*ones(1,6);
-    for n=1:6
-        ticks=seed(1:n);
+    % Start each objective from the same single-pulse duration
+    seed=seed_tick*ones(1,pulse_count);
+    for n=1:pulse_count
 
         % Cycle over pulse durations until no discrete change improves the score
+        ticks=seed(1:n);
         previous=[];
         while ~isequal(previous,ticks)
+
+            % Sweep the candidate durations one pulse at a time
             previous=ticks;
             for k=1:n
 
                 % Pick the best duration for this pulse without moving on ties
                 trial=ticks;
                 best=conversion(ticks,prefix(1:2),rho,coil,penalty);
-                for candidate=4:60
+                for candidate=pulse_ticks
+
+                    % Score this duration with the other pulses fixed
                     trial(k)=candidate;
                     score=conversion(trial,prefix(1:2),rho,coil,penalty);
                     if score>best
+
+                        % Keep strictly improving changes
                         ticks(k)=candidate;
                         best=score;
+
                     end
+
                 end
 
             end
+
         end
 
         % Report the signed transfer independently of either design objective
         [~,train]=conversion(ticks,prefix(1:2),rho,coil,0);
         [~,held_out]=conversion(ticks,prefix(3:4),rho,coil,0);
-        names={'Signed','Rate'};
         fprintf('%-12s %6d %12.3f %14.6f %17.6f\n',...
-                names{penalty+1},n,1e6*dwell*sum(ticks),train,held_out);
-        seed=[ticks repmat(ticks(end),1,6-n)];
+                objectives{penalty+1},n,1e6*dwell*sum(ticks),train,held_out);
+
+        % Use the last pulse duration as the seed for the appended pulse
+        seed=[ticks repmat(ticks(end),1,pulse_count-n)];
 
     end
 
@@ -112,16 +136,21 @@ values=zeros(size(prefix));
 for n=1:numel(prefix)
 
     % Compose finite pulse propagators in time order
-    P=eye(6);
+    P=eye(size(rho,1));
     for k=1:numel(ticks)
+
+        % Recover each interval propagator from the matching phase prefix
         phase=1+mod(k-1,2);
         P=prefix{n}(:,:,limits(k+1),phase)*prefix{n}(:,:,limits(k),phase)'*P;
+
     end
-    values(n)=trace(coil'*P*rho*P');
+
+    % Measure the complex central-transition overlap
+    values(n)=hdot(coil,P*rho*P');
 
 end
 
-% Sign-sensitive maximum or squared magnitude normalised by train length squared
+% Choose signed transfer or squared transfer per squared duration in ticks
 overlap=mean(values);
 signal=real(overlap);
 if penalty==0

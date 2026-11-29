@@ -1,3 +1,7 @@
 # examples/nmr_solids/pisema_tilt.m
 
-Computes the complex proton trace for an oriented nitrogen–proton pair using the source two-channel preparation and FSLG offset. A direct matrix product checks the tilted trace; the aligned curve changes only the crystal orientation.
+Compares the proton-detected PISEMA spectra of a static nitrogen–proton
+pair at aligned and 30-degree orientations. The two finite FSLG segments
+reverse both RF phases and the nitrogen offset; sampling at cycle
+boundaries isolates the effect of changing the dipolar orientation
+without changing the preparation or pulse timing.

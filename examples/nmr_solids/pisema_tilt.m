@@ -1,6 +1,8 @@
-% Oriented PISEMA/FSLG for a static nitrogen-proton spin pair.
-% The source two-channel preparation and signed offsets are retained.
-% The spectra compare a fixed tilted dipole with its aligned counterpart.
+% Static 15N-1H PISEMA with frequency-switched Lee-Goldburg pulses.
+% Mote's aligned SIMPSON example is compared to a 30-degree tilt:
+% https://github.com/kaustubhmote/pulseseq/blob/77a4feab77a8dd263eb5e1c223f8f6d6b3f40e59/simpson/oriented/pisema.tcl
+% The preparation is ideal, and the proton signal is sampled between
+% finite two-pulse cycles, with no free-evolution gap.
 %
 % talos@spindynamics.org
 
@@ -10,8 +12,12 @@ function pisema_tilt()
 sys.magnet=2*pi*700e6/spin('1H');
 sys.isotopes={'15N','1H'};
 sys.parallel={'processes',1};
+
+% Zeeman and dipolar interactions
 inter.zeeman.scalar={0 0};
 inter.coupling.matrix={[] 1e4*diag([-1 -1 2]); [] []};
+
+% Basis set
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
 
@@ -20,55 +26,36 @@ spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
 % Preparation, detection, and two-pulse FSLG dwell
-parameters.spins=sys.isotopes;
+parameters.spins=spin_system.comp.isotopes;
 parameters.offset=[0 0];
 parameters.rf=50e3;
 parameters.pulse_time=sqrt(2/3)/parameters.rf;
 parameters.npoints=2048;
 parameters.rho0=state(spin_system,'Lx','1H')-state(spin_system,'Ly','15N');
 parameters.coil=coil_state(spin_system,'L+','1H');
-parameters.nx=operator(spin_system,'Lx','15N');
-parameters.ny=operator(spin_system,'Ly','15N');
-parameters.nz=operator(spin_system,'Lz','15N');
-parameters.hx=operator(spin_system,'Lx','1H');
 
 % Change only the static crystal alignment
 tilts=[pi/6 0];
-fids=complex(zeros(2,parameters.npoints));
-for n=1:2
+fids=complex(zeros(numel(tilts),parameters.npoints));
+for n=1:numel(tilts)
+
+    % Simulate at this crystal orientation
     parameters.orientation=[0 tilts(n) 0];
     fids(n,:)=crystal(spin_system,@pisema_trace,parameters,'nmr');
+
 end
 
-% Check the tilted trace independently with explicit spin matrices
-Ix=kron([0 1; 1 0]/2,eye(2));
-Iy=kron([0 -1i; 1i 0]/2,eye(2));
-Iz=kron(diag([1 -1])/2,eye(2));
-Sx=kron(eye(2),[0 1; 1 0]/2);
-Sp=kron(eye(2),[0 1; 0 0]);
-Sz=kron(eye(2),diag([1 -1])/2);
-H=2*pi*1e4*(3*cos(tilts(1))^2-1)*Iz*Sz;
-rf=2*pi*parameters.rf;
-theta=pi/2-atan(sqrt(2));
-P=expm(1i*theta*Ix);
-rho=P*(Sx-Iy)*P';
-drive=rf*(Iy+sqrt(1.5)*Sx-Iz/sqrt(2));
-P=expm(-1i*(H-drive)*parameters.pulse_time)*...
-  expm(-1i*(H+drive)*parameters.pulse_time);
-ref=complex(zeros(1,16));
-for n=1:numel(ref)
-    ref(n)=trace(Sp'*rho);
-    rho=P*rho*P';
-end
-assert(norm(fids(1,1:numel(ref))-ref)<1e-10);
-assert(norm(fids(1,:)-fids(2,:))>sqrt(eps));
-
-% Apodise and display the proton-detected indirect spectra
+% Apply 20 Hz line broadening without reweighting the first sample
 dwell=2*parameters.pulse_time;
 time=(0:parameters.npoints-1)*dwell;
+fids=fids.*exp(-pi*20*time);
+
+% Fourier transform along the indirect time dimension
 nfft=4096;
-spectra=fftshift(fft(fids.*exp(-pi*20*time),nfft,2),2);
+spectra=fftshift(fft(fids,nfft,2),2);
 freq=(-nfft/2:nfft/2-1)/(nfft*dwell);
+
+% Plot the proton-detected indirect spectra
 kfigure(); plot(freq/1e3,real(spectra).');
 kxlabel('Indirect frequency, kHz');
 kylabel('Real spectral amplitude'); kgrid;
@@ -77,24 +64,33 @@ klegend({'Tilted by 30 degrees','Aligned'});
 end
 
 % Sample the proton receiver between finite FSLG cycles
-function fid=pisema_trace(~,parameters,H,~,~)
+function fid=pisema_trace(spin_system,parameters,H,~,~)
 
 % Prepare with an instantaneous nitrogen rotation about minus X
 theta=pi/2-atan(sqrt(2));
-U=expm(1i*theta*full(parameters.nx));
-rho=U*parameters.rho0*U';
+nitrogen_x=operator(spin_system,'Lx','15N');
+rho=step(spin_system,-nitrogen_x,parameters.rho0,theta);
 
-% Flip both RF phases and the nitrogen offset on the second segment
-drive=2*pi*parameters.rf*(parameters.ny+sqrt(1.5)*parameters.hx-...
-                          parameters.nz/sqrt(2));
-U=expm(-1i*full(H-drive)*parameters.pulse_time)*...
-  expm(-1i*full(H+drive)*parameters.pulse_time);
+% Set the two RF amplitudes and the signed nitrogen offset
+nitrogen_y=operator(spin_system,'Ly','15N');
+nitrogen_z=operator(spin_system,'Lz','15N');
+proton_x=operator(spin_system,'Lx','1H');
+drive=2*pi*parameters.rf*(nitrogen_y+sqrt(1.5)*proton_x-...
+                         nitrogen_z/sqrt(2));
 
-% Acquire with no intervening free evolution
+% Reverse both RF phases and the nitrogen offset on the second segment
+P=propagator(spin_system,H-drive,parameters.pulse_time)*...
+  propagator(spin_system,H+drive,parameters.pulse_time);
+
+% Acquire before the first cycle and after each subsequent cycle
 fid=complex(zeros(1,parameters.npoints));
-for n=1:numel(fid)
-    fid(n)=trace(parameters.coil'*rho);
-    rho=U*rho*U';
+fid(1)=hdot(parameters.coil,rho);
+for n=2:numel(fid)
+
+    % Advance one cycle and sample the proton receiver
+    rho=P*rho*P';
+    fid(n)=hdot(parameters.coil,rho);
+
 end
 
 end

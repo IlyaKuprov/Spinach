@@ -2,7 +2,7 @@
 %
 % Syntax:
 %
-% [parameters,policy]=cce_options(spin_system,parameters,pulse_sequence,assumptions)
+% parameters=cce_options(spin_system,parameters,pulse_sequence,assumptions)
 %
 % Parameters:
 %
@@ -21,93 +21,95 @@
 %
 % Outputs:
 %
-%   parameters - resolved new-contract values, never translated old fields
-%   policy     - declared defaults, units, and deferred resource/convergence
-%                decisions. Missing order is [] and requires the context's
-%                convergence policy; it never means a converged full bath.
+%   parameters - resolved values, never translated old fields. A missing
+%                order is returned as [] for the context to resolve.
 %
-% Defaults: generalised evolution, the complete supplied finite bath graph,
-% mixed product bath density, no mean field, power-counting reduction, and
-% averaging completed expansions. Explicit physical populations, quadrupoles,
+% Defaults: generalised evolution, clusters joined by retained couplings and
+% observed-spin mediation, mixed product bath density, no mean field,
+% power-counting reduction, and averaging completed expansions.
+% Explicit physical populations, quadrupoles,
 % polarisation, jump directions/rates, and second-order projection are never
-% invented. Canonical tensors and declared pump frequencies are not converted.
+% invented. For closed-system Hilbert Hahn echoes with an energy-level
+% transition and ideal midpoint pi pulse, cce.projection='conditional' explicitly drops register-changing
+% matrix elements instead of requiring invariant observed manifolds.
+% Canonical tensors and declared pump frequencies are not converted.
 % noise.descriptors contains operators, spins, and coefficient; its physical
 % validation and retained-cluster matrix construction belong to noise_correlation.
-% New experiment-specific fields must be added explicitly to this contract.
+% Periodic segments require fixed-order projected free induction, a single
+% cycle, and an explicit static exterior product state. Exterior jumps are
+% omitted in this approximation; active jumps with split support are refused.
 %
 % ilya.kuprov@weizmann.ac.il
 
-function [parameters,policy]=cce_options(spin_system,parameters,pulse_sequence,assumptions)
+function parameters=cce_options(spin_system,parameters,pulse_sequence,assumptions)
 
-% Record only explicitly declared default-policy decisions
-policy.defaults={};
-policy.tensor_units='rad/s';
-policy.time_units='s';
-policy.native_input_frequency_units='Hz';
-policy.jump_rate_units='s^-1';
-policy.experiment=func2str(pulse_sequence);
-policy.assumptions=assumptions;
-policy.physical_tensor_conversion=false;
-
-% Resolve frame and algorithm containers without changing supplied values
+% Default to a weighted grid sum or to the reference orientation
 if isfield(parameters,'grid')
-    [parameters,policy]=default(parameters,'sum_up',true,policy,'parameters');
+    if ~isfield(parameters,'sum_up')
+        parameters.sum_up=true;
+    end
     if ischar(parameters.grid)&&isrow(parameters.grid)&&~isempty(parameters.grid)&&...
        ~isfield(parameters,'orientation')
         parameters.grid=load(fullfile(spin_system.sys.root_dir,'kernel','grids',parameters.grid),...
                              'alphas','betas','gammas','weights');
     end
-else
-    [parameters,policy]=default(parameters,'orientation',[0 0 0],policy,'parameters');
+elseif ~isfield(parameters,'orientation')
+    parameters.orientation=[0 0 0];
 end
-[parameters,policy]=default(parameters,'cce',struct(),policy,'parameters');
-c=parameters.cce;
-[c,policy]=default(c,'approximation','generalized',policy,'parameters.cce');
-[c,policy]=default(c,'bath_spins',setdiff(1:spin_system.comp.nspins,parameters.observed),policy,'parameters.cce');
-[c,policy]=default(c,'order',[],policy,'parameters.cce');
-[c,policy]=default(c,'graph',struct('mode','complete'),policy,'parameters.cce');
-[c,policy]=default(c,'bath_state',struct('mode','mixed_product'),policy,'parameters.cce');
-[c,policy]=default(c,'meanfield','none',policy,'parameters.cce');
-[c,policy]=default(c,'averaging','after_expansion',policy,'parameters.cce');
-[c,policy]=default(c,'reducer','powers',policy,'parameters.cce');
-[c,policy]=default(c,'backend','auto',policy,'parameters.cce');
-if isfield(c,'groups')
-    expansion='partition';
-else
-    expansion='standard';
-end
-[c,policy]=default(c,'expansion',expansion,policy,'parameters.cce');
-[c,policy]=default(c,'retain_raw',false,policy,'parameters.cce');
-[c,policy]=default(c,'second_order',struct('enabled',false),policy,'parameters.cce');
-[c,policy]=default(c,'numerics',struct(),policy,'parameters.cce');
-[c.numerics,policy]=default(c.numerics,'zero_policy','mask',policy,'parameters.cce.numerics');
-[c.numerics,policy]=default(c.numerics,'precision','double',policy,'parameters.cce.numerics');
-parameters.cce=c;
 
-% Validate resolved values and physical state ownership
+% Default to generalised evolution of the complete supplied bath
+if ~isfield(parameters,'cce')
+    parameters.cce=struct();
+end
+if ~isfield(parameters.cce,'approximation')
+    parameters.cce.approximation='generalized';
+end
+if ~isfield(parameters.cce,'bath_spins')
+    parameters.cce.bath_spins=setdiff(1:spin_system.comp.nspins,parameters.observed);
+end
+if ~isfield(parameters.cce,'order')
+    parameters.cce.order=[];
+end
+if ~isfield(parameters.cce,'mediated')
+    parameters.cce.mediated=true;
+end
+
+% Default to no mean fields
+if ~isfield(parameters.cce,'meanfield')
+    parameters.cce.meanfield='none';
+end
+
+% Default to power-counting reduction of completed expansions
+if ~isfield(parameters.cce,'averaging')
+    parameters.cce.averaging='after_expansion';
+end
+if ~isfield(parameters.cce,'reducer')
+    parameters.cce.reducer='powers';
+end
+if ~isfield(parameters.cce,'backend')
+    parameters.cce.backend='auto';
+end
+if ~isfield(parameters.cce,'expansion')&&isfield(parameters.cce,'groups')
+    parameters.cce.expansion='partition';
+end
+if ~isfield(parameters.cce,'expansion')
+    parameters.cce.expansion='standard';
+end
+if ~isfield(parameters.cce,'retain_raw')
+    parameters.cce.retain_raw=false;
+end
+if ~isfield(parameters.cce,'second_order')
+    parameters.cce.second_order=struct('enabled',false);
+end
+
+% Default to masked unresolved elements
+if ~isfield(parameters.cce,'zero_policy')
+    parameters.cce.zero_policy='mask';
+end
+
+% Check consistency
 grumble(spin_system,parameters,pulse_sequence,assumptions);
-policy.order_requires_convergence=isempty(c.order);
-policy.resources_require_resolution=~isfield(c.numerics,'max_memory_bytes');
-policy.accuracy_requires_resolution=~all(isfield(c.numerics,{'atol','rtol'}));
-policy.bath_state=c.bath_state.mode;
-policy.meanfield=c.meanfield;
-policy.approximation=c.approximation;
-policy.averaging=c.averaging;
-policy.reducer=c.reducer;
-policy.reduction_algebra_requires_experiment=true;
-policy.experiment_validation_required=true;
-if isfield(parameters,'pump')
-    policy.pump_frequency_units=parameters.pump.units;
-end
 
-end
-
-% Insert only a declared default and record its ownership
-function [s,policy]=default(s,name,value,policy,prefix)
-if ~isfield(s,name)
-    s.(name)=value;
-    policy.defaults{end+1}=[prefix '.' name];
-end
 end
 
 % Reject unknown fields at a new-contract ownership boundary
@@ -183,6 +185,7 @@ if isfield(p,'drive')&&~isequal(experiment,@finite_drive)&&...
 end
 fields(p,{'observed','transition','spins','times','nloops','preparation','rho0',...
           'drive','coil','output','normalized','orientation','grid','sum_up','cce','pump',...
+          'bath_state','bath_samples','bath_seed','bath_basis','bath_probs',...
           'bath_jumps','noise','spectrum','refocusing','train'},'parameters');
 if ~isa(experiment,'function_handle')
     error('cce_options:experiment','pulse_sequence must be a function handle.');
@@ -256,21 +259,16 @@ end
 if ~isfield(p,'cce')
     return;
 end
-fields(p.cce,{'approximation','bath_spins','order','expansion','groups','partition',...
-              'graph','interaction_cutoff','bath_radius','bath_state',...
+fields(p.cce,{'approximation','projection','bath_spins','order','expansion','groups','partition',...
+              'mediated','interaction_cutoff','bath_radius',...
               'meanfield','meanfield_radius','interlaced','averaging','reducer',...
-              'numerics','backend','basis','second_order','convergence','parallel',...
+              'zero_policy','propagator','backend','second_order','convergence',...
               'checkpoint','retain_raw'},'cce');
-contracts={'graph',{'mode','score','radius','threshold','adjacency','scores','mismatch','mismatch_scale','approximate'};...
-           'bath_state',{'mode','rho','basis','probabilities','samples','seed','configuration_id'};...
-           'numerics',{'atol','rtol','max_memory_bytes','precision','zero_policy','propagator'};...
-           'second_order',{'enabled','gap_tolerance','overlap_tolerance'};...
+contracts={'second_order',{'enabled','gap_tolerance','overlap_tolerance'};...
            'partition',{'mode','max_dimension','group_count','adaptive','patches','patch_atol','patch_rtol','pilot_configs','heldout_configs','max_rounds','max_probes'};...
            'interlaced',{'condition_sites','reference_state','max_states','raw_only'};...
-           'parallel',{'mode','batch_size','max_tasks'};...
            'checkpoint',{'file','resume'};...
-           'convergence',{'ladders','atol','rtol','max_work','checks','require_independent'};...
-           'basis',{'formalism','approximation'}};
+           'convergence',{'ladders','atol','rtol','max_work','checks','require_independent'}};
 for k=1:size(contracts,1)
     name=contracts{k,1};
     if isfield(p.cce,name)
@@ -288,7 +286,7 @@ if isfield(c,'checkpoint')
         (~islogical(c.checkpoint.resume)||~isscalar(c.checkpoint.resume)))
         error('cce_options:checkpoint','Checkpoint requests require a nonempty filename and logical resume flag.');
     end
-    if strcmp(c.bath_state.mode,'interlaced')||isfield(c,'convergence')
+    if isfield(c,'interlaced')||isfield(c,'convergence')
         error('cce_options:checkpoint','Interlacing and independent convergence runs cannot share a checkpoint ledger.');
     end
 end
@@ -297,13 +295,12 @@ if ~isempty(intersect(ids,bath))
     error('cce_options:ownership','Observed and bath spin IDs must be disjoint.');
 end
 choice(c.approximation,{'projected','generalized'},'cce.approximation');
-choice(c.expansion,{'standard','partition','disjoint','disjoint_inter'},'cce.expansion');
+choice(c.expansion,{'standard','partition','disjoint','disjoint_inter','periodic_segments'},'cce.expansion');
 choice(c.averaging,{'after_expansion','internal_then_expansion'},'cce.averaging');
 choice(c.reducer,{'powers','direct'},'cce.reducer');
-choice(c.backend,{'auto','direct','stock'},'cce.backend');
+choice(c.backend,{'auto','direct','stock','analytical_hahn'},'cce.backend');
 choice(c.meanfield,{'none','static'},'cce.meanfield');
-choice(c.numerics.zero_policy,{'mask','error'},'cce.numerics.zero_policy');
-choice(c.numerics.precision,{'double'},'cce.numerics.precision');
+choice(c.zero_policy,{'mask','error'},'cce.zero_policy');
 if ~isempty(c.order)&&(~isnumeric(c.order)||~isreal(c.order)||~isscalar(c.order)||...
    ~isfinite(c.order)||c.order<0||c.order~=fix(c.order)||c.order>numel(bath))
     error('cce_options:order','Order must be an integer within the supplied bath or empty for convergence selection.');
@@ -312,14 +309,6 @@ for name={'interaction_cutoff','bath_radius','meanfield_radius'}
     if isfield(c,name{1})
         nonnegative(c.(name{1}),['cce.' name{1}],true);
     end
-end
-for name={'atol','rtol','max_memory_bytes'}
-    if isfield(c.numerics,name{1})
-        nonnegative(c.numerics.(name{1}),['cce.numerics.' name{1}],false);
-    end
-end
-if isfield(c.numerics,'max_memory_bytes')&&c.numerics.max_memory_bytes==0
-    error('cce_options:memory','The explicit memory budget must be positive.');
 end
 if ~islogical(c.retain_raw)||~isscalar(c.retain_raw)
     error('cce_options:retain_raw','retain_raw must be a logical scalar.');
@@ -331,6 +320,17 @@ end
 if c.second_order.enabled&&(~strcmp(c.approximation,'projected')||...
    ~all(isfield(c.second_order,{'gap_tolerance','overlap_tolerance'})))
     error('cce_options:second_order','Second-order projection requires projected evolution and explicit gap/overlap criteria.');
+end
+if isfield(c,'projection')
+    choice(c.projection,{'invariant','conditional'},'cce.projection');
+    if strcmp(c.projection,'conditional')&&...
+       (~strcmp(c.approximation,'projected')||c.second_order.enabled||...
+        ~isfield(p,'transition')||~isfield(p.transition,'levels')||isfield(p,'refocusing')||...
+        (isfield(p,'bath_jumps')&&~isempty(p.bath_jumps))||...
+        (isfield(system,'bas')&&~strcmp(system.bas.formalism,'zeeman-hilb'))||...
+        ~(isequal(experiment,@hahn_echo)||isequal(experiment,@cce_compile)))
+        error('cce_options:projection','Conditional projection requires a closed-system Hilbert Hahn echo with energy-level selection, an ideal midpoint pulse, and no second-order correction.');
+    end
 end
 for name={'gap_tolerance','overlap_tolerance'}
     if isfield(c.second_order,name{1})
@@ -349,87 +349,70 @@ if isfield(c,'groups')
         error('cce_options:groups','Groups must partition the selected bath exactly once.');
     end
 end
-if ~strcmp(c.expansion,'standard')&&~isfield(c,'groups')&&~isfield(c,'partition')
+if strcmp(c.expansion,'periodic_segments')
+    if (~isequal(experiment,@free_evolution)&&~isequal(experiment,@cce_compile))||...
+       ~strcmp(c.approximation,'projected')||~strcmp(c.meanfield,'static')||...
+       ~isfield(p,'bath_state')||~strcmp(c.reducer,'powers')||...
+       isempty(c.order)||c.order<1||c.order>=numel(bath)||...
+       any(isfield(c,{'groups','partition','convergence','meanfield_radius'}))||...
+       (isfield(p,'output')&&~strcmp(p.output,'signal'))
+        error('cce_options:periodicSegments',...
+              'Periodic segments require a truncated, projected free-induction signal with fixed exterior states.');
+    end
+elseif ~strcmp(c.expansion,'standard')&&~isfield(c,'groups')&&~isfield(c,'partition')
     error('cce_options:partition','Partitioned expansion needs groups or an explicit partition policy.');
 end
-if ~isfield(c.graph,'mode')
-    error('cce_options:graph','A graph mode is required.');
+if ~islogical(c.mediated)||~isscalar(c.mediated)
+    error('cce_options:mediated','cce.mediated must be a logical scalar.');
 end
-choice(c.graph.mode,{'complete','distance','coupling','explicit'},'cce.graph.mode');
-if strcmp(c.graph.mode,'distance')
-    if ~isfield(c.graph,'radius')
-        error('cce_options:graph','Distance graphs require an explicit radius.');
+if isfield(p,'bath_state')
+    if isfield(p,'bath_samples')
+        error('cce_options:state','Supply bath_state density matrices or bath_samples, not both.');
     end
-    nonnegative(c.graph.radius,'cce.graph.radius',true);
-elseif strcmp(c.graph.mode,'coupling')
-    if ~isfield(c.graph,'threshold')
-        error('cce_options:graph','Coupling graphs require an explicit threshold.');
-    end
-    nonnegative(c.graph.threshold,'cce.graph.threshold',true);
-elseif strcmp(c.graph.mode,'explicit')
-    if ~isfield(c.graph,'adjacency')||~islogical(c.graph.adjacency)||...
-       ~issparse(c.graph.adjacency)||~isequal(size(c.graph.adjacency),[numel(bath) numel(bath)])||...
-       ~isequal(c.graph.adjacency,c.graph.adjacency.')||any(diag(c.graph.adjacency))
-        error('cce_options:graph','Explicit adjacency must be sparse logical, symmetric and have zero diagonal.');
-    end
-end
-state=c.bath_state;
-if ~isfield(state,'mode')
-    error('cce_options:state','A bath-state mode is required.');
-end
-choice(state.mode,{'mixed_product','explicit_product','sampled','interlaced'},'cce.bath_state.mode');
-if strcmp(state.mode,'explicit_product')
-    if ~isfield(state,'rho')||~iscell(state.rho)||~isequal(size(state.rho),[1 numel(bath)])
-        error('cce_options:state','Explicit bath states require one density matrix per ordered bath ID.');
+    if ~iscell(p.bath_state)||~isequal(size(p.bath_state),[1 numel(bath)])
+        error('cce_options:state','bath_state requires one density matrix per ordered bath ID.');
     end
     for k=1:numel(bath)
-        density(state.rho{k},system.comp.mults(bath(k)));
+        density(p.bath_state{k},system.comp.mults(bath(k)));
     end
-elseif isfield(state,'rho')
-    error('cce_options:state','rho belongs to explicit_product bath states.');
 end
-if ismember(state.mode,{'sampled','interlaced'})
-    if ~all(isfield(state,{'basis','probabilities','samples','seed'}))
-        error('cce_options:state','Sampled states require explicit basis, probabilities, samples and seed.');
+if isfield(p,'bath_samples')
+    if ~isfield(p,'bath_seed')
+        error('cce_options:state','Sampled bath states require bath_samples and bath_seed.');
     end
-    integer(state.seed,'seed',0);
-    if state.seed>2^32-1
+    integer(p.bath_seed,'bath_seed',0);
+    if p.bath_seed>2^32-1
         error('cce_options:seed','The seed exceeds the mt19937ar range.');
     end
-    integer(state.samples,'bath_state.samples',1);
-    basis_uniform=ischar(state.basis)&&strcmp(state.basis,'uniform');
-    uniform_populations=ischar(state.probabilities)&&strcmp(state.probabilities,'uniform');
-    if (~basis_uniform&&(~iscell(state.basis)||~isequal(size(state.basis),[1 numel(bath)])))||...
-       (~uniform_populations&&(~iscell(state.probabilities)||~isequal(size(state.probabilities),[1 numel(bath)])))
-        error('cce_options:state','Sampled-state tables must follow the bath IDs or explicitly specify uniform.');
+    integer(p.bath_samples,'bath_samples',1);
+    for name={'bath_basis','bath_probs'}
+        if isfield(p,name{1})&&(~iscell(p.(name{1}))||~isequal(size(p.(name{1})),[1 numel(bath)]))
+            error('cce_options:state','Sampled-state tables must follow the bath IDs.');
+        end
     end
     for k=1:numel(bath)
         d=system.comp.mults(bath(k));
-        if basis_uniform
-            U=eye(d);
-        else
-            U=state.basis{k};
+        if isfield(p,'bath_basis')
+            U=p.bath_basis{k};
+            if ~isnumeric(U)||~isequal(size(U),[d d])||any(~isfinite(U),'all')||...
+               norm(U'*U-eye(d),'fro')>d*eps*max(1,norm(U,'fro')^2)
+                error('cce_options:state','Each sampled basis must be orthonormal.');
+            end
         end
-        if uniform_populations
-            probabilities=ones(1,d)/d;
-        else
-            probabilities=state.probabilities{k};
-        end
-        if ~isnumeric(U)||~isequal(size(U),[d d])||any(~isfinite(U),'all')||...
-           norm(U'*U-eye(d),'fro')>d*eps*max(1,norm(U,'fro')^2)
-            error('cce_options:state','Each sampled basis must be orthonormal.');
-        end
-        if ~isnumeric(probabilities)||~isreal(probabilities)||...
-           ~isequal(size(probabilities),[1 d])||any(~isfinite(probabilities))||...
-           any(probabilities<0)||abs(sum(probabilities)-1)>d*eps
-            error('cce_options:population','Explicit probabilities must be normalized nonnegative rows.');
+        if isfield(p,'bath_probs')
+            probabilities=p.bath_probs{k};
+            if ~isnumeric(probabilities)||~isreal(probabilities)||...
+               ~isequal(size(probabilities),[1 d])||any(~isfinite(probabilities))||...
+               any(probabilities<0)||abs(sum(probabilities)-1)>d*eps
+                error('cce_options:population','Explicit probabilities must be normalized nonnegative rows.');
+            end
         end
     end
-elseif isfield(state,'seed')||isfield(state,'samples')||isfield(state,'probabilities')||isfield(state,'basis')
-    error('cce_options:state','Sampling fields require sampled or interlaced bath states.');
+elseif any(isfield(p,{'bath_seed','bath_basis','bath_probs'}))
+    error('cce_options:state','Sampling fields require bath_samples.');
 end
-if isfield(state,'configuration_id')
-    integer(state.configuration_id,'bath_state.configuration_id',1);
+if isfield(c,'interlaced')&&~isfield(p,'bath_samples')
+    error('cce_options:state','Interlaced expansion requires sampled bath states.');
 end
 if isfield(c,'meanfield_radius')&&~strcmp(c.meanfield,'static')
     error('cce_options:meanfield','meanfield_radius requires static mean fields.');

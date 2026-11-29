@@ -1,11 +1,11 @@
 % Deterministic physical-spin partitions and bounded exact-patch adaptation.
 % Syntax:
 %
-%                  partition=cce_partition(model,graph,parameters)
+%                  partition=cce_partition(spin_system,graph,parameters,pulse_sequence)
 %
 % Parameters:
 %
-%   model, graph - canonical model and bath connectivity.
+%   spin_system, graph - compiled spin system and bath connectivity.
 %   parameters.cce.partition - native user/coupling/spatial/adaptive policy
 %   (maximum group Hilbert dimension). Spatial mode also requires
 %   group_count and max_rounds. Adaptive mode or optional adaptive=true requires patches,
@@ -23,47 +23,19 @@
 %
 % ilya.kuprov@weizmann.ac.il
 
-function partition=cce_partition(model,graph,parameters)
+function partition=cce_partition(spin_system,graph,parameters,pulse_sequence)
 
 % Validate native partition controls before constructing internal selections
-grumble(model,graph,parameters);
-
-% Keep experiment parameters intact while resolving the partition controls
-native_parameters=parameters;
-options=parameters.cce;
-parameters=struct('partition',options.partition,'graph',options.graph,...
-                  'order',options.order,'numerics',options.numerics,...
-                  'expansion',options.expansion,'method','gcce');
-if isfield(parameters.numerics,'propagator')
-    parameters.numerics=rmfield(parameters.numerics,'propagator');
-end
-if isfield(options,'groups')
-    parameters.groups=options.groups;
-end
-if strcmp(options.approximation,'projected')
-    parameters.method='cce';
-end
-if isfield(native_parameters,'noise')
-    parameters.method='noise';
-    parameters.noise=native_parameters.noise;
-    parameters.bath_state=options.bath_state;
-end
+grumble(spin_system,graph,parameters,pulse_sequence);
 
 % Canonicalise physical group membership
-p=parameters.partition;
+p=parameters.cce.partition;
 ids=graph.bath_ids;
-[~,positions]=ismember(ids,model.physical_ids);
-dims=model.multiplicities(positions);
-
-% Bound dense partition graph, edge candidates, and group copies before allocation
-bytes=3*(9*numel(ids)^2+32*numel(ids)*(numel(ids)-1)/2);
-if ~isfinite(bytes)||bytes>parameters.numerics.max_memory_bytes
-    error('cce_partition:memory',...
-          'Partition graph and candidate storage exceed numerics.max_memory_bytes.');
-end
+[~,positions]=ismember(ids,1:spin_system.comp.nspins);
+dims=spin_system.comp.mults(positions);
 groups=num2cell(ids);
-if isfield(parameters,'groups')&&~isempty(parameters.groups)
-    groups=cellfun(@sort,parameters.groups,'UniformOutput',false);
+if isfield(parameters.cce,'groups')&&~isempty(parameters.cce.groups)
+    groups=cellfun(@sort,parameters.cce.groups,'UniformOutput',false);
 end
 [~,order]=sort(cellfun(@min,groups));
 groups=groups(order);
@@ -75,17 +47,22 @@ complete=true;
 if strcmp(p.mode,'coupling')
     while true
         edges=zeros(0,4);
-        for a=1:numel(groups)
-            for b=a+1:numel(groups)
-                if dimension([groups{a} groups{b}],ids,dims)>p.max_dimension
-                    continue;
-                end
+        [~,sites]=ismember([groups{:}],ids);
+        ng=numel(groups);
+        vertices=cell(size(groups));
+        for k=1:ng
+            vertices{k}=repmat(k,size(groups{k}));
+        end
+        group=sparse(sites,[vertices{:}],1,numel(ids),ng);
+        [left,right]=find(triu(group.'*spones(graph.pair_norm)*group,1));
+        for k=1:numel(left)
+            a=left(k);
+            b=right(k);
+            if dimension([groups{a} groups{b}],ids,dims)<=p.max_dimension
                 [~,ia]=ismember(groups{a},ids);
                 [~,ib]=ismember(groups{b},ids);
                 strength=norm(graph.pair_norm(ia,ib),'fro');
-                if strength>0
-                    edges(end+1,:)=[-strength min(groups{a}) a b]; %#ok<AGROW>
-                end
+                edges(end+1,:)=[-strength min(groups{a}) a b]; %#ok<AGROW>
             end
         end
         if isempty(edges)
@@ -101,7 +78,7 @@ end
 
 % Assign farthest-first spatial seeds subject to exact Hilbert capacities
 if strcmp(p.mode,'spatial')&&~isempty(ids)
-    xyz=model.coordinates_A(positions,:);
+    xyz=vertcat(spin_system.inter.coordinates{positions});
     seeds=1;
     for k=2:p.group_count
         distance=inf(numel(ids),1);
@@ -182,9 +159,9 @@ if adaptive&&complete
     metadata=whos('pilot','heldout');
     count=min(numel(p.patches)*(numel(pilot)+numel(heldout)),p.max_probes);
     bytes=sum([metadata.bytes])+3*8*count;
-    if ~isfinite(bytes)||bytes>parameters.numerics.max_memory_bytes
+    if ~isfinite(bytes)||bytes>spin_system.tols.cce_mem
         error('cce_partition:memory',...
-              'Pilot and held-out configurations exceed numerics.max_memory_bytes.');
+              'Pilot and held-out configurations exceed sys.tols.cce_mem.');
     end
     [objective,errors,used,valid]=patches(groups,p.pilot_configs,0);
     diagnostics.probes=used;
@@ -259,31 +236,21 @@ partition=struct('groups',{groups},'dimensions',cellfun(@(g)dimension(g,ids,dims
 % Evaluate exact patches against the production group expansion
 function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
 
-    % Choose the same exact evaluator and group order as production
+    % Choose the same group order as production
     objective=0;
     errors=[];
     valid=true;
-    q=parameters;
-    q.groups=candidate;
-    q.expansion='standard';
+    evaluation=parameters;
+    evaluation.cce.groups=candidate;
+    evaluation.cce.expansion='standard';
+    if strcmp(parameters.cce.expansion,'disjoint')
+        evaluation.cce.order=1;
+    end
+    if strcmp(parameters.cce.expansion,'disjoint_inter')
+        evaluation.cce.order=2;
+    end
 
     % Reserve checkpoint ownership for the production scheduler
-    if isfield(q,'checkpoint')
-        q=rmfield(q,'checkpoint');
-    end
-    if strcmp(parameters.expansion,'disjoint')
-        q.order=1;
-    end
-    if strcmp(parameters.expansion,'disjoint_inter')
-        q.order=2;
-    end
-    contract=cce_capabilities(model.pulse_sequence);
-    evaluator=contract.evaluator;
-    schedule=struct('pulse_sequence',model.pulse_sequence,'contract',contract);
-    evaluation=native_parameters;
-    evaluation.cce.groups=q.groups;
-    evaluation.cce.order=q.order;
-    evaluation.cce.expansion=q.expansion;
     if isfield(evaluation.cce,'checkpoint')
         evaluation.cce=rmfield(evaluation.cce,'checkpoint');
     end
@@ -296,36 +263,25 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
             objective=inf;
             return;
         end
-        local=q;
-        local.bath_spins=sites;
-        local.groups=cellfun(@(g)intersect(g,sites),candidate,'UniformOutput',false);
-        local.groups=local.groups(~cellfun(@isempty,local.groups));
-
-        % Restrict bath-indexed graph data in the declared physical patch order
-        [~,indices]=ismember(sites,model.bath_ids);
-        for field={'adjacency','scores','mismatch'}
-            if isfield(local.graph,field{1})
-                matrix=local.graph.(field{1});
-                local.graph.(field{1})=matrix(indices,indices);
-            end
-        end
-        local_model=model;
-        local_model.bath_ids=sites;
-        local_graph=cce_graph(local_model,local);
-        family=cce_clusters(local_model,local_graph,local);
-        dc=prod(model.multiplicities(model.observed_ids));
+        local=evaluation;
+        local.cce.bath_spins=sites;
+        local.cce.groups=cellfun(@(g)intersect(g,sites),candidate,'UniformOutput',false);
+        local.cce.groups=local.cce.groups(~cellfun(@isempty,local.cce.groups));
+        local_graph=cce_graph(spin_system,local);
+        family=cce_clusters(spin_system,local_graph,local);
+        dc=prod(spin_system.comp.mults(parameters.observed));
         components=1;
-        if isfield(native_parameters,'output')&&strcmp(native_parameters.output,'density')
+        if isfield(parameters,'output')&&strcmp(parameters.output,'density')
             components=dc^2;
-        elseif isfield(native_parameters,'coil')&&iscell(native_parameters.coil)
-            components=numel(native_parameters.coil);
+        elseif isfield(parameters,'coil')&&iscell(parameters.coil)
+            components=numel(parameters.coil);
         end
-        times=native_parameters.times;
+        times=parameters.times;
         bytes=3*(numel(family)+2)*...
               (numel(times)*(25*components+16*dc^2)+1024);
-        if ~isfinite(bytes)||bytes>parameters.numerics.max_memory_bytes
+        if ~isfinite(bytes)||bytes>spin_system.tols.cce_mem
             error('cce_partition:memory',...
-                  'Patch cluster records exceed numerics.max_memory_bytes.');
+                  'Patch cluster records exceed sys.tols.cce_mem.');
         end
         empty=struct('id',0,'sites',[]);
         whole=struct('id',1,'sites',sort(sites));
@@ -339,11 +295,11 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
             used=used+1;
             state=spin_configs(s);
             state.weight=1;
-            baseline=evaluator(model,empty,state,schedule,evaluation);
-            exact=evaluator(model,whole,state,schedule,evaluation);
+            baseline=cce_evaluate(spin_system,empty,state,pulse_sequence,evaluation);
+            exact=cce_evaluate(spin_system,whole,state,pulse_sequence,evaluation);
             records=repmat(baseline,1,numel(family));
             for c=1:numel(family)
-                records(c)=evaluator(model,family(c),state,schedule,evaluation);
+                records(c)=cce_evaluate(spin_system,family(c),state,pulse_sequence,evaluation);
             end
 
             % Score all times using exact complete patches without auxiliary denominators
@@ -353,9 +309,9 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
                 reduced=baseline;
             else
                 request=evaluation;
-                request.cce.groups=local.groups;
+                request.cce.groups=local.cce.groups;
                 request.cce.bath_spins=sites;
-                reduced=cce_reduce({[baseline records]},family,request);
+                reduced=cce_reduce(spin_system,{[baseline records]},family,request);
             end
             difference=abs(reduced.value-exact.value);
             tolerance=p.patch_atol+p.patch_rtol*abs(exact.value);
@@ -406,33 +362,19 @@ valid=isnumeric(value)&&isreal(value)&&isscalar(value)&&isfinite(value)&&value>=
 end
 
 % Validate declared group membership and partition bounds
-function grumble(model,graph,parameters)
-if ~isstruct(model)||~isscalar(model)||~all(isfield(model,{'physical_ids','multiplicities'}))||...
+function grumble(spin_system,graph,parameters,pulse_sequence)
+if ~isstruct(spin_system)||~isscalar(spin_system)||~isfield(spin_system,'cce')||...
    ~isstruct(graph)||~isscalar(graph)||~all(isfield(graph,{'bath_ids','pair_norm'}))||...
+   ~isa(pulse_sequence,'function_handle')||...
    ~isstruct(parameters)||~isscalar(parameters)||~isfield(parameters,'cce')||...
    ~isstruct(parameters.cce)||~isscalar(parameters.cce)||...
-   ~all(isfield(parameters.cce,{'partition','graph','order','numerics','expansion','approximation'}))||...
+   ~all(isfield(parameters.cce,{'partition','order','expansion','approximation'}))||...
    ~isstruct(parameters.cce.partition)||~isscalar(parameters.cce.partition)
-    error('Canonical model, graph, and scalar partition parameters are required.');
+    error('Canonical spin_system, graph, and scalar partition parameters are required.');
 end
 parameters=parameters.cce;
 p=parameters.partition;
 ids=graph.bath_ids;
-if ~isstruct(parameters.numerics)||~isscalar(parameters.numerics)||...
-   ~isfield(parameters.numerics,'max_memory_bytes')||...
-   ~isnumeric(parameters.numerics.max_memory_bytes)||...
-   ~isreal(parameters.numerics.max_memory_bytes)||...
-   ~isscalar(parameters.numerics.max_memory_bytes)||...
-   ~isfinite(parameters.numerics.max_memory_bytes)||parameters.numerics.max_memory_bytes<=0
-    error('A finite positive partition memory budget is required.');
-end
-if ~isnumeric(model.physical_ids)||~isreal(model.physical_ids)||...
-   ~isrow(model.physical_ids)||any(~isfinite(model.physical_ids))||...
-   ~isnumeric(model.multiplicities)||~isreal(model.multiplicities)||...
-   numel(model.multiplicities)~=numel(model.physical_ids)||...
-   any(~isfinite(model.multiplicities)|model.multiplicities<1|mod(model.multiplicities,1)~=0)
-    error('Physical multiplicities must be finite positive integers.');
-end
 if ~all(isfield(p,{'mode','max_dimension'}))||~ischar(p.mode)||...
    ~ismember(p.mode,{'user','coupling','spatial','adaptive'})||~integer(p.max_dimension,1)
     error('A recognised partition mode and finite positive integer dimension are required.');
@@ -444,31 +386,32 @@ if ~isnumeric(ids)||~isreal(ids)||(~isempty(ids)&&~isrow(ids))||...
    any(~isfinite(ids)|ids<1|mod(ids,1)~=0)||numel(unique(ids))~=numel(ids)
     error('Bath IDs must be distinct positive integers in a row.');
 end
-[found,index]=ismember(ids,model.physical_ids);
-if any(~found)||any(model.multiplicities(index)>p.max_dimension)
+[found,index]=ismember(ids,1:spin_system.comp.nspins);
+if any(~found)||any(spin_system.comp.mults(index)>p.max_dimension)
     error('A bath spin is missing or exceeds the partition capacity.');
 end
 if ~isnumeric(graph.pair_norm)||~isreal(graph.pair_norm)||...
    ~isequal(size(graph.pair_norm),[numel(ids) numel(ids)])||...
-   any(~isfinite(graph.pair_norm)|graph.pair_norm<0,'all')
+   any(~isfinite(nonzeros(graph.pair_norm)))||any(graph.pair_norm<0,'all')
     error('Physical pair norms must be a finite nonnegative square array.');
+end
+if 3*(32*nnz(graph.pair_norm)+16*numel(ids))>spin_system.tols.cce_mem
+    error('cce_partition:memory',...
+          'Partition graph and candidate storage exceed sys.tols.cce_mem.');
 end
 if isfield(parameters,'groups')&&~isempty(parameters.groups)
     groups=parameters.groups;
     if ~iscell(groups)||~isrow(groups)||any(cellfun(@(g)~isnumeric(g)||...
        ~isreal(g)||~isrow(g)||isempty(g)||any(~isfinite(g)|g<1|mod(g,1)~=0),groups))||...
        ~isequal(sort([groups{:}]),sort(ids))||...
-       any(cellfun(@(g)dimension(g,ids,model.multiplicities(index)),groups)>p.max_dimension)
+       any(cellfun(@(g)dimension(g,ids,spin_system.comp.mults(index)),groups)>p.max_dimension)
         error('Groups must partition physical bath IDs within capacity.');
     end
 end
 if strcmp(p.mode,'spatial')
     if ~all(isfield(p,{'group_count','max_rounds'}))||~integer(p.group_count,0)||...
        p.group_count>numel(ids)||(~isempty(ids)&&p.group_count<1)||...
-       ~integer(p.max_rounds,1)||~isfield(model,'coordinates_A')||...
-       ~isnumeric(model.coordinates_A)||~isreal(model.coordinates_A)||...
-       ~isequal(size(model.coordinates_A),[numel(model.physical_ids) 3])||...
-       any(~isfinite(model.coordinates_A(index,:)),'all')
+       ~integer(p.max_rounds,1)||any(cellfun(@isempty,spin_system.inter.coordinates(index)))
         error('Spatial grouping requires finite coordinates, group count, and round ceiling.');
     end
 end

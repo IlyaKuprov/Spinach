@@ -1,4 +1,6 @@
-% Smoke and independent-reference checks for the CCE application examples. Syntax:
+% Test: kernel/cce_examples | Native CCE examples and independent references
+% Independent-reference checks for compact CCE calculations and signature
+% checks for public CCE figures. Syntax:
 %
 %                    [result,reference_capture]=test_cce_examples()
 %
@@ -14,32 +16,63 @@
 
 function [result,reference_capture]=test_cce_examples()
 
-% Initialise the standard test record and preserve figure visibility
+% Initialise the standard test record
 result=new_test_result('kernel/cce_examples','CCE application examples',...
-                       'Runnable categories and independently evaluated small limits.');
+                       'Compact calculations and independently evaluated small limits.');
 reference_capture=struct();
-visibility=get(groot,'defaultFigureVisible');
-cleanup=onCleanup(@() set(groot,'defaultFigureVisible',visibility));
-set(groot,'defaultFigureVisible','off');
 
-% Enumerate examples explicitly so new unrelated files cannot enter the test
-names={'cce_single_nucleus','cce_nv_diamond','cce_sip_donor',...
-       'cce_sic_divacancy','gcce_sic_clock','cce_p1_electron_bath',...
-       'pcce_electron_layer','gcce_votpp','cce_erbium_cawo4',...
-       'gcce_highspin_siv','cce_hbn_quadrupoles','cce_polarized_bath',...
-       'gcce_two_centres','gcce_finite_drive','cce_deer_bandwidth',...
-       'cce_noise_spectrum','mecce_dissipative_bath',...
-       'cce_methyl_molecular','cce_molecular_powder'};
-for n=1:numel(names)
+% Verify the public figure signatures without running the calculations
+root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+example_dir=fullfile(root,'examples','cce');
+files=dir(fullfile(example_dir,'*.m'));
+result=test_true(result,'Public CCE figures present',~isempty(files),...
+                 'Discover the public MATLAB entry points, not private helpers.');
+saved_path=path;
+path_cleanup=onCleanup(@() path(saved_path));
+addpath(example_dir);
+for n=1:numel(files)
 
-    % Execute each public example and retain the standard harness fields only
+    % Require unambiguous resolution to a zero-input, zero-output function
+    [~,name]=fileparts(files(n).name);
+    public_file=fullfile(example_dir,files(n).name);
+    result=test_true(result,[name ' public signature'],...
+                     strcmp(which(name),public_file)&&nargin(name)==0&&nargout(name)==0,...
+                     'The public example presents figures without accepting or returning data.');
+
+end
+clear('path_cleanup');
+
+% Pair stable reference keys with the compact calculations that produce them
+cases={'cce_single_nucleus', @cce_one_nucleus;...
+       'cce_nv_diamond', @cce_nv_four_spin;...
+       'cce_sip_donor', @cce_sip_small;...
+       'cce_sic_divacancy', @cce_sic_small;...
+       'gcce_sic_clock', @gcce_clock_small;...
+       'cce_p1_electron_bath', @p1_hahn_fixture;...
+       'pcce_electron_layer', @pcce_patch_fixture;...
+       'gcce_votpp', @votpp_density_case;...
+       'cce_erbium_cawo4', @cce_erbium_cawo4_small;...
+       'gcce_highspin_siv', @cce_siv_three_spin;...
+       'cce_hbn_quadrupoles', @cce_hbn_small;...
+       'cce_polarized_bath', @cce_polarised_small;...
+       'gcce_two_centres', @fixture_cce_two;...
+       'gcce_finite_drive', @gcce_drive_small;...
+       'cce_deer_bandwidth', @cce_deer_small;...
+       'cce_noise_spectrum', @cce_noise_small;...
+       'mecce_dissipative_bath', @mecce_density_case;...
+       'cce_methyl_molecular', @fixture_cce_methyl;...
+       'cce_molecular_powder', @fixture_cce_powder};
+for n=1:size(cases,1)
+
+    % Execute each compact calculation and retain the standard harness fields only
+    name=cases{n,1};
     started=tic;
-    if ismember(names{n},{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
+    if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                           'cce_p1_electron_bath','pcce_electron_layer',...
                           'cce_erbium_cawo4','cce_hbn_quadrupoles',...
                           'cce_methyl_molecular','cce_sic_divacancy','cce_sip_donor'})
-        [answer,diagnostics]=feval(names{n});
-        switch names{n}
+        [answer,diagnostics]=cases{n,2}();
+        switch name
             case 'cce_noise_spectrum'
 
                 % Evaluate the independent transverse correlation and retain its arrays
@@ -88,11 +121,7 @@ for n=1:numel(names)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,8*pi/abs(omega),101);
-
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-9,'rtol',1e-9,'max_memory_bytes',2^28);
 
                 % Run CCE and calculate an independent analytic echo
                 ref_result=struct('value',answer,'times',ref_params.times(:),'valid',true(size(answer)));
@@ -186,7 +215,6 @@ for n=1:numel(names)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=1e-3*[0 0.012500000000000001 0.025000000000000001 0.037500000000000006 0.050000000000000003 0.0625 ...
                                        0.075000000000000011 0.087500000000000008 0.10000000000000001 0.1125 0.125 ...
                                        0.13750000000000001 0.15000000000000002 0.16250000000000001 0.17500000000000002 0.1875 ...
@@ -197,9 +225,6 @@ for n=1:numel(names)
                                        0.45000000000000001 0.46250000000000002 0.47500000000000003 0.48750000000000004 0.5];
                 a=ref_params.transition.alpha;
                 b=ref_params.transition.beta;
-
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-3,'rtol',1e-3,'max_memory_bytes',2^28);
 
                 % The projected PyCCE signal uses the same fixed physical receiver
                 ref_result=struct('value',answer,'times',ref_params.times(:),'valid',true(size(answer)));
@@ -274,7 +299,7 @@ for n=1:numel(names)
                 % Compile physical metadata without a full-bath basis
                 spin_system=create(sys,inter);
 
-                % Projected observed-spin Hahn signal and a complete small-bath graph
+                % Projected observed-spin Hahn signal for the small bath
                 ref_params.observed_spins=1;
                 ref_params.bath_spins=2:3;
                 ref_params.expansion='standard';
@@ -287,11 +312,7 @@ for n=1:numel(names)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,200e-6,41);
-
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-3,'rtol',1e-3,'max_memory_bytes',2^28);
 
                 % Keep the electron and its nitrogen in the same physical group
                 ref_params.expansion='partition';
@@ -410,6 +431,9 @@ for n=1:numel(names)
                 sys.isotopes={'E','E','E','E'};
                 sys.output='hush';
                 sys.parallel={'local',1};
+                sys.tols.cce_atol=1e-5;
+                sys.tols.cce_rtol=1e-5;
+                sys.tols.cce_mem=2^28;
 
                 % Coordinates in Angstrom, zero electron g, nuclear shifts in ppm
                 inter.coordinates={[0 0 0];[20 0 0];[21 0 0];[0 30 0]};
@@ -436,7 +460,7 @@ for n=1:numel(names)
                 % Compile physical metadata without a full-bath basis
                 spin_system=create(sys,inter);
 
-                % Projected observed-spin Hahn signal and a complete small-bath graph
+                % Projected observed-spin Hahn signal for the small bath
                 ref_params.observed_spins=1;
                 ref_params.bath_spins=2:4;
                 ref_params.expansion='standard';
@@ -449,11 +473,7 @@ for n=1:numel(names)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,200e-6,41);
-
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-5,'rtol',1e-5,'max_memory_bytes',2^28);
 
                 % Freeze the strongly coupled pair as one partition
                 ref_params.expansion='partition';
@@ -472,8 +492,7 @@ for n=1:numel(names)
                 full_parameters.order=3;
                 native_parameters=struct('observed',1,'times',ref_params.times,...
                                          'transition',struct('spins',1,'ms',[1/2 -1/2]),...
-                                         'cce',struct('bath_spins',2:4,'order',3,'approximation','projected',...
-                                                      'graph',ref_params.graph,'numerics',ref_params.numerics));
+                                         'cce',struct('bath_spins',2:4,'order',3,'approximation','projected'));
                 [full_result.value,full_diagnostics]=clexpn(spin_system,@hahn_echo,native_parameters,'labframe');
                 ref_result.reference_error=max(abs(ref_result.value-full_result.value));
                 fprintf('Partition/full-order maximum difference: %.3g (same Hamiltonian).\n',...
@@ -1210,14 +1229,14 @@ for n=1:numel(names)
         end
         actual=struct('value',answer,'reference_error',reference_error,...
                       'valid',diagnostics.reduction.valid,'density',[]);
-        reference_capture.(names{n})=snapshot;
-        reference_capture.(names{n}).diagnostics=diagnostics;
-        result=test_true(result,[names{n} ' projected error bounds'],...
+        reference_capture.(name)=snapshot;
+        reference_capture.(name).diagnostics=diagnostics;
+        result=test_true(result,[name ' projected error bounds'],...
                          all(diagnostics.reduction.abs_error_bound>0),...
                          'Projected spectral error bounds must reach the reducer.');
-    elseif ismember(names{n},{'gcce_sic_clock','gcce_highspin_siv','gcce_votpp',...
+    elseif ismember(name,{'gcce_sic_clock','gcce_highspin_siv','gcce_votpp',...
                               'gcce_two_centres','gcce_finite_drive','mecce_dissipative_bath'})
-        [answer,diagnostics]=feval(names{n});
+        [answer,diagnostics]=cases{n,2}();
         actual=diagnostics.reduction;
         actual.times=diagnostics.parameters.times(:);
 
@@ -1231,7 +1250,7 @@ for n=1:numel(names)
             actual.diagnostics.trace_error(sample)=abs(trace(rho)-1);
             actual.diagnostics.minimum_eigenvalue(sample)=min(eig((rho+rho')/2));
         end
-        switch names{n}
+        switch name
             case 'gcce_sic_clock'
 
                 % Start fresh physical inputs for this independent reference
@@ -1584,10 +1603,7 @@ for n=1:numel(names)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,200e-6,31);
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^28);
 
                 % Run full order for the small bath, retaining all observed density-matrix off-diagonal elements
                 ref_result=diagnostics.reduction;
@@ -1724,10 +1740,7 @@ for n=1:numel(names)
                 ref_params.orientation=[0 0 0];
                 ref_params.interaction_cutoff=Inf;
                 ref_params.meanfield='none';
-                ref_params.graph=struct('mode','complete');
                 ref_params.times=linspace(0,200e-6,31);
-                ref_params.bath_state=struct('mode','mixed_product');
-                ref_params.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^28);
                 jump=[0 1;0 0];
                 rate=3000;
                 ref_params.jumps=struct('support',2,'operator',jump,'rate',rate);
@@ -1795,9 +1808,9 @@ for n=1:numel(names)
                                  all(diagnostics.reduction.abs_error_bound>0,'all'),...
                                  'The stock Liouville action retains its arithmetic estimate.');
         end
-        reference_capture.(names{n}).diagnostics=diagnostics;
-    elseif strcmp(names{n},'cce_deer_bandwidth')
-        [answer,diagnostics]=cce_deer_bandwidth();
+        reference_capture.(name).diagnostics=diagnostics;
+    elseif strcmp(name,'cce_deer_bandwidth')
+        [answer,diagnostics]=cases{n,2}();
         actual=diagnostics.reduction;
         actual.value=answer;
         actual.density=[];
@@ -1840,8 +1853,8 @@ for n=1:numel(names)
         % Retain this case reference in the public capture structure
         actual.reference_error=reference_error;
         reference_capture.cce_deer_bandwidth=snapshot;
-    elseif strcmp(names{n},'cce_molecular_powder')
-        [answer,diagnostics]=cce_molecular_powder();
+    elseif strcmp(name,'cce_molecular_powder')
+        [answer,diagnostics]=cases{n,2}();
         actual=diagnostics.reduction;
         actual.value=answer;
         actual.density=[];
@@ -1892,7 +1905,7 @@ for n=1:numel(names)
                     h=h+tensor(3,a)*operators{j,a};
                 end
                 for k=j:3
-                    tensor=spin_system.inter.coupling.matrix{j,k};
+                    tensor=cce_test_read(spin_system,[j k]);
                     if isempty(tensor)
                         continue;
                     end
@@ -1933,8 +1946,8 @@ for n=1:numel(names)
         % Retain this case reference in the public capture structure
         actual.reference_error=reference_error;
         reference_capture.cce_molecular_powder=snapshot;
-    elseif strcmp(names{n},'cce_polarized_bath')
-        [answer,diagnostics]=cce_polarized_bath();
+    elseif strcmp(name,'cce_polarized_bath')
+        [answer,diagnostics]=cases{n,2}();
         actual=diagnostics.reduction;
         actual.value=answer;
 
@@ -1947,6 +1960,9 @@ for n=1:numel(names)
         sys.isotopes={'E','1H','1H'};
         sys.output='hush';
         sys.parallel={'local',1};
+        sys.tols.cce_atol=1e-8;
+        sys.tols.cce_rtol=1e-8;
+        sys.tols.cce_mem=2^28;
         inter.zeeman.matrix={zeros(3),zeros(3),zeros(3)};
         inter.coupling.matrix=cell(3);
         inter.coupling.matrix{1,2}=[0 0 0;0 0 0;15000 0 8000].';
@@ -1955,10 +1971,9 @@ for n=1:numel(names)
         spin_system=create(sys,inter);
 
         % The same physical populations, averaged exhaustively rather than sampled
-        ref_params=diagnostics.parameters;
+        ref_params=rmfield(diagnostics.parameters,{'bath_samples','bath_seed','bath_probs'});
         population=[0.8;0.2];
-        ref_params.cce.bath_state=struct('mode','explicit_product',...
-                                         'rho',{{diag(population),diag(population)}});
+        ref_params.bath_state={diag(population),diag(population)};
         [exact,exact_diagnostics]=clexpn(spin_system,@hahn_echo,ref_params,'labframe');
         sampling_error=max(abs(answer-exact));
         snapshot=struct('population',population,'exact',exact,...
@@ -1983,31 +1998,31 @@ for n=1:numel(names)
                           diagnostics.reduction.abs_error_bound,bound+rounding*magnitude,0,0,...
                           'Deterministic summation error is distinct from estimator uncertainty.');
     else
-        actual=feval(names{n});
+        actual=cases{n,2}();
     end
-    result=test_true(result,[names{n} ' valid'],all(actual.valid,'all'),...
+    result=test_true(result,[name ' valid'],all(actual.valid,'all'),...
                      'Every displayed time point has a valid expansion.');
-    result=test_true(result,[names{n} ' finite'],all(isfinite(actual.value),'all'),...
+    result=test_true(result,[name ' finite'],all(isfinite(actual.value),'all'),...
                      'Every returned complex value is finite.');
     if isfield(actual,'reference_error')
 
         % Independent small-system targets use an absolute trace-error criterion
-        result=test_close(result,[names{n} ' reference'],actual.reference_error,...
+        result=test_close(result,[name ' reference'],actual.reference_error,...
                           0,1e-7,0,'Analytic, dense expm, or pinned Python reference.');
 
     end
     if ~isempty(actual.density)
 
         % Full-order finite baths must preserve observed density physicality
-        result=test_true(result,[names{n} ' trace'],...
+        result=test_true(result,[name ' trace'],...
                          max(actual.diagnostics.trace_error)<1e-8,...
                          'Reduced density matrices retain unit trace.');
-        result=test_true(result,[names{n} ' positive'],...
+        result=test_true(result,[name ' positive'],...
                          min(actual.diagnostics.minimum_eigenvalue)>-1e-8,...
                          'No material negative population at full bath order.');
 
     end
-    if strcmp(names{n},'cce_deer_bandwidth')
+    if strcmp(name,'cce_deer_bandwidth')
 
         % Excluding the pump resonance must remove its selected pulse
         parameters=diagnostics.parameters;
@@ -2031,10 +2046,10 @@ for n=1:numel(names)
                          'The native selector removes the pulse and enforces allow_empty.');
 
     end
-    if strcmp(names{n},'cce_molecular_powder')
+    if strcmp(name,'cce_molecular_powder')
 
         % Completed orientation expansions must reproduce the powder average
-        values=cell2mat(diagnostics.values);
+        values=cat(2,diagnostics.values{:});
         result=test_close(result,'Powder weighted response',actual.value,...
                           values*diagnostics.grid.weights,2e-15,2e-15,...
                           'Powder averages completed physical responses.');
@@ -2063,8 +2078,7 @@ for n=1:numel(names)
                           'The normalized initial Hahn signal is unity.');
 
     end
-    fprintf('Example %s completed in %.3f s.\n',names{n},toc(started));
-    close all;
+    fprintf('Fixture %s completed in %.3f s.\n',name,toc(started));
 
 end
 

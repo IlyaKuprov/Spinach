@@ -1,3 +1,4 @@
+% Test: kernel/cce_ccex_fixtures | CCEX fixture parity
 % Pinned CCEX analytic and reduced-basic01 reference comparisons. Syntax:
 %
 %                    result=test_cce_ccex_fixtures()
@@ -43,27 +44,30 @@ for f=1:numel(data)
     sys.output='hush';
     sys.disable={'hygiene'};
     sys.parallel={'local',1};
+    sys.tols.cce_atol=1e-7;
+    sys.tols.cce_rtol=1e-7;
+    sys.tols.cce_mem=2^29;
     inter.zeeman.matrix=repmat({zeros(3)},1,nb+1);
     inter.coupling.matrix=cell(nb+1);
     inter.coordinates=mat2cell([center;xyz],ones(1,nb+1),3).';
     spin_system=create(sys,inter);
-    for j=1:nb+1
-        for k=1:nb+1
-            spin_system.inter.coupling.matrix{j,k}=zeros(3);
-        end
-    end
+    spin_system.inter.coupling.matrix=cell(0,3);
     gamma_n=6.728284;
     gamma_e=-17608.597050;
     for j=1:nb
         spin_system.inter.zeeman.matrix{j+1}(3,3)=-gamma_n*500*1000;
         r=xyz(j,:)-center;
-        spin_system.inter.coupling.matrix{1,j+1}=dipolar(r,gamma_e,gamma_n);
+        spin_system=cce_test_write(spin_system,[1 j+1],dipolar(r,gamma_e,gamma_n));
 
         % Match the external reference's explicit projected observed Sz model
-        spin_system.inter.coupling.matrix{1,j+1}(:,1:2)=0;
+        tensor_value=cce_test_read(spin_system,[1 j+1]);
+        tensor_value(:,1:2)=0;
+        spin_system=cce_test_write(spin_system,[1 j+1],tensor_value);
         for k=j+1:nb
             r=xyz(j,:)-xyz(k,:);
-            spin_system.inter.coupling.matrix{j+1,k+1}=dipolar(r,gamma_n,gamma_n);
+            if norm(r)<=fixture.rdip
+                spin_system=cce_test_write(spin_system,[j+1 k+1],dipolar(r,gamma_n,gamma_n));
+            end
         end
     end
 
@@ -76,13 +80,9 @@ for f=1:numel(data)
     p.transition.beta=[0;1;0];
     p.orientation=[0 0 0];
     p.cce.interaction_cutoff=Inf;
-    p.cce.graph=struct('mode','distance','radius',fixture.rdip,...
-                       'score','coupling_norm');
     p.cce.meanfield='none';
     p.times=fixture.times_ms(:).'/1000;
-    p.cce.bath_state=struct('mode','mixed_product');
     pulse_sequence=@free_evolution;
-    p.cce.numerics=struct('atol',1e-7,'rtol',1e-7,'max_memory_bytes',2^29);
     if fixture.pulses==1
         pulse_sequence=@hahn_echo;
     end

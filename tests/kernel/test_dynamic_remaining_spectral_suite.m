@@ -1,3 +1,4 @@
+% Test: kernel/dynamic_remaining_spectral_suite | Remaining spectral and spatial utilities
 % Tests remaining spectral, symmetry, and Fokker-Planck utilities. Syntax:
 %
 %                    result=test_dynamic_remaining_spectral_suite()
@@ -180,7 +181,7 @@ spin_system.comp.isotopes={'1H','1H'};
 spin_system.chem.parts={[1 2]};
 spin_system.inter.zeeman.matrix={zeros(3);zeros(3)};
 spin_system.inter.giant.coeff=cell(2,1);
-spin_system.inter.coupling.matrix=cell(2,2);
+spin_system.inter.coupling.matrix=cell(0,3);
 spin_system.bas.basis={[0 0;1 0;0 1;1 1]};
 bas.sym_group={'S2'};
 bas.sym_spins={[1 2]};

@@ -1,3 +1,4 @@
+% Test: kernel/cce_isotopologues | CCE isotope configurations
 % Finite and sampled H/D isotopologue probability tests. Syntax:
 %
 %                    result=test_cce_isotopologues()
@@ -35,6 +36,9 @@ sys.output='hush';
 sys.disable={'hygiene'};
 sys.parallel={'local',1};
 inter.zeeman.matrix=repmat({zeros(3)},1,3);
+sys.tols.cce_atol=1e-10;
+sys.tols.cce_rtol=1e-10;
+sys.tols.cce_mem=2^24;
 ss=create(sys,inter);
 p.observed=1;
 p.cce.approximation='projected';
@@ -46,21 +50,18 @@ p.transition.alpha=[1;0];
 p.transition.beta=[0;1];
 p.orientation=[0 0 0];
 p.cce.interaction_cutoff=Inf;
-p.cce.graph=struct('mode','complete','score','coupling_norm');
 p.cce.meanfield='none';
 p.times=[0 0.001 0.003];
-p.cce.bath_state.mode='mixed_product';
-p.cce.numerics=struct('atol',1e-10,'rtol',1e-10,'max_memory_bytes',2^24);
 weighted=zeros(3,1);
 analytic=zeros(3,1);
 for k=1:numel(configs)
     ss.comp.isotopes=[{'E'} configs(k).isotopes];
     ss.comp.mults=[2 configs(k).multiplicities];
     reference=ones(3,1);
-    ss.inter.coupling.matrix=cell(3);
+    ss.inter.coupling.matrix=cell(0,3);
     for j=1:2
         coupling=2*pi*(100+50*j)/configs(k).multiplicities(j);
-        ss.inter.coupling.matrix{1,j+1}=diag([0 0 coupling]);
+        ss=cce_test_write(ss,[1 j+1],diag([0 0 coupling]));
         multiplicity=configs(k).multiplicities(j);
         projections=(multiplicity-1)/2:-1:-(multiplicity-1)/2;
         reference=reference.*mean(exp(-1i*coupling*p.times(:)*projections),2);

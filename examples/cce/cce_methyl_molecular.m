@@ -1,70 +1,62 @@
-% A three-proton methyl-like group with coherent cyclic exchange.
-% doi:10.5194/mr-6-15-2025 motivates grouping, not these chosen tensors.
-% The deliberately small model is not a published material reproduction.
-% Syntax:
-%
-%             [answer,diagnostics]=cce_methyl_molecular()
-%
-% Returns the normalised complex signal column in answer and the calculation
-% diagnostics structure in diagnostics, with one entry per time point.
+% Recomputes the 36-proton Finland trityl core APPA curve in Fig. 7 of
+% Jeschke et al., doi:10.5194/mr-6-15-2025. Methyl tunnelling enters as
+% coherent intramethyl exchange, not as stochastic jumps. The measured
+% echo is overlaid with the scale factor used by the authors.
 %
 % ilya.kuprov@weizmann.ac.il
 
-function [answer,diagnostics]=cce_methyl_molecular()
+function cce_methyl_molecular()
 
-% Magnet and isotopes
-sys.magnet=0.01;
-sys.isotopes={'E','1H','1H','1H'};
+% Finland trityl core inputs from doi:10.5281/zenodo.13850793
+folder=fileparts(mfilename('fullpath'));
+protons=readmatrix(fullfile(folder,'trityl_finland_protons.csv'));
+measured=readmatrix(fullfile(folder,'trityl_finland_echo.csv'));
+
+% High-field dipolar geometry and electron-proton tensors in Spinach input units
+sys.magnet=1.2414;
+sys.isotopes=[{'E'} repmat({'1H'},1,size(protons,1))];
 sys.output='hush';
-sys.parallel={'local',1};
+sys.tols.prox_cutoff=0;
+sys.tols.cce_atol=0;
+sys.tols.cce_mem=2^27;
+inter.coordinates=[{[]}; num2cell(protons(:,1:3),2)];
+inter.coupling.matrix=cell(numel(sys.isotopes),numel(sys.isotopes));
+for k=1:size(protons,1)
+    inter.coupling.matrix{1,k+1}=reshape(protons(k,4:12),3,3)/(2*pi);
+end
 
-% Coordinates in Angstrom, zero electron g, nuclear shifts in ppm
-inter.coordinates={[0 0 0];[5 1 0];[5 -0.5 0.866];[5 -0.5 -0.866]};
-inter.zeeman.matrix=repmat({zeros(3)},1,4);
-inter.coupling.matrix=cell(4);
+% Three protons per methyl group share a tunnel splitting (kHz)
+splittings=[54.5 4.8 4.8 54.5 54.5 4.8 54.5 4.8 4.8 54.5 54.5 4.8];
+inter.coupling.scalar=cell(numel(sys.isotopes),numel(sys.isotopes));
+for k=1:numel(splittings)
+    sites=3*k+(-1:1);
+    inter.coupling.scalar(sites(1),sites(2:3))={-2e3*splittings(k)/3};
+    inter.coupling.scalar{sites(2),sites(3)}=-2e3*splittings(k)/3;
+end
 
-% Explicit illustrative hyperfine and bath coupling tensors in Hz
-inter.coupling.matrix{1,2}=[0 0 0;0 0 0;7000 0 5000].';
-inter.coupling.matrix{1,3}=[0 0 0;0 0 0;5000 0 4000].';
-inter.coupling.matrix{1,4}=[0 0 0;0 0 0;6000 0 3000].';
-inter.coupling.matrix{2,3}=2000*eye(3);
-inter.coupling.matrix{2,4}=2000*eye(3);
-inter.coupling.matrix{3,4}=2000*eye(3);
-
-% Coordinates define the toy geometry; all couplings above are explicit
-inter=rmfield(inter,'coordinates');
-
-% Basis policy for retained clusters
-bas.formalism='zeeman-hilb';
-bas.approximation='none';
-
-% Projected transition and total echo times in seconds
-parameters.observed=1;
-parameters.cce.bath_spins=2:4;
-parameters.transition.spins=1;
-parameters.transition.ms=[1/2 -1/2];
-parameters.times=linspace(0,200e-6,41);
-parameters.cce.order=3;
-parameters.cce.approximation='projected';
-parameters.cce.graph=struct('mode','complete');
-parameters.cce.bath_state.mode='mixed_product';
-parameters.cce.basis=bas;
-parameters.cce.numerics=struct('atol',1e-8,'rtol',1e-8,...
-                               'max_memory_bytes',2^28);
-parameters.cce.expansion='disjoint';
-parameters.cce.groups={[2 3 4]};
-
-% Execute the named Hahn echo through the cluster-expansion context
+% Spinach housekeeping
 spin_system=create(sys,inter);
-[answer,diagnostics]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
 
-% Plot the complex echo amplitude
-figure();
-plot(1e6*parameters.times,real(answer),'b-',...
-     1e6*parameters.times,imag(answer),'r--');
-xlabel('total echo time / microseconds');
-ylabel('normalised echo amplitude E(2τ)');
-legend('real','imaginary');
+% Complete secular pair expansion at every powder node
+parameters.observed=1;
+parameters.transition=struct('spins',1,'ms',[1/2 -1/2]);
+parameters.times=linspace(0,40e-6,2048);
+parameters.grid='icos_2ang_642pts';
+parameters.cce.order=2;
+parameters.cce.approximation='projected';
+parameters.cce.backend='analytical_hahn';
+
+% Simulation
+echo=clexpn(spin_system,@hahn_echo,parameters,'labframe');
+
+% Compare with the measured trace in deuterated o-terphenyl
+kfigure();
+plot(1e6*parameters.times,echo,'b-',measured(:,1),measured(:,2),'k.');
+xlim([0 max(measured(:,1))]);
+ylim([0 1]);
+kxlabel('Total echo time / $\mu$s');
+kylabel('Normalised Hahn echo');
+klegend('APPA simulation (36 protons)','Archived experimental echo');
 kgrid();
 
 end

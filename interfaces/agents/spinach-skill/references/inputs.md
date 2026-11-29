@@ -100,8 +100,12 @@ one second, unknown lifetimes, unresolved lower limits, and magnetic particles
 are retained. Alternative environmental lifetimes do not override this cutoff.
 
 `iselectron` and `isnucleus` test a specification string. `isoswap(sys,inter,
-spins,new_iso)` performs isotope replacement and rescales all interactions
-accordingly, wiping quadratic and higher-order couplings with a warning.
+spins,new_iso)` replaces the selected isotopes. It scales bilinear matrix,
+eigensystem, and scalar couplings by the new-to-old magnetogyric ratio and
+nuclear quadrupolar couplings by the ratio of `Q/(2I(2I-1))`. It wipes, with a
+warning, quadratic couplings that cannot be transferred (an isotope without a
+tabulated quadrupole moment, electron zero-field splitting) and higher-order
+couplings, and refuses a source isotope with zero magnetogyric ratio.
 
 `isot2elem({'1H','13C','35Cl'})` returns `{'H','C','Cl'}`, retaining the input
 cell-array shape and order. It strips digits only, without an isotope lookup;
@@ -156,7 +160,8 @@ inter.coupling.matrix{1,2}=A;
 All three are `nspins x nspins` cell arrays. `eigs` and `euler` must have the
 same dimensions and identical non-empty patterns. Only one triangle needs
 filling for a given pair; the kernel handles the rest. Couplings whose norm is
-below `sys.tols.inter_cutoff` are dropped, as are all couplings involving ghost
+below `sys.tols.inter_cutoff` are dropped. Exactly zero assembled tensors are
+absent even at zero cutoff, as are all couplings involving ghost
 spins. Couplings between spins that belong to different chemical subsystems are
 a hard error.
 
@@ -196,7 +201,7 @@ isotope2)` returns the dipolar coupling constant and tensor in **rad/s** from
 coordinates in angstrom, using free-particle magnetogyric ratios;
 `A=xyz2hfc(exyz,nxyz,isotope)` returns a point-dipole hyperfine tensor in
 **gauss** and is the one to use when an electron is involved. `conmat(xyz,r0)`
-builds a connectivity matrix; `nearest_spin` and `dihedral` are geometry
+builds a sparse logical connectivity matrix; `nearest_spin` and `dihedral` are geometry
 helpers.
 
 ## Magnetic susceptibility and paramagnetic shifts
@@ -327,6 +332,8 @@ local descriptor and apply the resulting masks at its offset.
 electrons and nuclei and nothing else in the system. `IK-SBS` requires both
 spins and bosonic modes (`C`, `V`, or `T` particles).
 
+Supply mode pair channels as particle-indexed cell arrays. In the compiled system, the six pair channels instead contain `{from,to,value}` records; spin pairs within a coupling modulation derivative use the same layout.
+
 ## Unit conversions on the way in
 
 Spinach works in rad/s internally and converts on absorption, so every helper
@@ -360,28 +367,26 @@ hertz, not rad/s, however large the numbers look.
 `sys`/`inter`:
 
 ```matlab
-[sys,inter]=g2spinach(props,particles,references,options)
+[sys,inter]=g2spinach(props,elements,references,options)
 ```
 
-- `props` — output of `gparse`, `oparse` or a compatible parser. EPR import requires explicit HFC source isotopes in `props.isotopes` (Gaussian mass numbers or ORCA isotope strings); missing or malformed provenance for selected, nonempty tensors is rejected before processing or warnings. Whole tensors are scaled by the target/source gyromagnetic-ratio ratio before thresholding and purging, while NMR import is unchanged. Empty tensors and electron-only selections need no provenance; zero-gamma sources are rejected, while direct zero-spin targets produce zero tensors.
+- `props` — output of `gparse`, `oparse`, or a compatible parser. Supply
+  `props.isotopes` as a cell array in atom order; every selected atom needs an
+  isotope string. Hyperfine and quadrupolar tensors are imported for those
+  isotopes, not rescaled to another isotope. In NMR mode the converter divides
+  `props.nqi` by `2I(2I-1)` for nuclei with spin `I>1/2`; it does not use `props.efg`.
 - When selecting nuclei from a parsed EPR log, apply the same atom indices
   to `props.symbols`, `props.hfc.full.matrix`, `props.isotopes`, and
-  `props.std_geom` when coordinates are included. If `std_geom` is absent,
-  select from `props.inp_geom`; alternatively set `options.no_xyz=1` to omit
-  coordinates. For a selected nonempty HFC, an isotope-array length mismatch
-  now gives an alignment diagnostic; an unsupported source isotope identifies
-  the atom and asks you to check isotope/symbol order. A known isotope
-  without tabulated spin data gets a distinct atom-specific diagnostic. Empty
-  or unselected tensors and electron-only or NMR imports need no source-isotope
-  alignment.
-
-- `particles` — cell array of element/isotope pairs, e.g.
-  `{{'C','13C'},{'N','15N'}}`. Including an electron, as in
-  `{{'E','E'},{'H','1H'}}`, switches the function into **EPR mode**: chemical
+  `props.std_geom` when coordinates are included. `gparse` uses the input
+  geometry if no standard geometry was printed; alternatively set
+  `options.no_xyz=1` to omit coordinates.
+- `elements` — cell array of element symbols, e.g. `{'C','N'}`. Including an
+  electron, as in `{'E','H'}`, switches the function into **EPR mode**: chemical
   shielding and scalar couplings are ignored, g-tensor and hyperfine couplings
-  are imported, and coordinates are not returned.
+  are imported, and the electron is appended with an empty coordinate cell
+  when coordinates are returned.
 - `references` — absolute isotropic shieldings of the reference substances, one
-  per entry in `particles`, computed at the same level of theory. The header of
+  per entry in `elements`, computed at the same level of theory. The header of
   `g2spinach.m` tabulates TMS absolute shieldings for GIAO and CSGT with B3LYP
   and HF at 6-31G* and 6-311+G(2d,p). Ignored in EPR mode.
 - `options.min_j` — J-coupling threshold in Hz; `options.min_hfc` — hyperfine
@@ -397,21 +402,40 @@ Outputs are `sys.isotopes`, `inter.coordinates` (cell array, angstrom),
 ```matlab
 % NMR mode
 [sys,inter]=g2spinach(gparse('../standard_systems/glycine.log'),...
-                    {{'C','13C'},{'N','15N'}},[182.1 264.5],[]);
+                      {'C','N'},[182.1 264.5],[]);
+
+% Isotope substitution
+[sys,inter]=isoswap(sys,inter,find(strcmp(sys.isotopes,'14N')),'15N');
 sys.magnet=14.1;
 
 % EPR mode
 options.no_xyz=1;
 [sys,inter]=g2spinach(gparse('../standard_systems/chrysene_cation.log'),...
-                            {{'E','E'},{'H','1H'}},[0 0],options);
+                      {'E','H'},[0 0],options);
 sys.magnet=3.5;
 ```
 
 `gparse(filename,options)` reads Gaussian 03/09/16 logs and returns geometries
 in angstrom, energies in hartree, hyperfine tensors in gauss, J- and
-K-couplings in Hz, plus `g`, `cst` (absolute shielding), `srt`, `nqi` and
-`chi`. Options `'g_nosymm'`, `'cst_nosymm'`, `'hfc_nosymm'` disable tensor
-symmetrisation.
+K-couplings in Hz, plus `g_tensor`, `cst` (absolute shielding), `srt`, `nqi`,
+and `chi`, but not `efg`. `mass_numbers` reports mass information from `#p`
+tables, vibrational analyses, and `Iso=` labels. An unlabelled atom in the
+molecule specification has mass number `NaN`. For `props.isotopes`, a printed
+hyperfine isotope label takes precedence, followed by a stated mass isotope
+(mass tables or a quadrupole table label) with nonzero spin, then Gaussian's
+default for the element's magnetic properties. Examples are `1H`, `13C`, `14N`, `17O`, `19F`, `29Si`,
+`31P`, `33S`, and `35Cl`; selenium falls back to spin-zero `80Se`. Inspect
+`sys.isotopes` after import before deciding whether a substitution is needed.
+
+`g2spinach` proceeds when the parser output is unambiguous and otherwise stops
+with an error naming the field of `props` to edit: a missing or empty
+`props.isotopes` entry (always the case for `c2spinach` output), a non-magnetic
+isotope such as `80Se`, a nonzero `props.nqi` tensor on an isotope without a
+quadrupole moment in NMR mode (ORCA hydrogens are labelled `1H` and carry
+deuterium tensors), and printed J-couplings that K-couplings and the stated
+isotopes do not reproduce to 0.3% (remove `props.j_couplings` to accept the
+stated isotopes). Data ignored by a mode only produce warnings.
+Options `'g_nosymm'`, `'cst_nosymm'`, and `'hfc_nosymm'` disable tensor symmetrisation.
 
 `oparse(file_name)` reads ORCA 2.6–6.1 text output: `std_geom` in angstrom,
 energy in hartree, ZFS in cm⁻¹, `hfc` in gauss, `efg` in a.u.⁻³, `nqi` in Hz,
@@ -426,8 +450,9 @@ magres v1.0 file (CASTEP, Quantum ESPRESSO GIPAW) and returns `std_geom`
 (angstrom), `symbols`, `natoms`, and, when the file has them, `cst` (shielding
 relative to the bare nucleus in vacuum, ppm, in the printed component order),
 `efg` (a.u.), and `k_couplings` (isotropic reduced couplings from the `isc`
-records, in the same units as `gparse`, so that `g2spinach` converts them into
-J-couplings for the isotopes it is given). Tensors are matched to atoms by
+records, in the same units as `gparse`). To convert them into J-couplings with
+`g2spinach`, first supply `props.isotopes` in atom order: `c2spinach` does not
+assign isotopes. Tensors are matched to atoms by
 label and index, so a file whose `ms` records are reordered or partial still
 lands on the right atoms; atoms without a tensor get an empty cell. Test for
 optional fields with `isfield`. CASTEP shieldings must be referenced by hand,
@@ -483,7 +508,10 @@ acids, taking shifts from an ASCII file formatted as
 `[residue_number atom_id shift]`. `options.deut_list` marks deuterated atoms and
 reduces the affected J-couplings; `options.noshift` behaves as above.
 `read_pdb_pro(pdb_file_name,mod_id)`, `read_pdb_nuc(pdb_file_name)` and
-`read_bmrb(bmrb_file_name)` are the underlying record readers.
+`read_bmrb(bmrb_file_name)` are the underlying record readers. The protein reader uses fixed PDB
+columns for standard ATOM records and accepts historical space-delimited
+records. Resolve alternate locations before BMRB matching: the reader retains
+the alternate-location character as a prefix on the residue label.
 
 `[sys,inter]=gissmo2spinach(filename,subsystem)` reads a GISSMO XML file and
 returns a ready-to-use liquid-state NMR spin system. GISSMO supplies only
@@ -723,7 +751,7 @@ Linear contexts (`liquid`, `imaging`, `crystal`, `powder`, `device`, `floquet`, 
 
 ## Explicit point-to-point flux relaxation
 
-Set inter.relaxation={'redfield','flux'} (or select 'flux' alone) and supply inter.flux_rate and inter.flux_type. These user fields are stored as spin_system.rlx.flux_rate and spin_system.rlx.flux_type; flux is not chemistry-owned. Rates alone do not activate flux: relaxation calls rlx_flux(spin_system) only when 'flux' is selected in spin_system.rlx.theories. With flux disabled, no point-to-point contribution is added. When enabled, it is appended exactly once after retention and thermalisation. Imaging does not inject flux; callers supply the complete relaxation operator R.
+Set inter.relaxation={'redfield','flux'} (or select 'flux' alone) and supply inter.flux_rate and inter.flux_type. Nonzero rates compile to directed `{source,destination,rate}` rows in `spin_system.rlx.flux_rate`, including diagonal bath rates, and the flux type is stored as `spin_system.rlx.flux_type`; flux is not chemistry-owned. Rates alone do not activate flux: relaxation calls rlx_flux(spin_system) only when 'flux' is selected in spin_system.rlx.theories. With flux disabled, no point-to-point contribution is added. When enabled, it is appended exactly once after retention and thermalisation. Imaging does not inject flux; callers supply the complete relaxation operator R.
 
 ## Native finite baths and observed transitions
 
@@ -731,11 +759,11 @@ spin_bath(sys,inter,specification) appends to authoritative native inputs. Suppl
 
 For clexpn inputs use parameters.observed for physical IDs and parameters.spins for isotope channel names. transition.spins repeats the ordered observed IDs and selects ms, levels or explicit orthonormal alpha/beta states. times is a strictly increasing nonnegative seconds row; orientation is a radian Euler-angle row. Put approximation/ensemble/reducer options under parameters.cce, and explicit physical bath jumps under parameters.bath_jumps with inverse-second rates. cce_options records defaults and unresolved convergence/resource choices; it does not infer polarisation, optical populations, quadrupoles or jump rates.
 
-Native cluster compilation consumes parameters.observed and parameters.cce.bath_spins, with assumptions as a separate argument. Keep canonical tensors in rad/s and coordinates in Angstrom; retain spin_bath occupancy-selected isotope IDs and cce.groups without resampling. Compilation requires resolved cce.numerics.atol, rtol and max_memory_bytes. Explicit bath configurations supply bath_ids/bath_rho together for the selected bath; explicit cce_state populations supply all retained physical IDs once. A missing physical population is an error, not an invitation to normalise or fill it.
+Native cluster compilation consumes parameters.observed and parameters.cce.bath_spins, with assumptions as a separate argument. Keep canonical tensors in rad/s and coordinates in Angstrom; retain spin_bath occupancy-selected isotope IDs and cce.groups without resampling. Compilation reads sys.tols.cce_atol, cce_rtol and cce_mem from the spin system. Explicit bath configurations supply bath_ids/bath_rho together for the selected bath; explicit cce_state populations supply all retained physical IDs once. A missing physical population is an error, not an invitation to normalise or fill it.
 
 ## Native retained generators, evolution and observation
 
-Use cce_generators(cluster_system,parameters,cache), cce_evolution(cluster_system,L,coil,rho,timestep,nsteps,output), and cce_observation(cluster_system,parameters). Conventional L=H+1i*R+1i*K propagates with exp(-1i*L*t); conventional dissipation requires zeeman-liouv. Projected generators are explicitly tagged left/right branch structures and must never be passed to arbitrary stock sequences. See the corresponding kernel/cce knowledge entries for output orientation, branch swaps, and supported pairs.
+Use cce_generators(spin_system,parameters,cache), cce_evolution(spin_system,L,coil,rho,timestep,nsteps,output), and cce_observation(spin_system,parameters). Conventional L=H+1i*R+1i*K propagates with exp(-1i*L*t); conventional dissipation requires zeeman-liouv. Projected generators are a cell pair of left/right branch Hamiltonians in H with the dissipator in R, and must never be passed to arbitrary stock sequences. See the corresponding kernel/cce knowledge entries for output orientation, branch swaps, and supported pairs.
 
 Observation owns preparation/detection descriptors, physical-ID ordering, receiver phase, and the actual complex initial reference. The returned state/detector are not pre-normalised: experiments divide once by meta.normalization_divisor. The service defaults normalized=false; experiment-specific defaults are not guessed here. The raising jump L+ pumps towards the upper magnetic sublevel. Native registered coverage: kernel/clexpn_generators and kernel/clexpn_observation. The former public driver and wrappers are removed; no translator or compatibility adapter is provided.
 
@@ -745,7 +773,7 @@ Native closed-system experiments own times, transition, rho0/coil, preparation, 
 
 ## Native dissipative, noise and ensemble contracts
 
-Use `clexpn` with `@free_evolution` or `@hahn_echo` and explicit `bath_jumps` for GKSL evolution. Free evolution supports generalised elementwise density output; projected states are coherence blocks. `@noise_correlation` requires explicit ordering, connected flag and manifold; never average conditional covariances without retaining and averaging first moments. `parameters.cce.bath_state` owns mixed, explicit, sampled or interlaced product states; interlacing also requires an enumeration budget. `parameters.cce.averaging` chooses after-expansion or internal-first reduction. Partition policies use `cce.expansion='partition'` and physical `groups` or `partition`; order counts groups. Native scheduling supports serial/parallel batches and exact checkpoint resume; masks and error bounds are never discarded.
+Use `clexpn` with `@free_evolution` or `@hahn_echo` and explicit `bath_jumps` for GKSL evolution. Free evolution supports generalised elementwise density output; projected states are coherence blocks. `@noise_correlation` requires explicit ordering, connected flag and manifold; never average conditional covariances without retaining and averaging first moments. `parameters.bath_state` supplies explicit product states (default maximally mixed) and `parameters.bath_samples` with `bath_seed` requests sampled ones; `parameters.cce.interlaced` selects interlacing and holds its enumeration budget. `parameters.cce.averaging` chooses after-expansion or internal-first reduction. Partition policies use `cce.expansion='partition'` and physical `groups` or `partition`; order counts groups. Native scheduling supports serial/parallel batches and exact checkpoint resume; masks and error bounds are never discarded.
 
 Native `bath_jumps` retains the complete physical GKSL support contract: selected observed spins as well as selected bath spins are allowed. Generalised dynamics may transfer observed populations; projected dynamics still rejects jumps that mix the declared manifolds. IDs outside the selected observed-plus-bath set are rejected.
 

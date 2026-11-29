@@ -1,51 +1,100 @@
-% An observed spin coupled to a phenomenologically relaxing spin-half bath.
-% The independent dense Liouvillian comparison is in test_cce_examples.
-% The supplied rate is not a prediction of microscopic T1. See
-% https://doi.org/10.1103/PhysRevLett.132.250401. Syntax:
-%
-%            [answer,diagnostics]=mecce_dissipative_bath()
-%
-% Returns one row of column-vectorised observed density per time point
-% in answer, and the cluster-expansion diagnostics structure in diagnostics.
+% Central-spin free-induction coherence in a dissipative 12-spin XXZ ring,
+% reproducing the five ME-CCE curves of Onizhuk et al., Phys. Rev. Lett.
+% 132, 250401 (2024), Fig. 1(c), https://doi.org/10.1103/PhysRevLett.132.250401.
+% Table S1 supplies the couplings. Fig. 1(c) is matched on its displayed time
+% grid by using the tabulated frequencies directly and a rate of 0.01 per
+% unit time for each of the two jumps on each site. The blue markers are
+% digitised from the paper's full-bath calculation, not simulated here.
 %
 % ilya.kuprov@weizmann.ac.il
 
-function [answer,diagnostics]=mecce_dissipative_bath()
+function mecce_dissipative_bath()
 
-% Standard Spinach system and anisotropic hyperfine tensor in Hz
+% Central-spin and periodic nearest-neighbour bath couplings from Table S1
+probe_coupling=[1.023643 1.900927 0.288319 1.897299 0.623663 0.846653 ...
+                1.655405 0.818398 1.099187 0.055118 1.507026 1.076287];
+bath_coupling=[0.038499 0.049414 0.029822 0.073932 0.076897 0.097981 ...
+               0.071064 0.050969 0.085933 0.042525 0.092109 0.074284];
+nbath=numel(bath_coupling);
+sites=2:nbath+1;
+neighbours=[sites(2:end) sites(1)];
+
+% Zeeman-free spin halves with longitudinal probe coupling and bath XXZ exchange
 sys.magnet=0;
-sys.isotopes={'E','13C'};
+sys.isotopes=[{'E'} repmat({'13C'},1,nbath)];
 sys.output='hush';
-sys.parallel={'local',1};
-inter.zeeman.matrix={zeros(3),zeros(3)};
-inter.coupling.matrix=cell(2);
-inter.coupling.matrix{1,2}=diag([1100 900 2200]);
+inter.zeeman.matrix=repmat({zeros(3)},1,nbath+1);
+inter.coupling.matrix=cell(nbath+1);
+for n=1:nbath
 
-% Basis formalism for retained clusters
-bas.formalism='zeeman-liouv';
+    % Isolate the two central-spin branches while allowing nearest-neighbour flips
+    inter.coupling.matrix{1,sites(n)}=diag([0 0 probe_coupling(n)]);
+    inter.coupling.matrix{sites(n),neighbours(n)}=bath_coupling(n)*diag([1 1 -2]);
 
-% Experiment parameters
+end
+
+% Allow for accumulated error in the order-five product and its denominator
+sys.tols.cce_atol=1e-7;
+sys.tols.cce_rtol=1e-8;
+sys.tols.cce_mem=2^29;
+
+% Spinach housekeeping
+spin_system=create(sys,inter);
+
+% Néel product state and equal raising and lowering jump rates
+bath_rho=repmat({diag([1 0]),diag([0 1])},1,nbath/2);
+jumps=repmat(struct('support',0,'operator','L+','rate',0.01),1,2*nbath);
+for n=1:nbath
+
+    % Set the two local jumps on the same physical site
+    jumps(2*n-1).support=sites(n);
+    jumps(2*n).support=sites(n);
+    jumps(2*n).operator='L-';
+
+end
+
+% Projected free induction of the central spin in the relaxing bath
+times=0:0.1:20;
 parameters.observed=1;
 parameters.transition=struct('spins',1,'ms',[0.5 -0.5]);
-parameters.output='density';
-parameters.times=linspace(0,200e-6,31);
-parameters.bath_jumps=struct('support',2,'operator','L+','rate',3000);
-parameters.cce.approximation='generalized';
-parameters.cce.order=1;
-parameters.cce.basis=bas;
-parameters.cce.numerics=struct('atol',1e-8,'rtol',1e-8,...
-                               'max_memory_bytes',2^28);
+parameters.times=times;
+parameters.output='signal';
+parameters.bath_state=bath_rho;
+parameters.bath_jumps=jumps;
 
-% Run the named experiment in the cluster-expansion context
-spin_system=create(sys,inter);
-[answer,diagnostics]=clexpn(spin_system,@free_evolution,parameters,'labframe');
+% Periodic segments of the ring in a frozen exterior Néel state
+parameters.cce.expansion='periodic_segments';
+parameters.cce.order=5;
+parameters.cce.meanfield='static';
+parameters.cce.approximation='projected';
 
-% Plot the physical observed-spin response
+% Simulation
+[~,details]=clexpn(spin_system,@free_evolution,parameters,'labframe');
+coherence=abs(reshape(details.reduction.by_order(:,1,2:end),numel(times),[]));
+
+% Plot the five ME-CCE curves and the published exact marker centres
+exact=readmatrix(fullfile(fileparts(mfilename('fullpath')),...
+                          'mecce_dissipative_bath_exact.csv'));
 kfigure();
-plot(1e6*parameters.times,real(answer(:,3)),'b-');
-xlabel('time / microseconds');
-ylabel('observed signal');
+lines=plot(times,coherence);
+hold on;
+exact_markers=plot(exact(:,1),exact(:,2),'.','Color',[0 0.65 0.78]);
+kxlabel('Time ($2\pi/\langle a_j\rangle$)');
+kylabel('Coherence');
+xlim([0 20]);
+ylim([0 1.03]);
+klegend([lines;exact_markers],{'ME-CCE1','ME-CCE2','ME-CCE3',...
+                             'ME-CCE4','ME-CCE5','Exact (digitised)'},...
+        'Location','southwest');
 kgrid();
+
+% Compare each order to the exact marker centres at matching time coordinates
+[~,exact_idx]=ismembertol(exact(:,1),times,eps(max(times)),'DataScale',1);
+inset=axes('Position',[0.58 0.59 0.29 0.29]);
+plot(inset,exact(:,1),coherence(exact_idx,:)-exact(:,2));
+xlim(inset,[0 20]);
+ylim(inset,[-0.1 0.1]);
+kylabel(inset,'$\Delta$');
 
 end
 

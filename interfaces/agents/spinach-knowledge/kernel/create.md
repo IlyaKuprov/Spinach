@@ -26,7 +26,7 @@ The kernel entry point constructs the `spin_system` object used by the rest of S
 
 ## Couplings, decoupling, and guards
 
-`inter.ignore` is specifically a coupling drop list: for each listed pair the source clears both `{i,j}` and `{j,i}` entries after assembly. It does not remove spins or other interaction families. Pair couplings below the configured cutoff are cleared; couplings involving multiplicity-one ghost spins are also cleared. A populated coupling between different chemical subsystems is rejected with `Spinach:create:crossSubstanceCoupling`.
+`inter.ignore` is specifically a coupling drop list: for each listed pair the source clears both `{i,j}` and `{j,i}` entries after assembly. It does not remove spins or other interaction families. Exactly zero assembled pair tensors are cleared even at zero cutoff; nonzero assembled tensors are cleared if their norm is strictly below the configured cutoff; couplings involving multiplicity-one ghost spins are also cleared. A populated coupling between different chemical subsystems is rejected with `Spinach:create:crossSubstanceCoupling`.
 
 Field validation is delegated substantially to `grumble` and the helper routines. The source checks the required isotope/magnet inputs and applies field-specific checks for modes, tensors, coordinates and periodic boundaries, chemistry, relaxation, recombination, and ignore-pair indices. In particular, damped bosonic modes require an explicit `inter.temperature`; bosonic particle combinations are restricted for mode couplings and modulation; and an unconsumed system option is an error. This function assembles the model specification; it does not solve an eigenfield problem or compute numerical derivatives.
 
@@ -73,3 +73,8 @@ When reusing a parallel pool, `create` clears its ValueStore only if none of `op
 Use current patched R2026b or later. Pool startup uses MATLAB’s default port settings; no historical Windows port-range workaround is applied.
 
 Point-to-point flux inputs are inter.flux_rate and inter.flux_type, stored under spin_system.rlx. Their presence does not automatically select flux relaxation: include 'flux' in inter.relaxation to activate the contribution.
+
+Compiles dipolar, eigenvalue/Euler, Cartesian, and scalar contributions in that order into one tensor per ordered pair. A diagonal key is a quadratic coupling; opposite keys remain distinct. User-supplied square cell arrays are consumed a column at a time.
+
+The square flux and Weizmann dipolar-rate inputs compile to nonzero `{from,to,value}` rows in `spin_system.rlx`, sorted by destination then source. The SRFK input cell array compiles to the same layout, retaining every nonempty depth (including an explicitly specified zero). An absent or empty compiled table is `cell(0,3)`. Flux rates do not automatically select flux relaxation: include `'flux'` in `inter.relaxation` to activate the contribution.
+The six compiled mode pair channels are ordered cell records `{from,to,value}`, sorted by the second index and then the first. Coupling modulation stores spin-pair tensor records at each derivative order; field modulation retains a particle-indexed row of vectors.

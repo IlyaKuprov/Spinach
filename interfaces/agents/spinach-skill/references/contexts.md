@@ -333,7 +333,7 @@ cm, default 1.5), and `parameters.pathway`, one of `'P'` (default), `'N'`, or
 
 Natural-abundance simulations should use isotope dilution -
 `subsystems=dilute(spin_system,isotope,tuples)` returns a cell array of
-spin systems, one per isotopomer, to be looped over. `kill_spin` (also used by `dilute`) reindexes retained bosonic-mode parameters, pair couplings, and nested spin-modulation blocks. It clears mode assumption strengths and removes the mode container when no C, V, or T particles remain; rebuild the basis and assumptions afterwards. After removing the final mode, ordinary spin-only assumption sets and retention options apply.
+spin systems, one per isotopomer, to be looped over. `kill_spin` (also used by `dilute`) drops compiled records touching a removed particle and reindexes surviving coupling tensors, proximity, relaxation, and bosonic channels, including nested spin-modulation targets. It clears mode assumption strengths and removes the mode container when no C, V, or T particles remain. An existing basis is rebuilt; if there was no basis, call `basis` explicitly. Reapply `assume` before constructing a Hamiltonian. After removing the final mode, ordinary spin-only assumption sets and retention options apply.
 
 **Bruker ports** (`experiments/bruker/`) - literal translations of the
 echo/antiecho gradient-selected pulse programs: `hmqcetgp`, `hmqcetgpsi`,
@@ -358,6 +358,8 @@ analytical two-spin trace `deer=deer_analyt(D,J,t)`, plus `eseem`,
 **EPR hyperfine** (`experiments/esr_hyperfine/`) - `endor_cw` (fast
 isotropic CW-ENDOR), `endor_davies` (explicit soft pulses, orientation
 selection), `endor_mims`, `endor_mims_ideal`, `endor_mims_echo`, `hyscore`.
+In `endor_mims_ideal`, the spectrum has the same shape as the RF offset grid
+`parameters.n_frq`.
 
 **Hyperpolarisation** (`experiments/hyperpol/`) - `dnp_field_scan`,
 `dnp_freq_scan`, `dnp_time_dep`, `beamdnp`, and the pairs `noveldnp`,
@@ -493,7 +495,7 @@ plot_2d(spin_system,real(spectrum),parameters,20,[0.02 0.2 0.02 0.2],2,256,6,'bo
 ```
 
 `plot_2d` transposes internally and reverses both axes, so the F2-in-dimension-1
-convention above comes out the right way round. Related plotters:
+convention above comes out the right way round. In `slice_2d`, clicking a point selects a row for the F1 trace and a column for the F2 trace. Related plotters:
 `plot_3d(spin_system,spectrum,parameters,nsurf,delta,k,signs)`,
 `stack_2d(spin_system,spectrum,parameters,stack_dim,alpha_fun)`, `slice_2d`
 and `int_2d` (as `plot_2d`, `int_2d` with a trailing filename), `plot_uf`,
@@ -511,17 +513,17 @@ retiled axes of a merged figure.
 
 ## Cluster-expansion context
 
-`[answer,diagnostics]=clexpn(spin_system,pulse_sequence,parameters,assumptions)` accepts `create` output without a full-bath basis. Supply ordered physical `parameters.observed` IDs and strictly increasing, nonnegative total `parameters.times` in seconds. The registered experiment receives a retained `(cluster_system,parameters,H,R,K)`; all observed spins are retained in every cluster. The first output is the numerical experiment answer, not an engine record.
+`[answer,diagnostics]=clexpn(spin_system,pulse_sequence,parameters,assumptions)` accepts `create` output without a full-bath basis. Supply ordered physical `parameters.observed` IDs and strictly increasing, nonnegative total `parameters.times` in seconds. The experiment receives a retained `(spin_system,parameters,H,R,K)`; all observed spins are retained in every cluster. The first output is the numerical experiment answer, not an engine record.
 
-Registered handles are `@free_evolution`, `@hahn_echo`, `@cpmg_echo`, `@bath_pumped_hahn`, `@cce_eseem`, `@finite_drive`, `@refocusing_train`, and `@noise_correlation` in `experiments/cce/`. `cce_capabilities` declares admissible generators, output and reduction algebra; arbitrary callbacks are not accepted just because their signatures match. The context builds retained systems and generators; experiments own pulse timing and propagation.
+The experiments are `@free_evolution`, `@hahn_echo`, `@cpmg_echo`, `@bath_pumped_hahn`, `@cce_eseem`, `@finite_drive`, `@refocusing_train`, and `@noise_correlation` in `experiments/cce/`. Each experiment tests in its own grumbler which generators and outputs it supports; noise correlation is reduced additively and every other experiment multiplicatively. The context builds retained systems and generators; experiments own pulse timing and propagation.
 
 Physical tensors remain canonical `create` data. Preparation, detector, transition, pulse, drive, pump, and jump fields are experiment inputs. Cluster approximation, bath IDs, graph, order, partition, sampled states, numerical policy, scheduling, and checkpoints belong under `parameters.cce`. `cce_options` rejects unknown fields and incompatible ownership. See [Cluster correlation expansions](cce.md) for the complete native guide and supported output restrictions.
 
-The default approximation is `generalized`. Projected calculations require an explicit observed transition; arbitrary finite drives and observed-density output require generalised evolution. Dissipative capability is registered for free evolution, Hahn echo, and finite drive, not every experiment. Native `bath_jumps` declare ordered support, operator, and rate; conventional dissipation uses retained Liouville space, while projected branches use an explicit conditional representation. Exchange is not supported. The observation compiler returns the actual initial detector reference, and the experiment applies normalisation once.
+The default approximation is `generalized`. Projected calculations require an explicit observed transition; arbitrary finite drives and observed-density output require generalised evolution. Dissipation is supported by free evolution, Hahn echo, finite drive, and noise correlation, not every experiment. Native `bath_jumps` declare ordered support, operator, and rate; conventional dissipation uses retained Liouville space, while projected branches use an explicit conditional representation. Exchange is not supported. The observation compiler returns the actual initial detector reference, and the experiment applies normalisation once.
 
 For a projected coherent `@free_evolution` signal, an explicit `parameters.coil` must be proportional to the selected transition detector. Its reported floating-point propagation estimate includes the receiver magnitude and, for normalised signals, division by the magnitude of the initial signal. A valid full-bath result need not meet the requested numerical budget.
 
-`diagnostics` contains validity, numerical and sampling uncertainty, conditioning, policy, convergence, and execution evidence. Invalid values are not repaired with arbitrary denominator floors. The `cce.averaging` setting selects reduction before ensemble averaging or raw-record averaging before reduction; additive noise correlation and multiplicative coherence use distinct declared algebras. Omitted cluster order includes the selected bath, but does not establish convergence in bath extent, graph selection, or state sampling.
+`diagnostics` contains validity, numerical and sampling uncertainty, conditioning, resolved parameters, convergence, and execution evidence. Invalid values are not repaired with arbitrary denominator floors. The `cce.averaging` setting selects reduction before ensemble averaging or raw-record averaging before reduction; additive noise correlation and multiplicative coherence use distinct declared algebras. Omitted cluster order includes the selected bath, but does not establish convergence in bath extent, graph selection, or state sampling.
 
 ### Orientation grids
 

@@ -1,10 +1,23 @@
 % Evaluates squared normalised trace overlap with a target unitary.
-% Syntax: [traj,fidelity,grad]=grape_gate(spin_system,drifts,ops,wave,target)
+% Syntax:
 %
-% The rectangle waveform is in physical angular frequency units. Drifts
-% contain either one Hamiltonian or one Hamiltonian per slice. Trajectory
-% output is empty because no density operator is propagated. Slice
-% histories are retained only when the gradient is requested.
+%   [traj,fidelity,grad]=grape_gate(spin_system,drifts,ops,wave,target)
+%
+% Parameters:
+%
+%   spin_system - Spinach system prepared by optimcon for gate control
+%   drifts      - cell array with one Hamiltonian or one per time slice
+%   ops         - cell array of Hilbert-space control operators
+%   wave        - [ncontrols x nsteps] rectangle waveform, rad/s
+%   target      - Hilbert-space unitary to be implemented
+%
+% Outputs:
+%
+%   traj        - structure with an empty forward trajectory
+%   fidelity    - squared trace overlap normalised by dimension squared
+%   grad        - real derivative with respect to each sample in wave
+%
+% Slice histories are retained only when the gradient is requested.
 %
 % Talos <talos@spindynamics.org>
 

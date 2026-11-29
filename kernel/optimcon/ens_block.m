@@ -92,7 +92,7 @@ if n_outputs>3, hess=zeros((ncont*nsteps)^2,1); end
 for m=1:n_mine
 
     % Extract ensemble indices
-    n=my_cases(m); weight=control.case_weights(n); n_rho=catalog(n,1); n_sys=catalog(n,2);
+    n=my_cases(m); n_rho=catalog(n,1); n_sys=catalog(n,2);
     n_pwr=catalog(n,3); n_off=catalog(n,4);
     n_phi=catalog(n,5); n_dis=catalog(n,6);
 
@@ -157,6 +157,9 @@ for m=1:n_mine
                            local_waveform,rho_init,rho_targ,control.fidelity);
     end
     traj{m}=outputs{1}; fid(m)=outputs{2};
+
+    % Apply the quadrature weight after the physical waveform pullback
+    weight=control.case_weights(n);
 
     % Gradient through the Jacobian, the phase cycle, and the power level
     if n_outputs>2

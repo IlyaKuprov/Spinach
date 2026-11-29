@@ -1,3 +1,4 @@
+% Test: kernel/optimcon_weights | Weighted ensemble objectives
 % Checks drift-weighted ensemble objectives and derivatives. Syntax:
 %
 %                  result=test_optimcon_weights()
@@ -125,8 +126,8 @@ result=test_close(result,'default fidelity',fid_u,fid_d,0,0,'The default gives e
 result=test_close(result,'default gradient',grad_u,grad_d,0,0,'Uniform explicit and default gradients agree.');
 result=test_close(result,'default Hessian',hess_u,hess_d,0,0,'Uniform explicit and default Hessians agree.');
 
-% Refuse stochastic budgets and all-zero weights
-for n=1:2
+% Refuse stochastic budgets, all-zero weights, and an invalid weight count
+for n=1:3
 
     % Select the invalid input and expected error
     invalid=control;
@@ -134,9 +135,12 @@ for n=1:2
         invalid.drift_weights=[1 3];
         invalid.budget=0.5;
         err_id='Spinach:optimcon:weightedBudget';
-    else
+    elseif n==2
         invalid.drift_weights=[0 0];
         err_id='Spinach:optimcon:zeroDriftWeight';
+    else
+        invalid.drift_weights=1;
+        err_id='Spinach:optimcon:badDriftWeights';
     end
 
     % Check the public setup rejection

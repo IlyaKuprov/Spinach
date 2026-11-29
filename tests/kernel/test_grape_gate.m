@@ -1,3 +1,4 @@
+% Test: kernel/grape_gate | Gate fidelity
 % Checks gate fidelity and derivatives through the normal objective path.
 % Syntax: result=test_grape_gate()
 %

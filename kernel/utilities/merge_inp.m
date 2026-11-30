@@ -106,6 +106,17 @@ end
 % Fields containing column cell arrays
 [inter,inter_parts]=merge_like_coords(inter,inter_parts,'coordinates');
 
+% Keep magnetic source densities attached to their original sites
+for n=1:numel(inter_parts)
+
+    if isfield(inter_parts{n},'magnetisation')&&...
+       ~isequal(size(inter_parts{n}.magnetisation),[1 part_sizes(n)])
+        error('each inter.magnetisation row must match its local isotope list.');
+    end
+
+end
+[inter,inter_parts]=merge_like_isotopes(inter,inter_parts,'magnetisation');
+
 % Fields containing per-spin relaxation rates
 inter_rates={'r1_rates','r2_rates','lind_r1_rates','lind_r2_rates'};
 for n=1:numel(inter_rates)

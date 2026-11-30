@@ -12,7 +12,11 @@ Relaxation is assembled only from caller-supplied phantom operators and weights.
 
 The spin-space dimension is `spn_dim=spin_system.bas.offsets(end)`; the spatial dimension is `spc_dim=prod(parameters.npts)`; the combined state-space dimension is their product. Spatial arrays are ordered as [X Y Z], while the direct-product factor order is Z, then Y, then X, then Spin. The corresponding vector is the column-wise vectorisation of a 3D [X Y Z] array with a spin-state component at each voxel. `parameters.spc_dim` and `parameters.spn_dim` are passed to the sequence.
 
+For `parameters.needs={'ddf'}`, the context returns the total numerical Hamiltonian as the positional operand `H(time,rho)`; the sequence evaluates it at the nonlinear integrator's stages. The field shape, frames and reference are specified independently of the receiver. Without that request the context passes its ordinary static `H`.
+
 ## Grid, transport, and units
+
+With a finite-volume mask, `parameters.deriv` selects reflecting or periodic box faces, independently of any magnetic boundary condition. The three grid counts may include singleton axes. Pass scalar or per-substance diffusivities through `parameters.diff`; `v2fplanck` assembles the spin–space generator supplied to the sequence.
 
 `parameters.dims` gives box lengths in metres and `parameters.npts` gives point counts along the axes. The flow fields `u`, `v`, and `w` are X-, Y-, and Z-velocity components at each sample point, in m/s. For spatially uniform diffusion, `parameters.diff` is a diffusion coefficient or 3-by-3 tensor in m^2/s. For voxel-dependent diffusion, the source documents Cartesian tensor-component fields from `dxx` through `dzz`, specified at each voxel.
 

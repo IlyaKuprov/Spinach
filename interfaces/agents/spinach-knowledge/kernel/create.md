@@ -13,6 +13,8 @@ The kernel entry point constructs the `spin_system` object used by the rest of S
 - `inter` — interaction specification structure. It may be omitted; the executable code then uses an empty scalar structure before installing the single-substance defaults and validating input.
 - `spin_system` — assembled system object, including system, component, interaction, chemistry, and relaxation data. For `N=numel(sys.isotopes)`, particle metadata is held per particle and pairwise couplings in `N-by-N` cells, with populated spin-coupling entries represented by `3x3` tensors.
 
+For dipolar imaging, `inter.magnetisation` is a signed equilibrium density in A/m for each isotope-list site. It is stored in `spin_system.inter.magnetisation`; it neither rescales chemical populations nor supplies a receive coil.
+
 ## Assembly in execution order
 
 1. Startup checks and configuration establish output and scratch destinations, run the available validation hooks, configure tolerances and enabled features, and prepare parallel/cache/GPU-related settings when requested.

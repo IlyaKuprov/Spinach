@@ -39,7 +39,9 @@
 %                        rentiation matrices; {'period',n}
 %                        requests n-point central finite-
 %                        difference matrices with periodic
-%                        boundary conditions
+%                        boundary conditions. Masked face diffusion
+%                        uses the voxel mask and boundary supplied
+%                        to v2fplanck().
 %
 % Three types of phantoms must be specified. The relaxation theory phantom
 % contains relaxation superoperators and their coefficients in each voxel,
@@ -70,6 +72,11 @@
 %
 % where PhN have the same dimension as the sample voxel grid and rhoN are 
 % spin states obtained from state() function.
+%
+% Set parameters.needs={'ddf'} to pass a state-dependent Hamiltonian
+% H(time,rho) to a DDF-aware sequence. ddf_hamiltonian() documents the
+% grid field law, frames, and reference preparation. Without this request
+% the Hamiltonian is the ordinary static matrix or polyadic.
 %
 % Outputs:
 %
@@ -187,6 +194,13 @@ if ~ismember('polyadic',spin_system.sys.enable)
     F=complex(inflate(F));
 end
 
+% Assemble the state-dependent Zeeman term once per requested DDF experiment
+if isfield(parameters,'needs')&&ismember('ddf',parameters.needs)
+
+    H=ddf_hamiltonian(spin_system,parameters,H);
+
+end
+
 % Call the pulse sequence
 answer=pulse_sequence(spin_system,parameters,H,R,K,G,F);
 
@@ -194,96 +208,42 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,parameters)
-
-% Enforce relaxation phantom specification
-if (~isfield(parameters,'rlx_ph'))||(~isfield(parameters,'rlx_op'))
-    error('relaxation phantom must be provided in parameters.rlx_ph and parameters.rlx_op');
+if ~all(isfield(parameters,{'rlx_ph','rlx_op'}))||...
+   (~iscell(parameters.rlx_ph))||(~iscell(parameters.rlx_op))||...
+   (numel(parameters.rlx_ph)~=numel(parameters.rlx_op))
+    error('supply paired relaxation phantom and operator cells.');
 end
-if (~iscell(parameters.rlx_ph))||(~iscell(parameters.rlx_op))
-    error('parameters.rlx_ph and parameters.rlx_op must be cell arrays.');
-end
-if numel(parameters.rlx_ph)~=numel(parameters.rlx_op)
-    error('parameters.rlx_ph and parameters.rlx_op must have the same number of elements.');
-end
-
-% Second dimension has one element if the sample is one-dimensional
-if isscalar(parameters.npts), parameters.npts=[parameters.npts 1]; end
-
-% If initial state is not provided, enforce building blocks
+phantoms=parameters.rlx_ph;
 if ~isfield(parameters,'rho0')
-    if (~isfield(parameters,'rho0_ph'))||(~isfield(parameters,'rho0_st'))
-        error('initial state phantom must be provided in parameters.rho0_ph and parameters.rho0_st');
+    if ~all(isfield(parameters,{'rho0_ph','rho0_st'}))||...
+       (~iscell(parameters.rho0_ph))||(~iscell(parameters.rho0_st))||...
+       (numel(parameters.rho0_ph)~=numel(parameters.rho0_st))
+        error('supply paired initial state phantom and spin-state cells.');
     end
-    if (~iscell(parameters.rho0_ph))||(~iscell(parameters.rho0_st))
-        error('parameters.rho0_ph and parameters.rho0_st must be cell arrays.');
-    end
-    if numel(parameters.rho0_ph)~=numel(parameters.rho0_st)
-        error('parameters.rho0_ph and parameters.rho_st must have the same number of elements.');
-    end
-    for n=1:numel(parameters.rho0_ph)
-        if ~all(size(parameters.rho0_ph{n})==parameters.npts)
-            error('the size of all initial state phantoms must match parameters.npts');
-        end
-    end
-    for n=1:numel(parameters.rlx_ph)
-        for k=1:numel(parameters.rho0_ph)
-            if ndims(parameters.rlx_ph{n})~=ndims(parameters.rho0_ph{k})
-                error('all phantoms must have the same number of dimensions.');
-            end
-            if ~all(size(parameters.rlx_ph{n})==size(parameters.rho0_ph{k}))
-                error('all phantoms must have the same size.');
-            end
-        end
-    end
+    phantoms=[phantoms(:);parameters.rho0_ph(:)];
 end
-
-% If coil state is not provided, enforce building blocks
 if ~isfield(parameters,'coil')
-    if (~isfield(parameters,'coil_ph'))||(~isfield(parameters,'coil_st'))
-        error('detection state phantom must be provided in parameters.coil_ph and parameters.coil_st');
+    if ~all(isfield(parameters,{'coil_ph','coil_st'}))||...
+       (~iscell(parameters.coil_ph))||(~iscell(parameters.coil_st))||...
+       (numel(parameters.coil_ph)~=numel(parameters.coil_st))
+        error('supply paired receiver phantom and spin-state cells.');
     end
-    if (~iscell(parameters.coil_ph))||(~iscell(parameters.coil_st))
-        error('parameters.coil_ph and parameters.coil_st must be cell arrays.');
-    end
-    if numel(parameters.coil_ph)~=numel(parameters.coil_st)
-        error('parameters.coil_ph and parameters.coil_st must have the same number of elements.');
-    end
-    for n=1:numel(parameters.coil_ph)
-        if ~all(size(parameters.coil_ph{n})==parameters.npts)
-            error('the size of all coil phantoms must match parameters.npts');
-        end
-    end
-    for n=1:numel(parameters.rlx_ph)
-        for m=1:numel(parameters.coil_ph)
-            if ndims(parameters.rlx_ph{n})~=ndims(parameters.coil_ph{m})
-                error('all phantoms must have the same number of dimensions.');
-            end
-            if ~all(size(parameters.rlx_ph{n})==size(parameters.coil_ph{m}))
-                error('all phantoms must have the same size.');
-            end
-        end
+    phantoms=[phantoms(:);parameters.coil_ph(:)];
+end
+for n=1:numel(phantoms)
+    if (~isequal(size(phantoms{n},1:numel(parameters.npts)),parameters.npts))||...
+       (numel(phantoms{n})~=prod(parameters.npts))
+        error('each spatial phantom must match the voxel grid in parameters.npts.');
     end
 end
-
-% Enforce phantom digitisation consistency
-for n=1:numel(parameters.rlx_ph)
-    if ~all(size(parameters.rlx_ph{n})==parameters.npts)
-        error('the size of all relaxation phantoms must match parameters.npts');
-    end
-end
-
-% Make sure pixel counts are integers
 if isfield(parameters,'image_size')&&(~all(mod(parameters.image_size,2)))
     error('all elements of parameters.image_size must be odd integers.');
 end
-
-% Enforce no irrep mathematics
 if any(arrayfun(@(x)numel(x.irr_projectors)~=1||...
                    ~isequal(x.irr_projectors{1},speye(size(x.irr_projectors{1},1))),...
                    spin_system.bas.sym_fact))
     error('symmetry treatment is not supported in imaging simulations.');
 end
-
 end
 
 % You have my sympathies with rotations theory - this is one of the 

@@ -447,6 +447,14 @@ EXSY, and `relayed_hyperpol.m` relays polarisation through reactions.
 `equilibrate(rates,concs)` still solves a separate classical linear network;
 its matrix is not an input field for `create`.
 
+For finite continuous-wave saturation, use `liquid` with `@sat_transfer`.
+In `kinetics/cest_methyladenosine.m` two carbon reporters share the same
+four-state reaction graph, and the signals are referenced to zero duration.
+In `kinetics/dest_protofibrils.m` only the free monomer is prepared and
+detected; use zero RF at the same duration as the reference. Keep the
+rates and measured shifts in the physical model, and the irradiation
+offsets, RF strengths, duration, and detector in the experiment.
+
 For spin replacement rather than whole-species conversion, use an additive
 `A+B -> A+B` record matching the departing spin to the pool and the pool spin
 back to the molecule. `tests/kernel/test_cwdm_flux.m` checks transfer,

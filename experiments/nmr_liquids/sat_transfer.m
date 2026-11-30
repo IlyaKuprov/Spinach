@@ -42,6 +42,9 @@ L=H+1i*R+1i*K;
 Lx=operator(spin_system,'Lx',parameters.spins{1});
 Lz=operator(spin_system,'Lz',parameters.spins{1});
 
+% Use direct exponentiation only at the kernel's small-matrix scale
+small=size(L,1)<min(spin_system.tols.small_matrix,spin_system.tols.krylov_tol);
+
 % Independent irradiations start from the same preparation
 signal=zeros(numel(parameters.sat_frq),numel(parameters.irr_powers));
 for k=1:numel(parameters.sat_frq)
@@ -51,9 +54,14 @@ for k=1:numel(parameters.sat_frq)
     for n=1:numel(parameters.irr_powers)
 
         % Apply the rectangular pulse and read the longitudinal order
-        P=propagator(spin_system,drift+2*pi*parameters.irr_powers(n)*Lx,...
-                     parameters.pulse_dur);
-        signal(k,n)=parameters.coil'*(P*parameters.rho0);
+        pulse=drift+2*pi*parameters.irr_powers(n)*Lx;
+        if small
+            rho=propagator(spin_system,pulse,parameters.pulse_dur)*parameters.rho0;
+        else
+            rho=evolution(spin_system,pulse,[],parameters.rho0,...
+                          parameters.pulse_dur,1,'final',parameters.coil);
+        end
+        signal(k,n)=parameters.coil'*rho;
 
     end
 

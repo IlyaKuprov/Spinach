@@ -73,6 +73,28 @@ for k=1:numel(formalisms)
 
 end
 
+% Collective rotation commutes with isotropic coupling in this homonuclear chain
+sys.isotopes={'1H','1H','1H','1H'};
+sys.tols.krylov_tol=1;
+coupled.zeeman.scalar={0,0,0,0};
+coupled.coupling.scalar=cell(4);
+coupled.coupling.scalar{1,2}=11;
+coupled.coupling.scalar{2,3}=-7;
+coupled.coupling.scalar{3,4}=5;
+bas.formalism='sphten-liouv';
+bas.approximation={'none'};
+spin_system=test_spin_system(sys,coupled,bas);
+
+% Exercise the state-action path above the default small-matrix limit
+parameters.rho0=state(spin_system,'Lz','1H');
+parameters.coil=coil_state(spin_system,'Lz','1H');
+parameters.sat_frq=0;
+parameters.pulse_dur=duration;
+signal=liquid(spin_system,@sat_transfer,parameters,'nmr');
+expected=cos(2*pi*parameters.irr_powers*duration);
+result=test_close(result,'four-spin state action',signal/(parameters.coil'*parameters.rho0),...
+                  expected,1e-8,1e-8,'Collective rotation must retain the analytic nutation signal.');
+
 end
 
 

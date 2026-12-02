@@ -187,6 +187,10 @@ together. `gridfree` takes the same three but no grid, `doublerot` handles DOR.
 Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
 `pdsd_simple.m`.
+Use `examples/nmr_solids/tsar_matching.m` for signed terminal PAIN-CP,
+PAR, and PSPAR matching maps over independent heavy-spin and proton RF
+amplitudes. The direct-only and proton-mediated PAIN-CP panels isolate
+different dipolar links; their signals do not add up to the full map.
 
 For a direct single-crystal MAS route check, run
 `examples/fundamentals/mas_fplanck_slices.m`. It compares midpoint-sliced

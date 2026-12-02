@@ -1,0 +1,140 @@
+% Test: kernel/relay_echo | SR26 and S3 double-quantum relay echo
+% Checks the rotor-synchronised pulse schedules and compares both
+% relay echo compilers with chronological matrix exponentials.
+%
+% Syntax: result=test_relay_echo()
+%
+% Outputs:
+%
+%    result - regression test result with explanatory messages
+
+function result=test_relay_echo()
+
+% Set up the regression
+result=new_test_result('kernel/relay_echo',...
+                       'SR26 and S3 double-quantum relay echo',...
+                       'Check both schedules and compare both arms to matrix exponentials.');
+
+% Build a full two-spin Liouville basis for direct reference propagation
+sys.magnet=9.4;
+sys.isotopes={'29Si','29Si'};
+inter.zeeman.scalar={0 0};
+bas.formalism='sphten-liouv';
+bas.approximation={'none'};
+spin_system=test_spin_system(sys,inter,bas);
+
+% Choose noncommuting drift and RF generators
+H=2*pi*650*operator(spin_system,{'Lz','Lz'},{1,2})+...
+  2*pi*170*operator(spin_system,'Lz',1);
+R=sparse(size(H,1),size(H,2));
+K=R;
+Sx=operator(spin_system,'Lx','29Si');
+Sy=operator(spin_system,'Ly','29Si');
+
+% Use one rotor point for this isolated sequence check
+parameters.rate=10000;
+parameters.spc_dim=1;
+parameters.spins={'29Si'};
+parameters.counts=0:2;
+parameters.rho0=state(spin_system,'Lz',1);
+parameters.coil=coil_state(spin_system,'Lz',1)-coil_state(spin_system,'Lz',2);
+parameters.rho0=parameters.rho0+state(spin_system,{'L+','L+'},{1,2});
+parameters.coil=parameters.coil+coil_state(spin_system,{'L+','L+'},{1,2});
+
+% Check the four SR26 phase blocks and their alternating flip angles
+[phase,rf,width]=rsequence(4,26,11,1,parameters.rate,...
+                           '90270_pulse','homo_double_quantum_nupicycle');
+angle=pi*11/26;
+block=repmat([angle; angle+pi; -angle; -angle+pi],13,1);
+literal=[block; -block; pi-block; pi+block];
+result=test_close(result,'SR26 event phasors',exp(1i*phase),exp(1i*literal),...
+                  32*eps,32*eps,'The phase blocks agree modulo a full turn.');
+result=test_close(result,'SR26 flip angles',rf*width,[pi/2 3*pi/2],...
+                  32*eps,32*eps,'Flip angles alternate between 90 and 270 degrees.');
+
+% Check the signed y phases and the total S3 duration
+s3_phase=deg2rad([270 450 270 90 270 90 450 270 450 270 90 270]).';
+s3_sign=[-1 1 -1 1 -1 1 1 -1 1 -1 1 -1].';
+s3_turns=repmat([1 3/4 1/4],1,4);
+result=test_close(result,'S3 event phasors',exp(1i*s3_phase),1i*s3_sign,...
+                  32*eps,32*eps,'The source phases follow the specified signed y-axis order.');
+
+% Compare both compilers with explicit chronological products
+for n=1:2
+
+    % Supply the corresponding finite-pulse schedule
+    if n==1
+
+        % Repeat the SR26 pair of durations for the reference
+        parameters.sr26=true;
+        parameters.phases=phase;
+        parameters.rf=rf;
+        parameters.widths=width;
+        widths=repmat(width,1,numel(phase)/2);
+
+    else
+
+        % Use each S3 composite segment as supplied
+        parameters.sr26=false;
+        parameters.phases=s3_phase;
+        parameters.rf=pi*parameters.rate;
+        parameters.widths=2*s3_turns/parameters.rate;
+        widths=parameters.widths;
+
+    end
+
+    % Check the common rotor time per arm
+    result=test_close(result,'rotor periods per arm',sum(widths)*parameters.rate,16,...
+                      32*eps,32*eps,'Both source schedules span 16 rotor periods.');
+
+    % Compose the block without the sequence-specific compilers
+    P=eye(size(H));
+    for k=1:numel(widths)
+
+        % Build and apply the next segment
+        angle=parameters.phases(k);
+        L=H+parameters.rf*(cos(angle)*Sx+sin(angle)*Sy);
+        P=expm(full(-1i*widths(k)*L))*P;
+
+    end
+
+    % Evaluate the two forward arms with DQ selection between them
+    ref=zeros(size(parameters.counts));
+    ref(1)=parameters.coil'*parameters.rho0;
+    for k=2:numel(ref)
+
+        % Retain both signs of double-quantum coherence
+        rho=coherence(spin_system,P^(k-1)*parameters.rho0,{{'all',[-2 2]}});
+        ref(k)=parameters.coil'*(P^(k-1)*rho);
+
+    end
+
+    % Compare the computed complex echo, including the unfiltered zero sample
+    signal=relay_echo(spin_system,parameters,H,R,K);
+    result=test_close(result,'relay echo',signal,ref,1e-11,1e-11,...
+                      'The two identical forward arms surround the DQ filter.');
+    result=test_true(result,'non-zero finite-pulse echo',any(abs(ref(2:end))>1e-11),...
+                     'The reference has a resolvable nonzero repeat signal.');
+
+end
+
+% A nonintegral rotor count must be rejected, not rounded
+parameters.widths(1)=parameters.widths(1)+1/(2*parameters.rate);
+rejected=false;
+try
+
+    % Attempt the non-synchronous schedule
+    relay_echo(spin_system,parameters,H,R,K);
+
+catch exception
+
+    % Accept only the rotor timing refusal
+    rejected=contains(exception.message,'integer number of rotor periods');
+
+end
+result=test_true(result,'non-synchronous block',rejected,...
+                 'A half-rotor timing error is rejected before propagation.');
+
+end
+
+

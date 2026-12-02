@@ -353,6 +353,9 @@ end
 if (~isnumeric(guess))||(~isreal(guess))
     error('guess must be an array of real numbers.');
 end
+if isequal(cost_function,@grape_repeat)
+    return
+end
 switch spin_system.control.integrator
     case 'rectangle'
         if isempty(spin_system.control.basis)

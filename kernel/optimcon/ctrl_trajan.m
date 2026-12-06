@@ -121,8 +121,7 @@ if ismember('spectrogram',spin_system.control.plotting)
         phi=atan2(real(st_fft),imag(st_fft)); phi=(phi+pi)/(2*pi); 
         amp=abs(st_fft); amp=amp/max(amp,[],'all');
 
-        % Ignore hue and saturation information for now,
-        % IK could not figure out how to unwrap phases
+        % Ignore hue and saturation for now, IK could not figure out how to unwrap phases
         hsv=cat(3,ones(size(phi)),ones(size(phi)),amp);
 
         % Plot the spectrogram

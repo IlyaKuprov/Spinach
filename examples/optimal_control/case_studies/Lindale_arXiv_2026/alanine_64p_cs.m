@@ -21,7 +21,7 @@
 function result=alanine_64p_cs()
 
 % Fit the same initial waveform with HADES and LBFGS on 64 process workers
-result=alanine_compare('0p7a_64p',{[-1 0 1],[-7.5 0 7.5]},[3000 20],64);
+result=alanine_compare('0p7a_64p',{[-1 0 1],[-7.5 0 7.5]},[3000 8],64);
 
 end
 

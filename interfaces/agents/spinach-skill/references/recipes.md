@@ -501,6 +501,8 @@ experiments are `nmr_spen/ufcosy_2spin.m` and `ufdosy_1spin.m`.
 
 ## Optimal control
 
+For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
+
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,
 normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise

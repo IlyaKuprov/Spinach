@@ -529,6 +529,8 @@ spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
 
+For a minutes-scale HADES demonstration, run `examples/optimal_control/features_hades.m`: it trains a four-slice excitation at one RF level per batch, monitors the offset/RF corners, and reports the returned pulse on the full weighted grid.
+
 For value-only HADES, use the **same** `fmaxnewton(spin_system,@grape_xy,guess)` entry with `control.method='hades'` and, for positive iteration counts, explicit `hades_length`, `hades_sigma`, and `hades_step`. The last two are in optimiser coordinates: e.g. a probe of norm 250 Hz at a single nominal 100 kHz power is `hades_sigma=250/100000`, not 250 and not a per-sample displacement. The paper's 15 iterations per draw are a problem choice, not a default. Omitting the maps gives one full, uniform group distributed across the available workers; group labels select training batches, not workers. A simple offset-batched example uses `control.hades_groups=@(c)c(:,4)` and `control.hades_check=@(c)c(:,4)==centre`. Supply nonuniform quadrature by `control.ens_weights=@(c)powder_weights(c(:,2))` with a **column** of powder weights. Use joint index predicates for phase-locked axes. The maps see the post-budget catalogue; zero weights disable cases. Setup publishes the whole distortion table, whereas each evaluation sends only the rows needed by the active cases. Compare fixed-set monitor lines between iterations and the full-ensemble score at the returned pulse, not scores on different training sets. The optimiser does not project waveforms onto a hard power bound.
 
 The state normalisation is not cosmetic: the fidelity functional assumes unit

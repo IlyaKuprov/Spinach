@@ -506,7 +506,7 @@ normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise
 with `fmaxnewton`.
 
-For cooperative phase control, the `control.freeze` mask matches the two stacked pulse phase profiles: each pulse freezes only its own rows, in both primary and impurity gradients; the objective is unchanged. An empty mask freezes nothing. `grape_coop` retains the requested primary fidelity and uses real-overlap auxiliary derivatives for its squared-impurity penalty, including with nonunit targets. Zero real auxiliary overlaps and zero impurity gradients are valid engine outputs. `fmaxnewton` checks only the initial assembled gradient on unfrozen coordinates for all four methods, but `grape_coop` provides no Hessian and supports only `lbfgs` and `rbfgs` optimisation; do not reject individual auxiliary contributions. The initial gradient norm must be at least `1e-6`, regardless of the objective value. Objective-only calls with `max_iter=0` do not apply the initial-gradient check.
+For cooperative phase control, the `control.freeze` mask matches the two stacked pulse phase profiles: each pulse freezes only its own rows, in both primary and impurity gradients; the objective is unchanged. An empty mask freezes nothing. `grape_coop` retains the requested primary fidelity and uses real-overlap auxiliary derivatives for its squared-impurity penalty, including with nonunit targets. Zero real auxiliary overlaps and zero impurity gradients are valid engine outputs. `fmaxnewton` checks only the initial assembled gradient on unfrozen coordinates for its four derivative methods, but `grape_coop` provides no Hessian and supports only uniform-weight `lbfgs` and `rbfgs` optimisation; do not reject individual auxiliary contributions. The initial gradient norm must be at least `1e-6`, regardless of the objective value. Objective-only calls with `max_iter=0` do not apply the initial-gradient check.
 
 ```matlab
 rho_init=state(spin_system,{'Lz'},{<spin>}); rho_init=rho_init/norm(full(rho_init),2);
@@ -524,6 +524,8 @@ control.method='lbfgs';    control.max_iter=<iterations>;
 spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
+
+For value-only HADES, use the **same** `fmaxnewton(spin_system,@grape_xy,guess)` entry with `control.method='hades'` and, for positive iteration counts, explicit `hades_length`, `hades_sigma`, and `hades_step`. The last two are in optimiser coordinates: e.g. a probe of norm 250 Hz at a single nominal 100 kHz power is `hades_sigma=250/100000`, not 250 and not a per-sample displacement. The paper's 15 iterations per draw are a problem choice, not a default. Omitting the maps gives one full, uniform group; a simple offset-batched example uses `control.hades_groups=@(c)c(:,4)` and `control.hades_check=@(c)c(:,4)==centre`. Supply nonuniform quadrature by `control.ens_weights=@(c)powder_weights(c(:,2))` with a **column** of powder weights. Use joint index predicates for phase-locked axes. The maps see the post-budget catalogue; zero weights disable cases. Compare fixed-set monitor lines between iterations and the full-ensemble score at the returned pulse, not scores on different training sets. The optimiser does not project waveforms onto a hard power bound.
 
 The state normalisation is not cosmetic: the fidelity functional assumes unit
 norm. `optimcon` distributes the drift generators over the workers of the pool
@@ -578,9 +580,8 @@ Optimal control of a quadrupolar nucleus under MAS in Hilbert space is the
 conversion, and central-transition selective pulses). `mqmas_drifts.m` builds
 the rotor-phase-resolved drift Hamiltonians: a `zeeman-hilb` system with
 `labframe` assumptions, `hamiltonian` and `carrier`, all three Euler angles
-of a two-angle grid (the azimuth sits in `gammas`; the grid must have uniform
-weights, such as the `rep_2ang_*` grids, because the optimal control ensemble
-is averaged without quadrature weights), the rotor rotation in the first
+of a two-angle grid (the azimuth sits in `gammas`; this drift builder requires uniform
+weights, such as the `rep_2ang_*` grids, and does not return quadrature weights), the rotor rotation in the first
 angle, and `rotframe` to second order at every rotor phase tick; each
 ensemble member is one grid orientation at one initial rotor phase and goes
 into `control.drifts` as a cell array with one Hamiltonian per pulse slice, so

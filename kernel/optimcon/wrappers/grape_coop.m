@@ -128,6 +128,10 @@ end
 
 % Consistency enforcement
 function grumble(spin_system)
+if strcmp(spin_system.control.method,'hades')||...
+   any(spin_system.control.ens_weights~=spin_system.control.ens_weights(1),'all')
+    error('grape_coop does not support HADES or nonuniform ensemble weights.');
+end
 if (numel(spin_system.control.rho_targ)~=1)||...
    (numel(spin_system.control.rho_init)~=1)
     error('this function only supports point-to-point transformations.');

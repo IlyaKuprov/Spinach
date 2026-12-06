@@ -15,8 +15,8 @@
 %                          vector with three elements
 %
 %    parameters.grid     - two-angle powder grid name; the grid
-%                          must have uniform weights because the
-%                          ensemble average in optimcon is unweighted
+%                          must have uniform weights because this
+%                          function returns drifts only, not weights
 %
 %    parameters.n_ticks  - rotor phase ticks per rotor period
 %
@@ -57,7 +57,7 @@ C=carrier(spin_system,parameters.spins{1});
 sph_grid=load([spin_system.sys.root_dir filesep 'kernel' filesep 'grids' ...
                filesep parameters.grid],'alphas','betas','gammas','weights');
 
-% Uniformly weighted grids only, the ensemble average is unweighted
+% Uniformly weighted grids only, no quadrature weights are returned
 if any(abs(sph_grid.weights-sph_grid.weights(1))>1e-12)
     error('the powder grid must have uniform weights.');
 end

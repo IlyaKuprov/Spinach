@@ -86,7 +86,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
   - *Padded:* one blank line after every keyword line and one blank line before every following keyword line, the closing `end` included; every branch body opens with its own caption comment. Use it when any branch holds more than three statements, contains a padded block, or needs its own caption. Split a long body into several short captioned stages rather than leaving one caption above ten statements.
 
-  Never mix the two. Do not put a blank line on one side of a keyword without one on the other, or after `if` when `else` has none. Do not leave a padded body without a caption, a blank line or a comment inside a compact block, or a single uncaptioned statement between blank lines. A short single-statement conditional may sit on one line, as in `if exitflag, break; end`. For example:
+  Never mix the two. If there is a blank line after `if`, there must be a blank line before and after every `elseif` and `else`, and before `end`; the same holds for the keyword lines of every other block. Do not leave a padded body without a caption, a blank line or a comment inside a compact block, or a single uncaptioned statement between blank lines. A short single-statement conditional may sit on one line, as in `if exitflag, break; end`. For example:
 
   ```matlab
   % Catch a non-finite objective
@@ -106,24 +106,6 @@ All code contributions must follow *Spinach*’s existing coding style and struc
       % Update the history and ask LBFGS
       dx_hist=[x(~frozen)-old_x dx_hist];
       dg_hist=[g(~frozen)-old_g dg_hist];
-      dir(~frozen)=lbfgs(dx_hist,dg_hist,g(~frozen));
-
-  end
-  ```
-
-  These two layouts are wrong: the first pads a bare guard, the second pads one side of each keyword and has no captions.
-
-  ```matlab
-  if ~isfinite(fx)
-
-      error('the objective is not finite.');
-
-  end
-
-  if n==1
-
-      dir=g.*(~frozen);
-  else
       dir(~frozen)=lbfgs(dx_hist,dg_hist,g(~frozen));
 
   end

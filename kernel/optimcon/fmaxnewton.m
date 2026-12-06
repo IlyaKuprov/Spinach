@@ -138,18 +138,14 @@ for n=1:spin_system.control.max_iter
 
         % Evaluate derivatives not retained from the previous line search
         if ismember(spin_system.control.method,{'newton','goodwin'})
-
             [data,fx,g,H]=objeval(x,cost_function,data,spin_system);
         elseif n==1
             [data,fx,g]=objeval(x,cost_function,data,spin_system);
-
         end
 
         % Reject a negligible initial gradient on unfrozen coordinates
         if (n==1)&&(norm(g(~frozen),2)<1e-6)
-
             error('gradient too small at iter 1, find a better guess.');
-
         end
 
         % Get the search direction
@@ -160,33 +156,24 @@ for n=1:spin_system.control.max_iter
                 if n==1
 
                     % Start history arrays
-                    old_x=x(~frozen);
-                    dx_hist=[];
-                    old_g=g(~frozen);
-                    dg_hist=[];
+                    old_x=x(~frozen); dx_hist=[];
+                    old_g=g(~frozen); dg_hist=[];
 
                     % Take a conservative step at first iteration
-                    dir=g.*(~frozen);
-                    dir=0.01*dir/max(abs(dir));
+                    dir=g.*(~frozen); dir=0.01*dir/max(abs(dir));
 
                 else
 
                     % Update the history of dx and dg
-                    dx_hist=[x(~frozen)-old_x dx_hist]; %#ok<AGROW>
-                    old_x=x(~frozen);
-                    dg_hist=[g(~frozen)-old_g dg_hist]; %#ok<AGROW>
-                    old_g=g(~frozen);
+                    dx_hist=[x(~frozen)-old_x dx_hist]; old_x=x(~frozen); %#ok<AGROW>
+                    dg_hist=[g(~frozen)-old_g dg_hist]; old_g=g(~frozen); %#ok<AGROW>
 
                     % Truncate the history
                     if size(dx_hist,2)>spin_system.control.n_grads
-
                         dx_hist=dx_hist(:,1:spin_system.control.n_grads);
-
                     end
                     if size(dg_hist,2)>spin_system.control.n_grads
-
                         dg_hist=dg_hist(:,1:spin_system.control.n_grads);
-
                     end
 
                     % Get ascent direction
@@ -215,8 +202,7 @@ for n=1:spin_system.control.max_iter
             case {'newton','goodwin'}
 
                 % Tidy up the inputs
-                H=real(H+H')/2;
-                g=real(g);
+                H=real(H+H')/2; g=real(g);
 
                 % Apply freeze mask
                 H=H(~frozen,~frozen);
@@ -232,21 +218,16 @@ for n=1:spin_system.control.max_iter
 
         % Refuse a non-finite search direction
         if any(~isfinite(dir))
-
             error('search direction contains Inf or NaN, check gradients and Hessians.');
-
         end
 
         % Fall back to projected steepest ascent for non-ascent directions
         if g(~frozen)'*dir(~frozen)<=0
-
             dir=g.*(~frozen);
-
         end
 
         % Store the reference point
-        g_ref=g(~frozen);
-        dir_ref=dir(~frozen);
+        g_ref=g(~frozen); dir_ref=dir(~frozen);
 
         % If line search would be worthwhile, get a bracket [A B] of acceptable points
         [A,B,alpha,fx_new,g_new,next_act,data]=bracketing(cost_function,1,dir,x,fx,...
@@ -256,14 +237,13 @@ for n=1:spin_system.control.max_iter
         if strcmp(next_act,'sectioning')
 
             % Find an acceptable point within the [A B] bracket
-            [alpha,fx,g,exitflag,data]=sectioning(cost_function,A,B,x,fx,g.*(~frozen),...
-                                                  dir,data,spin_system);
+           [alpha,fx,g,exitflag,data]=sectioning(cost_function,A,B,x,fx,g.*(~frozen),...
+                                                 dir,data,spin_system);
 
         else
 
             % History update
-            fx=fx_new;
-            g=g_new;
+            fx=fx_new; g=g_new;
 
         end
 

@@ -8,7 +8,7 @@
 
 ## Search methods and derivatives
 
-The four derivative methods are `lbfgs`, `rbfgs`, `newton`, and `goodwin`. They evaluate the objective and gradient on the first iteration; `newton` and `goodwin` also request a Hessian each iteration. Their Hessian is symmetrised and made real, restricted to unfrozen coordinates, then regularised by `hessreg` before the direction is computed. `goodwin` uses the regularised Newton method with Goodwin acceleration.
+The four derivative methods are `lbfgs`, `rbfgs`, `newton`, and `goodwin`. On the first iteration, the objective and gradient are evaluated; `newton` and `goodwin` also request a Hessian each iteration. Their Hessian is symmetrised and made real, restricted to unfrozen coordinates, then regularised by `hessreg` before the direction is computed. `goodwin` uses the regularised Newton method with Goodwin acceleration.
 
 `lbfgs` forms a limited-memory direction from recent step and gradient differences without Hessian regularisation. `rbfgs` forms a BFGS pseudo-Hessian from the same kind of history and regularises it before solving for a direction. Histories are capped by `spin_system.control.n_grads`. Both start from a scaled gradient direction. The optimiser rejects non-finite directions and falls back to the projected gradient if a direction is not an ascent direction.
 

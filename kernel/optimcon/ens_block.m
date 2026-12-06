@@ -77,9 +77,7 @@ switch spin_system.bas.formalism
 end
 
 % Cases of this block, waveform dimensions, and offset ensemble size
-my_cases=control.worker_cases{block};
-n_mine=numel(my_cases);
-catalog=control.catalog;
+my_cases=control.worker_cases{block}; n_mine=numel(my_cases); catalog=control.catalog;
 ncont=size(waveform,1); nsteps=size(waveform,2); off_ens_sizes=cellfun(@numel,control.offsets);
 
 % Preallocate block outputs, derivative buffers only when requested
@@ -217,5 +215,4 @@ end
 % complaining about it, and everyone else believes them.
 %
 % Ilya Kuprov
-
 

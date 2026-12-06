@@ -96,8 +96,7 @@ end
 
 % Collect from the first worker, fidelities back into catalog order
 results=results{1}; gradient=results.grad; hessian=results.hess;
-fidelities=zeros(1,numel(active));
-fidelities(order)=results.fid;
+fidelities=zeros(1,numel(active)); fidelities(order)=results.fid;
 fidelities=fidelities(active);
 
 % Average the block trajectory sums, or put the trajectories back into catalog order
@@ -108,8 +107,7 @@ if ismember('average',control.traj_opts)
     end
     traj_data={struct('forward',{(1/mass)*ave_traj})};
 else
-    traj_data=cell(numel(active),1);
-    traj_data(order)=results.traj;
+    traj_data=cell(numel(active),1); traj_data(order)=results.traj;
 end
 
 % Ensemble averages of fidelity, gradient, and Hessian
@@ -225,5 +223,4 @@ end
 % 12-bore shotguns."
 %
 % https://doi.org/10.1016/0035-9203(82)90161-4
-
 

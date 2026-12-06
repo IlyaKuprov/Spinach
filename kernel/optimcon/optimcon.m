@@ -907,9 +907,7 @@ else
         % Input validation
         if (~isnumeric(control.tol_x))||(~isreal(control.tol_x))||...
            (~isscalar(control.tol_x))||(control.tol_x<0)
-
             error('control.tol_x must be a non-negative real scalar.');
-
         end
 
         % Absorb the spec
@@ -933,9 +931,7 @@ else
         % Input validation
         if (~isnumeric(control.tol_g))||(~isreal(control.tol_g))||...
            (~isscalar(control.tol_g))||(control.tol_g<0)
-
             error('control.tol_g must be a non-negative real scalar.');
-
         end
 
         % Absorb the spec
@@ -1602,14 +1598,10 @@ end
 % Catch unparsed fields
 unparsed=fieldnames(control);
 if ~isempty(unparsed)
-
     for n=1:numel(unparsed)
-
         report(spin_system,['ERROR: unrecognised or mismatched option - ' unparsed{n}]);
-
     end
     error('there are problems with the control structure.');
-
 end
 
 % Report the weighted full-ensemble size
@@ -1631,7 +1623,7 @@ frozen_fields={'drifts','operators','off_ops','cc_comm','cc_comm_idx','resp_ops'
 spin_system.control.frozen_fields=frozen_fields(isfield(spin_system.control,frozen_fields));
 
 % Assign ensemble cases to workers in blocks that are contiguous in the drift generator index
-[~,order]=sortrows(catalog,2);
+[~,order]=sortrows(spin_system.control.catalog,2);
 nblocks=max(nworkers,1);
 block_sizes=diff(round(linspace(0,n_cases,nblocks+1)));
 
@@ -1765,5 +1757,4 @@ end
 % is the opposite of charity.
 %
 % Ayn Rand, "Atlas Shrugged"
-
 

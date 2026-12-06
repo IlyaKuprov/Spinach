@@ -1,212 +1,254 @@
-% Per-call timing of the 120 us L-alanine transfer benchmark of
-% Lindale, Sarkar, and Reif, arXiv:2612.01801v1, Fig. 3 and Table 1.
-% With 64 process workers, measure one actual HADES batch, the
-% fixed monitor, and the full objective at the common starting
-% pulse of each tier. Measure full GRAPE gradients on resonance
-% when time permits and an exact gradient on a balanced case subset.
-% This does not run either optimiser.
+% Per-call cost of the L-alanine polarisation transfer benchmark of
+% Lindale, Sarkar, and Reif, arXiv:2612.01801v1, Figure 3 and Table 1.
+% For each of the three physical ensembles (eight-point coil map,
+% 64-point coil map, 64-point coil map with nine shift pairs), this
+% example times one HADES batch (cold, then warm on the same cases),
+% the fixed monitor, and the full objective at the common starting
+% pulse, and the full GRAPE gradient on the two on-resonance ensembles.
+% The gradient of the shift-grid ensemble covers nine times the cases
+% of the 64-point one and is not run. No optimiser is run.
 %
-%                         data=alanine_timing()
+% The powder and RF tables, and the differences from the deposited
+% SPINFORGE model, are in data/README.md.
 %
-% data is a three-row struct array: 8-point, 64-point, and 64-point
-% with a 3-by-3 shift grid. Per-call structs contain seconds, signed
-% transfer, and active case counts by worker. The batch is timed cold
-% and then warm on the same cases. Setup seconds are separate.
-% The shift-grid full gradient is extrapolated. No timing includes
-% optimisation bookkeeping or line search. On Windows the memory
-% fields are before/after MATLAB client counters in bytes, not peak
-% or worker-pool memory. Elsewhere they are NaN.
+% Seconds per call on 64 workers, with no other job on the machine:
 %
-% One job, 64 workers; seconds per call for each physical tier:
+%   ensemble              batch cold/warm   monitor   full value   full gradient
+%   8-point                  0.97/0.40        0.40        1.49          58.9
+%   64-point                 3.63/0.56        1.51        8.81         472.5
+%   64-point, 9 shifts       3.67/0.62        1.53       57.47        not run
 %
-%   tier           batch cold/warm   monitor   full value   full gradient
-%   8-point           1.02/0.42        0.52       1.38         58.8
-%   64-point          3.57/0.60        1.66       9.14        447
-%   64-point + CS     3.77/0.64        1.65      59.2        4270 (estimate)
-%
-% The shift-grid full gradient was not measured.
-%
-% Calculation time: about 11 min on 64 workers, including setup.
-%
-% Powder and RF quadratures: see data/README.md.
+% Calculation time: about 11 minutes on 64 workers.
 %
 % talos@spindynamics.org
 
-function data=alanine_timing()
+function alanine_timing()
 
-% The three Fig. 3 physical ensembles
-workers=64;
+% CSA anisotropy (ppm), asymmetry, and passive frame (degrees); carriers are 1.14/28.31 ppm
+csa=[ -4.94  0.34   137.35   55.00   49.83;...
+      -4.94  0.34  -123.21   97.26   17.75;...
+      -4.94  0.34   -65.02  130.10  -43.55;...
+     -29.47  0.63   -83.41   99.03   14.39];
+
+% Dipolar pairs, b (Hz), and passive Euler angles (degrees)
+dd=[1 2 -21439.31  0   70.34  -17.73;...
+    1 3 -21439.31  0   12.22  -46.54;...
+    1 4  -7639.53  0   41.50    8.86;...
+    2 3 -21439.31  0   49.92  169.96;...
+    2 4  -7639.53  0   78.30  144.66;...
+    3 4  -7639.53  0  146.90   40.03];
+
+% Match the reference's Larmor frequencies in MHz
+sys.isotopes={'1H','1H','1H','13C'};
+sys.magnet=2*pi*800e6/spin('1H');
+freq=800*[1 1 1 10.7084/42.57747892];
+
+% Process pool of the reported timings
+sys.parallel={'processes',64};
+
+% Reverse passive PAS angles and convert positive shift Hz to Spinach ppm
+for n=1:4
+
+    % Traceless shift tensor relative to the on-resonance transmitter
+    eta=csa(n,2);
+    scale=-2*pi*freq(n)*1e6/(sys.magnet*spin(sys.isotopes{n}));
+    inter.zeeman.eigs{n}=scale*csa(n,1)*[-(1+eta)/2 -(1-eta)/2 1];
+    inter.zeeman.euler{n}=-deg2rad(csa(n,5:-1:3));
+
+end
+
+% Input the full symmetric pair coupling tensors in Hz
+inter.coupling.matrix=cell(4);
+for n=1:size(dd,1)
+
+    % Put the axial tensor into the molecular frame
+    R=euler2dcm(-deg2rad(dd(n,6:-1:4)));
+    inter.coupling.matrix{dd(n,1),dd(n,2)}=dd(n,3)*R*diag([-1 -1 2])*R';
+
+end
+
+% Exact Zeeman-Hilbert basis
+bas.formalism='zeeman-hilb';
+bas.approximation={'none'};
+
+% Spinach housekeeping
+spin_system=create(sys,inter);
+spin_system=basis(spin_system,bas);
+
+% Select the high-field NMR frame
+spin_system=assume(spin_system,'nmr');
+
+% Four transverse control operators
+control.isotopes={'1H','13C'};
+control.channels=[1 1 2 2];
+control.operators={full(operator(spin_system,'Lx','1H')),...
+                   full(operator(spin_system,'Ly','1H')),...
+                   full(operator(spin_system,'Lx','13C')),...
+                   full(operator(spin_system,'Ly','13C'))};
+
+% Transfer the sum of proton polarisation to carbon X magnetisation
+control.rho_init={full(operator(spin_system,'Lz','1H'))};
+target=control.operators{3};
+control.rho_targ={target/hdot(target,target)};
+
+% Read the published powder quadrature
+data_dir=fullfile(fileparts(mfilename('fullpath')),'data');
+powder=readmatrix(fullfile(data_dir,'ref_rep3_25.txt'));
+powder=powder(2:end,:);
+powder_weights=powder(:,4);
+
+% Rotor phases on the RF grid, including the final endpoint
+dt=0.5e-6;
+duration=120e-6;
+rate=100e3;
+times=(0:round(duration/dt))*dt;
+nticks=round(1/(rate*dt));
+ticks=2*pi*(0:(nticks-1))/nticks;
+nodes=1+mod(0:(numel(times)-1),nticks);
+phases=deg2rad([0 120 240]);
+nphase=numel(phases);
+
+% Native rotating-frame Hamiltonians at each molecular orientation and rotor phase
+[H,Q]=hamiltonian(spin_system);
+tilt=euler2dcm(0,-acos(1/sqrt(3)),0);
+control.drifts=cell(1,size(powder,1)*nphase);
+for n=1:size(powder,1)
+
+    % Convert the tabulated passive crystallite frame to active ZYZ
+    R=euler2dcm(-deg2rad(powder(n,3:-1:1)));
+    for j=1:nphase
+
+        % Build one rotor period and tile it across the pulse
+        stack=cell(1,nticks);
+        for k=1:nticks
+            angles=dcm2euler(tilt*euler2dcm(0,0,phases(j)+ticks(k))*R);
+            stack{k}=full(H+orientation(Q,angles));
+        end
+        control.drifts{j+nphase*(n-1)}=stack(nodes);
+
+    end
+
+end
+
+% Common starting pulse, a Cartesian input interpolated from 2 us knots
+rng(42017,'twister');
+knots=linspace(0,times(end),round(duration/2e-6)+1);
+peak=[120e3;80e3].*(0.25+0.75*rand(2,1));
+amps=peak.*rand(2,numel(knots));
+amps(:,[1 end])=0;
+wave=amps.*exp(1i*2*pi*rand(2,numel(knots)));
+wave=interp1(knots,wave.',times,'linear').';
+guess_hz=[real(wave(1,:));imag(wave(1,:));real(wave(2,:));imag(wave(2,:))];
+
+% Pair-node GRAPE integration and value-only HADES on the same 241 RF nodes
+control.pwr_levels=2*pi;
+control.integrator='trapezium';
+control.pulse_dt=dt*ones(1,numel(times)-1);
+control.freeze=false(size(guess_hz));
+control.freeze(:,[1 end])=true;
+control.penalties={'none'};
+control.p_weights=0;
+control.plotting={};
+control.method='hades';
+control.max_iter=3000;
+control.hades_length=15;
+control.hades_sigma=250;
+control.hades_step=0.01*norm(guess_hz(:));
+
+% The three ensembles of Figure 3: coil map, offsets in ppm, training elements
 coils={'0p7u_8p','0p7a_64p','0p7a_64p'};
-offsets={{0,0},{0,0},{[-1 0 1],[-7.5 0 7.5]}};
-tiers=cell(numel(coils),1);
-probe_clock=tic();
+grids={{0,0},{0,0},{[-1 0 1],[-7.5 0 7.5]}};
+ntrain=[8 32 32];
+for t=1:3
 
-% Compile and time each physical tier independently
-for n=1:numel(coils)
+    % Reference offset axes enter the Hamiltonian with a minus sign
+    control.off_ops={control.rho_init{1},full(operator(spin_system,'Lz','13C'))};
+    control.offsets={-freq(1)*grids{t}{1},-freq(4)*grids{t}{2}};
 
-    % Set up the model and pool outside the evaluation timers
-    setup=tic;
-    [spin_system,control,guess_hz]=alanine_mas(coils{n},offsets{n},workers);
-    tier.pool_workers=poolsize();
-    spin_system=optimcon(spin_system,control);
-    tier.setup_s=toc(setup);
-    tier.coil=coils{n};
-    tier.offsets_ppm=offsets{n};
+    % Read the axial and radial probe elements of this coil map
+    stem=fullfile(data_dir,['ref_' coils{t} '_']);
+    coil_weights=readmatrix([stem 'weights.txt']);
+    labels={'Hx','Hy','Cx','Cy'};
+    fits=cell(1,4);
+    for k=1:4
+        fits{k}=readmatrix([stem labels{k} 'fit.txt']);
+    end
+    ncoil=numel(coil_weights);
 
-    % Original physical weights and compiled batch/monitor labels
-    weights=spin_system.control.ens_weights;
-    groups=spin_system.control.hades_groups;
-    catalog=spin_system.control.catalog;
-    check=spin_system.control.hades_check;
-    batch_id=min(groups((groups>0)&(weights>0)));
-    tier.batch_id=batch_id;
+    % Bound the programmed RF before the 0.5 microsecond probe response
+    limits=2*pi*[160e3 80e3];
+    pole=exp(-dt/0.5e-6);
+    nfall=min(numel(times)-1,ceil(log(eps)/log(pole)));
+    impulse=(1-pole)*pole.^(0:nfall);
+    control.distortion=cell(ncoil*nphase,3);
+    control.distortion(:,1)={@(w)amp_tanh(w,limits)};
+    control.distortion(:,2)={@(w)firf(w,impulse)};
 
-    % Snapshot client memory after setup
-    tier.client_before=NaN;
-    if ispc
+    % Apply the fitted complex transmit gain at the matching rotor phase
+    for j=1:nphase
 
-        % This does not include the process workers
-        mem=memory();
-        tier.client_before=mem.MemUsedMATLAB;
+        % The four fits tabulate sinusoid amplitude, phase in radians, and DC component
+        field=cell(1,4);
+        for k=1:4
+            field{k}=-(fits{k}(:,1).*sin(phases(j)+ticks(nodes)+fits{k}(:,2))+fits{k}(:,3));
+        end
+
+        % Assemble the two complex channel gains for each volume element
+        for k=1:ncoil
+            gain=[complex(field{1}(k,:),field{2}(k,:));...
+                  complex(field{3}(k,:),field{4}(k,:))];
+            control.distortion{k+ncoil*(j-1),3}=@(w)rf_gain(w,gain);
+        end
 
     end
 
-    % Timed calls use unchanged weights on the corresponding support
-    batch_weights=weights.*(groups==batch_id);
-    tier.batch_cold=timed_eval(spin_system,guess_hz,batch_weights,false);
-    tier.batch_warm=timed_eval(spin_system,guess_hz,batch_weights,false);
-    tier.monitor=timed_eval(spin_system,guess_hz,weights.*check,false);
-    tier.full=timed_eval(spin_system,guess_hz,weights,false);
+    % Joint weight assigns zero to mismatched drift and RF rotor phases
+    coil_id=@(C)1+mod(C(:,6)-1,ncoil);
+    drift_phase=@(C)1+mod(C(:,2)-1,nphase);
+    coil_phase=@(C)1+floor((C(:,6)-1)/ncoil);
+    control.ens_weights=@(C)powder_weights(1+floor((C(:,2)-1)/nphase)).*...
+                            coil_weights(coil_id(C)).*(drift_phase(C)==coil_phase(C));
 
-    % Time one gradient wave and its matched value-only call
-    [sample,counts]=grad_sample(spin_system,catalog,weights,groups);
-    tier.sample_counts=counts;
-    tier.sample_value=timed_eval(spin_system,guess_hz,weights.*sample,false);
-    tier.sample_grad=timed_eval(spin_system,guess_hz,weights.*sample,true);
+    % Train on the Table 1 coil populations grouped by phase and shift
+    control.hades_groups=@(C)(drift_phase(C)+nphase*(C(:,4)-1)).*(coil_id(C)<=ntrain(t));
 
-    % Add estimated derivative work to one measured full forward call
-    extra=tier.sample_grad.seconds-tier.sample_value.seconds;
-    tier.full_grad_est_s=NaN;
-    if extra>0
+    % Monitor half the outer layer at the nearest-to-zero shift pair
+    [~,h_centre]=min(abs(grids{t}{1}));
+    [~,c_centre]=min(abs(grids{t}{2}));
+    centre=h_centre+numel(grids{t}{1})*(c_centre-1);
+    control.hades_check=@(C)(C(:,4)==centre)&(coil_id(C)<=ncoil/6);
 
-        % Scale by the maximum load of a worker, not the total case count
-        tier.full_grad_est_s=tier.full.seconds+...
-                             extra*tier.full.max_worker_cases/...
-                             tier.sample_grad.max_worker_cases;
+    % Compile the ensemble, take its weights, one batch, and the monitor
+    oc_system=optimcon(spin_system,control);
+    weights=oc_system.control.ens_weights;
+    batch=weights.*(oc_system.control.hades_groups==1);
+    supports={batch,batch,weights.*oc_system.control.hades_check,weights};
 
-    end
+    % Time the batch cold and warm, the monitor, and the full objective
+    elapsed=NaN(1,5);
+    for k=1:4
 
-    % Measure the on-resonance full gradient while reserving 30 min for the last tier
-    tier.full_grad=[];
-    if (n==1)||((n==2)&&(toc(probe_clock)+tier.full_grad_est_s<30*60))
-
-        % Measure the full production gradient when the budget permits
-        tier.full_grad=timed_eval(spin_system,guess_hz,weights,true);
-        fprintf('Full gradient MEASURED: %.3f s (%d cases).\n',...
-                tier.full_grad.seconds,tier.full_grad.cases);
-
-    else
-
-        % Report the extrapolation instead of running the full gradient
-        fprintf('Full gradient ESTIMATE: %.3f s (%d cases).\n',...
-                tier.full_grad_est_s,tier.full.cases);
+        % Switch the support, then time one value call
+        oc_system.control.ens_weights=supports{k};
+        timer=tic;
+        [~,~]=grape_xy(guess_hz,oc_system);
+        elapsed(k)=toc(timer);
 
     end
 
-    % Snapshot client memory before releasing this tier
-    tier.client_after=NaN;
-    if ispc
-
-        % This is an endpoint snapshot and not a memory peak
-        mem=memory();
-        tier.client_after=mem.MemUsedMATLAB;
-
+    % Time the full gradient on the two on-resonance ensembles
+    if t<3
+        timer=tic;
+        [~,~,~]=grape_xy(guess_hz,oc_system);
+        elapsed(5)=toc(timer);
     end
 
-    % Release the worker-resident problem before setting up the next tier
-    fprintf(['%s, %d shift pairs: batch cold/warm %.3f/%.3f s, ' ...
-             'monitor/full/gradient sample %.3f/%.3f/%.3f s\n'],...
-            coils{n},prod(cellfun(@numel,offsets{n})),tier.batch_cold.seconds,...
-            tier.batch_warm.seconds,tier.monitor.seconds,tier.full.seconds,tier.sample_grad.seconds);
-    tiers{n}=tier;
-    clear spin_system
+    % Report seconds per call
+    fprintf(['%s, %d shift pairs, %d cases: batch cold/warm %.2f/%.2f s, ' ...
+             'monitor %.2f s, full value %.2f s, full gradient %.1f s\n'],...
+            coils{t},numel(grids{t}{1})*numel(grids{t}{2}),nnz(weights),elapsed);
 
 end
-
-% Assemble the measured and estimated results
-data=vertcat(tiers{:});
-
-end
-
-% Select a phase/offset-balanced sample without changing worker assignments
-function [sample,counts]=grad_sample(spin_system,catalog,weights,groups)
-
-% At one shift, positive training labels uniquely identify the rotor phases
-tagged=(weights>0)&(groups>0)&(catalog(:,4)==1);
-[~,~,phase_ids]=unique(groups(tagged));
-drift_phase=zeros(spin_system.control.ndrifts,1);
-drift_phase(catalog(tagged,2))=phase_ids;
-case_phase=drift_phase(catalog(:,2));
-case_offset=catalog(:,4);
-counts=zeros(max(phase_ids),max(case_offset));
-
-% Allocate at most one exact gradient case to each occupied worker
-sample=false(size(weights));
-workers=spin_system.control.worker_cases;
-for w=1:numel(workers)
-
-    % Only use positive-weight cases whose drift is resident on this worker
-    rows=workers{w};
-    rows=rows(weights(rows)>0);
-    if isempty(rows)
-
-        % Idle workers have no physical case to sample
-        continue
-
-    end
-
-    % Prefer the least-sampled phase, then its least-sampled shift
-    phase_load=sum(counts,2);
-    phases=case_phase(rows);
-    rows=rows(phase_load(phases)==min(phase_load(phases)));
-    strata=sub2ind(size(counts),case_phase(rows),case_offset(rows));
-    rows=rows(counts(strata)==min(counts(strata)));
-
-    % Sample across the available drift/coil order rather than always starting at one end
-    row=rows(ceil((w-0.5)*numel(rows)/numel(workers)));
-    sample(row)=true;
-    counts(case_phase(row),case_offset(row))=counts(case_phase(row),case_offset(row))+1;
-
-end
-
-end
-
-% Measure one production call and record its active load on the compiled workers
-function stats=timed_eval(spin_system,guess_hz,weights,with_grad)
-
-% Keep the active-mask preparation outside the evaluation timer
-spin_system.control.ens_weights=weights;
-loads=cellfun(@(rows)nnz(weights(rows)),spin_system.control.worker_cases);
-stats.cases=sum(loads);
-stats.active_workers=nnz(loads);
-stats.max_worker_cases=max(loads);
-stats.cases_per_worker=loads;
-timer=tic;
-if with_grad
-
-    % Request the production exact gradient including the waveform-map pullback
-    [~,fidelity,gradient]=grape_xy(guess_hz,spin_system);
-    stats.seconds=toc(timer);
-    stats.grad_norm=norm(gradient(:,:,1),'fro');
-
-else
-
-    % Request only the objective value
-    [~,fidelity]=grape_xy(guess_hz,spin_system);
-    stats.seconds=toc(timer);
-
-end
-stats.fidelity=fidelity(1);
 
 end
 

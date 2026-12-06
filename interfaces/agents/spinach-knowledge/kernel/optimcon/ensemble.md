@@ -17,6 +17,8 @@ The cases are defined by the catalog built in `optimcon.m`: state-target pairs, 
 
 Call on the same parallel pool that was open when `optimcon.m` ran. Inside a `parfor` body on a worker, where no pool is visible, `optimcon.m` must run in the same loop body; the ensemble cases are then evaluated serially on that worker. The function rejects a changed pool, modified frozen generators/operators, or a changed ensemble composition. A Hessian request requires the rectangle integrator and no waveform distortions.
 
+Only the live distortion rows referenced by active cases are sent to workers. A temporary row map changes neither the original catalogue nor the order of physical stages or reductions; changing a same-shaped distortion table after setup remains effective.
+
 ## Outputs
 
 - `traj_data`: an `n_cases x 1` cell array of per-case trajectory structures in catalog order, with empty cells at inactive positions. If `'average'` is in `control.traj_opts`, returns a one-element cell containing a structure whose `forward` member is the weighted mean forward trajectory.

@@ -21,15 +21,23 @@ result=new_test_result('optimcon/ens_zeros',...
 % Construct the uncompiled control problem
 [spin_system,control]=hades_fixture();
 
-% Exclude the second distortion
-control.distortion={@no_dist; @forbidden};
-control.ens_weights=@(c)double(c(:,6)==1);
+% Activate nonconsecutive distortion rows with unequal weights
+control.distortion={@forbidden;@no_dist;@forbidden;@twice};
+control.ens_weights=@(c)double(c(:,6)==2)+3*double(c(:,6)==4);
 system=optimcon(spin_system,control);
 rng(71,'twister');
-[~,f]=grape_xy(0.4,system);
-result=test_close(result,'positive case',f(1),sin(0.4),1e-12,0,'disabled distortion skipped');
+[~,f,g]=grape_xy(0.4,system);
+result=test_close(result,'selected rows',f(1),(sin(0.4)+3*sin(0.8))/4,...
+                  1e-12,0,'sparse support retains the weighted field amplitudes');
+result=test_close(result,'selected Jacobians',g(1),(cos(0.4)+6*cos(0.8))/4,...
+                  1e-12,0,'the derivative follows the same distortion row as the value');
 
-% Make the same throwing distortion live
+% A live callback replacement must not be served from a stale worker cache
+system.control.distortion{4}=@no_dist;
+[~,f]=grape_xy(0.4,system);
+result=test_close(result,'updated live row',f(1),sin(0.4),1e-12,0,'live distortion replaced');
+
+% Make the throwing distortion live
 system.control.ens_weights(:)=1;
 message='';
 try
@@ -38,6 +46,17 @@ catch err
     message=getReport(err,'extended','hyperlinks','off');
 end
 result=test_true(result,'live distortion',contains(message,'distortion sentinel'),'positive case must execute');
+
+end
+
+% Double the RF amplitude and return its Jacobian
+function [w,J]=twice(w)
+
+% Linear map for the fourth distortion row
+w=2*w;
+if nargout>1
+    J=2*speye(numel(w));
+end
 
 end
 

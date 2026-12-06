@@ -1,5 +1,7 @@
 # test_ens_zeros
 
-The second distortion asserts that it never receives a waveform. With zero weight the objective must equal sin(0.4); activating that same row must surface the distortion sentinel. A correct mean alone would not establish skipped propagation.
+Only the second and fourth distortion rows carry weight. They apply different RF gains, so the analytical weighted overlap and its gradient check that the evaluator uses the correct callback and Jacobian even with holes in the support. Replacing the fourth callback after setup changes the next objective.
+
+The other two rows throw if evaluated. Activating them must surface the sentinel; checking only the numerical weighted mean would not prove the zero-weight propagations were skipped.
 
 Run with `run_test('optimcon/ens_zeros')`.

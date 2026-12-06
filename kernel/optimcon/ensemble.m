@@ -66,6 +66,15 @@ mass=sum(weights(active));
 control.catalog=control.catalog(order,:);
 control.ens_weights=weights(order);
 control.worker_cases=mat2cell(1:numel(order),1,cellfun(@numel,cases))';
+
+% Send only distortion rows used by the active cases, retaining stage and case order
+used=false(size(control.distortion,1),1);
+used(control.catalog(:,6))=true;
+if ~all(used)
+    row_map=cumsum(used);
+    control.catalog(:,6)=row_map(control.catalog(:,6));
+    control.distortion=control.distortion(used,:);
+end
 n_outputs=max(nargout,2);
 
 % Run the ensemble loop, each worker over its own case block

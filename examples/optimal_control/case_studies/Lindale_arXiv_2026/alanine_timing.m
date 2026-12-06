@@ -10,9 +10,9 @@
 %
 % data is a three-row struct array: 8-point, 64-point, and 64-point
 % with a 3-by-3 shift grid. Per-call structs contain seconds, signed
-% transfer, and active case counts by worker. The first value call
-% is not pre-warmed. Setup seconds are separate. The shift-grid
-% full gradient is extrapolated. No timing includes any
+% transfer, and active case counts by worker. The batch is timed cold
+% and then warm on the same cases. Setup seconds are separate.
+% The shift-grid full gradient is extrapolated. No timing includes
 % optimisation bookkeeping or line search. On Windows the memory
 % fields are before/after MATLAB client counters in bytes, not peak
 % or worker-pool memory. Elsewhere they are NaN.
@@ -66,7 +66,9 @@ for n=1:numel(coils)
     end
 
     % Timed calls use unchanged weights on the corresponding support
-    tier.batch=timed_eval(spin_system,guess_hz,weights.*(groups==batch_id),false);
+    batch_weights=weights.*(groups==batch_id);
+    tier.batch_cold=timed_eval(spin_system,guess_hz,batch_weights,false);
+    tier.batch_warm=timed_eval(spin_system,guess_hz,batch_weights,false);
     tier.monitor=timed_eval(spin_system,guess_hz,weights.*check,false);
     tier.full=timed_eval(spin_system,guess_hz,weights,false);
 
@@ -110,9 +112,10 @@ for n=1:numel(coils)
     end
 
     % Release the worker-resident problem before setting up the next tier
-    fprintf('%s, %d shift pairs: batch/monitor/full/gradient sample = %.3f/%.3f/%.3f/%.3f s\n',...
-            coils{n},prod(cellfun(@numel,offsets{n})),tier.batch.seconds,...
-            tier.monitor.seconds,tier.full.seconds,tier.sample_grad.seconds);
+    fprintf(['%s, %d shift pairs: batch cold/warm %.3f/%.3f s, ' ...
+             'monitor/full/gradient sample %.3f/%.3f/%.3f s\n'],...
+            coils{n},prod(cellfun(@numel,offsets{n})),tier.batch_cold.seconds,...
+            tier.batch_warm.seconds,tier.monitor.seconds,tier.full.seconds,tier.sample_grad.seconds);
     tiers{n}=tier;
     clear spin_system
 

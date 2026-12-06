@@ -44,3 +44,5 @@ endpoint checks. The contour agreed with the simulated values at the
 four marked points to within 9.5 × 10⁻¹². These endpoints illustrate a
 probe-scale effect for this start and seed, not a convergence or
 cost-matched performance guarantee.
+
+A one-worker run took 36 s; a separate MATLAB R2026b run took about 45 s including pool startup.

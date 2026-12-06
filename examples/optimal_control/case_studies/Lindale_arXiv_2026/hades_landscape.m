@@ -8,8 +8,7 @@
 % first difference; the optimiser still accepts steps on the
 % unsmoothed overlap. The plot shows endpoints, not paths.
 %
-% Calculation time: about 45 seconds in MATLAB R2026b, including
-% local one-worker pool startup.
+% Calculation time: 36-45 s on one worker, including pool startup in the 45 s run.
 %
 % talos@spindynamics.org
 

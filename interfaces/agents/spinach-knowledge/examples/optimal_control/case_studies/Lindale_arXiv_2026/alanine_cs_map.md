@@ -8,4 +8,6 @@ The chosen 29 × 29 scan uses proton rows (−7 to +7 ppm) and carbon columns (�
 
 This is a Fig. 4A-style map using the Spinach benchmark's 0.5 µs probe response, not a digitisation or a replication with the authors' waveform, 0.4 µs Fig. 4 rise time, and SPINFORGE integrator. It does not use the 246 µs OC3 experiment of panels B/C. The default calculation uses 64 process workers and 14,400 weighted cases at each grid point.
 
+The full-size map was not run. Reduced checks and individual objective calls in the underlying model were tested; neither constitutes a timing or validation of the complete scan.
+
 Powder and RF quadratures: see the [data manifest](../../../../../../../examples/optimal_control/case_studies/Lindale_arXiv_2026/data/README.md).

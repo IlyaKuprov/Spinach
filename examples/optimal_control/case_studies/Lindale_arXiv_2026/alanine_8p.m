@@ -12,6 +12,16 @@
 % full-grid final scores; see alanine_compare.m.
 % Powder and RF quadratures: see data/README.md.
 %
+% Neither fit converged on 64 workers. HADES used its 3000 iterations
+% (68.8 min, 18446 objective calls); LBFGS used its 100 iterations
+% (3.55 h, 108 gradient calls). Final monitor/full transfers were
+% 41.5%/43.5% and 48.9%/53.9%, respectively. Monitor transfer reached
+% 30% at 1750 s and 1743 s; at one hour it was 40.8% and 44.8%.
+% The paper reports HADES 54.6% and CG-GRAPE 56.0% after about 11 h
+% on 16 cores. These capped Spinach fits do not reproduce those endpoints.
+%
+% Calculation time: 4 h 44 min on 64 workers, including setup and rescoring.
+%
 % talos@spindynamics.org
 
 function result=alanine_8p()

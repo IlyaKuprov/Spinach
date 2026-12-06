@@ -10,6 +10,10 @@
 %
 % result contains both input waveforms in Hz, wall-clock traces, and
 % full-grid final scores; see alanine_compare.m.
+% Only the first 80 min of HADES were run on 64 workers: 1230 of
+% 3000 iterations, with best monitor transfer 18.1% (about 3.9 s per
+% iteration). No completed comparison or final full-grid score was obtained.
+%
 % Powder and RF quadratures: see data/README.md.
 %
 % talos@spindynamics.org

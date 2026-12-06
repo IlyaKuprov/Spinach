@@ -9,6 +9,9 @@
 %
 % result contains both input waveforms in Hz, wall-clock traces, and
 % full-grid final scores; see alanine_compare.m.
+% The full-size fit was not run: only reduced checks and individual
+% objective calls in the underlying model were tested.
+%
 % Powder and RF quadratures: see data/README.md.
 %
 % talos@spindynamics.org

@@ -17,7 +17,16 @@
 % fields are before/after MATLAB client counters in bytes, not peak
 % or worker-pool memory. Elsewhere they are NaN.
 %
-% The Elminster benchmark used an external one-hour wall-clock limit.
+% One job, 64 workers; seconds per call for each physical tier:
+%
+%   tier           batch cold/warm   monitor   full value   full gradient
+%   8-point           1.02/0.42        0.52       1.38         58.8
+%   64-point          3.57/0.60        1.66       9.14        447
+%   64-point + CS     3.77/0.64        1.65      59.2        4270 (estimate)
+%
+% The shift-grid full gradient was not measured.
+%
+% Calculation time: about 11 min on 64 workers, including setup.
 %
 % Powder and RF quadratures: see data/README.md.
 %

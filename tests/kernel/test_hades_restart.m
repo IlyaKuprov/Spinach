@@ -64,12 +64,9 @@ x=0;
 save(file,'x');
 failed=false;
 try
-
     fmaxnewton(problem,@objective,[12 23]);
 catch exception
-
     failed=contains(lower(exception.message),'checkpoint')&&contains(lower(exception.message),'size');
-
 end
 assert(failed);
 

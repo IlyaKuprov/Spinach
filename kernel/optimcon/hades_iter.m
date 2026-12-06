@@ -40,45 +40,55 @@ grumble(spin_system,objective,x,frozen,data,search);
 control=spin_system.control;
 quiet=spin_system;
 quiet.control.plotting={};
+
+% Get the iteration number and reset the exit flag
 k=data.count.iter;
 exitflag=0;
 
-% Initialise the moments, step controller, and fixed convergence monitor
+% Initialise the search state at the first iteration
 if k==1
 
+    % Free coordinates and ADAM moments
     search.free=find(~frozen);
     search.m=zeros(size(x));
     search.v=zeros(size(x));
+
+    % Step controller
     search.alpha=control.hades_step;
     search.r_ema=0;
+
+    % Training groups and the fixed monitor set
     search.groups=unique(control.hades_groups((control.hades_groups>0)&(control.ens_weights>0)));
     search.check=control.ens_weights.*control.hades_check;
+
+    % Monitor history and the wall clock
     search.best=zeros(1,1+floor(control.max_iter/control.hades_length));
     search.timer=tic;
 
 end
 
-% Refresh the objective at the accepted point whenever its sample changes
+% Decide whether the training batch changes at this iteration
 refresh=(mod(k-1,control.hades_length)==0);
-if refresh
 
+% Draw a new batch and score the accepted point on it
+if refresh
     group=search.groups(randi(numel(search.groups)));
     search.weights=control.ens_weights.*(control.hades_groups==group);
     [data,search.fx]=sample(quiet,objective,x,data,search.weights);
-
 end
 
 % Establish the check-set baseline without replacing the batch diagnostics
 if k==1
 
+    % Reuse the batch score when the two supports coincide
     if isequal(search.weights,search.check)
-
         check_fx=search.fx;
     else
         [checked,check_fx]=sample(quiet,objective,x,data,search.check);
         data.count=checked.count;
-
     end
+
+    % Start the monitor history
     search.best(1)=check_fx;
     check_report(spin_system,0,check_fx,check_fx,search.timer);
 
@@ -89,37 +99,35 @@ n_probe=max(1,round(control.hades_fraction*numel(search.free)));
 subset=search.free(randperm(numel(search.free),n_probe));
 probe=zeros(size(x));
 while ~any(probe)
-
     probe(subset)=randn(n_probe,1);
-
 end
 probe=probe/norm(probe);
 
-% Measure the first and second directional derivatives on a common batch
+% Score both sides of the accepted point on the same batch
 sigma=control.hades_sigma;
 [trial,plus_fx]=sample(quiet,objective,x+sigma*probe,data,search.weights);
 [trial,minus_fx]=sample(quiet,objective,x-sigma*probe,trial,search.weights);
 data.count=trial.count;
+
+% First and second directional derivatives
 gd=(plus_fx-minus_fx)/(2*sigma);
 hd=(plus_fx-2*search.fx+minus_fx)/sigma^2;
 if ~all(isfinite([gd hd]))
-
     error('nonfinite HADES directional differences, check the objective and probe displacement.');
-
 end
 
-% Accumulate and bias-correct the projected-gradient moments
+% Accumulate the projected-gradient moments
 b1=control.hades_beta1;
 b2=control.hades_beta2;
 grad=gd*probe;
 search.m=b1*search.m+(1-b1)*grad;
 search.v=b2*search.v+(1-b2)*grad.^2;
+
+% Correct the bias of both moments
 m_hat=search.m/(1-b1^k);
 v_sqrt=sqrt(search.v/(1-b2^k));
 if any(~isfinite(v_sqrt))
-
     error('nonfinite HADES second moment.');
-
 end
 
 % Track the signed step-scale proxy except at a batch boundary
@@ -128,31 +136,29 @@ if ~refresh
     % Equation 5 uses the norm, not its square
     ratio=search.alpha*hd/(norm(v_sqrt.*probe)+control.hades_eps);
     if ~isfinite(ratio)
-
         error('nonfinite HADES curvature ratio.');
-
     end
 
+    % Smooth the ratio, starting from its first value
     if search.r_ema==0
-
         search.r_ema=ratio;
     else
         search.r_ema=b1*search.r_ema+(1-b1)*ratio;
-
     end
 
-    % After one warm-up block, steer concave curvature or shrink on convex curvature
+    % Adapt the step after one warm-up block
     if k>control.hades_length
 
+        % Steer on concave curvature, shrink on convex curvature
         if search.r_ema<-control.hades_rmin
-
             change=log(control.hades_target/abs(search.r_ema));
             change=min(max(change,control.hades_log_bounds(1)),control.hades_log_bounds(2));
             search.alpha=search.alpha*exp(control.hades_rate*change);
         elseif search.r_ema>control.hades_rmin
             search.alpha=control.hades_shrink*search.alpha;
-
         end
+
+        % Keep the step within its bounds
         bounds=control.hades_step*control.hades_step_bounds;
         search.alpha=min(max(search.alpha,bounds(1)),bounds(2));
 
@@ -160,20 +166,23 @@ if ~refresh
 
 end
 
-% Keep exactly the last strictly improving integer multiple of the ADAM step
+% Integer line search along the ADAM step
 step=search.alpha*(m_hat./(v_sqrt+control.hades_eps));
 origin=x;
 accepted=0;
 for b=1:control.hades_trials
 
+    % Score the next integer multiple on the same batch
     candidate=origin+b*step;
     [trial,value]=sample(quiet,objective,candidate,data,search.weights);
-    if value<=search.fx
 
+    % Stop at the first multiple that does not improve
+    if value<=search.fx
         data.count=trial.count;
         break
-
     end
+
+    % Accept the improvement
     x=candidate;
     data=trial;
     search.fx=value;
@@ -184,9 +193,7 @@ end
 % Plot only the accepted waveform on its training batch
 panels=~isempty(setdiff(control.plotting,{'trajectory','time_by_slice'}));
 if panels
-
     [data,search.fx]=sample(spin_system,objective,x,data,search.weights);
-
 end
 
 % Compare fixed-set scores only at completed blocks
@@ -195,28 +202,29 @@ if scheduled
 
     % Reuse a sample only when the check and batch weights coincide
     if isequal(search.weights,search.check)
-
         checked=data;
         check_fx=search.fx;
     else
         [checked,check_fx]=sample(quiet,objective,x,data,search.check);
         data.count=checked.count;
-
     end
 
-    % Stop when the recent gain falls below a fraction of the total gain
+    % Update the monitor history
     j=1+k/control.hades_length;
     search.best(j)=max(search.best(j-1),check_fx);
     check_report(spin_system,k,check_fx,search.best(j),search.timer);
+
+    % Stop when the recent gain falls below a fraction of the total gain
     if j>control.hades_window
 
+        % Gains over the whole run and over the recent window
         window=max(control.hades_window,floor(j/3));
         total=search.best(j)-search.best(1);
         recent=search.best(j)-search.best(j-window+1);
+
+        % Convergence test
         if (total>0)&&(recent<control.hades_gain*total)
-
             exitflag=3;
-
         end
 
     end
@@ -232,15 +240,15 @@ report(spin_system,sprintf('%4d  %3d  %3d  %3d  %3d   %+9.6f    %+9.6f    %+9.6f
 % Return diagnostics at the paper's current point on the original weighted ensemble
 if (k==control.max_iter)||(exitflag~=0)
 
+    % Check whether the last evaluation already serves
     need_output=(~panels)&&(~isempty(control.plotting));
     if need_output||(~isequal(search.weights,control.ens_weights))
 
+        % Reuse the monitor sample when it covers the full ensemble
         if scheduled&&isempty(control.plotting)&&isequal(search.check,control.ens_weights)
-
             data=checked;
         else
             [data,~]=sample(spin_system,objective,x,data,control.ens_weights);
-
         end
 
     end
@@ -255,17 +263,13 @@ function [data,value]=sample(spin_system,objective,x,data,weights)
 % Set the support and guard the trial coordinates
 spin_system.control.ens_weights=weights;
 if any(~isfinite(x))
-
     error('nonfinite HADES evaluation point.');
-
 end
 
 % Require a meaningful score before comparing any trials
 [data,value]=objeval(x,objective,data,spin_system);
 if (~isscalar(value))||(~isreal(value))||(~isfinite(value))
-
     error('HADES requires finite real objective values.');
-
 end
 
 end

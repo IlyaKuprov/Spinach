@@ -32,9 +32,10 @@ theta=[0 cumsum(waveform.*control.pulse_dt)];
 S=pauli(2);
 for k=1:2
 
-    % Vectorise the same physical density and commutator for the second calculation
+    % Run the second calculation in Liouville space
     if k==2
 
+        % Vectorise the same physical density and commutator
         spin_system.bas.formalism='zeeman-liouv';
         control.operators={kron(speye(2),S.y)-kron(S.y.',speye(2))};
         control.drifts={{sparse(4,4)}};
@@ -55,13 +56,9 @@ for k=1:2
 
     % Count nodes in the native matrix-list or vector-stack representation
     if k==1
-
         node_count=@(p)numel(p.forward);
-
     else
-
         node_count=@(p)size(p.forward,2);
-
     end
     result=test_true(result,'one average',isscalar(average),'one collapsed ensemble trajectory');
     result=test_close(result,'node count',cellfun(node_count,[paths(1:2);average(:)]),...
@@ -70,31 +67,29 @@ for k=1:2
     % Compare the complete trajectory with the exact rotated density matrices
     for t=1:numel(theta)
 
+        % Check each member and accumulate the weighted mean
         mean_state=zeros(2);
         for n=1:2
 
+            % Analytic state of this member and its share of the mean
             rho=sqrt(2)*(cos(n*theta(t))*S.z+sin(n*theta(t))*S.x);
             mean_state=mean_state+(2*n-1)*rho/4;
+
+            % Read the node in the native representation
             if k==1
-
                 obs=paths{n}.forward{t};
-
             else
-
                 obs=reshape(paths{n}.forward(:,t),2,2);
-
             end
             result=test_close(result,'individual state',obs,rho,1e-12,0,'analytic rotation');
 
         end
+
+        % Check the averaged trajectory against the analytic mean
         if k==1
-
             obs=average{1}.forward{t};
-
         else
-
             obs=reshape(average{1}.forward(:,t),2,2);
-
         end
         result=test_close(result,'mean state',obs,mean_state,1e-12,0,'normalised physical weights');
 

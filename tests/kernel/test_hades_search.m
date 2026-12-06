@@ -53,12 +53,9 @@ end
         traj=point;
         fid=point;
         if k==2
-
             fid=min(point,1.5*step);
         elseif (k==3)&&(point>control.hades_sigma)
-
             fid=-point;
-
         end
 
     end

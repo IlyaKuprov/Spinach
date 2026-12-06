@@ -118,9 +118,7 @@ coil_weights=readmatrix([stem 'weights.txt']);
 labels={'Hx','Hy','Cx','Cy'};
 fits=cell(1,4);
 for k=1:4
-
     fits{k}=readmatrix([stem labels{k} 'fit.txt']);
-
 end
 
 % Rotor phases on the RF grid, including the final endpoint
@@ -148,10 +146,8 @@ for n=1:size(powder,1)
         % Build one rotor period and tile it across the pulse
         stack=cell(1,nticks);
         for k=1:nticks
-
             angles=dcm2euler(tilt*euler2dcm(0,0,phases(j)+ticks(k))*R);
             stack{k}=full(H+orientation(Q,angles));
-
         end
         control.drifts{j+nphase*(n-1)}=stack(nodes);
 
@@ -174,18 +170,14 @@ for j=1:nphase
     % The four fits tabulate sinusoid amplitude, phase in radians, and DC component
     field=cell(1,4);
     for k=1:4
-
         field{k}=-(fits{k}(:,1).*sin(phases(j)+ticks(nodes)+fits{k}(:,2))+fits{k}(:,3));
-
     end
 
     % Assemble the two complex channel gains for each volume element
     for k=1:ncoil
-
         gain=[complex(field{1}(k,:),field{2}(k,:));...
               complex(field{3}(k,:),field{4}(k,:))];
         control.distortion{k+ncoil*(j-1),3}=@(w)rf_gain(w,gain);
-
     end
 
 end
@@ -200,9 +192,7 @@ control.ens_weights=@(C)powder_weights(1+floor((C(:,2)-1)/nphase)).*...
 % Train on the Table 1 coil populations grouped by phase and shift
 ntrain=8;
 if strcmp(coil,'0p7a_64p')
-
     ntrain=32;
-
 end
 control.hades_groups=@(C)(drift_phase(C)+nphase*(C(:,4)-1)).*(coil_id(C)<=ntrain);
 

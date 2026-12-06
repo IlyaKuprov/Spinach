@@ -73,9 +73,10 @@ angles=zeros(2,3);
 scores=zeros(1,3);
 for n=1:3
 
-    % Change only the probe scale between the two HADES runs
+    % The first run is LBFGS, the other two are HADES
     if n>1
 
+        % Change only the probe scale between the two HADES runs
         control.method='hades';
         control.hades_length=10;
         control.hades_sigma=sigma(n-1)/angle_scale;

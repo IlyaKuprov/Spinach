@@ -51,9 +51,7 @@ result=test_close(result,'weighted terminal score',data.fx_sep_pen(1),expected,1
         % Distinguish training samples from full-ensemble monitor calls
         active=problem.control.ens_weights>0;
         if nnz(active)==1
-
             visited(active)=true;
-
         end
         [traj,fid]=grape_xy(point,problem);
 

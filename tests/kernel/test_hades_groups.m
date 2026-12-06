@@ -77,9 +77,7 @@ end
 control.pwr_levels=1:8;
 control.drifts=cell(1,8);
 for n=1:8
-
     control.drifts{n}={n*control.operators{1}/20};
-
 end
 control.ens_corrs={'power_drift'};
 control.budget=6;

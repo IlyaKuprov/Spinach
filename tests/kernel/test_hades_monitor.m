@@ -54,10 +54,8 @@ end
         w=system.control.ens_weights;
         powers=system.control.catalog(:,3);
         if nnz(w)==1&&w(powers==2)>0
-
             checks=checks+1;
             assert(abs(point-(checks-1)*advance)<1e-11*max(1,abs(point)));
-
         end
         scores=[point;(k==3)*point-(k==1)*(point-advance)^2;0];
         fid=dot(w,scores(powers))/sum(w);

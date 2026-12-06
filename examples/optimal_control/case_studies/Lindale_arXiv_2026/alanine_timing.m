@@ -104,6 +104,7 @@ for n=1:numel(coils)
         tier.full_grad=timed_eval(spin_system,guess_hz,weights,true);
         fprintf('Full gradient MEASURED: %.3f s (%d cases).\n',...
                 tier.full_grad.seconds,tier.full_grad.cases);
+
     else
 
         % Report the extrapolation instead of running the full gradient

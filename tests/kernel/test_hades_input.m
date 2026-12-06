@@ -33,6 +33,7 @@ cases={'ens_weights',1; 'ens_weights',@(c)c(:,3)'; 'ens_weights',@(c)-c(:,3);...
        'hades_sigma',-1; 'hades_sigma',NaN; 'tol_x',1e-6; 'tol_g',1e-6; 'n_grads',5};
 for n=1:size(cases,1)
 
+    % Replace one field and require a rejection that names it
     trial=control;
     key=cases{n,1};
     trial.(key)=cases{n,2};
@@ -63,20 +64,14 @@ for k=1:2
     x=int16(0);
     guess=x;
     if k==2
-
         save(fullfile(folder,control.checkpoint),'x');
         guess=0;
-
     end
     message='';
     try
-
         fmaxnewton(system,objective,guess);
-
     catch err
-
         message=lower(err.message);
-
     end
     result=test_true(result,'integer coordinates',contains(message,'float'),...
                      'positive-budget HADES must diagnose the coordinate type');
@@ -95,9 +90,7 @@ control.max_iter=8;
 % Require all three positive-run parameters independently
 keys={'hades_length','hades_sigma','hades_step'};
 for n=1:numel(keys)
-
     result=check_rejection(result,spin_system,rmfield(control,keys{n}),keys{n});
-
 end
 
 % Reject HADES-only fields on deterministic optimisers
@@ -112,13 +105,9 @@ trial.method='lbfgs';
 system=optimcon(spin_system,trial);
 message='';
 try
-
     fmaxnewton(system,@(v,~)deal(v,double(v),0),int16(0));
-
 catch err
-
     message=err.message;
-
 end
 result=test_true(result,'legacy integer input',contains(message,'gradient too small'),...
                  'the HADES coordinate restriction does not apply to L-BFGS');
@@ -130,24 +119,24 @@ control.channels=[1 1];
 control.amplitudes=1;
 for n=1:2
 
+    % Second pass swaps HADES for weighted L-BFGS
     if n==2
-
         control=rmfield(control,keys);
         control.method='lbfgs';
         control.ens_weights=@(c)c(:,3);
-
     end
+
+    % Call the cooperative wrapper and keep its complaint
     system=optimcon(spin_system,control);
     rng(71,'twister');
     message='';
     try
-
         [~,~]=grape_coop([0; 0],system);
     catch err
-
         message=lower(err.message);
-
     end
+
+    % The complaint must name the unsupported feature
     terms={'hades','weight'};
     result=test_true(result,'cooperative guard',contains(message,terms{n}),'reject unsupported objective');
 
@@ -161,12 +150,9 @@ function result=check_rejection(result,sys,control,key)
 % Exercise the public compiler
 message='';
 try
-
     optimcon(sys,control);
 catch err
-
     message=lower(err.message);
-
 end
 result=test_true(result,key,contains(message,key),'field-specific input diagnosis');
 

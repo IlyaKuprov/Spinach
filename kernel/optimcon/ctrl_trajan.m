@@ -734,9 +734,7 @@ if ismember('robustness',spin_system.control.plotting)
     % Get histogram range + 10% margin
     edge_val=1.1*max(abs(fidelities),[],'all');
     if edge_val>0
-
         xlim([-edge_val, +edge_val]);
-
     end
 
     % Report fidelity stats

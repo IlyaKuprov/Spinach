@@ -37,12 +37,9 @@ result=test_close(result,'real gain',rf_gain(w,ones(2)),w,0,0,...
 % Reject a missing gain row instead of broadcasting between different nuclei
 rejected=false;
 try
-
     rf_gain(w,gain(1,:));
 catch err
-
     rejected=contains(err.message,'one row per channel');
-
 end
 result=test_true(result,'malformed gain',rejected,...
                  'A separate complex gain is required for every channel and node.');

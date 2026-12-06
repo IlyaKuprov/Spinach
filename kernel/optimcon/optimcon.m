@@ -888,15 +888,15 @@ if strcmp(spin_system.control.method,'hades')
     % Consume the stochastic search parameters
     for name={'hades_length','hades_sigma','hades_step'}
 
+        % Absorb the field, complain if iterations need it
         key=name{1};
         if isfield(control,key)
-
             spin_system.control.(key)=double(control.(key));
             control=rmfield(control,key);
         elseif spin_system.control.max_iter>0
             error('control.%s is required for positive HADES iteration counts.',key);
-
         end
+
     end
 
 else
@@ -1455,9 +1455,7 @@ if (~isempty(spin_system.control.plotting))&&...
     % A HADES frame must contain a plotted diagnostic, not just a trajectory request
     if strcmp(spin_system.control.method,'hades')&&...
        isempty(setdiff(spin_system.control.plotting,{'trajectory','time_by_slice'}))
-
         error('HADES video_file requires at least one diagnostic plot panel.');
-
     end
 
     % Absorb the video file name
@@ -1499,19 +1497,20 @@ spin_system.control.reg_max_cond=eps()^(-1/3)/(2*pi);  % RFO: max condition numb
 % HADES parameters from Lindale et al., arXiv:2612.01801, and the accompanying SPINFORGE code
 if strcmp(spin_system.control.method,'hades')&&(spin_system.control.max_iter>0)
 
-    spin_system.control.hades_fraction=0.2;                % Paper, Section 2.4
+    % Internal constants with their sources
+    spin_system.control.hades_fraction=0.2;                                   % Paper, Section 2.4
     spin_system.control.hades_beta1=0.1^(1/spin_system.control.hades_length); % Paper, Section 4.2
-    spin_system.control.hades_beta2=0.99;                  % Paper, Section 4.2
-    spin_system.control.hades_eps=1e-8;                    % SPINFORGE ADAM denominator floor
-    spin_system.control.hades_rmin=1e-8;                   % SPINFORGE curvature deadband
-    spin_system.control.hades_target=0.5;                  % Paper, Equation 6
-    spin_system.control.hades_rate=0.1;                    % Paper, Equation 6
-    spin_system.control.hades_shrink=0.95;                 % Paper, convex curvature
-    spin_system.control.hades_log_bounds=[-log(2) log(1.2)]; % SPINFORGE logarithmic update bounds
-    spin_system.control.hades_step_bounds=[0.01 100];      % SPINFORGE, relative to initial step
-    spin_system.control.hades_trials=6;                    % SPINFORGE, first trial plus five
-    spin_system.control.hades_window=100;                  % SPINFORGE minimum monitor window
-    spin_system.control.hades_gain=0.01;                   % SPINFORGE, one percent of total gain
+    spin_system.control.hades_beta2=0.99;                                     % Paper, Section 4.2
+    spin_system.control.hades_eps=1e-8;                                       % SPINFORGE ADAM denominator floor
+    spin_system.control.hades_rmin=1e-8;                                      % SPINFORGE curvature deadband
+    spin_system.control.hades_target=0.5;                                     % Paper, Equation 6
+    spin_system.control.hades_rate=0.1;                                       % Paper, Equation 6
+    spin_system.control.hades_shrink=0.95;                                    % Paper, convex curvature
+    spin_system.control.hades_log_bounds=[-log(2) log(1.2)];                  % SPINFORGE logarithmic update bounds
+    spin_system.control.hades_step_bounds=[0.01 100];                         % SPINFORGE, relative to initial step
+    spin_system.control.hades_trials=6;                                       % SPINFORGE, first trial plus five
+    spin_system.control.hades_window=100;                                     % SPINFORGE minimum monitor window
+    spin_system.control.hades_gain=0.01;                                      % SPINFORGE, one percent of total gain
 
 end
 
@@ -1537,16 +1536,22 @@ end
 catalog=spin_system.control.catalog;
 if isfield(control,'ens_weights')
 
+    % Evaluate the user map on the compiled catalogue
     weights=control.ens_weights(catalog);
     control=rmfield(control,'ens_weights');
+
+    % Input validation
     if (~isnumeric(weights))||(~isreal(weights))||(~isequal(size(weights),[n_cases 1]))||...
        any(~isfinite(weights))||any(weights<0)||(~any(weights>0))||(~isfinite(sum(double(weights))))
-
         error('control.ens_weights must return a nonnegative finite column with positive finite total mass.');
-
     end
+
+    % Absorb the weights
     weights=double(weights);
+
 else
+
+    % Default is uniform weights
     weights=ones(n_cases,1);
 
 end
@@ -1558,36 +1563,44 @@ if strcmp(spin_system.control.method,'hades')
     % Group zero is reserved for cases excluded from all training batches
     if isfield(control,'hades_groups')
 
+        % Evaluate the user map on the compiled catalogue
         groups=control.hades_groups(catalog);
         control=rmfield(control,'hades_groups');
+
+        % Input validation
         if (~isnumeric(groups))||(~isreal(groups))||(~isequal(size(groups),[n_cases 1]))||...
            any(~isfinite(groups))||any(groups<0)||any(groups~=fix(groups))
-
             error('control.hades_groups must return a column of nonnegative finite integers.');
-
         end
+
     else
+
+        % Default is a single training group
         groups=ones(n_cases,1);
 
     end
+
+    % Make sure there is something to train on
     if ~any((groups>0)&(weights>0))
-
         error('control.hades_groups has no training group with positive mass.');
-
     end
     spin_system.control.hades_groups=groups;
 
     % Evaluate the monitor on the same support at every check
     if isfield(control,'hades_check')
 
+        % Evaluate the user map on the compiled catalogue
         check=control.hades_check(catalog);
         control=rmfield(control,'hades_check');
+
+        % Input validation
         if (~islogical(check))||(~isequal(size(check),[n_cases 1]))||(~any(check&(weights>0)))
-
             error('control.hades_check must return a logical column selecting positive mass.');
-
         end
+
     else
+
+        % Default is the whole ensemble
         check=true(n_cases,1);
 
     end
@@ -1641,13 +1654,18 @@ if strcmp(spin_system.control.method,'hades')
     % A single full group already has the ordinary drift-sorted assignment
     if (nblocks>1)&&((~isscalar(counts))||(~all(training)))
 
+        % Sort the cases by training group, massless cases in their own stratum
         [~,~,strata]=unique(groups);
         strata(weights==0)=0;
         [strata,perm]=sort(strata(order));
         order=order(perm);
+
+        % Rank each case within its stratum
         edges=[0;find(diff(strata));n_cases];
         counts=diff(edges);
         ranks=(1:n_cases)'-repelem(edges(1:end-1),counts);
+
+        % Deal each stratum evenly across the workers
         owners=1+mod(ceil(nblocks*(ranks-0.5)./repelem(counts,counts))-1+repelem(cumsum(counts<nblocks),counts),nblocks);
         [owners,perm]=sort(owners);
         order=order(perm);

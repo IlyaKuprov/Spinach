@@ -42,12 +42,9 @@ result=test_close(result,'updated live row',f(1),(sin(1.2)+3*sin(0.6))/4,...
 system.control.ens_weights(:)=1;
 message='';
 try
-
     [~,~]=grape_xy(0.4,system);
 catch err
-
     message=getReport(err,'extended','hyperlinks','off');
-
 end
 result=test_true(result,'live distortion',contains(message,'distortion sentinel'),'positive case must execute');
 
@@ -59,9 +56,7 @@ function [w,J]=twice(w)
 % Linear map for the fourth distortion row
 w=2*w;
 if nargout>1
-
     J=2*speye(numel(w));
-
 end
 
 end
@@ -72,9 +67,7 @@ function [w,J]=shift(w)
 % Translate every pulse coordinate
 w=w+0.2;
 if nargout>1
-
     J=speye(numel(w));
-
 end
 
 end

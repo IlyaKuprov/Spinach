@@ -52,24 +52,26 @@ for k=1:numel(budgets)
         % Calculate the reference controller using analytical curvature
         if mod(n-1,lengths(k))~=0
 
+            % Smooth the curvature ratio, starting from its first value
             ratio=alpha*curvatures(k)/(slope+1e-8);
             if ema==0
-
                 ema=ratio;
             else
                 ema=beta*ema+(1-beta)*ratio;
-
             end
+
+            % Adapt the step after one warm-up block
             if n>lengths(k)
 
+                % Steer on concave curvature, shrink on convex curvature
                 if ema<-1e-8
-
                     gain=min(log(1.2),max(-log(2),log(0.5/abs(ema))));
                     alpha=alpha*exp(0.1*gain);
                 elseif ema>1e-8
                     alpha=0.95*alpha;
-
                 end
+
+                % Keep the step within its bounds
                 alpha=min(100*control.hades_step,max(control.hades_step/100,alpha));
 
             end
@@ -81,11 +83,9 @@ for k=1:numel(budgets)
 
     % Require both safeguards to be reached by their respective fixtures
     if k==1
-
         assert(alpha==control.hades_step/100);
     elseif k==2
         assert(alpha==100*control.hades_step);
-
     end
 
 end
@@ -107,13 +107,11 @@ assert(abs(x-expected)<1e-10,'second block did not use both accumulated ADAM mom
 
         traj=point;
         if abs(point)<=control.hades_sigma
-
             fid=slope*point+curvatures(k)*point^2/2;
         else
             fid=-abs(point);
             trials=trials+1;
             steps(trials)=point;
-
         end
 
     end

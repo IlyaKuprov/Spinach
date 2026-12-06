@@ -280,10 +280,8 @@ for n=1:spin_system.control.max_iter
 
     % Save the accepted waveform, not the search history
     if (exitflag~=-2)&&isfield(spin_system.control,'checkpoint')
-
         save([spin_system.sys.scratch filesep ...
               spin_system.control.checkpoint],'x','-v7.3','-nocompression');
-
     end
 
     % Grab the frame
@@ -314,11 +312,9 @@ end
 function header(spin_system)
 report(spin_system,'==============================================================================================');
 if strcmp(spin_system.control.method,'hades')
-
     report(spin_system,'Iter  #f   #g   #H   #R    fidelity      penalties     total        alpha  b  gd  hd');
 else
     report(spin_system,'Iter  #f   #g   #H   #R    fidelity      penalties     total        alpha     |grad|     SDGA ');
-
 end
 report(spin_system,'----------------------------------------------------------------------------------------------');
 end

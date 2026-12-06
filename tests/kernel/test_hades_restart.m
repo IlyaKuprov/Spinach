@@ -14,8 +14,12 @@ function result=test_hades_restart()
 % Preserve the caller's random stream across setup and sampling
 state=rng;
 restore_rng=onCleanup(@()rng(state));
+
+% Register the regression
 result=new_test_result('optimcon/hades_restart','Checkpoint restart and size validation',...
                        'Restart from an accepted waveform and reject a mismatched checkpoint.');
+
+% Construct the uncompiled control problem
 [spin_system,control]=hades_fixture();
 
 % Reserve a unique scratch directory and clean it up even after a failure
@@ -45,21 +49,45 @@ assert(isequal(restarted,x)&&isequal(data.traj_data,x));
 assert(data.count.iter==0&&data.count.fx==1&&data.count.gfx==0);
 assert(data.count.hfx==0&&data.count.rfo==0);
 
+% Start a fresh search at the saved waveform and retain its frozen coordinate
+control.max_iter=1;
+problem=optimcon(spin_system,control);
+centres={};
+[advanced,data]=fmaxnewton(problem,@record,[12 23]);
+assert(isequal(centres{1},x)&&advanced(1)>x(1)&&advanced(2)==x(2));
+assert(all(cellfun(@(v)v(2)==x(2),centres)));
+assert(data.count.iter==1&&data.count.fx==numel(centres));
+assert(data.count.gfx==0&&data.count.hfx==0&&data.count.rfo==0);
+
 % Replace only this private checkpoint with a wrong-size vector
 x=0;
 save(file,'x');
 failed=false;
 try
+
     fmaxnewton(problem,@objective,[12 23]);
 catch exception
+
     failed=contains(lower(exception.message),'checkpoint')&&contains(lower(exception.message),'size');
+
 end
 assert(failed);
+
+    % Record every objective call in the resumed search
+    function [traj,fid]=record(point,sys)
+
+        % Retain the evaluated coordinates and use the original objective
+        centres{end+1}=point;
+        [traj,fid]=objective(point,sys);
+
+    end
 
 end
 
 % A linear objective improves strictly along its only free coordinate
 function [traj,fid]=objective(point,~)
+
+% Return the point and its free coordinate
 traj=point;
 fid=point(1);
 

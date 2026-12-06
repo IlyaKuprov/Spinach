@@ -1622,7 +1622,7 @@ if nworkers>0
     balance=n_cases/(nworkers*ceil(n_cases/nworkers));
     report(spin_system,[pad('Parallel pool size, workers',60) ...
                         int2str(nworkers)]);
-    report(spin_system,[pad('Ensemble parallel efficiency ceiling',60) ...
+    report(spin_system,[pad('Full catalogue count-only efficiency ceiling',60) ...
                         num2str(balance,'%.3f')]);
 end
 
@@ -1656,7 +1656,7 @@ if strcmp(spin_system.control.method,'hades')
         edges=[0;find(diff(strata));n_cases];
         counts=diff(edges);
         ranks=(1:n_cases)'-repelem(edges(1:end-1),counts);
-        owners=ceil(nblocks*(ranks-0.5)./repelem(counts,counts));
+        owners=1+mod(ceil(nblocks*(ranks-0.5)./repelem(counts,counts))-1+repelem(cumsum(counts<nblocks),counts),nblocks);
         [owners,perm]=sort(owners);
         order=order(perm);
         block_sizes=accumarray(owners,1,[nblocks 1])';

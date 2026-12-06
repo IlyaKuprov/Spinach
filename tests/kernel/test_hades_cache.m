@@ -14,8 +14,12 @@ function result=test_hades_cache()
 % Preserve the caller's random stream across setup and sampling
 state=rng;
 restore_rng=onCleanup(@()rng(state));
+
+% Register the regression
 result=new_test_result('optimcon/hades_cache','Accepted centre and diagnostics after rejection',...
                        'Distinguish the cached centre from rejected trial coordinates.');
+
+% Construct the uncompiled control problem
 [spin_system,control]=hades_fixture();
 
 % Two steps share the same quadratic objective without a refresh
@@ -57,11 +61,13 @@ end
 
     % Return separate point-dependent penalty and trajectory markers
     function [traj,fid]=objective(point,~)
+
         calls=calls+1;
         points(calls)=point;
         traj=[point point^2];
         penalty=point^2;
         fid=[penalty-(point-targets(k))^2 penalty];
+
     end
 
 end

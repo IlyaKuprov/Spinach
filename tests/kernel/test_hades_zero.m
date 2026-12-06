@@ -14,8 +14,12 @@ function result=test_hades_zero()
 % Preserve the caller's random stream across setup and sampling
 state=rng;
 restore_rng=onCleanup(@()rng(state));
+
+% Register the regression
 result=new_test_result('optimcon/hades_zero','Zero-budget HADES evaluation',...
                        'Check shape, diagnostics, and the untouched random stream.');
+
+% Construct the uncompiled control problem
 [spin_system,control]=hades_fixture();
 
 % Omit all training parameters and request an asymmetric pulse shape
@@ -39,11 +43,13 @@ assert(isequal(data.fx_sep_pen,[-1 13])&&isequal(data.traj_data,guess));
 
     % Encode the waveform independently in the split score and trajectory
     function [traj,fid]=objective(point,system)
+
         assert(nargout==2&&isequal(point,guess));
         assert(isequal(system.control.ens_weights,system.control.catalog(:,3)));
         calls=calls+1;
         traj=point;
         fid=[sum(point) sum(point.^2)];
+
     end
 
 end

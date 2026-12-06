@@ -1,5 +1,5 @@
 # test_hades_plot
 
-A recording objective peaks at the first trial. The next extension must be rejected, and panel requests may accompany the accepted point but not either finite-difference probe or the rejected extension. This is a callback-contract test: it never opens a figure or relies on rendered pixels.
+A quadratic recording objective distinguishes the first accepted point, second accepted point, and rejected extension. The two training panels must precede the terminal full-ensemble panel. A real robustness histogram must display only the active case when its transfer is exactly zero.
 
 Run with `run_test('optimcon/hades_plot')`.

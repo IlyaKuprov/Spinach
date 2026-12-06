@@ -35,12 +35,23 @@ ref=[w'*sin(p*x) w'*(p.*cos(p*x)) -w'*(p.^2.*sin(p*x));...
 
 % Scale the physical quadrature without scaling the penalty
 for scale=[1 7]
+
+    % Compare the complete scalar derivative triplet
     control.ens_weights=@(c)scale*(2*c(:,3)-1);
     system=optimcon(spin_system,control);
     rng(71,'twister');
     [~,f,g,h]=grape_xy(x,system);
     result=test_close(result,'derivatives',[f(:) g(:) h(:)],ref,1e-12,0,'analytic rotation and penalty');
+
 end
+
+% Differentiate the weighted sine of the integrated two-slice pulse area
+dt=[0.3 0.7];
+control.pulse_dt=dt;
+system=optimcon(spin_system,control);
+[~,~,~,h]=grape_xy([x x],system);
+result=test_close(result,'physical Hessian',h(:,:,1),ref(1,3)*(dt.'*dt),1e-12,0,'mixed slice derivatives');
+result=test_close(result,'penalty Hessian',h(:,:,2),0.4*eye(2),1e-12,0,'separable mean square');
 
 end
 

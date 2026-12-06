@@ -12,7 +12,7 @@
 function result=test_rf_gain()
 
 % Declare the test
-result=new_test_result('optimcon/rf_gain','Complex RF gain',...
+result=new_test_result('optimcon/rf_gain','Time-dependent complex RF gain and its Jacobian',...
                        'Multiply each transverse RF channel by its local complex gain.');
 
 % Two times and two physical channels, including complete signal extinction
@@ -37,9 +37,12 @@ result=test_close(result,'real gain',rf_gain(w,ones(2)),w,0,0,...
 % Reject a missing gain row instead of broadcasting between different nuclei
 rejected=false;
 try
+
     rf_gain(w,gain(1,:));
 catch err
+
     rejected=contains(err.message,'one row per channel');
+
 end
 result=test_true(result,'malformed gain',rejected,...
                  'A separate complex gain is required for every channel and node.');

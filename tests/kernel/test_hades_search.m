@@ -14,8 +14,12 @@ function result=test_hades_search()
 % Preserve the caller's random stream across setup and sampling
 state=rng;
 restore_rng=onCleanup(@()rng(state));
+
+% Register the regression
 result=new_test_result('optimcon/hades_search','Strict integer line search',...
                        'Check trial coordinates and the accepted multiple on three objectives.');
+
+% Construct the uncompiled control problem
 [spin_system,control]=hades_fixture();
 
 % Use one search from the origin with no disjoint ensemble evaluations
@@ -43,15 +47,20 @@ end
 
     % Keep the central difference slope at one for all three objectives
     function [traj,fid]=objective(point,~)
+
         calls=calls+1;
         points(calls)=point;
         traj=point;
         fid=point;
         if k==2
+
             fid=min(point,1.5*step);
         elseif (k==3)&&(point>control.hades_sigma)
+
             fid=-point;
+
         end
+
     end
 
 end

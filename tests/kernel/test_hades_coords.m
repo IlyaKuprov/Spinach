@@ -44,7 +44,10 @@ control.distortion={@physical_field};
 system=optimcon(spin_system,control);
 rng(71,'twister');
 [x,data]=fmaxnewton(system,@grape_phase,[0.3 0.4 0.5]);
-waveform=[cos(x); sin(x)].*control.amplitudes;
+
+% Apply the calibrated gain explicitly in the independent Cartesian reference
+system.control.distortion={@no_dist};
+waveform=2*[cos(x); sin(x)].*control.amplitudes;
 [~,ref]=grape_xy(waveform,system);
 result=test_close(result,'phase overlap',data.fx_sep_pen,ref,1e-12,0,'physical Cartesian pulse');
 result=test_true(result,'phase shape',isequal(size(x),[1 3]),'one row of phases');
@@ -56,6 +59,7 @@ function w=physical_field(w)
 
 % Every phase rotation preserves the calibrated amplitude envelope
 assert(norm(vecnorm(w)-3*[0.2 0.4 0.6])<1e-12,'distortion received incorrect power');
+w=2*w;
 
 end
 

@@ -18,8 +18,8 @@ result=new_test_result('optimcon/ens_weight_traj',...
                        'Weighted state trajectories',...
                        'Checks individual and averaged Hilbert and Liouville trajectories against rotations at every slice.');
 
-% Construct the uncompiled control problem
-[spin_system,control]=hades_fixture();
+% Request parallel coverage without replacing the caller's pool
+[spin_system,control,pool_guard]=hades_fixture(); %#ok<ASGLU>
 
 % Use two distinct active powers and a worker block with no active cases
 control=rmfield(control,{'hades_length','hades_sigma','hades_step'});
@@ -34,12 +34,16 @@ for k=1:2
 
     % Vectorise the same physical density and commutator for the second calculation
     if k==2
+
         spin_system.bas.formalism='zeeman-liouv';
         control.operators={kron(speye(2),S.y)-kron(S.y.',speye(2))};
         control.drifts={{sparse(4,4)}};
         control.rho_init={control.rho_init{1}(:)};
         control.rho_targ={control.rho_targ{1}(:)};
+
     end
+
+    % Collect individual paths and their weighted average
     system=optimcon(spin_system,control);
     rng(71,'twister');
     system.control.return_traj=true;
@@ -49,25 +53,51 @@ for k=1:2
     result=test_true(result,'inactive cases',isequal(size(paths),[4 1])&&...
                      all(cellfun(@isempty,paths(3:4))),'inactive catalogue rows remain empty');
 
+    % Count nodes in the native matrix-list or vector-stack representation
+    if k==1
+
+        node_count=@(p)numel(p.forward);
+
+    else
+
+        node_count=@(p)size(p.forward,2);
+
+    end
+    result=test_true(result,'one average',isscalar(average),'one collapsed ensemble trajectory');
+    result=test_close(result,'node count',cellfun(node_count,[paths(1:2);average(:)]),...
+                      repmat(numel(theta),3,1),0,0,'initial state and each propagated node');
+
     % Compare the complete trajectory with the exact rotated density matrices
     for t=1:numel(theta)
+
         mean_state=zeros(2);
         for n=1:2
+
             rho=sqrt(2)*(cos(n*theta(t))*S.z+sin(n*theta(t))*S.x);
             mean_state=mean_state+(2*n-1)*rho/4;
             if k==1
+
                 obs=paths{n}.forward{t};
+
             else
+
                 obs=reshape(paths{n}.forward(:,t),2,2);
+
             end
             result=test_close(result,'individual state',obs,rho,1e-12,0,'analytic rotation');
+
         end
         if k==1
+
             obs=average{1}.forward{t};
+
         else
+
             obs=reshape(average{1}.forward(:,t),2,2);
+
         end
         result=test_close(result,'mean state',obs,mean_state,1e-12,0,'normalised physical weights');
+
     end
 
     % Suppress storage even when requesting the average reduction

@@ -1,6 +1,6 @@
 # Alanine powder and RF quadratures
 
-Lindale, Sarkar, and Reif, [arXiv:2612.01801v1](https://arxiv.org/abs/2612.01801v1), used these tables from the authors’ [SPINFORGE Reference directory](https://github.com/jacoblindale-dotcom/SPIN_FORGE/tree/a119534a1c761388fa780ba47aebd3a989f97158/SpinForge/Reference). Supply the original text files in this directory; the examples do not download them. Paths below are relative to that upstream checkout.
+Lindale, Sarkar, and Reif, [arXiv:2612.01801v1](https://arxiv.org/abs/2612.01801v1), used these tables from the authors’ [SPINFORGE Reference directory](https://github.com/jacoblindale-dotcom/SPIN_FORGE/tree/a119534a1c761388fa780ba47aebd3a989f97158/SpinForge/Reference). These original text files are bundled here unchanged; the examples do not download them. Paths below are relative to that upstream checkout.
 
 | Upstream path | Bytes |
 |---|---:|

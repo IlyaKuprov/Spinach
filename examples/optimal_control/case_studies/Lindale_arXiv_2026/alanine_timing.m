@@ -19,6 +19,9 @@
 %
 % Run under an external one-hour wall-clock limit on Elminster.
 %
+% Powder and RF tables: https://github.com/jacoblindale-dotcom/SPIN_FORGE
+% at a119534; data/README.md lists the original filenames.
+%
 % talos@spindynamics.org
 
 function data=alanine_timing()

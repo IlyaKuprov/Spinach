@@ -14,10 +14,13 @@
 %                 probe rise time, and the rotor-dependent transmit gain
 %   guess_hz    - initial four-row Cartesian input waveform, in Hz
 %
-% The alanine tensors and passive ZYZ frames are from SPINFORGE (see
-% data/README.md). The native secular proton-proton flip-flop coefficient
-% is twice that used in the deposited model. Here the native Hamiltonian
-% is retained and one rotor angle drives the spin and the RF field map.
+% Data: Lindale, Sarkar, and Reif, arXiv:2612.01801v1, SPINFORGE
+% (https://github.com/jacoblindale-dotcom/SPIN_FORGE, commit a119534).
+% Original powder file: ref_rep3_25.txt. For ref_0p7u_8p_ and
+% ref_0p7a_64p_, the five suffixes are Hxfit.txt, Hyfit.txt,
+% Cxfit.txt, Cyfit.txt, and weights.txt (see data/README.md).
+% The native Spinach secular proton-proton flip-flop coefficient
+% is twice that of the deposited SPINFORGE model.
 %
 % talos@spindynamics.org
 
@@ -123,7 +126,6 @@ ncoil=numel(coil_weights);
 [H,Q]=hamiltonian(spin_system);
 tilt=euler2dcm(0,-acos(1/sqrt(3)),0);
 control.drifts=cell(1,size(powder,1)*nphase);
-flip_scale=1;  % Native secular flip-flops; 0.5 gives the SPINFORGE convention
 for n=1:size(powder,1)
 
     % Convert the tabulated passive crystallite frame to active ZYZ
@@ -134,8 +136,7 @@ for n=1:size(powder,1)
         stack=cell(1,nticks);
         for k=1:nticks
             angles=dcm2euler(tilt*euler2dcm(0,0,phases(j)+ticks(k))*R);
-            drift=full(H+orientation(Q,angles));
-            stack{k}=flip_scale*drift+(1-flip_scale)*diag(diag(drift));
+            stack{k}=full(H+orientation(Q,angles));
         end
         control.drifts{j+nphase*(n-1)}=stack(nodes);
 

@@ -19,6 +19,9 @@
 %                traces [seconds,raw transfer], full-ensemble final
 %                scores in HADES/LBFGS order, and optimiser reports
 %
+% Powder and RF tables: https://github.com/jacoblindale-dotcom/SPIN_FORGE
+% at a119534; data/README.md lists the original filenames.
+%
 % talos@spindynamics.org
 
 function result=alanine_compare(coil,offsets,iterations,workers)

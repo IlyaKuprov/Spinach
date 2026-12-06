@@ -16,6 +16,9 @@
 % c_ppm      - carbon transmitter-shift row vector in ppm
 % fig        - figure with the nine trained shift pairs marked
 %
+% Powder and RF tables: https://github.com/jacoblindale-dotcom/SPIN_FORGE
+% at a119534; data/README.md lists the original filenames.
+%
 % talos@spindynamics.org
 
 function [raw,relative,h_ppm,c_ppm,fig]=alanine_cs_map(pulse_hz)

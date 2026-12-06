@@ -6,12 +6,12 @@
 % shift pairs are included.
 %
 % Spinach LBFGS-GRAPE replaces the SIMPSON CG-GRAPE of the paper. Both
-% curves show the transfer on the same fixed monitor set: the central
-% shift pair, all crystallites and rotor phases, and half of the outer
-% coil layer. HADES evaluates it during the fit; the pulses of all LBFGS
-% gradient evaluations, rejected line search trials included, are scored
-% on it afterwards, off the clock. The powder and RF tables, and the
-% differences from the deposited SPINFORGE model, are in data/README.md.
+% optimisers start from the same pulse and report their progress to the
+% console. The fixed monitor set of HADES is the central shift pair, all
+% crystallites and rotor phases, and half of the outer coil layer. The
+% transfers of both final pulses on the complete ensemble are printed at
+% the end. The powder and RF tables, and the differences from the
+% deposited SPINFORGE model, are in data/README.md.
 %
 % Only the first 80 min of the HADES fit were run on 64 workers: 1230 of
 % 3000 iterations, about 3.9 s each, with best monitor transfer 18.1%.
@@ -213,21 +213,9 @@ control.hades_length=15;
 control.hades_sigma=250;
 control.hades_step=0.01*norm(guess_hz(:));
 
-% Compile the HADES problem and its fixed monitor
+% Run HADES from the starting pulse
 hades=optimcon(spin_system,control);
-weights=hades.control.ens_weights;
-check_weights=weights.*hades.control.hades_check;
-batch=(weights>0)&(hades.control.hades_groups==1);
-fprintf('Full ensemble: %d cases; one HADES batch: %d; monitor: %d.\n',...
-        nnz(weights),nnz(batch),nnz(check_weights));
-
-% Run HADES, recording every monitor evaluation against the wall clock
-hades_trace=zeros(0,2);
-fit_clock=tic;
-[~,hades_data]=fmaxnewton(hades,@record_check,guess_hz);
-
-% The starting pulse exists at time zero, its score is measured later
-hades_trace(1,1)=0;
+[~,hades_data]=fmaxnewton(hades,@grape_xy,guess_hz);
 
 % Same starting pulse for LBFGS, in well-scaled coordinates
 control=rmfield(control,{'hades_groups','hades_check','hades_sigma',...
@@ -237,70 +225,12 @@ control.pwr_levels=2*pi*scale_hz;
 control.method='lbfgs';
 control.max_iter=50;
 lbfgs=optimcon(spin_system,control);
-
-% Run LBFGS, keeping the time and the pulse of every gradient evaluation
-pulses={};
-stamps=[];
-fit_clock=tic;
-lbfgs_hz=scale_hz*fmaxnewton(lbfgs,@record_trial,guess_hz/scale_hz);
-
-% Score those pulses on the HADES monitor after the clock has stopped
-monitor=hades;
-monitor.control.ens_weights=check_weights;
-lbfgs_trace=zeros(numel(pulses)+1,2);
-lbfgs_trace(1,:)=hades_trace(1,:);
-for n=1:numel(pulses)
-    [~,value]=grape_xy(pulses{n},monitor);
-    lbfgs_trace(n+1,:)=[stamps(n) value(1)];
-end
+lbfgs_pulse=fmaxnewton(lbfgs,@grape_xy,guess_hz/scale_hz);
 
 % Report both final pulses on the complete physical ensemble
-[~,value]=grape_xy(lbfgs_hz/scale_hz,lbfgs);
+[~,value]=grape_xy(lbfgs_pulse,lbfgs);
 fprintf('Final full-ensemble transfer: HADES %.4f%%, LBFGS %.4f%%.\n',...
         100*hades_data.fx_sep_pen(1),100*value(1));
-
-% Plot the monitor transfer against wall time for each optimiser
-kfigure();
-plot(hades_trace(:,1)/3600,100*hades_trace(:,2),'.-');
-hold on;
-plot(lbfgs_trace(:,1)/3600,100*lbfgs_trace(:,2),'.-');
-kxlabel('Optimisation wall time, hours');
-kylabel('Monitor transfer efficiency (percent)');
-klegend({'HADES','LBFGS-GRAPE'},'Location','best');
-kgrid();
-
-    % HADES objective that also records the monitor trace
-    function [traj,fid]=record_check(w,system)
-
-        % Forward-only GRAPE on the support chosen by the optimiser
-        [traj,fid]=grape_xy(w,system);
-
-        % Only monitor evaluations contribute a trace point
-        if isequal(system.control.ens_weights,check_weights)
-            hades_trace(end+1,:)=[toc(fit_clock) fid(1)];
-        end
-
-    end
-
-    % LBFGS objective that also keeps its gradient evaluations
-    function [traj,fid,grad]=record_trial(w,system)
-
-        % Preserve the derivative order requested by the optimiser
-        if nargout>2
-
-            % Differentiate, then keep the time and the physical pulse
-            [traj,fid,grad]=grape_xy(w,system);
-            stamps(end+1)=toc(fit_clock);
-            pulses{end+1}=scale_hz*w;
-
-        else
-
-            % Score the trial without derivatives
-            [traj,fid]=grape_xy(w,system);
-
-        end
-
-    end
 
 end
 

@@ -6,7 +6,8 @@
 % the reported final transfer uses all nine members. This is a small
 % demonstration of the method, not a reproduction of the alanine study.
 % The stopping test uses gains in the best fixed-set score, whereas the
-% trace and final pulse show the current accepted solution.
+% returned pulse is the current accepted solution; the console reports
+% both at every check.
 %
 % Calculation time: 4 min 3 s on one process worker, including pool startup.
 %
@@ -65,43 +66,21 @@ spin_system=optimcon(spin_system,control);
 % Start from a weak positive y pulse and a repeatable batch/probe sequence
 guess=[zeros(1,4);0.25*ones(1,4)];
 rng(7,'twister');
-check_weights=spin_system.control.ens_weights.*spin_system.control.hades_check;
-monitor=[];
-[pulse,data]=fmaxnewton(spin_system,@record_check,guess);
+[pulse,data]=fmaxnewton(spin_system,@grape_xy,guess);
 
-% Report the returned pulse, not the best historical monitor score
+% Report the returned pulse on all nine ensemble members
 [~,full_score]=grape_xy(pulse,spin_system);
-fprintf('%d iterations, %d checks: corner monitor %.12f, full weighted transfer %.12f\n',...
-        data.count.iter,numel(monitor),monitor(end),full_score(1));
+fprintf('%d iterations: full weighted transfer %.12f\n',...
+        data.count.iter,full_score(1));
 
-% Plot the measured fixed-set trace and the corresponding nominal RF pulse
+% Plot the nominal RF pulse
 kfigure();
-subplot(2,1,1);
-plot((0:(numel(monitor)-1))*control.hades_length,monitor);
-kxlabel('HADES iteration');
-kylabel('Corner transfer');
-kgrid();
-subplot(2,1,2);
 edges=[0 cumsum(control.pulse_dt)];
 stairs(1e6*edges,nominal_hz*pulse(:,[1:end end]).');
 kxlabel('Time (microseconds)');
 kylabel('Nominal RF (Hz)');
 klegend({'x','y'});
 kgrid();
-
-    % Record existing monitor evaluations without propagating any extra cases
-    function [traj,fidelity]=record_check(w,system)
-
-        % Forward-only GRAPE on the support chosen by the optimiser
-        [traj,fidelity]=grape_xy(w,system);
-        if isequal(system.control.ens_weights,check_weights)
-
-            % Only the four-corner support contributes to the plotted trace
-            monitor(end+1)=fidelity(1);
-
-        end
-
-    end
 
 end
 

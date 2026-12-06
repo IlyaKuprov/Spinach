@@ -18,7 +18,8 @@
 %
 %      gradient     -  cooperative fidelity gradient
 %
-% Note: only phase-modulated point-to-point transformations are supported.
+% Note: only phase-modulated point-to-point transformations with uniform
+% ensemble weights are supported. This objective does not support HADES.
 % The control.freeze mask uses the same two row blocks as phi_profile;
 % each pulse freezes its own phase coordinates. An empty mask freezes none.
 %

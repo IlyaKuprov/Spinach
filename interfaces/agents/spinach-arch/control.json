@@ -138,7 +138,7 @@
     "contracts": [
       "fmaxnewton(spin_system,cost_function,guess) vectorises the guess internally and returns its original shape. objeval reshapes trial points for the callback and maximises fidelity(1)-sum(fidelity(2:end)), with the same subtraction for gradient and Hessian channels.",
       "'lbfgs' and 'rbfgs' use gradient history; 'rbfgs' forms and regularises a BFGS curvature matrix. 'newton' and 'goodwin' request the objective Hessian and regularise its negative on the unfrozen subspace. A zero-iteration request evaluates the value without taking a step.",
-      "HADES requires an explicit batch length, central probe displacement, and initial base step. Two objective probes estimate directional slope and curvature on one batch; ADAM and a strict integer line search move only unfrozen coordinates. The fixed-set monitor controls stopping, and the returned point is evaluated on the original weighted ensemble."
+      "Positive HADES iteration counts require an explicit batch length, central probe displacement, and initial base step. Two objective probes estimate directional slope and curvature on one batch; ADAM and a strict integer line search move only unfrozen coordinates. The fixed-set monitor controls stopping, and the returned point is evaluated on the original weighted ensemble."
     ],
     "change_guidance": [
       "Apply initial gradient and ascent-direction checks to the assembled, unfrozen objective, not to one physics or penalty term. Preserve that maximisation sign in bracketing, sectioning, and curvature updates; test a concave objective and opposing derivative contributions."

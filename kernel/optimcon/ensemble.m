@@ -51,7 +51,9 @@ control.return_traj=isfield(control,'return_traj')&&control.return_traj;
 
 % Leave client-side sampling maps off the workers
 if isfield(control,'hades_groups')
+
     control=rmfield(control,{'hades_groups','hades_check'});
+
 end
 
 % Filter the existing worker assignments without moving any drift generators
@@ -71,9 +73,11 @@ control.worker_cases=mat2cell(1:numel(order),1,cellfun(@numel,cases))';
 used=false(size(control.distortion,1),1);
 used(control.catalog(:,6))=true;
 if ~all(used)
+
     row_map=cumsum(used);
     control.catalog(:,6)=row_map(control.catalog(:,6));
     control.distortion=control.distortion(used,:);
+
 end
 n_outputs=max(nargout,2);
 
@@ -104,7 +108,8 @@ if ismember('average',control.traj_opts)
     end
     traj_data={struct('forward',{(1/mass)*ave_traj})};
 else
-    traj_data=cell(numel(active),1); traj_data(order)=results.traj;
+    traj_data=cell(numel(active),1);
+    traj_data(order)=results.traj;
 end
 
 % Ensemble averages of fidelity, gradient, and Hessian
@@ -122,7 +127,9 @@ if ~isempty(spin_system.control.plotting)
     % Plot raw active cases or the single averaged trajectory
     plot_traj=traj_data;
     if ~ismember('average',control.traj_opts)
+
         plot_traj=plot_traj(active);
+
     end
 
     % With or without instrumental distortions

@@ -18,7 +18,7 @@
 %   control      - live client-side control structure
 %
 %   block        - index of the case block, into the cell array
-%                  control.worker_cases (active rows in the packed catalog)
+%                  control.worker_cases (active rows in the packed catalogue)
 %
 %   waveform     - normalised input control coefficients,
 %                  [ncontrols x nsteps]
@@ -77,7 +77,9 @@ switch spin_system.bas.formalism
 end
 
 % Cases of this block, waveform dimensions, and offset ensemble size
-my_cases=control.worker_cases{block}; n_mine=numel(my_cases); catalog=control.catalog;
+my_cases=control.worker_cases{block};
+n_mine=numel(my_cases);
+catalog=control.catalog;
 ncont=size(waveform,1); nsteps=size(waveform,2); off_ens_sizes=cellfun(@numel,control.offsets);
 
 % Preallocate block outputs, derivative buffers only when requested

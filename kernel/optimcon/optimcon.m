@@ -887,12 +887,15 @@ if strcmp(spin_system.control.method,'hades')
 
     % Consume the stochastic search parameters
     for name={'hades_length','hades_sigma','hades_step'}
+
         key=name{1};
         if isfield(control,key)
+
             spin_system.control.(key)=double(control.(key));
             control=rmfield(control,key);
         elseif spin_system.control.max_iter>0
             error('control.%s is required for positive HADES iteration counts.',key);
+
         end
     end
 
@@ -904,7 +907,9 @@ else
         % Input validation
         if (~isnumeric(control.tol_x))||(~isreal(control.tol_x))||...
            (~isscalar(control.tol_x))||(control.tol_x<0)
+
             error('control.tol_x must be a non-negative real scalar.');
+
         end
 
         % Absorb the spec
@@ -928,7 +933,9 @@ else
         % Input validation
         if (~isnumeric(control.tol_g))||(~isreal(control.tol_g))||...
            (~isscalar(control.tol_g))||(control.tol_g<0)
+
             error('control.tol_g must be a non-negative real scalar.');
+
         end
 
         % Absorb the spec
@@ -1452,7 +1459,9 @@ if (~isempty(spin_system.control.plotting))&&...
     % A HADES frame must contain a plotted diagnostic, not just a trajectory request
     if strcmp(spin_system.control.method,'hades')&&...
        isempty(setdiff(spin_system.control.plotting,{'trajectory','time_by_slice'}))
+
         error('HADES video_file requires at least one diagnostic plot panel.');
+
     end
 
     % Absorb the video file name
@@ -1493,6 +1502,7 @@ spin_system.control.reg_max_cond=eps()^(-1/3)/(2*pi);  % RFO: max condition numb
 
 % HADES parameters from Lindale et al., arXiv:2612.01801, and the accompanying SPINFORGE code
 if strcmp(spin_system.control.method,'hades')&&(spin_system.control.max_iter>0)
+
     spin_system.control.hades_fraction=0.2;                % Paper, Section 2.4
     spin_system.control.hades_beta1=0.1^(1/spin_system.control.hades_length); % Paper, Section 4.2
     spin_system.control.hades_beta2=0.99;                  % Paper, Section 4.2
@@ -1506,6 +1516,7 @@ if strcmp(spin_system.control.method,'hades')&&(spin_system.control.max_iter>0)
     spin_system.control.hades_trials=6;                    % SPINFORGE, first trial plus five
     spin_system.control.hades_window=100;                  % SPINFORGE minimum monitor window
     spin_system.control.hades_gain=0.01;                   % SPINFORGE, one percent of total gain
+
 end
 
 % Accept pulse sequence parameters
@@ -1529,15 +1540,19 @@ end
 % Compile quadrature weights on the catalogue actually selected by the budget
 catalog=spin_system.control.catalog;
 if isfield(control,'ens_weights')
+
     weights=control.ens_weights(catalog);
     control=rmfield(control,'ens_weights');
     if (~isnumeric(weights))||(~isreal(weights))||(~isequal(size(weights),[n_cases 1]))||...
        any(~isfinite(weights))||any(weights<0)||(~any(weights>0))||(~isfinite(sum(double(weights))))
+
         error('control.ens_weights must return a nonnegative finite column with positive finite total mass.');
+
     end
     weights=double(weights);
 else
     weights=ones(n_cases,1);
+
 end
 spin_system.control.ens_weights=weights;
 
@@ -1546,29 +1561,39 @@ if strcmp(spin_system.control.method,'hades')
 
     % Group zero is reserved for cases excluded from all training batches
     if isfield(control,'hades_groups')
+
         groups=control.hades_groups(catalog);
         control=rmfield(control,'hades_groups');
         if (~isnumeric(groups))||(~isreal(groups))||(~isequal(size(groups),[n_cases 1]))||...
            any(~isfinite(groups))||any(groups<0)||any(groups~=fix(groups))
+
             error('control.hades_groups must return a column of nonnegative finite integers.');
+
         end
     else
         groups=ones(n_cases,1);
+
     end
     if ~any((groups>0)&(weights>0))
+
         error('control.hades_groups has no training group with positive mass.');
+
     end
     spin_system.control.hades_groups=groups;
 
     % Evaluate the monitor on the same support at every check
     if isfield(control,'hades_check')
+
         check=control.hades_check(catalog);
         control=rmfield(control,'hades_check');
         if (~islogical(check))||(~isequal(size(check),[n_cases 1]))||(~any(check&(weights>0)))
+
             error('control.hades_check must return a logical column selecting positive mass.');
+
         end
     else
         check=true(n_cases,1);
+
     end
     spin_system.control.hades_check=check;
 
@@ -1577,10 +1602,14 @@ end
 % Catch unparsed fields
 unparsed=fieldnames(control);
 if ~isempty(unparsed)
+
     for n=1:numel(unparsed)
+
         report(spin_system,['ERROR: unrecognised or mismatched option - ' unparsed{n}]);
+
     end
     error('there are problems with the control structure.');
+
 end
 
 % Report the weighted full-ensemble size
@@ -1619,6 +1648,7 @@ if strcmp(spin_system.control.method,'hades')
 
     % A single full group already has the ordinary drift-sorted assignment
     if (nblocks>1)&&((~isscalar(counts))||(~all(training)))
+
         [~,~,strata]=unique(groups);
         strata(weights==0)=0;
         [strata,perm]=sort(strata(order));
@@ -1630,6 +1660,7 @@ if strcmp(spin_system.control.method,'hades')
         [owners,perm]=sort(owners);
         order=order(perm);
         block_sizes=accumarray(owners,1,[nblocks 1])';
+
     end
 
 end

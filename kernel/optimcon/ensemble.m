@@ -8,7 +8,7 @@
 %
 % Parameters:
 %
-%   waveform  - control coefficients for each control operator, rad/s
+%   waveform  - normalised coefficients for each control operator
 %
 % Outputs:
 %
@@ -209,4 +209,5 @@ end
 % 12-bore shotguns."
 %
 % https://doi.org/10.1016/0035-9203(82)90161-4
+
 

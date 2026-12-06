@@ -12,7 +12,7 @@ The cases are defined by the catalog built in `optimcon.m`: state-target pairs, 
 
 ## Inputs and constraints
 
-- `waveform`: real numeric control coefficients in rad/s, with `ncontrols` rows. It has `pulse_nsteps` columns for the rectangle integrator and `pulse_nsteps + 1` for the trapezium integrator. The wrapper checks type and shape but does not explicitly test sample finiteness.
+- `waveform`: real normalised control coefficients, multiplied by each case power in rad/s before distortion, with `ncontrols` rows. It has `pulse_nsteps` columns for the rectangle integrator and `pulse_nsteps + 1` for the trapezium integrator. The wrapper checks type and shape but does not explicitly test sample finiteness.
 - `spin_system`: spin system whose ensemble problem has been prepared by `optimcon.m`. The live `control.ens_weights` must be a finite, nonnegative numeric column in catalog order, with finite positive total mass. Rows with zero weight are omitted before waveform distortion and propagation; active rows remain with their original workers. If `control.return_traj` is absent, the wrapper sets it to `false`.
 
 Call on the same parallel pool that was open when `optimcon.m` ran. Inside a `parfor` body on a worker, where no pool is visible, `optimcon.m` must run in the same loop body; the ensemble cases are then evaluated serially on that worker. The function rejects a changed pool, modified frozen generators/operators, or a changed ensemble composition. A Hessian request requires the rectangle integrator and no waveform distortions.

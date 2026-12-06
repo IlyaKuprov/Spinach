@@ -20,8 +20,8 @@
 %   block        - index of the case block, into the cell array
 %                  control.worker_cases (active rows in the packed catalog)
 %
-%   waveform     - control coefficients for each control opera-
-%                  tor, [ncontrols x nsteps], rad/s
+%   waveform     - normalised input control coefficients,
+%                  [ncontrols x nsteps]
 %
 %   n_outputs    - number of outputs requested from ensemble.m,
 %                  2 for the fidelity, 3 for the gradient, 4 for
@@ -215,4 +215,5 @@ end
 % complaining about it, and everyone else believes them.
 %
 % Ilya Kuprov
+
 

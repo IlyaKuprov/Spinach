@@ -17,7 +17,7 @@ Offsets are supplied in Hz and enter the drift as angular-frequency terms `2*pi*
 - `grad`: weight-summed case gradients, a `(ncontrols*nsteps) x 1` column when requested.
 - `hess`: weight-summed case Hessians, flattened as a `((ncontrols*nsteps)^2) x 1` column when requested.
 
-The waveform is real numeric, in rad/s, with `ncontrols` rows and `pulse_nsteps` columns for the rectangle integrator or one extra column for the trapezium integrator. The implementation checks type and shape but does not explicitly test sample finiteness. Hessians are supported only with the rectangle integrator and no waveform distortions. The Hessian pullback accounts for phase cycling and power scaling; frozen input coordinates have zero rows and columns.
+The input waveform is real numeric, in normalised control units, with `ncontrols` rows and `pulse_nsteps` columns for the rectangle integrator or one extra column for the trapezium integrator. The implementation checks type and shape but does not explicitly test sample finiteness. Hessians are supported only with the rectangle integrator and no waveform distortions. The Hessian pullback accounts for phase cycling and power scaling; frozen input coordinates have zero rows and columns.
 
 ## Inputs
 

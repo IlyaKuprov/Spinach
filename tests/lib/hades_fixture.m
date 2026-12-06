@@ -10,7 +10,11 @@
 
 function [spin_system,control]=hades_fixture()
 
-% Reuse the current pool or bound the test pool size
+% Exercise multi-worker reductions regardless of the preceding test's pool
+pool=gcp('nocreate');
+if (~isempty(pool))&&(pool.NumWorkers==1)
+    delete(pool);
+end
 if isempty(gcp('nocreate'))
     parpool('Processes',2);
 end

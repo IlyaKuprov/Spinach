@@ -1617,8 +1617,8 @@ if strcmp(spin_system.control.method,'hades')
                                numel(counts),min(counts),max(counts),...
                                ceil(min(counts)/nblocks),ceil(max(counts)/nblocks)));
 
-    % Split each drift-sorted stratum at its rounded equal-load boundaries
-    if nblocks>1
+    % A single full group already has the ordinary drift-sorted assignment
+    if (nblocks>1)&&((~isscalar(counts))||(~all(training)))
         [~,~,strata]=unique(groups);
         strata(weights==0)=0;
         [strata,perm]=sort(strata(order));

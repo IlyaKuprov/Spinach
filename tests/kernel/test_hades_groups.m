@@ -21,6 +21,19 @@ result=new_test_result('optimcon/hades_groups',...
 % Construct the uncompiled control problem
 [spin_system,control]=hades_fixture();
 
+% Check the default group with idle workers, one case per worker, and larger blocks
+for n=[1 2 5]
+    control.pwr_levels=1:n;
+    system=optimcon(spin_system,control);
+    owners=system.control.worker_cases;
+    counts=cellfun(@numel,owners);
+    result=test_true(result,'default group',numel(owners)>=2&&max(counts)-min(counts)<=1&&...
+                     isequal(sort([owners{:}]),1:n),'balanced assignments on a multi-worker pool');
+    [~,fidelity]=grape_xy(0.1,system);
+    result=test_close(result,'default group transfer',fidelity(1),mean(sin(0.1*(1:n))),...
+                      1e-12,0,'mean of independent one-spin rotations');
+end
+
 % Correlate eight distinct drifts and powers before taking a six-case budget
 control.pwr_levels=1:8;
 control.drifts=cell(1,8);

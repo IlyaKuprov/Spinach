@@ -8,7 +8,8 @@
 % first difference; the optimiser still accepts steps on the
 % unsmoothed overlap. The plot shows endpoints, not paths.
 %
-% Calculation time: about 45 seconds including local pool startup.
+% Calculation time: about 45 seconds in MATLAB R2026b, including
+% local one-worker pool startup.
 %
 % talos@spindynamics.org
 
@@ -75,11 +76,13 @@ for n=1:3
 
     % Change only the probe scale between the two HADES runs
     if n>1
+
         control.method='hades';
         control.hades_length=10;
         control.hades_sigma=sigma(n-1)/angle_scale;
         control.hades_step=1/angle_scale;
         oc_system=optimcon(spin_system,control);
+
     end
 
     % Start each optimiser from the same waveform and RNG state
@@ -124,7 +127,7 @@ end
 kxlabel('Nominal x-pulse flip angle (degrees)');
 kylabel('Nominal y-pulse flip angle (degrees)');
 ktitle('Weighted proton excitation overlap');
-colorbar();
+kcolourbar('Weighted proton excitation overlap');
 clim([-1 1]);
 klegend(dots,[{'Common start'} labels],'Location','southwest');
 

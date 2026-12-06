@@ -14,13 +14,20 @@
 %                 probe rise time, and the rotor-dependent transmit gain
 %   guess_hz    - initial four-row Cartesian input waveform, in Hz
 %
-% Data: Lindale, Sarkar, and Reif, arXiv:2612.01801v1, SPINFORGE
-% (https://github.com/jacoblindale-dotcom/SPIN_FORGE, commit a119534).
-% Original powder file: ref_rep3_25.txt. For ref_0p7u_8p_ and
-% ref_0p7a_64p_, the five suffixes are Hxfit.txt, Hyfit.txt,
-% Cxfit.txt, Cyfit.txt, and weights.txt (see data/README.md).
-% The native Spinach secular proton-proton flip-flop coefficient
-% is twice that of the deposited SPINFORGE model.
+% Powder and RF quadratures: see data/README.md.
+%
+% Spinach follows the paper's three rotor phases and Table 1 training
+% populations (8/32 coil elements); the deposited code draws from six
+% phases and its 16-core rule uses 16/32 elements. Spinach divides by
+% active mass rather than the deposited fixed first-sixth coil denominator.
+% For 8p, the monitor coil mass is 0.2793478083, the Spinach 8-element
+% training mass is 0.5573156930, and the deposited 16-element mass is
+% 0.8896042484 (3.185 times its fixed denominator); the 64p training
+% and monitor masses coincide. Both Spinach fits start from the same
+% seed-generated pulse without the deposit's screening or conditional
+% retargeting. Spinach bounds RF smoothly, takes two GRAPE nodes per
+% step instead of three, and uses a native secular proton-proton
+% flip-flop coefficient twice that of the deposited SPINFORGE model.
 %
 % talos@spindynamics.org
 
@@ -72,12 +79,16 @@ for n=1:size(dd,1)
 
 end
 
-% Spinach housekeeping
+% Exact Zeeman-Hilbert basis
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
+
+% Spinach housekeeping
 spin_system=create(sys,inter);
-assert(poolsize()==workers,'Expected the requested process pool.');
 spin_system=basis(spin_system,bas);
+assert(poolsize()==workers,'Expected the requested process pool.');
+
+% Select the high-field NMR frame
 spin_system=assume(spin_system,'nmr');
 
 % Four transverse control operators
@@ -107,7 +118,9 @@ coil_weights=readmatrix([stem 'weights.txt']);
 labels={'Hx','Hy','Cx','Cy'};
 fits=cell(1,4);
 for k=1:4
+
     fits{k}=readmatrix([stem labels{k} 'fit.txt']);
+
 end
 
 % Rotor phases on the RF grid, including the final endpoint
@@ -135,8 +148,10 @@ for n=1:size(powder,1)
         % Build one rotor period and tile it across the pulse
         stack=cell(1,nticks);
         for k=1:nticks
+
             angles=dcm2euler(tilt*euler2dcm(0,0,phases(j)+ticks(k))*R);
             stack{k}=full(H+orientation(Q,angles));
+
         end
         control.drifts{j+nphase*(n-1)}=stack(nodes);
 
@@ -153,18 +168,24 @@ control.distortion=cell(ncoil*nphase,3);
 control.distortion(:,1)={@(w)amp_tanh(w,limits)};
 control.distortion(:,2)={@(w)firf(w,impulse)};
 
-% Apply the measured complex transmit gain at the matching rotor phase
+% Apply the fitted complex transmit gain at the matching rotor phase
 for j=1:nphase
 
     % The four fits tabulate sinusoid amplitude, phase in radians, and DC component
     field=cell(1,4);
     for k=1:4
+
         field{k}=-(fits{k}(:,1).*sin(phases(j)+ticks(nodes)+fits{k}(:,2))+fits{k}(:,3));
+
     end
+
+    % Assemble the two complex channel gains for each volume element
     for k=1:ncoil
+
         gain=[complex(field{1}(k,:),field{2}(k,:));...
               complex(field{3}(k,:),field{4}(k,:))];
         control.distortion{k+ncoil*(j-1),3}=@(w)rf_gain(w,gain);
+
     end
 
 end
@@ -176,15 +197,19 @@ coil_phase=@(C)1+floor((C(:,6)-1)/ncoil);
 control.ens_weights=@(C)powder_weights(1+floor((C(:,2)-1)/nphase)).*...
                         coil_weights(coil_id(C)).*(drift_phase(C)==coil_phase(C));
 
-% Table 1 coil counts for training; half the outer layer for monitoring
+% Train on the Table 1 coil populations grouped by phase and shift
 ntrain=8;
 if strcmp(coil,'0p7a_64p')
+
     ntrain=32;
+
 end
+control.hades_groups=@(C)(drift_phase(C)+nphase*(C(:,4)-1)).*(coil_id(C)<=ntrain);
+
+% Monitor half the outer layer at the nearest-to-zero shift pair
 [~,h_centre]=min(abs(offsets{1}));
 [~,c_centre]=min(abs(offsets{2}));
 centre=h_centre+numel(offsets{1})*(c_centre-1);
-control.hades_groups=@(C)(drift_phase(C)+nphase*(C(:,4)-1)).*(coil_id(C)<=ntrain);
 control.hades_check=@(C)(C(:,4)==centre)&(coil_id(C)<=ncoil/6);
 
 % Seed both methods with the same Cartesian input interpolated from 2 us knots

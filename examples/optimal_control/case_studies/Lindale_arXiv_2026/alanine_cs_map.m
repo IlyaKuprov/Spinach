@@ -2,8 +2,10 @@
 % carbon transfer in L-alanine, as in Lindale, Sarkar, and Reif,
 % arXiv:2612.01801v1, Section 2.5 and Fig. 4A. Evaluate a supplied
 % Spinach pulse on the 64-point adaptive coil map with all powder,
-% spatial, and paired rotor-phase weights. This uses the benchmark
-% model from alanine_mas, not the authors' waveform or propagator.
+% spatial, and paired rotor-phase weights. This uses the 120 us
+% alanine_mas benchmark with a 0.5 us probe response, not the
+% authors' waveform, propagator, or Fig. 4's 0.4 us rise time.
+% The 29-by-29 scan is a chosen discretisation.
 %
 %          [raw,relative,h_ppm,c_ppm,fig]=alanine_cs_map(pulse_hz)
 %
@@ -14,29 +16,26 @@
 %              no grid point has positive transfer
 % h_ppm      - proton transmitter-shift row vector in ppm
 % c_ppm      - carbon transmitter-shift row vector in ppm
-% fig        - figure with the nine trained shift pairs marked
+% fig        - figure with nine reference training offsets marked
 %
-% Powder and RF tables: https://github.com/jacoblindale-dotcom/SPIN_FORGE
-% at a119534; data/README.md lists the original filenames.
+% Powder and RF quadratures: see data/README.md.
 %
 % talos@spindynamics.org
 
 function [raw,relative,h_ppm,c_ppm,fig]=alanine_cs_map(pulse_hz)
 
-% Shift axes and the nine training points
+% Shift axes and the nine reference training offsets
 h_ppm=-7:0.5:7;
 c_ppm=-52.5:3.75:52.5;
 [c_train,h_train]=meshgrid([-7.5 0 7.5],[-1 0 1]);
 
-% Transmitter shifts add negative Zeeman offsets in Hz
-h_hz=-800*h_ppm;
-c_hz=-800*(10.7084/42.57747892)*c_ppm;
+% Calibrate signed Hz per ppm with a unit transmitter shift on each channel
+[spin_system,control]=alanine_mas('0p7a_64p',{1,1},64);
+h_hz=control.offsets{1}*h_ppm;
+c_hz=control.offsets{2}*c_ppm;
 
-% Compile one scalar shift pair on the adaptive coil map
-workers=64;
-[spin_system,control]=alanine_mas('0p7a_64p',{0,0},workers);
-assert(poolsize()==workers,'Expected the requested process pool.');
-control.plotting={};
+% Compile a single on-resonance pair before sweeping the live offsets
+control.offsets={0,0};
 spin_system=optimcon(spin_system,control);
 
 % Scan the live offset values without changing catalogue dimensions
@@ -65,7 +64,7 @@ if peak>0
 
 end
 
-% Plot the relative transfer and mark the training offsets
+% Plot the relative transfer and label the reference training offsets
 fig=kfigure();
 imagesc(c_ppm,h_ppm,relative,'AlphaData',isfinite(relative));
 set(gca,'YDir','normal');
@@ -76,11 +75,12 @@ if peak>0
 
 end
 hold on;
-plot(c_train(:),h_train(:),'k.','MarkerSize',12);
+markers=plot(c_train(:),h_train(:),'ko','MarkerFaceColor','w','MarkerSize',5);
 hold off;
 kxlabel('$^{13}$C transmitter shift (ppm)');
 kylabel('$^1$H transmitter shift (ppm)');
 kcolourbar('$\Phi/\max_{\rm grid}\Phi$');
+klegend(markers,{'Reference training offsets'},'Location','northoutside');
 
 end
 

@@ -17,10 +17,9 @@
 % fields are before/after MATLAB client counters in bytes, not peak
 % or worker-pool memory. Elsewhere they are NaN.
 %
-% Run under an external one-hour wall-clock limit on Elminster.
+% The Elminster benchmark used an external one-hour wall-clock limit.
 %
-% Powder and RF tables: https://github.com/jacoblindale-dotcom/SPIN_FORGE
-% at a119534; data/README.md lists the original filenames.
+% Powder and RF quadratures: see data/README.md.
 %
 % talos@spindynamics.org
 
@@ -40,8 +39,6 @@ for n=1:numel(coils)
     setup=tic;
     [spin_system,control,guess_hz]=alanine_mas(coils{n},offsets{n},workers);
     tier.pool_workers=poolsize();
-    assert(tier.pool_workers==workers,'Expected the requested process pool.');
-    control.plotting={};
     spin_system=optimcon(spin_system,control);
     tier.setup_s=toc(setup);
     tier.coil=coils{n};
@@ -85,20 +82,25 @@ for n=1:numel(coils)
 
         % Scale by the maximum load of a worker, not the total case count
         tier.full_grad_est_s=tier.full.seconds+...
-                         extra*tier.full.max_worker_cases/...
-                               tier.sample_grad.max_worker_cases;
+                             extra*tier.full.max_worker_cases/...
+                             tier.sample_grad.max_worker_cases;
 
     end
 
     % Measure the on-resonance full gradient while reserving 30 min for the last tier
     tier.full_grad=[];
     if (n==1)||((n==2)&&(toc(probe_clock)+tier.full_grad_est_s<30*60))
+
+        % Measure the full production gradient when the budget permits
         tier.full_grad=timed_eval(spin_system,guess_hz,weights,true);
         fprintf('Full gradient MEASURED: %.3f s (%d cases).\n',...
                 tier.full_grad.seconds,tier.full_grad.cases);
     else
+
+        % Report the extrapolation instead of running the full gradient
         fprintf('Full gradient ESTIMATE: %.3f s (%d cases).\n',...
                 tier.full_grad_est_s,tier.full.cases);
+
     end
 
     % Snapshot client memory before releasing this tier

@@ -1,4 +1,4 @@
-% Example Diels-Alder cycloaddition reaction settings: pentadiene 
+% Example Diels-Alder cycloaddition reaction settings: cyclopentadiene
 % (reactant), acrylonitrile (reactant), exo-norbornene (product),
 % endo-norbornene (product), and acetonitrile (solvent). Atom co-
 % ordinates and chemical shift anisotropies are pulled from a DFT
@@ -177,8 +177,8 @@ inter.equilibrium='zero';
 inter.rlx_keep='secular';
 inter.tau_c={ 5e-12 ... % Cyclopentadiene
              20e-12 ... % Acrylonitrile
-             50e-12 ... % Exo-norbornene carbonitrile
              50e-12 ... % Endo-norbornene carbonitrile
+             50e-12 ... % Exo-norbornene carbonitrile
               1e-12};   % Acetonitrile
 inter.r1_rates=cell(30,1); inter.r1_rates(:)={0};
 inter.r2_rates=cell(30,1); inter.r2_rates(:)={0};

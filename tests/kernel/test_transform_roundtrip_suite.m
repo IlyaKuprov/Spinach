@@ -59,6 +59,10 @@ result=test_close(result,'mat2axrh axiality',ax_back,2*eigvals(3)-(eigvals(1)+ei
 result=test_close(result,'mat2axrh rhombicity',rh_back,eigvals(2)-eigvals(1),1e-14,1e-14,...
                   'mat2axrh rhombicity is yy-xx in Mehring order');
 
+% Fix the Mehring ordering independently of the returned tensor parameters
+result=test_close(result,'mat2axrh principal values',eigvals,diag(M_ref),1e-14,1e-14,...
+                  'the diagonal reference has strictly increasing principal values');
+
 % Cartesian and irreducible spherical tensor representations are algebraic inverses
 T=[1 2 3;4 5 6;7 8 10];
 [r0,r1,r2]=mat2sphten(T);

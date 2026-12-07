@@ -11,7 +11,7 @@
 % Independent substances cannot acquire cross-substance coherences under
 % Hamiltonian, relaxation, or pulse action. Individual coils must have
 % support only in their hosting block. State constructors carry their substance concentrations;
-% unweighted detection vectors are constructed with coil_state.
+% detection vectors must not change when those concentrations are exchanged.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -60,6 +60,13 @@ for method={'exact'}
         end
     end
 end
+
+% Changing the substance populations must not change the detection amplitude
+swapped=s;
+swapped.chem.concs=fliplr(s.chem.concs);
+result=test_true(result,'unweighted detection',...
+                 isequal(coil_state(s,'L+',1),coil_state(swapped,'L+',1)),...
+                 'exchanging unequal concentrations must leave the coil unchanged');
 
 % Identity actions retain their selected block in both sparse formats
 for side={'left','right','acomm','comm'}

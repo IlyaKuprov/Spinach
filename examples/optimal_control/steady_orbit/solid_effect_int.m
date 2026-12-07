@@ -122,7 +122,7 @@ spin_system=optimcon(spin_system,control);
 pts_range=-4*linspace(-pi,pi,720);
 guess=[wrapTo2Pi(4*pi*sin(pts_range)) zeros(1,20) 0];
 
-% Run the optimisation and save the entire workspace
+% Run the optimisation
 pulse_profile=fmaxnewton(spin_system,@grape_phase,guess); %#ok<NASGU>
 
 end

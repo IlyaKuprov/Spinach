@@ -109,7 +109,7 @@ for n=1:numel(sat_factor)
         rho=shaped_pulse_xy(spin_system,D,{Lx,Ly},{CLx,CLy},control.pulse_dt,...
                             cell2mat(control.rho_init),'expv-pwc');
 
-        % Get the fidelity
+        % Get the infidelity
         infidelity(n,k)=1-real(sum(diag(cell2mat(control.rho_targ)'*rho))/3);
 
     end

@@ -126,7 +126,7 @@ end
 guess=guess-wrapTo2Pi(2*pi*140e6*linspace(0,360e-9,720));
 guess=[guess zeros(1,20) 0];
 
-% Run the optimisation and save the entire workspace
+% Run the optimisation
 pulse_profile=fmaxnewton(spin_system,@grape_phase,guess); %#ok<NASGU>
 
 end

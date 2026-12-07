@@ -1,5 +1,5 @@
 % A transfer of coherence from longitudinal magnetization into a two-spin
-% singlet state with a distribution of B1 powers. An ensemble of ten spin
+% singlet state with a distribution of B1 powers. An ensemble of eleven spin
 % systems with different power levels is simultaneously driven to optimal
 % fidelity, which in this case is 1/sqrt(2) = 0.7071
 %

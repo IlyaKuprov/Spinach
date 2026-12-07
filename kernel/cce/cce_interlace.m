@@ -54,8 +54,13 @@ reference=ensemble.spin_config(spec.reference_state);
 
 % Resolve the supplied cylinders or the selected supercluster family
 if isfield(spec,'condition_sites')
+
+    % Use the supplied conditioning sites
     cylinders=spec.condition_sites;
+
 else
+
+    % Collect the site sets of superclusters
     cylinders={};
     for k=1:numel(clusters)
         parent=clusters(k);
@@ -66,6 +71,7 @@ else
     if isempty(cylinders)
         cylinders={cluster.sites};
     end
+
 end
 
 % Remove contained cylinders before charging the explicit enumeration budget
@@ -78,6 +84,8 @@ for j=1:numel(cylinders)
         end
     end
 end
+
+% Count the enumerated states before allocating storage
 cylinders=cylinders(keep);
 nb=numel(parameters.cce.bath_spins);
 dimensions=spin_system.comp.mults(parameters.cce.bath_spins);
@@ -86,6 +94,8 @@ count=sum(counts);
 if count>spec.max_states
     error('cce_interlace:budget','Cylinder enumeration exceeds interlaced.max_states.');
 end
+
+% Check the assignment and sorting memory budget
 bytes=8*count*(4*nb+5);
 if ~isfinite(bytes)||bytes>spin_system.tols.cce_mem
     error('cce_interlace:memory','Conditioning assignments and sorting workspace exceed the memory budget.');
@@ -95,17 +105,27 @@ end
 assignments=zeros(count,nb);
 position=0;
 for k=1:numel(cylinders)
+
+    % Locate the bath spins that vary in this cylinder
     varied=find(ismember(parameters.cce.bath_spins,cylinders{k}));
     for n=1:counts(k)
+
+        % Start each assignment from the common reference
         position=position+1;
         assignments(position,:)=reference.assignment;
         index=n-1;
+
+        % Decode the varying basis indices
         for j=fliplr(varied)
             assignments(position,j)=mod(index,dimensions(j))+1;
             index=floor(index/dimensions(j));
         end
+
     end
+
 end
+
+% Merge assignments shared by multiple cylinders
 assignments=unique(assignments,'rows','sorted');
 count=size(assignments,1);
 
@@ -118,6 +138,8 @@ shift=max(logweights);
 if ~isfinite(shift)
     error('cce_interlace:zero_mass','Conditioning event has zero probability.');
 end
+
+% Normalise the weights and retain positive mass
 weights=exp(logweights-shift);
 logmass=shift+log(sum(weights));
 weights=weights/sum(weights);
@@ -126,28 +148,42 @@ retained=find(weights>0);
 
 % Average raw records before forming any irreducible quotient
 for n=reshape(retained,1,[])
+
+    % Build the bath density for this assignment
     configuration=reference;
     configuration.assignment=assignments(n,:);
     for j=1:nb
         vector=ensemble.bases{j}(:,assignments(n,j));
         configuration.bath_rho{j}=vector*vector';
     end
+
+    % Evaluate the cluster in this product state
     item=cce_evaluate(spin_system,cluster,configuration,pulse_sequence,parameters);
     if n==retained(1)
+
+        % Initialise the weighted sums and validity mask
         raw=item;
         raw.value(:)=0;
         raw.abs_error_bound(:)=0;
         raw.valid(:)=true;
+
     end
+
+    % Accumulate values and absolute error bounds
     raw.value=raw.value+weights(n)*item.value;
     raw.abs_error_bound=raw.abs_error_bound+weights(n)*item.abs_error_bound;
     raw.valid=raw.valid&item.valid;
+
+    % Keep the largest reported solve residuals
     for field={'eigen_residual','orthogonality_residual','unitarity_residual'}
         if isfield(item,field{1})
             raw.(field{1})=max(raw.(field{1}),item.(field{1}));
         end
     end
+
 end
+
+% Record the conditioning event and its distribution
 raw.condition_sites=cylinders;
 raw.assignment_count=numel(retained);
 raw.assignments=assignments;
@@ -155,6 +191,8 @@ raw.weights=weights;
 raw.condition_mass=mass;
 raw.log_condition_mass=logmass;
 raw.distribution_signature=struct('assignments',assignments,'weights',weights);
+
+% Initialise factor and reference fields
 raw.factor=[];
 raw.factor_valid=[];
 raw.factor_abs_error_bound=[];
@@ -167,40 +205,59 @@ end
 
 % Every denominator receives exactly the parent's conditioning event
 if ~isempty(cluster.sites)&&~raw.full_bath
+
+    % Fix the conditioning event for subset evaluations
     local=parameters;
     local.cce.interlaced.condition_sites=cylinders;
     local.cce.interlaced.raw_only=true;
+
+    % Select the subsets of the target cluster
     family=clusters;
     included=arrayfun(@(member)all(ismember(member.sites,cluster.sites)),family);
     family=family(included);
+
+    % Evaluate the empty cluster reference
     records=cell(1,numel(family)+1);
     empty=struct('id',0,'sites',[]);
     records{1}=native_interlace(spin_system,empty,clusters,ensemble,pulse_sequence,local);
+
+    % Reuse the target record and evaluate the other subsets
     for k=1:numel(family)
         if isequal(family(k).sites,cluster.sites), records{k+1}=raw;
         else
             records{k+1}=native_interlace(spin_system,family(k),clusters,ensemble,pulse_sequence,local);
         end
     end
+
+    % Retain the empty cluster value and uncertainty
     factors=records{1}.value;
     errors=records{1}.abs_error_bound;
     for k=1:numel(family)
+
+        % Start the denominator from the empty cluster
         item=records{k+1};
         denominator=records{1}.value;
         denominator_error=records{1}.abs_error_bound;
         valid=records{1}.valid&item.valid;
         for j=family(k).proper_subsets
+
+            % Locate the proper subset in the selected family
             position=find([family.id]==clusters(j).id,1);
             if isempty(position)
                 continue;
             end
+
+            % Propagate uncertainty through the denominator product
             factor=records{position+1};
             denominator_error=abs(denominator).*factor.abs_error_bound+...
                               abs(factor.value).*denominator_error+...
                               denominator_error.*factor.abs_error_bound;
             denominator=denominator.*factor.value;
             valid=valid&factor.valid;
+
         end
+
+        % Form the quotient only where the denominator is resolved
         resolved=valid&abs(denominator)>denominator_error+spin_system.tols.cce_atol+...
                  spin_system.tols.cce_rtol*abs(denominator);
         value=NaN(size(item.value));
@@ -209,11 +266,16 @@ if ~isempty(cluster.sites)&&~raw.full_bath
         uncertainty(resolved)=(item.abs_error_bound(resolved)+...
             abs(value(resolved)).*denominator_error(resolved))./...
             (abs(denominator(resolved))-denominator_error(resolved));
+
+        % Store the quotient with its validity and uncertainty
         item.value=value;
         item.abs_error_bound=uncertainty;
         item.valid=resolved&isfinite(value);
         records{k+1}=item;
+
     end
+
+    % Return the target factor and empty cluster reference
     position=find([family.id]==cluster.id,1);
     factor=records{position+1};
     raw.factor=factor.value;
@@ -221,11 +283,15 @@ if ~isempty(cluster.sites)&&~raw.full_bath
     raw.factor_abs_error_bound=factor.abs_error_bound;
     raw.reference=factors;
     raw.reference_error=errors;
+
 end
+
+% Distinguish the full bath from reduced clusters
 raw.kind='irreducible';
 if raw.full_bath
     raw.kind='raw_full_bath';
 end
+
 end
 
 % Validate the resolved ensemble contract without a method-name fallback

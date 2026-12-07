@@ -294,7 +294,7 @@ else
     error('the size of the data file does not match the acqus parameters.');
 end
 
-% Count the fids held by the file, at least the declared number
+% Count the fids held by the file; nuslist permits fewer than the declared number
 bdata.fids_in_file=numel(data_pts)/fid_stride;
 if (bdata.fids_in_file<bdata.arraydim)&&(~isfile([inpath filesep 'nuslist']))
     error('the data file holds fewer fids than the status parameters declare.');

@@ -92,7 +92,7 @@ pdb_chemsh=cell(numel(pdb_atom_id),1);
 disp(' '); disp('############# CHEMICAL SHIFT IMPORT SUMMARY ###############');
 for n=1:numel(pdb_atom_id)
     
-    % Pull the current amino acid from BMRB
+    % Pull the current nucleotide from BMRB
     select_mask=(bmrb_res_num==pdb_res_num(n));
     bmrb_atoms=bmrb_atom_id(select_mask);
     bmrb_shifts=bmrb_chemsh(select_mask);

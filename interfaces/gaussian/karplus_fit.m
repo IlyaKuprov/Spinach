@@ -86,7 +86,7 @@ sum_res_sq=@(x)sum(vec_res(x).^2);
 % Compute the Jacobian at the optimal point
 jac=jacobianest(vec_res,result);
 
-% Get the Studentized residual
+% Get the residual standard error
 sdr=sqrt(sum_res_sq(result)/(numel(J)-3));
 
 % Get the standard deviations

@@ -18,11 +18,9 @@
 %
 % Outputs:
 %
-%       arg_out       - cell array of outputs from the script,
-%                       split at every space character (only
-%                       if no error exception has occourred -
-%                       in that case the error message would
-%                       be returned)
+%       arg_out       - cell array of whitespace-separated script outputs;
+%                       a non-zero exit status raises an error with the
+%                       script output rather than returning it
 %
 % david.goodwin@inano.au.dk
 %

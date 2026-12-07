@@ -52,7 +52,7 @@ if ~exist('obs','var')
 
 elseif size(obs,2)==1
 
-    % One observable: assume phase and map into middle hues
+    % One observable: assume phase and map the full phase circle into hues
     RGB=hsv2rgb(wrapTo2Pi(obs)/(2*pi),...
                 0.75*ones(size(spin_system.mesh.vor.cells,1),1),...
                 0.50*ones(size(spin_system.mesh.vor.cells,1),1));

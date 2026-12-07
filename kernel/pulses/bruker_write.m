@@ -8,7 +8,7 @@
 %    X         - in-phase channel pulse amplitudes, a 
 %                column vector in Hz
 %
-%    Y         - in-phase channel pulse amplitudes, a 
+%    Y         - quadrature channel pulse amplitudes, a
 %                column vector in Hz
 %
 %    dt        - time slice duration, seconds

@@ -1,4 +1,4 @@
-% Relaxation rate of Gd(III) as a function of zero-field
+% Relaxation times of Gd(III) as a function of zero-field
 % splitting, computed using Redfield theory. The correla-
 % tion time (1 fs) refers to vibrational dynamics of the
 % ligand cage.
@@ -44,7 +44,7 @@ for n=1:numel(b20)
     % Relaxation superoperator
     R=relaxation(spin_system);
 
-    % Longitudinal and tranverse relaxation rates
+    % Longitudinal and transverse relaxation times
     Lp=state(spin_system,'L+','E8'); 
     Lz=state(spin_system,'Lz','E8');
     T1(n)=-1/((Lz'*R*Lz)/(Lz'*Lz)); %#ok<AGROW>

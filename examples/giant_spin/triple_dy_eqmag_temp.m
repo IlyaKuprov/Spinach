@@ -20,8 +20,7 @@ sys.isotopes={'E16','E16','E16'};
 % g-tensor eigenvalues
 g_eigs=[1.325781502 1.322640525 1.317917615];
 
-% Spin-orbit corrections
-% to the DD couplings
+% Spin-orbit corrections to the DD couplings
 sys.enable={'sodd'};
 
 % g-tensor eigenvectors
@@ -133,7 +132,7 @@ for n=1:numel(T)
     % Take the Z component
     Mz(n)=mag(3);
     
-    % Get theoretical chi in cm^3*K/mol
+    % Get theoretical chi*T in cm^3*K/mol
     chi_theo=0.5585*T.*(Mz/sys.magnet);
     
     % Do the plotting (theory)

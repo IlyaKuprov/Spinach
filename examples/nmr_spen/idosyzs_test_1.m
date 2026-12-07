@@ -65,7 +65,7 @@ parameters.sel_g_amp=0.0053;            % Amplitude of the ZS gradient
 % Gradient amplitude list 
 grad_amps=linspace(0.01,0.40,20); % T/m   
          
-% Compute a series of spectra with different gradient amplitudes
+% Compute signal intensities with different gradient amplitudes
 parfor n=1:numel(grad_amps)
     
     % Set gradient amplitude   
@@ -102,3 +102,4 @@ disp(['Fitted D:       ' num2str(x(2)*1e-10)]);
 disp(['Gradient shift: ' num2str(x(3))]);
 
 end
+

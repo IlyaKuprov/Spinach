@@ -7,7 +7,8 @@
 %
 %     result  - regression test result with explanatory messages
 %
-% The test checks spin addition, point-dipole tensors, hyperfine tensors,
+% Spin addition is checked against the antisymmetric singlet projector.
+% The test also checks point-dipole tensors, hyperfine tensors,
 % exponential drops, skew-normal densities, oscillator grids, hydrodynamic
 % derivative construction, and spherical-tensor projection metadata.
 %
@@ -32,6 +33,12 @@ result=test_close(result,'add_spins projector unity',P'*P,eye(4),1e-12,1e-12,...
                   'canonical projectors returned by add_spins must be orthonormal');
 result=test_close(result,'add_spins complete basis',P*P',eye(4),1e-12,1e-12,...
                   'singlet and triplet projectors must span the four-dimensional product space');
+
+% Identify the singlet independently of the projector phase
+singlet=[0;1;-1;0]/sqrt(2);
+result=test_close(result,'add_spins singlet subspace',proj{1}*proj{1}',...
+                  singlet*singlet',1e-12,1e-12,...
+                  'the first irrep must project onto the antisymmetric spin-half pair');
 
 % Check point-dipole coupling for a one-Angstrom z-axis displacement
 hbar=1.054571628e-34;

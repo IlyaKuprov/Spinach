@@ -17,6 +17,7 @@ Checks the following named assertions in the source:
 - `Enumeration work exceeding the declared budget is refused`.
 - `Included-supercluster family generates the same K automatically`.
 - `Full-order W12 equals exact mixed bath`.
+- The recursive denominator must equal the separately evaluated empty-cluster average conditioned on the same explicit K.
 
 The test uses `new_test_result`, `test_true` and/or `test_close`; numerical tolerances and independent reference calculations are defined in the linked source.
 

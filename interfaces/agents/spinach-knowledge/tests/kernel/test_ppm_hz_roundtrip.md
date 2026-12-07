@@ -13,7 +13,8 @@ Regression test for the chemical-shift and frequency conversion functions `ppm2h
 - Checks the inverse conversion for protons: `hz2ppm(hz_obs,B0,'1H')` compared against the original `ppm` with tolerances `1e-12` and `1e-12`, message `frequency-to-ppm conversion is the algebraic inverse`.
 - Checks sign preservation for negative magnetogyric ratios using `15N`: reference `hz_ref=1e-6*ppm*(B0*spin('15N')/(2*pi))` compared against `ppm2hz(ppm,B0,'15N')` with tolerances `1e-9` and `1e-14`, message `negative-gamma nuclei must produce negative offsets for positive ppm`.
 - Checks the inverse conversion for `15N`: `hz2ppm(hz_obs,B0,'15N')` compared against the original `ppm` with tolerances `1e-12` and `1e-12`, message `inverse conversion must preserve the sign convention`.
-- All comparisons are accumulated into the returned test result via `test_close`.
+- Independent of the isotope lookup used by the formula references, proton offsets must have the same signs as the supplied shifts, and `15N` offsets must have opposite signs, with zero preserved for both isotopes.
+- Numerical comparisons use `test_close`, and the independent sign checks use `test_true`.
 
 ## Inputs and outputs
 

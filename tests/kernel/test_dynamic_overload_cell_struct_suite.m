@@ -89,6 +89,8 @@ cell_sparse={sparse(A),sparse(B)};
 result=test_close(result,'cell totsum',totsum(cell_sparse),sparse(A+B),1e-15,1e-15,...
                   'totsum must add all cell entries');
 cell_complex=complex(cell_a);
+result=test_true(result,'cell complex storage',all(~cellfun(@isreal,cell_complex)),...
+                 'complex must convert every real input to complex storage');
 result=test_close(result,'cell complex',cell_complex{1},complex(A),1e-15,1e-15,...
                   'complex must apply to each cell entry');
 cell_inflated=inflate(cell_a);
@@ -135,4 +137,5 @@ result=test_close(result,'double inflate no-op',inflate(A),A,1e-15,1e-15,...
                   'double inflate must leave dense numeric arrays unchanged');
 
 end
+
 

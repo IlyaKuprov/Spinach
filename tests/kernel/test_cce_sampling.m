@@ -1,5 +1,6 @@
 % Test: kernel/cce_sampling | CCE sampling
 % Exhaustive product-state sampling and clock-transition regression tests.
+% Compare both averaging orders to explicit products of two singleton traces.
 % Syntax:
 %
 %                    result=test_cce_sampling()
@@ -113,6 +114,27 @@ product_averages=mean([2 1/2])*mean([3 1/3]);
 result=test_true(result,'Average of products differs from product of averages',...
                  abs(average_products-product_averages)>0.9,...
                  'Average of products differs from product of averages');
+
+% Apply both estimators to the same two draws and singleton clusters
+draws=truncated.raw(1:2);
+traces=[1 2 3;1 1/2 1/3];
+for n=1:2
+    draws{n}(1).weight=1/2;
+    for k=1:3
+        draws{n}(k).value=traces(n,k);
+        draws{n}(k).valid=true;
+        draws{n}(k).abs_error_bound=0;
+    end
+end
+
+% Compare the production reductions with the two analytic values
+options=truncated.parameters;
+internal=cce_reduce(model,draws,truncated.clusters,options);
+options.cce.averaging='after_expansion';
+external=cce_reduce(model,draws,truncated.clusters,options);
+result=test_close(result,'Internal and external sample averages',...
+                  [internal.value external.value],[product_averages average_products],1e-12,0,...
+                  'the averaging order selects a product of means or a mean of products');
 
 % Compare static exterior fields to exact quantum dynamics at an avoided crossing
 spin_config=ensemble.spin_config(1);

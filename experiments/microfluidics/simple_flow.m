@@ -37,7 +37,7 @@ grumble(parameters,H,R,K,F);
 % Compose Liouvillian
 L=H+1i*F+1i*R+1i*K;
 
-% Run the evolution and watch the coil state
+% Return the trajectory of the initial state
 traj=evolution(spin_system,L,[],parameters.rho0,parameters.dt,...
                parameters.npoints-1,'trajectory');
 

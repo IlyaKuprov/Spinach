@@ -10,6 +10,7 @@ Regression test for the diagonal relaxation retention formalism boundaries in Sp
 - For each isotope, in the `zeeman-liouv` formalism, builds the full Zeeman generator `R=relaxation(spin_system)` and checks:
   - Trace conservation: `unit'*R` equals `0*unit'` within `1e-12` (full retention preserves the left-null trace functional).
   - Identity stationarity: `R*unit` equals `0*unit` within `1e-12` (the symmetric Lindblad bath leaves identity stationary).
+  - The longitudinal and transverse spin modes decay at the specified rates of 4 and 7 per second, respectively, for both spin multiplicities.
   - Omitted retention: removing the `keep` field from `spin_system.rlx` still yields the same full generator `R` (tolerances `0`).
   - Noncommuting fixture: with `bas_hilb.formalism='zeeman-hilb'`, a Hamiltonian `H=0.3*operator(spin_hilb,'Lx',1)+0.2*operator(spin_hilb,'Ly',1)` and a complex pure state `ket` with entries `1/sqrt(2)` and `1i/sqrt(2)`, forms `Q=hilb2liouv(H,'comm')` and requires `norm(Q*R-R*Q,'fro')>1e-3` (coherent and dissipative dynamics must not commute in this control).
   - Coherent evolution `rho_final=reshape(expm(full(-1i*Q+R))*rho(:),size(H))` must preserve trace (`trace(rho_final)` equals `1` within `1e-12`) and Hermiticity (`rho_final` equals `rho_final'` within `1e-12`).

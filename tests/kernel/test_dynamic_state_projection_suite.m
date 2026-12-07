@@ -69,6 +69,11 @@ for n=1:numel(Qd)
                       'dephased deuteron-pair quintet populations must commute with Az+Bz');
 end
 
+% Opposite local projections precess when the two Zeeman frequencies differ
+Hz=operator(spin_d,'Lz',1)+2*operator(spin_d,'Lz',2);
+result=test_close(result,'inequivalent singlet stationarity',Hz*Sd-Sd*Hz,0*Sd,1e-12,1e-12,...
+                  'local dephasing must also remove zero-quantum coherences between inequivalent spins');
+
 % Build a spherical-tensor system for captured stateinfo() output
 sys_s.magnet=0;
 sys_s.isotopes={'1H'};

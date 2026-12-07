@@ -26,10 +26,12 @@ Regression test for the Floquet context when used with `acquire()`. The test ver
    - `parameters.grid = 'leb_2ang_rank_5'`.
    - `parameters.serial = true`, `parameters.verbose = 0`.
 5. Runs the production Floquet context: `fid = floquet(spin_system, @acquire, parameters, 'nmr')`.
-6. Performs three checks:
+6. Performs four checks:
    - **FID length:** `test_close(result, 'floquet FID length', numel(fid), parameters.npoints, 0, 0, ...)` — verifies `acquire()` returns one point per requested time sample.
    - **Zero-time signal:** computes `fid_zero = parameters.coil' * parameters.rho0` and checks `fid(1)` against it with tolerances `1e-12` (absolute and relative) — the Floquet-space projection must preserve the initial coil overlap.
    - **Finite FID:** `test_true(result, 'floquet finite FID', all(isfinite(fid(:))), ...)` — a short Floquet propagation should not produce NaN or Inf values.
+
+- A separate callback checks the preparation and detection vectors in the isotropic spatial block.
 
 ## Inputs and outputs
 

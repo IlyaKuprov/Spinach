@@ -1,5 +1,5 @@
 % Test: kernel/cce_interlacing | CCE interlacing
-% Exact W12 conditioning-set and probability regression tests. Syntax:
+% Exact W12 conditioning sets, recursive denominators, and probabilities. Syntax:
 %
 %                    result=test_cce_interlacing()
 %
@@ -293,6 +293,10 @@ baseline=cce_interlace(model,empty,model_clusters,ensemble,schedule,p);
 result=test_true(result,...
                  'Explicit shared K is identical in numerator and empty denominator',isequal(raw.assignments,baseline.assignments)&&isequal(raw.weights,baseline.weights),...
                  'Explicit shared K is identical in numerator and empty denominator');
+
+% Compare the recursive denominator with the separately conditioned baseline
+result=test_close(result,'Recursive shared-K denominator',raw.reference,baseline.value,...
+                  1e-12,0,'The factor must use the same conditional average as its numerator.');
 p.cce.interlaced.max_states=7;
 refused=false;
 try

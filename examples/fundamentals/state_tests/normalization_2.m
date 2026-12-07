@@ -1,7 +1,7 @@
 % Internal consistency test for the state vectors and matrices.
 % Checks that the inner products are consistent between the for-
-% malisms supported by Spinach. Output should be a 6x3 matrix
-% with identical columns.
+% malisms supported by Spinach. The internal 6x3 matrix
+% is compared after scaling the third column by the Hilbert dimension.
 %
 % ilya.kuprov@weizmann.ac.il
 % ledwards@cbs.mpg.de

@@ -25,6 +25,7 @@ inter.coupling.scalar=num2cell(mt2hz([0      0   0.295 0.295 0.295 0.295
                                       0.295  0     0     0     0     0
                                       0.295  0     0     0     0     0
                                       0.295  0     0     0     0     0]));
+
 % Spinach housekeeping
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
@@ -32,7 +33,7 @@ spin_system=basis(spin_system,bas);
 % Assumptions
 spin_system=assume(spin_system,'labframe');
 
-% Hamiltonian superoperator
+% Hilbert-space Hamiltonian
 H=hamiltonian(spin_system);
 
 % Symmetry factorization

@@ -53,9 +53,6 @@ for r=1:numel(Q)
     
 end
     
-% Clean up the Hamiltonian
-H=(H+H')/2;    
-
 end
 
 % Consistency enforcement

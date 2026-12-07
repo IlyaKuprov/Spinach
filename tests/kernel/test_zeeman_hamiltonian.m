@@ -44,7 +44,7 @@ result=test_close(result,'one-spin Zeeman Hamiltonian',H_obs,H_ref,1e-6,1e-12,..
 % Compare against the physical proton Zeeman energies in descending spin order
 gamma_p=267522187.08;
 H_proton=-gamma_p*sys.magnet*1e-6*diag([1/2 -1/2]);
-result=test_close(result,'proton Zeeman energies',H_obs,H_proton,1e-6,1e-12,...
+result=test_close(result,'proton Zeeman energies',H_obs,H_proton,0,1e-6,...
                   'the one-ppm proton offset has the CODATA angular scale and negative alpha-state energy');
 
 end

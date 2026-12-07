@@ -11,6 +11,7 @@ Partial ledger resume, identity rejection, and write integrity.
 Checks the following named assertions in the source:
 
 - `partial raw restart`.
+- `Completed record reused on partial restart`: a distinguishable conservative error bound survives completion of a missing task.
 - `partial reduced restart`.
 - `completed bitmap`.
 - `time identity`.

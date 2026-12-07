@@ -52,6 +52,15 @@ if count_ok
     result=test_close(result,'trajan explicit time axis',sort(line_obj(1).XData),time_axis,1e-14,1e-14,...
                       'trajan() must use the supplied time axis for plotted trajectory points');
 end
+
+% Correlation-order norms must scale linearly with the supplied trajectory
+for n=1:numel(line_obj)
+    amplitude=line_obj(n).YData;
+    result=test_close(result,'trajan correlation-order amplitudes',amplitude,amplitude(1)*[1 2 0.5],1e-14,1e-14,...
+                      'each nonzero order must follow the amplitudes of the three trajectory columns');
+end
+
+% Close this plot
 close(fig);
 
 % Check coherence-order analysis

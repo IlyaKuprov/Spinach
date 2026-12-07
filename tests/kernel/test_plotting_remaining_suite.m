@@ -9,7 +9,8 @@
 %
 % The test exercises deterministic axis, contour, cropping, molecular,
 % tensor-display, ultrafast, and guarded interactive plotting helpers under
-% invisible figures without relying on image comparison.
+% invisible figures without relying on image comparison. Bond endpoints
+% are checked explicitly, and an affine spectrum has a known box integral.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -220,6 +221,12 @@ result=test_true(result,'molplot line count',isscalar(line_obj),...
                  'molplot renders supplied connectivity as one line object with NaN-separated bonds');
 result=test_true(result,'molplot bond separators',nnz(isnan(x_data))==2,...
                  'molplot separates two supplied bonds by NaN coordinates');
+
+% Check both bond endpoints in Cartesian coordinates
+bond_xyz=[x_data;line_obj(1).YData;line_obj(1).ZData];
+result=test_true(result,'molplot bond coordinates',...
+                 isequaln(bond_xyz,[xyz(1:2,:)' NaN(3,1) xyz(2:3,:)' NaN(3,1)]),...
+                 'the sticks must join the two specified pairs of atoms');
 close(fig);
 
 % Exercise cylindrical grid drawing under invisible graphics
@@ -326,6 +333,22 @@ result=test_true(result,'int_2d contour object',isscalar(contour_obj),...
                  'int_2d reuses plot_2d while integrating ranges from a file without mouse input');
 result=test_true(result,'int_2d range file retained',exist(range_file,'file')==2,...
                  'int_2d consumes an existing range file without replacing it interactively');
+close(fig);
+
+% Integrate an affine spectrum over a box symmetric about zero
+fig=figure('Visible','off');
+axis_hz=ft_axis(0,1000,8);
+spectrum=repmat(1+axis_hz(:)/1000,1,10);
+spin_system.sys.output=1;
+log_text=evalc(['int_2d(spin_system,spectrum,parameters,4,[0.1 0.8 0.1 0.8],' ...
+                '1,32,2,''positive'',range_file);']);
+spin_system.sys.output='hush';
+
+% The odd term integrates to zero and the constant gives the box area
+value=extractAfter(strip(log_text),find(strip(log_text)==']',1,'last'));
+result=test_close(result,'int_2d box integral',str2double(value),...
+                  diff(ranges{1})*diff(ranges{2}),1e-8,1e-12,...
+                  'the integral of the unit offset is the area of the symmetric box');
 close(fig);
 
 % Guard slice_2d by checking its validation path before mouse input

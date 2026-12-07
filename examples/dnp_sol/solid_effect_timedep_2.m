@@ -1,5 +1,5 @@
 % A simulation of solid effect DNP for a tilted linear chain of protons
-% positioned at distances of 4+n^2 Angstrom with n=2:6 and the electron 
+% positioned at distances of 4+n^2 Angstrom with n=2:7 and the electron
 % located at the origin. Weizmann DNP relaxation model is used with se-
 % cond order Krylov-Bogolyubov average Hamiltonian theory and state 
 % space restriction to five-spin orders.

@@ -74,8 +74,7 @@ for n=1:numel(r)
     inter.coordinates={[0.000 0.000 0.000];
                        [0.000 0.000 r(n) ]};
        
-    % Relaxation rates, distance and orientation 
-    % dependence provided using a function handle
+    % Relaxation rates for the selected nuclear T1
     inter.relaxation={'t1_t2'};
     inter.r1_rates={1e3 1/T1n};
     inter.r2_rates={200e3 50e3};

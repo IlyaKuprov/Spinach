@@ -9,7 +9,7 @@
 %
 % The test checks cacheman() and wipe_cache() against a temporary scratch
 % directory, loads shipped small cache tables, exercises the on-demand
-% SLE operator cache, and smoke-tests the read-only sniff() integrity pass.
+% SLE operator cache, and checks for an all-clear or named file in the sniff() report.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -106,7 +106,9 @@ old_dir=pwd;
 cd_cleanup=onCleanup(@()cd(old_dir));
 cd(fileparts(which('sniff')));
 sniff_text=evalc('sniff(''none'');');
-result=test_true(result,'sniff read-only smoke',~isempty(sniff_text),...
+fishy_files=regexp(sniff_text,'(?m)^smells fishy: ([^\r\n]+)$','tokens');
+all_clear=contains(sniff_text,'sniff: everything smells fine.');
+result=test_true(result,'sniff read-only smoke',all_clear||~isempty(fishy_files),...
                  'sniff(''none'') should complete and print either an all-clear or fishy-file report');
 
 end

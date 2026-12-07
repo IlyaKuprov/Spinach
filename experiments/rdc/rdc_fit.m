@@ -41,7 +41,7 @@ for n=1:size(isotopes,1)
 
 end
 
-% Run pseudoinverse least squares
+% Solve the least squares system
 S=(3/2)*(cell2mat(D)'\(2*pi*rdc(:)));
 
 % Convert back into a matrix

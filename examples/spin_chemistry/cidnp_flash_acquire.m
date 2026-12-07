@@ -78,7 +78,7 @@ rho0=unit_state(spin_system)+Hz+Fz;
 % Run the evolution with illumination, 50 steps of 0.01 seconds
 traj_a=evolution(spin_system,H+1i*R_light,[],rho0,0.01,50,'trajectory');
 
-% Run the evolution with illumination, 500 steps of 0.01 seconds
+% Run the evolution without illumination, 500 steps of 0.01 seconds
 traj_b=evolution(spin_system,H+1i*R,[],traj_a(:,end),0.01,500,'trajectory'); 
 
 % Concatenate trajectories

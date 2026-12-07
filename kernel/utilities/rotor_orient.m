@@ -9,8 +9,8 @@
 %   Q             - rotational basis as returned by
 %                   hamiltonian.m function
 %
-%   rotor_axis    - spinning axis in the laboratory frame,
-%                   a normalised three-element vector
+%   rotor_axis    - spinning axis direction in the laboratory
+%                   frame, a non-zero three-element vector
 %
 %   euler_angles  - three Euler angles (radians) specifying
 %                   the orientation of the crystallite in the
@@ -32,6 +32,10 @@
 %
 % Note: this function may be used in both Hilbert and Liouville
 %       space because the H -> [H, ] adjoint map is linear.
+%
+% Note: unlike orientation.m, the output is not symmetrised because
+%       some assumption sets (for example, se_dnp_h+ and se_dnp_h-
+%       in assume.m) yield components that are not Hermitian.
 %
 % talos@spindynamics.org
 %
@@ -81,9 +85,6 @@ for n=1:numel(rotor_phases)
 
     end
 
-    % Clean up the Hamiltonian
-    H{n}=(H{n}+H{n}')/2;
-
 end
 
 end
@@ -95,8 +96,8 @@ if ~iscell(Q)
 end
 if (~isnumeric(rotor_axis))||(~isreal(rotor_axis))||...
    (numel(rotor_axis)~=3)||any(~isfinite(rotor_axis))||...
-   (abs(norm(rotor_axis(:),2)-1)>1e-6)
-    error('rotor_axis must be a normalised three-element real vector.');
+   (norm(rotor_axis(:),2)==0)
+    error('rotor_axis must be a non-zero three-element real vector.');
 end
 if (~isnumeric(euler_angles))||(~isreal(euler_angles))||...
    (numel(euler_angles)~=3)||any(~isfinite(euler_angles))

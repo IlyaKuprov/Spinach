@@ -127,6 +127,10 @@ result=test_close(result,'rotmat_align orthogonality',R'*R,eye(3),1e-15,1e-15,..
 result=test_close(result,'rotmat_align determinant',det(R),1,1e-15,1e-15,...
                   'minimum-angle alignment must not introduce reflection');
 
+% A minimum-angle proper rotation between perpendicular vectors is a quarter-turn
+result=test_close(result,'rotmat_align minimum angle',trace(R),1,1e-15,1e-15,...
+                  'the rotation angle is pi/2, so the trace is 1+2*cos(pi/2)');
+
 % Check the anti-parallel branch explicitly
 R=rotmat_align([1;0;0],[-1;0;0]);
 result=test_close(result,'rotmat_align anti-parallel action',R*[1;0;0],[-1;0;0],1e-15,1e-15,...

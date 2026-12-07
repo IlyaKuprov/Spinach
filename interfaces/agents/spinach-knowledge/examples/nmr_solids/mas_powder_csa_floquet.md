@@ -4,7 +4,7 @@ Source: [examples/nmr_solids/mas_powder_csa_floquet.m](https://github.com/IlyaKu
 
 ## Model
 
-The header calls this a powder MAS spectrum of a single anisotropically shielded proton. The active system declaration instead contains two `1H` spins and two Zeeman eigenvalue triplets, `[-2 -2 4]-5` and `[-1 -3 4]+5`, with both Euler-angle triples set to `[0 0 0]`. The model field is 14.1 T. The script specifies these shielding tensors but no dipolar coupling, quadrupolar interaction, or RF pulse sequence; it also sets an empty decoupling list.
+This Floquet powder MAS simulation uses two anisotropically shielded `1H` spins with Zeeman eigenvalue triplets `[-2 -2 4]-5` and `[-1 -3 4]+5`, with both Euler-angle triples set to `[0 0 0]`. The model field is 14.1 T. The script specifies these shielding tensors but no dipolar coupling, quadrupolar interaction, or RF pulse sequence; it also sets an empty decoupling list.
 
 ## Calculation and display
 

@@ -9,7 +9,7 @@ Computes trajectory similarity scores. Returns one numeric similarity score per 
 ## Behaviour
 
 - Syntax: `score=trajsimil(spin_system,trajectory_1,trajectory_2,scorefcn)`.
-- Consistency is enforced first: the function is only available for Liouville space formalisms (`sphten-liouv` or `zeeman-liouv`); `scorefcn` must be a character string; the two trajectory matrices must have matching dimensions; each trajectory's row count must equal the basis set dimension; both trajectories must be numeric arrays of doubles; and `scorefcn` must be one of `RSP`, `RDN`, `SG-RSP`, `SG-RDN`, `BSG-RSP`, `BSG-RDN`.
+- Consistency is enforced first: the function is only available for Liouville space formalisms (`sphten-liouv` or `zeeman-liouv`); `scorefcn` must be a character string; the two trajectory matrices must have matching dimensions; each trajectory's row count must equal the basis set dimension; both trajectories must be numeric arrays; and `scorefcn` must be one of `RSP`, `RDN`, `SG-RSP`, `SG-RDN`, `BSG-RSP`, `BSG-RDN`.
 - If `scorefcn` starts with `SG-` or `BSG`, state grouping is run before scoring:
   - `SG-`: all T(l,-m) states are renamed into T(l,m) states via `lin2lm` and `lm2lin` with `abs(M)`.
   - `BSG`: all non-identity states are renamed into Lz (entries of the state list not equal to 0 are set to 2).
@@ -27,10 +27,10 @@ Computes trajectory similarity scores. Returns one numeric similarity score per 
 **Inputs**
 
 - `spin_system` — spin system object; its compiled dimension (`spin_system.bas.offsets(end)`) must match the trajectory row dimension, and its formalism must be a Liouville space formalism.
-- `trajectory_1`, `trajectory_2` — spin system trajectories, supplied as `nstates x nsteps` matrices; both must be arrays of doubles with identical dimensions.
+- `trajectory_1`, `trajectory_2` — spin system trajectories, supplied as `nstates x nsteps` matrices; both must be numeric arrays with identical dimensions.
 - `scorefcn` — similarity scoring method:
   - `'RSP'` — running scalar product; computes scalar products between the corresponding vectors of the trajectories.
-  - `'RDN'` — running difference norm; the two trajectories are subtracted and difference 2-norms returned.
+  - `'RDN'` — running difference norm; returns one minus half the 2-norm of the difference between corresponding trajectory vectors.
   - `'SG-'` — prefix that turns on state grouping; T(l,m) and T(l,-m) states of each spin (standalone or in direct products with other operators) are considered equivalent.
   - `'BSG-'` — prefix that turns on broad state grouping; all states of a given spin (standalone or in direct products with other operators) are considered equivalent.
   - Possible combinations: `'RSP'`, `'RDN'`, `'SG-RSP'`, `'SG-RDN'`, `'BSG-RSP'`, `'BSG-RDN'`.

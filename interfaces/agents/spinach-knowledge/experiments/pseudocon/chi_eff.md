@@ -18,6 +18,4 @@ The code normalises the density by multiplying its mean grid value by the produc
 ## Outputs
 
 - `chi` is the fitted 3-by-3 susceptibility tensor in cubic Angstroms, reconstructed from its rank-2 component.
-- `pred_pcs` is a column of predicted PCS values in ppm, one for each row of `nxyz`.
-
-The source header describes the prediction as using an optimised `mxyz` and `chi`, but the implemented signature returns only `chi` and `pred_pcs`; the supplied density and ranges remain fixed inputs.
+- `pred_pcs` is a column of predicted PCS values in ppm, one for each row of `nxyz`, calculated with the supplied density after normalisation, the supplied ranges, and the fitted `chi`.

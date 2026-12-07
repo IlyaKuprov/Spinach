@@ -24,7 +24,7 @@ function lf=logfactorial(n)
 % Check consistency
 grumble(n);
 
-% Use the built-in log(gamma(n)) function
+% Use the built-in log(gamma(n+1)) function
 lf=gammaln(n+1);
 
 end

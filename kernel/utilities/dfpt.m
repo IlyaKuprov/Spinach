@@ -1,6 +1,6 @@
-% Graph partitioning module. Analyzes the system connectivity graph and
-% creates a list of all connected subgraphs of up to the user-specified
-% size by crawling the graph in all available directions. Syntax:
+% Graph partitioning module. Analyses the system connectivity graph and
+% grows connected subgraphs to the user-specified size in all available
+% directions. Smaller subgraphs are retained if they cannot grow. Syntax:
 %
 %                 subgraphs=dfpt(conmatrix,max_sg_size)
 %

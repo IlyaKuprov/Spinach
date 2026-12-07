@@ -28,7 +28,7 @@
 
 function [sys,inter]=isoswap(sys,inter,spins,new_iso)
 
-% Grumbler missing
+% Check consistency
 grumble(sys,inter,spins,new_iso);
 
 % Wipe high-rank couplings

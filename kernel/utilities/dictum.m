@@ -73,7 +73,7 @@ elseif isnumeric(spins)&&isscalar(spins)
 % Isotope specification, Zeeman
 elseif iscell(spins)&&isscalar(spins)
     
-    % Loop over spins pairs
+    % Loop over spins of the specified isotope
     for n=find(cellfun(@(x)strcmp(spins,x),spin_system.comp.isotopes))
         
         % Report previous assumption

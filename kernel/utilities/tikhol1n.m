@@ -96,12 +96,12 @@ while ~converged
             % Decisions
             if nnz(x)>nnzt
 
-                % Need fewer zeroes  
+                % Need more zeroes
                 thr_lower=thr;
 
             else
                 
-                % Need more zeroes
+                % Need fewer zeroes
                 thr_upper=thr;
 
             end

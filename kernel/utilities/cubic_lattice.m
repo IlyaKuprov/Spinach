@@ -1,4 +1,4 @@
-% Creates a periodic volume-centered cubic lattice with user- 
+% Creates a periodic simple cubic lattice with user-
 % supplied parameters. Syntax:
 %
 %    [sys,inter]=cubic_lattice(isotope,spacing,n_periods)

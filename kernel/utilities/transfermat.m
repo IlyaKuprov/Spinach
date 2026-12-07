@@ -25,7 +25,7 @@ function T=transfermat(amp_inps,amp_outs)
 % Check consistency
 grumble(amp_inps,amp_outs);
 
-% Run the SVD pseudoinverse
+% Solve for the transfer matrix by right division
 T=amp_outs/amp_inps;
 
 end

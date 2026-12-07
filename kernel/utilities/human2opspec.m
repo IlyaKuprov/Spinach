@@ -190,7 +190,7 @@ elseif iscell(operators)&&iscell(spins)
 
                     case 'CTz'
 
-                        % Sy generator for the central transition in the Zeeman basis
+                        % Sz generator for the central transition in the Zeeman basis
                         [ct_states,ct_coeffs]=ct2ist(spin_system.comp.mults(spins{n}),'z');
                         states=kron(ct_states,ones(size(opspecs,1),1));
                         opspecs=kron(ones(numel(ct_states),1),opspecs);

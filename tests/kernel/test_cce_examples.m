@@ -11,6 +11,8 @@
 %     reference_capture - scalar structure of independent physical arrays
 %
 % The optional capture retains independent physical arrays for regression.
+% The sampled two-proton echo is compared with the exhaustive mixed-bath
+% echo after removing the realised occupation imbalance (tolerance 1e-7).
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -1985,6 +1987,20 @@ for n=1:size(cases,1)
         actual.density=[];
         reference_capture.cce_polarized_bath.diagnostics=diagnostics;
         parts=diagnostics.reduction.samples;
+
+        % Remove the realised sampling imbalance before comparing with the exact mixed bath
+        configs=diagnostics.ensemble.spin_config;
+        [states,first,groups]=unique(vertcat(configs.assignment),'rows');
+        counts=accumarray(groups,1);
+        imbalance=counts/numel(parts)-prod(population(states),2);
+        corrected=answer;
+        for k=1:numel(first)
+            corrected=corrected-imbalance(k)*parts{first(k)}.value;
+        end
+        result=test_close(result,'Sampled bath exhaustive response',corrected,exact,1e-7,0,...
+                          'Full-order echoes are linear in the four bath-state populations.');
+
+        % Accumulate deterministic error separately from the sampling imbalance
         weights=diagnostics.reduction.weights;
         bound=zeros(size(answer));
         magnitude=zeros(size(answer));

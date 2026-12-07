@@ -136,7 +136,7 @@ end
 
 % Apply rotating frames
 for k=1:numel(parameters.rframes)
-    H=rotframe(spin_system,C{k},H,parameters.rframes{k}{1},parameters.rframes{k}{2});
+    H=rotframe(spin_system,C{k},(H+H')/2,parameters.rframes{k}{1},parameters.rframes{k}{2});
 end
 
 % Get problem dimensions

@@ -1,6 +1,7 @@
 % Test: manual
 % Tests the custom CUDA sparse product against independent CPU products.
-% Requires a supported GPU and the compiled gateway. Covers real/complex
+% Confirms that the wrapper loads the compiled gateway on a supported GPU.
+% Covers real/complex
 % combinations, rectangular shapes, cancellation, stored zeros, wide sparse
 % hashes, overflowing rows, MATLAB consumers, and input immutability.
 %
@@ -8,8 +9,11 @@
 
 function test_cuda_sparse()
 
-% Select the actual production gateway rather than a fallback
+% Unload the gateway so a previous invocation cannot satisfy the dispatch check
+clear cuda_sparse_by_sparse_mex
 assert(exist('cuda_sparse_by_sparse_mex','file')==3);
+
+% Compare the wrapper products with independent integer CPU products
 rng(19);
 shapes=[1 1 1 1;5 7 3 0.4;50 40 60 0.1;300 300 300 0.02;...
         0 5 3 0.5;4 0 6 0.5;5 6 4 0;100 1 80 0.5];
@@ -26,6 +30,11 @@ for s=1:size(shapes,1)
         assert(isequal(gather(Ag),A)&&isequal(gather(Bg),B));
     end
 end
+
+% Confirm that the wrapper actually called the compiled gateway
+[~,loaded_mex]=inmem('-completenames');
+assert(any(strcmp(loaded_mex,which('cuda_sparse_by_sparse_mex'))),...
+       'The CUDA sparse wrapper did not load the compiled gateway.');
 
 % Check numerical cancellation and explicit GPU storage zeros
 A=sparse([1 1 2 2],[1 2 1 2],[1 -1 2 -2],2,2);

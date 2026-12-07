@@ -1,4 +1,4 @@
-% Experimental HNCO spectrum of human ubiquitin.
+% Experimental NOESY spectrum of human ubiquitin.
 %
 % Donghan Lee (Max Planck Institute)
 % Ilya Kuprov (University of Southampton)

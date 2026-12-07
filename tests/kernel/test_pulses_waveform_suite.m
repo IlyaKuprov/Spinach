@@ -8,7 +8,7 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks analytic waveform formulas, periodic phase tables,
-% JCAMP pulse-file reading, chirp construction, and sech pulse coordinates.
+% JCAMP pulse-file reading, chirp construction, and sech pulse coordinates against direct trigonometric references.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -84,7 +84,8 @@ time_grid=linspace(-0.5,0.5,5);
 amps_ref=2*pi*sqrt(4)*(1-abs(sin(pi*time_grid).^2));
 phis_ref=pi*4*(time_grid.^2);
 frqs_ref=4*time_grid;
-[x_ref,y_ref]=polar2cartesian(amps_ref,phis_ref);
+x_ref=amps_ref.*cos(phis_ref);
+y_ref=amps_ref.*sin(phis_ref);
 result=test_close(result,'chirp_pulse wurst amplitudes',amps,amps_ref,1e-12,1e-12,...
                   'WURST amplitude is calibrated sqrt(bandwidth/duration)*(1-|sin(pi t)^p|)');
 result=test_close(result,'chirp_pulse phases',phis,phis_ref,1e-12,1e-12,...
@@ -110,7 +111,8 @@ npts=5;
 time_ref=linspace(-dur/2,dur/2,npts);
 amps_ref=peak_amp*sech(freq_mod*time_ref);
 phis_ref=phase_mod*log(cosh(freq_mod*time_ref));
-[x_ref,y_ref]=polar2cartesian(amps_ref,phis_ref);
+x_ref=amps_ref.*cos(phis_ref);
+y_ref=amps_ref.*sin(phis_ref);
 result=test_close(result,'sech_pulse time grid',time_grid,time_ref,1e-15,1e-15,...
                   'the sech pulse time grid is centred at zero');
 result=test_close(result,'sech_pulse amplitudes',amps,amps_ref,1e-15,1e-15,...

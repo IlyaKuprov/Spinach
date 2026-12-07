@@ -8,7 +8,7 @@
 %
 % Parameters:
 %
-%    n_long - number of longitudes in the grid
+%    n_long - number of polar angle rings in the grid
 %
 % Outputs:
 %
@@ -36,20 +36,20 @@ function [alps,bets,gams,whts,vorn]=grid_igloo(n_long)
 % Check consistency
 grumble(n_long);
 
-% Betas equispaced by longitude
+% Equally spaced polar angles
 bets=linspace(0,pi,n_long)';
 
 % Preallocate three-angle blocks
 alps_bets_gams=cell(n_long,3);
 
-% Loop over longitudes
+% Loop over polar angles
 for k=1:n_long
     
-    % Compute the number of lattitudes
+    % Compute the number of points on this ring
     n_latt=floor(2*(n_long-1)*sin(bets(k))+0.5);
     n_latt=max([1 n_latt]);
     
-    % Get the gamma angles of lattitudes
+    % Get the azimuthal angles on this ring
     gams=linspace(0,2*pi,n_latt+1)'; 
     gams(end)=[];
     

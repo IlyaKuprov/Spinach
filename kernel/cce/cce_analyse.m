@@ -2,8 +2,9 @@
 %
 %                    analysis=cce_analyse(result,parameters)
 %
-% result contains times, value, and valid. parameters.analysis.fit defaults
-% to false. When true, require observable (column), envelope='magnitude'
+% result contains times, value, and valid. Omitting parameters.analysis skips
+% fitting; if supplied, it must contain fit. When true, require observable
+% (column), envelope='magnitude'
 % or 'real', model='exponential' or 'stretched_exponential', interval=[a b]
 % in seconds, weights (one positive inverse-variance weight per time),
 % confidence='none' or 'linearized', and confidence_level in (0,1).
@@ -16,7 +17,7 @@
 % Parameters:
 %
 %   result - times, value, and valid.
-%   parameters.analysis - fit (default false); when enabled: observable
+%   parameters.analysis - optional; fit is required when present. When enabled: observable
 %                         column, envelope, model, interval in seconds, positive weights,
 %                         confidence and confidence_level.
 %

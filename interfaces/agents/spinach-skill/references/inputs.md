@@ -353,6 +353,7 @@ below produces a number in the units `create` expects.
 | `anas2mat(iso,an,as,alp,bet,gam)`, `axrh2mat(iso,ax,rh,alp,bet,gam)`, `spsk2mat(iso,sp,sk,alp,bet,gam)` | Haeberlen-Mehring anisotropy/asymmetry, axiality/rhombicity, and Herzfeld-Berger span/skew → `3x3`. `mat2axrh(M)` is the inverse of the second. |
 | `cgsppm2ang` / `ang2cgsppm` | Susceptibility cgs-ppm ↔ Å³. |
 | `euler2dcm` / `dcm2euler` | ZYZ active Euler angles ↔ direction cosine matrix, radians. |
+| `euler_inv(angles)` | ZYZ Euler angles of the inverse rotation, `[alpha beta gamma]` → `[-gamma -beta -alpha]`, row by row of an `N x 3` array in radians. Use it to turn passive principal-axis angles, as tabulated by some other packages, into the active angles that Spinach expects. |
 | `frac2cart(a,b,c,alp,bet,gam,ABC)` | Fractional crystallographic → Cartesian coordinates; cell angles in degrees. |
 | `fwhm2rlx(fwhm)` | Line width in Hz → approximate R2 in Hz. |
 

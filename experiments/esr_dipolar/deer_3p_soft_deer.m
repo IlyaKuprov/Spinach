@@ -53,8 +53,8 @@
 %
 % Outputs:
 %
-%    echo_stack  - DEER echo stack, a matrix with p2_nsteps echoes
-%                  with echo_npts points each
+%    echo_stack  - DEER echo stack, a matrix with p2_nsteps+1 echoes
+%                  with echo_npts+1 points each
 %
 % Note: for the method, start with 'expm', change to 'expv' if the
 %       calculation runs out of memory, and use 'evolution' as the
@@ -90,10 +90,12 @@ Ex=(Ep+Ep')/2; Ey=(Ep-Ep')/2i;
 % Frequency offsets
 parameters.pulse_frq=-spin_system.inter.magnet*spin('E')/(2*pi)-...
                       parameters.pulse_frq-parameters.offset;
+
 % First pulse
 rho=shaped_pulse_af(spin_system,L,Ex,Ey,parameters.rho0,parameters.pulse_frq(1),parameters.pulse_pwr(1),...
                                                         parameters.pulse_dur(1),parameters.pulse_phi(1),...
                                                         parameters.pulse_rnk(1),parameters.method);
+
 % Evolution
 stepsize=parameters.p1_p3_gap/parameters.p2_nsteps;
 rho_stack=evolution(spin_system,L,[],rho,stepsize,parameters.p2_nsteps,'trajectory');
@@ -102,6 +104,7 @@ rho_stack=evolution(spin_system,L,[],rho,stepsize,parameters.p2_nsteps,'trajecto
 rho_stack=shaped_pulse_af(spin_system,L,Ex,Ey,rho_stack,parameters.pulse_frq(2),parameters.pulse_pwr(2),...
                                                         parameters.pulse_dur(2),parameters.pulse_phi(2),...
                                                         parameters.pulse_rnk(2),parameters.method);
+
 % Evolution
 rho_stack(:,end:-1:1)=evolution(spin_system,L,[],rho_stack(:,end:-1:1),stepsize,parameters.p2_nsteps,'refocus');
 
@@ -109,6 +112,7 @@ rho_stack(:,end:-1:1)=evolution(spin_system,L,[],rho_stack(:,end:-1:1),stepsize,
 rho_stack=shaped_pulse_af(spin_system,L,Ex,Ey,rho_stack,parameters.pulse_frq(3),parameters.pulse_pwr(3),...
                                                         parameters.pulse_dur(3),parameters.pulse_phi(3),...
                                                         parameters.pulse_rnk(3),parameters.method);
+
 % Evolve to the edge of the echo window
 echo_location=parameters.p1_p3_gap+parameters.pulse_dur(1)/2+...
               parameters.pulse_dur(2)-parameters.echo_time/2;

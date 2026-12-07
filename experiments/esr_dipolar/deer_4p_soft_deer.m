@@ -24,9 +24,9 @@
 %                            first and the start of the
 %                             second pulse, seconds
 %
-%    parameters.p2_p4_gap  - time between the end of the 
-%                            second the start of the third
-%                            pulse, seconds
+%    parameters.p2_p4_gap  - timing parameter for pulses two to four;
+%                            the third pulse scan spans p2_p4_gap
+%                            minus p1_p2_gap, seconds
 %
 %    parameters.p3_nsteps  - number of third pulse posi-
 %                            tions in the interval between
@@ -59,8 +59,8 @@
 %
 % Outputs:
 %
-%    echo_stack  - DEER echo stack, a matrix with p3_nsteps echoes
-%                  with echo_npts points each
+%    echo_stack  - DEER echo stack, a matrix with p3_nsteps+1 echoes
+%                  with echo_npts+1 points each
 %
 % Note: for the method, start with 'expm', change to 'expv' if the
 %       calculation runs out of memory, and use 'evolution' as the
@@ -101,6 +101,7 @@ parameters.pulse_frq=-spin_system.inter.magnet*spin('E')/(2*pi)-...
 rho=shaped_pulse_af(spin_system,L,Ex,Ey,parameters.rho0,parameters.pulse_frq(1),parameters.pulse_pwr(1),...
                                                         parameters.pulse_dur(1),parameters.pulse_phi(1),...
                                                         parameters.pulse_rnk(1),parameters.method);
+
 % Evolution
 rho=evolution(spin_system,L,[],rho,parameters.p1_p2_gap,1,'final');
 
@@ -108,6 +109,7 @@ rho=evolution(spin_system,L,[],rho,parameters.p1_p2_gap,1,'final');
 rho=shaped_pulse_af(spin_system,L,Ex,Ey,rho,parameters.pulse_frq(2),parameters.pulse_pwr(2),...
                                             parameters.pulse_dur(2),parameters.pulse_phi(2),...
                                             parameters.pulse_rnk(2),parameters.method);
+
 % Evolution
 rho=evolution(spin_system,L,[],rho,parameters.p1_p2_gap+parameters.pulse_dur(1)/2,1,'final');
 
@@ -127,6 +129,7 @@ rho(:,end:-1:1)=evolution(spin_system,L,[],rho(:,end:-1:1),stepsize,parameters.p
 rho=shaped_pulse_af(spin_system,L,Ex,Ey,rho,parameters.pulse_frq(4),parameters.pulse_pwr(4),...
                                             parameters.pulse_dur(4),parameters.pulse_phi(4),...
                                             parameters.pulse_rnk(4),parameters.method);
+
 % Evolve to the start of the echo
 echo_location=(parameters.p2_p4_gap-parameters.p1_p2_gap)+...
                parameters.pulse_dur(3)-parameters.echo_time/2;

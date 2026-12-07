@@ -1,5 +1,6 @@
 % Test: kernel/clexpn_context | Native cluster context
 % Validate native context dispatch, natural output, and capability rejection.
+% Check the conditioned pair quotient against the empty and singleton traces.
 % Syntax:
 %
 %                       result=test_clexpn_context()
@@ -190,6 +191,22 @@ raw=cce_interlace(model,selected,model_clusters,ensemble,@free_evolution,q);
 result=test_true(result,'Recursive conditioned factor',...
                  strcmp(raw.kind,'irreducible')&&isfield(raw,'value'),...
                  'A conditioned cluster returns its irreducible factor.');
+
+% Reconstruct the pair quotient from raw traces on the same conditioning event
+local=q;
+local.cce.interlaced.raw_only=true;
+empty=struct('id',0,'sites',[]);
+baseline=cce_interlace(model,empty,family,ensemble,@free_evolution,local);
+singletons=ones(size(raw.value));
+for k=selected.proper_subsets
+    item=cce_interlace(model,family(k),family,ensemble,@free_evolution,local);
+    singletons=singletons.*item.value;
+end
+expected=raw.value.*baseline.value./singletons;
+result=test_close(result,'Conditioned pair quotient',raw.factor,expected,1e-12,1e-12,...
+                  'the pair increment removes both conditioned singleton contributions');
+
+% Enumerate the complete bath
 q.cce.order=3;
 q.cce.interlaced.condition_sites={2:4};
 model_p.cce.order=q.cce.order;

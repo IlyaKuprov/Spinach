@@ -115,7 +115,7 @@ fid=zeros(parameters.image_size,'like',1i);
 F_preroll=B-parameters.ro_grad_amp*G{3};
 F_readout=B+parameters.ro_grad_amp*G{3};
 
-% Loop over frequencies
+% Loop over phase encoding gradient amplitudes
 parfor n=1:parameters.image_size(1) %#ok<*PFBNS>
     
     % Run the phase encoding gradient

@@ -48,7 +48,7 @@ Lp=operator(spin_system,'L+','1H');
 Lx=kron(speye(prod(parameters.npts)),(Lp+Lp')/2);
 Ly=kron(speye(prod(parameters.npts)),(Lp-Lp')/2i);
 
-% Hard 90 on everything
+% Hard 90 on all protons
 rho=step(spin_system,Ly,parameters.rho0,pi/2);
 
 % Gradient

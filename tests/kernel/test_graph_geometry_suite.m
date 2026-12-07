@@ -8,7 +8,7 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks small graph decompositions, lattice generation,
-% dihedral angles, coordinate density binning, nearest-spin lookup,
+% signed dihedral angles, coordinate density binning, nearest-spin lookup,
 % substance and label lookup helpers, and coordinate-derived dipolar
 % tensor identities.
 %
@@ -42,6 +42,8 @@ phi=dihedral([1 0 0],[0 0 0],[0 1 0],[0 1 1]);
 result=test_close(result,'dihedral right angle magnitude',abs(phi),90,...
                   1e-13,1e-13,...
                   'orthogonal adjacent planes give a ninety-degree dihedral magnitude');
+result=test_close(result,'dihedral signed angle',phi,-90,1e-13,1e-13,...
+                  'the right-hand rotation from BA to CD about BC is negative');
 
 % Check depth-first partitioning on a three-node path graph
 path_graph=logical([0 1 0;1 0 1;0 1 0]);

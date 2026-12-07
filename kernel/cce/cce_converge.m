@@ -41,28 +41,38 @@ function [answer,diagnostics]=cce_converge(spin_system,parameters,pulse_sequence
 
 % Reject shared checkpoints before evaluating any independent refinement
 grumble(spin_system,parameters,pulse_sequence,assumptions);
+
+% Evaluate the baseline without convergence control
 control=parameters.cce.convergence;
 baseline=parameters;
 baseline.cce=rmfield(baseline.cce,'convergence');
 [answer,diagnostics]=clexpn(spin_system,pulse_sequence,baseline,assumptions);
 work=1;
+
+% Audit the baseline and count the requested comparisons
 audit=cce_diagnostics(spin_system,diagnostics.raw,diagnostics.reduction,diagnostics.parameters);
 capacity=sum(arrayfun(@(x) numel(x.values)-1,control.ladders));
 if isfield(control,'checks')
     capacity=capacity+numel(control.checks);
 end
+
+% Allocate comparison records
 report=repmat(struct('field','','step',0,'difference',Inf,'scaled_difference',Inf,...
                      'coverage',false,'numerical_error',Inf,'sampling_error',Inf,...
                      'passed',false),1,capacity);
 recorded=0;
 all_pass=audit.acceptable;
 limited=false;
+
+% Traverse the independent ladders
 for k=1:numel(control.ladders)
 
     % Evaluate successive levels of this independent approximation ladder
     ladder=control.ladders(k);
     passed=true;
     for j=2:numel(ladder.values)
+
+        % Stop before exceeding the evaluation budget
         if work>=control.max_work
             limited=true;
             break;
@@ -75,14 +85,21 @@ for k=1:numel(control.ladders)
         if strcmp(ladder.field,'cce.order')
             trial.cce.order=min(trial.cce.order,numel(diagnostics.bath_ids));
         end
+
+        % Evaluate and audit the refined observable
         [current,details]=clexpn(spin_system,pulse_sequence,trial,assumptions);
         work=work+1;
         current_audit=cce_diagnostics(spin_system,details.raw,details.reduction,details.parameters);
+
+        % Record the comparison with the baseline
         entry=compare(answer,diagnostics,current,details,audit,current_audit,control,ladder.field,j);
         recorded=recorded+1;
         report(recorded)=entry;
         passed=passed&&entry.passed;
+
     end
+
+    % Combine the ladder verdicts
     all_pass=all_pass&&passed;
     if limited
         break;
@@ -92,11 +109,17 @@ end
 
 % Assess held-out choices separately instead of reusing pilot samples
 if isfield(control,'checks')&&~limited
+
+    % Test each override against the same baseline
     for k=1:numel(control.checks)
+
+        % Check the remaining evaluation budget
         if work>=control.max_work
             limited=true;
             break;
         end
+
+        % Apply the requested overrides to a fresh baseline copy
         trial=baseline;
         override=control.checks{k};
         fields=fieldnames(override);
@@ -110,14 +133,20 @@ if isfield(control,'checks')&&~limited
                 trial.(fields{j})=override.(fields{j});
             end
         end
+
+        % Evaluate and audit the held-out choice
         [current,details]=clexpn(spin_system,pulse_sequence,trial,assumptions);
         work=work+1;
         current_audit=cce_diagnostics(spin_system,details.raw,details.reduction,details.parameters);
+
+        % Record the independent comparison
         entry=compare(answer,diagnostics,current,details,audit,current_audit,control,'independent_check',k);
         recorded=recorded+1;
         report(recorded)=entry;
         all_pass=all_pass&&entry.passed;
+
     end
+
 end
 
 % Report resource exhaustion distinctly from a failed or accepted ladder
@@ -126,6 +155,8 @@ if limited, diagnostics.convergence='limit_reached';
 elseif all_pass
     diagnostics.convergence='converged';
 end
+
+% Return the original parameters and comparison records
 diagnostics.input_parameters=parameters;
 diagnostics.convergence_report=struct('comparisons',report(1:recorded),'work',work,...
                                       'max_work',control.max_work,'complete_coverage',audit.complete_coverage,...
@@ -142,17 +173,26 @@ function entry=compare(previous,prior,current,details,audit,current_audit,contro
 coverage=numel(shared)==numel(prior.parameters.times)&&...
          audit.acceptable&&current_audit.acceptable;
 if isempty(shared)||size(previous,2)~=size(current,2)
+
+    % Mark comparisons without compatible data as unavailable
     difference=Inf;
     scaled=Inf;
     numerical=Inf;
     sampling=Inf;
+
 else
+
+    % Compute the observable difference and tolerance budget
     delta=abs(previous(ia,:)-current(ib,:));
     budget=control.atol+control.rtol*max(abs(previous(ia,:)),abs(current(ib,:)));
+
+    % Collect numerical and sampling error estimates
     numerical=max(prior.reduction.abs_error_bound(ia,:)+details.reduction.abs_error_bound(ib,:),[],'all');
     sampling=max(prior.reduction.sampling_standard_error(ia,:)+...
                  details.reduction.sampling_standard_error(ib,:),...
                  [],'all','includemissing');
+
+    % Scale the discrepancy including numerical error
     difference=max(delta,[],'all');
     total=delta+prior.reduction.abs_error_bound(ia,:)+details.reduction.abs_error_bound(ib,:);
     ratio=total./budget;
@@ -161,7 +201,10 @@ else
     if any(~isfinite(delta),'all')||any(~isfinite(ratio),'all')
         scaled=Inf;
     end
+
 end
+
+% Assemble the comparison record
 entry=struct('field',field,'step',step,'difference',difference,...
              'scaled_difference',scaled,'coverage',coverage,...
              'numerical_error',numerical,'sampling_error',sampling,...

@@ -15,7 +15,7 @@ function decoherence_diacetylene()
 [sys,inter]=g2spinach(gparse('../standard_systems/diacetylene.log'),...
                       {'H','C'},[31.8 182.4],[]);
 
-% Set magnet field to 1.0 Tesla
+% Set magnet field to 14.1 Tesla
 sys.magnet=14.1;
 
 % Tighten up the tolerances

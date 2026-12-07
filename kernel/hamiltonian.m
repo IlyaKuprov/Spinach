@@ -72,11 +72,11 @@ isotropic=zeros(spin_system.comp.nspins,8);
 
 % Preallocate spherical tensor coefficients
 ist_coeff{1}=zeros([spin_system.comp.nspins 8 3],'like',1i); % Rank 1 [+1, 0, -1]
-ist_coeff{2}=zeros([spin_system.comp.nspins 8 5],'like',1i); % Rank 2 [+2, +1, 0, -1, 2]
+ist_coeff{2}=zeros([spin_system.comp.nspins 8 5],'like',1i); % Rank 2 [+2, +1, 0, -1, -2]
 
 % Preallocate irreducible components
 irr_comp{1}=zeros([spin_system.comp.nspins 8 3],'like',1i);  % Rank 1 [+1, 0, -1]
-irr_comp{2}=zeros([spin_system.comp.nspins 8 5],'like',1i);  % Rank 2 [+2, +1, 0, -1, 2]
+irr_comp{2}=zeros([spin_system.comp.nspins 8 5],'like',1i);  % Rank 2 [+2, +1, 0, -1, -2]
 
 % Process Zeeman interactions and NQI
 pairs=spin_system.inter.coupling.matrix;

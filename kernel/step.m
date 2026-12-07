@@ -1,5 +1,6 @@
 % Propagation step function. Computes the action by a matrix exponential 
-% without compuing that exponential. Supports one-, two-, and three-point
+% without computing that exponential, except for small density matrices.
+% Supports one-, two-, and three-point
 % product quadratures. Syntax:
 %
 %                   rho=step(spin_system,L,rho,time_step)
@@ -96,6 +97,7 @@ end
 expm_times_vec=ismember(spin_system.bas.formalism,{'sphten-liouv',...
                                                    'zeeman-liouv',...
                                                    'zeeman-wavef'});
+
 % expm(A)*rho*expm(-A)
 if ~expm_times_vec
     
@@ -157,8 +159,7 @@ if ~expm_times_vec
                                 ' substeps required, consider using evolution() here.']);
         end
 
-        % Check if we have a matrix or
-        % a cell array of matrices
+        % Check if we have a matrix or a cell array of matrices
         if isnumeric(rho)
 
             % Encapsulate into a cell array

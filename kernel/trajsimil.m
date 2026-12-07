@@ -19,7 +19,8 @@
 %
 %                     'RDN'  - running difference norm. The two
 %                              trajectories are subtracted and 
-%                              difference 2-norms returned.
+%                              one minus half the difference 2-norm
+%                              is returned at each time point.
 %
 %                     'SG-'  - prefix that turns on state grou-
 %                              ping. T(l,m) and T(l,-m) states

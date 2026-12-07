@@ -18,7 +18,7 @@
 %
 %    'right' - produces right side product superoperator
 %
-%    'comm' - produces commutation superoperator (default)
+%    'comm' - produces commutation superoperator
 %
 %    'acomm' - produces anticommutation superoperator
 %

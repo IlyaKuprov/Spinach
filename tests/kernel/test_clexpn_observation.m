@@ -1,5 +1,6 @@
 % Test: kernel/clexpn_observation | Native CCE observation
 % Tests native preparation, receiver phase, coils, and reference normalisation.
+% Ordered detector columns are checked against the supplied observed-spin coils.
 % Syntax:
 %
 %                   result=test_clexpn_observation()
@@ -54,6 +55,9 @@ p.coil={p.coil,[0 -1i;1i 0]/2};
 signal=cce_evolution(cluster,H,coils,rho,0,2,'observable');
 result=test_close(result,'Multiple detector orientation',signal,repmat(reference,3,1),2e-16,2e-15,...
                   'Observable output is time-by-detector, including time zero.');
+expected=exp(-1i*p.receiver_phase)*cellfun(@(c)trace(c'*p.rho0),p.coil);
+result=test_close(result,'Input coil order',signal(1,:),expected,2e-16,2e-15,...
+                  'Each detector column retains its input coil identity.');
 result=test_close(result,'Unnormalised divisor',meta.normalization_divisor,[1 1],0,0,...
                   'Unnormalised observations do not acquire an implicit reference division.');
 

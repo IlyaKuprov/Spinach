@@ -8,7 +8,8 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks anisotropic and functional T1/T2 rates, damping, Lindblad,
-% scalar Redfield, correlation functions, and the serial Redfield include.
+% scalar Redfield, correlation functions, and the sign and unit-state
+% nullspace of the serial Redfield relaxation generator.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -155,6 +156,10 @@ result=test_true(result,'serial Redfield nonzero matrix',nnz(R)>0,...
                  'anisotropic one-spin Redfield relaxation must produce nonzero matrix elements');
 result=test_close(result,'serial Redfield trace preservation',R*rho_u,0*rho_u,1e-12,1e-12,...
                   'the Redfield relaxation generator must preserve the thermodynamic unit state');
+
+% Check net damping independently of the null unit state
+result=test_true(result,'serial Redfield damping sign',real(trace(R))<0,...
+                 'anisotropic relaxation of one spin must have a negative total decay-generator trace');
 
 end
 

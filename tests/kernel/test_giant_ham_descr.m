@@ -127,9 +127,6 @@ for n=1:spin_system.comp.nspins
 
 end
 
-% Match orientation.m Hermitisation
-H_ref=(H_ref+H_ref')/2;
-
 end
 
 

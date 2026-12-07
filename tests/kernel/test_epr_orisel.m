@@ -59,6 +59,7 @@ sa=create(sys,inter_a); sa=basis(sa,bas);
 sx=operator(sa,'Lx',1); reference=zeros(size(ga.weights));
 for n=1:numel(ga.weights)
     hz=iz+orientation(qz,[ga.alphas(n) ga.betas(n) ga.gammas(n)]);
+    hz=(hz+hz')/2;
     [va,ea]=eig(full(hz*p.magnetic/sys.magnet),'vector');
     [~,order]=sort(ea); va=va(:,order);
     populations=real(diag(va'*pure.rho0*va));

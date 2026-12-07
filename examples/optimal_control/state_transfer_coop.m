@@ -46,7 +46,7 @@ spin_system=assume(spin_system,'qnmr');
 [Iso,Q]=hamiltonian(spin_system);
 H=Iso+orientation(Q,[1 2 3]);
 C=carrier(spin_system,'14N');
-H=rotframe(spin_system,C,H,'14N',2);
+H=rotframe(spin_system,C,(H+H')/2,'14N',2);
 
 % Get the control operators
 Lx=operator(spin_system,'Lx','14N');

@@ -107,7 +107,7 @@ for n=1:grid_size
     Hc=Ic+orientation(Qc,localpar.orientation); 
     
     % Submit asynchronous eigenfields calculation job for this vertex
-    eigensets(n)=parfeval(@eigenfields,1,spin_system,localpar,Hz,Hc,Hmw);
+    eigensets(n)=parfeval(@eigenfields,1,spin_system,localpar,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
 
 end
 

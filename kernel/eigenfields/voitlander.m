@@ -82,7 +82,7 @@ parameters12=parameters;
 parameters12.orientation=[0, pi/2-elev, phi];
 Hz=Iz+orientation(Qz,parameters12.orientation); 
 Hc=Ic+orientation(Qc,parameters12.orientation); 
-eigenset12=eigenfields(spin_system,parameters12,Hz,Hc,Hmw);
+eigenset12=eigenfields(spin_system,parameters12,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
 eigenset12.xyz=[r12(1); r12(2); r12(3)];
 
 % Second subdivision midpoint eigenset
@@ -91,7 +91,7 @@ parameters23=parameters;
 parameters23.orientation=[0, pi/2-elev, phi];
 Hz=Iz+orientation(Qz,parameters23.orientation); 
 Hc=Ic+orientation(Qc,parameters23.orientation); 
-eigenset23=eigenfields(spin_system,parameters23,Hz,Hc,Hmw);
+eigenset23=eigenfields(spin_system,parameters23,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
 eigenset23.xyz=[r23(1); r23(2); r23(3)];
 
 % Third subdivision midpoint eigenset
@@ -100,7 +100,7 @@ parameters31=parameters;
 parameters31.orientation=[0, pi/2-elev, phi];
 Hz=Iz+orientation(Qz,parameters31.orientation); 
 Hc=Ic+orientation(Qc,parameters31.orientation); 
-eigenset31=eigenfields(spin_system,parameters31,Hz,Hc,Hmw);
+eigenset31=eigenfields(spin_system,parameters31,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
 eigenset31.xyz=[r31(1); r31(2); r31(3)];
 
 % Eigensets for the vertices (three each) of the four subdivision traingles

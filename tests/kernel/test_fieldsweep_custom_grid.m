@@ -20,7 +20,7 @@ result=new_test_result('kernel/fieldsweep_custom_grid',...
 
 % Build a rhombic electron whose transition fields vary across the sphere
 sys.magnet=1; sys.isotopes={'E'};
-inter.zeeman.eigs={[2 2.1 2.2]}; inter.zeeman.euler={[0 0 0]};
+inter.zeeman.eigs={[2 2.1 2.2]}; inter.zeeman.euler={[0.2 0.4 0.7]};
 bas.formalism='zeeman-hilb'; bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 parameters.spins={'E'}; parameters.mw_freq=9.5e9;

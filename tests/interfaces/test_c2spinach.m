@@ -38,6 +38,10 @@ result=test_true(result,'complete tensor lists',all(~cellfun(@isempty,props.cst)
 result=test_close(result,'glued record value',props.cst{100}(1,1),26.187706893612472,1e-12,1e-12,...
                   'the record "ms H100" lands on atom H 100');
 
+% Match the electric field gradient to the same H100 record
+result=test_close(result,'glued EFG value',props.efg{100}(1,1),-0.088504111204731478,1e-12,1e-12,...
+                  'the record "efg H100" lands on atom H 100');
+
 % Synthetic file with reordered and partial records, a zero-padded index, angle bracket tags, comments, and glued isc endpoints
 file_name=[tempname() '.magres'];
 file_id=fopen(file_name,'w');
@@ -73,4 +77,5 @@ result=test_true(result,'ambiguous glued record',refused,...
                  'a glued token that fits two atoms is an error, not a guess');
 
 end
+
 

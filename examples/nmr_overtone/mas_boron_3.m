@@ -1,7 +1,7 @@
 % Overtone 10B magic angle spinning NMR spectrum. The sample is
 % spinning in the JEOL direction. Parameters from Nghia Duong
-% and Yusuke Nishiyama. An unphysically strong pulse is used 
-% to obtain a panoramic spectrum. 
+% and Yusuke Nishiyama. The simulation uses Z detection
+% to obtain a panoramic spectrum without an excitation pulse.
 %
 % Calculation time: hours
 %

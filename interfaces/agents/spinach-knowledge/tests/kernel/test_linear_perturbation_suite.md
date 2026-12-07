@@ -17,6 +17,8 @@ The function announces the test target with `fprintf`, initialises a result obje
 - **Transfer matrix** — builds `amp_inputs=[1 0 1 2;0 1 1 -1]` and `transfer_ref=[2 -1;1/2 3]`, computes `amp_outputs=transfer_ref*amp_inputs`, and checks that `transfermat(amp_inputs,amp_outputs)` recovers `transfer_ref` exactly (`1e-13`).
 - **Finite-difference Jacobian** — defines `jac_fun=@(x)[x(1)^2+3*x(2);sin(x(1)*x(2))]` at `jac_point=[2;0.3]`, calls `jacobianest(jac_fun,jac_point)`, and compares the estimated Jacobian to the analytical matrix `[4 3;0.3*cos(0.6) 2*cos(0.6)]` (`1e-6`); additionally asserts via `test_true` that all error estimates are finite and non-negative.
 
+The singlet block is also compared with the antisymmetric product-basis projector. For the two-level perturbation, the test checks the signed mixing in the normalised Rayleigh–Schrödinger vectors and in the Van Vleck generator against the coupling divided by the energy gap.
+
 Each check appends an explanatory message to the result object, which is returned to the caller.
 
 ## Inputs and outputs

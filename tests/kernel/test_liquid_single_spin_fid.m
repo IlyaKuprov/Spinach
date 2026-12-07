@@ -8,7 +8,7 @@
 %     result  - regression test result with explanatory messages
 %
 % The test simulates a zero-offset one-spin FID. With no Hamiltonian and no
-% relaxation, transverse magnetisation is constant in time.
+% relaxation, all eight samples equal the initial coil-state overlap.
 % The proton carrier is fixed at its original 14.1 T regression value,
 % 3772062842.904 rad/s, independently of isotope-data revisions.
 %
@@ -50,6 +50,11 @@ fid=liquid(spin_system,@acquire,parameters,'nmr');
 % The signal is constant and equal to its first point
 result=test_close(result,'constant zero-offset FID',fid,fid(1)*ones(size(fid)),1e-12,1e-12,...
                   'without precession or relaxation the detected coherence is time-independent');
+
+% Check the full signal against the initial detection amplitude
+fid_ref=(parameters.coil'*parameters.rho0)*ones(parameters.npoints,1);
+result=test_close(result,'initial coherence preserved',fid,fid_ref,1e-12,1e-12,...
+                  'every sample must preserve the initial coil-state overlap');
 
 end
 

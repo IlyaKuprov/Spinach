@@ -89,7 +89,7 @@ control.pulse_dt=parameters.time_steps;   % Slice durations
 control.penalties={'SNS'};                % Penalty
 control.p_weights=100;                    % Penalty weight
 control.method='lbfgs';                   % Optimisation method
-control.max_iter=30;                      % Termination tolerance
+control.max_iter=30;                      % Maximum iterations
 
 % Spinach housekeeping
 spin_system=optimcon(spin_system,control);

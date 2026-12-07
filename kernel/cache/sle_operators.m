@@ -23,9 +23,10 @@
 %                 to be used in the building of the lab
 %                 space diffusion operator.
 %
-%     D         - a cell array with one element per interac-
-%                 tion rank r in int_ranks, each a cell array
-%                 of Wigner function product superoperators,
+%     D         - a cell array indexed by interaction rank, with
+%                 empty cells for unrequested ranks up to the largest
+%                 requested rank. For each rank r in int_ranks, D{r}
+%                 is a cell array of Wigner function product superoperators,
 %                 corresponding to multiplication by D[r,M,N]
 %                 of the basis Wigner functions, to be used
 %                 in the building of the spin Hamiltonian

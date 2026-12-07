@@ -17,7 +17,7 @@
 %    parameters.sel_g_amp      - gradient amplitude during the
 %                                selective pulse (T/m)
 %
-%    parameters.rf_phi         - phase of the inversion pulse (rad/s)
+%    parameters.rf_phi         - nominal flip angle of the inversion pulse (rad)
 %
 %    parameters.delta_big      - length of the diffusion delay (s)
 %

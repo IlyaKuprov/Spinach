@@ -1,5 +1,5 @@
 % Electron location and susceptibility tensor recovery from
-% experimental PCS data using point electron model. Experi-
+% experimental PCS data using a multipole model. Experi-
 % mental data kindly provided by Gottfried Otting (Australi-
 % an National University).
 %

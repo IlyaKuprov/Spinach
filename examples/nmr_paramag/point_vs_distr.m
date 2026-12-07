@@ -57,7 +57,7 @@ z=r.*cos(theta);
 volplot(rho,ext); hold on; 
 plot3(x,y,z,'b.'); drawnow();
 
-% A random susteptibility tensor (cubic Angstroms)
+% A fixed susceptibility tensor (cubic Angstroms)
 ax=-0.45; rh=-0.05; R=euler2dcm(pi/3,pi/4,pi/5);
 chi=R*diag([(-ax/3+rh) (-ax/3-rh) (2*ax/3)])*R';
 

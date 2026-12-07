@@ -7,7 +7,7 @@
 
 function trosy_proton()
 
-% Read 3-fluorotyrosine DFT calculation
+% Read tyrosine DFT calculation
 [~,inter_dft]=g2spinach(gparse('../standard_systems/amino_acids/tyr.log'),...
                         {'C','H'},[186.38 33.44]);
                                  
@@ -98,4 +98,3 @@ klegend({'${\hat C_ + } - 2{\hat C_ + }{\hat H_{\rm{Z}}}$',...
 
 end
 
-                         

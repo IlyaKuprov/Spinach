@@ -42,7 +42,7 @@ spin_system=basis(spin_system,bas);
 parameters.offset=-521;       % Axis offset
 parameters.sweep=50;          % Sweep width
 parameters.npoints=128;       % Number of simulation points
-parameters.zerofill=512;      % Zerofill fid to twice the length 
+parameters.zerofill=512;      % Zerofill fid to four times the length
 parameters.spins={'19F'};     % Run the experiment on 19F
 
 % Set the assumptions to high-field NMR

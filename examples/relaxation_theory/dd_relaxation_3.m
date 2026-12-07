@@ -40,7 +40,7 @@ rho=rho/norm(rho); R1pp=rho'*R*rho;
 
 %% System with a proton and a deuteron
 
-% System specification - two protons
+% System specification - a proton and a deuteron
 sys.magnet=14.1;
 sys.isotopes={'1H','2H'};
 inter.coordinates={[0.0 0.0 0.0]

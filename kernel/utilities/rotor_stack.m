@@ -81,11 +81,20 @@ spin_system=assume(spin_system,assumptions);
 % Apply offsets
 H=frqoffset(spin_system,H,parameters);
 
-% Get rotor axis orientation
-[rotor_phi,rotor_theta,~]=cart2sph(parameters.axis(1),...
-                                   parameters.axis(2),...
-                                   parameters.axis(3)); 
-rotor_theta=pi/2-rotor_theta;
+% Move magnet frame orientation into the rotor frame
+if strcmp(parameters.masframe,'magnet')
+
+    % Get rotor axis orientation
+    [rotor_phi,rotor_theta,~]=cart2sph(parameters.axis(1),...
+                                       parameters.axis(2),...
+                                       parameters.axis(3));
+    rotor_theta=pi/2-rotor_theta;
+
+    % Undo the rotor axis tilt
+    parameters.orientation=dcm2euler(euler2dcm(rotor_phi,rotor_theta,0)'*...
+                                     euler2dcm(parameters.orientation));
+
+end
 
 % Compute rotor angles
 rotor_phases=fourdif(spin_system,2*parameters.max_rank+1,1);
@@ -102,50 +111,11 @@ L=cell(2*parameters.max_rank+1,1);
 % Build Liouvillian blocks
 parfor n=1:(2*parameters.max_rank+1) %#ok<*PFBNS>
     
-    % Get the block started
-    L{n}=H;
+    % Anisotropic part at the current rotor phase
+    aniso=rotor_orient(Q,parameters.axis,parameters.orientation,rotor_phases(n));
     
-    % Loop over spherical ranks
-    for r=1:numel(Q)
-        
-        % Compute rotor axis tilt
-        D_rot2lab=wigner(r,+rotor_phi,+rotor_theta,0);
-        D_lab2rot=wigner(r,0,-rotor_theta,-rotor_phi);
-        
-        % Compute the initial crystallite orientation
-        D_initial=wigner(r,parameters.orientation(1),...
-                           parameters.orientation(2),...
-                           parameters.orientation(3));
-    
-         % Compute rotor rotation
-        D_rotor=wigner(r,0,0,rotor_phases(n));
-        
-        % Decide the reference frame
-        if strcmp(parameters.masframe,'magnet')
-            
-            % Compose rotations
-            D=D_rot2lab*D_rotor*D_lab2rot*D_initial;
-            
-        elseif strcmp(parameters.masframe,'rotor')
-            
-            % Compose rotations
-            D=D_rot2lab*D_rotor*D_initial;
-            
-        else
-            
-            % Complain and bomb out
-            D=0; error('unknown MAS frame.'); %#ok<NASGU>
-            
-        end
-        
-        % Build the block
-        for k=1:(2*r+1)
-            for m=1:(2*r+1)
-                L{n}=L{n}+D(k,m)*Q{r}{k,m};
-            end
-        end
-        
-    end
+    % Add the isotropic part
+    L{n}=H+aniso{1};
     
     % Apply interaction representations
     for k=1:numel(parameters.rframes)

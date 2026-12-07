@@ -3,8 +3,6 @@
 % calculation includes RF; the 27Al central transition includes the
 % third-order rotating-frame correction.
 %
-% Syntax: mas_fplanck_slices()
-%
 % Prints convergence metrics and fails if the two routes disagree.
 %
 % Calculation time: minutes
@@ -112,11 +110,11 @@ end
 
 % Traverse midpoint slices toward decreasing phase as in the FP generator
 sl_sig=zeros(size(slice_counts));
+parameters.masframe='rotor';
 for slice_idx=1:numel(slice_counts)
     slice_count=slice_counts(slice_idx);
     parameters.max_rank=(slice_count-1)/2;
     parameters.orientation=[0 0 -pi/slice_count];
-    parameters.masframe='rotor';
     liouv_stack=rotor_stack(spin_system,parameters,'labframe');
     rho=parameters.rho0;
     for step_idx=1:slice_count
@@ -132,7 +130,7 @@ end
 
 end
 
-% Add the same transverse RF operator at every FP rotor collocation point
+% Single-crystal signal after one rotor period of Fokker-Planck evolution
 function signal=fp_signal(~,parameters,generator,~,~)
 
 % Add the RF operator at every rotor collocation point

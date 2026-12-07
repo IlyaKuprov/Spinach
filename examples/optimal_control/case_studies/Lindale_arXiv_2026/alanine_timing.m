@@ -46,25 +46,27 @@ freq=800*[1 1 1 10.7084/42.57747892];
 % Process pool of the reported timings
 sys.parallel={'processes',64};
 
-% Reverse passive PAS angles and convert positive shift Hz to Spinach ppm
+% Shift tensors relative to the on-resonance transmitter
 for n=1:4
 
-    % Traceless shift tensor relative to the on-resonance transmitter
-    eta=csa(n,2);
+    % Tabulated angles are passive, Spinach angles are active
+    angles=euler_inv(deg2rad(csa(n,3:5)));
+
+    % Positive shift of the reference in Hz to Spinach ppm
     scale=-2*pi*freq(n)*1e6/(sys.magnet*spin(sys.isotopes{n}));
-    inter.zeeman.eigs{n}=scale*csa(n,1)*[-(1+eta)/2 -(1-eta)/2 1];
-    inter.zeeman.euler{n}=-deg2rad(csa(n,5:-1:3));
+
+    % Haeberlen-Mehring anisotropy is 3/2 of the tabulated reduced one
+    inter.zeeman.matrix{n}=scale*anas2mat(0,1.5*csa(n,1),csa(n,2),...
+                                          angles(1),angles(2),angles(3));
 
 end
 
-% Input the full symmetric pair coupling tensors in Hz
-inter.coupling.matrix=cell(4);
+% Axial dipolar tensors in Hz, same angle convention
+inter.coupling.eigs=cell(4);
+inter.coupling.euler=cell(4);
 for n=1:size(dd,1)
-
-    % Put the axial tensor into the molecular frame
-    R=euler2dcm(-deg2rad(dd(n,6:-1:4)));
-    inter.coupling.matrix{dd(n,1),dd(n,2)}=dd(n,3)*R*diag([-1 -1 2])*R';
-
+    inter.coupling.eigs{dd(n,1),dd(n,2)}=dd(n,3)*[-1 -1 2];
+    inter.coupling.euler{dd(n,1),dd(n,2)}=euler_inv(deg2rad(dd(n,4:6)));
 end
 
 % Exact Zeeman-Hilbert basis
@@ -97,37 +99,30 @@ powder=readmatrix(fullfile(data_dir,'ref_rep3_25.txt'));
 powder=powder(2:end,:);
 powder_weights=powder(:,4);
 
-% Rotor phases on the RF grid, including the final endpoint
+% Waveform time grid, including the final endpoint
 dt=0.5e-6;
 duration=120e-6;
-rate=100e3;
 times=(0:round(duration/dt))*dt;
-nticks=round(1/(rate*dt));
-ticks=2*pi*(0:(nticks-1))/nticks;
-nodes=1+mod(0:(numel(times)-1),nticks);
+
+% Rotor phase on that grid, and three initial rotor phases
+rate=100e3;
+rotor_phase=2*pi*rate*times;
 phases=deg2rad([0 120 240]);
 nphase=numel(phases);
 
-% Native rotating-frame Hamiltonians at each molecular orientation and rotor phase
+% Rotational basis and active crystallite orientations
 [H,Q]=hamiltonian(spin_system);
-tilt=euler2dcm(0,-acos(1/sqrt(3)),0);
+cryst=euler_inv(deg2rad(powder(:,1:3)));
+
+% Drifts per crystallite and initial rotor phase; the reference rotor tilt adds pi
 control.drifts=cell(1,size(powder,1)*nphase);
 for n=1:size(powder,1)
-
-    % Convert the tabulated passive crystallite frame to active ZYZ
-    R=euler2dcm(-deg2rad(powder(n,3:-1:1)));
     for j=1:nphase
-
-        % Build one rotor period and tile it across the pulse
-        stack=cell(1,nticks);
-        for k=1:nticks
-            angles=dcm2euler(tilt*euler2dcm(0,0,phases(j)+ticks(k))*R);
-            stack{k}=full(H+orientation(Q,angles));
-        end
-        control.drifts{j+nphase*(n-1)}=stack(nodes);
-
+        aniso=rotor_orient(Q,[sqrt(2/3) 0 sqrt(1/3)],cryst(n,:),...
+                           pi+phases(j)+rotor_phase);
+        control.drifts{j+nphase*(n-1)}=cellfun(@(A)full(H+A),aniso,...
+                                               'UniformOutput',false);
     end
-
 end
 
 % Common starting pulse, a Cartesian input interpolated from 2 us knots
@@ -190,7 +185,7 @@ for t=1:3
         % The four fits tabulate sinusoid amplitude, phase in radians, and DC component
         field=cell(1,4);
         for k=1:4
-            field{k}=-(fits{k}(:,1).*sin(phases(j)+ticks(nodes)+fits{k}(:,2))+fits{k}(:,3));
+            field{k}=-(fits{k}(:,1).*sin(phases(j)+rotor_phase+fits{k}(:,2))+fits{k}(:,3));
         end
 
         % Assemble the two complex channel gains for each volume element

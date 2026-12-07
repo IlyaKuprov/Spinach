@@ -82,6 +82,8 @@ calculation, never from plausibility.
 
 The `Lindale_arXiv_2026` case study compares HADES with LBFGS-GRAPE on an alanine methyl group under MAS. Each example is one self-contained file without arguments, and the original coil and powder tables are bundled with them. `alanine_timing()` measures the cost of the three ensembles; `alanine_64p_cs()` ends with the chemical shift response map of its HADES pulse.
 
+The model in those examples shows how to enter interaction tables from another package: `euler_inv` converts passive Euler angles to active ones, `anas2mat` builds shift tensors from anisotropy and asymmetry, and axial dipolar tensors go in through `inter.coupling.eigs` and `inter.coupling.euler`. Drift Hamiltonians for a spinning sample come from `rotor_orient(Q,rotor_axis,euler_angles,rotor_phases)`, the spinning counterpart of `orientation`: it returns the anisotropic part for one crystallite at any list of rotor phases (crystallite orientation in the rotor frame, then the turn around the rotor axis, then the tilt of the axis into the laboratory frame, as in the `'rotor'` frame of `rotor_stack`), and the isotropic part is added by the caller. Unlike `orientation`, it does not symmetrise its output, because the solid effect components `se_dnp_h+` and `se_dnp_h-` are not Hermitian; `rotor_stack` and `mas_drifts` both call it. The phases may be slice midpoints for piecewise-constant pulses or slice edges for two-node integrators, with any initial rotor phase. A package that tilts its rotor by minus the polar angle around laboratory Y is matched, for secular Hamiltonians, by adding π to the rotor phase.
+
 For deposited BEBOP/BIBOP and universal-rotation waveforms with offset–RF maps, use `examples/optimal_control/case_studies/Kobzar_JMR_2004/bebop_bibop_profiles.m` and `examples/optimal_control/case_studies/Kobzar_JMR_2012/ur180_profiles.m`. For a physical inverse-radius RF distribution, use `examples/optimal_control/case_studies/Skinner_JMR_2011/toroid_oc_optim.m` with its numerically simulated rectangular-pulse benchmark in the same folder. The retained `Tosner_JMR_2009` scripts are illustrative variants, not numerical reproductions.
 
 ## Liquid-state NMR, one dimension
@@ -583,7 +585,7 @@ capability probe finds that operation unavailable. Such a skip is not a pass.
 
 Optimal control of a quadrupolar nucleus under MAS in Hilbert space is the
 `case_studies/Smelko_ChemRxiv_2026` folder (27Al 3QMAS and 5QMAS excitation,
-conversion, and central-transition selective pulses). `mqmas_drifts.m` builds
+conversion, and central-transition selective pulses). `mas_drifts.m` builds
 the rotor-phase-resolved drift Hamiltonians: a `zeeman-hilb` system with
 `labframe` assumptions, `hamiltonian` and `carrier`, all three Euler angles
 of a two-angle grid (the azimuth sits in `gammas`; this drift builder requires uniform

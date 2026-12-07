@@ -2,8 +2,6 @@
 % evolution for a 13C spin with CSA and transverse RF. Both routes
 % use the same weighted Lebedev crystallite grid.
 %
-% Syntax: mas_fplanck_powder()
-%
 % Checks rotor rank, slice count, rotor phase, and powder grid.
 %
 % Calculation time: minutes
@@ -102,7 +100,6 @@ function signal=sliced_powder_signal(spin_system,parameters,...
 % Load the common powder grid and configure single-crystal rotor stacks
 powder_grid=load(fullfile(spin_system.sys.root_dir,'kernel','grids',...
                    parameters.grid),'alphas','betas','gammas','weights');
-parameters.grid='single_crystal';
 parameters.masframe='rotor';
 parameters.max_rank=(slice_count-1)/2;
 

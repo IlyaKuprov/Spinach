@@ -23,7 +23,7 @@
 %                Angstroms.
 %
 %     pred_pcs - predicted pseudocontact shift at each nucleus with
-%                the optimised mxyz and chi, ppm.
+%                the supplied density and optimised chi, ppm.
 %
 % ilya.kuprov@weizmann.ac.il
 % e.suturina@bath.ac.uk

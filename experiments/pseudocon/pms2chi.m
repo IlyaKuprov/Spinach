@@ -10,7 +10,7 @@
 %        hfcs   - cell array of 3x3 hyperfine coupling tensors
 %                 in Gauss
 %
-%      shifts   - vector of the observed pseudocontact shifts,
+%      shifts   - vector of the observed paramagnetic shifts,
 %                 excluding the diamagnetic contribution, ppm
 %
 %    isotopes   - cell array of character strings specifying

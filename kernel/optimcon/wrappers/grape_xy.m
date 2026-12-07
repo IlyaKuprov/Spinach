@@ -59,7 +59,7 @@ if nargout==2
     % Preallocate output
     fidelity=zeros(1,npenterms+1);
     
-    % Calculate the objective and its gradient
+    % Calculate the objective
     [traj_data,fidelity(1)]=ensemble(waveform,spin_system);
     
     % Apply all penalties

@@ -4,7 +4,7 @@
 %                     y=x/(1+(x/a)^s)^(1/s)
 %
 % Treats odd channels of multi-channel waveform as X and even
-% ones as Y components; the autodiff Jacobian is returned for
+% ones as Y components; the analytic Jacobian is returned for
 % the vectorisation of the input array. Syntax:
 %
 %                 [w,J]=amp_root(w,sat_lvls,s)

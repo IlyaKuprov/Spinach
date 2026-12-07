@@ -33,7 +33,7 @@
 %       by Savitzky-Golay local least-squares polynomial fits.
 %       This regularises numerical phase noise before the deri-
 %       vative is taken. Output points are set to NaN when any
-%       point in the local differentiation stencil is below the
+%       point in the local differentiation stencil is at or below the
 %       amplitude tolerance.
 %
 % ilya.kuprov@weizmann.ac.il
@@ -68,7 +68,7 @@ for n=1:nsamps
     win_left=max(1,min(n-win_half,nsamps-npoints+1));
     win_idx=win_left:(win_left+npoints-1);
 
-    % Check whether any stencil point is below threshold
+    % Check whether any stencil point is at or below threshold
     weak_stencil(n)=any(abs(signal_col(win_idx))<=amp_limit);
 
 end

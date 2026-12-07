@@ -21,6 +21,7 @@ Regression test for the dynamic equilibrium front-end kernels: `thermalize()`, `
   - Newton mode: `steady(spin_system,P,[],'newton')` must recover the fixed point to tolerances `1e-12`.
   - Squaring mode: `steady(spin_system,P,[],'squaring')` must converge to the same fixed point to tolerances `1e-10`.
 - **Residual subtest:** builds a heteronuclear `1H`/`13C` spin system (`sys.magnet = 5.9`) with Zeeman scalars `{5.0, 65.0}`, scalar coupling `140.0` between spins 1 and 2, coordinates `[0.0 0.0 0.0]` and `[0.6 0.7 0.8]`, an order matrix `diag([1e-3 2e-3 -3e-3])`, formalism `sphten-liouv`, and approximation `none`. It stores the coupling tensor before and after `residual(spin_system)` and checks:
+  - The signed axial splitting equals the contraction of the diagonal, traceless order matrix with the original coupling tensor.
   - `trace(J_after)` equals `trace(J_before)` to tolerances `1e-10`/`1e-12` (isotropic part preserved).
   - `J_after(1,1)` equals `J_after(2,2)` to tolerances `1e-12` (axially symmetric residual tensor).
   - Off-diagonal components of `J_after` are zero to tolerances `1e-12`.

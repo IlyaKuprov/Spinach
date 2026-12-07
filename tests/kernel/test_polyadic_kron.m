@@ -9,7 +9,8 @@
 %
 % Complex rectangular controls cover both operand orders and multiple
 % affixes. Production v2fplanck calls compare scalar, voxel, and shear
-% velocities in sparse and polyadic representations.
+% velocities in sparse and polyadic representations. Uniform flow must
+% differentiate each spin component independently in voxel-major order.
 %
 % talos@spindynamics.org
 
@@ -106,6 +107,13 @@ for flow_case=1:numel(velocities)
     result=test_close(result,[label ' action'],Q*rhs,ref*rhs,1e-12,1e-12,...
                       'Spin-space flow action must not depend on its representation.');
 end
+
+% Check uniform flow on independently differentiated spin-component profiles
+[flow_x,~,~]=hydrodynamics(dense_system,parameters);
+profiles=randn(4,100);
+expected=1e-3*(flow_x*profiles.').';
+result=test_close(result,'spin-component flow lifting',uniform_ref*profiles(:),...
+                  expected(:),1e-12,1e-12,'each spin component follows its own voxel profile');
 
 end
 

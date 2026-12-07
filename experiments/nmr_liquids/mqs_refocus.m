@@ -80,6 +80,7 @@ if mod(parameters.mqorder(1),2)==0
     rho=step(spin_system,Lx,rho,pi/2);    
     
 else      
+
     % Apply the second 90 deg pulse about y
     rho=step(spin_system,Ly,rho,pi/2);        
 end
@@ -94,7 +95,7 @@ rho=evolution(spin_system,L,[],rho,1/parameters.sweep(1),...
 % Apply third pulse
 rho=step(spin_system,Lx,rho,parameters.angle);
 
-% Select coherence -1
+% Select the second requested coherence order
 rho=coherence(spin_system,rho,{{parameters.spins{1},parameters.mqorder(2)}});
 
 % Apply first evolution period
@@ -103,7 +104,7 @@ rho=evolution(spin_system,L,[],rho,parameters.delay_2,1,'final');
 % Apply refocussing pulse
 rho=step(spin_system,Lx,rho,pi);
 
-% Apply first evolution period
+% Apply the post-refocusing evolution period
 rho=evolution(spin_system,L,[],rho,parameters.delay_2,1,'final');
 
 % Run the F2 evolution

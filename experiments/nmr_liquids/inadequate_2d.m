@@ -68,7 +68,7 @@ Lx=operator(spin_system,'Lx',parameters.spins{1});
 Ly=operator(spin_system,'Ly',parameters.spins{1});
 Lxy=cos(pi/4)*Lx+sin(pi/4)*Ly;
 
-% 90x pulse
+% 90-degree pulses: x for cosine, 45 degrees from x for sine
 rho_cos=step(spin_system,Lx,rho,pi/2);
 rho_sin=step(spin_system,Lxy,rho,pi/2);
 
@@ -84,7 +84,7 @@ rho_sin=step(spin_system,Lxy,rho_sin,pi);
 rho_cos=evolution(spin_system,L,[],rho_cos,tau,1,'final');
 rho_sin=evolution(spin_system,L,[],rho_sin,tau,1,'final');
 
-% 90x pulse, creation of MQC
+% Create MQC with 90-degree pulses: x for cosine, 45 degrees from x for sine
 rho_cos=step(spin_system,Lx,rho_cos,pi/2);
 rho_sin=step(spin_system,Lxy,rho_sin,pi/2);
 

@@ -64,19 +64,19 @@ coil=coil_state(spin_system,'L+',parameters.spins{2});
 Cx=operator(spin_system,'Lx',parameters.spins{1}); 
 Hx=operator(spin_system,'Lx',parameters.spins{2}); 
 
-% First proton pulse
+% First F2 pulse
 rho=step(spin_system,Hx,rho0,pi/2);
 
 % First evolution period
 rho=evolution(spin_system,L,[],rho,delta_a,1,'final');
 
-% First carbon pulse
+% First F1 pulse
 rho=step(spin_system,Cx,rho,+pi/2);
 
 % Second evolution period
 rho=evolution(spin_system,L,[],rho,delta_b,1,'final');
 
-% Second carbon pulse
+% Second F1 pulse
 rho=step(spin_system,Cx,rho,+pi/2)-...
     step(spin_system,Cx,rho,-pi/2);
 
@@ -87,14 +87,14 @@ rho=coherence(spin_system,rho,{{parameters.spins{1},+1}});
 rho_stack=evolution(spin_system,L,[],rho,timestep(1)/2,...
                     parameters.npoints(1)-1,'trajectory');
 
-% Proton decoupling pulse
+% F2 decoupling pulse
 rho_stack=step(spin_system,Hx,rho_stack,pi);
 
 % F1 evolution period, second half
 rho_stack=evolution(spin_system,L,[],rho_stack,timestep(1)/2,...
                     parameters.npoints(1)-1,'refocus');
 
-% Third carbon pulse
+% Third F1 pulse
 rho_stack=step(spin_system,Cx,rho_stack,pi/2);
       
 % Detection

@@ -1,5 +1,5 @@
 % All possible states of a spin-1 pair, classified by the total spin 
-% into singlet, triplet, and quartet. Syntax:
+% into singlet, triplet, and quintet. Syntax:
 %
 %     [S,T,Q,Tc,Qc]=deut_pair(spin_system,spin_a,spin_b,options)
 %

@@ -9,7 +9,7 @@
 %
 % The test checks that irreducible spherical tensor and bosonic monomial
 % expansion helpers reconstruct explicit matrices, and that operator-sized
-% allocation helpers return the correct formalism dimensions.
+% allocation helpers return sparse matrices of the correct formalism dimensions.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -80,7 +80,7 @@ spin_system=test_spin_system(sys,inter,bas);
 result=test_close(result,'unit_oper zeeman-hilb',unit_oper(spin_system),speye(2),1e-15,1e-15,...
                   'Hilbert-space unit dimension is the spin multiplicity');
 A=mprealloc(spin_system,2);
-result=test_true(result,'mprealloc zeeman-hilb size',isequal(size(A),[2 2])&&(nnz(A)==0),...
+result=test_true(result,'mprealloc zeeman-hilb size',issparse(A)&&isequal(size(A),[2 2])&&(nnz(A)==0),...
                  'Hilbert-space preallocation creates an empty 2x2 sparse matrix');
 
 % Check Zeeman-Liouville unit and sparse preallocation dimensions
@@ -89,7 +89,7 @@ spin_system=test_spin_system(sys,inter,bas);
 result=test_close(result,'unit_oper zeeman-liouv',unit_oper(spin_system),speye(4),1e-15,1e-15,...
                   'Zeeman-Liouville unit dimension is the square of the spin multiplicity');
 A=mprealloc(spin_system,2);
-result=test_true(result,'mprealloc zeeman-liouv size',isequal(size(A),[4 4])&&(nnz(A)==0),...
+result=test_true(result,'mprealloc zeeman-liouv size',issparse(A)&&isequal(size(A),[4 4])&&(nnz(A)==0),...
                  'Zeeman-Liouville preallocation creates an empty 4x4 sparse matrix');
 
 % Check spherical-tensor Liouville dimensions without assuming a fixed basis size literal
@@ -99,7 +99,7 @@ basis_dim=spin_system.bas.offsets(end);
 result=test_close(result,'unit_oper sphten-liouv',unit_oper(spin_system),speye(basis_dim),1e-15,1e-15,...
                   'spherical-tensor Liouville unit dimension is the number of retained basis states');
 A=mprealloc(spin_system,2);
-result=test_true(result,'mprealloc sphten-liouv size',isequal(size(A),[basis_dim basis_dim])&&(nnz(A)==0),...
+result=test_true(result,'mprealloc sphten-liouv size',issparse(A)&&isequal(size(A),[basis_dim basis_dim])&&(nnz(A)==0),...
                  'spherical-tensor preallocation follows the current basis size');
 
 % Check two-spin irreducible tensor formula in Hilbert space

@@ -8,7 +8,7 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks that both contexts assemble finite, correctly sized
-% generators and phantom-derived initial and detection states.
+% generators and reproduce the spin states throughout each uniform phantom.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -103,7 +103,13 @@ result=local_test_square(result,'imaging Gx size',answer.G{1},problem_dim);
 result=test_true(result,'imaging transverse gradients',isempty(answer.G{2})&&isempty(answer.G{3}),...
                  'one-dimensional imaging grids must leave transverse gradient operators empty');
 
-% Check phantom state construction and flow conservation
+% Check the uniform initial and detection phantoms cell by cell
+result=test_close(result,'imaging rho0 phantom',answer.rho0,repmat(parameters.rho0_st{1},parameters.npts,1),0,0,...
+                  'each spatial cell must carry the specified spin state');
+result=test_close(result,'imaging coil phantom',answer.coil,repmat(parameters.coil_st{1},parameters.npts,1),0,0,...
+                  'each spatial cell must carry the specified spin state');
+
+% Check phantom dimensions and flow conservation
 result=test_close(result,'imaging rho0 length',numel(answer.rho0),problem_dim,0,0,...
                   'one spin state must be placed in every imaging voxel');
 result=test_close(result,'imaging coil length',numel(answer.coil),problem_dim,0,0,...
@@ -155,6 +161,14 @@ result=local_test_square(result,'meshflow H size',answer.H,problem_dim);
 result=local_test_square(result,'meshflow R size',answer.R,problem_dim);
 result=local_test_square(result,'meshflow K size',answer.K,problem_dim);
 result=local_test_square(result,'meshflow F size',answer.F,problem_dim);
+
+% Check the uniform initial and detection phantoms cell by cell
+result=test_close(result,'meshflow rho0 phantom',answer.rho0,repmat(parameters.rho0_st{1},spc_dim,1),0,0,...
+                  'each spatial cell must carry the specified spin state');
+result=test_close(result,'meshflow coil phantom',answer.coil,repmat(parameters.coil_st{1},spc_dim,1),0,0,...
+                  'each spatial cell must carry the specified spin state');
+
+% Check phantom dimensions and flow conservation
 result=test_close(result,'meshflow rho0 length',numel(answer.rho0),problem_dim,0,0,...
                   'one spin state must be placed in every active Voronoi cell');
 result=test_close(result,'meshflow coil length',numel(answer.coil),problem_dim,0,0,...

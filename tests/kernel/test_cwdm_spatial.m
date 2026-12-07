@@ -11,6 +11,8 @@
 % This compact test is not full-chip reacting_flow_nmr acceptance. The
 % concentration reference uses the original asymmetric allocation of
 % the product unit source; the kernel shares that source equally.
+% Matched longitudinal spin orders arrive at each channel rate times
+% the local product of reactant concentrations (absolute bound 1e-12).
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -107,6 +109,22 @@ eta=eta+0.1*coil_state(s,'Lz',1)*concs(1,:)...
 full_gen=K(0,eta(:))+kron(GF,speye(dim));
 result=test_close(result,'full spin unit derivatives',chem_concs(s,full_gen*eta(:)),...
                   expected.',1e-12,0,'spin orders cannot alter nonselective mass action');
+
+% Compare both mapped longitudinal orders in each product and voxel
+arrival=reshape(full_gen*eta(:),dim,[]);
+for n=1:2
+
+    % Form the matched spin patterns and remove the scalar population row
+    first=2*n+1;
+    rows=(s.bas.offsets(n+2)+2):s.bas.offsets(n+3);
+    shape=0.1*coil_state(s,'Lz',first)+0.2*coil_state(s,'Lz',first+1);
+    reference=(3-n)*shape(rows)*(concs(1,:).*concs(2,:));
+    result=test_close(result,'product spin arrival',arrival(rows,:),reference,...
+                      1e-12,0,'each matched polarisation arrives at its local mass-action rate');
+
+end
+
+% Compare the propagated population history
 spin_next=step(s,1i*full_gen,eta(:),dt);
 result=test_close(result,'full spin concentration history',chem_concs(s,spin_next),...
                   reshape(new_next,5,2).',1e-12,0,'full and traced systems share their unit dynamics');

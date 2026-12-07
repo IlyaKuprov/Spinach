@@ -14,6 +14,7 @@
 % 3772062842.904 and 1578380905.8960001 rad/s (nominally 14.1 and 5.9 T),
 % independently of isotope-data revisions. CT-COSY targets use exact initial
 % and detection states; their amplitude is one quarter of the shortcut result.
+% A complex reference sample retains the receiver phase at 1e-10 tolerance.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -116,6 +117,8 @@ result=test_true(result,'CT-COSY FID size',isequal(size(fid),parameters.npoints)
                  'the compact CT-COSY pathway returns the requested time-domain matrix');
 result=test_true(result,'CT-COSY spectrum size',isequal(size(spectrum),parameters.zerofill),...
                  'the compact CT-COSY pathway returns the requested zero-filled spectrum');
+result=test_close(result,'CT-COSY receiver phase',fid(29),-6.868420762695671e-17+0.2498688401473868i,1e-10,1e-10,...
+                  'the complex reference sample fixes the CT-COSY receiver phase');
 result=test_close(result,'CT-COSY FID norm',norm(fid(:),2),5.6305493030431162e+00/4,1e-10,1e-10,...
                   'the compact CT-COSY time-domain matrix is deterministic');
 result=test_close(result,'CT-COSY spectrum norm',norm(spectrum(:),2),9.0088788848689859e+01/4,1e-10,1e-10,...

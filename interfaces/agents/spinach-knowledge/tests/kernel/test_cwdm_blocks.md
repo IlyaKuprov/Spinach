@@ -13,4 +13,4 @@ Level-projector checks compare both hosting blocks with independently built sing
 
 Partner-state checks exercise both hosting substances, preserve full global descriptor arrays, compare every returned state with its local product, and reject a genuinely cross-substance partner specification.
 
-Detection support checks use unweighted `coil_state`; identity assertions use concentration-weighted `state` in exact and deprecated chem modes.
+Detection checks require unchanged `coil_state` when the substance concentrations are exchanged; identity assertions use concentration-weighted `state` in exact and deprecated chem modes.

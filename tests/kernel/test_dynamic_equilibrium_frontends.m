@@ -8,7 +8,7 @@
 %     result  - regression test result with explanatory messages
 %
 % The test exercises thermalize(), steady(), and residual() on compact
-% Liouville-space systems with explicit fixed-point references.
+% Liouville-space systems with fixed-point references and the signed axial residual splitting.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -116,6 +116,11 @@ spin_system=test_spin_system(sys,inter,bas);
 J_before=spin_system.inter.coupling.matrix{2,3};
 spin_system=residual(spin_system);
 J_after=spin_system.inter.coupling.matrix{2,3};
+
+% The axial splitting is the contraction with the traceless order tensor
+splitting=sum(diag(inter.order_matrix{1}).*diag(J_before));
+result=test_close(result,'residual axial splitting',J_after(3,3)-J_after(1,1),splitting,1e-10,1e-12,...
+                  'the axial splitting must retain the sign and magnitude of the order contraction');
 
 % Check isotropic trace preservation and axial residual tensor shape
 result=test_close(result,'residual coupling trace',trace(J_after),trace(J_before),1e-10,1e-12,...

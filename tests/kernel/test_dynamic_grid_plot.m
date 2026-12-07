@@ -8,7 +8,8 @@
 %     result  - regression test result with explanatory messages
 %
 % The test draws a tetrahedral spherical Voronoi tessellation, checks the
-% patch count and numeric colour mapping, and verifies optional centre dots.
+% patch count and face colours by centroid, and verifies the coordinates of
+% the optional centre dots and the square plot box.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -44,10 +45,10 @@ colours=(1:4).';
 grid_plot(x,y,z,vorn,colours,options);
 patch_obj=findobj(fig,'Type','patch');
 line_obj=findobj(fig,'Type','line');
-colour_data=local_patch_colours(patch_obj);
+colour_data=local_patch_colours(patch_obj,xyz);
 result=test_close(result,'grid_plot supplied patch count',numel(patch_obj),numel(vorn),0,0,...
                   'a tetrahedral Voronoi grid must render one patch per tessellation cell');
-result=test_close(result,'grid_plot numeric colours',sort(colour_data),colours,1e-15,1e-15,...
+result=test_close(result,'grid_plot numeric colours',sortrows(colour_data),[colours colours],1e-15,1e-15,...
                   'numeric colour data must be passed through to patch objects cell by cell');
 result=test_true(result,'grid_plot dots disabled',isempty(line_obj),...
                  'setting options.dots=false must suppress centre marker plotting');
@@ -63,22 +64,38 @@ result=test_close(result,'grid_plot generated patch count',numel(patch_obj),nume
                   'when tessera are omitted, grid_plot() must generate the same cell count');
 result=test_true(result,'grid_plot default dots',isscalar(line_obj),...
                  'the default options must draw one line object containing centre dots');
+
+% Check the plotted generators without assuming their order
+if isscalar(line_obj)
+    coords=[line_obj.XData(:) line_obj.YData(:) line_obj.ZData(:)];
+    result=test_close(result,'grid_plot centre positions',sortrows(coords),sortrows(xyz.'),0,0,...
+                      'the dots must coincide with the tetrahedral generators');
+end
+
+% Check the plot box has equal side lengths
+result=test_close(result,'grid_plot aspect ratio',pbaspect(axes_obj(1)),[1 1 1],0,0,...
+                  'square axes require equal side lengths in three dimensions');
 result=test_true(result,'grid_plot square axes',strcmp(get(axes_obj(1),'PlotBoxAspectRatioMode'),'manual'),...
                  'grid_plot() must leave the axes in square plotting mode');
 close(fig);
 
 end
 
-
-function colour_data=local_patch_colours(patch_obj)
+% Identify each face by the generator nearest its centroid
+function colour_data=local_patch_colours(patch_obj,xyz)
 
 % Preallocate colour data
-colour_data=zeros(numel(patch_obj),1);
+colour_data=zeros(numel(patch_obj),2);
 
 % Pull scalar colour data out of each patch
 for n=1:numel(patch_obj)
+
+    % Identify the plotted face and record its colour
     cdata=get(patch_obj(n),'CData');
-    colour_data(n)=cdata(1);
+    centre=mean(get(patch_obj(n),'Vertices'),1);
+    [~,cell_idx]=max(centre*xyz);
+    colour_data(n,:)=[cell_idx cdata(1)];
+
 end
 
 end

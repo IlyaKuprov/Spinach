@@ -47,7 +47,7 @@ for n=1:2
         try
             calls{k}();
         catch err
-            rejected=strcmp(err.identifier,id)&&all(contains(err.message,text));
+            rejected=strcmp(err.identifier,id)&&all(cellfun(@(part)contains(err.message,part),text));
         end
         result=test_true(result,[names{k} ' field ' num2str(n)],rejected,...
                          'the named error states the retired field and its replacements');

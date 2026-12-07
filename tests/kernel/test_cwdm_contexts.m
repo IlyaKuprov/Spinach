@@ -8,7 +8,7 @@
 %    result - callback-rate and bimolecular rejection checks for all
 %             nine contexts that consume kinetics matrices
 %
-% Constant first-order kinetics must still reach a custom sequence. The
+% Nonzero first-order exchange must reach a custom sequence. The
 % sequence probes return the assembled matrix, without propagation.
 %
 % ilya.kuprov@weizmann.ac.il
@@ -65,7 +65,8 @@ for n=1:numel(contexts)
             else
                 answer=feval(contexts{n},s,@matrix_probe,p,assumptions);
             end
-            reached=isfinite(norm(answer,1));
+            magnitude=norm(answer,1);
+            reached=isfinite(magnitude)&&(magnitude>0);
         catch err
             rejected=strcmp(err.identifier,['Spinach:' contexts{n} ':stateDependentKinetics'])&&...
                      contains(err.message,'state-dependent reaction records')&&...

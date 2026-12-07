@@ -56,8 +56,9 @@ result=test_true(result,'report and banner file output',...
 spin_system.sys.output='hush';
 
 % Check polyadic text diagnostics with an explicit label
-polinfo(polyadic({{speye(2),sparse(1)}}),1,'labelled');
-result.messages{end+1}='PASS: polinfo labelled output -- direct polyadic diagnostic call completed';
+diagram=evalc('polinfo(polyadic({{speye(2),sparse(1)}}),1,''labelled'')');
+result=test_true(result,'polinfo labelled output',contains(diagram,'    labelled [2x2]'),...
+                 'the diagram must identify the labelled two-dimensional product');
 
 % Check summary traverses coordinate metadata through the silent report path
 spin_system.comp.nspins=1;

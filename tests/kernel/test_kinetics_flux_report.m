@@ -1,5 +1,6 @@
 % Test: kernel/cwdm_flux_report | Point-to-point flux reporting
-% Regression for restored point-to-point flux diagnostics. Syntax:
+% Tests directed flux diagnostics and the zero chemical generator in the
+% absence of chemical reactions. Syntax:
 %
 %                result=test_kinetics_flux_report()
 %
@@ -32,6 +33,12 @@ for n=1:numel(flux_types)
     assert(isempty(explicit),'kinetics must not print summary reports.');
     assert(isequal(ordinary,reported),'kinetics generator changed.');
     text=creation;
+
+    % Magnetisation transfer belongs to relaxation, not to chemical kinetics
+    assert(isequal(size(ordinary),[16 16])&&(nnz(ordinary)==0),...
+           'flux must not contribute to the chemical generator.');
+
+    % Check the directed creation-time flux report
     assert(isscalar(strfind(text,'point-to-point flux rates:')),...
            'expected one point-to-point flux table.');
     assert(contains(text,[flux_types{n} ' magnetisation flux']),...

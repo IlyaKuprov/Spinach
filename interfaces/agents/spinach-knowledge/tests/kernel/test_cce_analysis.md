@@ -12,6 +12,7 @@ Checks the following named assertions in the source:
 
 - `C7 contract check`.
 - `C7 numerical check`.
+- The reported fit times must match exactly the samples in the requested inclusive interval, and the confidence limits must bracket the fitted amplitude, time constant, and exponent.
 
 The test uses `new_test_result`, `test_true` and/or `test_close`; numerical tolerances and independent reference calculations are defined in the linked source.
 

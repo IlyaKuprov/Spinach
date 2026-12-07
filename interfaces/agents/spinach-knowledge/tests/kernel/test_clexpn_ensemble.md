@@ -6,4 +6,6 @@ Registered native contract tests for noncommuting ensemble estimators, full-orde
 
 ## Additional contract assertions
 
+For two unequally weighted configurations with a unit baseline, internal averaging must yield the product of the two independently weighted singleton means.
+
 Checks exact raw-sample standard-error arithmetic, NaN for truncated internal averaging and single draws, unchanged signals under a task ceiling, legacy-equivalent interlacing density errors, and a noncommuting bath requiring adaptive group merging before held-out validation. The adaptive complete-bath result is compared bitwise with an explicitly supplied complete group.

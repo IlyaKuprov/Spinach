@@ -10,6 +10,8 @@
 %
 % The test covers compact gCOSY, HMBC, HSQC, and TOCSY paths that
 % were updated during the nmr_liquids literature-alignment pass.
+% Each NOESY-HSQC pathway must retain finite, non-zero signal.
+% A whole-cycle TOCSY spin lock with unit decay rate gives exp(-tmix).
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -158,6 +160,11 @@ result=test_close(result,'NOESY-HSQC finite',...
                   all(isfinite(fid_noesyhsqc.neg_neg(:))),true,0,0,...
                   'NOESY-HSQC decoupled mixing path must produce finite data');
 
+% Require signal in each NOESY-HSQC coherence pathway
+result=test_close(result,'NOESY-HSQC observable pathways',...
+                  all(structfun(@(fid)norm(fid(:))>0,fid_noesyhsqc)),true,0,0,...
+                  'all four decoupled mixing pathways must retain observable signal');
+
 % Build a compact direct TOCSY probe
 sys.isotopes={'1H'};
 inter.zeeman.scalar={0};
@@ -190,6 +197,13 @@ result=test_close(result,'TOCSY spin-lock relaxation attenuation',...
                   norm([fid_rel.cos(:); fid_rel.sin(:)])<...
                   norm([fid_ref.cos(:); fid_ref.sin(:)]),true,0,0,...
                   'TOCSY mixing must include relaxation during the spin-lock interval');
+
+% A complete number of spin-lock turns leaves only uniform scalar decay
+ref_norm=norm([fid_ref.cos(:); fid_ref.sin(:)]);
+rel_norm=norm([fid_rel.cos(:); fid_rel.sin(:)]);
+result=test_close(result,'TOCSY scalar spin-lock decay',rel_norm/ref_norm,...
+                  exp(-parameters.tmix),1e-10,1e-10,...
+                  'a unit scalar relaxation rate gives exponential attenuation');
 
 end
 

@@ -9,6 +9,7 @@
 %     result - regression checks of the per-substance input contract
 %
 % Two uncoupled three-proton substances provide exact descriptor references.
+% The zero-projection block must retain every row of total coherence zero.
 % Changing any setting in block one must leave block two identical. Separate
 % electron-nuclear blocks exercise the three-component IK-DNP depth.
 %
@@ -67,6 +68,11 @@ for n=1:numel(settings)
         options.(fields{k})=settings{n}.(fields{k});
     end
     actual=basis(reference,options);
+    if n==1
+        expected=reference.bas.basis{1}(reference.bas.tot_proj{1}==0,:);
+        result=test_true(result,'zero-projection sector',isequal(actual.bas.basis{1},expected),...
+                         'opposite single-spin coherence orders must cancel in the total');
+    end
     result=test_true(result,['independence ' int2str(n)],...
                      isequal(actual.bas.basis{2},reference.bas.basis{2}),...
                      'the untouched substance descriptor is exactly unchanged');

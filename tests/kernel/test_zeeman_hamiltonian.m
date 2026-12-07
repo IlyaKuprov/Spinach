@@ -8,7 +8,9 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks Spinach's NMR convention for a positive chemical shift:
-% the rotating-frame Hamiltonian contribution is -2*pi*nu*Lz.
+% the rotating-frame Hamiltonian contribution is -2*pi*nu*Lz. An
+% independent reference uses the proton angular magnetogyric ratio
+% in rad/(s*T) from CODATA (DOI: 10.1103/RevModPhys.97.025002).
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -38,6 +40,12 @@ H_ref=-2*pi*nu*operator(spin_system,'Lz',1);
 % Check the physical frequency and sign convention
 result=test_close(result,'one-spin Zeeman Hamiltonian',H_obs,H_ref,1e-6,1e-12,...
                   'positive ppm gives -omega*Lz in the Spinach NMR rotating-frame convention');
+
+% Compare against the physical proton Zeeman energies in descending spin order
+gamma_p=267522187.08;
+H_proton=-gamma_p*sys.magnet*1e-6*diag([1/2 -1/2]);
+result=test_close(result,'proton Zeeman energies',H_obs,H_proton,0,1e-6,...
+                  'the one-ppm proton offset has the CODATA angular scale and negative alpha-state energy');
 
 end
 

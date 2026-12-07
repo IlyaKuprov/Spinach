@@ -8,7 +8,8 @@
 %     result  - regression test result with explanatory messages
 %
 % The test covers penalty functions, trapezium-product derivatives,
-% objective-function collection, and small line-search helper paths.
+% objective-function collection, and small line-search helper paths. DNS
+% curvature is compared with centred gradient differences at 1e-6 tolerance.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -75,6 +76,12 @@ result=test_close(result,'penalty DNS gradient',grad_dns(:),grad_dns_ref,1e-6,1e
                   'DNS penalty gradient must match centred finite differences');
 result=test_true(result,'penalty DNS Hessian shape',isequal(size(hess_dns),[numel(waveform) numel(waveform)]),...
                  'DNS penalty Hessian must be square over waveform elements');
+
+% Check the derivative norm-square curvature against gradient differences
+hess_dns_ref=local_finite_hess(@(x)local_penalty_grad(x,size(waveform),'DNS',-10,10),...
+                               waveform(:));
+result=test_close(result,'penalty DNS Hessian finite diff',hess_dns,hess_dns_ref,1e-6,1e-6,...
+                  'DNS curvature must match centred differences of the gradient');
 
 % Check the amplitude spillout path on Cartesian controls
 amp_waveform=[ 0.50  2.00 -0.25  0.20;...

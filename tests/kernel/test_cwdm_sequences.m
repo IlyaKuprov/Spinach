@@ -9,7 +9,8 @@
 %
 % Normalised ENDOR and relaxation probes must not vanish at zero population.
 % PRESS phantom amplitudes are linear, not quadratic, in concentration.
-% Small homogeneous grids exercise all four migrated imaging sequences.
+% Homogeneous 3D slice displays must retain all six nonzero voxel planes
+% at zero population when the supplied density and receiver are fixed.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -71,10 +72,19 @@ parameters.rho0=kron(ones(8,1),state(s,'Lz','1H'));
 parameters.coil=kron(ones(8,1),coil_state(s,'L+','1H'));
 Z=sparse(32,32); G={Z,Z,Z};
 for sequence={@epi_3d,@phase_enc_3d}
+
+    % Acquire the homogeneous reference image
     reference=sequence{1}(s,parameters,Z,Z,Z,G,Z);
+
+    % Repeat with zero stored population and inspect the rendered slice
     actual=sequence{1}(empty,parameters,Z,Z,Z,G,Z);
     result=test_close(result,[func2str(sequence{1}) ' empty geometry'],actual,reference,...
                       1e-12,1e-12,'caller-supplied density and receiver do not change with stored concentration');
+    planes=findall(gcf,'Type','surface');
+    result=test_true(result,[func2str(sequence{1}) ' slice'],...
+                     numel(planes)==sum(parameters.npts),...
+                     'the homogeneous transverse slice fills every plane at zero population');
+
 end
 
 % Build a hyperfine-coupled electron and proton for normalised CW ENDOR

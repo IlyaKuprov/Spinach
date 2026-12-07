@@ -5,7 +5,8 @@
 % solve singular. The slowpass spectrum must be finite on the whole
 % grid and must agree with the FFT of the acquired FID at the peaks.
 % Also checks spatial embedding, selective reaction coupling, and the
-% unchanged wavefunction resolvent. Syntax:
+% unchanged wavefunction resolvent. An isolated spin identity on the
+% second spatial coordinate must give zero signal to within 1e-12. Syntax:
 %
 %                    result=test_slowpass_unit_states()
 %
@@ -79,6 +80,16 @@ parameters.max_rank=2; parameters.tau_c=1e-3; parameters.verbose=0;
 spectrum_sle=gridfree(spin_system,@slowpass,parameters,'nmr');
 result=test_true(result,'gridfree slowpass finite',all(isfinite(spectrum_sle)),...
                  'spatially expanded unit directions must match the gridfree Liouvillian');
+
+% Detect the isolated spin identity on the second spatial coordinate
+parameters.spc_dim=2;
+parameters.rho0=kron([0;1],unit_state(spin_system));
+parameters.coil=parameters.rho0;
+dim=numel(parameters.rho0);
+zero=sparse(dim,dim);
+embedded=slowpass(spin_system,parameters,zero,-speye(dim),zero);
+result=test_close(result,'second spatial identity',embedded,zeros(size(embedded)),1e-12,0,...
+                  'an uncoupled identity at any spatial coordinate must have no detected signal');
 
 % Compare selective singlet and triplet loss against the unchanged resolvent
 clear sys inter bas parameters;

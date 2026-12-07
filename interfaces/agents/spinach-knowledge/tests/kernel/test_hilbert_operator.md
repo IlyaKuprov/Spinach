@@ -17,7 +17,7 @@ Regression test for Hilbert-space operator generation. It verifies that `operato
   - `bas.formalism = 'zeeman-hilb'`
   - `bas.approximation = 'none'`
   - The spin system is created with `test_spin_system(sys, inter, bas)`.
-- Uses `pauli(2)` to obtain textbook spin-half reference matrices.
+- Defines the textbook spin-half reference matrices independently in the ordered Zeeman basis.
 - Checks label-to-matrix mapping with `test_close` using tolerances `1e-15` (absolute) and `1e-15` (relative):
   - `operator(spin_system, 'Lx', 1)` against `S.x` — 'a one-proton Lx operator is the spin-half Sx matrix'
   - `operator(spin_system, 'Ly', 1)` against `S.y` — 'a one-proton Ly operator is the spin-half Sy matrix'

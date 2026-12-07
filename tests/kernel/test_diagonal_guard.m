@@ -9,6 +9,7 @@
 %
 % Zeeman diagonal retention is not implemented; spherical-tensor diagonal
 % and Zeeman full retention must preserve trace and the specified rates.
+% Longitudinal and transverse spin modes must decay at R1 and R2.
 % A complex coherent state and noncommuting Hamiltonian exercise the full
 % generator rather than relying only on population or eigenstate decay.
 % A shipped GISSMO XML fixture checks pure damping in both Liouville bases
@@ -41,6 +42,14 @@ for n=1:numel(isotopes)
                       'full retention preserves the left-null trace functional');
     result=test_close(result,'Zeeman identity stationarity',R*unit,0*unit,1e-12,1e-12,...
                       'the symmetric Lindblad bath leaves identity stationary');
+
+    % Check Zeeman decay rates on the longitudinal and transverse spin modes
+    rho_z=state(spin_system,'Lz',1);
+    rho_p=state(spin_system,'L+',1);
+    result=test_close(result,'Zeeman longitudinal rate',R*rho_z,-4*rho_z,1e-12,1e-12,...
+                      'full retention preserves the specified R1 rate');
+    result=test_close(result,'Zeeman transverse rate',R*rho_p,-7*rho_p,1e-12,1e-12,...
+                      'full retention preserves the specified R2 rate');
 
     % Preserve the existing labframe default when retention is omitted
     spin_default=spin_system; spin_default.rlx=rmfield(spin_default.rlx,'keep');

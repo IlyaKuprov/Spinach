@@ -204,6 +204,11 @@ spin_counts=cellfun(@(x)x.comp.nspins,subsystems);
 result=test_true(result,'dilute singles',numel(subsystems)==2&&all(carbon_counts==1)&&all(spin_counts==2),...
                  'two labelled 13C spins must produce two two-spin dilute subsystems with one 13C each');
 
+% Verify that both labelled carbon sites occur in the dilute ensemble
+sites=cellfun(@(x)x.comp.labels{2},subsystems,'UniformOutput',false);
+result=test_true(result,'dilute labelled sites',isequal(sort(sites(:)),{'c1';'c2'}),...
+                 'each labelled carbon site must occur in exactly one subsystem');
+
 % Check assumption overrides by numeric and isotope specifications
 assumed=local_assumed_spin_system();
 assumed=dictum(assumed,1,'strong');

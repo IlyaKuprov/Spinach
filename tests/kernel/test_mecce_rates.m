@@ -110,8 +110,8 @@ p.bath_jumps.rate=-1;
 refused=false;
 try
     cce_generators(subsystem,p,[]);
-catch
-    refused=true;
+catch err
+    refused=strcmp(err.identifier,'cce_options:value');
 end
 result=test_true(result,'C7 contract check',refused,'Negative native dissipative rates are refused.');
 

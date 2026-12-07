@@ -9,7 +9,8 @@
 %
 % The test exercises plotting helpers under invisible figures, and checks
 % graphics object creation, axis sizes, returned data arrays, and figure
-% helper side effects without relying on image comparison.
+% helper side effects without relying on image comparison. Complex traces
+% retain both components, and stacked patches end in NaN coordinates.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -130,6 +131,14 @@ result=test_true(result,'plot_1d complex line count',numel(line_obj)==2,...
                  'complex one-dimensional spectra produce real and imaginary line objects');
 result=test_true(result,'plot_1d complex legend',isscalar(legend_obj),...
                  'complex one-dimensional spectra create a real/imaginary legend');
+
+% Compare the labelled traces with their respective components
+for n=1:numel(line_obj)
+    name=get(line_obj(n),'DisplayName');
+    expected=spectrum*(1+strcmp(name,'imag'));
+    result=test_close(result,['plot_1d ' name ' trace'],get(line_obj(n),'YData')',...
+                      expected,1e-12,1e-12,'each labelled trace retains its component');
+end
 close(fig);
 
 end
@@ -178,6 +187,13 @@ result=test_true(result,'stack_2d patch count',numel(patch_obj)==size(stack_spec
                  'stack_2d creates one patch line per selected spectral slice');
 result=test_true(result,'stack_2d patch length',numel(patch_x)==size(stack_spectrum,1)+1,...
                  'stack_2d closes each patch line with a trailing NaN point');
+
+% Check the separator in all three coordinates of every patch
+for n=1:numel(patch_obj)
+    result=test_true(result,'stack_2d NaN separator',...
+                     all(isnan([patch_obj(n).XData(end) patch_obj(n).YData(end) patch_obj(n).ZData(end)])),...
+                     'each stacked trace ends in a NaN separator');
+end
 close(fig);
 
 end
@@ -225,14 +241,14 @@ parameters.dims=[0.02 0.03];
 mri_image=reshape(1:16,[4 4]);
 subplot(1,3,1); mri_2d_plot(mri_image,parameters,'image');
 subplot(1,3,2); mri_2d_plot(mri_image,parameters,'phantom');
-subplot(1,3,3); mri_2d_plot(mri_image+1i*mri_image,parameters,'k-space');
+subplot(1,3,3); mri_2d_plot(mri_image+2i*mri_image,parameters,'k-space');
 image_obj=findobj(fig,'Type','image');
 [result,count_ok]=test_true(result,'mri_2d_plot image objects',numel(image_obj)==3,...
                             'mri_2d_plot creates one image object for each supported plotting branch');
 
 % Inspect the k-space image data only when the object count guard held
 if count_ok
-    result=test_close(result,'mri_2d_plot k-space real data',get(image_obj(1),'CData'),real(mri_image+1i*mri_image),1e-12,1e-12,...
+    result=test_close(result,'mri_2d_plot k-space real data',get(image_obj(1),'CData'),real(mri_image+2i*mri_image),1e-12,1e-12,...
                       'mri_2d_plot displays the real part of complex k-space data');
 end
 close(fig);

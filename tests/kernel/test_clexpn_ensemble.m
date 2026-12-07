@@ -1,5 +1,6 @@
 % Test: kernel/clexpn_ensemble | Native ensemble reduction
 % Native ensemble ordering, elementwise density, and partitioned-cluster tests.
+% The two independent singleton means give the internal weighted product.
 % Syntax:
 %
 %                    result=test_clexpn_ensemble()
@@ -84,6 +85,12 @@ local.cce.averaging='internal_then_expansion';
 inside=cce_reduce(s,records,da.clusters,local);
 result=test_true(result,'Unequal configuration weights',any(abs(after.value-inside.value)>0.1),...
                  'A nontrivial two-configuration ensemble distinguishes averaging order.');
+
+% The unit baseline leaves the product of the two weighted singleton means
+expected=(0.25*2+0.75*3)*(0.25*3+0.75*5);
+result=test_close(result,'Internal weighted product',inside.value,...
+                  expected*ones(size(inside.value)),0,8*eps,...
+                  'Each singleton mean uses the weights of its own configurations.');
 
 % Truncated elementwise density keeps unresolved zero-reference masks
 p=rmfield(p,'transition');

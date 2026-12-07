@@ -29,7 +29,7 @@ Regression test for the remaining Spinach plotting helper functions that are not
 
 ### Graphics tests (`local_test_graphics`)
 
-- `molplot` with coordinates `[0 0 0;1 0 0;1 1 0]` and logical connectivity `[0 1 0;0 0 1;0 0 0]` must produce exactly one line object whose x-data contains exactly two NaN separators.
+- `molplot` with coordinates `[0 0 0;1 0 0;1 1 0]` and logical connectivity `[0 1 0;0 0 1;0 0 0]` must produce exactly one line object whose x-data contains exactly two NaN separators. The three Cartesian coordinates must also match both specified bonds, with a NaN separator after each bond.
 - `cylgrid(-1,2,3)` must draw at least 57 line objects, at least 19 text objects, and leave the default axes invisible.
 - `plot_uf` is exercised on a synthetic two-Gaussian ultrafast spectrum sized from `local_uf_params` (10 points, 8 loops, `dims=0.002`, `deltat=1e-4`, `Ga=0.1`, `Te=1e-3`, `offset_uf_cov=0`) and `local_uf_rows`, which computes `Ta = deltat*npoints`, `k_max = gamma*Ga*Ta/(2*pi)`, and `rows = round(dims*k_max)`. It must create exactly one contour object and reverse both axis directions.
 
@@ -39,7 +39,7 @@ Regression test for the remaining Spinach plotting helper functions that are not
 
 ### Interactive guard tests (`local_test_interactive_guards`)
 
-- `int_2d` is driven through its file-based path: a temporary `.mat` file containing `ranges={[-100;100],[-80;80]}` is saved with `tempname`, and `int_2d(spin_system,spectrum,parameters,4,[0.1 0.8 0.1 0.8],1,32,2,'both',range_file)` must create exactly one contour object and leave the range file in place. The spectrum is an 8-by-10 synthetic two-Gaussian grid built with `ndgrid(linspace(-1,1,8),linspace(-1,1,10))`.
+- `int_2d` is driven through its file-based path: a temporary `.mat` file containing `ranges={[-100;100],[-80;80]}` is saved with `tempname`, and `int_2d(spin_system,spectrum,parameters,4,[0.1 0.8 0.1 0.8],1,32,2,'both',range_file)` must create exactly one contour object and leave the range file in place. The spectrum is an 8-by-10 synthetic two-Gaussian grid built with `ndgrid(linspace(-1,1,8),linspace(-1,1,10))`. For a separate affine spectrum over the same symmetric box, the reported integral must equal the box area because the odd term integrates to zero.
 - `slice_2d` is called with `ncont=0`; it must fail with an error containing `ncont parameter must be a positive integer` before entering its mouse-driven loop. A one-click fixture also checks both displayed traces against the selected row and column of rectangular and square spectra, including a single spin and scalar zero-fill on the square.
 - `write_movie(17)` must fail with an error containing `file_name must be a character string` before opening `VideoWriter`. The full MP4 generation path (`local_test_write_movie`) runs only when the environment variable `SPINACH_RUN_SLOW_PLOTTING` equals `1`; otherwise a skip message notes that it is slow, codec-dependent, and gated by that variable. When run, it plots a line in 3D, writes to a temporary `.mp4` file, and requires the file to exist with non-zero size.
 

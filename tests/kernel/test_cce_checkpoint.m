@@ -1,5 +1,6 @@
 % Test: kernel/cce_checkpoint | CCE atomic restart
-% Atomic checkpoint identity, interruption, and corruption acceptance test. Syntax:
+% Atomic checkpoint identity, interruption, and corruption acceptance test.
+% A marked error bound distinguishes record reuse from recomputation. Syntax:
 %
 %                    result=test_cce_checkpoint()
 %
@@ -61,6 +62,28 @@ loaded=load(filename,'state');
 state=loaded.state;
 result=test_true(result,'completed bitmap',numel(state.completed)==12&&all(state.completed),...
                  'All twelve tasks are marked complete after resume.');
+
+% Give a completed record a distinguishable but conservative error bound
+marked=state;
+bound=marked.records{1}.abs_error_bound;
+marked.records{1}.abs_error_bound=bound+eps(bound);
+marked.completed(end)=false;
+marked.records{end}=[];
+trial=p;
+trial.cce.checkpoint.file=fullfile(folder,'marked.mat');
+cce_checkpoint(trial.cce.checkpoint.file,'write',marked);
+
+% Resume the missing task without overwriting the marked record
+retained=false;
+try
+    clexpn(spin_system,@free_evolution,trial,'labframe');
+    saved=load(trial.cce.checkpoint.file,'state');
+    retained=all(saved.state.completed)&&isequaln(saved.state.records{1},marked.records{1});
+catch exception
+    if ~strcmp(exception.identifier,'cce_checkpoint:completed'), rethrow(exception); end
+end
+result=test_true(result,'Completed record reused on partial restart',retained,...
+                 'A valid stored bound must survive while the missing task is completed.');
 
 % Only a retained physical orientation contributes to its grid checkpoint
 quadrature=rmfield(p,'orientation');

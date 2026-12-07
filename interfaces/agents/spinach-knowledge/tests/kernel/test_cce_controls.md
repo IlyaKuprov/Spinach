@@ -12,6 +12,7 @@ Checks the following named assertions in the source:
 
 - `Finite detuned drive matches independent dense expm`.
 - `Public finite-control driver`.
+- `Segmented drive and midpoint kick`: compares the mixed control with a dense ordered product.
 - `Finite pulse approaches ideal rotation`.
 - `Piecewise midpoint refinement is second order`.
 - `XY8 timestamps`.

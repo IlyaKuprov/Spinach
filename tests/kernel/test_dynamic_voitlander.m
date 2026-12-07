@@ -113,6 +113,14 @@ reference=prod_area*pd*line_shape;
 result=test_close(result,'voitlander vertex product amplitude',spec_corr,reference,1e-10,1e-12,...
                   'the Simpson-Richardson correction must average finite per-vertex products');
 
+% Weight only the second corner to distinguish averaging from corner selection
+tri_corr=triangle;
+tri_corr(2).tm=4*tm;
+spec_corr=voitlander(spin_system,parameters,tri_corr,Ic,Iz,Qc,Qz,Hmw);
+prod_area=(4*(area_a+2*area_b+area_c+area_d)-2*sphtarea(r1,r2,r3))/3;
+result=test_close(result,'voitlander asymmetric vertex weights',spec_corr,prod_area*pd*line_shape,1e-10,1e-12,...
+                  'the second corner contributes to both the direct triangle and its adjacent subtriangle');
+
 % Unmatched identities must retain their vertex contribution
 tri_unmatched=triangle;
 for n=1:3
@@ -214,4 +222,5 @@ result=test_close(result,'voitlander branch relabelling',spec_local,spec_ref,1e-
                   'field-continuation matching must ignore local branch ordinal changes at window edges');
 
 end
+
 

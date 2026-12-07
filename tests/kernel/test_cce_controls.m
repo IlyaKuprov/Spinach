@@ -1,5 +1,7 @@
 % Test: kernel/cce_controls | Native finite pulses and refocusing trains
-% Finite controls, named timestamps, and exterior-field regression tests. Syntax:
+% Finite controls, named timestamps, and exterior-field regression tests.
+% Combined ideal and finite controls are compared with a time-ordered
+% product of dense propagators at absolute tolerance 1e-12. Syntax:
 %
 %                    result=test_cce_controls()
 %
@@ -64,14 +66,14 @@ result=test_true(result,'Finite controls reject spin_config reference',rejected,
                  'The driven evaluator must not ignore an unsupported normalization reference.');
 
 % Compare integrated and Cartesian ideal rotations beside a finite drive
-ideal=struct('spins',1,'time',0.15,'operator',0.3*z);
+ideal=struct('spins',1,'time',0.05,'operator',0.3*z);
 q=p;
 q.refocusing={ideal};
 accepted=true;
 optional_error=Inf;
 try
     implicit=controlled(model,2,spin_config,q,@finite_drive);
-    q.refocusing={struct('spins',1,'time',0.15,'axis','z','angle',0.3)};
+    q.refocusing={struct('spins',1,'time',0.05,'axis','z','angle',0.3)};
     empty_angle=controlled(model,2,spin_config,q,@finite_drive);
     q.refocusing={ideal};
     explicit=controlled(model,2,spin_config,q,@finite_drive);
@@ -84,6 +86,17 @@ result=test_true(result,'Finite ideal operator optional angle',accepted,...
                  'Integrated and Cartesian native declarations preserve the same rotation.');
 result=test_close(result,'Finite ideal operator angle parity',optional_error,0,1e-12,1e-12,...
                   'Equivalent native pulse declarations must match.');
+
+% Compare the segmented drive and midpoint kick with a dense ordered product
+half_step=expm(-1i*h_observed*0.05);
+pulse_prop=half_step*kron(expm(-0.3i*z),eye(2))*half_step;
+mixed_ref=partial(pulse_prop*initial*pulse_prop');
+if accepted
+    result=test_close(result,'Segmented drive and midpoint kick',reshape(implicit(end,:),2,2),...
+                      mixed_ref,1e-12,0,'The finite drive acts before and after the ideal rotation.');
+end
+
+% Print the pulse representation discrepancy
 fprintf('operator representation error %.3g\n',optional_error);
 
 % Match integrated generators in Hamiltonian and master-equation paths
@@ -98,7 +111,7 @@ for method={'gcce','megcce'}
     values=cell(1,3);
     for index=1:3
         if index==2
-            q.refocusing=struct('spins',1,'time',0.15,'axis','z','angle',0.3);
+            q.refocusing=struct('spins',1,'time',0.05,'axis','z','angle',0.3);
         else
             q.refocusing=ideal;
         end

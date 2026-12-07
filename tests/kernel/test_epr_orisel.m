@@ -6,7 +6,7 @@
 % Output: standard Spinach regression result; failures throw errors.
 %
 % Checks Gaussian FWHM, field scaling, selectors, removed options,
-% quadrature pruning, and visible true-colour plotting on a small grid.
+% quadrature pruning, and intensity-resolved true colours on a small grid.
 %
 % Talos
 
@@ -223,6 +223,14 @@ for k=1:numel(patches)
     rgb=patches(k).FaceColor;
     assert(size(rgb,2)==3&&any(all(abs(cmap-rgb)<1e-14,2)));
 end
+
+% Check the colour assigned to each orientation in reverse graphics stacking order
+for k=1:numel(w)
+    row=1+round(w(k)*(size(cmap,1)-1));
+    assert(isequal(patches(end-k+1).FaceColor,cmap(row,:)),...
+           'patch colour must encode its orientation weight.');
+end
+
 assert(~isempty(a.XTick)&&~isempty(a.YTick)&&~isempty(a.ZTick));
 assert(~isequal(a.XColor,'none')&&~isequal(a.YColor,'none')&&~isequal(a.ZColor,'none'));
 assert(~ishold); cla; hold on; plot_orisel(g,zeros(size(w)),1); assert(ishold);

@@ -112,8 +112,8 @@ bad.rho0=diag([1.1 -0.1]);
 caught=false;
 try
     cce_compile(spin_system,cce_options(spin_system,bad,@cce_compile,'labframe'),'labframe');
-catch
-    caught=true;
+catch exception
+    caught=strcmp(exception.identifier,'cce_options:density');
 end
 result=test_true(result,'negative input rejected',caught,'State positivity is checked.');
 bad=p;
@@ -125,8 +125,8 @@ bad.transition.beta=[0;1];
 caught=false;
 try
     clexpn(spin_system,@free_evolution,bad,'labframe');
-catch
-    caught=true;
+catch exception
+    caught=strcmp(exception.identifier,'cce_observation:reference');
 end
 result=test_true(result,'zero normalization rejected',caught,...
                  'Initial zero signal has no normalized scalar interpretation.');

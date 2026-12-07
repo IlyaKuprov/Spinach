@@ -9,7 +9,8 @@
 %
 % Every new create rejection is checked by identifier and message. Valid
 % records include loss, spin-free products, time-dependent rates, repeated
-% substances, and named or user-specified spin selectors.
+% substances, and named or user-specified spin selectors. Stored records
+% must match the inputs apart from the documented closure default.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -109,7 +110,13 @@ valid{2}.products=4; valid{2}.matching=zeros(0,2); valid{2}.rate=@(t)2+t;
 valid{3}.reactants=[1 1]; valid{3}.products=[2 2]; valid{3}.closure='product';
 valid{4}.selector={'singlet',[1 2]}; valid{5}.selector={speye(64),speye(64)};
 inter.chem.reactions=valid; s=create(sys,inter);
-result=test_true(result,'valid records',numel(s.chem.reactions)==5,'valid record variants are retained');
+
+% Only omitted closures may change when valid records are stored
+for n=[1 2 4 5]
+    valid{n}.closure='additive';
+end
+result=test_true(result,'valid records',isequal(s.chem.reactions,valid),...
+                 'each record retains its supplied fields, values, and order');
 
 % Preserve the default single substance when chemistry groups are empty
 empty.chem=struct();

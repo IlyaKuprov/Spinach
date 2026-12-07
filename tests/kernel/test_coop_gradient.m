@@ -13,7 +13,7 @@
 % power ensemble, zero impurity, purely imaginary auxiliary overlaps,
 % and cancellation of primary transfer by the impurity penalty, including
 % an anonymous forwarding adapter, and distinct freeze masks for the two pulses.
-% Independent matrix propagation checks the objective;
+% Independent matrix propagation checks the objective and Hilbert trajectory endpoints;
 % centred differences at four increments check its phase gradient.
 % All four optimiser methods must reject unusable assembled initial
 % guesses while permitting objective-only calls and valid optimisation.
@@ -66,6 +66,7 @@ for fixture=1:4
 
     % Independently propagate both experiments in Hilbert space
     overlaps=zeros(numel(powers),2); dirt_cost=zeros(numel(powers),1);
+    endpoints=cell(numel(powers),2);
     for power_idx=1:numel(powers)
         dirt_sum=zeros(2);
         for pulse_idx=1:2
@@ -78,6 +79,7 @@ for fixture=1:4
             end
             overlap=sum(conj(rho_targ).*rho,'all');
             overlaps(power_idx,pulse_idx)=overlap;
+            endpoints{power_idx,pulse_idx}=rho;
             dirt_sum=dirt_sum+rho-rho_targ*overlap/norm(rho_targ,'fro')^2;
         end
         dirt_cost(power_idx)=norm(dirt_sum,'fro')^2;
@@ -123,6 +125,16 @@ for fixture=1:4
             result=test_true(result,[label ' trajectories'],...
                              numel(traj_data)==2&&iscell(traj_data{1})&&iscell(traj_data{2}),...
                              'The cooperative objective must return both pulse trajectories.');
+
+            % Check both Hilbert trajectories against independent pulse propagation
+            if (form_idx==2)&&(numel(traj_data)==2)
+                for k=1:numel(powers)
+                    result=test_close(result,[label ' trajectory endpoints'],...
+                                      [traj_data{1}{k}.forward{end} traj_data{2}{k}.forward{end}],...
+                                      [endpoints{k,1} endpoints{k,2}],1e-11,0,...
+                                      'Each trajectory must end at its own propagated density matrix.');
+                end
+            end
 
             % Compare every phase derivative at four finite-difference increments
             for step_size=steps

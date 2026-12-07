@@ -45,8 +45,7 @@ times=linspace(0,20*period,801); timestep=times(2)-times(1);
 nsteps=numel(times)-1; input_harmonics=-2:2;
 
 % Assemble the physical Fourier series for native product quadrature
-ham_data=cat(3,H{:});
-ham_at=@(t)sum(ham_data.*reshape(exp(1i*input_harmonics*omega*t),1,1,[]),3);
+ham_at=@(t)sum(fourier_h.*reshape(exp(1i*input_harmonics*omega*t),1,1,[]),3);
 reference=zeros(numel(times),2);
 for pass=1:2
 

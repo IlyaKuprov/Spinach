@@ -81,6 +81,9 @@ if ~parameters.verbose
     spin_system.sys.output='hush';
 end
 
+% Rotor frame stacks without rotating frames
+parameters.masframe='rotor'; parameters.rframes={};
+
 % Get the answer going
 dnp=0;
 
@@ -92,14 +95,13 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     localpar.orientation=[sph_grid.alphas(n) ...
                           sph_grid.betas(n)  ...
                           sph_grid.gammas(n)];      
-    localpar.masframe='rotor'; localpar.rframes={};
     
     % Rotor stack generation
     H=rotor_stack(spin_system,localpar,'esr');
     nsteps=numel(H); dt=1/(nsteps*localpar.rate);
     
     % Rotor period integration
-    nsteps=numel(H); P=speye(size(H{1}));
+    P=speye(size(H{1}));
     for k=1:nsteps
         P=propagator(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,dt)*P; 
     end

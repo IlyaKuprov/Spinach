@@ -50,7 +50,7 @@ parameters.offset=[0 0];
 parameters.max_rank=200;
 
 % Stack generation
-H=rotor_stack(spin_system,parameters,'labframe');
+[H,rotor_phases]=rotor_stack(spin_system,parameters,'labframe');
 
 % Stack diagonalization
 energies=zeros(size(H{1},1),numel(H));
@@ -60,7 +60,7 @@ end
 
 % Plotting
 kfigure(); scale_figure([0.75 2.0]);
-time_axis=1e6*linspace(0,1,2*parameters.max_rank+1)'/parameters.rate;
+time_axis=1e6*rotor_phases/(2*pi*parameters.rate);
 subplot(3,1,3); plot(time_axis,energies(1:2,:)','b-'); axis tight;
 kxlabel('time, $\mu$s'); kylabel('energy, GHz'); kgrid;
 subplot(3,1,2); plot(time_axis,energies(3:6,:)','b-'); axis tight;

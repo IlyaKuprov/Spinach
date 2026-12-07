@@ -18,8 +18,9 @@
 % its 100 iterations (3.55 h, 108 gradient calls). The final transfers on
 % the complete ensemble were 43.5% for HADES and 53.9% for LBFGS. The
 % paper reports 54.6% (HADES) and 56.0% (CG-GRAPE) after about 11 h on
-% 16 cores; these capped fits do not reproduce those endpoints. The run predates the folding of this example into one file
-% and used the same model and optimiser settings.
+% 16 cores; these capped fits do not reproduce those endpoints. The run
+% predates the folding of this example into one file and used the same
+% model and optimiser settings.
 %
 % Calculation time: 4 h 44 min on 64 workers.
 %

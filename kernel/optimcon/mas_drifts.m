@@ -11,8 +11,8 @@
 %    parameters.spins    - the nucleus, a cell array with one
 %                          isotope string, e.g. {'27Al'}
 %
-%    parameters.axis     - spinning axis, a normalised row
-%                          vector with three elements
+%    parameters.axis     - spinning axis direction, a non-zero
+%                          row vector with three elements
 %
 %    parameters.grid     - two-angle powder grid name; the grid
 %                          must have uniform weights because this
@@ -125,8 +125,8 @@ if ~isfield(parameters,'axis')
 end
 if (~isnumeric(parameters.axis))||(~isreal(parameters.axis))||...
    (~isrow(parameters.axis))||(numel(parameters.axis)~=3)||...
-   any(~isfinite(parameters.axis))||(abs(norm(parameters.axis,2)-1)>1e-6)
-    error('parameters.axis must be a normalised row vector with three finite real elements.');
+   any(~isfinite(parameters.axis))||(norm(parameters.axis,2)==0)
+    error('parameters.axis must be a non-zero row vector with three finite real elements.');
 end
 if ~isfield(parameters,'grid')
     error('powder grid must be specified in parameters.grid field.');

@@ -585,7 +585,7 @@ capability probe finds that operation unavailable. Such a skip is not a pass.
 
 Optimal control of a quadrupolar nucleus under MAS in Hilbert space is the
 `case_studies/Smelko_ChemRxiv_2026` folder (27Al 3QMAS and 5QMAS excitation,
-conversion, and central-transition selective pulses). `mqmas_drifts.m` builds
+conversion, and central-transition selective pulses). `mas_drifts.m` builds
 the rotor-phase-resolved drift Hamiltonians: a `zeeman-hilb` system with
 `labframe` assumptions, `hamiltonian` and `carrier`, all three Euler angles
 of a two-angle grid (the azimuth sits in `gammas`; this drift builder requires uniform

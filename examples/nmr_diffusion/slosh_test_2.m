@@ -1,5 +1,5 @@
-% Probability density sloshing around a harmonic oscillator
-% in the presence of a gravitational pull twards the left.
+% Wavefunction magnitude sloshing around a harmonic oscillator
+% in the presence of a gravitational pull towards the left.
 %
 % Calculation time: seconds.
 %

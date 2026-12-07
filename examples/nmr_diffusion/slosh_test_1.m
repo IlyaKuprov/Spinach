@@ -1,4 +1,4 @@
-% Probability density sloshing around a harmonic oscillator.
+% Wavefunction magnitude sloshing around a harmonic oscillator.
 %
 % Calculation time: seconds.
 %

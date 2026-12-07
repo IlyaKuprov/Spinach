@@ -1,5 +1,6 @@
 % Test: kernel/fieldsweep_custom_grid | Custom-grid field spectra
-% Tests named and explicit initial grids through adaptive fieldsweep. Syntax:
+% Tests named and explicit initial grids through adaptive fieldsweep and
+% compares the field samples with the specified uniform window. Syntax:
 %
 %                    result=test_fieldsweep_custom_grid()
 %
@@ -59,6 +60,11 @@ result=test_close(result,'initial-grid spectrum',coarse_struct,coarse_named,...
                   1e-12,1e-12,'the same vertices enter the same triangular integration');
 result=test_close(result,'initial-grid field axis',structpar.b_axis,namedpar.b_axis,...
                   0,0,'the grid representation does not change the field axis');
+
+% Anchor the common axis to the requested window and sample count
+field_axis=linspace(parameters.window(1),parameters.window(2),parameters.npoints);
+result=test_close(result,'requested field axis',namedpar.b_axis,field_axis,...
+                  0,0,'the field samples must run from the first window endpoint to the last');
 
 % Require recursive refinement and compare both grid representations again
 parameters.int_tol=1e-5; parameters.grid=grid_name;

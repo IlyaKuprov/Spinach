@@ -18,10 +18,10 @@
 %   control      - live client-side control structure
 %
 %   block        - index of the case block, into the cell array
-%                  spin_system.control.worker_cases
+%                  control.worker_cases (active rows in the packed catalogue)
 %
-%   waveform     - control coefficients for each control opera-
-%                  tor, [ncontrols x nsteps], rad/s
+%   waveform     - normalised input control coefficients,
+%                  [ncontrols x nsteps]
 %
 %   n_outputs    - number of outputs requested from ensemble.m,
 %                  2 for the fidelity, 3 for the gradient, 4 for
@@ -32,16 +32,16 @@
 %   traj         - cell array of trajectory structures, one per
 %                  case of the block in block order; when the
 %                  control.traj_opts contains 'average', one
-%                  structure holding the sum over the block, or
+%                  structure holding the weighted sum, or
 %                  an empty cell for an empty block
 %
 %   fid          - [1 x n_block] array of case fidelities
 %
-%   grad         - sum of the case gradients over the block, a
+%   grad         - weighted sum of block case gradients, a
 %                  [ncontrols*nsteps x 1] column, empty unless
 %                  n_outputs>2
 %
-%   hess         - sum of the case Hessians over the block, a
+%   hess         - weighted sum of block case Hessians, a
 %                  [(ncontrols*nsteps)^2 x 1] column, empty un-
 %                  less n_outputs>3
 %
@@ -77,7 +77,7 @@ switch spin_system.bas.formalism
 end
 
 % Cases of this block, waveform dimensions, and offset ensemble size
-my_cases=frozen.worker_cases{block}; n_mine=numel(my_cases); catalog=control.catalog;
+my_cases=control.worker_cases{block}; n_mine=numel(my_cases); catalog=control.catalog;
 ncont=size(waveform,1); nsteps=size(waveform,2); off_ens_sizes=cellfun(@numel,control.offsets);
 
 % Preallocate block outputs, derivative buffers only when requested
@@ -146,13 +146,13 @@ for m=1:n_mine
     % Gradient through the Jacobian, the phase cycle, and the power level
     if n_outputs>2
         grad_n=R'*reshape(J'*outputs{3}(:),ncont,nsteps);
-        grad=grad+power_lvl*grad_n(:);
+        grad=grad+control.ens_weights(n)*(power_lvl*grad_n(:));
     end
 
     % Hessian through the phase cycle and the power level
     if n_outputs>3
         K=kron(speye(nsteps),sparse(R')); hess_n=K*outputs{4}*K';
-        hess=hess+power_lvl^2*hess_n(:);
+        hess=hess+control.ens_weights(n)*(power_lvl^2*hess_n(:));
     end
 
 end
@@ -166,9 +166,9 @@ end
 
 % Collapse a non-empty block into one trajectory sum when only the average is needed
 if ismember('average',control.traj_opts)&&(n_mine>0)
-    traj_sum=traj{1}.forward;
+    traj_sum=control.ens_weights(my_cases(1))*traj{1}.forward;
     for m=2:n_mine
-        traj_sum=traj_sum+traj{m}.forward;
+        traj_sum=traj_sum+control.ens_weights(my_cases(m))*traj{m}.forward;
     end
     traj={struct('forward',{traj_sum})};
 end
@@ -177,17 +177,17 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,drifts,control,block,waveform,n_outputs)
-if (~isfield(spin_system,'control'))||(~isfield(spin_system.control,'worker_cases'))
+if (~isfield(spin_system,'control'))||(~isfield(spin_system.control,'operators'))
     error('spin_system must be the frozen problem published by optimcon().');
 end
-if (~isstruct(control))||(~isfield(control,'catalog'))
+if (~isstruct(control))||(~all(isfield(control,{'catalog','worker_cases','ens_weights'})))
     error('control must be the live control structure from ensemble().');
 end
 if (~isnumeric(block))||(~isscalar(block))||(mod(block,1)~=0)||...
-   (block<1)||(block>numel(spin_system.control.worker_cases))
+   (block<1)||(block>numel(control.worker_cases))
     error('block must be a positive integer not exceeding the number of case blocks.');
 end
-needed=unique(control.catalog(spin_system.control.worker_cases{block},2));
+needed=unique(control.catalog(control.worker_cases{block},2));
 if (~iscell(drifts))||(numel(drifts)<max([needed; 0]))||...
    (~all(cellfun(@(d)iscell(d)&&(~isempty(d))&&isequal(size(d{1}),size(spin_system.control.operators{1})),drifts(needed))))
     error('drifts must hold, at every index used by the cases of this block, a cell array of generators of the same size as the control operators.');

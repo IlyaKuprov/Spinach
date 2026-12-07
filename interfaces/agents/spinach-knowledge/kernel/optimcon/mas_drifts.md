@@ -12,7 +12,7 @@ The function constructs second-order rotating-frame drift Hamiltonians for a qua
 |---|---|
 | `spins` | One-element cell array containing the isotope string for the nucleus (the source example is `{'27Al'}`); it must identify an isotope in `spin_system`. |
 | `axis` | Normalised three-element row vector for the spinning axis. |
-| `grid` | Name of a two-angle powder grid. Its weights must be uniform: the implementation rejects nonuniform weights because the optimisation ensemble average is unweighted. |
+| `grid` | Name of a two-angle powder grid. Its weights must be uniform: the implementation returns drift stacks without a quadrature-weight table. |
 | `n_ticks` | Number of discrete rotor-phase ticks per rotor period. |
 | `n_phases` | Number of initial rotor phases; must divide `n_ticks`. These phases are separated by `n_ticks/n_phases` ticks. |
 | `n_slices` | Positive integer number of rotor ticks sampled for the pulse; indexing wraps around the rotor stack. |

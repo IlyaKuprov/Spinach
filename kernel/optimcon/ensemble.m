@@ -8,7 +8,7 @@
 %
 % Parameters:
 %
-%   waveform  - control coefficients for each control operator, rad/s
+%   waveform  - normalised coefficients for each control operator
 %
 % Outputs:
 %
@@ -46,11 +46,36 @@ invariants=spin_system.control.invariants;
 drift_slices=spin_system.control.drift_slices;
 
 % Live problem data is the client-side control structure less what the workers already hold
-control=rmfield(spin_system.control,{'invariants','drift_slices','worker_cases','basis'});
+control=rmfield(spin_system.control,{'invariants','drift_slices','basis'});
 control.return_traj=isfield(control,'return_traj')&&control.return_traj;
 
-% Count the outputs (fidelity always computed) and the cases
-n_outputs=max(nargout,2); n_cases=size(control.catalog,1);
+% Leave client-side sampling maps off the workers
+if isfield(control,'hades_groups')
+    control=rmfield(control,{'hades_groups','hades_check'});
+end
+
+% Filter the existing worker assignments without moving any drift generators
+weights=full(double(control.ens_weights));
+active=(weights>0);
+cases=cellfun(@(rows)rows(active(rows)),control.worker_cases,'UniformOutput',false);
+order=[cases{:}];
+
+% Pack only active cases, rescaling weights to keep the trajectory normalisation finite
+weights=weights/max(weights);
+mass=sum(weights(active));
+control.catalog=control.catalog(order,:);
+control.ens_weights=weights(order);
+control.worker_cases=mat2cell(1:numel(order),1,cellfun(@numel,cases))';
+
+% Send only distortion rows used by the active cases, retaining stage and case order
+used=false(size(control.distortion,1),1);
+used(control.catalog(:,6))=true;
+if ~all(used)
+    row_map=cumsum(used);
+    control.catalog(:,6)=row_map(control.catalog(:,6));
+    control.distortion=control.distortion(used,:);
+end
+n_outputs=max(nargout,2);
 
 % Run the ensemble loop, each worker over its own case block
 spmd (poolsize)
@@ -67,8 +92,8 @@ end
 
 % Collect from the first worker, fidelities back into catalog order
 results=results{1}; gradient=results.grad; hessian=results.hess;
-order=[spin_system.control.worker_cases{:}];
-fidelities=zeros(1,n_cases); fidelities(order)=results.fid;
+fidelities=zeros(1,numel(active)); fidelities(order)=results.fid;
+fidelities=fidelities(active);
 
 % Average the block trajectory sums, or put the trajectories back into catalog order
 if ismember('average',control.traj_opts)
@@ -76,22 +101,28 @@ if ismember('average',control.traj_opts)
     for n=2:numel(results.traj)
         ave_traj=ave_traj+results.traj{n}.forward;
     end
-    traj_data={struct('forward',{(1/n_cases)*ave_traj})};
+    traj_data={struct('forward',{(1/mass)*ave_traj})};
 else
-    traj_data=cell(n_cases,1); traj_data(order)=results.traj;
+    traj_data=cell(numel(active),1); traj_data(order)=results.traj;
 end
 
 % Ensemble averages of fidelity, gradient, and Hessian
-fidelity=sum(fidelities)/n_cases;
+fidelity=sum(weights(active)'.*fidelities)/mass;
 if n_outputs>2
-    gradient=reshape(gradient/n_cases,size(waveform));
+    gradient=reshape(gradient/mass,size(waveform));
 end
 if n_outputs>3
-    hessian=reshape(hessian/n_cases,numel(waveform)*[1 1]);
+    hessian=reshape(hessian/mass,numel(waveform)*[1 1]);
 end
 
 % Run diagnostic plotting (expensive!)
 if ~isempty(spin_system.control.plotting)
+
+    % Plot raw active cases or the single averaged trajectory
+    plot_traj=traj_data;
+    if ~ismember('average',control.traj_opts)
+        plot_traj=plot_traj(active);
+    end
 
     % With or without instrumental distortions
     if ~isempty(spin_system.control.distplot)
@@ -107,12 +138,12 @@ if ~isempty(spin_system.control.plotting)
         end
 
         % Real-life trajectory and the distorted control sequence
-        ctrl_trajan(spin_system,dist_waveform,traj_data,fidelities);
+        ctrl_trajan(spin_system,dist_waveform,plot_traj,fidelities);
 
     else
 
         % Real-life trajectory but the ideal control sequence
-        ctrl_trajan(spin_system,waveform,traj_data,fidelities);
+        ctrl_trajan(spin_system,waveform,plot_traj,fidelities);
 
     end
 
@@ -127,6 +158,15 @@ if ~isfield(spin_system,'control')
 end
 if ~all(isfield(spin_system.control,{'catalog','ens_sizes','invariants','drift_slices','frozen_fields','worker_cases','pool_id'}))
     error('ensemble catalog missing from spin_system, run optimcon() first.');
+end
+if ~isfield(spin_system.control,'ens_weights')
+    error('ensemble weights missing, run optimcon() first.');
+end
+weights=spin_system.control.ens_weights;
+if (~isnumeric(weights))||(~isreal(weights))||...
+   (~isequal(size(weights),[size(spin_system.control.catalog,1) 1]))||...
+   any(~isfinite(weights))||any(weights<0)||(~any(weights>0))||(~isfinite(sum(double(weights))))
+    error('control.ens_weights must be a finite nonnegative column in catalog order with finite positive mass.');
 end
 current_pool=gcp('nocreate'); pool_id=0;
 if ~isempty(current_pool), pool_id=current_pool.ID; end

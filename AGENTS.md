@@ -60,7 +60,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 ### File Layout, Naming, and Formatting
 
-* **Function File Structure:** Each new function must reside in its own standalone `.m` file. Use four spaces for indentation (no tabs). Each `.m` file must end with exactly two blank lines. Helper functions, if any, should be separated from the preceding text by only one blank line. If there is a quote in the comments at the end of the file, retain that quote in all edits. Every `end` keyword must be correctly indented. Continuation layout follows the alignment rule below. For non-grumbler code, maintain formatting symmetry between opening and closing keywords: when its opening statement is followed by a blank line, the closing `end` must be preceded by a blank line. Grumbler code needs no blank lines anywhere.
+* **Function File Structure:** Each new function must reside in its own standalone `.m` file. Use four spaces for indentation (no tabs). Each `.m` file must end with exactly two blank lines. Helper functions, if any, should be separated from the preceding text by only one blank line. If there is a quote in the comments at the end of the file, retain that quote in all edits. Every `end` keyword must be correctly indented. Continuation layout follows the alignment rule below. Control-flow blocks outside grumblers follow the block layout rule below. Grumbler code needs no blank lines anywhere.
 
 * **Continuation Alignment (not block indentation):** Four-space indentation applies to control-flow blocks; it is not a blanket rule for lines continued with `...`. Align continued arguments with the corresponding arguments or opening-delimiter contents above, align continued expression terms structurally, and align numerical array columns by their decimal points. Preserve meaningful existing continuation columns when restyling; never flatten them to a uniform four-space indent or accept an automatic formatter's output without inspection. If an earlier edit changes the width of the text providing the alignment anchor, adjust the continuation columns accordingly. Review every affected multi-line statement in monospaced text: syntax checks, unchanged syntax trees, and generic style checks do not establish visual alignment. For example:
 
@@ -78,9 +78,40 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **General Formatting:** When in doubt about formatting, mimic the existing code. Refer to functions in the `kernel` and `experiments` folders for the correct style and structure if unsure.
 
-* **Paragraph spacing:** Each logically distinct code stage must be preceded and followed by a blank line and must have a comment line as its first line. In <start> ... <end> type code structures, the starting statement must be followed by a blank line and the final `end` must be preceded by a blank line.
+* **Paragraph spacing:** Each logically distinct code stage must be preceded and followed by a blank line and must have a comment line as its first line. Blank lines inside control-flow blocks follow the block layout rule below.
 
-* **Semicolon ends the line:** When writing new code, a new line after a semicolon is mandatory. An exception is data plotting blocks, where one-word commands like `kgrid` may be placed after a semicolon that terminates the preceding command to get more compact and visually elegant code. 
+* **Control-flow block layout (compact or padded, never mixed):** The reference is the kernel of the first commit of this repository, for example `git show 9ad25015:kernel/optimcon/fminnewton.m`. The rule covers `if`, `for`, `while`, `switch`, `parfor`, `spmd`, and `try` blocks outside grumblers, together with their `elseif`, `else`, `case`, `otherwise`, and `catch` lines. Every block takes exactly one of two layouts:
+
+  - *Compact:* keyword lines and statements on consecutive lines, with no blank line and no comment anywhere inside the block. Use it when every branch holds one to three plain statements: guards, simple assignments, error calls, and stacked loops. The caption above the block describes all of it.
+
+  - *Padded:* one blank line after every keyword line and one blank line before every following keyword line, the closing `end` included; every branch body opens with its own caption comment. Use it when any branch holds more than three statements, contains a padded block, or needs its own caption. Split a long body into several short captioned stages rather than leaving one caption above ten statements.
+
+  Never mix the two. If there is a blank line after `if`, there must be a blank line before and after every `elseif` and `else`, and before `end`; the same holds for the keyword lines of every other block. Do not leave a padded body without a caption, a blank line or a comment inside a compact block, or a single uncaptioned statement between blank lines. A short single-statement conditional may sit on one line, as in `if exitflag, break; end`. For example:
+
+  ```matlab
+  % Catch a non-finite objective
+  if ~isfinite(fx)
+      error('the objective is not finite.');
+  end
+
+  % Get the search direction
+  if n==1
+
+      % Take a conservative step at the first iteration
+      dir=g.*(~frozen);
+      dir=0.01*dir/max(abs(dir));
+
+  else
+
+      % Update the history and ask LBFGS
+      dx_hist=[x(~frozen)-old_x dx_hist];
+      dg_hist=[g(~frozen)-old_g dg_hist];
+      dir(~frozen)=lbfgs(dx_hist,dg_hist,g(~frozen));
+
+  end
+  ```
+
+* **Semicolon ends the line:** When writing new code, a new line after a semicolon is mandatory. One exception is the one-line conditional of the block layout rule above. Another is data plotting blocks, where one-word commands like `kgrid` may be placed after a semicolon that terminates the preceding command to get more compact and visually elegant code. 
 
 ### Comments and Function Headers
 
@@ -268,7 +299,7 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 ### Review before delivery
 
-- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the required house-style checker, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness.
+- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the required house-style checker, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness. Read every control-flow block you added or changed once more against the block layout rule: compact or padded, never mixed.
 
 - **Final review question:** Can a Spinach scientist see the model, the algorithm, and the numerical costs directly, without mentally dismantling software scaffolding? If not, simplify the design before polishing its formatting.
 

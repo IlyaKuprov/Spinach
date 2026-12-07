@@ -121,8 +121,7 @@ if ismember('spectrogram',spin_system.control.plotting)
         phi=atan2(real(st_fft),imag(st_fft)); phi=(phi+pi)/(2*pi); 
         amp=abs(st_fft); amp=amp/max(amp,[],'all');
 
-        % Ignore hue and saturation information for now,
-        % IK could not figure out how to unwrap phases
+        % Ignore hue and saturation for now, IK could not figure out how to unwrap phases
         hsv=cat(3,ones(size(phi)),ones(size(phi)),amp);
 
         % Plot the spectrogram
@@ -291,7 +290,7 @@ if ismember('xy_controls',spin_system.control.plotting)
     % Legend, labels and the grid
     klegend(control_labels,'Location','Best');
     kxlabel(t_axis_label); ktitle('controls');
-    kylabel('ens. average value, Hz'); 
+    kylabel('nominal mean-power value, Hz');
     kgrid; kxtickfix; kytickfix;
 
     % Report maximum nutation angle
@@ -439,7 +438,7 @@ if ismember('amp_controls',spin_system.control.plotting)
     % Legend, labels and the grid
     klegend(control_labels,'Location','Best');
     kxlabel(t_axis_label); ktitle('control moduli');
-    kylabel('ens. average value, Hz'); 
+    kylabel('nominal mean-power value, Hz');
     kgrid; kytickfix; 
     
     % Increment plot counter
@@ -729,12 +728,14 @@ if ismember('robustness',spin_system.control.plotting)
     % Plot fidelity histogram
     h=histogram(fidelities(:),ceil(sqrt(numel(fidelities))),...
                 'normalization','pdf'); h.EdgeColor='none';
-    ktitle('ensemble'); kxlabel('fidelity'); kgrid;
+    ktitle('active ensemble (unweighted)'); kxlabel('fidelity'); kgrid;
     kylabel('prob. density'); kytickfix; 
 
     % Get histogram range + 10% margin
     edge_val=1.1*max(abs(fidelities),[],'all');
-    xlim([-edge_val, +edge_val]); 
+    if edge_val>0
+        xlim([-edge_val, +edge_val]);
+    end
 
     % Report fidelity stats
     text(0.050,0.875,{['$\mu = '    num2str(mean(fidelities),4) '$'],...

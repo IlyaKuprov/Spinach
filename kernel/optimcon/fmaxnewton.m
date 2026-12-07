@@ -1,5 +1,5 @@
-% Finds a local maximum of a function of several variables using Newton
-% and quasi-Newton algorithms. Syntax:
+% Maximises a function of several variables using Newton, quasi-Newton,
+% or the value-only stochastic HADES algorithm. Syntax:
 %
 %          [x,data]=fmaxnewton(spin_system,cost_function,guess)
 %
@@ -8,10 +8,13 @@
 %    spin_system   - Spinach data object that has been
 %                    through optimcon.m function
 %
-%    cost_function - a function handle that takes the input
-%                    the size of guess
+%    cost_function - [traj,components]=cost_function(waveform,spin_system),
+%                    where waveform has size(guess). The objective is
+%                    components(1)-sum(components(2:end)); derivative
+%                    methods request component derivatives as further outputs
 %
-%    guess         - the initial point of the optimisation
+%    guess         - initial point; positive-budget HADES requires real
+%                    floating-point search coordinates, including a restart
 %
 % Outputs:
 %
@@ -32,9 +35,14 @@
 %    data.*          - further fields may be set by the 
 %                      objective functon
 %
-% Note: all methods reject an initial assembled gradient whose unfrozen
-%       part has norm below 1e-6. Zero-iteration calls only evaluate
-%       the objective.
+% Note: derivative methods reject an initial unfrozen gradient of norm
+%       below 1e-6. HADES probes unfrozen input coordinates, checks a
+%       fixed ensemble once per block, and returns the current accepted
+%       point with diagnostics on the original weighted ensemble, not
+%       the best monitor point kept by SPINFORGE. The callback must give
+%       a repeatable, finite real score on the same point and live weights.
+%       See arXiv:2612.01801. Zero iterations return one diagnostic
+%       evaluation without HADES floating-point or finite-score checks.
 %
 % david.goodwin@inano.au.dk
 % ilya.kuprov@weizmann.ac.il
@@ -107,6 +115,10 @@ if spin_system.control.max_iter==0
     [data,fx]=objeval(x,cost_function,data,spin_system);
 end
 
+% Select the stochastic iteration without changing the common optimiser lifecycle
+use_hades=strcmp(spin_system.control.method,'hades');
+search=struct();
+
 % Start the iteration loop
 for n=1:spin_system.control.max_iter
 
@@ -116,150 +128,160 @@ for n=1:spin_system.control.max_iter
     % Update iteration counter
     data.count.iter=data.count.iter+1;
     
-    % Evaluate derivatives not retained from the previous line search
-    if ismember(spin_system.control.method,{'newton','goodwin'})
-        [data,fx,g,H]=objeval(x,cost_function,data,spin_system);
-    elseif n==1
-        [data,fx,g]=objeval(x,cost_function,data,spin_system);
-    end
+    % HADES uses objective values on an ensemble batch, Newton methods use derivatives
+    if use_hades
 
-    % Reject a negligible initial gradient on unfrozen coordinates
-    if (n==1)&&(norm(g(~frozen),2)<1e-6)
-        error('gradient too small at iter 1, find a better guess.');
-    end
+        % One stochastic update, including its own integer search and stopping rule
+        [x,data,search,exitflag]=hades_iter(spin_system,cost_function,x,frozen,data,search);
 
-    % Get the search direction
-    switch spin_system.control.method
-        
-        case {'lbfgs','rbfgs'}
-            
-            if n==1
-                
-                % Start history arrays
-                old_x=x(~frozen); dx_hist=[]; 
-                old_g=g(~frozen); dg_hist=[]; 
-                
-                % Take a conservative step at first iteration
-                dir=g.*(~frozen); dir=0.01*dir/max(abs(dir));
-                
-            else
-                
-                % Update the history of dx and dg
-                dx_hist=[x(~frozen)-old_x dx_hist]; old_x=x(~frozen); %#ok<AGROW>
-                dg_hist=[g(~frozen)-old_g dg_hist]; old_g=g(~frozen); %#ok<AGROW>
-                
-                % Truncate the history
-                if size(dx_hist,2)>spin_system.control.n_grads
-                    dx_hist=dx_hist(:,1:spin_system.control.n_grads);
-                end
-                if size(dg_hist,2)>spin_system.control.n_grads
-                    dg_hist=dg_hist(:,1:spin_system.control.n_grads);
-                end
-                
-                % Get ascent direction
-                dir=zeros(size(frozen));
-                if strcmp(spin_system.control.method,'lbfgs')
-
-                    % LBFGS with no possibility of regularisation
-                    dir(~frozen)=lbfgs(dx_hist,dg_hist,g(~frozen));
-
-                else
-                    
-                    % Full BFGS pseudo-Hessian
-                    H=bfgs(dx_hist,dg_hist,g(~frozen));
-
-                    % Regularise the pseudo-Hessian 
-                    [H,data]=hessreg(spin_system,H,g(~frozen),data);
-                    
-                    % Get the search direction
-                    dir=zeros(size(frozen));
-                    dir(~frozen)=H\g(~frozen);
-
-                end
-                
-            end
-
-        case {'newton','goodwin'}
-            
-            % Tidy up the inputs
-            H=real(H+H')/2; g=real(g);
-            
-            % Apply freeze mask
-            H=H(~frozen,~frozen);
-            
-            % Regularise the Hessian
-            [H,data]=hessreg(spin_system,-H,g(~frozen),data);
-            
-            % Get the search direction
-            dir=zeros(size(frozen));
-            dir(~frozen)=H\g(~frozen);
-            
-    end
-
-    % Refuse a non-finite search direction
-    if any(~isfinite(dir))
-        error('search direction contains Inf or NaN, check gradients and Hessians.');
-    end
-
-    % Fall back to projected steepest ascent for non-ascent directions
-    if g(~frozen)'*dir(~frozen)<=0
-        dir=g.*(~frozen);
-    end
-
-    % Store the reference point
-    g_ref=g(~frozen); dir_ref=dir(~frozen);
-
-    % If line search would be worthwhile, get a bracket [A B] of acceptable points
-    [A,B,alpha,fx_new,g_new,next_act,data]=bracketing(cost_function,1,dir,x,fx,...
-                                                      g.*(~frozen),data,spin_system);
-
-    % Run sectioning if necessary
-    if strcmp(next_act,'sectioning')
-    
-        % Find an acceptable point within the [A B] bracket    
-       [alpha,fx,g,exitflag,data]=sectioning(cost_function,A,B,x,fx,g.*(~frozen),...
-                                             dir,data,spin_system);
-                                 
     else
 
-        % History update
-        fx=fx_new; g=g_new;
+        % Evaluate derivatives not retained from the previous line search
+        if ismember(spin_system.control.method,{'newton','goodwin'})
+            [data,fx,g,H]=objeval(x,cost_function,data,spin_system);
+        elseif n==1
+            [data,fx,g]=objeval(x,cost_function,data,spin_system);
+        end
 
-    end
+        % Reject a negligible initial gradient on unfrozen coordinates
+        if (n==1)&&(norm(g(~frozen),2)<1e-6)
+            error('gradient too small at iter 1, find a better guess.');
+        end
 
-    % Report reference point diagnostics to user
-    itrep(spin_system,fx,g_ref,dir_ref,alpha,data);
-                                         
-    % If all good
-    if exitflag~=-2
-        
-        % Update x
-        x=x+alpha*dir; 
+        % Get the search direction
+        switch spin_system.control.method
 
-        % Save checkpoint
-        if isfield(spin_system.control,'checkpoint')
-            save([spin_system.sys.scratch filesep ... 
-                  spin_system.control.checkpoint],'x','-v7.3','-nocompression');
+            case {'lbfgs','rbfgs'}
+
+                if n==1
+
+                    % Start history arrays
+                    old_x=x(~frozen); dx_hist=[];
+                    old_g=g(~frozen); dg_hist=[];
+
+                    % Take a conservative step at first iteration
+                    dir=g.*(~frozen); dir=0.01*dir/max(abs(dir));
+
+                else
+
+                    % Update the history of dx and dg
+                    dx_hist=[x(~frozen)-old_x dx_hist]; old_x=x(~frozen); %#ok<AGROW>
+                    dg_hist=[g(~frozen)-old_g dg_hist]; old_g=g(~frozen); %#ok<AGROW>
+
+                    % Truncate the history
+                    if size(dx_hist,2)>spin_system.control.n_grads
+                        dx_hist=dx_hist(:,1:spin_system.control.n_grads);
+                    end
+                    if size(dg_hist,2)>spin_system.control.n_grads
+                        dg_hist=dg_hist(:,1:spin_system.control.n_grads);
+                    end
+
+                    % Get ascent direction
+                    dir=zeros(size(frozen));
+                    if strcmp(spin_system.control.method,'lbfgs')
+
+                        % LBFGS with no possibility of regularisation
+                        dir(~frozen)=lbfgs(dx_hist,dg_hist,g(~frozen));
+
+                    else
+
+                        % Full BFGS pseudo-Hessian
+                        H=bfgs(dx_hist,dg_hist,g(~frozen));
+
+                        % Regularise the pseudo-Hessian
+                        [H,data]=hessreg(spin_system,H,g(~frozen),data);
+
+                        % Get the search direction
+                        dir=zeros(size(frozen));
+                        dir(~frozen)=H\g(~frozen);
+
+                    end
+
+                end
+
+            case {'newton','goodwin'}
+
+                % Tidy up the inputs
+                H=real(H+H')/2; g=real(g);
+
+                % Apply freeze mask
+                H=H(~frozen,~frozen);
+
+                % Regularise the Hessian
+                [H,data]=hessreg(spin_system,-H,g(~frozen),data);
+
+                % Get the search direction
+                dir=zeros(size(frozen));
+                dir(~frozen)=H\g(~frozen);
+
+        end
+
+        % Refuse a non-finite search direction
+        if any(~isfinite(dir))
+            error('search direction contains Inf or NaN, check gradients and Hessians.');
+        end
+
+        % Fall back to projected steepest ascent for non-ascent directions
+        if g(~frozen)'*dir(~frozen)<=0
+            dir=g.*(~frozen);
+        end
+
+        % Store the reference point
+        g_ref=g(~frozen); dir_ref=dir(~frozen);
+
+        % If line search would be worthwhile, get a bracket [A B] of acceptable points
+        [A,B,alpha,fx_new,g_new,next_act,data]=bracketing(cost_function,1,dir,x,fx,...
+                                                          g.*(~frozen),data,spin_system);
+
+        % Run sectioning if necessary
+        if strcmp(next_act,'sectioning')
+
+            % Find an acceptable point within the [A B] bracket
+           [alpha,fx,g,exitflag,data]=sectioning(cost_function,A,B,x,fx,g.*(~frozen),...
+                                                 dir,data,spin_system);
+
+        else
+
+            % History update
+            fx=fx_new; g=g_new;
+
+        end
+
+        % Report reference point diagnostics to user
+        itrep(spin_system,fx,g_ref,dir_ref,alpha,data);
+
+        % If all good
+        if exitflag~=-2
+
+            % Update x
+            x=x+alpha*dir;
+
+        end
+
+        % If all good
+        if exitflag==0
+
+            % Check termination conditions
+            if norm(alpha*dir,1)<spin_system.control.tol_x
+
+                % Step size
+                exitflag=2;
+
+            elseif norm(g(~frozen),2)<spin_system.control.tol_g
+
+                % Grad norm
+                exitflag=1;
+
+            end
+
         end
 
     end
-    
-    % If all good
-    if exitflag==0
 
-        % Check termination conditions
-        if norm(alpha*dir,1)<spin_system.control.tol_x
-
-            % Step size
-            exitflag=2;
-
-        elseif norm(g(~frozen),2)<spin_system.control.tol_g
-
-            % Grad norm
-            exitflag=1;
-
-        end
-
+    % Save the accepted waveform, not the search history
+    if (exitflag~=-2)&&isfield(spin_system.control,'checkpoint')
+        save([spin_system.sys.scratch filesep ...
+              spin_system.control.checkpoint],'x','-v7.3','-nocompression');
     end
 
     % Grab the frame
@@ -289,7 +311,11 @@ end
 % Header printing function
 function header(spin_system)
 report(spin_system,'==============================================================================================');
-report(spin_system,'Iter  #f   #g   #H   #R    fidelity      penalties     total        alpha     |grad|     SDGA ');
+if strcmp(spin_system.control.method,'hades')
+    report(spin_system,'Iter  #f   #g   #H   #R    fidelity      penalties     total        alpha  b  gd  hd');
+else
+    report(spin_system,'Iter  #f   #g   #H   #R    fidelity      penalties     total        alpha     |grad|     SDGA ');
+end
 report(spin_system,'----------------------------------------------------------------------------------------------');
 end
 
@@ -297,6 +323,7 @@ end
 function footer(spin_system,exitflag,data)
 report(spin_system,'----------------------------------------------------------------------------------------------');
 switch(spin_system.control.method)
+    case 'hades',   data.algorithm='Hybrid adaptive evolutionary strategy';
     case 'lbfgs',   data.algorithm='Low-memory unregularised BFGS method';
     case 'rbfgs',   data.algorithm='Regularised BFGS method';
     case 'newton',  data.algorithm='Regularised Newton-Raphson method';
@@ -305,6 +332,7 @@ end
 switch exitflag
     case  1, message='norm(gradient,2) < tol_gfx';
     case  2, message='norm(step,1) < tol_x';
+    case  3, message='fixed-set monitor gain below threshold';
     case  0, message='number of iterations exceeded';
     case -2, message='line search found no maximum';
 end

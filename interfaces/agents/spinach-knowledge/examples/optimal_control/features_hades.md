@@ -1,0 +1,9 @@
+# HADES excitation over RF strength and resonance offset
+
+`features_hades()` designs a four-slice Cartesian RF pulse transferring proton longitudinal magnetisation to positive x. The model is a single spin-½ in the rotating frame. The offset grid is −250, 0, +250 Hz and the RF strengths are 90%, 100%, and 110% of 1 kHz; the centre of each axis has twice the weight of either edge. Reported transfers are signed normalised overlaps.
+
+A training group fixes the RF strength and retains all three resonance offsets for two iterations. A fixed monitor uses the four combinations at the extremes of both axes. The optimiser reports the monitor score of the accepted pulse and the best score so far at every check on the console; the example plots no convergence curve. The final full score also includes the five cases outside the monitor. The figure shows nominal x and y amplitudes in Hz for each of the four 125 µs intervals.
+
+The unmodified HADES rule checks the best fixed-set score after more than 100 checks. It stops when the recent increase over the adaptive window is less than 1% of the positive total increase; it does not certify a global optimum or a particular target fidelity. This small example of the algorithm of Lindale, Sarkar, and Reif, [arXiv:2612.01801v1](https://arxiv.org/abs/2612.01801v1), is not a reproduction of their alanine benchmark.
+
+With the shipped seed (7), the monitor terminated the run at iteration 648 (325 checks; iteration cap 1200). The returned pulse scored 0.91932639 on the corners and 0.94378025 on the complete weighted grid. The best historical corner score was 0.99106398; the method returns the current pulse rather than that incumbent. A second seed (19) also stopped by the same criterion, at iteration 284 (143 checks), with corner and full scores of 0.95982277 and 0.97979120.

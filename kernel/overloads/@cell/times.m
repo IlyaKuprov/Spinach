@@ -27,7 +27,7 @@ grumble(A,B)
 % Decide the topology
 if iscell(A)&&isnumeric(B)
     
-    % Multiply every cell from the left
+    % Multiply every cell from the right
     for n=1:numel(A)
         if isscalar(B)
             A{n}=A{n}*B;
@@ -39,7 +39,7 @@ if iscell(A)&&isnumeric(B)
     
 elseif isnumeric(A)&&iscell(B)
     
-    % Multiply every cell from the right
+    % Multiply every cell from the left
     for n=1:numel(B)
         if isscalar(A)
             B{n}=A*B{n};

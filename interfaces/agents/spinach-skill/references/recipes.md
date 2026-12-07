@@ -345,6 +345,8 @@ relaxation-induced and single-frequency alternatives.
 
 ## DNP
 
+For static solid-effect build-up, call `solid_effect` directly as in `dnp_sol/solid_effect_timedep_1.m`. When checking a rotating-frame approximation, compare its nuclear polarisation with `theory='exact'` for a tilted electron–nucleus coupling. An axial pair or a check of the static Hamiltonian sum cannot detect mixing of the two oscillating harmonics.
+
 `dnp_sol/solid_effect_freq_scan_1.m` scans the microwave frequency at one
 crystal orientation using the `crystal` context with `@dnp_freq_scan`, an
 `IK-0` basis, `parameters.method='lvn-backs'` and

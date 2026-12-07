@@ -63,8 +63,7 @@ grumble(spin_system,parameters)
 
 % Build H+ and add microwave term
 report(spin_system,'solid_effect: building H+...');
-[Hp,Q]=hamiltonian(assume(spin_system,'se_dnp_h+'));
-Hp=Hp+orientation(Q,[0 0 0])+0.25*parameters.mw_pwr*operator(spin_system,'L-','E');
+Hp=harmonic(spin_system,'se_dnp_h+')+0.25*parameters.mw_pwr*operator(spin_system,'L-','E');
 
 % Build H0
 report(spin_system,'solid_effect: building H0...');
@@ -73,8 +72,7 @@ H0=H0+orientation(Q,[0 0 0]);
 
 % Build H- and add microwave term
 report(spin_system,'solid_effect: building H-...');
-[Hm,Q]=hamiltonian(assume(spin_system,'se_dnp_h-'));
-Hm=Hm+orientation(Q,[0 0 0])+0.25*parameters.mw_pwr*operator(spin_system,'L+','E');
+Hm=harmonic(spin_system,'se_dnp_h-')+0.25*parameters.mw_pwr*operator(spin_system,'L+','E');
 
 % Decide how to proceed
 switch parameters.theory
@@ -146,6 +144,21 @@ switch parameters.calc_type
         answer=evolution(spin_system,H+1i*R,[],rho_eq,parameters.time_step,...
                          parameters.n_steps,'trajectory');
 
+end
+
+end
+
+% Assemble one Fourier coefficient at the input orientation
+function H=harmonic(spin_system,assumptions)
+
+% Get the isotropic term and the rotational basis
+[H,Q]=hamiltonian(assume(spin_system,assumptions));
+
+% At zero rotation the Wigner matrices are identities; H+ and H- are not separately Hermitian
+for r=1:numel(Q)
+    for k=1:size(Q{r},1)
+        H=H+Q{r}{k,k};
+    end
 end
 
 end

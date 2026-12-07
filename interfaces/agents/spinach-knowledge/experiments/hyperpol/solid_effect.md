@@ -7,6 +7,8 @@
 
 Implements the large-scale solid-effect DNP model cited below. The source documents a system with one electron and one nuclear spin type, potentially with many nuclei, and accepts the `sphten-liouv` or `zeeman-liouv` formalism. It constructs the `H+`, `H0`, and `H-` Hamiltonian sectors, adds the electron microwave terms and the electron/nuclear Zeeman terms, then selects an exact or average-Hamiltonian treatment. These are spin-dynamics observables; this function does not acquire an MRI image or FID. Call `solid_effect(spin_system,parameters)` directly: it constructs its own Liouvillian and is not a callback for `liquid`, `powder`, or another context wrapper.
 
+The two oscillating Fourier coefficients are adjoints of each other, not individually Hermitian. Their anisotropic terms use the input orientation without Hermitian projection. The exact electron-frame Hamiltonian uses their sum; the averaged theories depend on their separation.
+
 ## Inputs and numerical choices
 
 Required parameters include `mw_pwr` (source-documented microwave power in rad/s), `nuclear_frq` (nuclear Zeeman frequency in rad/s), `theory`, and `calc_type`. The code accepts `theory='exact'`, `ah_first_order`, `ah_second_order`, `ah_third_order`, `kb_first_order`, `kb_second_order`, `kb_third_order`, and `matrix_log`; these are the exact strings checked by its grumbler. The microwave terms in the source carry a factor of 0.25. An optional `coil` supplies detection states; if omitted, the function builds longitudinal `Lz` detection channels for all spins. `time_step` (positive seconds) and positive integer `n_steps` are used for sampled modes.

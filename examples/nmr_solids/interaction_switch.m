@@ -9,10 +9,6 @@ function interaction_switch()
 sys.magnet=9.4;
 sys.isotopes={'1H','13C'};
 
-% Parallel pool and output settings
-sys.parallel={'processes',1};
-sys.output='hush';
-
 % Zero chemical shifts
 inter.zeeman.scalar={0,0};
 
@@ -24,6 +20,10 @@ inter.coupling.scalar{1,2}=j_hz;
 % Basis set
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
+
+% Parallel pool and output settings
+sys.parallel={'processes',1};
+sys.output='hush';
 
 % Spinach housekeeping
 spin_system=basis(create(sys,inter),bas);
@@ -78,8 +78,9 @@ expected=cos(pi*j_hz*on_time).';
 % Normalise the signal to the initial coherence
 signal=signal/signal(1);
 
-% Compare the calculated coherence to the analytic result
-assert(max(abs(signal-expected))<1e-10);
+% J-on frequency rounding and two six-flop complex products per time step
+signal_tol=on_time(end)*spin_system.tols.liouv_zero+2*6*numel(signal)*eps;
+assert(max(abs(signal-expected))<signal_tol);
 
 % Plot both the held coherence and its resumed scalar evolution
 kfigure();

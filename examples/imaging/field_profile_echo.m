@@ -9,16 +9,16 @@ function field_profile_echo()
 sys.isotopes={'1H'};
 sys.magnet=5.9;
 
-% Parallel pool and output settings
-sys.parallel={'processes',1};
-sys.output='hush';
-
 % No chemical shift
 inter.zeeman.scalar={0};
 
 % Basis set
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
+
+% Parallel pool and output settings
+sys.parallel={'processes',1};
+sys.output='hush';
 
 % Spinach housekeeping
 spin_system=basis(create(sys,inter),bas);
@@ -73,9 +73,16 @@ phase=exp(-2i*pi*parameters.offset*(times+duration));
 % Remove the uniform-field phase from the echo
 echo=echo./uniform;
 
-% Check the uniform-field phase and gradient refocusing
-assert(max(abs(uniform/uniform(1)-phase))<1e-7);
-assert(max(abs(echo-profile))<1e-7);
+% Half a frequency grid cell and six real operations per complex phase step
+step_tol=parameters.g_step_dur*spin_system.tols.liouv_zero/2+6*eps;
+
+% Budget three gradient legs and the voxel sum in each unit-scale trace
+trace_tol=3*parameters.g_n_steps*step_tol+parameters.npts*eps;
+
+% Both sides of the ratio carry error, as does the reference voxel mean
+ratio_tol=2*trace_tol/(1-trace_tol)+parameters.npts*eps;
+assert(max(abs(uniform/uniform(1)-phase))<ratio_tol);
+assert(max(abs(echo-profile))<ratio_tol);
 
 % Plot the in-phase signal after removing the uniform-field phase
 kfigure();

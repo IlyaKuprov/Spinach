@@ -61,6 +61,7 @@ if strcmp(p.mode,'coupling')
             vertices{k}=repmat(k,size(groups{k}));
         end
 
+        % Find coupled group pairs from the sparse site membership map
         group=sparse(sites,[vertices{:}],1,numel(ids),ng);
         [left,right]=find(triu(group.'*spones(graph.pair_norm)*group,1));
         for k=1:numel(left)
@@ -70,6 +71,7 @@ if strcmp(p.mode,'coupling')
             b=right(k);
             if dimension([groups{a} groups{b}],ids,dims)<=p.max_dimension
 
+                % Score the admissible merge by its inter-group coupling norm
                 [~,ia]=ismember(groups{a},ids);
                 [~,ib]=ismember(groups{b},ids);
                 strength=norm(graph.pair_norm(ia,ib),'fro');
@@ -79,6 +81,7 @@ if strcmp(p.mode,'coupling')
 
         end
 
+        % Stop merging when no coupled pair fits the dimension limit
         if isempty(edges)
             break;
         end
@@ -131,6 +134,7 @@ if strcmp(p.mode,'spatial')&&~isempty(ids)
             end
         end
 
+        % Reject a site that fits within none of the spatial groups
         if ~placed
             error('cce_partition:capacity','Spatial group capacity is insufficient.');
         end
@@ -174,6 +178,7 @@ if strcmp(p.mode,'spatial')&&~isempty(ids)
 
                 end
 
+                % Stop testing partner groups after accepting a swap
                 if improved
                     break;
                 end
@@ -225,6 +230,7 @@ if adaptive&&complete
     complete=valid&&objective<=1;
     for r=1:p.max_rounds
 
+        % Stop adaptation if the pilot criterion is met or the probe is invalid
         if complete||~valid
             break;
         end
@@ -274,11 +280,13 @@ if adaptive&&complete
 
         end
 
+        % Record the round, stop on no accepted merge or an invalid probe
         diagnostics.rounds=r;
         if ~valid||~accepted
             break;
         end
 
+        % Adopt the selected merge and check its pilot error against tolerance
         groups=selected;
         objective=best;
         errors=selected_errors;
@@ -290,6 +298,7 @@ if adaptive&&complete
     % Require all held-out spin_configs to pass using the frozen pilot-selected groups
     if complete
 
+        % Validate the frozen groups on held-out configurations
         [held,errors,used,valid]=patches(groups,p.heldout_configs,diagnostics.probes);
         diagnostics.heldout_error=errors;
         diagnostics.probes=used;

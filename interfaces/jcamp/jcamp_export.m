@@ -210,6 +210,7 @@ for n=1:numel(data.blocks)
                     row=strjoin(values,', ');
                 end
 
+                % Wrap the peak row to 80 characters and append it
                 lines=[lines; wrap_record(row,80,0)]; %#ok<AGROW>
 
             end
@@ -233,8 +234,7 @@ if isfield(data,'filename')
     % Open a temporary file in the destination folder
     folder=fileparts(data.filename);
     if isempty(folder), folder=pwd; end
-    temporary=tempname(folder);
-    file_id=fopen(temporary,'w');
+    temporary=tempname(folder); file_id=fopen(temporary,'w');
     if file_id<0, error('cannot open a temporary JCAMP file.'); end
 
     % Guard the write and replacement
@@ -242,8 +242,7 @@ if isfield(data,'filename')
 
         % Write and close the temporary file
         written=fwrite(file_id,text,'char');
-        status=fclose(file_id);
-        file_id=-1;
+        status=fclose(file_id); file_id=-1;
         if written~=numel(text)||status~=0, error('could not write the complete JCAMP file.'); end
 
         % Install the completed file
@@ -252,6 +251,7 @@ if isfield(data,'filename')
 
     catch exception
 
+        % Clean up the temporary file and rethrow the original exception
         if file_id>=0, fclose(file_id); end
         if isfile(temporary), delete(temporary); end
         rethrow(exception);
@@ -271,6 +271,7 @@ count=numel(variables); dimensions=zeros(1,count);
 first=zeros(1,count); last=zeros(1,count); low=zeros(1,count); high=zeros(1,count);
 for n=1:count
 
+    % Initialise sample, fixed-coordinate, and dimension accumulators
     values={}; coords=[]; dimension=0;
 
     % Locate the variable on each page
@@ -280,14 +281,12 @@ for n=1:count
         if strcmp(variables(n).symbol,pages(k).xvar)
 
             % Record the sampled abscissae
-            values{end+1}=double(pages(k).x); %#ok<AGROW>
-            dimension=max(dimension,numel(pages(k).x));
+            values{end+1}=double(pages(k).x); dimension=max(dimension,numel(pages(k).x)); %#ok<AGROW>
 
         elseif strcmp(variables(n).symbol,pages(k).yvar)
 
             % Record the sampled ordinates
-            values{end+1}=double(pages(k).y); %#ok<AGROW>
-            dimension=max(dimension,numel(pages(k).y));
+            values{end+1}=double(pages(k).y); dimension=max(dimension,numel(pages(k).y)); %#ok<AGROW>
 
         else
 
@@ -322,6 +321,7 @@ lines=[record('NTUPLES',block.type); record('VAR_NAME',strjoin({variables.name},
 % Preserve page coordinates, point counts, and unequal sampling
 for n=1:numel(pages)
 
+    % Format the fixed page coordinates as symbol-value pairs
     page=pages(n); coords=cell(size(page.coordinates,1),1);
     for k=1:numel(coords)
         coords{k}=[page.coordinates{k,1} '=' number(page.coordinates{k,2})];
@@ -429,18 +429,14 @@ while numel(value)>limit
     if isempty(split)&&protected>0
 
         % Emit the protected prefix on its own line
-        lines{end+1,1}=value(1:protected); %#ok<AGROW>
-        value=value(protected+1:end);
-        protected=0;
+        lines{end+1,1}=value(1:protected); value=value(protected+1:end); protected=0; %#ok<AGROW>
         continue;
 
     end
 
     % Reject unsplittable tokens and emit the next line
     if isempty(split), error('a JCAMP token exceeds the available record width.'); end
-    lines{end+1,1}=value(1:split-1); %#ok<AGROW>
-    value=value(split+1:end);
-    protected=0;
+    lines{end+1,1}=value(1:split-1); value=value(split+1:end); protected=0; %#ok<AGROW>
 
 end
 lines{end+1,1}=value;

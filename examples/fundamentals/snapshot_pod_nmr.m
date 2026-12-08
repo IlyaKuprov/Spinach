@@ -58,10 +58,8 @@ window=cos(linspace(0,pi/2,nsteps+1)).^2;
 for target_rank=[3 4]
 
     % Time basis construction and projection
-    offline=tic;
-    prepared=pod_basis(blocks,ones(size(blocks)),target_rank,options);
-    model=pod_project(prepared.basis,terms,full(rho),full(coil));
-    preparation=toc(offline);
+    offline=tic; prepared=pod_basis(blocks,ones(size(blocks)),target_rank,options);
+    model=pod_project(prepared.basis,terms,full(rho),full(coil)); preparation=toc(offline);
     evaluation=0;
 
     % Evaluate the independent offsets
@@ -70,8 +68,7 @@ for target_rank=[3 4]
         % Compute the full and projected signals
         L=terms{1}+test_offsets(n)*terms{2};
         full_fid=evolution(spin_system,L,coil,rho,timestep,nsteps,'observable').';
-        online=tic;
-        reduced_fid=pod_evolve(model,[1;test_offsets(n)],timestep,nsteps);
+        online=tic; reduced_fid=pod_evolve(model,[1;test_offsets(n)],timestep,nsteps);
         evaluation=evaluation+toc(online);
 
         % Compare identically processed spectra

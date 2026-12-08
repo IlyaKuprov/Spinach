@@ -93,6 +93,7 @@ aux=struct();
 inverted=0;
 if projected
 
+    % Detect the conjugated initial coherence with the fixed receiver
     detector=coil{1}(1);
     if detector~=0
         inverted=conj(reference/conj(detector))*conj(detector);
@@ -134,6 +135,7 @@ if isfield(parameters,'refocusing')
     end
     if isfield(pulse,'axis')
 
+        % Select the expm propagator for bath pulses under a static mean field
         if strcmp(parameters.cce.meanfield,'static')&&any(ismember(pulse.spins,parameters.cce.bath_spins))
             parameters.cce.propagator='expm';
         end
@@ -190,6 +192,7 @@ if isfield(parameters,'refocusing')
 
     else
 
+        % Embed the bath pulse operator only if its target spin is retained
         position=find(spin_system.cce.ids==pulse.spins,1);
         if isempty(position)
             generator=zeros(dc*db);
@@ -350,6 +353,7 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
             G=G+R;
         end
 
+        % Construct the generator for the adjoint bath coherence
         flip=reshape(1:db^2,db,db).';
         flip=flip(:);
         alternate=conj(G(flip,flip));
@@ -515,6 +519,7 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
         % Scale the estimate by the receiver norm
         if isfield(parameters,'coil')
 
+            % Measure each observed-spin coil norm for the roundoff estimate
             for k=1:numel(coil)
 
                 % Evaluate the fixed physical receiver
@@ -625,6 +630,7 @@ if ~projected&&strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
 
         else
 
+            % Evolve with the cached spectrum and any pulse due by readout
             if time>0
 
                 % Accumulate evolution up to the sampling time

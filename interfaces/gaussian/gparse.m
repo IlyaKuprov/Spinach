@@ -237,8 +237,7 @@ for n=1:length(g03_output)
 
         % Locate the first atom-index row
         [props.mass_numbers,props.atom_masses,props.nuc_spins,props.nuc_qmom,props.nuc_mmom]=deal(zeros(0,1));
-        k=n+1;
-        while ~strncmp(char(g03_output(k)),'Atom',4), k=k+1; end
+        k=n+1; while ~strncmp(char(g03_output(k)),'Atom',4), k=k+1; end
         while true
 
             % Read the table row
@@ -249,6 +248,7 @@ for n=1:length(g03_output)
                 table_values=nan(size(atom_index));
             end
 
+            % Dispatch isotope rows by label and store values by atom index
             switch regexp(table_line,'^[A-Za-z]+','match','once')
                 case 'Atom',   atom_index=table_values;
                 case 'IAtWgt', props.mass_numbers(atom_index,1)=table_values;
@@ -299,6 +299,7 @@ for n=1:length(g03_output)
 
     elseif strcmp(current_line,'Anisotropic Spin Dipole Couplings in Principal Axis System')&&(props.multiplicity==1)
 
+        % Discard hyperfine couplings when the multiplicity is one
         if isfield(props,'hfc'), props=rmfield(props,'hfc'); end
         warning('Gaussian import: hyperfine couplings of a closed-shell system ignored.');
 
@@ -308,8 +309,7 @@ for n=1:length(g03_output)
         props.hfc.full.eigvals=cell(natoms,1);
         props.hfc.full.eigvecs=cell(natoms,1);
         props.hfc.full.matrix=cell(natoms,1);
-        k=n+1;
-        while ~strncmp(char(g03_output(k)),'Baa',3), k=k+1; end
+        k=n+1; while ~strncmp(char(g03_output(k)),'Baa',3), k=k+1; end
         while strncmp(char(g03_output(k)),'Baa',3)
 
             % Read the three principal-axis rows
@@ -336,8 +336,7 @@ for n=1:length(g03_output)
             end
 
             % Advance to the next atom
-            k=k+3;
-            while isempty(char(g03_output(k))), k=k+1; end
+            k=k+3; while isempty(char(g03_output(k))), k=k+1; end
 
         end
         disp('Gaussian import: found anisotropic hyperfine couplings.');
@@ -348,8 +347,7 @@ for n=1:length(g03_output)
     if strcmp(current_line,'g tensor [g = g_e + g_RMC + g_DC + g_OZ/SOC]:')||strcmp(current_line,'g tensor (ppm):')
 
         % Read the Cartesian components
-        disp('Gaussian import: found g-tensor.');
-        g=zeros(3);
+        disp('Gaussian import: found g-tensor.'); g=zeros(3);
         for k=1:3
             g(k,:)=sscanf(regexprep(strrep(char(g03_output(n+k)),'D','E'),'[A-Za-z]+=',' '),'%f')';
         end
@@ -364,8 +362,7 @@ for n=1:length(g03_output)
 
         % Apply the requested symmetry
         if ~ismember('g_nosymm',options)
-            g=(g+g')/2;
-            disp('Gaussian import: g-tensor symmetrized.');
+            g=(g+g')/2; disp('Gaussian import: g-tensor symmetrized.');
         else
             disp('Gaussian import: g-tensor not symmetrized.');
         end
@@ -383,6 +380,7 @@ for n=1:length(g03_output)
        strcmp(current_line,'MP2 GIAO Magnetic shielding tensor (ppm):')||...
        strcmp(current_line,'Magnetic shielding (ppm):')
 
+        % Announce the shielding section and start scanning its atom records
         disp('Gaussian import: found chemical shielding tensors.');
         cst=cell(natoms,1); k=n+1;
         while ~isempty(regexp(char(g03_output(k)),'^\d+\s+\S+\s+Isotropic =','once'))
@@ -393,6 +391,7 @@ for n=1:length(g03_output)
                 cst{atom_num}(m,:)=sscanf(regexprep(char(g03_output(k+m)),{'[A-Za-z]+=','\*+'},{' ',' NaN '}),'%f')';
             end
 
+            % Check the tensor average against the printed isotropic shielding
             iso_value=sscanf(regexprep(char(g03_output(k)),{'^.*Isotropic =','\*+'},{'',' NaN '}),'%f');
             if abs(trace(cst{atom_num})/3-iso_value(1))>1e-3
                 error('Gaussian import: parsed shielding tensor disagrees with the printed isotropic value.');
@@ -439,11 +438,9 @@ for n=1:length(g03_output)
         % Assemble both halves of the matrix
         couplings=couplings+couplings';
         if contains(current_line,'K (Hz)')
-            props.k_couplings=couplings;
-            disp('Gaussian import: found isotropic K-couplings.');
+            props.k_couplings=couplings; disp('Gaussian import: found isotropic K-couplings.');
         else
-            props.j_couplings=couplings;
-            disp('Gaussian import: found isotropic J-couplings.');
+            props.j_couplings=couplings; disp('Gaussian import: found isotropic J-couplings.');
         end
 
     end
@@ -485,14 +482,12 @@ for n=1:length(g03_output)
             tensors{atom_num}=1e6*abc_rot*T*abc_rot'; k=k+4;
         end
         if contains(current_line,'[C]')
-            props.srt=tensors;
-            disp('Gaussian import: found nuclear spin-rotation tensors.');
+            props.srt=tensors; disp('Gaussian import: found nuclear spin-rotation tensors.');
         else
             for k=1:natoms
                 if ~isempty(tensors{k}), tensors{k}=tensors{k}-eye(3)*trace(tensors{k})/3; end
             end
-            props.nqi=tensors;
-            disp('Gaussian import: found nuclear quadrupole tensors.');
+            props.nqi=tensors; disp('Gaussian import: found nuclear quadrupole tensors.');
         end
     end
 
@@ -522,8 +517,7 @@ for n=1:length(g03_output)
 
     % Check for error flags
     if strncmp(current_line,'Error termination',17)||strncmp(current_line,'Erroneous write.',16)
-        props.error=1;
-        warning('Gaussian import: error message detected.');
+        props.error=1; warning('Gaussian import: error message detected.');
     end
 
     % Check for incomplete calculations

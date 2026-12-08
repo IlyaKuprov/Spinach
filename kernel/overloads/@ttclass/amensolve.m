@@ -119,12 +119,8 @@ y=clearcoeff(y);
 x=clearcoeff(x);
 
 % Initialise reductions of the system to the interfaces of the solution
-reduction_XAX=cell(d+1,1);
-reduction_XAX{1}=1;
-reduction_XAX{d+1}=1;
-reduction_XY=cell(d+1,1);
-reduction_XY{1}=1;
-reduction_XY{d+1}=1;
+reduction_XAX=cell(d+1,1); reduction_XAX{1}=1; reduction_XAX{d+1}=1;
+reduction_XY=cell(d+1,1); reduction_XY{1}=1; reduction_XY{d+1}=1;
 
 % If the residual is used, initialise its ranks and reductions
 if opts.enrichment_rank>0
@@ -133,12 +129,8 @@ if opts.enrichment_rank>0
     rz=[1;opts.enrichment_rank*ones(d-1,1);1];
 
     % Reductions of the system to the interfaces of the residual
-    reduction_ZAX=cell(d+1,1);
-    reduction_ZAX{1}=1;
-    reduction_ZAX{d+1}=1;
-    reduction_ZY=cell(d+1,1);
-    reduction_ZY{1}=1;
-    reduction_ZY{d+1}=1;
+    reduction_ZAX=cell(d+1,1); reduction_ZAX{1}=1; reduction_ZAX{d+1}=1;
+    reduction_ZY=cell(d+1,1); reduction_ZY{1}=1; reduction_ZY{d+1}=1;
 
 end
 
@@ -159,9 +151,7 @@ norm_yAx=ones(d-1,1);   % Rescaling factors, equal to nrm(y(i))/nrm(A(i))/nrm(x(
 while ~satisfied
 
     % Read TT ranks
-    ra=A.ranks;
-    ry=y.ranks;
-    rx=x.ranks;
+    ra=A.ranks; ry=y.ranks; rx=x.ranks;
     maximal_error=0;          % Maximal relative error
     maximal_residual=0;       % Max residual over the sweep
 
@@ -251,8 +241,7 @@ while ~satisfied
                 noise=abs(s)<min(opts.sv_floor,chop_tol/sqrt(numel(s)));
 
                 % Zero those modes, and charge the budget with what they cost
-                floor_loss=norm(s(noise),2);
-                s(noise)=0;
+                floor_loss=norm(s(noise),2); s(noise)=0;
                 chop_tol=sqrt(max(0,chop_tol^2-floor_loss^2));
 
                 % Select the rank based on Fro-norm thresholding
@@ -345,12 +334,10 @@ while ~satisfied
 
                 % Enrichment is made here
                 v2=[v; enrichment_block]; v2=v2.';
-                [v,rv]=qr(v2, 0);
-                v=v.';
+                [v,rv]=qr(v2, 0); v=v.';
 
                 % Pass the L-factor to the next block
-                rv=rv(:,1:new_rx);
-                u=u*rv.';
+                rv=rv(:,1:new_rx); u=u*rv.';
 
                 % Update the current solution rank
                 new_rx=size(v,1);
@@ -417,15 +404,11 @@ while ~satisfied
     end
 
     % Flip tensor trains
-    y=revert(y);
-    A=revert(A);
-    x=revert(x);
+    y=revert(y); A=revert(A); x=revert(x);
 
     % Flip sizes and norms
-    sz=sz(d:-1:1);
-    norm_x=norm_x(d-1:-1:1);
-    norm_yAx=norm_yAx(d-1:-1:1);
-    flipped=~flipped;
+    sz=sz(d:-1:1); norm_x=norm_x(d-1:-1:1);
+    norm_yAx=norm_yAx(d-1:-1:1); flipped=~flipped;
 
     % Report sweep info
     if (opts.verb>0)&&(~flipped)
@@ -453,8 +436,7 @@ for k=1:d
     x.cores{k,1}=reshape(x.cores{k,1}, [rx(k), sz(k), 1, rx(k+1)]); % store the sizes in
     x.cores{k,1}=x.cores{k,1}*norm_x;
 end
-x.coeff=1;
-x.tolerance=(norm_x^d)*tol;
+x.coeff=1; x.tolerance=(norm_x^d)*tol;
 
 end
 
@@ -477,8 +459,7 @@ end
 if A.ntrains>1||y.ntrains>1
     error('Both matrix and right-hand-side should be shrinked before solution.');
 end
-d=A.ntrains;
-szA=A.sizes;
+d=A.ntrains; szA=A.sizes;
 if ~all(szA(:,1)==szA(:,2))
     error('Matrix should be square.');
 end

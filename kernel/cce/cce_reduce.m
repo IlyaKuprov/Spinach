@@ -146,6 +146,7 @@ if isfield(parameters,'cce')
         sampling_error=NaN(size(records(1).value));
         if ~isempty(complete)&&~(additive&&isfield(parameters,'noise')&&parameters.noise.connected)
 
+            % Estimate the sampling standard error from the complete records
             values=[];
             for n=1:count
                 values=cat(3,values,raw{n}(complete).value);
@@ -165,6 +166,7 @@ if isfield(parameters,'cce')
     parts=cell(1,count);
     for n=1:count
 
+        % Reduce each configuration with the interlaced or standard reducer
         if interlaced
             parts{n}=interlaced_product(spin_system,raw{n},clusters,selection);
         else
@@ -199,6 +201,7 @@ if isfield(parameters,'cce')
     reduced.by_order_error(:)=0;
     reduced.by_order_valid(:)=true;
 
+    % Accumulate weighted ensemble values and error bounds and intersect masks
     for n=1:count
 
         % Skip configurations of zero weight
@@ -249,6 +252,7 @@ if isfield(parameters,'cce')
         error('cce_reduce:unresolved','The native expansion contains unresolved output elements.');
     end
 
+    % Retain ensemble records and estimate error for uniform-weight samples
     reduced.samples=parts;
     reduced.weights=weights;
     reduced.complete_record=complete;
@@ -265,6 +269,7 @@ if isfield(parameters,'cce')
     % Handle interlaced sampling errors
     if interlaced
 
+        % Estimate interlaced sampling error and set it to zero for a full bath
         reduced.sampling_standard_error(:)=NaN;
         if count>1
             values=cellfun(@(part)part.value,parts,'UniformOutput',false);
@@ -393,6 +398,7 @@ for o=0:max_order
 
             end
 
+            % Reject operation counts outside the round-off bound's range
             operations=8*numel(needed);
             unit=eps/2;
             if operations*unit>=1

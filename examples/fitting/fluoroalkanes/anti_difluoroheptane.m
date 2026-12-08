@@ -15,15 +15,9 @@
 function anti_difluoroheptane()
 
 % Load experimental data
-load('anti_dfh_fluorine.mat','axis_ppm','spec');
-axis_expt_f=axis_ppm;
-spec_expt_f=spec;
-load('anti_dfh_proton_a.mat','axis_ppm','spec');
-axis_expt_ha=axis_ppm;
-spec_expt_ha=spec;
-load('anti_dfh_proton_b.mat','axis_ppm','spec');
-axis_expt_hb=axis_ppm;
-spec_expt_hb=spec;
+load('anti_dfh_fluorine.mat','axis_ppm','spec'); axis_expt_f =axis_ppm; spec_expt_f =spec;
+load('anti_dfh_proton_a.mat','axis_ppm','spec'); axis_expt_ha=axis_ppm; spec_expt_ha=spec;
+load('anti_dfh_proton_b.mat','axis_ppm','spec'); axis_expt_hb=axis_ppm; spec_expt_hb=spec;
 
 % Normalise the data
 spec_expt_f= spec_expt_f/max(spec_expt_f);
@@ -178,12 +172,9 @@ fid_ha=params(13)*apodisation(spin_system,fid_ha,{{'gauss',10.0}})/1e5;
 fid_hb=params(11)*apodisation(spin_system,fid_hb,{{'gauss',6.5}})/1e5;
 
 % Fourier transform
-spec_theo_f=real(fftshift(fft(fid_f,parameters_f.zerofill)));
-spec_theo_f=spec_theo_f(end:-1:1);
-spec_theo_ha=real(fftshift(fft(fid_ha,parameters_ha.zerofill)));
-spec_theo_ha=spec_theo_ha(end:-1:1);
-spec_theo_hb=real(fftshift(fft(fid_hb,parameters_hb.zerofill)));
-spec_theo_hb=spec_theo_hb(end:-1:1);
+spec_theo_f= real(fftshift(fft(fid_f,parameters_f.zerofill)));   spec_theo_f= spec_theo_f(end:-1:1);
+spec_theo_ha=real(fftshift(fft(fid_ha,parameters_ha.zerofill))); spec_theo_ha=spec_theo_ha(end:-1:1);
+spec_theo_hb=real(fftshift(fft(fid_hb,parameters_hb.zerofill))); spec_theo_hb=spec_theo_hb(end:-1:1);
 
 % Axis unification and interpolation
 axis_theo_f= sweep2ticks(parameters_f.offset, parameters_f.sweep, parameters_f.zerofill);
@@ -192,12 +183,9 @@ axis_theo_hb=sweep2ticks(parameters_hb.offset,parameters_hb.sweep,parameters_hb.
 axis_theo_f= -2*pi*1e6*axis_theo_f/spin_system.inter.basefrqs(10);
 axis_theo_ha=-2*pi*1e6*axis_theo_ha/spin_system.inter.basefrqs(9);
 axis_theo_hb=-2*pi*1e6*axis_theo_hb/spin_system.inter.basefrqs(9);
-spec_theo_f=interp1(axis_theo_f, spec_theo_f, axis_expt_f, 'pchip');
-axis_theo_f=axis_expt_f;
-spec_theo_ha=interp1(axis_theo_ha,spec_theo_ha,axis_expt_ha,'pchip');
-axis_theo_ha=axis_expt_ha;
-spec_theo_hb=interp1(axis_theo_hb,spec_theo_hb,axis_expt_hb,'pchip');
-axis_theo_hb=axis_expt_hb;
+spec_theo_f= interp1(axis_theo_f, spec_theo_f, axis_expt_f, 'pchip'); axis_theo_f= axis_expt_f;
+spec_theo_ha=interp1(axis_theo_ha,spec_theo_ha,axis_expt_ha,'pchip'); axis_theo_ha=axis_expt_ha;
+spec_theo_hb=interp1(axis_theo_hb,spec_theo_hb,axis_expt_hb,'pchip'); axis_theo_hb=axis_expt_hb;
 
 % Plotting
 subplot(3,1,1); plot(axis_expt_f,spec_expt_f,'ro','MarkerSize',1);

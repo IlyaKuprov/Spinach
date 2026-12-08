@@ -175,8 +175,7 @@ function mat=vec2mat(vec,n,m)
 
 % Build the sample indices
 [i,j]=ndgrid(1:n,0:m-1);
-ind=i+j;
-mat=vec(ind);
+ind=i+j; mat=vec(ind);
 if n==1, mat=mat'; end
 end
 

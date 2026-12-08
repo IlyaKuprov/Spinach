@@ -102,6 +102,7 @@ if iscell(H)&&isempty(R)&&~strcmp(spin_system.bas.formalism,'zeeman-liouv')&&...
             ub=((vb.*exp(-1i*time*eb).')*vb')*ub;
         end
 
+        % Record the projected FID sample and estimate its propagation error
         answer(n)=trace(ua*rho*ub');
         operations=12*spin_system.cce.bath_dimension^3;
         gamma=operations*eps/(1-operations*eps);
@@ -155,6 +156,7 @@ if ~isempty(events)
               (any(strcmp({events.type},'ideal'))||strcmp(parameters.cce.meanfield,'static')||...
                any(~ismember([events.target],spin_system.cce.ids)));
 
+    % Prepare segmented or streamed evolution for the declared controls
     if segmented
 
         % Compile the retained segments
@@ -319,6 +321,7 @@ if coherent
         error('cce_evolution:hermiticity','Hilbert generators must be finite and Hermitian.');
     end
 
+    % Diagonalise the Hermitian part and retain the spectral diagnostics
     [vectors,energies]=eig(full((generator+generator')/2),'vector');
     aux.eigen_residual=norm(H*vectors-vectors.*energies.','fro');
     aux.orthogonality_residual=norm(vectors'*vectors-eye(size(generator)),'fro');
@@ -361,6 +364,7 @@ for n=1:numel(parameters.times)
 
     elseif liouville
 
+        % Select full-propagator or exponential-action Liouville evolution
         if isfield(parameters.cce,'propagator')&&...
            strcmp(parameters.cce.propagator,'stock')
 
@@ -369,6 +373,7 @@ for n=1:numel(parameters.times)
 
         else
 
+            % Apply the exponential action, sparse without projection or jumps
             action=generator;
             if ~projected_me&&(~isfield(parameters,'bath_jumps')||isempty(parameters.bath_jumps))
                 action=sparse(action);
@@ -393,6 +398,7 @@ for n=1:numel(parameters.times)
             scale=0;
             for k=1:numel(segments.durations{n})
 
+                % Apply the segment evolution and pulse, tracking roundoff
                 ham=segments.hamiltonians{n}{k};
                 dt=segments.durations{n}(k);
                 pulse_prop=segments.pulses{n}{k}*expm(-1i*dt*ham);
@@ -444,6 +450,7 @@ for n=1:numel(parameters.times)
     % Trace out the bath before applying observed-spin detection
     if density||~iscell(H)
 
+        % Trace out the bath and keep the reduced density for controlled runs
         dc=spin_system.cce.observed_dimension;
         db=spin_system.cce.bath_dimension;
         blocks=reshape(full(rho),[db dc db dc]);
@@ -515,6 +522,7 @@ if coherent
     boundaries=[0;boundaries];
 end
 
+% Propagate across drive intervals and accumulate the arithmetic error scale
 for k=1:numel(boundaries)-1
 
     % Add simultaneously active drives without changing multiplication order

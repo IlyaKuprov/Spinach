@@ -150,6 +150,7 @@ if isfield(s,'remove_ids')
 end
 if isfield(s,'selection')
 
+    % Find the distance from each site to its nearest selection centre
     nearest=inf(numel(ids),1);
     for n=1:size(s.selection.centres_A,1)
         nearest=min(nearest,vecnorm(xyz-s.selection.centres_A(n,:),2,2));
@@ -201,6 +202,7 @@ elseif isfield(s,'isotopologues')
         % Extend the configurations by one site at a time
         for n=1:numel(ids)
 
+            % Select the isotope and vacancy choices with nonzero probability
             p=[prob(n,:) 1-sum(prob(n,:))];
             choices=find(p>0);
 
@@ -209,9 +211,11 @@ elseif isfield(s,'isotopologues')
                 error('spin_bath:configurations','Enumeration ceiling reached.');
             end
 
+            % Prepare to collect the extended configurations and their weights
             next={};
             next_weights=[];
 
+            % Extend each configuration by every allowed choice and weight it
             for a=1:numel(states)
                 for b=choices
                     labels=[s.species {''}];
@@ -284,8 +288,10 @@ if isfield(s,'tensors_Hz')
         % Invert create's native Zeeman convention for the total Hz tensor
         frequency=-spin(species{n})*s.magnetic;
 
+        % Choose the Zeeman tensor conversion by base frequency and spin type
         if frequency==0
 
+            % Reject a nonzero tensor at zero base frequency, else store zero
             if any(tensor,'all')
                 error('spin_bath:zero_field','Nonzero local Hz tensors require a nonzero magnetic field.');
             end
@@ -299,12 +305,14 @@ if isfield(s,'tensors_Hz')
 
         else
 
+            % Convert the nuclear Zeeman tensor to a native shift tensor in ppm
             added_inter.zeeman.matrix{n}=1e6*(2*pi*tensor/frequency-eye(3));
 
         end
 
     end
 
+    % Record Hz as the source unit in the generated Zeeman metadata
     added_inter.zeeman.units='Hz';
 
 end
@@ -363,6 +371,7 @@ if isfield(s,'groups')
     bath.groups=cellfun(@(g)intersect(g,ids,'stable'),s.groups(:).','UniformOutput',false);
     bath.groups=bath.groups(~cellfun(@isempty,bath.groups));
 
+    % Require the clipped groups to partition the retained site IDs
     if ~isequal(sort([bath.groups{:}]),ids)
         error('Groups must partition retained IDs.');
     end

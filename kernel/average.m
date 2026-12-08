@@ -69,8 +69,7 @@ switch theory
     case 'kb_first_order'
 
         % Assemble the first-order Krylov-Bogolyubov Hamiltonian
-        H1=+(1/omega^1)*(Hp*Hm-Hm*Hp);
-        H=H0+H1;
+        H1=+(1/omega^1)*(Hp*Hm-Hm*Hp); H=H0+H1;
 
         % Report the norm of each contribution
         report(spin_system,['Krylov-Bogolyubov 0 order 1-norm: ' num2str(norm(H0,1))]);
@@ -167,13 +166,10 @@ switch theory
     case 'matrix_log'
 
         % Discretise the period of the rotating frame, 16 intervals are enough
-        nslices=16;
-        time_grid=linspace(0,2*pi/omega,nslices+1);
-        time_step=time_grid(2);
+        nslices=16; time_grid=linspace(0,2*pi/omega,nslices+1); time_step=time_grid(2);
 
         % Compute the product integral using 4th order Lie quadrature
-        P=eye(size(H0));
-        report(spin_system,'computing product integral...');
+        P=eye(size(H0)); report(spin_system,'computing product integral...');
         parfor n=1:nslices
 
             % Report the interval index
@@ -201,8 +197,7 @@ switch theory
 end
 
 % Clean up the result and force the matrix into sparse format
-H=clean_up(spin_system,H,spin_system.tols.liouv_zero);
-H=sparse(H);
+H=clean_up(spin_system,H,spin_system.tols.liouv_zero); H=sparse(H);
 
 % Report to the user
 report(spin_system,['average Hamiltonian dimension ' num2str(size(H,1))...

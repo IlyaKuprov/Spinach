@@ -39,9 +39,7 @@ if ~isfield(opts, 'enrichment_rank'); opts.enrichment_rank=4; end
 if ~isfield(opts, 'verb');            opts.verb=0;            end
 
 % Read tensor train sizes and ranks
-[d,N]=size(x.cores);
-sz=x.sizes;
-rnk=x.ranks;
+[d,N]=size(x.cores); sz=x.sizes; rnk=x.ranks;
 
 % Proceed a CP format and a sum of TT formats separately
 if all(all(rnk==1))
@@ -64,20 +62,15 @@ if all(all(rnk==1))
     end
 
     % Precompute interfaces of projections Y'X Z'X and Z'Y
-    yx=cell(d+1,1);
-    yx{1}=ones(1,N);
-    yx{d+1}=ones(N,1);
+    yx=cell(d+1,1); yx{1}=ones(1,N); yx{d+1}=ones(N,1);
 
     % Initialise enrichment interfaces
     if opts.enrichment_rank>0
-        zx=cell(d+1,1);
-        zx{1}=ones(1,N);
-        zx{d+1}=ones(N,1);
-        zy=cell(d+1,1);
-        zy{1}=1;
-        zy{d+1}=1;
+        zx=cell(d+1,1); zx{1}=ones(1,N); zx{d+1}=ones(N,1);
+        zy=cell(d+1,1); zy{1}=1; zy{d+1}=1;
     end
 
+    % Build right projection interfaces and record the contraction scales
     nrm=ones(d,1);
     for k=d:-1:2
         yx{k}=step_tt_by_cp(yx{k+1},y.cores{k,1},X{k,1},-1);
@@ -95,9 +88,7 @@ if all(all(rnk==1))
     end
 
     % Set initial conditions
-    flipped=false;
-    satisfied=false;
-    iter=0;
+    flipped=false; satisfied=false; iter=0;
 
     % Main iteration cycle
     while ~satisfied
@@ -106,8 +97,7 @@ if all(all(rnk==1))
         iter=iter+1;
 
         % Read current ranks of approximation
-        ry=y.ranks;
-        sz=x.sizes;
+        ry=y.ranks; sz=x.sizes;
         if opts.enrichment_rank>0
             rz=z.ranks;
         end
@@ -138,8 +128,7 @@ if all(all(rnk==1))
                 Y=reshape(ynew,[ry(k)*sz(k,1)*sz(k,2),ry(k+1)]);
                 [U,S,V]=svd(Y, 'econ'); S=diag(S);
                 rnew=frob_chop(S,tol*norm(S,2)/sqrt(d));
-                U=U(:,1:rnew);
-                V=diag(S(1:rnew))*V(:,1:rnew)';
+                U=U(:,1:rnew); V=diag(S(1:rnew))*V(:,1:rnew)';
                 ynew=U*V;
 
             end
@@ -160,8 +149,7 @@ if all(all(rnk==1))
                 znew=local_cp_to_tt(zx{k},zx{k+1},X{k,1},x.coeff);
                 znew=znew(:)/nrm(k)-yznew;
                 znew=reshape(znew, [rz(k)*sz(k,1)*sz(k,2), rz(k+1)]);
-                [znew,~]=qr(znew, 0);
-                rz(k+1)=size(znew, 2);
+                [znew,~]=qr(znew, 0); rz(k+1) = size(znew, 2);
                 znew=reshape(znew, [rz(k),sz(k,1),sz(k,2),rz(k+1)]);
 
                 % Run the enrichment
@@ -174,9 +162,7 @@ if all(all(rnk==1))
 
                     % Enrich and orthogonalise the solution
                     U_enriched=[U, enrichment]; [U,R]=qr(U_enriched, 0);
-                    R=R(:, 1:rnew);
-                    V=R*V;
-                    rnew=size(U,2);
+                    R=R(:, 1:rnew); V=R*V; rnew=size(U,2);
 
                 end
 
@@ -220,9 +206,7 @@ if all(all(rnk==1))
         end
 
         % Reverse the trains
-        X=X(d:-1:1);
-        y=revert(y);
-        x=revert(x);
+        X=X(d:-1:1); y=revert(y); x=revert(x);
         if opts.enrichment_rank>0
             z=revert(z);
         end
@@ -373,8 +357,7 @@ function next_interface=step_tt_by_tt(interface, ttx, tty, direction)
 if ~(szx1==szy1&&szx2==szy2)
     error('sizes mismatch.');
 end
-sz1=szx1;
-sz2=szx2;
+sz1=szx1; sz2=szx2;
 
 % Decide direction
 switch direction

@@ -18,7 +18,7 @@ result=new_test_result('kernel/clexpn_orientation','Native CCE quadrature',...
 sys.magnet=0.01;
 sys.isotopes={'E','2H','2H'};
 sys.output='hush';
-sys.parallel={'processes',1};
+sys.parallel={'processes',2};
 inter.zeeman.scalar={0,0,0};
 inter.coupling.matrix=cell(3);
 inter.coupling.matrix{1,2}=diag([1e5 1e5 4e5]);
@@ -26,10 +26,18 @@ inter.coupling.matrix{1,3}=diag([2e4 2e4 8e4]);
 inter.coupling.matrix{2,2}=diag([-1 -1 2])*2e5;
 sys.tols.cce_atol=1e-6;
 sys.tols.cce_rtol=1e-6;
-if poolsize()>1
-    delete(gcp('nocreate'));
+
+% Construct the system on two workers, keeping a pool of that size
+pool=gcp('nocreate');
+if isempty(pool)||(pool.NumWorkers~=2)
+    delete(pool);
+    spin_system=create(sys,inter);
+    pool=gcp('nocreate');
+else
+    spin_system=fetchOutputs(parfeval(pool,@create,1,sys,inter));
 end
-spin_system=create(sys,inter);
+
+% Compute the expansion-first reference serially on one worker
 p.observed=1;
 p.transition=struct('spins',1,'ms',[0.5 -0.5]);
 p.preparation='transverse';
@@ -37,7 +45,8 @@ p.times=[0 13e-6 41e-6];
 p.cce=struct('bath_spins',2:3,'order',1,'approximation','generalized');
 grid=struct('alphas',[0 0],'betas',[0 pi/2],'gammas',[0 0],'weights',[1 3]);
 p.grid=grid;
-[after,diagnostics]=clexpn(spin_system,@hahn_echo,p,'labframe');
+future=parfeval(pool,@clexpn,2,spin_system,@hahn_echo,p,'labframe');
+[after,diagnostics]=fetchOutputs(future);
 result=test_true(result,'Normalised quadrature',isequal(diagnostics.grid.weights,[0.25;0.75]),...
                  'Relative weights sum to one in the physical average.');
 
@@ -103,11 +112,7 @@ result=test_close(result,'Weighted orientation bounds',diagnostics.reduction.by_
                   'Absolute uncertainty is averaged conservatively at each expansion order.');
 
 % Cluster parallelism preserves each complete orientation and uses the existing pool
-delete(gcp('nocreate'));
-parallel_sys=sys;
-parallel_sys.parallel={'processes',2};
-parallel_system=create(parallel_sys,inter);
-[parallel_answer,parallel_data]=clexpn(parallel_system,@hahn_echo,p,'labframe');
+[parallel_answer,parallel_data]=clexpn(spin_system,@hahn_echo,p,'labframe');
 result=test_close(result,'Parallel orientation signal',parallel_answer,after,0,0,...
                   'Serial and cluster-parallel composition have identical gather order.');
 result=test_close(result,'Parallel orientation error',parallel_data.reduction.abs_error_bound,...
@@ -119,14 +124,13 @@ result=test_true(result,'Parallel orientation masks',...
                  'Per-orientation amplitudes and final masks are bitwise identical.');
 
 % Calling the composition on a worker must not request another pool
-pool=gcp('nocreate');
-future=parfeval(pool,@clexpn,2,parallel_system,@hahn_echo,p,'labframe');
+future=parfeval(pool,@clexpn,2,spin_system,@hahn_echo,p,'labframe');
 [worker_answer,worker_data]=fetchOutputs(future);
 result=test_close(result,'Outer-worker orientation signal',worker_answer,after,0,0,...
                   'An outer worker executes nested cluster calculations serially.');
 result=test_true(result,'Nested-worker suppression',...
                  isequal(worker_data.reduction.valid,diagnostics.reduction.valid)&&...
-                 gcp('nocreate').NumWorkers==2,...
+                 isequal(pool,gcp('nocreate'))&&pool.NumWorkers==2,...
                  'Only the already existing outer pool owns workers.');
 
 % Rotating an anisotropic Zeeman tensor changes the physical pump selection

@@ -21,25 +21,49 @@ result=new_test_result('kernel/mode_removal','Retained mode reindexing',...
 
 % Cover spectator, spin, mode, simultaneous, logical, and no-op removals
 hit_lists={2,3,1,[2 4],[false true false false false],5,[],[1 5],[2 3 4],[1 2 3 4]};
-formalisms={'zeeman-hilb','zeeman-liouv'};
-for n=1:numel(hit_lists)
 
-    % Reconstruct the retained physical system from its particle identities
-    keep=1:5; keep(hit_lists{n})=[];
-    original=build_system(1:5);
-    trimmed=kill_spin(original,hit_lists{n});
-    reference=build_system(keep);
-    label=['case ' num2str(n)];
-    if isfield(reference.inter,'modes')
-        result=test_true(result,[label ' mode data'],...
-                         isequal(trimmed.inter.modes,reference.inter.modes),...
-                         'all particle indices, including nested spin leaves, must match');
+% Run independent reconstructions on separate workers
+inputs=[hit_lists {'C3','V3','T3'}];
+cases=cell(1,numel(inputs));
+parfor n=1:numel(inputs)
+    if ischar(inputs{n})
+        cases{n}=assumption_case(result,inputs{n});
     else
-        [result,passed]=test_true(result,[label ' no mode container'],...
-                                 ~isfield(trimmed.inter,'modes'),...
-                                 'removing every mode must leave a spin-only system');
-        if ~passed, continue; end
+        cases{n}=removal_case(result,inputs{n},n);
     end
+end
+
+% Gather the checks in the order of the physical cases
+for n=1:numel(cases)
+    result.messages=[result.messages cases{n}.messages];
+    result.failures=[result.failures cases{n}.failures];
+end
+
+end
+
+% Compare a retained set of particles with an independent reconstruction
+function result=removal_case(result,hit_list,n)
+
+% Reconstruct the retained physical system from its particle identities
+formalisms={'zeeman-hilb','zeeman-liouv'};
+original=build_system(1:5);
+keep=1:5; keep(hit_list)=[];
+trimmed=kill_spin(original,hit_list);
+reference=build_system(keep);
+label=['case ' num2str(n)];
+passed=true;
+if isfield(reference.inter,'modes')
+    result=test_true(result,[label ' mode data'],...
+                     isequal(trimmed.inter.modes,reference.inter.modes),...
+                     'all particle indices, including nested spin leaves, must match');
+else
+    [result,passed]=test_true(result,[label ' no mode container'],...
+                             ~isfield(trimmed.inter,'modes'),...
+                             'removing every mode must leave a spin-only system');
+end
+
+% Only a valid spin-only container can be rebuilt
+if passed
 
     % Rebuild the basis and assumptions required by kill_spin
     for k=1:numel(formalisms)
@@ -47,9 +71,19 @@ for n=1:numel(hit_lists)
         observed=assume(basis(trimmed,bas),'labframe');
         expected=assume(basis(reference,bas),'labframe');
         [H_obs,Q_obs]=hamiltonian(observed);
-        [H_ref,Q_ref]=hamiltonian(expected);
         H_obs=H_obs+orientation(Q_obs,[0.17 0.31 0.23]);
-        H_ref=H_ref+orientation(Q_ref,[0.17 0.31 0.23]);
+        if k==1
+
+            % Build the independent Hilbert reference once per particle selection
+            [H_ref,Q_ref]=hamiltonian(expected);
+            H_ref=H_ref+orientation(Q_ref,[0.17 0.31 0.23]);
+
+        else
+
+            % Lift the independent Hilbert Hamiltonian to its commutator
+            H_ref=hilb2liouv(H_ref,'comm');
+
+        end
         result=test_close(result,[label ' ' formalisms{k}],H_obs,H_ref,...
                           1e-10,1e-12,'retained interactions must match independent reconstruction');
 
@@ -76,70 +110,75 @@ for n=1:numel(hit_lists)
                               'retained damping and dephasing must match independent reconstruction');
         end
     end
+
 end
 
-% Check assumption resets and spin-only rebuilding for all bosonic particle types
-mode_types={'C3','V3','T3'}; assumptions={'labframe','cavity','spin-phonon'};
-for n=1:numel(mode_types)
+end
 
-    % Construct independent mixed and spin-only systems with nonzero spin shifts
-    sys.isotopes={'1H','13C',mode_types{n}}; sys.magnet=1;
-    sys.output='hush'; sys.disable={'hygiene'};
-    sys.parallel={'processes',1}; sys.parprops={};
-    inter.zeeman.scalar={1,2,[]};
-    inter.modes.frqs={[],[],1000}; inter.modes.carriers={[],[],1000};
-    original=create(sys,inter);
-    sys.isotopes={'1H','13C'}; spin_inter.zeeman.scalar={1,2};
-    spin_reference=create(sys,spin_inter);
-    sys.isotopes={'1H',mode_types{n}}; inter.zeeman.scalar={1,[]};
-    inter.modes.frqs={[],1000}; inter.modes.carriers={[],1000};
-    mode_reference=create(sys,inter);
+% Compare fresh assumptions after removing a spin or the last bosonic mode
+function result=assumption_case(result,mode_type)
 
-    % Clear old mode assumptions and reconstruct each supported assumption set
-    for k=1:numel(assumptions)
-        trimmed=kill_spin(assume(original,assumptions{k}),2);
-        label=[mode_types{n} ' ' assumptions{k}];
-        result=test_true(result,[label ' strength reset'],...
-                         ~isfield(trimmed.inter.modes,'strength'),...
-                         'particle removal must destroy derived mode assumptions');
-        for p=1:numel(formalisms)
-            bas.formalism=formalisms{p}; bas.approximation={'none'};
-            observed=assume(basis(trimmed,bas),assumptions{k});
-            expected=assume(basis(mode_reference,bas),assumptions{k});
-            result=test_close(result,[label ' rebuild ' formalisms{p}],...
-                              hamiltonian(observed),hamiltonian(expected),1e-10,1e-12,...
-                              'fresh assumptions must reproduce the independent mixed system');
-        end
+% Specify the representations and mixed-system assumption sets
+formalisms={'zeeman-hilb','zeeman-liouv'};
+assumptions={'labframe','cavity','spin-phonon'};
+
+% Construct independent mixed and spin-only systems with nonzero spin shifts
+sys.isotopes={'1H','13C',mode_type}; sys.magnet=1;
+sys.output='hush'; sys.disable={'hygiene'};
+sys.parallel={'processes',1}; sys.parprops={};
+inter.zeeman.scalar={1,2,[]};
+inter.modes.frqs={[],[],1000}; inter.modes.carriers={[],[],1000};
+original=create(sys,inter);
+sys.isotopes={'1H','13C'}; spin_inter.zeeman.scalar={1,2};
+spin_reference=create(sys,spin_inter);
+sys.isotopes={'1H',mode_type}; inter.zeeman.scalar={1,[]};
+inter.modes.frqs={[],1000}; inter.modes.carriers={[],1000};
+mode_reference=create(sys,inter);
+
+% Clear old mode assumptions and reconstruct each supported assumption set
+for k=1:numel(assumptions)
+    trimmed=kill_spin(assume(original,assumptions{k}),2);
+    label=[mode_type ' ' assumptions{k}];
+    result=test_true(result,[label ' strength reset'],...
+                     ~isfield(trimmed.inter.modes,'strength'),...
+                     'particle removal must destroy derived mode assumptions');
+    for p=1:numel(formalisms)
+        bas.formalism=formalisms{p}; bas.approximation={'none'};
+        observed=assume(basis(trimmed,bas),assumptions{k});
+        expected=assume(basis(mode_reference,bas),assumptions{k});
+        result=test_close(result,[label ' rebuild ' formalisms{p}],...
+                          hamiltonian(observed),hamiltonian(expected),1e-10,1e-12,...
+                          'fresh assumptions must reproduce the independent mixed system');
     end
+end
 
-    % Remove the final mode from both unassumed and previously assumed systems
-    sources={original,assume(original,'labframe'),assume(original,'cavity'),...
-             assume(original,'spin-phonon')};
-    for k=1:numel(sources)
-        trimmed=kill_spin(sources{k},3);
-        label=[mode_types{n} ' final mode source ' num2str(k)];
-        [result,passed]=test_true(result,[label ' container reset'],...
-                                 ~isfield(trimmed.inter,'modes'),...
-                                 'no mode metadata may remain in a spin-only system');
-        if ~passed, continue; end
-        for p=1:numel(formalisms)
-            bas.formalism=formalisms{p}; bas.approximation={'none'};
-            observed=basis(trimmed,bas); expected=basis(spin_reference,bas);
-            for assumption={'nmr','esr'}
-                for retention={'','zeeman','couplings'}
+% Remove the final mode from both unassumed and previously assumed systems
+sources={original,assume(original,'labframe'),assume(original,'cavity'),...
+         assume(original,'spin-phonon')};
+for k=1:numel(sources)
+    trimmed=kill_spin(sources{k},3);
+    label=[mode_type ' final mode source ' num2str(k)];
+    [result,passed]=test_true(result,[label ' container reset'],...
+                             ~isfield(trimmed.inter,'modes'),...
+                             'no mode metadata may remain in a spin-only system');
+    if ~passed, continue; end
+    for p=1:numel(formalisms)
+        bas.formalism=formalisms{p}; bas.approximation={'none'};
+        observed=basis(trimmed,bas); expected=basis(spin_reference,bas);
+        for assumption={'nmr','esr'}
+            for retention={'','zeeman','couplings'}
 
-                    % Exercise standard and restricted spin-only Hamiltonian rebuilding
-                    if isempty(retention{1})
-                        H_obs=hamiltonian(assume(observed,assumption{1}));
-                        H_ref=hamiltonian(assume(expected,assumption{1}));
-                    else
-                        H_obs=hamiltonian(assume(observed,assumption{1},retention{1}));
-                        H_ref=hamiltonian(assume(expected,assumption{1},retention{1}));
-                    end
-                    result=test_close(result,[label ' ' formalisms{p} ' '...
-                                      assumption{1} ' ' retention{1}],H_obs,H_ref,1e-10,1e-12,...
-                                      'spin-only Hamiltonians must match independent reconstruction');
+                % Exercise standard and restricted spin-only Hamiltonian rebuilding
+                if isempty(retention{1})
+                    H_obs=hamiltonian(assume(observed,assumption{1}));
+                    H_ref=hamiltonian(assume(expected,assumption{1}));
+                else
+                    H_obs=hamiltonian(assume(observed,assumption{1},retention{1}));
+                    H_ref=hamiltonian(assume(expected,assumption{1},retention{1}));
                 end
+                result=test_close(result,[label ' ' formalisms{p} ' '...
+                                  assumption{1} ' ' retention{1}],H_obs,H_ref,1e-10,1e-12,...
+                                  'spin-only Hamiltonians must match independent reconstruction');
             end
         end
     end

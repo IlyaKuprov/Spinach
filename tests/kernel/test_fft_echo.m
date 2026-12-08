@@ -16,14 +16,16 @@ function result=test_fft_echo()
 result=new_test_result('kernel/fft_echo','FFT rotor echoes',...
                        'Implicit and explicit same-rank rotor generators must give identical complex echoes.');
 
-% A small anisotropic two-spin system exercises noncommuting MAS dynamics
+% Distinct weighted powder orientations exercise anisotropic two-spin MAS
 sys.isotopes={'1H','13C'}; sys.magnet=1;
 sys.parallel={'processes',2};
 inter.zeeman.scalar={1 2}; inter.zeeman.eigs={[0 10 20],[0 0 0]};
 inter.zeeman.euler={[0 0 0],[0 0 0]};
 inter.coupling.scalar={0 100;100 0};
 bas.approximation={'none'};
-parameters.axis=[1 1 1]; parameters.grid='leb_2ang_rank_5';
+parameters.axis=[1 1 1];
+parameters.grid=struct('alphas',[0 0 0],'betas',[pi/4 pi/3 pi/2],...
+                       'gammas',[0 pi/5 pi/3],'weights',[1 2 3]/6);
 parameters.spins={'1H'}; parameters.offset=0;
 parameters.pulse_dur=1e-4; parameters.pulse_frq=2500;
 parameters.tau=2e-4; parameters.echo_win=1e-4;
@@ -86,8 +88,8 @@ bas.formalism='zeeman-liouv';
 spin_system=basis(create(sys,inter),bas);
 parameters.grid='single_crystal'; parameters.max_rank=2; parameters.serial=true;
 parameters.spins={'E'}; parameters.rate=37e3;
-parameters.pulse_dur=400e-9; parameters.pulse_frq=416e3;
-parameters.tau=300e-9; parameters.echo_win=100e-9;
+parameters.pulse_dur=200e-9; parameters.pulse_frq=832e3;
+parameters.tau=150e-9; parameters.echo_win=50e-9;
 parameters.timestep=10e-9; parameters.sweep=5e6;
 parameters.rho0=state(spin_system,'Lz','E');
 parameters.coil=state(spin_system,'L+','E');

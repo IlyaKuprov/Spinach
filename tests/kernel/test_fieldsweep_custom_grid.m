@@ -24,7 +24,7 @@ inter.zeeman.eigs={[2 2.1 2.2]}; inter.zeeman.euler={[0.2 0.4 0.7]};
 bas.formalism='zeeman-hilb'; bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 parameters.spins={'E'}; parameters.mw_freq=9.5e9;
-parameters.window=[0.28 0.38]; parameters.fwhm=0.005;
+parameters.window=[0.28 0.38]; parameters.fwhm=0.02;
 parameters.npoints=31; parameters.tm_tol=1e-10;
 parameters.rspt_order=Inf; parameters.int_tol=Inf;
 grid_name='icos_2ang_12pts';

@@ -68,6 +68,7 @@ for n=1:numel(ranks)
     % Tick duration and number of ticks per acquisition dwell
     tick_time=1/(parameters.rate*numel(drift));
     sample_stride=numel(drift)/3;
+    tick_count=sample_stride*(parameters.npoints-1);
 
     % Initialise the reference FID at time zero
     rho=parameters.rho0;
@@ -75,7 +76,7 @@ for n=1:numel(ranks)
     ref(1)=trace(parameters.coil'*rho);
 
     % Evolve each physical tick and sample only at acquisition dwells
-    for k=1:sample_stride*(parameters.npoints-1)
+    for k=1:tick_count
 
         % Step toward decreasing rotor phase
         rho=step(spin_system,drift{mod(1-k,numel(drift))+1},rho,tick_time);
@@ -87,8 +88,14 @@ for n=1:numel(ranks)
 
     end
 
+    % Both routes accumulate two-sided product roundoff across the ticks
+    roundoff=4*size(rho,1)*tick_count*eps;
+
+    % Rotor-stack rounding shifts the diagonal energy gap by at most one bin
+    phase_tol=tick_count*tick_time*spin_system.tols.liouv_zero;
+
     % Compare complex FIDs on this rotor grid
-    assert(norm(traces(n,:)-ref)<1e-10);
+    assert(norm(traces(n,:)-ref)<=(roundoff+phase_tol)*norm(ref));
 
 end
 

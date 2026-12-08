@@ -26,10 +26,10 @@
 %
 %    parameters.npoints    - number of acquired samples, a positive integer
 %
-%    parameters.rho0       - initial Hilbert-space density matrix,
+%    parameters.rho0       - numeric initial Hilbert-space density matrix,
 %                            the same size as each Hamiltonian in H
 %
-%    parameters.coil       - Hilbert-space detection matrix,
+%    parameters.coil       - numeric Hilbert-space detection matrix,
 %                            the same size as parameters.rho0
 %
 %    H                     - cell vector of equally sized square
@@ -60,19 +60,20 @@ grumble(parameters,H);
 
 % Recover a synchronous dwell before building the period
 count=numel(H);
-ticks=parameters.dwell*abs(parameters.rate)*count;
-dwell_ticks=round(ticks);
+dwell_ratio=parameters.dwell*abs(parameters.rate)*count;
+dwell_ticks=round(dwell_ratio);
 
 % Reject an asynchronous sampling grid
-if ~isfinite(ticks)||dwell_ticks<1||abs(ticks-dwell_ticks)>(3*eps)*dwell_ticks
-    error('Acquisition dwell must be a positive integer number of rotor ticks.');
+if (~isfinite(dwell_ratio))||(dwell_ticks<1)||...
+   (abs(dwell_ratio-dwell_ticks)>(3*eps)*dwell_ticks)
+    error('parameters.dwell must be a positive integer number of rotor ticks.');
 end
 
 % Build the shared chronological prefixes
 [prefix,~]=period_propagators(spin_system,parameters,H,R,K);
 
 % Decompose the unitary period in an orthonormal basis
-[V,T]=schur(prefix{end},'complex');
+[V,T]=schur(period_prop,'complex');
 phase=angle(diag(T));
 
 % Initial state in the Schur basis
@@ -85,11 +86,10 @@ fid=complex(zeros(1,parameters.npoints));
 for n=1:numel(fid)
 
     % Count the complete rotor periods before this sample
-    ticks=(n-1)*dwell_ticks;
-    periods=floor(ticks/count);
+    periods=floor(sample_ticks(n)/count);
 
     % Combine the integer period power with the residual prefix
-    U=prefix{mod(ticks,count)+1}*V;
+    U=prefix{prefix_idx(n)}*V;
     phase_factor=exp(1i*periods*phase);
     evolved=U*(rho.*(phase_factor*phase_factor'))*U';
 

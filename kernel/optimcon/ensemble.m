@@ -51,6 +51,8 @@ control.return_traj=isfield(control,'return_traj')&&control.return_traj;
 
 % Count the outputs (fidelity always computed) and the cases
 n_outputs=max(nargout,2); n_cases=size(control.catalog,1);
+
+% Reject a Hessian request for the gamma-coherent objective
 if isfield(control,'gamma_groups')&&n_outputs>3
     error('gamma-coherent fidelity does not return a Hessian.');
 end
@@ -87,22 +89,27 @@ end
 % Ensemble averages of fidelity, gradient, and Hessian
 if isfield(control,'gamma_groups')
 
-    % Sum complex overlaps within each physical group, then average group scores
+    % Sum weights and weighted complex overlaps within each physical group
     groups=control.gamma_groups;
     group_count=max(control.gamma_groups);
     weights=accumarray(groups,control.case_weights,[group_count 1]);
-    overlaps=accumarray(groups,fidelities(:).*control.case_weights,[group_count 1]);
+    overlaps=accumarray(groups,fidelities(:).*control.case_weights,...
+                        [group_count 1]);
+
+    % Normalise the overlap in each group with positive weight
     means=zeros(size(weights));
     populated=weights>0;
     means(populated)=overlaps(populated)./weights(populated);
+
+    % Take a weighted average of the squared magnitudes of the group means
     fidelity=sum(weights.*abs(means).^2);
 
-    % Differentiate the squared group means after the coherent sum
+    % Differentiate the squared overlap magnitudes after the coherent sum
     if n_outputs>2
         gradient=2*real(gradient*conj(means));
     end
 
-    % Plot individual squared overlap magnitudes, not complex amplitudes
+    % Use individual squared magnitudes, not complex amplitudes, for plotting
     fidelities=abs(fidelities).^2;
 
 else

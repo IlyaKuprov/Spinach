@@ -1487,15 +1487,22 @@ if isfield(control,'gamma_groups')
        ~strcmp(spin_system.control.fid_type,'terminal')
         error('gamma_groups requires terminal square fidelity and a first-derivative method.');
     end
+
+    % Exclude trajectory penalties from the grouped objective
     if ~isempty(spin_system.control.traj_pen)
-        error('Spinach:optimcon:gammaTrajectoryPenalty','gamma_groups does not support trajectory penalties.');
+        error('Spinach:optimcon:gammaTrajectoryPenalty',...
+              'gamma_groups does not support trajectory penalties.');
     end
+
+    % Require one positive integer group label per drift
     groups=control.gamma_groups;
     if ~isnumeric(groups)||~isreal(groups)||~isrow(groups)||...
        numel(groups)~=spin_system.control.ndrifts||...
        any(~isfinite(groups))||any(groups<1)||any(mod(groups,1)~=0)
         error('gamma_groups must contain one positive integer label per drift.');
     end
+
+    % Number the distinct drift labels consecutively
     [~,~,group_ids]=unique(groups);
     spin_system.control.gamma_groups=group_ids;
     control=rmfield(control,'gamma_groups');
@@ -1517,14 +1524,11 @@ end
  spin_system.control.case_weights]=ens_catalog(spin_system.control);
 n_cases=size(spin_system.control.catalog,1);
 
-% Preserve all non-drift catalog coordinates when grouping gamma samples
+% Index each retained row by gamma group and all non-drift coordinates
 if isfield(spin_system.control,'gamma_groups')
-
-    % Replace only the drift column and compile a group index per retained row
     group_catalog=spin_system.control.catalog;
     group_catalog(:,2)=spin_system.control.gamma_groups(group_catalog(:,2));
     [~,~,spin_system.control.gamma_groups]=unique(group_catalog,'rows');
-
 end
 
 % Match the state pair list to the correlated ensemble

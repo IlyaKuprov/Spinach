@@ -5,12 +5,18 @@
 
 function peak_rms_design()
 
-% Build a full Hilbert-space control problem with two RF quadratures
+% One proton at zero field
 sys.magnet=0;
 sys.isotopes={'1H'};
+
+% Parallel and output options
 sys.parallel={'processes',1};
 sys.output='hush';
+
+% Chemical shift
 inter.zeeman.scalar={0};
+
+% Full Hilbert-space basis
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
 
@@ -18,30 +24,40 @@ bas.approximation={'none'};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
-% Specify the transverse controls and longitudinal-to-transverse transfer
+% Spin operators for the longitudinal-to-transverse transfer
 Lx=operator(spin_system,'Lx','1H');
 Ly=operator(spin_system,'Ly','1H');
 Lz=operator(spin_system,'Lz','1H');
+
+% Two transverse RF quadratures and a drift-free transfer
 control.isotopes={'1H'};
 control.channels=[1 1];
 control.operators={Lx,Ly};
 control.rho_init={Lz};
 control.rho_targ={Lx};
 control.drifts={{sparse(2,2)}};
+
+% Pulse timing, power, and optimiser settings
 control.pwr_levels=1;
 control.pulse_dt=[0.05 0.15];
 control.method='lbfgs';
 control.penalties={'none'};
 control.p_weights=0;
 control.plotting={};
+
+% Spinach housekeeping
 spin_system=optimcon(spin_system,control);
 
-% Solve the bounded design and check the known resonant optimum
+% Freeze the first sample at zero and allow peak RF in the second
 peak=2;
 fixed=[0;0];
 energy=control.pulse_dt(2)*peak^2;
+
+% Solve the bounded design and check the known resonant optimum
 [free,fidelity]=fit_pulse(spin_system,peak,energy,fixed);
 assert(norm(free-[0;peak])<1e-4);
+
+% Report the peak RF, pulse energy, and fidelity
 fprintf('Peak %.6f rad/s, energy %.6f rad^2/s, fidelity %.6f\n',...
         norm(free),control.pulse_dt(2)*sum(free.^2),fidelity);
 
@@ -66,31 +82,48 @@ function [free,fidelity]=fit_pulse(spin_system,peak,energy,fixed)
 % Deduct the frozen sample energy before optimising the free quadratures
 dt=spin_system.control.pulse_dt;
 remaining=energy-dt(1)*sum(fixed.^2);
+
+% Check the frozen sample against both limits
 if norm(fixed)>peak||remaining<0
-    error('Spinach:peak_rms:infeasible','frozen RF violates the peak or energy limit.');
+    error('Spinach:peak_rms:infeasible',...
+          'frozen RF violates the peak or energy limit.');
 end
 
-% Use the explicit nonlinear constraints with a feasible zero start
+% Set up SQP with the physical objective and explicit nonlinear constraints
 options=optimoptions('fmincon','Display','off','Algorithm','sqp');
 objective=@(free)physical_cost(free,fixed,spin_system);
 constraint=@(free)limits(free,peak,remaining,dt(2));
-[free,cost,exitflag]=fmincon(objective,zeros(2,1),[],[],[],[],[],[],constraint,options);
-assert(exitflag>0&&all(limits(free,peak,remaining,dt(2))<=options.ConstraintTolerance));
+
+% Optimise the free quadratures from a feasible zero start
+[free,cost,exitflag]=fmincon(objective,zeros(2,1),[],[],[],[],[],[],...
+                             constraint,options);
+
+% Check convergence and feasibility
+assert(exitflag>0&&all(limits(free,peak,remaining,dt(2))<=...
+                       options.ConstraintTolerance));
+
+% Recover the physical fidelity
 fidelity=-cost;
 
 end
 
-% Minimise the negative physical GRAPE fidelity
+% Evaluate the negative physical GRAPE fidelity
 function cost=physical_cost(free,fixed,spin_system)
+
+% Negate the fidelity without the penalty terms
 [~,fidelity]=grape_xy([fixed free],spin_system);
 cost=-fidelity(1);
+
 end
 
-% Enforce the circular peak and energy constraints
+% Return the circular peak and energy constraint residuals
 function [ineq,eq]=limits(free,peak,remaining,dt)
+
+% Bound the squared RF norm and the energy of the free sample
 norm_sq=sum(free.^2);
 ineq=[norm_sq-peak^2; dt*norm_sq-remaining];
 eq=[];
+
 end
 
 

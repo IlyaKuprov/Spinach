@@ -1015,7 +1015,8 @@ end
 if (~isnumeric(rho_targ))||(~iscolumn(rho_targ))
     error('rho_targ must be a column vector.');
 end
-if (~ischar(fidelity_type))||(~ismember(fidelity_type,{'real','imag','square','complex'}))
+if (~ischar(fidelity_type))||...
+   (~ismember(fidelity_type,{'real','imag','square','complex'}))
     error('fidelity_type must be ''real'', ''imag'', ''square'', or ''complex''.');
 end
 if (~ischar(spin_system.control.fid_type))||...

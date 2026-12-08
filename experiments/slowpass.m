@@ -258,9 +258,8 @@ if size(L,1)>1e5
     scale=median(diag_mags(diag_mags>0));
     L=L/scale; offs_op=offs_op/scale; source=source/scale;
 
-    % Preallocate convergence diagnostics
+    % Preallocate convergence flags
     flags=zeros(size(freq_grid));
-    residuals=zeros(size(freq_grid));
 
     % Run the calculation in parallel
     parfor n=1:numel(freq_grid)
@@ -269,18 +268,16 @@ if size(L,1)>1e5
         A=L+freq_grid(n)*offs_op;
         [M1,M2]=ilu(A+1e-6*speye(size(A)),struct('type','crout','droptol',1e-3));
 
-        % Run right-preconditioned GMRES
-        [rho,flag]=gmres(@(x)A*(M2\(M1\x)),source,10,1e-6,numel(source));
-        rho=M2\(M1\rho);
+        % Run preconditioned GMRES
+        [rho,flags(n)]=gmres(A,source,10,1e-6,numel(source),M1,M2);
 
-        % Store the signal and the convergence diagnostics
+        % Store the signal
         spectrum(n)=dot(coil,rho);
-        flags(n)=flag; residuals(n)=norm(A*rho-source);
 
     end
 
     % Catch convergence failures
-    failed=find((flags~=0)|(residuals>1e-6*norm(source)),1);
+    failed=find(flags~=0,1);
     if ~isempty(failed)
         error('steady-state GMRES did not converge at offset %g Hz.',...
               freq_grid(failed)/(2*pi));

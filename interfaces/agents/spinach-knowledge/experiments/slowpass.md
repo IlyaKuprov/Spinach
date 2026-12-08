@@ -44,6 +44,6 @@ The two modes do not share solver code. After input validation, a saturated requ
 
 Linear mode uses GPU backslash when `gpu` is enabled. Otherwise, a single right-hand side with more than 5000 coordinates goes to GMRES, preconditioned by an incomplete LU factorisation at the mid-sweep frequency, and smaller problems use CPU backslash. MATLAB’s `gmres` prints its own convergence diagnostic at each point; the iterate is used regardless.
 
-The saturated CPU path uses direct backslash up to 100000 active coordinates and scaled, shifted-ILU right-preconditioned GMRES above that. Factors are recomputed at each offset; the shift affects only the preconditioner. Iterative convergence and the unpreconditioned relative residual are checked at 1e-6. There is no GPU or polyadic path.
+The saturated CPU path uses direct backslash up to 100000 active coordinates and scaled GMRES above that, with shifted-ILU factors passed to `gmres` as preconditioners. Factors are recomputed at each offset; the shift affects only the preconditioner. Convergence follows the `gmres` flag at a relative tolerance of 1e-6 on the preconditioned residual, and a non-zero flag raises an error. There is no GPU or polyadic path.
 
 The three sle_esr_sat examples in examples/esr_sol_swept illustrate nitroxide microwave saturation and rotational diffusion using the parameters of Gupta, Dzikovski, and Freed, DOI 10.1007/s00723-021-01390-7. Their headers distinguish the adopted relaxation, sampling, and amplitude conventions from exact published numerical reproduction.

@@ -1,0 +1,3 @@
+# kernel/utilities/period_lines.m
+
+Resolves the complex Floquet line measure from unitary prefixes. Removes the folded secular phase before inverse transforming micromotion. The input state and receiver must have the same non-empty square dimensions. Each prefix is checked for unitarity at its own floating-point precision and accumulated tick count. Coincident amplitudes are summed with no amplitude threshold; the frequency comparison accounts for rounding in both the secular and sideband folds. The spectrum reconstructs the FID at integer rotor ticks; it is not a continuous-time anti-aliasing model.

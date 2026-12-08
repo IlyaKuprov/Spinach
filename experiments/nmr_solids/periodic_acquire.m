@@ -56,7 +56,7 @@
 function fid=periodic_acquire(spin_system,parameters,H,R,K)
 
 % Check consistency
-grumble(spin_system,parameters,H,R,K);
+grumble(parameters,H);
 
 % Recover a synchronous dwell before building the period
 count=numel(H);
@@ -69,44 +69,15 @@ if (~isfinite(dwell_ratio))||(dwell_ticks<1)||...
     error('parameters.dwell must be a positive integer number of rotor ticks.');
 end
 
-% Rotate chronological tick indices, then map to Fourier nodes
-chron_ticks=mod((0:count-1)+parameters.start_tick-1,count);
-order=mod(-sign(parameters.rate)*chron_ticks,count)+1;
-
-% Duration of one rotor tick in seconds
-dt=1/(abs(parameters.rate)*count);
-
 % Locate the within-period prefixes on the acquisition grid
 sample_ticks=(0:parameters.npoints-1)*dwell_ticks;
 [residuals,~,prefix_idx]=unique(mod(sample_ticks,count));
-prefix=cell(size(residuals));
 
-% Accumulate one period, saving only the sampled prefixes
-period_prop=eye(size(H{1}));
-k=1;
-for n=1:count
-
-    % Save the product up to, but not including, the next tick
-    if (k<=numel(residuals))&&(residuals(k)==n-1)
-        prefix{k}=period_prop;
-        k=k+1;
-    end
-
-    % Drift Hamiltonian at the Fourier node
-    L=H{order(n)};
-
-    % Add the matching control; RF is already indexed in chronological order
-    if ~isempty(parameters.tick_rf)
-        L=L+parameters.tick_rf{chron_ticks(n)+1};
-    end
-
-    % Form a unitary tick propagator for the period product
-    period_prop=expm(-0.5i*full(L+L')*dt)*period_prop;
-
-end
+% Build the shared chronological prefixes
+prefix=period_propagators(spin_system,parameters,H,R,K,[residuals count]);
 
 % Decompose the unitary period in an orthonormal basis
-[V,T]=schur(period_prop,'complex');
+[V,T]=schur(prefix{end},'complex');
 phase=angle(diag(T));
 
 % Initial state in the Schur basis
@@ -134,47 +105,21 @@ end
 end
 
 % Consistency enforcement
-function grumble(spin_system,parameters,H,R,K)
-if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')
-    error('spin_system.bas.formalism must be zeeman-hilb.');
-end
-if (~isnumeric(R))||(~isnumeric(K))||any(R(:)~=0)||any(K(:)~=0)
-    error('R and K must be numeric and zero.');
-end
+function grumble(parameters,H)
 if (~iscell(H))||(~isvector(H))||isempty(H)
     error(['H must be a non-empty cell vector of Hamiltonians '...
            'spanning one rotor period.']);
 end
-shape=size(H{1});
-if (numel(shape)~=2)||(shape(1)~=shape(2))||...
-   any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&...
-                     norm(x-x','fro')<=spin_system.tols.liouv_zero*numel(x),H))
-    error(['H must contain equally sized square numeric matrices, Hermitian '...
-           'to within spin_system.tols.liouv_zero per element.']);
-end
-if (~iscell(parameters.tick_rf))||...
-   (~isempty(parameters.tick_rf)&&...
-    ((~isvector(parameters.tick_rf))||(numel(parameters.tick_rf)~=numel(H))||...
-     any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&...
-                       ishermitian(x),parameters.tick_rf))))
-    error(['parameters.tick_rf must be an empty cell array or a cell '...
-           'vector of numel(H) Hermitian numeric matrices the size of H{1}.']);
-end
-if (~isnumeric(parameters.rho0))||(~isnumeric(parameters.coil))||...
-   (~isequal(size(parameters.rho0),size(parameters.coil),shape))
+if (~isnumeric(parameters.rho0))||(~ismatrix(parameters.rho0))||...
+   (~isnumeric(parameters.coil))||(~ismatrix(parameters.coil))||...
+   (~isequal(size(parameters.rho0),size(parameters.coil),size(H{1})))
     error(['parameters.rho0 and parameters.coil must be numeric matrices '...
-           'the size of H{1}.']);
+           'the same size as the Hamiltonians.']);
 end
 if (~isnumeric(parameters.rate))||(~isreal(parameters.rate))||...
    (~isscalar(parameters.rate))||(~isfinite(parameters.rate))||...
    (parameters.rate==0)
     error('parameters.rate must be a real, finite, non-zero scalar.');
-end
-if (~isnumeric(parameters.start_tick))||(~isreal(parameters.start_tick))||...
-   (~isscalar(parameters.start_tick))||(parameters.start_tick<1)||...
-   (parameters.start_tick>numel(H))||...
-   (parameters.start_tick~=fix(parameters.start_tick))
-    error('parameters.start_tick must be an integer between 1 and numel(H).');
 end
 if (~isnumeric(parameters.dwell))||(~isreal(parameters.dwell))||...
    (~isscalar(parameters.dwell))||(~isfinite(parameters.dwell))||...

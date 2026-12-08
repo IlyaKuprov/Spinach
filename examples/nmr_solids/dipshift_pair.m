@@ -17,8 +17,8 @@ sys.isotopes={'1H','13C'};
 sys.parallel={'processes',8};
 
 % Orient the dipolar principal axis
-S=euler2dcm(deg2rad([95.07 34.54 -90.63]));
-dip_tensor=S*diag([-1 -1 2])*S';
+R=euler2dcm(deg2rad([95.07 34.54 -90.63]));
+dip_tensor=R*diag([-1 -1 2])*R';
 
 % Basis set
 bas.formalism='sphten-liouv';

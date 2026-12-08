@@ -58,6 +58,17 @@ curves=complex(zeros(numel(widths),numel(parameters.time_shift)));
 % Initial detection overlap
 overlap=parameters.coil'*parameters.rho0;
 
+% Bound the spin drift by the offset and weak-coupling spectral widths
+drift_rate=2*pi*(sum(abs(parameters.offset))+abs(inter.coupling.scalar{1,2})/2);
+
+% Six rotor periods and six pi flips bound the integrated generator norm
+total_angle=6*(2*pi*parameters.max_rank+drift_rate/parameters.rate+pi);
+
+% Allow lifted-state round-off over five pulses and six free intervals
+state_dim=(2*parameters.max_rank+1)*numel(parameters.rho0);
+echo_scale=abs(overlap)*sqrt(numel(parameters.time_shift));
+echo_tol=(11+total_angle)*state_dim*eps*echo_scale;
+
 % Compare pulse timing and touching edges to dense propagation
 for n=1:numel(widths)
 
@@ -72,30 +83,36 @@ for n=1:numel(widths)
     ref=dense_echo(parameters,inter.coupling.scalar{1,2});
 
     % Scale the dense reference by the prepared-state overlap for comparison
-    result=test_close(result,labels{n},curves(n,:),overlap*ref,1e-9,1e-9,...
+    result=test_close(result,labels{n},curves(n,:),overlap*ref,echo_tol,0,...
                       'DIPSHIFT must preserve the signed complex echo.');
 
 end
 
-% Shrink the X,Y pulse width at fixed flip angle
-parameters.pulse_width=5e-10;
+% Set the pulse drift phase midway between round-off and unity on a log scale
+parameters.xy_block=true;
+parameters.pulse_width=sqrt(eps)/drift_rate;
 short_curve=singlerot(spin_system,@dipshift,parameters,'nmr');
+
+% Bound drift during five pulses and the five free intervals they replace
+short_tol=10*parameters.pulse_width*drift_rate*sqrt(numel(short_curve))*...
+          norm(parameters.rho0)*norm(parameters.coil)+2*echo_tol;
 
 % Compare with the matched ideal X,Y schedule
 result=test_close(result,'matched zero-width limit',short_curve,curves(3,:),...
-                  1e-9,1e-4,...
+                  short_tol,0,...
                   'Short X,Y pulses must approach the X,Y ideal schedule.');
 
-% Distinguish the two ideal pulse schedules
+% Resolve the two ideal schedules beyond the sum of their round-off budgets
 result=test_true(result,'distinct hard schedules',...
-                 norm(curves(1,:)-curves(3,:))>0.01,...
+                 norm(curves(1,:)-curves(3,:))>2*echo_tol,...
                  'X-only is not the zero-width reference for the X,Y train.');
 
 % Rebuild the dipole-free pair without its scalar coupling
 inter.coupling.scalar={[] []; [] []};
 spin_system=test_spin_system(sys,inter,bas);
 
-% Set finite pulses on resonance
+% Set finite X,Y pulses on resonance
+parameters.xy_block=true;
 parameters.offset=[0 0];
 parameters.pulse_width=5e-6;
 
@@ -104,7 +121,7 @@ null_curve=singlerot(spin_system,@dipshift,parameters,'nmr');
 
 % Check the on-resonance negative echo
 result=test_close(result,'uncoupled echo',null_curve,...
-                  -overlap*ones(size(null_curve)),1e-9,1e-9,...
+                  -overlap*ones(size(null_curve)),echo_tol,0,...
                   'An observed-channel Y pi pulse sends Lx to minus Lx.');
 
 end
@@ -128,26 +145,46 @@ coil=kron(eye(2),X+1i*Y);
 
 % RF generators for the recoupled and observed spins
 ix=kron(X,eye(2));
-iy=kron(Y,eye(2));
 sy=kron(eye(2),Y);
 
 % Rotor timing and pulse width
 period=1/parameters.rate;
 width=parameters.pulse_width;
-quarter=period/4;
 half=period/2;
 
 % Free evolution under the drift Hamiltonian
 exp_drift=@(delay)expm(-1i*H*delay);
 
-% Exponentiate the integrated pulse Hamiltonians
+% Exponentiate the integrated X and echo pulse Hamiltonians
 pulse_x=expm(-1i*(pi*ix+H*width));
-pulse_y=expm(-1i*(pi*iy+H*width));
 pulse_echo=expm(-1i*(pi*(ix+sy)+H*width));
 
 % Flank the simultaneous echo pulse with equal free delays
 echo_delay=exp_drift(period-width/2);
 echo=echo_delay*pulse_echo*echo_delay;
+
+% Form the shift-independent recoupling blocks for both arms
+if parameters.xy_block
+
+    % Exponentiate the recoupled-channel Y pulse
+    iy=kron(Y,eye(2));
+    pulse_y=expm(-1i*(pi*iy+H*width));
+
+    % Both arms share the X,Y block with equal delays at its edges
+    edge_time=period/4;
+    quarter_delay=exp_drift(edge_time-width/2);
+    first_block=quarter_delay*pulse_y*quarter_delay^2*pulse_x*quarter_delay;
+    second_block=first_block;
+
+else
+
+    % The fixed half-rotor delay precedes X in the first arm and follows it next
+    edge_time=0;
+    half_delay=exp_drift(half);
+    first_block=pulse_x*half_delay;
+    second_block=half_delay*pulse_x;
+
+end
 
 % Preallocate the reference echoes
 signal=complex(zeros(size(parameters.time_shift)));
@@ -155,36 +192,14 @@ signal=complex(zeros(size(parameters.time_shift)));
 % Apply each arm schedule chronologically from the right
 for n=1:numel(signal)
 
-    % Pulse displacement for this echo
+    % Compute the shift-dependent free delays
     shift=parameters.time_shift(n);
+    out_delay=exp_drift(shift+edge_time);
+    in_delay=exp_drift(half-shift+edge_time);
 
-    % Construct the arms from their separate delays and pulses
-    if parameters.xy_block
-
-        % Build the X,Y block with equal delays at its edges
-        quarter_delay=exp_drift(quarter-width/2);
-        block=quarter_delay*pulse_y*quarter_delay^2*pulse_x*quarter_delay;
-
-        % Free delays on either side of the X,Y block
-        out_delay=exp_drift(shift+quarter);
-        in_delay=exp_drift(half-shift+quarter);
-
-        % Exchange the flanking delays in the second arm
-        first_arm=in_delay*block*out_delay;
-        second_arm=out_delay*block*in_delay;
-
-    else
-
-        % Free delays for the X-only arms
-        out_delay=exp_drift(shift);
-        in_delay=exp_drift(half-shift);
-        half_delay=exp_drift(half);
-
-        % Reverse the order of delays and the X pulse in the second arm
-        first_arm=in_delay*pulse_x*half_delay*out_delay;
-        second_arm=out_delay*half_delay*pulse_x*in_delay;
-
-    end
+    % Exchange the flanking delays in the second arm
+    first_arm=in_delay*first_block*out_delay;
+    second_arm=out_delay*second_block*in_delay;
 
     % Compose the complete propagator
     U=second_arm*echo*first_arm;

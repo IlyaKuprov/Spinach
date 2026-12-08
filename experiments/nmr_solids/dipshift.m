@@ -56,14 +56,19 @@ grumble(spin_system,parameters,H,R,K);
 % Compose the drift Liouvillian
 L=H+1i*R+1i*K;
 
-% Lift the X and echo pulses into rotor space
+% Scale the drift for a pi step; ideal pulses need no drift matrix
+width=parameters.pulse_width;
+rf_drift=0;
+if width>0, rf_drift=(width/pi)*L; end
+
+% Lift the X and echo pulses into rotor space, including the drift once
 rotor_id=speye(parameters.spc_dim);
-rf_x=kron(rotor_id,operator(spin_system,'Lx',parameters.spins{1}));
+rf_x=kron(rotor_id,operator(spin_system,'Lx',parameters.spins{1}))+rf_drift;
 rf_echo=rf_x+kron(rotor_id,operator(spin_system,'Ly',parameters.spins{2}));
 
 % Set the recoupling train: X then Y in both arms, or one X pulse in each arm
 if parameters.xy_block
-    rf_y=kron(rotor_id,operator(spin_system,'Ly',parameters.spins{1}));
+    rf_y=kron(rotor_id,operator(spin_system,'Ly',parameters.spins{1}))+rf_drift;
     rf={rf_x,rf_y,rf_echo,rf_x,rf_y};
 else
     rf={rf_x,rf_echo,rf_x};
@@ -74,15 +79,7 @@ half_period=0.5/abs(parameters.rate);
 period=2*half_period;
 
 % Pulse-edge separation for X,Y centres half a rotor period apart
-width=parameters.pulse_width;
 pair_gap=half_period-width;
-
-% Scale drift for a pi step; zero width gives an instantaneous pi rotation
-if width>0
-    for n=1:numel(rf)
-        rf{n}=rf{n}+(width/pi)*L;
-    end
-end
 
 % Preallocate the complex echo row
 signal=complex(zeros(size(parameters.time_shift)));
@@ -127,9 +124,8 @@ function grumble(spin_system,parameters,H,R,K)
 if ~ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     error('dipshift requires a Liouville-space formalism.');
 end
-if ~isnumeric(H)||~isnumeric(R)||~isnumeric(K)||...
-   ~ismatrix(H)||~ismatrix(R)||~ismatrix(K)||...
-   ~isequal(size(H),size(R),size(K),[size(H,1) size(H,1)])
+if (~isnumeric(H))||(~isnumeric(R))||(~isnumeric(K))||...
+   (~isequal(size(H),size(R),size(K),[size(H,1) size(H,1)]))
     error('H, R, and K must be square operators of the same size.');
 end
 if ~iscell(parameters.spins)||~isequal(size(parameters.spins),[1 2])||...

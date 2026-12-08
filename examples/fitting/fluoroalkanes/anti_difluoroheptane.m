@@ -1,7 +1,7 @@
-% Fitting of 1H NMR spectrum of anti-3,5-difluoroheptane with
+% Fitting of 1H and 19F NMR spectra of anti-3,5-difluoroheptane with
 % respect to J-couplings. See our paper for further details:
 %
-%        https://doi.org/doi/10.1021/acs.joc.4c00670
+%        https://doi.org/10.1021/acs.joc.4c00670
 %
 % Methyl groups are ghosted out because they do not influence
 % the signals in question.
@@ -59,7 +59,7 @@ sys.magnet=11.7464;
 % Isotopes
 sys.isotopes={'12C', '12C', '12C', '12C', '12C', '12C', '12C',     ...
               '1H',  '1H',  '19F', '1H',  '1H',  '1H',  'G',  'G', ...
-              'G',   '1H',  '19F', '1H',  '1H',  'G',   'G',  'G'};  
+              'G',   '1H',  '19F', '1H',  '1H',  'G',   'G',  'G'};
 
 % Chemical shifts
 inter.zeeman.scalar=cell(1,23);
@@ -81,7 +81,7 @@ inter.zeeman.scalar{19}=    1.6370;
 inter.zeeman.scalar{12}=    1.6370;
 
 % J-couplings
-inter.coupling.scalar=cell(23);  
+inter.coupling.scalar=cell(23);
 inter.coupling.scalar{19, 20}= params(1); 
 inter.coupling.scalar{17, 8}=  params(2);
 inter.coupling.scalar{17, 9}=  params(3);
@@ -122,8 +122,8 @@ bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
 
 % Spinach housekeeping 
-spin_system=create(sys,inter); 
-spin_system=basis(spin_system,bas); 
+spin_system=create(sys,inter);
+spin_system=basis(spin_system,bas);
 
 % Sequence parameters (19F)
 parameters_f.spins={'19F'};
@@ -188,14 +188,14 @@ spec_theo_ha=interp1(axis_theo_ha,spec_theo_ha,axis_expt_ha,'pchip'); axis_theo_
 spec_theo_hb=interp1(axis_theo_hb,spec_theo_hb,axis_expt_hb,'pchip'); axis_theo_hb=axis_expt_hb;
 
 % Plotting
-subplot(3,1,1); plot(axis_expt_f,spec_expt_f,'ro','MarkerSize',1); 
-hold on; plot(axis_theo_f,spec_theo_f,'b-'); hold off; axis tight; 
+subplot(3,1,1); plot(axis_expt_f,spec_expt_f,'ro','MarkerSize',1);
+hold on; plot(axis_theo_f,spec_theo_f,'b-'); hold off; axis tight;
 set(gca,'XDir','reverse'); kxlabel('chemical shift, ppm'); kgrid;
-subplot(3,1,2); plot(axis_expt_ha,spec_expt_ha,'ro','MarkerSize',1); 
-hold on; plot(axis_theo_ha,spec_theo_ha,'b-'); hold off; axis tight; 
+subplot(3,1,2); plot(axis_expt_ha,spec_expt_ha,'ro','MarkerSize',1);
+hold on; plot(axis_theo_ha,spec_theo_ha,'b-'); hold off; axis tight;
 set(gca,'XDir','reverse'); kxlabel('chemical shift, ppm'); kgrid;
-subplot(3,1,3); plot(axis_expt_hb,spec_expt_hb,'ro','MarkerSize',1); 
-hold on; plot(axis_theo_hb,spec_theo_hb,'b-'); hold off; axis tight; 
+subplot(3,1,3); plot(axis_expt_hb,spec_expt_hb,'ro','MarkerSize',1);
+hold on; plot(axis_theo_hb,spec_theo_hb,'b-'); hold off; axis tight;
 set(gca,'XDir','reverse'); kxlabel('chemical shift, ppm'); kgrid;
 klegend({'experiment','simulation'}); disp(params); drawnow;
 

@@ -71,11 +71,16 @@ grumble(spin_system,parameters,H,R,K);
 % Resolve signal or observed-density output
 density=isfield(parameters,'output')&&strcmp(parameters.output,'density');
 if density
+
+    % Configure observed-density output
     parameters.normalized=false;
     if ~isfield(parameters,'coil')
         parameters.coil=eye(spin_system.cce.observed_dimension);
     end
+
 end
+
+% Prepare the state and detectors
 [rho0,coil,reference,meta]=cce_observation(spin_system,parameters);
 if ~iscell(coil)
     coil={coil};
@@ -87,6 +92,8 @@ aux=struct();
 % Conjugate the prepared coherence, but leave the detector and reference fixed
 inverted=0;
 if projected
+
+    % Detect the conjugated initial coherence with the fixed receiver
     detector=coil{1}(1);
     if detector~=0
         inverted=conj(reference/conj(detector))*conj(detector);
@@ -94,7 +101,10 @@ if projected
     if meta.normalized
         inverted=inverted/reference;
     end
+
 end
+
+% Allocate density output and select the generator
 if density
     E=complex(zeros(numel(parameters.times),spin_system.cce.observed_dimension^2));
 end
@@ -110,9 +120,13 @@ db=spin_system.cce.bath_dimension;
 a=spin_system.cce.transition.alpha;
 b=spin_system.cce.transition.beta;
 rotation=expm(-1i*pi*kron((a*b'+b*a')/2,eye(db)));
+
+% Locate the refocusing event
 positions=parameters.times/2;
 h_after=H;
 if isfield(parameters,'refocusing')
+
+    % Read the physical pulse and its timing
     pulse=parameters.refocusing;
     if isfield(pulse,'fraction')
         positions=pulse.fraction*parameters.times;
@@ -120,9 +134,13 @@ if isfield(parameters,'refocusing')
         positions=repmat(pulse.time,size(parameters.times));
     end
     if isfield(pulse,'axis')
+
+        % Select the expm propagator for bath pulses under a static mean field
         if strcmp(parameters.cce.meanfield,'static')&&any(ismember(pulse.spins,parameters.cce.bath_spins))
             parameters.cce.propagator='expm';
         end
+
+        % Resolve the Cartesian axis
         axis=pulse.axis;
         if ischar(axis)
             axis=double('xyz'==axis);
@@ -142,8 +160,12 @@ if isfield(parameters,'refocusing')
             end
 
         end
+
+        % Identify omitted spin sites
         exterior=setdiff(pulse.spins,spin_system.cce.ids);
         if ~isempty(exterior)&&strcmp(parameters.cce.meanfield,'static')
+
+            % Update the static field after rotating exterior spins
             configuration=spin_system.cce.configuration;
             configuration=rmfield(configuration,{'expectations','exterior_ids','exterior_expectations'});
             for id=exterior
@@ -155,13 +177,22 @@ if isfield(parameters,'refocusing')
                 configuration.bath_rho{index}=rotation*configuration.bath_rho{index}*rotation';
 
             end
+
+            % Rebuild the post-pulse Hamiltonian
             [after,~]=cce_subsystem(spin_system,parameters,spin_system.cce.sites,configuration,[]);
             [h_after,~,~]=cce_generators(after,parameters,[]);
             parameters.cce.propagator='expm';
+
         end
+
     elseif isequal(pulse.spins,parameters.observed)
+
+        % Embed the observed-system operator
         generator=kron(pulse.operator,eye(db));
+
     else
+
+        % Embed the bath pulse operator only if its target spin is retained
         position=find(spin_system.cce.ids==pulse.spins,1);
         if isempty(position)
             generator=zeros(dc*db);
@@ -170,8 +201,12 @@ if isfield(parameters,'refocusing')
             generator=kron(eye(prod(dims(1:position-1))),...
                            kron(pulse.operator,eye(prod(dims(position+1:end)))));
         end
+
     end
+
+    % Exponentiate the integrated pulse generator
     rotation=expm(-1i*generator);
+
 end
 
 % Retain spectral manifold propagation for a supported ideal pulse
@@ -231,12 +266,19 @@ if projected&&~density&&isempty(R)&&...
         time=parameters.times(n);
         swapped=false;
         if time==0
+
+            % Use the unevolved bath trace
             value=trace(rho_b);
+
         else
+
+            % Compose the two branch propagators around the pulse
             ua=eye(db);
             ub=eye(db);
             previous=0;
             if positions(n)<=time
+
+                % Propagate to the pulse and apply the branch rotations
                 dt=positions(n);
                 ua=((va.*exp(-1i*dt*ea).')*va')*ua;
                 ub=((vb.*exp(-1i*dt*eb).')*vb')*ub;
@@ -244,7 +286,10 @@ if projected&&~density&&isempty(R)&&...
                 ub=pair{2}*ub;
                 swapped=swap;
                 previous=dt;
+
             end
+
+            % Complete the two branch propagators
             dt=time-previous;
             left=(va.*exp(-1i*dt*ea).')*va';
             right=(vb.*exp(-1i*dt*eb).')*vb';
@@ -256,13 +301,18 @@ if projected&&~density&&isempty(R)&&...
                 ub=right*ub;
             end
             value=trace(ua*rho_b*ub');
+
         end
+
+        % Apply the fixed receiver convention
         if swapped
             value=conj(value)*inverted;
         elseif ~meta.normalized
             value=value*reference;
         end
         E(n)=value;
+
+        % Estimate propagation roundoff
         operations=20*db^3;
         gamma=operations*eps/(1-operations*eps);
         bounds(n)=2*time*(residual+spin_system.cce.roundoff_bound)+8*orthogonality+...
@@ -281,9 +331,11 @@ if projected&&~density&&isempty(R)&&...
                'hamiltonian_bound',spin_system.cce.roundoff_bound,...
                'backend',spin_system.cce.backend);
 
+    % Record the pulse timing
     aux.pulse_time=positions;
     aux.pulse_applied=parameters.times>0&positions<=parameters.times;
     return
+
 end
 
 % Keep ideal master-equation propagation on the native stock action path
@@ -294,13 +346,19 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
     db=spin_system.cce.bath_dimension;
     projected=iscell(H);
     if projected
+
+        % Construct the projected coherence generator
         G=-1i*(kron(eye(db),H{1})-kron(H{2}.',eye(db)));
         if ~isempty(R)
             G=G+R;
         end
+
+        % Construct the generator for the adjoint bath coherence
         flip=reshape(1:db^2,db,db).';
         flip=flip(:);
         alternate=conj(G(flip,flip));
+
+        % Project the pulse onto the selected manifolds
         a=kron(spin_system.cce.transition.alpha,eye(db));
         b=kron(spin_system.cce.transition.beta,eye(db));
         aa=a'*rotation*a;
@@ -321,13 +379,18 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
            norm(pair{2}'*pair{2}-eye(db),'fro')>tolerance
             error('hahn_echo:manifolds','The pulse must not leak outside the selected spin manifolds.');
         end
+
+        % Assemble and vectorise the initial bath density
         rho0=1;
         for state=spin_system.cce.bath_rho
             rho0=kron(rho0,state{1});
         end
         rho0=rho0(:);
         E=complex(zeros(numel(parameters.times),1));
+
     else
+
+        % Use the full Liouville generator
         G=-1i*H+R+K;
         if ~isfield(parameters,'bath_jumps')||isempty(parameters.bath_jumps)
             G=sparse(G);
@@ -336,6 +399,7 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
         if density
             E=complex(zeros(numel(parameters.times),dc^2));
         end
+
     end
 
     % Select the stock action propagator engine
@@ -356,6 +420,8 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
         generator=G;
         previous=0;
         if time>0&&positions(n)<=time
+
+            % Propagate to the pulse and rotate the density
             previous=positions(n);
             if isfield(parameters.cce,'propagator')&&strcmp(parameters.cce.propagator,'stock')
                 vector=propagator(engine,1i*G,previous)*vector;
@@ -363,30 +429,44 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
                 vector=step(engine,1i*G,vector,previous);
             end
             if projected
+
+                % Apply the retained branch rotations
                 rho=reshape(vector,db,db);
                 rho=pair{1}*rho*pair{2}';
                 if swapped
                     generator=alternate;
                 end
+
             else
+
+                % Rotate the full retained density
                 rho=reshape(vector,dc*db,dc*db);
                 rho=rotation*rho*rotation';
+
             end
             vector=rho(:);
+
         end
+
+        % Complete the remaining free interval
         if isfield(parameters.cce,'propagator')&&strcmp(parameters.cce.propagator,'stock')
             vector=propagator(engine,1i*generator,time-previous)*vector;
         else
             vector=step(engine,1i*generator,vector,time-previous);
         end
         if projected
+
+            % Detect the projected coherence
             E(n)=trace(reshape(vector,db,db));
             if time>0&&positions(n)<=time&&swapped
                 E(n)=conj(E(n))*inverted;
             elseif ~meta.normalized
                 E(n)=E(n)*meta.initial_signal;
             end
+
         else
+
+            % Trace out the bath before detection
             rho=reshape(vector,dc*db,dc*db);
             observed=complex(zeros(dc));
             for a=1:dc
@@ -400,13 +480,23 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
                 end
 
             end
+
+            % Retain the observed density
             aux.density(:,:,n)=observed;
             if density
+
+                % Return the reduced density
                 E(n,:)=observed(:).';
+
             elseif ~isfield(parameters,'coil')&&~isfield(parameters,'detection')
+
+                % Detect the selected transition
                 E(n)=exp(-1i*meta.receiver_phase)*(meta.transition.alpha'*observed*...
                      meta.transition.beta)/meta.normalization_divisor;
+
             else
+
+                % Contract each explicit detector with the density
                 for k=1:numel(coil)
 
                     % Evaluate the fixed physical receiver
@@ -415,7 +505,9 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
                     E(n,k)=trace(detector'*observed)/meta.normalization_divisor(k);
 
                 end
+
             end
+
         end
 
     end
@@ -423,7 +515,11 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
     % Retain the master-equation arithmetic estimate, not a physical truncation bound
     scale=ones(1,size(E,2));
     if ~projected&&~density
+
+        % Scale the estimate by the receiver norm
         if isfield(parameters,'coil')
+
+            % Measure each observed-spin coil norm for the roundoff estimate
             for k=1:numel(coil)
 
                 % Evaluate the fixed physical receiver
@@ -431,18 +527,29 @@ if strcmp(spin_system.bas.formalism,'zeeman-liouv')||(projected&&~isempty(R))
                 scale(k)=norm(detector(1:db:end,1:db:end),2);
 
             end
+
         end
         scale=scale./abs(meta.normalization_divisor);
+
     elseif projected&&~meta.normalized
+
+        % Restore the initial signal scale
         scale=abs(meta.initial_signal);
+
     end
+
+    % Form the time-dependent estimate
     aux.abs_error_bound=(64*eps*size(G,1)*(1+norm(G,1)*parameters.times(:)))*scale;
     aux.error_bound_kind='floating_point_estimate';
 
+    % Record the pulse timing
     aux.pulse_time=positions;
     aux.pulse_applied=parameters.times>0&positions<=parameters.times;
     return
+
 end
+
+% Set the midpoint for the interval fallback
 fractions=0.5;
 
 % Reuse one Hermitian spectrum and retain its forward-error diagnostics
@@ -454,12 +561,17 @@ if ~projected&&strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
     direct=isfield(parameters.cce,'propagator')&&...
            strcmp(parameters.cce.propagator,'expm');
     if ~direct
+
+        % Diagonalise the Hermitian generator
         H=(H+H')/2;
         [vectors,energies]=eig(full(H),'vector');
         energies=real(energies);
         residual=norm(H*vectors-vectors.*energies.','fro');
         orthogonality=norm(vectors'*vectors-eye(size(H)),'fro');
+
     end
+
+    % Allocate densities, signals, and error estimates
     dc=spin_system.cce.observed_dimension;
     db=spin_system.cce.bath_dimension;
     count=numel(parameters.times);
@@ -489,6 +601,8 @@ if ~projected&&strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
         time=parameters.times(n);
         evolution_matrix=eye(size(H));
         if direct
+
+            % Propagate each interval by direct exponentiation
             rho=rho0;
             durations=0;
             scale=0;
@@ -513,20 +627,32 @@ if ~projected&&strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
                 scale=scale+1+abs(durations(k))*norm(full(segment),2);
 
             end
+
         else
+
+            % Evolve with the cached spectrum and any pulse due by readout
             if time>0
+
+                % Accumulate evolution up to the sampling time
                 previous=0;
                 if positions(n)<=time
+
+                    % Apply the free interval and rotation
                     free=(vectors.*exp(-1i*energies*positions(n)).')*vectors';
                     evolution_matrix=free*evolution_matrix;
                     evolution_matrix=rotation*evolution_matrix;
                     previous=positions(n);
+
                 end
                 free=(vectors.*exp(-1i*energies*(time-previous)).')*vectors';
                 evolution_matrix=free*evolution_matrix;
+
             end
             rho=evolution_matrix*rho0*evolution_matrix';
+
         end
+
+        % Reduce the density over bath states
         observed=complex(zeros(dc));
         for k=1:db
 
@@ -535,18 +661,32 @@ if ~projected&&strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
             observed=observed+rho(indices,indices);
 
         end
+
+        % Retain the observed density
         aux.density(:,:,n)=observed;
         if density
+
+            % Return the reduced density
             E(n,:)=observed(:).';
+
         else
+
+            % Detect the reduced density
             if ~isfield(parameters,'coil')&&~isfield(parameters,'detection')
+
+                % Read the transition coherence
                 E(n)=exp(-1i*meta.receiver_phase)*(meta.transition.alpha'*...
                      observed*meta.transition.beta)/divisors;
+
             else
+
+                % Evaluate the supplied detectors
                 for k=1:numel(detectors)
                     E(n,k)=trace(detectors{k}'*observed)/divisors(k);
                 end
+
             end
+
         end
 
         % Bound spectral residuals, tensor assembly, and floating-point products
@@ -557,14 +697,20 @@ if ~projected&&strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
                   8*orthogonality+gamma*(1+time*hnorm);
         end
         if density
+
+            % Store the componentwise density estimate
             bounds(n,:)=bound;
+
         else
+
+            % Convert the estimate to detector units
             for k=1:numel(meta.normalization_divisor)
 
                 % Scale the error estimate for each receiver
                 bounds(n,k)=bound*detector_norms(k)/abs(divisors(k));
 
             end
+
         end
 
     end
@@ -572,15 +718,20 @@ if ~projected&&strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
     % Keep generator and propagation evidence alongside the natural response
     aux.abs_error_bound=bounds;
     if ~direct
+
+        % Store the eigensystem diagnostics
         aux.eigen_residual=residual;
         aux.orthogonality_residual=orthogonality;
         aux.hamiltonian_bound=spin_system.cce.roundoff_bound;
         aux.backend=spin_system.cce.backend;
+
     end
 
+    % Record the pulse timing
     aux.pulse_time=positions;
     aux.pulse_applied=parameters.times>0&positions<=parameters.times;
     return
+
 end
 
 % Convert Frobenius state errors to each detected component
@@ -606,15 +757,20 @@ for n=1:numel(parameters.times)
     swapped=false;
     state_error=0;
     if parameters.times(n)>0
+
+        % Process the intervals that precede refocusing
         for j=1:numel(fractions)
 
             % Apply the next free interval and physical rotation
             segment=generator;
             if projected&&swapped
+
+                % Exchange the projected generators
                 segment=generator([2 1 3]);
                 if ~isempty(R)
                     segment{3}=S*conj(R)*S';
                 end
+
             end
             duration=(fractions(j)-previous)*parameters.times(n);
             [rho,estimate]=cce_evolution(spin_system,segment,[],rho,duration,1,'final');
@@ -622,25 +778,37 @@ for n=1:numel(parameters.times)
 
             % A branch swap is exact; a two-sided density rotation incurs roundoff
             if projected
+
+                % Exchange the branch labels
                 swapped=~swapped;
+
             else
+
+                % Rotate the retained density
                 state_error=state_error+16*(dc*db)^3*eps*norm(rho,'fro');
                 rho=reshape(rho,dc*db,dc*db);
                 rho=rotation*rho*rotation';
                 if strcmp(spin_system.bas.formalism,'zeeman-liouv')
                     rho=rho(:);
                 end
+
             end
             previous=fractions(j);
 
         end
+
     end
+
+    % Complete the final free interval
     segment=generator;
     if projected&&swapped
+
+        % Select the generator after the pulse
         segment=generator([2 1 3]);
         if ~isempty(R)
             segment{3}=S*conj(R)*S';
         end
+
     end
     duration=(1-previous)*parameters.times(n);
     [rho,estimate]=cce_evolution(spin_system,segment,[],rho,duration,1,'final');
@@ -651,6 +819,8 @@ for n=1:numel(parameters.times)
         rho=reshape(reshape(rho,db,db)',db^2,1);
     end
     if density
+
+        % Trace the bath out of the retained state
         rho=reshape(rho,dc*db,dc*db);
         observed=complex(zeros(dc));
         for a=1:dc
@@ -666,6 +836,7 @@ for n=1:numel(parameters.times)
         end
         E(n,:)=reshape(observed,1,[]);
         continue
+
     end
     for k=1:numel(coil)
 

@@ -17,7 +17,7 @@
 
 function answer=isreal(tt)
 
-% Non-empty tensor trains should return true()
+% Test whether the tensor train coefficients and cores are real
 if isa(tt,'ttclass')
 
     % Check coefficient first 
@@ -25,12 +25,12 @@ if isa(tt,'ttclass')
     
     % If the coefficients are real, check the cores
     if answer
-       for n=1:tt.ntrains
-           for k=1:tt.ncores
-               answer=isreal(tt.cores{k,n});
-               if ~answer, return; end
-           end
-       end 
+        for n=1:tt.ntrains
+            for k=1:tt.ncores
+                answer=isreal(tt.cores{k,n});
+                if ~answer, return; end
+            end
+        end
     end
 
 else

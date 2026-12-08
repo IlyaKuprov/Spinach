@@ -3,7 +3,7 @@
 % roheptane (16 spins). Different curves correspond the norms of the pro- 
 % jection of the density matrix into the subspace of one-, two-, three-,
 % etc. spin correlations. The two traces in the lower part of the figure
-% correspond to nine- and ten-spin correlations – it is clear that for
+% correspond to nine- and ten-spin correlations - it is clear that for
 % practical simulation purposes, even in the absence of relaxation, only
 % correlations of up to eight spins need to be accounted for.
 %

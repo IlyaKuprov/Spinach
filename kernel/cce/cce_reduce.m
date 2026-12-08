@@ -62,12 +62,15 @@ grumble(spin_system,raw,clusters,parameters);
 % Native ensemble reduction retains experiment-owned output axes
 if isfield(parameters,'cce')
 
+    % Read configuration weights
     options=parameters.cce;
     count=numel(raw);
     weights=zeros(1,count);
     for n=1:count
         weights(n)=raw{n}(1).weight;
     end
+
+    % Select the reduction method
     selection=struct('method','gcce','order',options.order,...
                      'reducer',options.reducer,'expansion',options.expansion);
     additive=isfield(parameters,'noise');
@@ -77,19 +80,27 @@ if isfield(parameters,'cce')
 
     % Centre every conditional moment with the ensemble means before inclusion-exclusion
     if isfield(parameters,'noise')&&parameters.noise.connected
+
+        % Centre each cluster separately
         for k=1:numel(raw{1})
+
+            % Average the conditional means
             mean_time=zeros(size(raw{1}(k).mean_time));
             mean_zero=0;
             for n=1:count
                 mean_time=mean_time+weights(n)*raw{n}(k).mean_time;
                 mean_zero=mean_zero+weights(n)*raw{n}(k).mean_zero;
             end
+
+            % Subtract the disconnected contribution
             for n=1:count
                 raw{n}(k).value=raw{n}(k).moment-raw{n}(k).mean_time*mean_zero-...
                                 mean_time*(raw{n}(k).mean_zero-mean_zero);
                 raw{n}(k).valid=raw{n}(k).valid&isfinite(mean_time)&isfinite(mean_zero);
             end
+
         end
+
     end
 
     % Locate the exact record on the selected domain, including the empty bath
@@ -105,43 +116,67 @@ if isfield(parameters,'cce')
 
     % The internal-first estimator includes the observed-spin-only reference
     if strcmp(options.averaging,'internal_then_expansion')&&count>1
+
+        % Average the raw cluster records
         records=raw{1};
         for k=1:numel(records)
+
+            % Initialise the record accumulators
             records(k).value(:)=0;
             records(k).abs_error_bound(:)=0;
             records(k).valid(:)=true;
             for n=1:count
+
+                % Skip configurations of zero weight
                 if weights(n)==0
                     continue;
                 end
+
+                % Accumulate the weighted record and intersect the masks
                 records(k).value=records(k).value+weights(n)*raw{n}(k).value;
                 records(k).abs_error_bound=records(k).abs_error_bound+...
                                           weights(n)*raw{n}(k).abs_error_bound;
                 records(k).valid=records(k).valid&raw{n}(k).valid;
+
             end
+
         end
+
+        % Estimate sampling error where a complete record is available
         sampling_error=NaN(size(records(1).value));
         if ~isempty(complete)&&~(additive&&isfield(parameters,'noise')&&parameters.noise.connected)
+
+            % Estimate the sampling standard error from the complete records
             values=[];
             for n=1:count
                 values=cat(3,values,raw{n}(complete).value);
             end
             sampling_error=sqrt(sum(abs(values-mean(values,3)).^2,3)/(count*(count-1)));
+
         end
+
+        % Reduce the averaged records as one configuration
         raw={records};
         weights=1;
         count=1;
+
     end
 
     % Interlaced records already contain parent-conditioned irreducible factors
     parts=cell(1,count);
     for n=1:count
+
+        % Reduce each configuration with the interlaced or standard reducer
         if interlaced
             parts{n}=interlaced_product(spin_system,raw{n},clusters,selection);
         else
             parts{n}=cce_reduce(spin_system,raw{n},clusters,selection);
         end
+
+        % Use the exact final order if available
         if ~isempty(complete)
+
+            % Copy the exact record and its diagnostics
             exact=raw{n}(complete);
             parts{n}.value=exact.value;
             parts{n}.valid=exact.valid;
@@ -152,8 +187,12 @@ if isfield(parameters,'cce')
             parts{n}.reason(:)={'ok'};
             parts{n}.reason(~exact.valid)={'raw_invalid'};
             parts{n}.by_order_reason(:,:,end)=parts{n}.reason;
+
         end
+
     end
+
+    % Initialise the ensemble sums
     reduced=parts{1};
     reduced.value(:)=0;
     reduced.abs_error_bound(:)=0;
@@ -161,20 +200,29 @@ if isfield(parameters,'cce')
     reduced.by_order(:)=0;
     reduced.by_order_error(:)=0;
     reduced.by_order_valid(:)=true;
+
+    % Accumulate weighted ensemble values and error bounds and intersect masks
     for n=1:count
+
+        % Skip configurations of zero weight
         if weights(n)==0
             continue;
         end
+
+        % Accumulate values and bounds and intersect the masks
         reduced.value=reduced.value+weights(n)*parts{n}.value;
         reduced.abs_error_bound=reduced.abs_error_bound+weights(n)*parts{n}.abs_error_bound;
         reduced.valid=reduced.valid&parts{n}.valid;
         reduced.by_order=reduced.by_order+weights(n)*parts{n}.by_order;
         reduced.by_order_error=reduced.by_order_error+weights(n)*parts{n}.by_order_error;
         reduced.by_order_valid=reduced.by_order_valid&parts{n}.by_order_valid;
+
     end
 
     % Retain the deterministic weighted-summation estimate separately from sampling
     if count>1
+
+        % Bound the weighted summation error
         operations=4*count;
         rounding=operations*eps/(1-operations*eps);
         magnitude=zeros(size(reduced.value));
@@ -182,6 +230,7 @@ if isfield(parameters,'cce')
             magnitude=magnitude+weights(n)*abs(parts{n}.value);
         end
         reduced.abs_error_bound=reduced.abs_error_bound+rounding*magnitude;
+
     end
 
     % A finite exact reference remains valid even above the requested error budget
@@ -190,6 +239,8 @@ if isfield(parameters,'cce')
         reduced.valid=reduced.valid&reduced.abs_error_bound<=spin_system.tols.cce_atol+...
                                   spin_system.tols.cce_rtol*abs(reduced.value);
     end
+
+    % Label invalid ensemble outputs
     reduced.reason=repmat({'ok'},size(reduced.value));
     reduced.reason(~reduced.valid)={'ensemble_invalid'};
     reduced.by_order_reason=repmat({'ok'},size(reduced.by_order));
@@ -200,6 +251,8 @@ if isfield(parameters,'cce')
     if strcmp(options.zero_policy,'error')&&any(~reduced.valid,'all')
         error('cce_reduce:unresolved','The native expansion contains unresolved output elements.');
     end
+
+    % Retain ensemble records and estimate error for uniform-weight samples
     reduced.samples=parts;
     reduced.weights=weights;
     reduced.complete_record=complete;
@@ -212,7 +265,11 @@ if isfield(parameters,'cce')
         values=cat(3,values{:});
         reduced.sampling_standard_error=sqrt(sum(abs(values-mean(values,3)).^2,3)/(count*(count-1)));
     end
+
+    % Handle interlaced sampling errors
     if interlaced
+
+        % Estimate interlaced sampling error and set it to zero for a full bath
         reduced.sampling_standard_error(:)=NaN;
         if count>1
             values=cellfun(@(part)part.value,parts,'UniformOutput',false);
@@ -221,6 +278,7 @@ if isfield(parameters,'cce')
         if any([raw{1}.full_bath])
             reduced.sampling_standard_error(:)=0;
         end
+
     end
     if ~isempty(sampling_error)
         reduced.sampling_standard_error=sampling_error;
@@ -236,11 +294,15 @@ nc=numel(clusters);
 [~,indices]=ismember([clusters.id],[raw.cluster_id]);
 records=raw(indices);
 shape=size(baseline.value);
+
+% Allocate order-resolved results
 max_order=max([0 clusters.order]);
 by_order=complex(nan([shape max_order+1]));
 errors=inf([shape max_order+1]);
 valid=false([shape max_order+1]);
 reasons=repmat({'ok'},[shape max_order+1]);
+
+% Select the requested product reducer
 reducer='powers';
 if isfield(parameters,'reducer')
     reducer=parameters.reducer;
@@ -291,6 +353,8 @@ for o=0:max_order
 
         % Empty-bath/order-zero result is the unmodified observed baseline
         if isempty(active)
+
+            % Return the baseline and check its error budget
             values(q)=z(1);
             bounds(q)=eta(1);
             masks(q)=usable(1);
@@ -302,21 +366,28 @@ for o=0:max_order
                 why{q}='error_budget';
             end
             continue
+
         end
 
         % Additive connected quantities use signed coefficients, not ratios
         if strcmp(parameters.method,'noise')
+
+            % Select the nonzero additive coefficients
             terms=[1-sum(double(powers)) double(powers)];
             needed=find(terms~=0);
             if any(~usable(needed))
                 why{q}='raw_invalid';
                 continue
             end
+
+            % Initialise the compensated sum and its bounds
             total=complex(0);
             correction=complex(0);
             magnitude=0;
             uncertainty=0;
             for k=needed
+
+                % Accumulate one signed term and its uncertainty
                 term=terms(k)*z(k);
                 increment=term-correction;
                 updated=total+increment;
@@ -324,13 +395,18 @@ for o=0:max_order
                 total=updated;
                 magnitude=magnitude+abs(term);
                 uncertainty=uncertainty+abs(terms(k))*eta(k);
+
             end
+
+            % Reject operation counts outside the round-off bound's range
             operations=8*numel(needed);
             unit=eps/2;
             if operations*unit>=1
                 why{q}='arithmetic_range';
                 continue
             end
+
+            % Store the estimate and check for finite arithmetic
             values(q)=total;
             bounds(q)=uncertainty+operations*unit/(1-operations*unit)*magnitude;
             if ~isfinite(total)||~isfinite(bounds(q))
@@ -338,6 +414,7 @@ for o=0:max_order
                 continue
             end
             masks(q)=true;
+
         elseif periodic
 
             % Apply signed powers to the unnormalised segment traces
@@ -380,11 +457,14 @@ for o=0:max_order
 
             % Use compensated signed log products without phase unwrapping
             if strcmp(reducer,'powers')
+
+                % Evaluate the signed power product
                 [total,bound,reason]=power_product(z(1),eta(1),g,ge,powers);
                 if ~strcmp(reason,'ok')
                     why{q}=reason;
                     continue
                 end
+
             else
 
                 % Evaluate direct irreducible factors in subset order
@@ -392,6 +472,8 @@ for o=0:max_order
                 factor_errors=zeros(1,nc);
                 reason='ok';
                 for k=active
+
+                    % Form the product over proper subsets
                     subsets=clusters(k).proper_subsets;
                     [denominator,den_error,reason]=power_product(1,0,factors(subsets),...
                                                                 factor_errors(subsets),...
@@ -403,10 +485,15 @@ for o=0:max_order
                         reason='denominator_unresolved';
                         break
                     end
+
+                    % Divide out the subset contributions
                     factors(k)=g(k)/denominator;
                     factor_errors(k)=(ge(k)+abs(factors(k))*den_error)/...
                                      (abs(denominator)-den_error)+gamma*abs(factors(k));
+
                 end
+
+                % Combine all resolved irreducible factors
                 if strcmp(reason,'ok')
                     [total,bound,reason]=power_product(z(1),eta(1),factors(active),...
                                                       factor_errors(active),...
@@ -418,6 +505,8 @@ for o=0:max_order
                 end
 
             end
+
+            % Store the resolved product
             values(q)=total;
             bounds(q)=bound;
             masks(q)=true;
@@ -448,6 +537,8 @@ reduced=struct('value',by_order(:,:,end),'abs_error_bound',errors(:,:,end),...
                'by_order',by_order,'by_order_error',errors,...
                'by_order_valid',valid,'by_order_reason',{reasons},...
                'orders',0:max_order,'reducer',reducer);
+
+% Apply the invalid-result policy
 if isfield(parameters,'zero_policy')&&...
    strcmp(parameters.zero_policy,'error')&&any(~reduced.valid,'all')
     first=find(~reduced.valid,1);
@@ -502,14 +593,20 @@ for k=indices
     p=double(powers(k));
     a=p*log(abs(z(k)));
     b=p*angle(z(k));
+
+    % Compensate the log-amplitude sum
     increment=a-ac;
     updated=amplitude+increment;
     ac=(updated-amplitude)-increment;
     amplitude=updated;
+
+    % Compensate the phase sum
     increment=b-pc;
     updated=phase+increment;
     pc=(updated-phase)-increment;
     phase=updated;
+
+    % Accumulate conditioning and rounding scales
     condition=condition+abs(p)*eta(k)/(abs(z(k))-eta(k));
     scale=scale+abs(a)+abs(b);
     count=count+1;
@@ -537,8 +634,13 @@ if amplitude>log(realmax)||amplitude<log(realmin*eps)||~isfinite(condition)
 end
 value=exp(amplitude)*complex(cos(phase),sin(phase));
 if condition==0
+
+    % Return a zero bound for zero condition
     bound=0;
+
 else
+
+    % Convert the logarithmic bound without overflow
     log_error=condition+log(-expm1(-condition));
     if amplitude+log_error>log(realmax)
         reason='arithmetic_range';
@@ -546,12 +648,15 @@ else
         return
     end
     bound=exp(amplitude+log_error);
+
 end
 
 end
 
 % Multiply each irreducible factor once, without feeding it into a raw reducer
 function reduced=interlaced_product(spin_system,raw,clusters,selection)
+
+% Select the baseline for the empty family
 empty=selection;
 empty.order=0;
 baseline=raw(1);
@@ -560,6 +665,8 @@ if ~isempty(complete)
     baseline=raw(complete);
     baseline.cluster_id=0;
 end
+
+% Reduce the baseline and allocate order diagnostics
 reduced=cce_reduce(spin_system,baseline,clusters([]),empty);
 orders=0:selection.order;
 shape=[size(raw(1).value) numel(orders)];
@@ -568,31 +675,50 @@ reduced.by_order_error=Inf(shape);
 reduced.by_order_valid=false(shape);
 reduced.orders=orders;
 reduced.by_order_reason=repmat({'not_evaluated'},shape);
+
+% Bypass the factor product for a full-bath record
 if ~isempty(complete)
+
+    % Store the full-bath result at the final order
     reduced.by_order(:,:,end)=baseline.value;
     reduced.by_order_error(:,:,end)=baseline.abs_error_bound;
     reduced.by_order_valid(:,:,end)=baseline.valid;
     reduced.by_order_reason(:,:,end)=reduced.reason;
     return
+
 end
+
+% Start the running product from the baseline
 value=baseline.value;
 bound=baseline.abs_error_bound;
 valid=baseline.valid;
+
+% Accumulate factors in cluster order
 for o=orders
+
+    % Include factors of the current order
     for k=find([clusters.order]==o)
+
+        % Propagate the factor error and validity mask
         factor=raw(k+1);
         bound=abs(value).*factor.factor_abs_error_bound+...
               abs(factor.factor).*bound+bound.*factor.factor_abs_error_bound;
         value=value.*factor.factor;
         valid=valid&factor.factor_valid;
+
     end
+
+    % Record this order and its validity reasons
     reduced.by_order(:,:,o+1)=value;
     reduced.by_order_error(:,:,o+1)=bound;
     reduced.by_order_valid(:,:,o+1)=valid;
     reasons=repmat({'ok'},size(valid));
     reasons(~valid)={'raw_invalid'};
     reduced.by_order_reason(:,:,o+1)=reasons;
+
 end
+
+% Return the final cumulative product
 reduced.value=value;
 reduced.abs_error_bound=bound;
 reduced.valid=valid;

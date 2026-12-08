@@ -71,21 +71,29 @@ if iscell(H)&&isempty(R)&&~strcmp(spin_system.bas.formalism,'zeeman-liouv')&&...
     % Diagonalise each bath Hamiltonian once in its original numerical convention
     [va,ea]=eig(full((H{1}+H{1}')/2),'vector');
     [vb,eb]=eig(full((H{2}+H{2}')/2),'vector');
+
+    % Measure residuals and loss of orthogonality
     ra=norm(H{1}*va-va.*ea.','fro');
     rb=norm(H{2}*vb-vb.*eb.','fro');
     oa=norm(va'*va-eye(size(H{1})),'fro');
     ob=norm(vb'*vb-eye(size(H{2})),'fro');
     residual=max(ra,rb);
     orthogonality=max(oa,ob);
+
+    % Construct the bath product state
     rho=1;
     for k=1:numel(spin_system.cce.bath_rho)
         rho=kron(rho,spin_system.cce.bath_rho{k});
     end
+
+    % Allocate the signal and its error bounds
     answer=complex(zeros(numel(parameters.times),1));
     bounds=zeros(size(answer));
 
     % Keep the branch multiplication order and forward bound of the reference
     for n=1:numel(parameters.times)
+
+        % Construct the two branch propagators
         time=parameters.times(n);
         ua=eye(spin_system.cce.bath_dimension);
         ub=ua;
@@ -93,16 +101,23 @@ if iscell(H)&&isempty(R)&&~strcmp(spin_system.bas.formalism,'zeeman-liouv')&&...
             ua=((va.*exp(-1i*time*ea).')*va')*ua;
             ub=((vb.*exp(-1i*time*eb).')*vb')*ub;
         end
+
+        % Record the projected FID sample and estimate its propagation error
         answer(n)=trace(ua*rho*ub');
         operations=12*spin_system.cce.bath_dimension^3;
         gamma=operations*eps/(1-operations*eps);
         bounds(n)=2*time*(residual+spin_system.cce.roundoff_bound)+4*orthogonality+...
                   gamma*(1+time*spin_system.cce.hamiltonian_norm);
+
     end
+
+    % Restore the unnormalised signal scale if requested
     if ~meta.normalized
         answer=answer*reference;
         bounds=bounds*abs(reference);
     end
+
+    % Return spectral diagnostics
     aux=struct('abs_error_bound',bounds,'eigen_residual',residual,...
                'orthogonality_residual',orthogonality,...
                'hamiltonian_bound',spin_system.cce.roundoff_bound,...
@@ -122,6 +137,8 @@ if iscell(H)
 else
     generator=H+1i*R+1i*K;
 end
+
+% Allocate the requested output representation
 density=isfield(parameters,'output')&&strcmp(parameters.output,'density');
 if density
     answer=complex(zeros(numel(parameters.times),spin_system.cce.observed_dimension^2));
@@ -133,11 +150,18 @@ end
 segments=struct();
 segmented=false;
 if ~isempty(events)
+
+    % Select segmented propagation for this event set
     segmented=strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
               (any(strcmp({events.type},'ideal'))||strcmp(parameters.cce.meanfield,'static')||...
                any(~ismember([events.target],spin_system.cce.ids)));
+
+    % Prepare segmented or streamed evolution for the declared controls
     if segmented
+
+        % Compile the retained segments
         segments=cce_segments(spin_system,parameters,H,events);
+
     else
 
         % Allocate event times and a Hilbert representation for local operators
@@ -153,10 +177,16 @@ if ~isempty(events)
             if ischar(axis)
                 axis=double('xyz'==axis);
             end
+
+            % Assemble the Cartesian drive on each target
             detuning=e.detuning;
             drive=sparse(spin_system.cce.dimension,spin_system.cce.dimension);
             for target=e.target
+
+                % Sum the Cartesian components
                 for a=1:3
+
+                    % Include detuning in the longitudinal component
                     names={'Lx','Ly','Lz'};
                     weight=e.amplitude*axis(a);
                     if a==3
@@ -165,12 +195,18 @@ if ~isempty(events)
                     if weight~=0
                         drive=drive+weight*cce_operator(local,names{a},target);
                     end
+
                 end
+
             end
+
+            % Lift the drive to Liouville space when necessary
             if strcmp(spin_system.bas.formalism,'zeeman-liouv')
                 drive=kron(speye(spin_system.cce.dimension),drive)-kron(drive.',speye(spin_system.cce.dimension));
             end
             drives{k}=drive;
+
+            % Locate the drive on each time axis
             if strcmp(e.placement,'fraction'), starts(k,:)=e.at*parameters.times;
             else
                 starts(k,:)=e.at;
@@ -179,6 +215,7 @@ if ~isempty(events)
         end
 
     end
+
 end
 
 % Reuse the coherent spectrum and retain its measured numerical diagnostics
@@ -191,21 +228,28 @@ if controlled
     end
     aux.density=complex(zeros(spin_system.cce.observed_dimension,spin_system.cce.observed_dimension,numel(parameters.times)));
 end
+
+% Classify the uncontrolled and Liouville propagation paths
 coherent=isempty(events)&&~iscell(H)&&strcmp(spin_system.bas.formalism,'zeeman-hilb');
 projected_me=iscell(H)&&strcmp(spin_system.bas.formalism,'zeeman-liouv');
 driven_liouville=~isempty(events)&&~iscell(H)&&strcmp(spin_system.bas.formalism,'zeeman-liouv');
 liouville=isempty(events)&&(projected_me||(~iscell(H)&&...
           strcmp(spin_system.bas.formalism,'zeeman-liouv')));
 if projected_me
+
+    % Construct the projected coherence generator
     db=spin_system.cce.bath_dimension;
     generator=kron(eye(db),H{1})-kron(H{2}.',eye(db));
     if ~isempty(R)
         generator=generator+1i*R;
     end
+
+    % Apply the initial signal normalisation
     if meta.normalized
         rho0=rho0/meta.initial_signal;
         reference=1;
     end
+
 end
 
 % Convert projected bath-coherence errors to trace-detector units
@@ -217,30 +261,47 @@ end
 
 % Preserve the stock density action and its arithmetic estimate
 if liouville||driven_liouville
+
+    % Prepare the stock propagation engine
     if liouville
         engine=spin_system;
         engine.bas.formalism='sphten-liouv';
         engine.tols.prop_chop=0;
     end
+
+    % Select the detector scale for the error estimate
     scale=ones(1,size(answer,2));
     if projected_me
+
+        % Use the projected bath receiver norm
         scale=norm(reshape(full(coil),spin_system.cce.bath_dimension,[]),2);
         if ~meta.normalized
             scale=scale*abs(meta.initial_signal);
         end
+
     elseif ~density
+
+        % Extract detector norms on the observed subsystem
         if ~selected
+
+            % Recover the observed block of each detector
             db=spin_system.cce.bath_dimension;
             dc=spin_system.cce.observed_dimension;
             for k=1:numel(detectors)
                 detector=reshape(detectors{k},dc*db,dc*db);
                 scale(k)=norm(detector(1:db:end,1:db:end),2);
             end
+
         end
+
+        % Account for receiver normalisation
         if meta.normalized
             scale=scale./abs(reference);
         end
+
     end
+
+    % Allocate driven bounds or estimate the free evolution error
     if driven_liouville
         aux.abs_error_bound=zeros(size(answer));
     else
@@ -248,24 +309,33 @@ if liouville||driven_liouville
         aux.abs_error_bound=(64*eps*size(generator,1)*(1+argument))*scale;
     end
     aux.error_bound_kind='floating_point_estimate';
+
 end
 
 % Measure coherent spectral residuals without changing the Hamiltonian
 if coherent
+
+    % Require a finite Hermitian generator
     if any(~isfinite(generator),'all')||...
        norm(generator-generator','fro')>size(generator,1)*eps(max(1,norm(generator,'fro')))
         error('cce_evolution:hermiticity','Hilbert generators must be finite and Hermitian.');
     end
+
+    % Diagonalise the Hermitian part and retain the spectral diagnostics
     [vectors,energies]=eig(full((generator+generator')/2),'vector');
     aux.eigen_residual=norm(H*vectors-vectors.*energies.','fro');
     aux.orthogonality_residual=norm(vectors'*vectors-eye(size(generator)),'fro');
     aux.hamiltonian_bound=spin_system.cce.roundoff_bound;
     aux.backend=spin_system.cce.backend;
+
+    % Estimate the error at each observation time
     operations=12*size(generator,1)^3;
     gamma=operations*eps/(1-operations*eps);
     bounds=2*parameters.times(:)*(aux.eigen_residual+aux.hamiltonian_bound)+...
            4*aux.orthogonality_residual+...
            gamma*(1+parameters.times(:)*norm(generator,'fro'));
+
+    % Convert state error to output units
     if density
         scale=ones(1,spin_system.cce.observed_dimension^2);
     else
@@ -275,6 +345,7 @@ if coherent
         end
     end
     aux.abs_error_bound=bounds.*scale;
+
 end
 
 % Every requested elapsed time starts from the same prepared density matrix
@@ -282,59 +353,104 @@ for n=1:numel(parameters.times)
 
     % Propagate the original state to this elapsed time
     if coherent
+
+        % Act with the coherent Hilbert propagator
         if parameters.times(n)==0
             rho=rho0;
         else
             u=vectors*diag(exp(-1i*energies*parameters.times(n)))*vectors';
             rho=u*rho0*u';
         end
+
     elseif liouville
+
+        % Select full-propagator or exponential-action Liouville evolution
         if isfield(parameters.cce,'propagator')&&...
            strcmp(parameters.cce.propagator,'stock')
+
+            % Apply the full propagator
             rho=propagator(engine,generator,parameters.times(n))*rho0;
+
         else
+
+            % Apply the exponential action, sparse without projection or jumps
             action=generator;
             if ~projected_me&&(~isfield(parameters,'bath_jumps')||isempty(parameters.bath_jumps))
                 action=sparse(action);
             end
             rho=step(engine,action,rho0,parameters.times(n));
+
         end
+
     elseif isempty(events)
+
+        % Evolve the projected coherence
         [rho,bound]=cce_evolution(spin_system,generator,[],rho0,parameters.times(n),1,'final');
         aux.abs_error_bound(n)=bound*scale;
+
     else
+
+        % Propagate across the declared drives
         if segmented
+
+            % Start from the prepared density
             rho=rho0;
             scale=0;
             for k=1:numel(segments.durations{n})
+
+                % Apply the segment evolution and pulse, tracking roundoff
                 ham=segments.hamiltonians{n}{k};
                 dt=segments.durations{n}(k);
                 pulse_prop=segments.pulses{n}{k}*expm(-1i*dt*ham);
                 rho=pulse_prop*rho*pulse_prop';
                 scale=scale+1+abs(dt)*norm(full(ham),2);
+
             end
+
+            % Convert the accumulated scale to a bound
             bound=16*spin_system.cce.dimension^3*eps*scale;
+
         else
+
+            % Stream finite drive intervals
             [rho,bound]=driven_evolution(spin_system,generator,rho0,parameters.times(n),...
                                         events,starts(:,n),drives);
+
         end
+
+        % Scale the bound for the requested observations
         if controlled
+
+            % Choose density or signal error units
             if density
+
+                % Store the density bound
                 aux.abs_error_bound(n,:)=bound;
+
             else
+
+                % Scale by the receiver norms
                 norms=cellfun(@(detector)norm(full(detector),2),detectors(:).');
                 if meta.normalized
                     norms=norms./abs(reference);
                 end
                 aux.abs_error_bound(n,:)=bound*norms;
+
             end
+
         elseif driven_liouville
+
+            % Scale the Liouville estimate
             aux.abs_error_bound(n,:)=bound*scale;
+
         end
+
     end
 
     % Trace out the bath before applying observed-spin detection
     if density||~iscell(H)
+
+        % Trace out the bath and keep the reduced density for controlled runs
         dc=spin_system.cce.observed_dimension;
         db=spin_system.cce.bath_dimension;
         blocks=reshape(full(rho),[db dc db dc]);
@@ -343,10 +459,19 @@ for n=1:numel(parameters.times)
         if controlled
             aux.density(:,:,n)=observed;
         end
+
+        % Record the density or the detector signal
         if density
+
+            % Return the vectorised density
             answer(n,:)=observed(:).';
+
         else
+
+            % Evaluate each observed-spin detector
             for k=1:numel(detectors)
+
+                % Project onto the selected transition or contract the detector
                 if selected
                     value=exp(-1i*meta.receiver_phase)*(meta.transition.alpha'*observed*meta.transition.beta);
                 else
@@ -354,20 +479,31 @@ for n=1:numel(parameters.times)
                     detector=detector(1:db:end,1:db:end);
                     value=trace(detector'*observed);
                 end
+
+                % Normalise and record the signal
                 if meta.normalized
                     value=value/reference(k);
                 end
                 answer(n,k)=value;
+
             end
+
         end
+
     else
+
+        % Evaluate the projected bath trace for each detector
         for k=1:numel(detectors)
+
+            % Contract the detector with the propagated coherence
             value=conj(detectors{k}(1))*trace(reshape(rho,spin_system.cce.bath_dimension,[]));
             if meta.normalized
                 value=value/reference(k);
             end
             answer(n,k)=value;
+
         end
+
     end
 
 end
@@ -385,6 +521,8 @@ boundaries=unique([0;total;starts(starts>0&starts<total);stops(stops>0&stops<tot
 if coherent
     boundaries=[0;boundaries];
 end
+
+% Propagate across drive intervals and accumulate the arithmetic error scale
 for k=1:numel(boundaries)-1
 
     % Add simultaneously active drives without changing multiplication order
@@ -396,6 +534,8 @@ for k=1:numel(boundaries)-1
     for n=reshape(active,1,[])
         generator=generator+drives{n};
     end
+
+    % Apply the interval evolution and accumulate its error scale
     if coherent
         propagator=eye(size(generator))*expm(-1i*(right-left)*generator);
         rho=propagator*rho*propagator';
@@ -406,6 +546,8 @@ for k=1:numel(boundaries)-1
     end
 
 end
+
+% Return the Hilbert or Liouville estimate
 if coherent
     bound=16*system.cce.dimension^3*eps*scale;
 else

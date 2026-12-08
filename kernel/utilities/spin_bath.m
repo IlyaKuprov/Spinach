@@ -46,43 +46,72 @@ end
 
 % Construct deterministic candidate positions
 switch s.mode
+
     case 'explicit'
+
+        % Use the supplied Cartesian sites
         xyz=s.coordinates_A;
         origin=1:size(xyz,1);
+
     case 'lattice'
+
+        % Enumerate lattice translations
         [x,y,z]=ndgrid(0:s.repeats(1)-1,0:s.repeats(2)-1,0:s.repeats(3)-1);
         shifts=[x(:) y(:) z(:)];
         xyz=zeros(0,3);
         origin=[];
+
+        % Replicate each fractional site in every translated cell
         for n=1:size(shifts,1)
             xyz=[xyz;(s.fractional+shifts(n,:))*s.cell_A]; %#ok<AGROW>
             origin=[origin 1:size(s.fractional,1)]; %#ok<AGROW>
         end
+
     case 'random'
+
+        % Measure the active dimensions of the packing region
         span=diff(s.bounds_A,1,1);
         active=span>0;
         measure=prod(span(active)*1e-10);
+
+        % Determine the requested number of sites
         if isfield(s,'count'), count=s.count;
         else
             count=round(s.density*measure);
         end
+
+        % Allocate the packing array and initialise counters
         xyz=zeros(count,3);
         accepted=0;
         attempts=0;
+
+        % Draw candidate positions until the bath is full or attempts run out
         while accepted<count&&attempts<s.max_attempts
+
+            % Draw a trial position within the bounds
             candidate=s.bounds_A(1,:)+rand(stream,1,3).*span;
             attempts=attempts+1;
+
+            % Reject candidates inside the exclusion distance
             if isfield(s,'exclusion_A')&&accepted>0&&...
                any(vecnorm(xyz(1:accepted,:)-candidate,2,2)<s.exclusion_A)
                 continue;
             end
+
+            % Store the accepted position
             accepted=accepted+1;
             xyz(accepted,:)=candidate;
+
         end
+
+        % Require the requested number of sites
         if accepted<count
             error('spin_bath:packing','Random packing attempt ceiling reached.');
         end
+
+        % Use a common origin index for random sites
         origin=ones(1,count);
+
 end
 
 % Expand site properties and preserve pre-deletion identities
@@ -92,6 +121,8 @@ if isscalar(species), species=repmat(species,1,numel(ids));
 elseif numel(species)~=numel(ids)
     species=species(origin);
 end
+
+% Expand occupancies to individual sites
 prob=[];
 if isfield(s,'occupancy')
     prob=s.occupancy;
@@ -118,18 +149,27 @@ if isfield(s,'remove_ids')
     keep=~ismember(ids,s.remove_ids);
 end
 if isfield(s,'selection')
+
+    % Find the distance from each site to its nearest selection centre
     nearest=inf(numel(ids),1);
     for n=1:size(s.selection.centres_A,1)
         nearest=min(nearest,vecnorm(xyz-s.selection.centres_A(n,:),2,2));
     end
+
+    % Apply the shell limits
     keep=keep&(nearest.'>=s.selection.inner_A)&(nearest.'<=s.selection.outer_A);
+
 end
+
+% Restrict site data to the selection
 ids=ids(keep);
 xyz=xyz(keep,:);
 species=species(keep);
 if ~isempty(prob)
     prob=prob(keep,:);
 end
+
+% Reject coincident retained sites
 if size(unique(xyz,'rows'),1)~=size(xyz,1)
     error('spin_bath:duplicates','Duplicate positions.');
 end
@@ -137,26 +177,45 @@ end
 % Construct weighted isotopologues before choosing a physical realisation
 configs=struct('ids',{},'isotopes',{},'weight',{},'multiplicities',{});
 if isfield(s,'configurations')
+
+    % Restrict each supplied configuration to the selected sites
     for n=1:numel(s.configurations)
         names=s.configurations(n).isotopes(keep);
         configs(n)=configuration(ids,names,s.configurations(n).weight);
     end
+
 elseif isfield(s,'isotopologues')
+
+    % Require probabilities for isotopologue construction
     if isempty(prob)
         error('Isotopologue enumeration requires occupancy.');
     end
+
+    % Select the enumeration or sampling procedure
     options=s.isotopologues;
     if strcmp(options.mode,'enumerate')
+
+        % Start with an empty configuration of unit weight
         states={cell(1,0)};
         weights=1;
+
+        % Extend the configurations by one site at a time
         for n=1:numel(ids)
+
+            % Select the isotope and vacancy choices with nonzero probability
             p=[prob(n,:) 1-sum(prob(n,:))];
             choices=find(p>0);
+
+            % Enforce the configuration limit before extending the states
             if numel(states)*numel(choices)>options.max_configurations
                 error('spin_bath:configurations','Enumeration ceiling reached.');
             end
+
+            % Prepare to collect the extended configurations and their weights
             next={};
             next_weights=[];
+
+            % Extend each configuration by every allowed choice and weight it
             for a=1:numel(states)
                 for b=choices
                     labels=[s.species {''}];
@@ -164,25 +223,39 @@ elseif isfield(s,'isotopologues')
                     next_weights(end+1)=weights(a)*p(b); %#ok<AGROW>
                 end
             end
+
+            % Advance to the extended configurations
             states=next;
             weights=next_weights;
+
         end
+
     else
+
+        % Allocate equally weighted samples
         states=cell(1,options.count);
         weights=ones(1,options.count)/options.count;
+
+        % Draw independent site occupations for each sample
         for n=1:options.count
             states{n}=draw(prob,s.species,stream);
         end
+
     end
+
+    % Store the occupied sites and their multiplicities
     for n=1:numel(states)
         configs(n)=configuration(ids,states{n},weights(n));
     end
+
 end
 
 % Sample occupancy only for a requested single physical realisation
 if ~isempty(prob)&&isempty(configs)
     species=draw(prob,s.species,stream);
 end
+
+% Select the physical species and occupied sites
 if ~isempty(configs)
     chosen=configs(1);
     active=ismember(ids,chosen.ids);
@@ -191,6 +264,8 @@ else
     active=~cellfun(@isempty,species);
     species=species(active);
 end
+
+% Preserve candidate identities before selecting occupied sites
 candidate_ids=ids;
 candidate_xyz=xyz;
 ids=ids(active);
@@ -199,39 +274,77 @@ xyz=xyz(active,:);
 % Translate the selected realisation to native Spinach inputs
 added_inter.coordinates=mat2cell(xyz,ones(size(xyz,1),1),3).';
 if isfield(s,'tensors_Hz')
+
+    % Allocate native Zeeman tensors for the retained sites
     added_inter.zeeman.matrix=cell(1,numel(ids));
+
+    % Convert each rotated tensor to native units
     for n=1:numel(ids)
+
+        % Select the original site tensor and rotate it
         tensor=s.tensors_Hz(:,:,ids(n));
         tensor=rotation*tensor*rotation.';
 
         % Invert create's native Zeeman convention for the total Hz tensor
         frequency=-spin(species{n})*s.magnetic;
+
+        % Choose the Zeeman tensor conversion by base frequency and spin type
         if frequency==0
+
+            % Reject a nonzero tensor at zero base frequency, else store zero
             if any(tensor,'all')
                 error('spin_bath:zero_field','Nonzero local Hz tensors require a nonzero magnetic field.');
             end
             added_inter.zeeman.matrix{n}=zeros(3);
+
         elseif species{n}(1)=='E'
+
+            % Convert the electron tensor using the free-electron g factor
             constants=tolerances(struct('sys',struct('output','hush','enable',{{}})),struct());
             added_inter.zeeman.matrix{n}=2*pi*tensor*constants.tols.freeg/frequency;
+
         else
+
+            % Convert the nuclear Zeeman tensor to a native shift tensor in ppm
             added_inter.zeeman.matrix{n}=1e6*(2*pi*tensor/frequency-eye(3));
+
         end
+
     end
+
+    % Record Hz as the source unit in the generated Zeeman metadata
     added_inter.zeeman.units='Hz';
+
 end
+
+% Construct requested pair interactions
 if isfield(s,'pairs_Hz')
+
+    % Allocate the generated coupling table
     added_inter.coupling.matrix=cell(numel(ids),numel(ids));
+
+    % Match specified pairs against the retained sites
     for n=1:numel(s.pairs_Hz)
+
+        % Locate both members of the pair
         [present,index]=ismember(s.pairs_Hz(n).ids,ids);
+
+        % Store a rotated tensor only for retained pairs
         if all(present)
+
+            % Expand scalar couplings to isotropic tensors
             tensor=s.pairs_Hz(n).tensor;
             if isscalar(tensor)
                 tensor=tensor*eye(3);
             end
+
+            % Rotate into the specified frame
             added_inter.coupling.matrix{index(1),index(2)}=rotation*tensor*rotation.';
+
         end
+
     end
+
 end
 
 % Return explicit provenance, occupancy, and immutable physical group labels
@@ -248,15 +361,24 @@ bath.configuration_selection=1;
 if isempty(configs)
     bath.configuration_selection=[];
 end
+
+% Record the retained groups and native units
 bath.groups=num2cell(ids);
 bath.units=struct('coordinates','angstrom','couplings','Hz');
 if isfield(s,'groups')
+
+    % Intersect the specified groups with the retained IDs
     bath.groups=cellfun(@(g)intersect(g,ids,'stable'),s.groups(:).','UniformOutput',false);
     bath.groups=bath.groups(~cellfun(@isempty,bath.groups));
+
+    % Require the clipped groups to partition the retained site IDs
     if ~isequal(sort([bath.groups{:}]),ids)
         error('Groups must partition retained IDs.');
     end
+
 end
+
+% Record the realised density for random baths
 if strcmp(s.mode,'random')
     bath.measure_SI=measure;
     bath.dimension=s.dimension;
@@ -267,11 +389,15 @@ end
 if ~isfield(sys,'isotopes')
     sys.isotopes=cell(1,0);
 end
+
+% Append isotope and label entries
 count=numel(sys.isotopes);
 sys.isotopes=[sys.isotopes species];
 if isfield(sys,'labels')
     sys.labels=[sys.labels species];
 end
+
+% Append coordinates in native input units
 if count==0
     inter.coordinates=cell(1,0);
 end
@@ -279,50 +405,79 @@ inter.coordinates=[inter.coordinates added_inter.coordinates];
 
 % Preserve create's electron fallback when introducing a Zeeman declaration
 if count>0&&~isfield(inter,'zeeman')&&~isfield(inter,'suscept')&&isfield(added_inter,'zeeman')
+
+    % Allocate Zeeman slots for the existing sites
     constants=tolerances(struct('sys',struct('output','hush','enable',{{}})),struct());
     inter.zeeman.matrix=cell(1,count);
+
+    % Set free-electron tensors for existing electrons
     for k=1:count
         if sys.isotopes{k}(1)=='E'
             inter.zeeman.matrix{k}=constants.tols.freeg*eye(3);
         end
     end
+
 end
 
 % Preserve standalone electron frequencies when extending an existing declaration
 if ~isfield(added_inter,'zeeman')&&(isfield(inter,'zeeman')||isfield(inter,'suscept'))&&...
    any(cellfun(@(isotope)isotope(1)=='E',species))
+
+    % Allocate Zeeman slots for the appended sites
     constants=tolerances(struct('sys',struct('output','hush','enable',{{}})),struct());
     added_inter.zeeman.matrix=cell(1,numel(species));
+
+    % Set free-electron tensors for appended electrons
     for k=1:numel(species)
         if species{k}(1)=='E'
             added_inter.zeeman.matrix{k}=constants.tols.freeg*eye(3);
         end
     end
+
 end
 
 % Extend native interaction tables and insert only the generated block
 names={'zeeman','coupling'};
 for n=1:numel(names)
+
+    % Select the interaction table to extend
     name=names{n};
     if ~isfield(inter,name)&&~isfield(added_inter,name)
         continue;
     end
+
+    % Create missing interaction structures
     if ~isfield(inter,name)
         inter.(name)=struct();
     end
     if ~isfield(added_inter,name)
         added_inter.(name)=struct();
     end
+
+    % Collect all fields from both declarations
     fields=union(fieldnames(inter.(name)),fieldnames(added_inter.(name)));
+
+    % Merge the declared fields
     for k=1:numel(fields)
+
+        % Select the current field
         field=fields{k};
+
+        % Handle non-cell metadata separately
         if isfield(added_inter.(name),field)&&~iscell(added_inter.(name).(field))
+
+            % Reject conflicting native metadata
             if isfield(inter.(name),field)&&~isequal(inter.(name).(field),added_inter.(name).(field))
                 error('spin_bath:ownership','Generated metadata conflicts with existing native input.');
             end
+
+            % Copy generated metadata without resizing it
             inter.(name).(field)=added_inter.(name).(field);
             continue;
+
         end
+
+        % Retrieve or initialise the existing site entries
         if isfield(inter.(name),field)
             old=inter.(name).(field);
         elseif strcmp(name,'zeeman')
@@ -330,36 +485,62 @@ for n=1:numel(names)
         else
             old=cell(count);
         end
+
+        % Skip fields without site-indexed cells
         if ~iscell(old)
             continue;
         end
+
+        % Build the extended one-site or pair table
         if strcmp(name,'zeeman')
+
+            % Copy the original one-site entries
             table=cell(1,numel(sys.isotopes));
             table(1:count)=old;
+
+            % Append the generated one-site entries
             if isfield(added_inter.(name),field)
                 table(count+1:end)=added_inter.(name).(field);
             end
+
         else
+
+            % Copy the original pair block
             table=cell(numel(sys.isotopes),numel(sys.isotopes));
             table(1:count,1:count)=old;
+
+            % Insert the generated pair block
             if isfield(added_inter.(name),field)
                 table(count+1:end,count+1:end)=added_inter.(name).(field);
             end
+
         end
+
+        % Store the merged table
         inter.(name).(field)=table;
+
     end
+
 end
 
 % Leave new sites empty in native giant-spin coefficient and Euler tables
 if ~isempty(species)&&isfield(inter,'giant')&&all(isfield(inter.giant,{'coeff','euler'}))
+
+    % Extend both giant-spin tables
     for field={'coeff','euler'}
+
+        % Read and reshape the existing entries if necessary
         table=inter.giant.(field{1});
         if ~isvector(table)
             table=table(:);
         end
+
+        % Append empty slots for the generated sites
         table{end+numel(species)}=[];
         inter.giant.(field{1})=table;
+
     end
+
 end
 
 % Keep candidate labels and physical indices distinct after occupancy draws
@@ -374,8 +555,12 @@ end
 
 % Draw each categorical site independently, including explicit vacancies
 function names=draw(prob,species,stream)
+
+% Allocate the site labels and include the vacancy option
 names=cell(1,size(prob,1));
 labels=[species {''}];
+
+% Sample one label per site
 for k=1:size(prob,1)
     choice=find(rand(stream)<cumsum([prob(k,:) 1-sum(prob(k,:))]),1);
     names{k}=labels{choice};
@@ -385,10 +570,14 @@ end
 
 % Preserve the actual Hilbert dimension of every occupied isotopic species
 function item=configuration(ids,names,weight)
+
+% Record occupied sites and the configuration weight
 active=~cellfun(@isempty,names);
 item.ids=ids(active);
 item.isotopes=names(active);
 item.weight=weight;
+
+% Allocate and fill the spin multiplicities
 item.multiplicities=zeros(size(item.ids));
 for k=1:numel(item.ids)
     [~,item.multiplicities(k)]=spin(item.isotopes{k});
@@ -683,5 +872,4 @@ if isfield(s,'configurations')&&strcmp(s.mode,'lattice')&&prod(s.repeats)>1
     error('Joint isotopologues require explicit sites, not implicit lattice replication.');
 end
 end
-
 

@@ -85,6 +85,8 @@ end
 
 % Serialise each independent dataset
 for n=1:numel(data.blocks)
+
+    % Open the block with its title and data type
     block=data.blocks{n};
     lines=[lines; record('TITLE',block.title); record('JCAMP-DX','5.01');...
            record('DATA TYPE',block.type)]; %#ok<AGROW>
@@ -100,6 +102,8 @@ for n=1:numel(data.blocks)
     else
         data_class='XYPOINTS';
     end
+
+    % Write the class label and ownership records
     class_label=data_class;
     if strcmp(data_class,'PEAK ASSIGNMENTS')&&startsWith(block.type,'NMR'), class_label='ASSIGNMENTS'; end
     lines=[lines; record('DATA CLASS',class_label); record('ORIGIN',data.origin);...
@@ -108,16 +112,25 @@ for n=1:numel(data.blocks)
 
     % Preserve caller-supplied experiment and sample records
     for k=1:size(block.metadata,1)
+
+        % Format numeric NMR delay pairs
         value=block.metadata{k,2};
         if startsWith(block.type,'NMR')&&strcmpi(regexprep(block.metadata{k,1},'[ _/-]',''),'.DELAY')&&isnumeric(value)
             value=['(' strjoin(arrayfun(@number,value(:)','UniformOutput',false),', ') ')'];
         end
+
+        % Append the metadata record
         lines=[lines; record(block.metadata{k,1},value)]; %#ok<AGROW>
+
     end
 
     % Write general NTUPLES or split a complex trace into its two components
     if strcmp(data_class,'NTUPLES')
+
+        % Construct page descriptors for complex traces
         if ~isfield(block,'variables')
+
+            % Describe the abscissa, components, and page index
             block.variables=struct('name',{'X','REAL','IMAGINARY','PAGE NUMBER'},...
                                    'symbol',{'X','R','I','N'},...
                                    'type',{'INDEPENDENT','DEPENDENT','DEPENDENT','PAGE'},...
@@ -125,13 +138,19 @@ for n=1:numel(data.blocks)
             block.pages=struct('x',{block.x,block.x},'y',{real(block.y),imag(block.y)},...
                                'xvar',{'X','X'},'yvar',{'R','I'},...
                                'coordinates',{{'N',1},{'N',2}});
+
+            % Apply caller-supplied axis names
             if isfield(block,'xname'), block.variables(1).name=block.xname; end
             if isfield(block,'yname')
                 block.variables(2).name=[block.yname '/REAL'];
                 block.variables(3).name=[block.yname '/IMAGINARY'];
             end
+
         end
+
+        % Append the tuple records
         lines=[lines; tuple_records(block)]; %#ok<AGROW>
+
     else
 
         % Write the common two-variable attributes
@@ -142,11 +161,15 @@ for n=1:numel(data.blocks)
                record('MINX',min(x)); record('MAXX',max(x))]; %#ok<AGROW>
         if isfield(block,'xname'), lines=[lines; record('XLABEL',block.xname)]; end %#ok<AGROW>
         if isfield(block,'yname'), lines=[lines; record('YLABEL',block.yname)]; end %#ok<AGROW>
+
+        % Select available ordinate values
         if isfield(block,'peaks')
             if isfield(block.peaks,'y'), y=block.peaks.y; else, y=[]; end
         else
             y=block.y;
         end
+
+        % Write the ordinate statistics
         if ~isempty(y)
             lines=[lines; record('FIRSTY',y(1)); record('MINY',min(y,[],'omitnan'));...
                    record('MAXY',max(y,[],'omitnan'))]; %#ok<AGROW>
@@ -154,8 +177,13 @@ for n=1:numel(data.blocks)
 
         % Write samples or a peak table without changing their order
         if ~isfield(block,'peaks')
+
+            % Append the sampled trace
             lines=[lines; table_records(x,y,'X','Y',data_class,data_class)]; %#ok<AGROW>
+
         else
+
+            % Construct the peak table descriptor
             peaks=block.peaks; symbols='X';
             if isfield(peaks,'y'), symbols=[symbols 'Y']; end %#ok<AGROW>
             if isfield(peaks,'multiplicity'), symbols=[symbols 'M']; end %#ok<AGROW>
@@ -164,43 +192,72 @@ for n=1:numel(data.blocks)
             if strcmp(data_class,'PEAK TABLE')&&startsWith(block.type,'NMR'), symbols=[symbols '..' symbols]; end %#ok<AGROW>
             lines=[lines; record(data_class,['(' symbols ')'])]; %#ok<AGROW>
             if isfield(peaks,'method'), lines=[lines; cellfun(@(s)['$$ ' s],wrap_record(peaks.method,77,0),'UniformOutput',false)]; end %#ok<AGROW>
+
+            % Write one row per peak
             for k=1:numel(peaks.x)
+
+                % Collect the values for this peak
                 values={number(peaks.x(k))};
                 if isfield(peaks,'y'), values{end+1}=number(peaks.y(k)); end %#ok<AGROW>
                 if isfield(peaks,'multiplicity'), values{end+1}=peaks.multiplicity{k}; end %#ok<AGROW>
                 if isfield(peaks,'width'), values{end+1}=number(peaks.width(k)); end %#ok<AGROW>
+
+                % Format assigned and unassigned rows
                 if isfield(peaks,'assignment')
                     values{end+1}=['<' peaks.assignment{k} '>']; %#ok<AGROW>
                     row=['(' strjoin(values,', ') ')'];
                 else
                     row=strjoin(values,', ');
                 end
+
+                % Wrap the peak row to 80 characters and append it
                 lines=[lines; wrap_record(row,80,0)]; %#ok<AGROW>
+
             end
+
         end
+
     end
+
+    % Close the independent dataset
     lines=[lines; record('END','')]; %#ok<AGROW>
+
 end
+
+% Close the LINK dataset and assemble the text
 if numel(data.blocks)>1, lines=[lines; record('END','')]; end
 text=[strjoin(lines',char([13 10])) char([13 10])];
 
 % Replace the destination only after the complete file has been written
 if isfield(data,'filename')
+
+    % Open a temporary file in the destination folder
     folder=fileparts(data.filename);
     if isempty(folder), folder=pwd; end
     temporary=tempname(folder); file_id=fopen(temporary,'w');
     if file_id<0, error('cannot open a temporary JCAMP file.'); end
+
+    % Guard the write and replacement
     try
+
+        % Write and close the temporary file
         written=fwrite(file_id,text,'char');
         status=fclose(file_id); file_id=-1;
         if written~=numel(text)||status~=0, error('could not write the complete JCAMP file.'); end
+
+        % Install the completed file
         [success,message]=movefile(temporary,data.filename,'f');
         if ~success, error('could not replace the JCAMP file: %s',message); end
+
     catch exception
+
+        % Clean up the temporary file and rethrow the original exception
         if file_id>=0, fclose(file_id); end
         if isfile(temporary), delete(temporary); end
         rethrow(exception);
+
     end
+
 end
 
 end
@@ -213,24 +270,43 @@ variables=block.variables; pages=block.pages;
 count=numel(variables); dimensions=zeros(1,count);
 first=zeros(1,count); last=zeros(1,count); low=zeros(1,count); high=zeros(1,count);
 for n=1:count
+
+    % Initialise sample, fixed-coordinate, and dimension accumulators
     values={}; coords=[]; dimension=0;
+
+    % Locate the variable on each page
     for k=1:numel(pages)
+
+        % Collect axis, ordinate, or fixed-coordinate values
         if strcmp(variables(n).symbol,pages(k).xvar)
+
+            % Record the sampled abscissae
             values{end+1}=double(pages(k).x); dimension=max(dimension,numel(pages(k).x)); %#ok<AGROW>
+
         elseif strcmp(variables(n).symbol,pages(k).yvar)
+
+            % Record the sampled ordinates
             values{end+1}=double(pages(k).y); dimension=max(dimension,numel(pages(k).y)); %#ok<AGROW>
+
         else
+
+            % Find the fixed coordinate for this variable
             idx=strcmp(variables(n).symbol,pages(k).coordinates(:,1));
             if any(idx)
                 coords(end+1)=pages(k).coordinates{idx,2}; %#ok<AGROW>
                 values{end+1}=double(pages(k).coordinates{idx,2}); %#ok<AGROW>
             end
+
         end
+
     end
+
+    % Determine the dimension and extrema
     sample=vertcat(values{:});
     if dimension==0, dimensions(n)=numel(unique(coords)); else, dimensions(n)=dimension; end
     first(n)=sample(1); last(n)=sample(end);
     low(n)=min(sample,[],'omitnan'); high(n)=max(sample,[],'omitnan');
+
 end
 
 % Write the NTUPLES attribute table with lossless AFFN scale factors
@@ -244,11 +320,17 @@ lines=[record('NTUPLES',block.type); record('VAR_NAME',strjoin({variables.name},
 
 % Preserve page coordinates, point counts, and unequal sampling
 for n=1:numel(pages)
+
+    % Format the fixed page coordinates as symbol-value pairs
     page=pages(n); coords=cell(size(page.coordinates,1),1);
     for k=1:numel(coords)
         coords{k}=[page.coordinates{k,1} '=' number(page.coordinates{k,2})];
     end
+
+    % Write the page header
     lines=[lines; record('PAGE',strjoin(coords,', ')); record('NPOINTS',numel(page.x))]; %#ok<AGROW>
+
+    % Select an incremental or explicit table
     xidx=find(strcmp(page.xvar,{variables.symbol})); yidx=strcmp(page.yvar,{variables.symbol});
     if numel(page.x)>1&&isfinite(page.y(1))&&isfinite(first(yidx))&&numel(page.x)==dimensions(xidx)&&...
        page.x(1)==first(xidx)&&page.x(end)==last(xidx)&&...
@@ -257,8 +339,13 @@ for n=1:numel(pages)
     else
         data_class='XYPOINTS';
     end
+
+    % Append the tabulated page
     lines=[lines; table_records(page.x,page.y,page.xvar,page.yvar,data_class,'DATA TABLE')]; %#ok<AGROW>
+
 end
+
+% Close the NTUPLES record
 lines=[lines; record('END NTUPLES',block.type)];
 
 end
@@ -272,6 +359,8 @@ if strcmp(data_class,'XYDATA')
 else
     descriptor=['(' xvar yvar '..' xvar yvar ')'];
 end
+
+% Qualify the descriptor for a tuple page
 if strcmp(label,'DATA TABLE')
     if strcmp(data_class,'XYDATA'), descriptor=[descriptor ', XYDATA']; else, descriptor=[descriptor ', PROFILE']; end
 end
@@ -309,11 +398,18 @@ function lines=record(label,value)
 
 % Convert numeric vectors into comma-separated AFFN values
 if isnumeric(value)
+
+    % Omit unavailable scalars
     if isscalar(value)&&isnan(value), lines=cell(0,1); return; end
+
+    % Format the entries of the numeric vector
     values=arrayfun(@number,value(:)','UniformOutput',false);
     values(isnan(value(:)'))={''};
     value=strjoin(values,', ');
+
 end
+
+% Write the labelled record and any continuations
 if ischar(value), value={value}; end
 prefix=['##' upper(label) '='];
 lines=wrap_record([prefix value{1}],80,numel(prefix));
@@ -327,13 +423,21 @@ function lines=wrap_record(value,limit,protected)
 % Continuation records have no label prefix
 lines={};
 while numel(value)>limit
+
+    % Find the last available break outside the label
     split=find(value(1:limit)==' '&(1:limit)>protected,1,'last');
     if isempty(split)&&protected>0
+
+        % Emit the protected prefix on its own line
         lines{end+1,1}=value(1:protected); value=value(protected+1:end); protected=0; %#ok<AGROW>
         continue;
+
     end
+
+    % Reject unsplittable tokens and emit the next line
     if isempty(split), error('a JCAMP token exceeds the available record width.'); end
     lines{end+1,1}=value(1:split-1); value=value(split+1:end); protected=0; %#ok<AGROW>
+
 end
 lines{end+1,1}=value;
 

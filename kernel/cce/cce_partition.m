@@ -12,11 +12,12 @@
 %   patch_atol, patch_rtol, pilot_configs, heldout_configs, max_rounds,
 %   and max_probes. Explicit groups, expansion, and order are CCE options,
 %   not partition fields.
+%   pulse_sequence - experiment function handle passed to cce_evaluate
 %
 % Outputs:
 %
-%   partition - frozen groups and IDs, group-level graph/order metadata, and
-%   pilot/validation diagnostics.
+%   partition - frozen groups of physical IDs, group dimensions, completion
+%               flag, partition mode, and pilot/validation diagnostics.
 %
 % See also cce_clusters, cce_graph.
 % Reference: https://doi.org/10.1103/PhysRevB.110.L220302
@@ -39,13 +40,19 @@ if isfield(parameters.cce,'groups')&&~isempty(parameters.cce.groups)
 end
 [~,order]=sort(cellfun(@min,groups));
 groups=groups(order);
+
+% Initialise partition diagnostics
 diagnostics=struct('probes',0,'rounds',0,'reason','',...
                    'pilot_error',[],'heldout_error',[]);
 complete=true;
 
 % Merge strongest inter-group edges with physical-ID tie breaking
 if strcmp(p.mode,'coupling')
+
+    % Repeat until no admissible edge remains
     while true
+
+        % Map bath sites to their current groups
         edges=zeros(0,4);
         [~,sites]=ismember([groups{:}],ids);
         ng=numel(groups);
@@ -53,34 +60,52 @@ if strcmp(p.mode,'coupling')
         for k=1:ng
             vertices{k}=repmat(k,size(groups{k}));
         end
+
+        % Find coupled group pairs from the sparse site membership map
         group=sparse(sites,[vertices{:}],1,numel(ids),ng);
         [left,right]=find(triu(group.'*spones(graph.pair_norm)*group,1));
         for k=1:numel(left)
+
+            % Identify the two groups joined by this edge
             a=left(k);
             b=right(k);
             if dimension([groups{a} groups{b}],ids,dims)<=p.max_dimension
+
+                % Score the admissible merge by its inter-group coupling norm
                 [~,ia]=ismember(groups{a},ids);
                 [~,ib]=ismember(groups{b},ids);
                 strength=norm(graph.pair_norm(ia,ib),'fro');
                 edges(end+1,:)=[-strength min(groups{a}) a b]; %#ok<AGROW>
+
             end
+
         end
+
+        % Stop merging when no coupled pair fits the dimension limit
         if isempty(edges)
             break;
         end
+
+        % Merge the strongest admissible pair
         edges=sortrows(edges,[1 2 4]);
         a=edges(1,3);
         b=edges(1,4);
         groups{a}=sort([groups{a} groups{b}]);
         groups(b)=[];
+
     end
+
 end
 
 % Assign farthest-first spatial seeds subject to exact Hilbert capacities
 if strcmp(p.mode,'spatial')&&~isempty(ids)
+
+    % Start the seed list at the first site
     xyz=vertcat(spin_system.inter.coordinates{positions});
     seeds=1;
     for k=2:p.group_count
+
+        % Find the site farthest from its nearest seed
         distance=inf(numel(ids),1);
         for j=seeds
             distance=min(distance,sum((xyz-xyz(j,:)).^2,2));
@@ -88,12 +113,17 @@ if strcmp(p.mode,'spatial')&&~isempty(ids)
         distance(seeds)=-inf;
         [~,next]=max(distance);
         seeds(end+1)=next; %#ok<AGROW>
+
     end
+
+    % Initialise each group with its seed
     groups=cell(1,p.group_count);
     for k=1:p.group_count
         groups{k}=ids(seeds(k));
     end
     for k=setdiff(1:numel(ids),seeds,'stable')
+
+        % Try seeds in order of increasing distance
         [~,order]=sort(sum((xyz(seeds,:)-xyz(k,:)).^2,2));
         placed=false;
         for g=order.'
@@ -103,19 +133,32 @@ if strcmp(p.mode,'spatial')&&~isempty(ids)
                 break;
             end
         end
+
+        % Reject a site that fits within none of the spatial groups
         if ~placed
             error('cce_partition:capacity','Spatial group capacity is insufficient.');
         end
+
     end
 
     % Accept only strict centroid-objective improvements within the swap budget
     for r=1:p.max_rounds
+
+        % Evaluate the current grouping before testing swaps
         improved=false;
         old=spatial_objective(groups,ids,xyz);
         for a=1:numel(groups)
+
+            % Visit partner groups after the first group
             for b=a+1:numel(groups)
+
+                % Test exchanges between the two groups
                 for x=groups{a}
+
+                    % Pair this site with each site in the other group
                     for y=groups{b}
+
+                        % Construct the partition after exchanging two sites
                         candidate=groups;
                         candidate{a}=sort([setdiff(groups{a},x) y]);
                         candidate{b}=sort([setdiff(groups{b},y) x]);
@@ -125,28 +168,44 @@ if strcmp(p.mode,'spatial')&&~isempty(ids)
                             improved=true;
                             break;
                         end
+
                     end
+
+                    % Stop testing sites after an accepted swap
                     if improved
                         break;
                     end
+
                 end
+
+                % Stop testing partner groups after accepting a swap
                 if improved
                     break;
                 end
+
             end
+
+            % End the search for this round after a swap
             if improved
                 break;
             end
+
         end
+
+        % Record the round and stop if no swap improved the objective
         diagnostics.rounds=r;
         if ~improved
             break;
         end
+
     end
+
+    % Flag the round ceiling after a successful last swap
     if improved
         complete=false;
         diagnostics.reason='spatial_iteration_ceiling';
     end
+
 end
 
 % Run optional fixed-pilot adaptation before freezing the production partition
@@ -163,23 +222,35 @@ if adaptive&&complete
         error('cce_partition:memory',...
               'Pilot and held-out configurations exceed sys.tols.cce_mem.');
     end
+
+    % Measure the pilot error for the initial groups
     [objective,errors,used,valid]=patches(groups,p.pilot_configs,0);
     diagnostics.probes=used;
     diagnostics.pilot_error=errors;
     complete=valid&&objective<=1;
     for r=1:p.max_rounds
+
+        % Stop adaptation if the pilot criterion is met or the probe is invalid
         if complete||~valid
             break;
         end
+
+        % Initialise the best candidate for this round
         best=objective;
         accepted=false;
         selected=groups;
         selected_errors=errors;
         for a=1:numel(groups)
+
+            % Visit each later group as a merge partner
             for b=a+1:numel(groups)
+
+                % Skip merges that exceed the capacity
                 if dimension([groups{a} groups{b}],ids,dims)>p.max_dimension
                     continue;
                 end
+
+                % Evaluate the merged partition on the pilot cohort
                 candidate=groups;
                 candidate{a}=sort([groups{a} groups{b}]);
                 candidate(b)=[];
@@ -191,29 +262,43 @@ if adaptive&&complete
 
                 % Allow bounded progress through unresolved intermediate reductions
                 if value<best||(isinf(value)&&isinf(best)&&~accepted)
+
+                    % Retain this merge and its pilot errors
                     best=value;
                     selected=candidate;
                     accepted=true;
                     selected_errors=candidate_errors;
+
                 end
+
             end
+
+            % Stop testing merges if the probe is invalid
             if ~valid
                 break;
             end
+
         end
+
+        % Record the round, stop on no accepted merge or an invalid probe
         diagnostics.rounds=r;
         if ~valid||~accepted
             break;
         end
+
+        % Adopt the selected merge and check its pilot error against tolerance
         groups=selected;
         objective=best;
         errors=selected_errors;
         diagnostics.pilot_error=errors;
         complete=objective<=1;
+
     end
 
     % Require all held-out spin_configs to pass using the frozen pilot-selected groups
     if complete
+
+        % Validate the frozen groups on held-out configurations
         [held,errors,used,valid]=patches(groups,p.heldout_configs,diagnostics.probes);
         diagnostics.heldout_error=errors;
         diagnostics.probes=used;
@@ -221,8 +306,12 @@ if adaptive&&complete
         if ~complete
             diagnostics.reason='heldout_failure_or_probe_ceiling';
         end
+
     else
+
+        % Record failure to meet the pilot criterion
         diagnostics.reason='patch_tolerance_or_round_probe_dimension_ceiling';
+
     end
 
 end
@@ -257,18 +346,24 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
 
     % Compare every declared patch with the downward-closed group expansion
     for n=1:numel(p.patches)
+
+        % Check the patch dimension
         sites=p.patches{n};
         if dimension(sites,ids,dims)>p.max_dimension
             valid=false;
             objective=inf;
             return;
         end
+
+        % Restrict the candidate partition to this patch
         local=evaluation;
         local.cce.bath_spins=sites;
         local.cce.groups=cellfun(@(g)intersect(g,sites),candidate,'UniformOutput',false);
         local.cce.groups=local.cce.groups(~cellfun(@isempty,local.cce.groups));
         local_graph=cce_graph(spin_system,local);
         family=cce_clusters(spin_system,local_graph,local);
+
+        % Determine the number of output components
         dc=prod(spin_system.comp.mults(parameters.observed));
         components=1;
         if isfield(parameters,'output')&&strcmp(parameters.output,'density')
@@ -276,6 +371,8 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
         elseif isfield(parameters,'coil')&&iscell(parameters.coil)
             components=numel(parameters.coil);
         end
+
+        % Check storage for the patch records
         times=parameters.times;
         bytes=3*(numel(family)+2)*...
               (numel(times)*(25*components+16*dc^2)+1024);
@@ -283,20 +380,28 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
             error('cce_partition:memory',...
                   'Patch cluster records exceed sys.tols.cce_mem.');
         end
+
+        % Prepare the reference clusters and locate the full patch
         empty=struct('id',0,'sites',[]);
         whole=struct('id',1,'sites',sort(sites));
         full=find(arrayfun(@(entry)isequal(sort(entry.sites),sort(sites)),family),1);
         for s=1:numel(spin_configs)
+
+            % Respect the probe budget before evaluating this configuration
             if used>=p.max_probes
                 valid=false;
                 objective=inf;
                 return;
             end
+
+            % Evaluate the empty cluster and the complete patch
             used=used+1;
             state=spin_configs(s);
             state.weight=1;
             baseline=cce_evaluate(spin_system,empty,state,pulse_sequence,evaluation);
             exact=cce_evaluate(spin_system,whole,state,pulse_sequence,evaluation);
+
+            % Evaluate the cluster family for the same configuration
             records=repmat(baseline,1,numel(family));
             for c=1:numel(family)
                 records(c)=cce_evaluate(spin_system,family(c),state,pulse_sequence,evaluation);
@@ -304,15 +409,26 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
 
             % Score all times using exact complete patches without auxiliary denominators
             if ~isempty(full)
+
+                % Use the full patch record directly
                 reduced=records(full);
+
             elseif isempty(sites)
+
+                % Use the baseline for an empty patch
                 reduced=baseline;
+
             else
+
+                % Reduce the restricted cluster family
                 request=evaluation;
                 request.cce.groups=local.cce.groups;
                 request.cce.bath_spins=sites;
                 reduced=cce_reduce(spin_system,{[baseline records]},family,request);
+
             end
+
+            % Scale pointwise differences by the patch tolerance
             difference=abs(reduced.value-exact.value);
             tolerance=p.patch_atol+p.patch_rtol*abs(exact.value);
             ratio=difference./tolerance;
@@ -322,8 +438,12 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
             else
                 objective=max(objective,max(ratio,[],'all'));
             end
+
+            % Retain the largest absolute discrepancy
             errors(end+1)=max(difference,[],'all'); %#ok<AGROW>
+
         end
+
     end
 
 end
@@ -332,6 +452,8 @@ end
 
 % Measure the exact retained bath Hilbert dimension
 function value=dimension(sites,ids,dims)
+
+% Look up the multiplicities of the requested sites
 [~,index]=ismember(sites,ids);
 value=prod(dims(index));
 
@@ -339,6 +461,8 @@ end
 
 % Sum squared Euclidean distances from each physical group's centroid
 function objective=spatial_objective(groups,ids,xyz)
+
+% Accumulate squared distances within each group
 objective=0;
 for k=1:numel(groups)
     [~,index]=ismember(groups{k},ids);
@@ -350,6 +474,8 @@ end
 
 % Recognise a finite scalar integer at or above the declared lower bound
 function valid=integer(value,lower)
+
+% Test integrality and the inclusive lower bound
 valid=isnumeric(value)&&isreal(value)&&isscalar(value)&&isfinite(value)&&...
       value>=lower&&mod(value,1)==0;
 
@@ -357,6 +483,8 @@ end
 
 % Recognise a finite nonnegative absolute or relative tolerance
 function valid=tolerance(value)
+
+% Test finiteness and nonnegativity
 valid=isnumeric(value)&&isreal(value)&&isscalar(value)&&isfinite(value)&&value>=0;
 
 end

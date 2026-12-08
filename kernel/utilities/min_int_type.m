@@ -32,54 +32,37 @@ switch issigned
 
     case 'signed'
 
-        if max_val <= intmax('int8')
-
+        % Select the smallest signed type that covers the value
+        if max_val<=intmax('int8')
             type='int8';
-
-        elseif max_val <= intmax('int16')
-
+        elseif max_val<=intmax('int16')
             type='int16';
-
-        elseif max_val <= intmax('int32')
-
+        elseif max_val<=intmax('int32')
             type='int32';
-
-        elseif max_val <= intmax('int64')
-
+        elseif max_val<=intmax('int64')
             type='int64';
-
         else
-
             error('Matlab''s signed integer types cannot go that far.');
-
         end
 
     case 'unsigned'
 
-        if max_val <= intmax('uint8')
-
+        % Select the smallest unsigned type that covers the value
+        if max_val<=intmax('uint8')
             type='uint8';
-
-        elseif max_val <= intmax('uint16')
-
+        elseif max_val<=intmax('uint16')
             type='uint16';
-        
-        elseif max_val <= intmax('uint32')
-
+        elseif max_val<=intmax('uint32')
             type='uint32';
-
-        elseif max_val <= intmax('uint64')
-
+        elseif max_val<=intmax('uint64')
             type='uint64';
-
         else
-
             error('Matlab''s unsigned integer types cannot go that far.');
-
         end
 
     otherwise
 
+        % Reject an unknown sign convention
         error('unrecognised sign handling type.');
 
 end

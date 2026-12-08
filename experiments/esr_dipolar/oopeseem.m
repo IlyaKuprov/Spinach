@@ -1,7 +1,7 @@
 % Out-of-phase ESEEM pulse sequence with the first pulse set to pi/4 to
 % probe two-electron correlations in the initial condition. Syntax:
 %
-%             fid=eseem(spin_system,parameters,H,R,K)
+%             fid=oopeseem(spin_system,parameters,H,R,K)
 %
 % Parameters:
 %
@@ -60,12 +60,14 @@ rho=step(spin_system,parameters.pulse_op,parameters.rho0,pi/4);
 % Spin echo
 rho_stack=evolution(spin_system,L,[],rho,parameters.timestep/2,...
                    (parameters.npoints-1),'trajectory',parameters.screen);
+
 % Second pulse
 rho_stack=step(spin_system,parameters.pulse_op,rho_stack,pi);
 
 % Spin echo
 rho_stack=evolution(spin_system,L,[],rho_stack,parameters.timestep/2,...
                    (parameters.npoints-1),'refocus',parameters.coil);
+
 % Detect
 fid=transpose(parameters.coil'*rho_stack);
 

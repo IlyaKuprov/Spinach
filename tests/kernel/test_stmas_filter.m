@@ -19,8 +19,6 @@ result=new_test_result('kernel/transition_filter',...
 
 % Configure the three-spin test system at zero field
 sys.magnet=0;
-sys.output='hush';
-sys.parallel={'processes',1};
 inter.zeeman.scalar={0,0,0};
 
 % Complete Zeeman Liouville basis
@@ -35,7 +33,7 @@ for n=1:numel(isotopes)
 
     % Build the three-spin system
     sys.isotopes={'1H',isotopes{n},'2H'};
-    spin_system=basis(create(sys,inter),bas);
+    spin_system=test_spin_system(sys,inter,bas);
 
     % Identify the central transition (CT) level pair
     mult=spin_system.comp.mults(2);
@@ -99,17 +97,22 @@ for n=1:numel(isotopes)
                                             uint8([sat_pairs; sat_pairs]))),...
                      'integer level indices are accepted and duplicate pairs form a union');
 
-    % Check the CT normalisation in the native representation
+    % Construct the central transition in both representations
     ct_full=kron(speye(2),kron(ct,speye(3)));
     ct_state=coil_state(spin_system,'CT+',2);
+
+    % Allow roundoff for tensor analysis and synthesis in mult^2 coordinates
+    ct_rel_tol=2*numel(ct)*eps;
+
+    % Check the CT normalisation in the native representation
     result=test_close(result,[label 'unit CT amplitude'],...
-                      ct_state,ct_full(:),1e-13,0,...
+                      ct_state,ct_full(:),0,ct_rel_tol,...
                       'Spinach CT+ is a unit matrix element, not the central ladder coefficient');
 
     % Check that the CT projector preserves the positive central coherence
     P_ct=stmas_filter(spin_system,2,ct_pair);
     result=test_close(result,[label 'CT isolation'],...
-                      P_ct*ct_state,ct_full(:),1e-13,0,...
+                      P_ct*ct_state,ct_full(:),0,ct_rel_tol,...
                       'the CT projector preserves the central coherence');
 
     % Check satellite rejection and directional isolation of the CT
@@ -132,13 +135,13 @@ end
 result=test_true(result,'invalid level index',refused,...
                  'a level outside the selected spin is reported rather than indexed');
 
-% Switch to Zeeman Hilbert coordinates
+% Build a separate system in Zeeman Hilbert coordinates
 bas.formalism='zeeman-hilb';
-spin_system=basis(spin_system,bas);
+hilb_system=basis(spin_system,bas);
 
 % Refuse a different coordinate representation
 try
-    stmas_filter(spin_system,2,ct_pair);
+    stmas_filter(hilb_system,2,ct_pair);
     refused=false;
 catch err
     refused=strcmp(err.identifier,'Spinach:stmas_filter:basis');
@@ -147,10 +150,6 @@ end
 % Check the unsupported-basis diagnostic
 result=test_true(result,'invalid formalism',refused,...
                  'column-stretched masks do not act directly on Hilbert matrices');
-
-% Restore the Zeeman Liouville basis
-bas.formalism='zeeman-liouv';
-spin_system=basis(spin_system,bas);
 
 % An empty selection is the zero projector
 P=stmas_filter(spin_system,2,zeros(0,2));

@@ -1,23 +1,37 @@
 % Resolves the per-crystal line spectrum of a coherent MAS period.
 % Set sum_up=false in singlerot: line lists do not share a frequency
 % axis. Inputs are as in periodic_acquire, without dwell or npoints.
-%
 % Syntax:
 %
 %        lines=periodic_lines(spin_system,parameters,H,R,K)
 %
 % Parameters:
 %
-%    parameters.sum_up - false, keeping the crystal outputs separate
-%    parameters.rho0   - initial Hilbert-space density matrix
-%    parameters.coil   - Hilbert-space detection matrix
-%    parameters.rate, parameters.tick_rf, parameters.start_tick, H, R, K
-%    follow the convention of period_propagators.
+%    parameters.sum_up     - false, keeping the crystal outputs separate
+%
+%    parameters.rho0       - initial Hilbert-space density matrix
+%
+%    parameters.coil       - Hilbert-space detection matrix
+%
+%    parameters.rate       - non-zero signed rotor rate in Hz
+%
+%    parameters.tick_rf    - empty cell or one Hermitian RF matrix per
+%                            chronological tick, in rad/s
+%
+%    parameters.start_tick - one-based index of the first chronological tick
+%
+%    H                     - cell vector of Hamiltonians in rad/s, in
+%                            Fourier grid order from singlerot
+%
+%    R,K                   - zero relaxation and kinetics matrices
 %
 % Outputs:
 %
-%    lines             - three columns: folded frequency (Hz), complex
-%                        amplitude, and rotor-sideband index
+%    lines                 - three columns: folded frequency (Hz), complex
+%                            amplitude, and rotor-sideband index
+%
+% Note: the rate, RF, start tick, and generators follow the convention of
+%       period_propagators.
 %
 % talos@spindynamics.org
 
@@ -26,10 +40,14 @@ function lines=periodic_lines(spin_system,parameters,H,R,K)
 % Check that orientations will remain separate
 grumble(parameters);
 
-% Resolve the period spectrum without constructing a finite FID
+% Build the period propagators without constructing a finite FID
 [prefix,~]=period_propagators(spin_system,parameters,H,R,K);
+
+% Resolve the frequencies, amplitudes, and sideband indices of the spectrum
 [freq,amp,band]=period_lines(prefix,abs(parameters.rate),...
                              parameters.rho0,parameters.coil);
+
+% Assemble the line list for this crystal
 lines=[freq amp band];
 
 end

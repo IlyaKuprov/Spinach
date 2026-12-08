@@ -137,93 +137,16 @@ for n=1:numel(panels)
     parameters.proton_x=operator(spin_system,'Lx',3);
 
     % Powder average the complex terminal signals
-    signal=singlerot(spin_system,@matching_signal,parameters,'nmr');
+    signal=singlerot(spin_system,@tsar,parameters,'nmr');
 
     % Plot signed transfer
     nexttile();
     imagesc(parameters.heavy_rf,parameters.proton_rf,real(signal));
     axis xy;
-    colorbar;
+    kcolourbar('');
     kxlabel('Heavy-spin RF / MAS rate');
     kylabel('Proton RF / MAS rate');
     ktitle(panels{n});
-
-end
-
-end
-
-% Propagate the RF blocks at midpoint rotor phases and detect the terminal signal
-function signal=matching_signal(spin_system,parameters,H,~,~)
-
-% Negative-going rotor phases at the slice midpoints
-ticks=parameters.ticks;
-phase=-2*pi*((1:ticks)-0.5)/ticks;
-
-% Fourier coefficients of the context's uniformly sampled Hamiltonian stack
-rank=(numel(H)-1)/2;
-dim=size(H{1},1);
-stack=reshape(full([H{:}]),dim^2,[]);
-coeffs=fftshift(fft(stack,[],2),2)/numel(H);
-
-% Interpolate the Hamiltonian at the slice midpoints
-midpoints=reshape(coeffs*exp(1i*(-rank:rank).'*phase),dim,dim,ticks);
-
-% Dwell time per rotor tick
-dwell=1/(ticks*parameters.rate);
-
-% Split each RF block into periods and a final prefix
-periods=floor(abs(parameters.rf_ticks)/ticks);
-tails=mod(abs(parameters.rf_ticks),ticks);
-
-% RF signs for the blocks; phase switches occur only at period boundaries
-rf_sign=sign(parameters.rf_ticks);
-
-% Allocate the complex terminal signal map
-signal=complex(zeros(numel(parameters.proton_rf),numel(parameters.heavy_rf)));
-
-% Compute one terminal signal per RF pair
-for n=1:numel(parameters.proton_rf)
-
-    % Scan the heavy-spin RF amplitude at fixed proton RF
-    for k=1:numel(parameters.heavy_rf)
-
-        % Form the two-channel RF Hamiltonian in radians per second
-        rf=2*pi*parameters.rate*(parameters.heavy_rf(k)*parameters.heavy_x+...
-                                 parameters.proton_rf(n)*parameters.proton_x);
-
-        % Start the sequence with the identity propagator
-        U=eye(dim);
-
-        % Accumulate the RF blocks in time order
-        for b=1:numel(rf_sign)
-
-            % Initialise the rotor period and prefix propagators
-            period=eye(dim);
-            tail=eye(dim);
-
-            % Accumulate one rotor period and retain only the needed prefix
-            for s=1:ticks
-
-                % Apply the pulse at this midpoint with the current RF phase
-                period=propagator(spin_system,midpoints(:,:,s)+rf_sign(b)*rf,...
-                                  dwell)*period;
-
-                % Save the propagator at the end of the required prefix
-                if s==tails(b)
-                    tail=period;
-                end
-
-            end
-
-            % Apply full periods before the fractional period
-            U=tail*period^periods(b)*U;
-
-        end
-
-        % Detect the original dimension-normalised terminal observable
-        signal(n,k)=trace(parameters.coil'*U*parameters.rho0*U')/dim;
-
-    end
 
 end
 

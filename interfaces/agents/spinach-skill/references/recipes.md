@@ -189,7 +189,9 @@ Cross polarisation is `cp_powder_static_nh.m` and
 `pdsd_simple.m`.
 Use `examples/nmr_solids/tsar_matching.m` for signed terminal PAIN-CP,
 PAR, and PSPAR matching maps over independent heavy-spin and proton RF
-amplitudes. The direct-only and proton-mediated PAIN-CP panels isolate
+amplitudes. Pass `@tsar` to `singlerot` in `zeeman-hilb` and set
+`parameters.ticks` to the number of propagation ticks per rotor period.
+The direct-only and proton-mediated PAIN-CP panels isolate
 different dipolar links; their signals do not add up to the full map.
 
 For a direct single-crystal MAS route check, run

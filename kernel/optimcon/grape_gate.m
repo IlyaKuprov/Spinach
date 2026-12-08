@@ -56,23 +56,23 @@ end
 for n=1:nsteps
 
     % Assemble the physical slice Hamiltonian
-    Hslice=drifts{min(n,numel(drifts))};
+    slice_ham=drifts{min(n,numel(drifts))};
     for k=1:numel(ops)
-        Hslice=Hslice+wave(k,n)*ops{k};
+        slice_ham=slice_ham+wave(k,n)*ops{k};
     end
 
-    % Exponentiate -1i*dt(n)*Hslice to obtain the slice propagator
-    Pslice=propagator(spin_system,Hslice,dt(n));
+    % Exponentiate -1i*dt(n)*slice_ham to obtain the slice propagator
+    slice_prop=propagator(spin_system,slice_ham,dt(n));
 
     % Save the preceding product and both slice matrices for differentiation
     if need_grad
         prefix{n}=U;
-        H{n}=Hslice;
-        P{n}=Pslice;
+        H{n}=slice_ham;
+        P{n}=slice_prop;
     end
 
     % Apply the slice propagator on the left
-    U=Pslice*U;
+    U=slice_prop*U;
 
 end
 
@@ -116,13 +116,35 @@ if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')||...
    ~strcmp(spin_system.control.integrator,'rectangle')
     error('gate evaluation requires rectangle Hilbert-space propagation.');
 end
-if ~isnumeric(wave)||~isreal(wave)||~ismatrix(wave)||...
-   size(wave,1)~=numel(ops)||size(wave,2)~=numel(spin_system.control.pulse_dt)
-    error('gate waveform dimensions must match the operators and time slices.');
+if ~iscell(drifts)
+    error('drifts must be a cell array of Hamiltonians.');
 end
-if ~iscell(drifts)||~ismember(numel(drifts),[1 size(wave,2)])||...
-   ~iscell(ops)||~isnumeric(target)||size(target,1)~=size(target,2)
-    error('gate drift, controls, or target dimensions are invalid.');
+if ~iscell(ops)
+    error('ops must be a cell array of control operators.');
+end
+if (~isnumeric(wave))||(~isreal(wave))
+    error('wave must be real and numeric.');
+end
+if (~ismatrix(wave))||(size(wave,1)~=numel(ops))||...
+   (size(wave,2)~=numel(spin_system.control.pulse_dt))
+    error('wave must have one row per control and one column per time slice.');
+end
+if (numel(drifts)~=1)&&(numel(drifts)~=size(wave,2))
+    error('drifts must contain one Hamiltonian or one per time slice.');
+end
+if (~isnumeric(target))||(~ismatrix(target))||isempty(target)||...
+   (size(target,1)~=size(target,2))
+    error('target must be a nonempty square numeric matrix.');
+end
+for n=1:numel(drifts)
+    if (~isnumeric(drifts{n}))||(~isequal(size(drifts{n}),size(target)))
+        error('drifts must contain matrices of the same size as target.');
+    end
+end
+for n=1:numel(ops)
+    if (~isnumeric(ops{n}))||(~isequal(size(ops{n}),size(target)))
+        error('ops must contain matrices of the same size as target.');
+    end
 end
 end
 

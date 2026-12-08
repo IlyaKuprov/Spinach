@@ -2,7 +2,7 @@
 % Tests numerical frame ordering and phase indexing of MAS drift stacks,
 % their weights, and the legacy single-frame call. Syntax:
 %
-%                    result=test_mas_drift_frames()
+%                    result=test_mas_frames()
 %
 % Outputs:
 %
@@ -10,7 +10,7 @@
 %
 % Talos <talos@spindynamics.org>
 
-function result=test_mas_drift_frames()
+function result=test_mas_frames()
 
 % Field and isotopes of the coupled heteronuclear system
 sys.isotopes={'15N','13C'};
@@ -72,8 +72,11 @@ Cc=carrier(spin_system,'13C');
 H=rotframe(spin_system,Cn,(H+H')/2-Cc,'15N',2);
 H=rotframe(spin_system,Cc,(H+H')/2+Cc,'13C',1);
 
+% Each carrier subtraction and restoration rounds at the carrier scale
+abs_tol=2*eps*(norm(Cn,'fro')+norm(Cc,'fro'));
+
 % Compare the first tick with the independent midpoint calculation
-result=test_close(result,'ordered frames',drifts{4}{1},full(H),1e-7,1e-9,...
+result=test_close(result,'ordered frames',drifts{4}{1},H,abs_tol,0,...
                   'Sample the nonzero phase at the first tick midpoint.');
 
 % Check that the drift repeats after one rotor period
@@ -89,18 +92,31 @@ parameters.spins={'15N'};
 
 % Build a single nitrogen spin in the laboratory frame
 sys.isotopes={'15N'};
-single=assume(test_spin_system(sys,struct(),bas),'labframe');
+shielding.zeeman.matrix={diag([-15 -15 30])};
+spin_system=assume(test_spin_system(sys,shielding,bas),'labframe');
 
 % Calculate the drifts with the legacy frame specification
-legacy=mas_drifts(single,parameters);
+legacy=mas_drifts(spin_system,parameters);
 
 % Calculate the drifts with second order specified explicitly
 parameters.rframes={{'15N',2}};
-explicit=mas_drifts(single,parameters);
+explicit=mas_drifts(spin_system,parameters);
 
 % Compare the second tick of the first ensemble member
 result=test_close(result,'legacy frame',legacy{1}{2},explicit{1}{2},0,0,...
-                  'Legacy order is two.');
+                  'Legacy and second-order drifts agree at this tick.');
+
+% Check that first order gives a distinct drift at the sampled tick
+parameters.rframes={{'15N',1}};
+first_order=mas_drifts(spin_system,parameters);
+order_gap=norm(first_order{1}{2}-explicit{1}{2},'fro');
+
+% Allow one carrier-scale rounding error on each drift
+abs_tol=2*eps*norm(carrier(spin_system,'15N'),'fro');
+
+% Require the order gap to exceed the roundoff of the comparison
+result=test_true(result,'order sensitivity',order_gap>abs_tol,...
+                 'First and second orders differ at the sampled tick.');
 
 end
 

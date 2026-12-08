@@ -43,6 +43,8 @@ banner(spin_system,'optimcon');
 
 % Gate objectives use the squared normalised trace overlap
 gate_mode=isfield(control,'gate_targets');
+
+% Supply the gate fidelity when no measure was specified
 if gate_mode&&~isfield(control,'fidelity')
     control.fidelity='square';
 end
@@ -289,22 +291,35 @@ if gate_mode
     % Exclude options that require a propagated state or Hessian
     forbidden={'rho_init','rho_targ','phase_cycle','keyholes','traj_pen',...
                'traj_opts','prefix','suffix','steady','fid_type','plotting'};
-    if any(isfield(control,forbidden))||~strcmp(spin_system.bas.formalism,'zeeman-hilb')||...
+
+    % Require compatible options, Hilbert-space rectangles, and a BFGS method
+    if any(isfield(control,forbidden))||...
+       ~strcmp(spin_system.bas.formalism,'zeeman-hilb')||...
        ~strcmp(spin_system.control.integrator,'rectangle')||...
        ~ismember(spin_system.control.method,{'lbfgs','rbfgs'})
         error('gate targets require rectangle Hilbert-space first-order control without state options.');
     end
-    if ~iscell(control.gate_targets)||isempty(control.gate_targets)||~isvector(control.gate_targets)
+
+    % Check the gate target list
+    if ~iscell(control.gate_targets)||isempty(control.gate_targets)||...
+       ~isvector(control.gate_targets)
         error('gate targets must be a nonempty cell vector of unitary matrices.');
     end
+
+    % Get the Hilbert dimension from the control operators
     dim=size(spin_system.control.operators{1},1);
+
+    % Check each target for size, finite entries, and unitarity
     for n=1:numel(control.gate_targets)
         U=control.gate_targets{n};
-        if ~isfloat(U)||~isequal(size(U),[dim dim])||any(~isfinite(U),'all')||...
+        if ~isfloat(U)||~isequal(size(U),[dim dim])||...
+           any(~isfinite(U),'all')||...
            norm(U'*U-eye(dim),'fro')>1e-10*sqrt(dim)
             error('each gate target must be unitary and match the Hilbert dimension.');
         end
     end
+
+    % Store the validated gate targets
     spin_system.control.gate_targets=control.gate_targets;
     control=rmfield(control,'gate_targets');
 
@@ -313,37 +328,44 @@ else
     % Process initial states
     if isfield(control,'rho_init')
 
-        % Input validation
+        % Check the initial-state container
         if ~iscell(control.rho_init)
             error('control.rho_init must be a cell array of vectors.');
         end
 
-        % In-depth checking
+        % Check each initial state
         for n=1:numel(control.rho_init)
 
+            % Select the shape check for the initial state
             switch spin_system.bas.formalism
 
                 case {'sphten-liouv','zeeman-liouv'}
 
-                    if (~isnumeric(control.rho_init{n}))||(~iscolumn(control.rho_init{n}))
+                    % Require a numeric Liouville-space column vector
+                    if (~isnumeric(control.rho_init{n}))||...
+                       (~iscolumn(control.rho_init{n}))
                         error('control.rho_init must be a cell array of column vectors.');
                     end
 
                 case 'zeeman-hilb'
 
-                    if (~isnumeric(control.rho_init{n}))||(size(control.rho_init{n},1)~=...
-                                                           size(control.rho_init{n},2))
+                    % Require equal row and column counts for the density operator
+                    if (~isnumeric(control.rho_init{n}))||...
+                       (size(control.rho_init{n},1)~=size(control.rho_init{n},2))
                         error('control.rho_init must be a cell array of square matrices.');
                     end
 
                 case 'zeeman-wavef'
 
-                    if (~isnumeric(control.rho_init{n}))||(size(control.rho_init{n},2)~=1)
+                    % Require a numeric wavefunction with one column
+                    if (~isnumeric(control.rho_init{n}))||...
+                       (size(control.rho_init{n},2)~=1)
                         error('control.rho_init must be a cell array of column vectors.');
                     end
 
                 otherwise
 
+                    % Reject unsupported state representations
                     error('unrecognised formalism specification.');
 
             end
@@ -368,37 +390,44 @@ else
     % Process target states
     if isfield(control,'rho_targ')
 
-        % Input validation
+        % Check the target-state container
         if ~iscell(control.rho_targ)
             error('control.rho_targ must be a cell array of vectors.');
         end
 
-        % In-depth checking
+        % Check each target state
         for n=1:numel(control.rho_targ)
 
+            % Select the shape check for the target state
             switch spin_system.bas.formalism
 
                 case {'sphten-liouv','zeeman-liouv'}
 
-                    if (~isnumeric(control.rho_targ{n}))||(~iscolumn(control.rho_targ{n}))
+                    % Require a numeric Liouville-space column vector
+                    if (~isnumeric(control.rho_targ{n}))||...
+                       (~iscolumn(control.rho_targ{n}))
                         error('control.rho_targ must be a cell array of column vectors.');
                     end
 
                 case 'zeeman-hilb'
 
-                    if (~isnumeric(control.rho_targ{n}))||(size(control.rho_targ{n},1)~=...
-                                                           size(control.rho_targ{n},2))
+                    % Require equal row and column counts for the density operator
+                    if (~isnumeric(control.rho_targ{n}))||...
+                       (size(control.rho_targ{n},1)~=size(control.rho_targ{n},2))
                         error('control.rho_targ must be a cell array of square matrices.');
                     end
 
                 case 'zeeman-wavef'
 
-                    if (~isnumeric(control.rho_targ{n}))||(size(control.rho_targ{n},2)~=1)
+                    % Require a numeric wavefunction with one column
+                    if (~isnumeric(control.rho_targ{n}))||...
+                       (size(control.rho_targ{n},2)~=1)
                         error('control.rho_targ must be a cell array of column vectors.');
                     end
 
                 otherwise
 
+                    % Reject unsupported state representations
                     error('unrecognised formalism specification.');
 
             end
@@ -561,7 +590,8 @@ if isfield(control,'dead_time')
     
     % Absorb dead time
     if gate_mode&&(control.dead_time~=0)
-        error('Spinach:optimcon:gate_dead_time','nonzero dead time is not implemented for gate targets.');
+        error('Spinach:optimcon:gate_dead_time',...
+              'nonzero dead time is not implemented for gate targets.');
     end
     spin_system.control.dead_time=control.dead_time;
     control=rmfield(control,'dead_time');
@@ -680,7 +710,8 @@ if isfield(control,'bsiegert')
     
     % Absorb the switch
     if gate_mode&&control.bsiegert
-        error('Spinach:optimcon:gate_bsiegert','Bloch-Siegert corrections are not implemented for gate targets.');
+        error('Spinach:optimcon:gate_bsiegert',...
+              'Bloch-Siegert corrections are not implemented for gate targets.');
     end
     spin_system.control.bsiegert=control.bsiegert;
     control=rmfield(control,'bsiegert');

@@ -98,11 +98,16 @@ for m=1:n_mine
 
     % Get initial and target states, drift, and waveform
     if ~gate_mode
+
+        % Select the initial and target states
         rho_init=control.rho_init{n_rho};
         rho_targ=control.rho_targ{n_rho};
+
+        % Substitute the target for this ensemble case
         if isfield(control,'case_targets')
             rho_targ=control.case_targets{n};
         end
+
     end
 
     % Drift and initial waveform for this case
@@ -151,6 +156,8 @@ for m=1:n_mine
 
     % Fidelity, trajectory, and derivatives
     outputs=cell(1,n_outputs);
+
+    % Evaluate the gate or state-transfer objective
     if gate_mode
         [outputs{:}]=grape_gate(spin_system,L,spin_system.control.operators,...
                                 local_waveform,control.gate_targets{n_rho});
@@ -158,6 +165,8 @@ for m=1:n_mine
         [outputs{:}]=grape(spin_system,L,spin_system.control.operators,...
                            local_waveform,rho_init,rho_targ,control.fidelity);
     end
+
+    % Collect the trajectory and fidelity for this case
     traj{m}=outputs{1}; fid(m)=outputs{2};
 
     % Read the quadrature weight to apply after the physical waveform pullback

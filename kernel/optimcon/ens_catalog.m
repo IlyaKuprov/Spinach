@@ -47,6 +47,8 @@ if isfield(control,'gate_targets')
 else
     n_state_pairs=numel(control.rho_init);
 end
+
+% Count the drift, power, phase-cycle, and distortion settings
 n_ens_systems=control.ndrifts;
 n_power_levls=numel(control.pwr_levels);
 n_phase_specs=size(control.phase_cycle,1);

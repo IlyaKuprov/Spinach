@@ -52,60 +52,29 @@ for n=1:numel(tilts)
     fids(n,:)=crystal(spin_system,@pisema_trace,parameters,'nmr');
 end
 
-% Indirect time axis at two-pulse cycle boundaries
+% Time from the first to the last sampled cycle boundary
 dwell=2*parameters.pulse_time;
-time=(0:parameters.npoints-1)*dwell;
+acq_time=(parameters.npoints-1)*dwell;
 
 % Apply 20 Hz line broadening without reweighting the first sample
-fids=fids.*exp(-pi*20*time);
+fids=apodisation(spin_system,fids,{{},{'exp',pi*20*acq_time}},false);
 
 % Fourier transform along the indirect time dimension
-nfft=4096;
-spectra=fftshift(fft(fids,nfft,2),2);
+parameters.zerofill=4096;
+spectra=fftshift(fft(fids,parameters.zerofill,2),2);
 
-% Indirect frequency axis in Hz
-freq=(-nfft/2:nfft/2-1)/(nfft*dwell);
+% Single proton receiver axis in kHz, increasing from left to right
+parameters.spins={'1H'};
+parameters.offset=0;
+parameters.sweep=1/dwell;
+parameters.axis_units='kHz';
+parameters.invert_axis=false;
 
 % Plot the proton-detected indirect spectra
-kfigure(); plot(freq/1e3,real(spectra).');
+kfigure(); plot_1d(spin_system,real(spectra).',parameters);
 kxlabel('Indirect frequency, kHz');
-kylabel('Real spectral amplitude'); kgrid;
+kylabel('Real spectral amplitude');
 klegend({'Tilted by 30 degrees','Aligned'});
-
-end
-
-% Sample the proton receiver between finite FSLG cycles
-function fid=pisema_trace(spin_system,parameters,H,~,~)
-
-% Prepare with an instantaneous nitrogen rotation about minus X
-theta=pi/2-atan(sqrt(2));
-nitrogen_x=operator(spin_system,'Lx','15N');
-rho=step(spin_system,-nitrogen_x,parameters.rho0,theta);
-
-% Spin operators for the FSLG drive
-nitrogen_y=operator(spin_system,'Ly','15N');
-nitrogen_z=operator(spin_system,'Lz','15N');
-proton_x=operator(spin_system,'Lx','1H');
-
-% Set the two RF amplitudes and the signed nitrogen offset
-drive=2*pi*parameters.rf*(nitrogen_y+sqrt(1.5)*proton_x-...
-                          nitrogen_z/sqrt(2));
-
-% Reverse both RF phases and the nitrogen offset on the second segment
-P=propagator(spin_system,H-drive,parameters.pulse_time)*...
-  propagator(spin_system,H+drive,parameters.pulse_time);
-
-% Allocate the time trace
-fid=complex(zeros(1,parameters.npoints));
-
-% Acquire before the first cycle
-fid(1)=hdot(parameters.coil,rho);
-
-% Advance one cycle and sample the proton receiver
-for n=2:numel(fid)
-    rho=P*rho*P';
-    fid(n)=hdot(parameters.coil,rho);
-end
 
 end
 

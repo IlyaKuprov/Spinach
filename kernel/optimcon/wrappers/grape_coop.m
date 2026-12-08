@@ -55,6 +55,8 @@ end
 
 % Make sure final states are available
 spin_system.control.return_traj=true();
+
+% Keep a separate trajectory for each ensemble case
 spin_system.control.traj_opts={};
 
 % Run both experiments
@@ -88,6 +90,8 @@ dirt_sum=cell(size(dirt_a));
 for n=1:numel(dirt_sum)
     dirt_sum{n}=dirt_a{n}+dirt_b{n};
 end
+
+% Use the summed impurities as the case targets for the gradient
 spin_system.control.case_targets=dirt_sum;
 
 % The squared impurity norm requires a real linear overlap
@@ -110,6 +114,7 @@ switch spin_system.bas.formalism
         impurity=cellfun(@(x)norm(x,2)^2,dirt_sum);
 end
 
+% Subtract the case-weighted impurity penalty from the fidelity
 fidelity(1)=fidelity(1)-spin_system.control.case_weights.'*impurity;
 
 % Assemble the gradient, impurity term only enters the fidelity slice

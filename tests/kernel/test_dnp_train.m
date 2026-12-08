@@ -68,10 +68,11 @@ for n=1:7
 
         % Duration and Hamiltonian of the current segment
         dt=parameters.slice_durs(k);
-        Hslice=H0+parameters.amplitudes{1}(k)*Ex+parameters.amplitudes{2}(k)*Ey;
+        slice_ham=H0+parameters.amplitudes{1}(k)*Ex+...
+                     parameters.amplitudes{2}(k)*Ey;
 
         % Apply the segment on both sides of the density matrix
-        U=expm(-1i*dt*Hslice);
+        U=expm(-1i*dt*slice_ham);
         rho=exp(-5e4*dt)*(U*rho*U');
 
     end
@@ -85,6 +86,9 @@ end
 result=new_test_result('kernel/dnp_train','Repeated DNP train',...
                        'Checks chronological slice order and complex detection across repeats.');
 
+% Count one Liouville and two Hilbert contractions per slice, then apply P
+block_ops=numel(parameters.slice_durs)*(size(H,1)+2*size(H0,1))+size(H,1);
+
 % Compare one period before checking two and seven periods
 for n=[1 2 7]
 
@@ -92,9 +96,13 @@ for n=[1 2 7]
     parameters.nloops=n;
     signal=dnp_train(spin_system,parameters,H,R,K);
 
+    % Accumulate block round-off and both receiver overlaps in the signal 2-norm
+    abs_tol=eps*norm((0:n)*block_ops+2*size(H,1))*...
+            norm(parameters.coil)*norm(parameters.rho0);
+
     % Compare all period boundaries, including the unirradiated point
     result=test_close(result,sprintf('%d period(s)',n),signal,...
-                      reference(1:n+1),1e-10,0,...
+                      reference(1:n+1),abs_tol,0,...
                       'The train must match direct complex detection of the propagated density matrix.');
 
 end
@@ -107,7 +115,8 @@ try
     dnp_train(spin_system,parameters,H,R,K);
     refused=false;
 catch err
-    refused=strcmp(err.identifier,'Spinach:dnp_train:badAmplitudes');
+    refused=strcmp(err.message,['parameters.amplitudes must contain two '...
+                                'finite real rows matching parameters.slice_durs.']);
 end
 
 % Check the input-specific rejection

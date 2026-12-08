@@ -70,6 +70,12 @@ dim=spin_system.bas.offsets(end);
 if ~all(cellfun(@(M)isnumeric(M)&&isequal(size(M),[dim dim]),{H,R,K}))
     error('H, R, and K must be square matrices matching the spin basis.');
 end
+required_fields={'rho0','coil','pulse_ops','slice_durs','nloops','amplitudes'};
+for n=1:numel(required_fields)
+    if ~isfield(parameters,required_fields{n})
+        error('parameters.%s must be specified.',required_fields{n});
+    end
+end
 if ~isnumeric(parameters.rho0)||~isequal(size(parameters.rho0),[dim 1])||...
    ~isnumeric(parameters.coil)||~isequal(size(parameters.coil),[dim 1])
     error('parameters.rho0 and parameters.coil must be spin basis column vectors.');
@@ -96,8 +102,8 @@ if ~iscell(parameters.amplitudes)||...
    ~all(cellfun(@(a)isfloat(a)&&isreal(a)&&all(isfinite(a),'all')&&...
                     isequal(size(a),size(parameters.slice_durs)),...
                 parameters.amplitudes))
-    error('Spinach:dnp_train:badAmplitudes',...
-          'parameters.amplitudes must contain two finite real rows matching parameters.slice_durs.');
+    error(['parameters.amplitudes must contain two finite real rows '...
+           'matching parameters.slice_durs.']);
 end
 end
 

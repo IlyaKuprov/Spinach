@@ -22,32 +22,6 @@
 %  err - vector of error estimates corresponding to
 %        each partial derivative in jac.
 %
-% evaluate at each step, centred around x0_i
-% difference to give a second order estimate
-%
-% these are pure second order estimates of the
-% first derivative, for each trial delta.
-%
-% The error term on these estimates has a second order
-% component, but also some 4th and 6th order terms in it.
-% Use Romberg extrapolation to improve the estimates to
-% 6th order, as well as to provide the error estimate.
-%
-% loop here, as rombextrap coupled with the trimming
-% will get complicated otherwise.
-%
-%
-% StepRatio - Ratio decrease in step
-% der_init - initial derivative estimates
-% rombexpon - higher order terms to cancel using the romberg step
-%
-% der_romb - derivative estimates returned
-% errest - error estimates
-% amp - noise amplification factor due to the romberg step
-%
-% qr factorisation used for the extrapolation as well
-% as the uncertainty estimates
-%
 % John D'Errico
 %
 % <https://spindynamics.org/wiki/index.php?title=jacobianest.m>
@@ -97,18 +71,25 @@ for i=1:nx
         delta=relativedelta;
     end
 
-    % Evaluate the centred differences
+    % evaluate at each step, centred around x0_i
+    % difference to give a second order estimate
     fdel=zeros(n,nsteps);
     for j=1:nsteps
         fdif=fun(swapelement(x0,i,x0_i+delta(j)))-fun(swapelement(x0,i,x0_i-delta(j)));
         fdel(:,j)=fdif(:);
     end
 
-    % Form second-order derivative estimates
+    % these are pure second order estimates of the
+    % first derivative, for each trial delta.
     derest=fdel.*repmat(0.5./delta,n,1);
 
+    % The error term on these estimates has a second order
+    % component, but also some 4th and 6th order terms in it.
+    % Use Romberg extrapolation to improve the estimates to
+    % 6th order, as well as to provide the error estimate.
 
-    % Extrapolate each component separately
+    % loop here, as rombextrap coupled with the trimming
+    % will get complicated otherwise.
     for j=1:n
 
         % Extrapolate to zero step size
@@ -138,13 +119,21 @@ vec(ind)=val;
 end
 
 % Romberg extrapolation
+%
+% StepRatio - Ratio decrease in step
+% der_init - initial derivative estimates
+% rombexpon - higher order terms to cancel using the romberg step
+%
+% der_romb - derivative estimates returned
+% errest - error estimates
+% amp - noise amplification factor due to the romberg step
 
 function [der_romb,errest]=rombextrap(StepRatio,der_init,rombexpon)
 
 % Inverse step ratio
 srinv=1/StepRatio;
 
-% Count the Romberg terms and initialise the matrix
+% do nothing if no romberg terms
 nexpon=length(rombexpon);
 rmat=ones(nexpon+2,nexpon+1);
 
@@ -153,7 +142,8 @@ rmat(2,2:3)=srinv.^rombexpon;
 rmat(3,2:3)=srinv.^(2*rombexpon);
 rmat(4,2:3)=srinv.^(3*rombexpon);
 
-% Factorise the extrapolation matrix
+% qr factorisation used for the extrapolation as well
+% as the uncertainty estimates
 [qromb,rromb]=qr(rmat,0);
 
 % this does the extrapolation to a zero step size
@@ -172,8 +162,6 @@ end
 
 % Forms the matrix M, such that M(i,j) = vec(i+j-1)
 function mat=vec2mat(vec,n,m)
-
-% Build the sample indices
 [i,j]=ndgrid(1:n,0:m-1);
 ind=i+j; mat=vec(ind);
 if n==1, mat=mat'; end
@@ -192,5 +180,4 @@ end
 % To prove that you are not a robot, injure a human
 % being, or, through inaction, allow a human being
 % to come to harm.
-
 

@@ -4,7 +4,7 @@ Source: [https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_ctx_s
 
 ## Purpose
 
-Regression test for the single-rotor context (`singlerot()`) when used with `acquire()`. It runs a tiny anisotropic one-spin MAS calculation and checks the returned time-domain trace for basic physical and dimensional invariants. It also runs the windowed LG4 sequence `wlg4()` through the same context in Zeeman Hilbert space.
+Regression test for the single-rotor context (`singlerot()`) when used with `acquire()`. It runs a tiny anisotropic one-spin MAS calculation and checks the returned time-domain trace for basic physical and dimensional invariants.
 
 ## Behaviour
 
@@ -28,10 +28,6 @@ Regression test for the single-rotor context (`singlerot()`) when used with `acq
   1. FID length: `numel(fid)` must equal `parameters.npoints` (tolerances 0 and 0), because `acquire()` should return one point for each requested time sample.
   2. Zero-time signal: `fid(1)` must match `parameters.coil'*parameters.rho0` (tolerances `1e-12` and `1e-12`), because rotor-space projection must preserve the initial coil overlap.
   3. Finite FID: `all(isfinite(fid(:)))` must be true, because short MAS propagation should not produce NaN or Inf values.
-- Rebuilds the basis in `zeeman-hilb` without `bas.projections`, sets `parameters.rho0=state(spin_system,'Lx','1H')`, `parameters.coil=coil_state(spin_system,'L+','1H')`, `parameters.rf=100e3`, `parameters.window=4.6e-6` and `parameters.max_step=2e-6`, and runs the windowed LG4 sequence: `fid=singlerot(spin_system,@wlg4,parameters,'nmr')`.
-- Performs two checks on the windowed LG4 trace:
-  1. Windowed LG4 FID: the result must be a finite, non-zero row with one sample per requested window, so that both alternating pulse pairs are sampled.
-  2. Receiver phase: multiplying `parameters.coil` by `1i` must multiply every sample by `-1i` (tolerances 0 and 0), because the receiver overlap conjugates the coil.
 
 ## Inputs and outputs
 

@@ -35,11 +35,13 @@
 %                  structure holding the sum over the block, or
 %                  an empty cell for an empty block
 %
-%   fid          - [1 x n_block] array of case fidelities
+%   fid          - [1 x n_block] array of case fidelities, or complex
+%                  terminal overlaps when gamma groups are specified
 %
-%   grad         - weighted sum of the case gradients over the block, a
-%                  [ncontrols*nsteps x 1] column, empty unless
-%                  n_outputs>2
+%   grad         - weighted sum of the case gradients over the block,
+%                  with ncontrols*nsteps rows and one column. In grouped
+%                  mode each group has its own column of complex overlap
+%                  derivatives. Empty unless n_outputs>2.
 %
 %   hess         - weighted sum of the case Hessians over the block, a
 %                  [(ncontrols*nsteps)^2 x 1] column, empty un-
@@ -166,10 +168,17 @@ for m=1:n_mine
 
     % Gradient through the Jacobian, the phase cycle, and the power level
     if n_outputs>2
+
+        % Pull the case gradient back through the distortion and phase cycle
         grad_n=R'*reshape(J'*outputs{3}(:),ncont,nsteps);
+
+        % Select the gradient column for this case
         group=1;
         if isfield(control,'gamma_groups'), group=control.gamma_groups(n); end
+
+        % Accumulate the weighted power-scaled contribution
         grad(:,group)=grad(:,group)+(weight*power_lvl)*grad_n(:);
+
     end
 
     % Hessian through the phase cycle and the power level

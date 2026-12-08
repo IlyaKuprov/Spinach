@@ -34,6 +34,8 @@
 %   fidelity_type       - 'real'   (real part of the overlap)
 %                         'imag'   (imaginary part of the overlap)
 %                         'square' (absolute square of the overlap)
+%                         'complex' (raw terminal overlap for coherent
+%                                    summation within gamma groups)
 %
 % Outputs:
 %

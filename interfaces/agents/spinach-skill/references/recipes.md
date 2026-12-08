@@ -511,7 +511,7 @@ spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
 
-For terminal squared overlap, set `control.gamma_groups` to one physical group label per drift. Only cases that match on all other catalog coordinates interfere. Grouped objectives support first-derivative methods, not Hessians or trajectory penalties. Cooperative impurity gradients still use linear auxiliary overlaps. Diagnostic plots display individual squared overlaps, not complex amplitudes.
+For terminal squared overlap, supply `control.gamma_groups` as a row of positive integer drift labels (for example, `[3 3]` for two drifts in one group). In contrast, optional `control.drift_weights` is a column (for example, `[1;2]`). Cases interfere only when the label and all non-drift catalogue coordinates match. Grouped objectives support first-derivative methods, not Hessians or trajectory penalties. Cooperative impurity gradients still use linear auxiliary overlaps. Diagnostic plots display individual squared overlaps, not complex amplitudes.
 
 
 The state normalisation is not cosmetic: the fidelity functional assumes unit

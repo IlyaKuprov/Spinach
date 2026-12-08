@@ -44,7 +44,6 @@ control.rho_targ={S.y};
 % One-second pulse with opposite drift phases
 control.pwr_levels=1;
 control.pulse_dt=1;
-control.drift_weights=[1 2];
 control.drifts={{(pi/2)*S.z},{-(pi/2)*S.z}};
 
 % Objective and optimiser settings
@@ -52,12 +51,9 @@ control.fidelity='square';
 control.method='lbfgs';
 control.penalties={'none'};
 control.p_weights=0.2;
-control.l_bound=-100;
-control.u_bound=100;
 control.plotting={};
 
 % Assign opposite phases to one group or to separate groups
-control=rmfield(control,'drift_weights');
 control.gamma_groups=[3 3];
 together=optimcon(spin_system,control);
 control.gamma_groups=[3 7];
@@ -67,15 +63,21 @@ separate=optimcon(spin_system,control);
 [~,cancelled]=grape_xy(0,together);
 [~,preserved]=grape_xy(0,separate);
 
+% Each quarter turn sends Sx to either Sy or -Sy
+ref_intensity=trace(S.y'*S.y)^2;
+
+% Allow roundoff in both matrix products, the overlap, and the drift sum
+score_tol=(2*size(S.y,1)+numel(S.y)+numel(control.drifts))*eps(ref_intensity);
+
 % Check cancellation within a group and intensity across groups
-result=test_close(result,'same group cancellation',cancelled(1),0,1e-12,0,...
+result=test_close(result,'same group cancellation',cancelled(1),0,score_tol,0,...
                   'opposite terminal overlaps cancel before taking the square');
-result=test_true(result,'different groups preserve intensity',...
-                 preserved(1)>0.01,...
-                 'separate crystallites add their intensities rather than their complex amplitudes');
+result=test_close(result,'different groups preserve intensity',preserved(1),...
+                  ref_intensity,score_tol,0,...
+                  'separate crystallites add intensities, not amplitudes');
 
 % Give the two drifts unequal weights within one gamma group
-control.drift_weights=[1 2];
+control.drift_weights=[1;2];
 control.gamma_groups=[3 3];
 together=optimcon(spin_system,control);
 
@@ -85,12 +87,15 @@ delta=eps^(1/3);
 
 % Evaluate the analytic gradient and sample the perturbed fidelities
 [~,~,grad]=grape_xy(amp,together);
-[~,plus]=grape_xy(amp+delta,together);
-[~,minus]=grape_xy(amp-delta,together);
+[~,fid_plus]=grape_xy(amp+delta,together);
+[~,fid_minus]=grape_xy(amp-delta,together);
+
+% Allow score roundoff over delta and the centred cosine-squared remainder
+grad_tol=score_tol/delta+(2/3)*ref_intensity*control.pulse_dt^3*delta^2;
 
 % Compare the coherent derivative with the centred difference
 result=test_close(result,'coherent objective derivative',grad(1),...
-                  (plus(1)-minus(1))/(2*delta),1e-8,1e-8,...
+                  (fid_plus(1)-fid_minus(1))/(2*delta),grad_tol,0,...
                   'the squared mean differentiates the raw complex overlap');
 
 % Keep independent state-target pairs separate even with identical drift labels
@@ -102,9 +107,9 @@ control.rho_targ={S.y,-S.y};
 independent=optimcon(spin_system,control);
 
 % Compare the opposite-target result with the separate-group intensity
-[~,separate]=grape_xy(0,independent);
-result=test_close(result,'independent state pairs',separate(1),...
-                  preserved(1),1e-12,0,...
+[~,pair_fidelity]=grape_xy(0,independent);
+result=test_close(result,'independent state pairs',pair_fidelity(1),...
+                  preserved(1),score_tol,0,...
                   'opposite targets in different catalog rows do not interfere');
 
 % Refuse trajectory penalties before building grouped worker data
@@ -133,7 +138,7 @@ plotted=optimcon(spin_system,control);
 
 % Compare the imaginary-overlap score with the separate-group intensity
 result=test_close(result,'complex overlap diagnostics',plot_score(1),...
-                  preserved(1),1e-12,0,...
+                  preserved(1),score_tol,0,...
                   'the plotted scores are real but the complex group overlap is retained');
 
 end

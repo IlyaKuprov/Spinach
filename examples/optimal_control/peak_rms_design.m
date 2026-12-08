@@ -53,21 +53,26 @@ peak=2;
 fixed=[0;0];
 energy=control.pulse_dt(2)*peak^2;
 
+% Scale the SQP step tolerance to the peak RF amplitude
+options=optimoptions('fmincon','Display','off','Algorithm','sqp');
+rf_tol=peak*options.StepTolerance;
+
 % Solve the bounded design and check the known resonant optimum
-[free,fidelity]=fit_pulse(spin_system,peak,energy,fixed);
-assert(norm(free-[0;peak])<1e-4);
+[free,fidelity]=fit_pulse(spin_system,peak,energy,fixed,options);
+assert(norm(free-[0;peak])<rf_tol);
 
 % Report the peak RF, pulse energy, and fidelity
-fprintf('Peak %.6f rad/s, energy %.6f rad^2/s, fidelity %.6f\n',...
-        norm(free),control.pulse_dt(2)*sum(free.^2),fidelity);
+disp(['Peak ' num2str(norm(free),'%.6f') ' rad/s, energy '...
+      num2str(control.pulse_dt(2)*sum(free.^2),'%.6f') ' rad^2/s, fidelity '...
+      num2str(fidelity,'%.6f')]);
 
 % Check an energy-limited solution starting from zero RF
-[free,~]=fit_pulse(spin_system,peak,energy/4,fixed);
-assert(norm(free-[0;peak/2])<1e-4);
+[free,~]=fit_pulse(spin_system,peak,energy/4,fixed,options);
+assert(norm(free-[0;peak/2])<rf_tol);
 
 % Refuse a frozen waveform that already exceeds the energy budget
 try
-    fit_pulse(spin_system,peak,energy/8,[0;peak]);
+    fit_pulse(spin_system,peak,energy/8,[0;peak],options);
     refused=false;
 catch err
     refused=strcmp(err.identifier,'Spinach:peak_rms:infeasible');
@@ -77,7 +82,7 @@ assert(refused);
 end
 
 % Solve the constrained two-quadrature design without clipping trial points
-function [free,fidelity]=fit_pulse(spin_system,peak,energy,fixed)
+function [free,fidelity]=fit_pulse(spin_system,peak,energy,fixed,options)
 
 % Deduct the frozen sample energy before optimising the free quadratures
 dt=spin_system.control.pulse_dt;
@@ -90,7 +95,6 @@ if norm(fixed)>peak||remaining<0
 end
 
 % Set up SQP with the physical objective and explicit nonlinear constraints
-options=optimoptions('fmincon','Display','off','Algorithm','sqp');
 objective=@(free)physical_cost(free,fixed,spin_system);
 constraint=@(free)limits(free,peak,remaining,dt(2));
 

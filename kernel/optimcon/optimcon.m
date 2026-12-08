@@ -16,6 +16,12 @@
 %                    finite non-negative real weight per drift. It requires
 %                    a full ensemble with equal counts per drift.
 %
+%                    Optional control.gamma_groups is a row with one positive
+%                    integer label per drift. For otherwise identical cases,
+%                    complex overlaps with the same label are averaged before
+%                    squaring. Requires terminal square fidelity, LBFGS or
+%                    RBFGS, and no trajectory penalty.
+%
 % Outputs:
 %
 %     spin_system  - updated Spinach data structure
@@ -1476,8 +1482,6 @@ if isfield(control,'parameters')
     report(spin_system,'control.parameters received without parsing.');
 end
 
-% Catch unparsed fields
-
 % Consume physical gamma-group identifiers before checking for extra fields
 if isfield(control,'gamma_groups')
 
@@ -1494,22 +1498,13 @@ if isfield(control,'gamma_groups')
               'gamma_groups does not support trajectory penalties.');
     end
 
-    % Require one positive integer group label per drift
-    groups=control.gamma_groups;
-    if ~isnumeric(groups)||~isreal(groups)||~isrow(groups)||...
-       numel(groups)~=spin_system.control.ndrifts||...
-       any(~isfinite(groups))||any(groups<1)||any(mod(groups,1)~=0)
-        error('gamma_groups must contain one positive integer label per drift.');
-    end
-
     % Number the distinct drift labels consecutively
-    [~,~,group_ids]=unique(groups);
-    spin_system.control.gamma_groups=group_ids;
+    [~,~,spin_system.control.gamma_groups]=unique(control.gamma_groups);
     control=rmfield(control,'gamma_groups');
 
 end
 
-% Check for unrecognised options
+% Catch unparsed fields
 unparsed=fieldnames(control);
 if ~isempty(unparsed)
     for n=1:numel(unparsed)
@@ -1526,9 +1521,9 @@ n_cases=size(spin_system.control.catalog,1);
 
 % Index each retained row by gamma group and all non-drift coordinates
 if isfield(spin_system.control,'gamma_groups')
-    group_catalog=spin_system.control.catalog;
-    group_catalog(:,2)=spin_system.control.gamma_groups(group_catalog(:,2));
-    [~,~,spin_system.control.gamma_groups]=unique(group_catalog,'rows');
+    group_catalogue=spin_system.control.catalog;
+    group_catalogue(:,2)=spin_system.control.gamma_groups(group_catalogue(:,2));
+    [~,~,spin_system.control.gamma_groups]=unique(group_catalogue,'rows');
 end
 
 % Match the state pair list to the correlated ensemble
@@ -1629,6 +1624,15 @@ if isfield(control,'drift_weights')
         error('Spinach:optimcon:badDriftWeights',...
               ['control.drift_weights must be a column of finite '...
                'non-negative real weights, one per drift.']);
+    end
+end
+if isfield(control,'gamma_groups')&&isfield(control,'drifts')
+    groups=control.gamma_groups;
+    if (~isnumeric(groups))||(~isreal(groups))||(~isrow(groups))||...
+       (numel(groups)~=numel(control.drifts))||any(~isfinite(groups))||...
+       any(groups<1)||any(mod(groups,1)~=0)
+        error(['control.gamma_groups must be a row of positive integer '...
+               'labels, one per drift.']);
     end
 end
 if isfield(control,'method')&&ismember(control.method,{'newton','goodwin'})&&...

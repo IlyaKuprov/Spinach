@@ -52,11 +52,6 @@ control.return_traj=isfield(control,'return_traj')&&control.return_traj;
 % Count the outputs (fidelity always computed) and the cases
 n_outputs=max(nargout,2); n_cases=size(control.catalog,1);
 
-% Reject a Hessian request for the gamma-coherent objective
-if isfield(control,'gamma_groups')&&n_outputs>3
-    error('gamma-coherent fidelity does not return a Hessian.');
-end
-
 % Run the ensemble loop, each worker over its own case block
 spmd (poolsize)
 
@@ -109,9 +104,6 @@ if isfield(control,'gamma_groups')
         gradient=2*real(gradient*conj(means));
     end
 
-    % Use individual squared magnitudes, not complex amplitudes, for plotting
-    fidelities=abs(fidelities).^2;
-
 else
 
     % Incoherently average individual case scores
@@ -129,6 +121,11 @@ end
 
 % Run diagnostic plotting (expensive!)
 if ~isempty(spin_system.control.plotting)
+
+    % Use individual squared magnitudes, not complex amplitudes, for plotting
+    if isfield(control,'gamma_groups')
+        fidelities=abs(fidelities).^2;
+    end
 
     % With or without instrumental distortions
     if ~isempty(spin_system.control.distplot)
@@ -180,6 +177,9 @@ if (n_outputs>3)&&(~all(cellfun(@(f)isequal(f,@no_dist),spin_system.control.dist
 end
 if (n_outputs>3)&&(~strcmp(spin_system.control.integrator,'rectangle'))
     error('Hessians are only available with the rectangle integrator.');
+end
+if (n_outputs>3)&&isfield(spin_system.control,'gamma_groups')
+    error('gamma-coherent fidelity does not return a Hessian.');
 end
 if (~isnumeric(waveform))||(~isreal(waveform))
     error('waveform must be an array of real numbers.');

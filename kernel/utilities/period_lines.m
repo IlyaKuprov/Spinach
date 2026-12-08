@@ -90,7 +90,10 @@ end
 
 % Consistency enforcement
 function grumble(prefix,rate,rho,coil)
-validateattributes(rate,{'numeric'},{'scalar','real','finite','positive'});
+if (~isnumeric(rate))||(~isreal(rate))||(~isscalar(rate))||...
+   (~isfinite(rate))||(rate<=0)
+    error('rate must be a real, finite, positive scalar.');
+end
 if ~iscell(prefix)||~isrow(prefix)||numel(prefix)<2
     error('Supply the identity and all propagated prefixes in a cell row.');
 end

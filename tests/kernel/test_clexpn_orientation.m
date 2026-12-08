@@ -27,9 +27,10 @@ inter.coupling.matrix{2,2}=diag([-1 -1 2])*2e5;
 sys.tols.cce_atol=1e-6;
 sys.tols.cce_rtol=1e-6;
 
-% Construct the system without replacing the caller's process pool
+% Construct the system on two workers, keeping a pool of that size
 pool=gcp('nocreate');
-if isempty(pool)
+if isempty(pool)||(pool.NumWorkers~=2)
+    delete(pool);
     spin_system=create(sys,inter);
     pool=gcp('nocreate');
 else

@@ -1,5 +1,4 @@
-% Evaluate GRAPE with repeated, tied blocks of Cartesian controls.
-% Syntax:
+% Evaluate GRAPE with repeated, tied blocks of Cartesian controls. Syntax:
 %
 %   [traj_data,fidelity,grad,hess]=grape_repeat(waveform,spin_system)
 %
@@ -7,21 +6,27 @@
 %
 %   waveform     - real normalised Cartesian sample matrix, with one
 %                  row per control and one column per block sample
+%
 %   spin_system  - full-duration control problem initialised by optimcon
 %
 % Outputs:
 %
 %   traj_data    - full-duration trajectory data
+%
 %   fidelity     - row vector with physical fidelity followed by penalties
+%
 %   grad         - gradient in the shape of waveform, one page per term
+%
 %   hess         - numel(waveform)-square Hessian, one page per term, in
 %                  the column-major order of waveform
 %
-% Request two, three, or four outputs. Hessians have the same limits
-% as in grape_xy. The block length must divide the full sample count.
-% The full timing grid, power scaling, and penalties are unchanged.
-% Use explicit Cartesian samples without a waveform basis or freeze
-% mask; independent freezes cannot generally be tied across repeats.
+% Note: request two, three, or four outputs. Hessians have the same
+%       limits as in grape_xy.
+%
+% Note: the block length must divide the full sample count. The full
+%       timing grid, power scaling, and penalties are unchanged. Use
+%       explicit Cartesian samples without a waveform basis or freeze
+%       mask; independent freezes cannot generally be tied across repeats.
 %
 % talos@spindynamics.org
 
@@ -30,35 +35,27 @@ function [traj_data,fidelity,grad,hess]=grape_repeat(waveform,spin_system)
 % Check consistency
 grumble(waveform,spin_system,nargout);
 
-% Expand the tied controls without changing the timing grid
+% Count controls, samples per block, and repetitions
 [nctrls,nsamples]=size(waveform);
 nreps=spin_system.control.pulse_ntpts/nsamples;
+
+% Expand the tied controls without changing the timing grid
 expanded=repmat(waveform,1,nreps);
 
 % Evaluate the full waveform with the requested derivative order
 switch nargout
-
-    % Fidelity only
     case 2
         [traj_data,fidelity]=grape_xy(expanded,spin_system);
-
-    % First derivatives
     case 3
         [traj_data,fidelity,grad]=grape_xy(expanded,spin_system);
-
-    % First and second derivatives
     case 4
         [traj_data,fidelity,grad,hess]=grape_xy(expanded,spin_system);
-
 end
 
-% Sum each full-time gradient over the tied copies
+% Sum each full-time gradient over the tied copies along a separate repeat axis
 if nargout>=3
-
-    % Fold repeat index into a separate axis
     grad=reshape(grad,nctrls,nsamples,nreps,[]);
     grad=reshape(sum(grad,3),nctrls,nsamples,[]);
-
 end
 
 % Contract both axes of each full-time Hessian
@@ -67,14 +64,13 @@ if nargout==4
     % Construct the sparse replication map
     nvars=numel(waveform);
     map=repmat(speye(nvars),nreps,1);
+
+    % Preallocate the Hessians in block coordinates
     pulled=zeros(nvars,nvars,size(hess,3));
 
-    % Apply the chain rule to each objective term
+    % Apply the chain rule to both Hessian indices of each objective term
     for n=1:size(hess,3)
-
-        % Tie output and input coordinates
         pulled(:,:,n)=map'*hess(:,:,n)*map;
-
     end
 
     % Return the short Hessian
@@ -89,7 +85,8 @@ function grumble(waveform,spin_system,n_outputs)
 if n_outputs<2
     error('request at least trajectory and fidelity outputs.');
 end
-if ~isstruct(spin_system)||~isscalar(spin_system)||~isfield(spin_system,'control')
+if ~isstruct(spin_system)||~isscalar(spin_system)||...
+   ~isfield(spin_system,'control')
     error('call optimcon on the full control problem first.');
 end
 if ~isnumeric(waveform)||~isreal(waveform)||~ismatrix(waveform)||...

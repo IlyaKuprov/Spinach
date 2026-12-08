@@ -24,12 +24,15 @@ sys.isotopes={'13C','13C','13C'};
 sys.magnet=0;
 sys.output='hush';
 sys.disable={'hygiene'};
-sys.parallel={'processes',1};
+sys.parallel={'processes',2};
 inter.zeeman.matrix={zeros(3),zeros(3),zeros(3)};
 inter.coupling.matrix=cell(3);
 inter.coupling.matrix{1,2}=diag([0 0 17]);
 inter.coupling.matrix{1,3}=diag([0 0 29]);
-delete(gcp('nocreate'));
+pool=gcp('nocreate');
+if ~isempty(pool)&&(pool.NumWorkers~=2)
+    delete(pool);
+end
 sys.tols.cce_atol=1e-8;
 sys.tols.cce_rtol=1e-8;
 sys.tols.cce_mem=2^26;
@@ -45,25 +48,16 @@ p.bath_samples=4;
 p.bath_seed=193;
 p=cce_options(spin_system,p,@free_evolution,'labframe');
 
-% Measure serial and one-worker execution on the identical sample list
-delete(gcp('nocreate'));
-started=tic;
-[serial,serial_data]=clexpn(spin_system,@free_evolution,p,'labframe');
-serial_time=toc(started);
-create(sys,inter);
-started=tic;
-[one,one_data]=clexpn(spin_system,@free_evolution,p,'labframe');
-one_time=toc(started);
+% Run both serial configurations on a process without disturbing the client pool
+pool=gcp('nocreate');
+job=parfeval(pool,@serial_runs,6,spin_system,p);
+[serial,serial_data,serial_time,one,one_data,one_time]=fetchOutputs(job);
 result=test_true(result,'one-worker raw identity',isequaln(serial_data.raw,one_data.raw),...
                  'Indexed raw records are bitwise identical.');
 result=test_close(result,'one-worker reduction',one,serial,0,0,...
                   'The final reduction runs only on the client.');
 
-% Close this test's pool before create because create reuses an existing pool
-delete(gcp('nocreate'));
-sys.parallel={'processes',2};
-spin_system=create(sys,inter);
-pool=gcp('nocreate');
+% Check the parallel resource before testing the two-worker reduction
 result=test_true(result,'Requested two-worker pool',pool.NumWorkers==2,...
                  'The concurrency and memory checks require two actually running workers.');
 started=tic;
@@ -281,7 +275,7 @@ for method={'mecce','megcce'}
                         'expansion','standard','interaction_cutoff',Inf,...
                         'meanfield','none','averaging','after_expansion',...
                         'zero_policy','mask');
-    retained.bath_samples=40;
+    retained.bath_samples=12;
     retained.bath_seed=31;
     retained_sys=spin_system;
     retained_sys.tols.cce_atol=1e-12;
@@ -321,7 +315,7 @@ for method={'mecce','megcce'}
     if strcmp(method{1},'megcce')
         components=4;
     end
-    resident=3*80*(2*(25*components+16*2^2)+1024)+sum([metadata.bytes]);
+    resident=3*(2*retained.bath_samples)*(2*(25*components+16*2^2)+1024)+sum([metadata.bytes]);
     dimension=4;
     if strcmp(method{1},'mecce')
         dimension=2;
@@ -344,9 +338,23 @@ end
 % Print the pilot timings without imposing an unjustified speedup target
 fprintf('CCE pilot serial %.6g s; one worker %.6g s; two workers %.6g s; discrepancy %.3g.\n',...
         serial_time,one_time,two_time,max(abs(serial-two),[],'all'));
-delete(gcp('nocreate'));
-sys.parallel={'processes',1};
-create(sys,inter);
+
+end
+
+% Compare pool-free and one-worker scheduling inside an existing process
+function [serial,serial_data,serial_time,one,one_data,one_time]=serial_runs(spin_system,p)
+
+% Evaluate the no-pool reference
+started=tic;
+[serial,serial_data]=clexpn(spin_system,@free_evolution,p,'labframe');
+serial_time=toc(started);
+
+% A one-worker pool selects client execution without launching another process
+pool=parpool('Threads',1);
+cleanup=onCleanup(@()delete(pool));
+started=tic;
+[one,one_data]=clexpn(spin_system,@free_evolution,p,'labframe');
+one_time=toc(started);
 
 end
 

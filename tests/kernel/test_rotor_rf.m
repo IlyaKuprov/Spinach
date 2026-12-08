@@ -173,8 +173,23 @@ result=test_true(result,'unlinked physical objective',...
                  abs(fid(1)-mixed(1))>min_gap,...
                  'Deliberately mismatched drift-map combinations change the observable.');
 
+% Evaluate the same weighted drifts without distortion and with unit RF gain
+unlinked=rmfield(unlinked,'distortion');
+[~,bare]=grape_xy(wave,optimcon(spin_system,unlinked));
+unit_gain=ones(numel(control.isotopes),size(wave,2));
+unlinked.distortion={@(waveform)rotor_rf(waveform,unit_gain)};
+[~,unity]=grape_xy(wave,optimcon(spin_system,unlinked));
+
+% Verify the unity-map limit against the bare transfer
+result=test_close(result,'unity-map transfer',unity(1),bare(1),fid_tol,0,...
+                  'Unit RF gain leaves the weighted transfer unchanged.');
+
+% Unit direction for the waveform perturbation
+direction=randn(RandStream('mt19937ar','Seed',2018),size(wave));
+direction(control.freeze)=0;
+direction=direction/norm(direction,'fro');
+
 % Bound the spin-half rotation per unit displacement for every matched pair
-direction=[0 0.7;-0.3 0.2];
 angle_bound=0;
 for n=1:numel(control.drifts)
     dir_rf=control.distortion{n,1}(control.pwr_levels*direction);

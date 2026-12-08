@@ -14,10 +14,10 @@ Distinct pulse masks are also checked for unit and complex nonunit targets in bo
 - Sets a small-system numerical environment: `spin_system.tols.liouv_zero=1e-14`, `spin_system.tols.small_matrix=64`, `spin_system.tols.dense_matrix=0.5`, `spin_system.tols.prop_chop=1e-14`, isotopes `{'1H'}`, and Pauli operators from `pauli(2)`.
 - Sweeps four fixtures combining two formalisms (`'zeeman-liouv'`, `'zeeman-hilb'`) and two fidelity measures (`'real'`, `'square'`):
   - Fixture 1: unit target `spin_ops.x+0.3*spin_ops.z` normalised by Frobenius norm, single power level.
-  - Fixture 2: nonunit complex detection operator `1.7*(spin_ops.z-0.4*spin_ops.x+1i*spin_ops.y)`, power ensemble `[0.8 1.1]`.
+  - Fixture 2: nonunit complex detection operator `1.7*(spin_ops.z-0.4*spin_ops.x+1i*spin_ops.y)`, power ensemble `[0.8 1.1]` paired with drifts of relative weights 1 and 3.
   - Fixture 3: rectangular initial state `[0 1;0 0]`, complex target `[1 3;1+1i 0]`, phases including `pi`, zero drift.
   - Fixture 4: identity initial and target states with zero amplitudes and zero drift.
-- For each fixture, independently propagates both pulses in Hilbert space using `expm` and computes overlaps and squared impurity costs; the expected cooperative objective is `mean(primary,'all')-mean(dirt_cost)`.
+- For each fixture, independently propagates both pulses in Hilbert space using `expm` and computes overlaps and squared impurity costs; the expected cooperative objective is the drift-weighted sum of the pulse-averaged primary fidelities minus the corresponding squared impurity costs.
 - Calls `grape_coop(phase_pair,local_system)` and checks:
   - Objective value against the independent propagation with tolerance `1e-11`.
   - That both pulse trajectories are returned (`numel(traj_data)==2` with cell contents).

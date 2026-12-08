@@ -486,11 +486,15 @@ For phase-insensitive gate control, supply `control.gate_targets` instead of sta
 Use terminal square fidelity, rectangle slices, and LBFGS or RBFGS. Targets are Hilbert-sized unitaries; phase and Cartesian wrappers return values and gradients, not gate Hessians.
 
 Use `rotor_rf` for sampled complex RF gains, with `dist_drift` to link each map to its physical drift.
-For heteronuclear rotor drifts, give `mas_drifts` ordered numerical frames and pass its second output as the drift weights.
-The reduced `Tosner_tmSPICE/tmspice_nca.m` case study combines both interfaces and checks the waveform gradient.
+For heteronuclear rotor drifts, give `mas_drifts` ordered numerical frames. On a
+uniform grid the drift stack alone suffices; on a non-uniform grid request the
+second output and pass it as `control.drift_weights`.
+The reduced `Tosner_tmSPICE/tmspice_nca.m` case study combines both interfaces:
+it reuses each map sampled at a given starting rotor phase across powder
+orientations and reports transfer and receive-weighted delivered RF energy.
 
-For unequal drift quadrature, pass `control.drift_weights` in drift order to
-`optimcon`. Keep the full correlated catalog and equal replication per drift.
+For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
+column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged
 forward trajectories, but not to ordinary waveform penalties.
 

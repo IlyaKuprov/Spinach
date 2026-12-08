@@ -23,13 +23,13 @@ result=new_test_result('kernel/mode_removal','Retained mode reindexing',...
 hit_lists={2,3,1,[2 4],[false true false false false],5,[],[1 5],[2 3 4],[1 2 3 4]};
 
 % Run independent reconstructions on separate workers
-mode_types={'C3','V3','T3'};
-cases=cell(1,numel(hit_lists)+numel(mode_types));
-parfor n=1:numel(cases)
-    if n<=numel(hit_lists)
-        cases{n}=removal_case(result,hit_lists{n},n);
+inputs=[hit_lists {'C3','V3','T3'}];
+cases=cell(1,numel(inputs));
+parfor n=1:numel(inputs)
+    if ischar(inputs{n})
+        cases{n}=assumption_case(result,inputs{n});
     else
-        cases{n}=assumption_case(result,mode_types{n-numel(hit_lists)});
+        cases{n}=removal_case(result,inputs{n},n);
     end
 end
 

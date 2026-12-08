@@ -63,11 +63,6 @@ parameters.npoints=768;
 parameters.rho0=state(spin_system,'Lx',parameters.spins{1});
 parameters.coil=coil_state(spin_system,'L+',parameters.spins{1});
 
-% RF operators for the active channel
-parameters.lx=operator(spin_system,'Lx',parameters.spins{1});
-parameters.ly=operator(spin_system,'Ly',parameters.spins{1});
-parameters.lz=operator(spin_system,'Lz',parameters.spins{1});
-
 % RF and acquisition-window sweep
 rf_values=[80 100 120]*1e3;
 windows=[3.8 4.6]*1e-6;
@@ -87,16 +82,11 @@ for n=1:numel(windows)
     % Sweep the transverse RF amplitude
     for k=1:numel(rf_values)
 
-        % Pulse duration and dwell time
+        % Set the transverse RF amplitude
         parameters.rf=rf_values(k);
-        parameters.pulse_time=1/(sqrt(1.5)*parameters.rf);
-        dwell=2*parameters.pulse_time+parameters.window;
 
         % Acquire once per pair of full turns about the effective RF field
-        fid=singlerot(spin_system,@lg_trace,parameters,'nmr');
-
-        % Require a finite, non-zero FID
-        assert(all(isfinite(fid))&&norm(fid)>0,'No finite non-zero FID.');
+        fid=singlerot(spin_system,@wlg4,parameters,'nmr');
 
         % Fourier transform without apodisation
         spectrum=abs(fftshift(fft(fid,nfft)));
@@ -107,14 +97,18 @@ for n=1:numel(windows)
         right=centre-1+find(spectrum(centre:end)<peak/2,1,'first');
 
         % Require a crossing on each side
-        assert(~isempty(left)&&~isempty(right),...
-               'Peak lacks two half-height crossings.');
+        if isempty(left)||isempty(right)
+            error('dominant peak lacks two half-height crossings.');
+        end
 
         % Interpolate the two half-height crossings of the dominant peak
         left=left+(peak/2-spectrum(left))/...
                   (spectrum(left+1)-spectrum(left));
         right=right-(peak/2-spectrum(right))/...
                     (spectrum(right-1)-spectrum(right));
+
+        % A dwell spans two full turns about the effective field and a window
+        dwell=2/(sqrt(1.5)*parameters.rf)+parameters.window;
 
         % Convert the width in bins to Hz using the acquisition dwell time
         linewidth(n,k)=(right-left)/(nfft*dwell);
@@ -128,75 +122,6 @@ kfigure(); plot(rf_values/1e3,linewidth.','o-');
 kxlabel('Transverse RF, kHz');
 kylabel('Dominant peak magnitude FWHM, Hz'); kgrid;
 klegend(compose('%.1f us acquisition window',windows*1e6));
-
-end
-
-% Sample at the end of the free window following each alternating LG pair
-function fid=lg_trace(spin_system,parameters,H,~,~)
-
-% Vectorise the Hamiltonians in the native Hilbert rotor stack
-shape=size(H{1});
-samples=cellfun(@(ham) full(ham(:)),H,'UniformOutput',false);
-
-% Fourier coefficients and harmonic orders for rotor interpolation
-coeffs=fftshift(fft([samples{:}],[],2),2)/numel(H);
-rank=(numel(H)-1)/2;
-harmonics=(-rank:rank).';
-
-% Phases and relative offsets of the four LG pulses
-phase=deg2rad([55 235 125 305]);
-offset=[1 -1 1 -1]/sqrt(2);
-
-% Storage for the four LG generators and the RF-off window
-drives=cell(1,5);
-
-% Apply the Lee-Goldburg tilt at the specified transverse RF phase
-for n=1:4
-    drives{n}=2*pi*parameters.rf*(cos(phase(n))*parameters.lx+...
-                                 sin(phase(n))*parameters.ly+...
-                                 offset(n)*parameters.lz);
-end
-
-% Switch off the RF for the free window
-drives{5}=0;
-
-% Subdivide each event for midpoint propagation
-times=[parameters.pulse_time parameters.pulse_time parameters.window];
-slices=ceil(times/parameters.max_step);
-dt=times./slices;
-dwell=sum(times);
-
-% Initial state and FID storage
-rho=parameters.rho0;
-fid=complex(zeros(1,parameters.npoints));
-
-% Detect at the end of each free window without rephasing the receiver
-for n=1:numel(fid)
-
-    % Alternate the two LG pairs, each followed by a free window
-    events=[2*mod(n-1,2)+(1:2) 5];
-    elapsed=(n-1)*dwell;
-
-    % Evolve each event with the rotor Hamiltonian at the slice midpoints
-    for s=1:numel(events)
-
-        % Interpolate in the native sense of rotor rotation and propagate
-        for k=1:slices(s)
-            tick=elapsed+(k-0.5)*dt(s);
-            drift=reshape(coeffs*exp(-2i*pi*parameters.rate*tick*harmonics),...
-                          shape);
-            rho=step(spin_system,drift+drives{events(s)},rho,dt(s));
-        end
-
-        % Advance to the end of the event
-        elapsed=elapsed+times(s);
-
-    end
-
-    % Read the complex Hilbert-space observable
-    fid(n)=hdot(parameters.coil,rho)/shape(1);
-
-end
 
 end
 

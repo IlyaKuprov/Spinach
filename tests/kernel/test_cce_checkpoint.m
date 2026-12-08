@@ -21,7 +21,7 @@ sys.isotopes={'13C','13C','13C'};
 sys.magnet=0;
 sys.output='hush';
 sys.disable={'hygiene'};
-sys.parallel={'processes',1};
+sys.parallel={'processes',2};
 inter.zeeman.matrix={zeros(3),zeros(3),zeros(3)};
 inter.coupling.matrix=cell(3);
 inter.coupling.matrix{1,2}=diag([0 0 17]);
@@ -291,10 +291,7 @@ result=test_true(result,'actual save failure integrity',refused&&isequaln(loaded
                  'A real filesystem write failure leaves the known-good target byte content intact.');
 
 % Verify execution settings do not falsely change physical restart identity
-delete(gcp('nocreate'));
-sys.parallel={'processes',2};
-create(sys,inter);
-changed=clexpn(spin_system,@free_evolution,p,'labframe');
+changed=fetchOutputs(parfeval(@clexpn,1,spin_system,@free_evolution,p,'labframe'));
 result=test_close(result,'execution-neutral restart',changed,uninterrupted,0,0,...
                   'Worker count is not part of the physical restart identity.');
 fprintf('CCE checkpoint: %d tasks, 4 preserved, 8 resumed; discrepancy %.3g.\n',...
@@ -410,19 +407,16 @@ for method={'cce','gcce','mecce','megcce','noise','controls'}
                              'descriptors',struct('spins',2,'operators','Lz','coefficient',1));
     end
     request.cce.checkpoint=struct('file',fullfile(folder,[method{1} '.mat']),'resume',false);
-    delete(gcp('nocreate'));
-    sys.parallel={'processes',1};
-    create(sys,inter);
-    [complete,complete_data]=clexpn(spin_system,pulse_sequence,request,'labframe');
+
+    % Create the serial reference on one worker without starting a nested pool
+    task=parfeval(@clexpn,2,spin_system,pulse_sequence,request,'labframe');
+    [complete,complete_data]=fetchOutputs(task);
     saved=load(request.cce.checkpoint.file,'state');
     partial=saved.state;
     partial.completed(2:end)=false;
     partial.records(2:end)={[]};
     cce_checkpoint(request.cce.checkpoint.file,'write',partial);
     request.cce.checkpoint.resume=true;
-    delete(gcp('nocreate'));
-    sys.parallel={'processes',2};
-    create(sys,inter);
     [restarted,restarted_data]=clexpn(spin_system,pulse_sequence,request,'labframe');
     result=test_close(result,[method{1} ' partial serial parallel restart'],...
                       restarted,complete,0,0,...

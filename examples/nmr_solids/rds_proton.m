@@ -14,7 +14,6 @@ sys.isotopes={'1H','14N'};
 sys.parallel={'processes',64};
 
 % Quadrupolar interaction
-inter.coupling.matrix=cell(2);
 inter.coupling.matrix{2,2}=eeqq2nqi(3e6,0.8,1,[0 0 0]);
 
 % Exact spin-space basis set

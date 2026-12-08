@@ -64,6 +64,12 @@ change physics rather than performance are `inter_cutoff`, below which coupling
 tensors are discarded (2-norm, in Hz), and `prox_cutoff`, which bounds the
 distance over which spins count as proximate.
 
+Use `[sys,inter]=s2spinach(filename)` to import a single SIMPSON `spinsys` block.
+Add `sys.magnet` before `create`; nonzero chemical shifts must be in ppm
+with the `p` suffix. The reader does not evaluate expressions or pulse programs. The caller
+chooses the Hamiltonian approximation. The reader converts the file's passive
+ZYZ angles in degrees to the active Spinach convention in radians.
+
 ## Isotope naming
 
 `spin(name)` is the database behind `sys.isotopes`; it returns the magnetogyric

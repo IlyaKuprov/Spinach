@@ -50,8 +50,11 @@ end
 
 % Obtain the no-symmetry reference in exactly the same descriptor basis
 plain=basis(s,rmfield(bas,{'sym_group','sym_spins'}));
-result=test_true(result,'unchanged descriptors',isequal(s.bas.basis,plain.bas.basis),...
-                 'symmetry stores projectors without reordering basis rows');
+solvent=kill_spin(plain,1:27);
+result=test_true(result,'unchanged descriptors',...
+                 isequal(s.bas.basis,plain.bas.basis)&&...
+                 isequal(plain.bas.basis{5},solvent.bas.basis{5}),...
+                 'symmetry and solvent extraction preserve the relevant basis rows');
 rows=(s.bas.offsets(5)+1):s.bas.offsets(6);
 P=s.bas.sym_fact(5).irr_projectors{1};
 result=test_close(result,'orthonormal solvent projector',P'*P,speye(size(P,2)),...
@@ -59,8 +62,10 @@ result=test_close(result,'orthonormal solvent projector',P'*P,speye(size(P,2)),.
 result=test_true(result,'solvent reduction',size(P,2)<numel(rows),...
                  'the fully symmetric subspace is smaller than the solvent block');
 
-% Construct the solvent Hamiltonian from the complete production model
-H=hamiltonian(assume(plain,'nmr')); H=H(rows,rows);
+% Construct only the solvent Hamiltonian block; the other blocks are uncoupled
+solvent_rows=(solvent.bas.offsets(5)+1):solvent.bas.offsets(6);
+solvent=assume(solvent,'nmr');
+H=hamiltonian(solvent); H=H(solvent_rows,solvent_rows);
 rho=state(plain,'L+',[28 29 30]); rho=rho(rows);
 coil=coil_state(plain,'L+',[28 29 30]); coil=coil(rows);
 result=test_close(result,'Hamiltonian closure',H*P,P*(P'*H*P),...
@@ -70,10 +75,8 @@ result=test_close(result,'preparation closure',P*(P'*rho),rho,...
 result=test_close(result,'detection closure',P*(P'*coil),coil,...
                   1e-12,0,'collective detection is fully symmetric');
 
-% Trace reacting spins to evaluate the original solvent relaxation cheaply
-solvent=kill_spin(plain,1:27); R=relaxation(assume(solvent,'nmr'));
-solvent_rows=(solvent.bas.offsets(5)+1):solvent.bas.offsets(6);
-R=R(solvent_rows,solvent_rows);
+% Evaluate the original solvent relaxation on the same block
+R=relaxation(solvent); R=R(solvent_rows,solvent_rows);
 result=test_close(result,'relaxation closure',R*P,P*(P'*R*P),...
                   1e-12,0,'the solvent relaxation preserves the symmetric subspace');
 

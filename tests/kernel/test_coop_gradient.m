@@ -35,13 +35,27 @@ spin_system.tols.dense_matrix=0.5;
 spin_system.tols.prop_chop=1e-14;
 spin_system.comp.isotopes={'1H'};
 spin_ops=pauli(2);
+methods={'lbfgs','rbfgs','newton','goodwin'};
+
+% Keep the two-power ensemble distributed across the pool
+result=check_fixtures(result,spin_system,spin_ops,methods,2);
+
+% Evaluate the one-power experiments without repeated interprocess reductions
+task=parfeval(gcp(),@single_power,1,result,spin_system,spin_ops,methods);
+result=fetchOutputs(task);
+
+end
+
+% Check equivalent representations against independent matrix propagation
+function result=check_fixtures(result,spin_system,spin_ops,methods,fixtures)
+
+% Set the gradient references and increments
 formalisms={'zeeman-liouv','zeeman-hilb'};
 measures={'real','square'};
-methods={'lbfgs','rbfgs','newton','goodwin'};
 steps=[1e-3 1e-4 1e-5 eps('double')^(1/3)];
 
 % Exercise a unit target and a nonunit complex detection operator
-for fixture=1:4
+for fixture=fixtures
     amplitudes=[3 4 2]; pulse_dt=[0.04 0.05 0.06]; drift_scale=0.7;
     if fixture==1
         rho_init=spin_ops.x;
@@ -294,6 +308,14 @@ for fixture=1:4
     end
 end
 
+end
+
+% Check the one-power fixtures and cooperative optimiser on one worker
+function result=single_power(result,spin_system,spin_ops,methods)
+
+% Check the phase gradients and initial gradient guard
+result=check_fixtures(result,spin_system,spin_ops,methods,[1 3 4]);
+
 % Check a nonstationary cooperative objective at a zero-score cancellation
 spin_system.bas.formalism='zeeman-hilb';
 coop_control=struct();
@@ -377,7 +399,12 @@ end
 coop_system.control.freeze=logical([1 0;0 1]);
 for method_idx=1:2
     coop_system.control.method=methods{method_idx};
-    [frozen_point,frozen_data]=fmaxnewton(coop_system,@grape_coop,coop_guess);
+    try
+        [frozen_point,frozen_data]=fmaxnewton(coop_system,@grape_coop,coop_guess);
+    catch err
+        result=test_true(result,[methods{method_idx} ' partial cooperative admission'],false,err.message);
+        continue
+    end
     freeze=coop_system.control.freeze;
     result=test_close(result,[methods{method_idx} ' frozen cooperative phases'],...
                       frozen_point(freeze),coop_guess(freeze),0,0,...

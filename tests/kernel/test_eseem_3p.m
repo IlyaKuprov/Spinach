@@ -24,17 +24,19 @@ result=new_test_result('kernel/eseem_3p','Stimulated-echo ESEEM',...
 sys.isotopes={'E','1H'};
 sys.magnet=2*pi*14.8e6/spin('1H');
 
-% Complete basis set
+% Complete basis sets
 bas.approximation={'none'};
+formalisms={'sphten-liouv','zeeman-liouv'};
 
 % Electron channel and timing for the prepared transverse experiment
 parameters.spins={'E'};
 parameters.tau=104e-9;
 parameters.timestep=4e-9;
 parameters.npoints=9;
+durations=[0 25e-9];
 
 % Serial calculation on a one-orientation grid
-parameters.grid=struct('alphas',0,'betas',0,'gammas',0,'weights',1);
+parameters.grid='single_crystal';
 parameters.serial=true;
 
 % Receiver phase
@@ -54,10 +56,10 @@ Nz=kron(eye(2),lz);
 same_e=kron(eye(2),ones(2));
 
 % Compare both types of pulse in both complete Liouville bases
-for formalism={'sphten-liouv','zeeman-liouv'}
+for k=1:numel(formalisms)
 
     % Select the Liouville formalism
-    bas.formalism=formalism{1};
+    bas.formalism=formalisms{k};
 
     % Match the spherical-tensor basis's unit-normalised identity convention
     receiver_scale=1;
@@ -65,12 +67,12 @@ for formalism={'sphten-liouv','zeeman-liouv'}
         receiver_scale=1/size(Ex,1);
     end
 
-    % Test coupled and uncoupled systems using the native tensor input
-    for coupling=[0 1]
+    % Switch the native hyperfine tensor off (0) or on (1)
+    for c=0:1
 
         % Use the axial tensor tilted by 45 degrees about y
-        axis=[1; 0; 1]/sqrt(2);
-        inter.coupling.matrix={[],coupling*1e6*(3*(axis*axis')-eye(3)); [],[]};
+        hf_axis=[1; 0; 1]/sqrt(2);
+        inter.coupling.matrix={[],c*1e6*(3*(hf_axis*hf_axis')-eye(3)); [],[]};
 
         % Build the spin system in the selected basis
         spin_system=test_spin_system(sys,inter,bas);
@@ -81,23 +83,23 @@ for formalism={'sphten-liouv','zeeman-liouv'}
         parameters.pulse_op=operator(spin_system,'Lx','E');
 
         % Set a non-zero electron offset only for the coupled case
-        parameters.offset=coupling*2.75e6;
+        parameters.offset=c*2.75e6;
 
         % Dense electron-proton Hamiltonian in the electron rotating frame
-        H=2*pi*(parameters.offset*Ez-14.8e6*Nz+coupling*1e6*Ez*(1.5*Nx+0.5*Nz));
+        H=2*pi*(parameters.offset*Ez-14.8e6*Nz+c*1e6*Ez*(1.5*Nx+0.5*Nz));
 
         % Free propagator for the fixed outer delay
         U=expm(-1i*H*parameters.tau);
 
         % Compare raw complex echoes before any processing
-        for duration=[0 25e-9]
+        for p=1:numel(durations)
 
             % Calculate the native echo
-            parameters.pulse_duration=duration;
+            parameters.pulse_duration=durations(p);
             fid=powder(spin_system,@eseem_3p,parameters,'esr');
 
             % Form the reference pulse propagator
-            P=expm(-1i*(H*duration+(pi/2)*Ex));
+            P=expm(-1i*(H*durations(p)+(pi/2)*Ex));
 
             % Project the reference state onto electron-diagonal blocks
             rho=(P*U*Ex*U'*P').*same_e;
@@ -113,12 +115,12 @@ for formalism={'sphten-liouv','zeeman-liouv'}
 
             % Require agreement in both quadratures
             label=sprintf('%s, hyperfine %d, pulse %.0f ns',...
-                          formalism{1},coupling,duration*1e9);
+                          bas.formalism,c,durations(p)*1e9);
             result=test_close(result,label,fid,reference,1e-11,0,...
                               'Both quadratures must match the chronological density matrix calculation.');
 
             % The filter rejects the uncoupled on-resonance transverse electron
-            if coupling==0
+            if c==0
                 result=test_close(result,[label ' null'],fid,...
                                   zeros(size(fid)),1e-11,0,...
                                   'An on-resonance transverse electron cannot contribute to electron order zero.');

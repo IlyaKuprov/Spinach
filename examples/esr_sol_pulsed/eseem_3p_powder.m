@@ -17,8 +17,8 @@ sys.isotopes={'E','1H'};
 sys.magnet=2*pi*14.8e6/spin('1H');
 
 % Tilted axial hyperfine tensor
-axis=[1; 0; 1]/sqrt(2);
-inter.coupling.matrix={[],1e6*(3*(axis*axis')-eye(3)); [],[]};
+hf_axis=[1; 0; 1]/sqrt(2);
+inter.coupling.matrix={[],1e6*(3*(hf_axis*hf_axis')-eye(3)); [],[]};
 
 % Use the complete two-spin basis
 bas.formalism='zeeman-liouv';
@@ -60,8 +60,8 @@ for n=1:numel(durations)
     parameters.pulse_duration=durations(n);
 
     % Integrate over static orientations at each electron offset
-    for offset=offsets
-        parameters.offset=offset;
+    for k=1:numel(offsets)
+        parameters.offset=offsets(k);
         fid(:,n)=fid(:,n)+powder(spin_system,@eseem_3p,parameters,'esr');
     end
 

@@ -228,9 +228,10 @@ For STMAS in a complete single-substance `zeeman-liouv` basis,
 `stmas_filter(spin_system,spin_idx,level_pairs)` builds the spin-space
 projector for ordered Zeeman level pairs. Unlike `coherence`, it can
 distinguish a central transition from satellites of the same order.
-Lift with the spatial identity for a rotor-space state. The `stmas`
-callback applies those projectors around finite excitation and conversion
-pulses and returns the complex shifted echo in direct-by-indirect order.
+Lift the projectors with the spatial identity. Give spin-space initial and
+detection states to `singlerot`; it lifts them and sets `parameters.spc_dim`.
+The `stmas` callback applies those projectors around finite excitation and
+conversion pulses and returns the complex shifted echo in direct-by-indirect order.
 Use distinct spectral widths: the indirect width is 9/17 times the
 rotor rate, whereas the direct width is the rotor rate. For a high-field
 powder shift diagnostic use `quad_iso_shift` with the signed Zeeman

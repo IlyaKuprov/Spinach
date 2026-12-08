@@ -21,10 +21,6 @@ result=new_test_result('kernel/stmas','Shifted-echo STMAS',...
 sys.magnet=0;
 sys.isotopes={'87Rb'};
 
-% Request one worker and suppress routine Spinach output
-sys.parallel={'processes',1};
-sys.output='hush';
-
 % Zero isotropic chemical shift
 inter.zeeman.scalar={0};
 
@@ -33,7 +29,7 @@ bas.formalism='zeeman-liouv';
 bas.approximation={'none'};
 
 % Construct the native basis
-spin_system=basis(create(sys,inter),bas);
+spin_system=test_spin_system(sys,inter,bas);
 
 % Sampling of a small complex echo with two nonzero indirect evolution times
 parameters.rate=50e3;
@@ -111,18 +107,33 @@ for quad_hz=[2100 0]
     % Label the quadrupolar coupling used for these checks
     label=[num2str(quad_hz) ' Hz quadrupole'];
 
+    % Bound the accumulated drift and RF phase along the longest echo
+    free_time=max(sat_times+ct_times)+max(direct_times);
+    max_phase=norm(H,1)*(free_time+sum(parameters.pulse_dur))+...
+              2*norm(lx,1)*dot(abs(parameters.pulse_amp),parameters.pulse_dur);
+
+    % The initial state and receiver norms bound each detected sample
+    signal_scale=sqrt(numel(expected))*norm(lz,'fro')*norm(receiver,'fro');
+
+    % Allow for Liouville dot-product roundoff and diagonal drift rounding
+    echo_tol=signal_scale*(size(H,1)*eps*(1+max_phase)+...
+                           free_time*spin_system.tols.liouv_zero);
+
     % Check the reference signal amplitude
     result=test_true(result,[label ' finite signal'],...
-                     norm(expected,'fro')>0.01,...
+                     norm(expected,'fro')>echo_tol,...
                      'the finite pulse reference must distinguish phase and amplitude');
 
     % Compare the complex time-domain echo
-    result=test_close(result,[label ' complex echo'],fid,expected,1e-7,1e-7,...
+    result=test_close(result,[label ' complex echo'],fid,expected,echo_tol,0,...
                       'the two increments follow signed CT detection and the shifted echo clock');
+
+    % The unnormalised two-dimensional FFT multiplies the norm by sqrt(N)
+    spectrum_tol=sqrt(numel(expected))*echo_tol;
 
     % Compare the complex spectra after transforming both axes
     result=test_close(result,[label ' complex spectrum'],fftshift(fft2(fid)),...
-                      fftshift(fft2(expected)),4e-7,1e-7,...
+                      fftshift(fft2(expected)),spectrum_tol,0,...
                       'Fourier processing preserves direct and indirect dimensions and complex phase');
 
 end
@@ -133,7 +144,7 @@ tone_hz=[-1/(6*indirect_dwell) 2/(8*period)];
 phase=(0:7)'*period*tone_hz(2)+(0:5)*indirect_dwell*tone_hz(1);
 
 % Take the magnitude of the calibration tone's Fourier transform
-spectrum=abs(fftshift(fft2(exp(2i*pi*phase))));
+spectrum=abs(fftshift(fft2(exp(2*1i*pi*phase))));
 
 % Frequency axes for the plotted spectrum
 parameters.sweep=parameters.rate*[9/17 1];
@@ -150,9 +161,13 @@ cleaner=test_graphics(); %#ok<NASGU>
 [~,peak]=max(plotted(:));
 [indirect_bin,direct_bin]=ind2sub(size(plotted),peak);
 
+% Propagate the 1e-19 s CT clock resolution and FFT-axis roundoff into Hz
+freq_tol=abs(tone_hz(1))*1e-19/indirect_dwell+norm(eps(parameters.sweep));
+
 % Check both signed frequencies against the calibration tone
 result=test_close(result,'signed spectral axes',...
-                  [axis_f1(indirect_bin) axis_f2(direct_bin)],tone_hz,1e-8,0,...
+                  [axis_f1(indirect_bin) axis_f2(direct_bin)],...
+                  tone_hz,freq_tol,0,...
                   'plot_2d must label both signed tones in Hz at the actual dwells');
 
 % Specify a negative first free-delay interval

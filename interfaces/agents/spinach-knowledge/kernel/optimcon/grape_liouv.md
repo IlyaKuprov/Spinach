@@ -13,7 +13,7 @@ Evaluates the GRAPE objective and its first derivatives for one shaped pulse, pr
 - `drifts` is a cell array of square drift generators. One matrix represents a time-independent drift; multiple matrices represent time-dependent drifts. `controls` is a cell array of control generators in the selected formalism.
 - `waveform` is a real numeric array with one row per control and `spin_system.control.pulse_ntpts` columns; entries are control amplitudes in rad/s. For the rectangle integrator, each column is a piecewise-constant interval. For the trapezium integrator, the columns are pulse nodes and `pulse_dt` has one fewer element than the waveform columns.
 - `rho_init` and `rho_targ` are numeric column vectors in the chosen state-vector formalism. The initial state is not used for stroboscopic steady-state optimisation.
-- `fidelity_type` selects the real part, imaginary part, or absolute square of the state overlap: `'real'`, `'imag'`, or `'square'`. The supported state-vector formalisms are `sphten-liouv`, `zeeman-liouv`, and `zeeman-wavef`.
+- `fidelity_type` selects the real part, imaginary part, or absolute square of the state overlap: `'real'`, `'imag'`, or `'square'`. The internal `'complex'` mode returns the raw terminal overlap and its complex derivative for coherent gamma-group reduction. The supported state-vector formalisms are `sphten-liouv`, `zeeman-liouv`, and `zeeman-wavef`.
 
 The control setting `fid_type` is separate: it must be `'terminal'` or `'average'`. Terminal mode uses the final pulse node; average mode averages the fidelity over nodes 1 through N. The source does not assign a default for either setting.
 

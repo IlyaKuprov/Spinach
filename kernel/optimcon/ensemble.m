@@ -82,7 +82,34 @@ else
 end
 
 % Ensemble averages of fidelity, gradient, and Hessian
-fidelity=fidelities*control.case_weights;
+if isfield(control,'gamma_groups')
+
+    % Sum weights and weighted complex overlaps within each physical group
+    groups=control.gamma_groups;
+    group_count=max(control.gamma_groups);
+    weights=accumarray(groups,control.case_weights,[group_count 1]);
+    overlaps=accumarray(groups,fidelities(:).*control.case_weights,...
+                        [group_count 1]);
+
+    % Normalise the overlap in each group with positive weight
+    means=zeros(size(weights));
+    populated=weights>0;
+    means(populated)=overlaps(populated)./weights(populated);
+
+    % Take a weighted average of the squared magnitudes of the group means
+    fidelity=sum(weights.*abs(means).^2);
+
+    % Differentiate the squared overlap magnitudes after the coherent sum
+    if n_outputs>2
+        gradient=2*real(gradient*conj(means));
+    end
+
+else
+
+    % Incoherently average individual case scores
+    fidelity=fidelities*control.case_weights;
+
+end
 
 % Restore the dimensions of the requested derivatives
 if n_outputs>2
@@ -94,6 +121,11 @@ end
 
 % Run diagnostic plotting (expensive!)
 if ~isempty(spin_system.control.plotting)
+
+    % Use individual squared magnitudes, not complex amplitudes, for plotting
+    if isfield(control,'gamma_groups')
+        fidelities=abs(fidelities).^2;
+    end
 
     % With or without instrumental distortions
     if ~isempty(spin_system.control.distplot)
@@ -145,6 +177,9 @@ if (n_outputs>3)&&(~all(cellfun(@(f)isequal(f,@no_dist),spin_system.control.dist
 end
 if (n_outputs>3)&&(~strcmp(spin_system.control.integrator,'rectangle'))
     error('Hessians are only available with the rectangle integrator.');
+end
+if (n_outputs>3)&&isfield(spin_system.control,'gamma_groups')
+    error('gamma-coherent fidelity does not return a Hessian.');
 end
 if (~isnumeric(waveform))||(~isreal(waveform))
     error('waveform must be an array of real numbers.');

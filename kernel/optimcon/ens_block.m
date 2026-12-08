@@ -95,9 +95,13 @@ for m=1:n_mine
 
     % Get initial and target states, drift, and waveform
     rho_init=control.rho_init{n_rho}; rho_targ=control.rho_targ{n_rho};
+
+    % Use the case-specific target for the cooperative impurity gradient
     if isfield(control,'case_targets')
         rho_targ=control.case_targets{n};
     end
+
+    % Drift and initial waveform for this case
     L=drifts{n_sys}; local_waveform=waveform;
 
     % Phase cycle: a rotation of each control channel and phases on the states
@@ -146,7 +150,7 @@ for m=1:n_mine
     [outputs{:}]=grape(spin_system,L,spin_system.control.operators,local_waveform,rho_init,rho_targ,control.fidelity);
     traj{m}=outputs{1}; fid(m)=outputs{2};
 
-    % Apply the quadrature weight after the physical waveform pullback
+    % Read the quadrature weight to apply after the physical waveform pullback
     weight=control.case_weights(n);
 
     % Gradient through the Jacobian, the phase cycle, and the power level

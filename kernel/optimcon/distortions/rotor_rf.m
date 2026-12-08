@@ -1,17 +1,22 @@
-% Applies sampled complex RF gains to interleaved X/Y control rows.
-% Syntax:
+% Applies sampled complex RF gains to interleaved X/Y control
+% rows. Syntax:
 %
 %                    [w,J]=rotor_rf(w,gain)
 %
 % Parameters:
 %
-%    w    - real [2*nchannels x nticks] waveform
-%    gain - complex [nchannels x nticks] dimensionless gains
+%    w     - non-empty real [2*nchannels x nticks] waveform of
+%            finite floating-point RF amplitudes (rad/s)
+%
+%    gain  - finite complex [nchannels x nticks] array of
+%            dimensionless floating-point gains
 %
 % Outputs:
 %
-%    w - modulated waveform with the original dimensions
-%    J - sparse real Jacobian acting on w(:) in column-major order
+%    w     - modulated waveform with the original dimensions and units
+%
+%    J     - sparse real Jacobian acting on the input w(:)
+%            in column-major order
 %
 % Talos <talos@spindynamics.org>
 
@@ -31,8 +36,11 @@ if nargout>1
     % Use consecutive vector indices for each quadrature pair
     x=(1:2:numel(w)).';
     y=x+1;
+
+    % Place the real and imaginary gain components in the Jacobian
     J=sparse([x;y;y;x],[x;y;x;y],...
-             double([real(gain(:));real(gain(:));imag(gain(:));-imag(gain(:))]),...
+             double([real(gain(:));real(gain(:));...
+                     imag(gain(:));-imag(gain(:))]),...
              numel(w),numel(w));
 
 end

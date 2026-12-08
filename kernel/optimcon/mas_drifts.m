@@ -11,13 +11,18 @@
 %    parameters.spins    - the nucleus, a cell array with one
 %                          isotope string, e.g. {'27Al'}
 %
-%    parameters.rframes  - optional ordered {isotope,order} pairs;
-%                          replaces the legacy spins specification
+%    parameters.rframes  - optional cell vector of ordered
+%                          {isotope,order} pairs for distinct isotopes;
+%                          replaces the legacy spins specification and
+%                          its fixed second order. Each order is a
+%                          non-negative integer or Inf.
 %
 %    parameters.axis     - spinning axis, a normalised row
 %                          vector with three elements
 %
-%    parameters.grid     - powder grid name or grid_check structure
+%    parameters.grid     - powder grid name or structure accepted by
+%                          grid_check, with non-negative weights and
+%                          positive total weight
 %
 %    parameters.n_ticks  - rotor phase ticks per rotor period
 %
@@ -33,7 +38,8 @@
 %               ner index; each element is a cell array of n_slices
 %               Hamiltonian matrices, one per tick of the pulse
 %
-%    weights  - column of grid weights divided over initial phases
+%    weights  - column of grid weights divided over initial phases;
+%               required when the grid weights are not all equal
 %
 % Note: the crystallite orientation uses all three Euler angles of the
 %       grid, as in singlerot.m; two-angle grids keep the azimuth in
@@ -59,6 +65,8 @@ if isfield(parameters,'rframes')
 else
     frames={{parameters.spins{1},2}};
 end
+
+% Get the carrier Hamiltonian for each frame
 C=cellfun(@(frame)carrier(spin_system,frame{1}),frames,'UniformOutput',false);
 
 % Remove all active carriers before reintroducing each as the reference
@@ -70,18 +78,28 @@ end
 
 % Read the integration grid and preserve its quadrature weights
 if ischar(parameters.grid)
-    sph_grid=load(fullfile(spin_system.sys.root_dir,'kernel','grids',parameters.grid),...
+    sph_grid=load(fullfile(spin_system.sys.root_dir,'kernel','grids',...
+                           parameters.grid),...
                   'alphas','betas','gammas','weights');
 else
     sph_grid=parameters.grid;
 end
+
+% Check the Euler angles and quadrature weights
 grid_check(sph_grid);
+
+% Require non-negative weights and positive total weight
 if any(sph_grid.weights<0)||~any(sph_grid.weights>0)
     error('the powder grid must have nonnegative weights and positive total weight.');
 end
+
+% Require the weights output when grid weights differ
 if (nargout<2)&&any(sph_grid.weights~=sph_grid.weights(1))
-    error('Spinach:mas_drifts:weightsRequired','request the weights output for nonuniform powder grids.');
+    error('Spinach:mas_drifts:weightsRequired',...
+          'request the weights output for nonuniform powder grids.');
 end
+
+% Divide each grid weight equally among the initial rotor phases
 weights=repelem(sph_grid.weights(:)/parameters.n_phases,parameters.n_phases);
 
 % Get rotor axis orientation
@@ -136,15 +154,24 @@ parfor n=1:n_orients %#ok<*PFBNS>
 
         end
 
-        % Apply numerical frames in the supplied order
+        % Take the Hermitian part at this rotor tick
         stack{k}=(stack{k}+stack{k}')/2;
+
+        % Apply numerical frames in the supplied order
         for f=1:numel(frames)
+
+            % Restore the reference carrier for a multiple-frame calculation
             if numel(frames)>1
                 stack{k}=stack{k}+C{f};
             end
+
+            % Transform the Hermitian part with respect to this carrier
             stack{k}=rotframe(spin_system,C{f},(stack{k}+stack{k}')/2,...
                               frames{f}{1},frames{f}{2});
+
         end
+
+        % Store the transformed drift as a full matrix
         stack{k}=full(stack{k});
 
     end
@@ -182,7 +209,8 @@ if isfield(parameters,'rframes')
         end
         isotopes{n}=frame{1};
     end
-    if numel(unique(isotopes))~=numel(isotopes)||~all(ismember(isotopes,spin_system.comp.isotopes))
+    if numel(unique(isotopes))~=numel(isotopes)||...
+       ~all(ismember(isotopes,spin_system.comp.isotopes))
         error('frame isotopes must be distinct and present in the spin system.');
     end
 elseif ~isfield(parameters,'spins')||~iscell(parameters.spins)||...

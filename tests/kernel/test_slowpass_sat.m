@@ -1,7 +1,7 @@
 % Test: kernel/slowpass_sat | Saturated CW steady states
 % Tests saturated CW detection against Bloch equations and a native
 % propagator steady state, including concentrations, spatial embedding,
-% the iterative branch, and rejected inputs. Syntax:
+% state space reduction, and rejected inputs. Syntax:
 %
 %                     result=test_slowpass_sat()
 %
@@ -104,10 +104,10 @@ result=test_close(result,'rho0 ignored',slowpass(spin_system,parameters,H,R,K),.
                   'thermalised relaxation supplies the source rather than rho0');
 parameters=rmfield(parameters,'rho0');
 
-% Exercise GMRES above the preserved active-dimension threshold
+% Embed the spin system in a large space of independent spatial modes
 spc_dim=25001; space_unit=sparse(1,1,1,spc_dim,1);
-params_iter=parameters; params_iter.spc_dim=spc_dim; params_iter.npoints=3;
-params_iter.coil=kron(space_unit,parameters.coil);
+params_big=parameters; params_big.spc_dim=spc_dim; params_big.npoints=3;
+params_big.coil=kron(space_unit,parameters.coil);
 
 % Embed the spin generator in independent spatial modes
 H_big=kron(speye(spc_dim),H);
@@ -116,11 +116,11 @@ R_big=kron(speye(spc_dim),R)-...
            speye(4));
 K_big=sparse(size(H_big,1),size(H_big,2));
 
-% Compare the iterative result at matching offsets
-iterated=slowpass(spin_system,params_iter,H_big,R_big,K_big);
-sample_idx=round(linspace(1,numel(actual),params_iter.npoints));
-result=test_close(result,'iterative spatial solve',iterated,actual(sample_idx),1e-11,1e-9,...
-                  'the iterative branch must preserve the independent rank-zero response');
+% Compare the embedded result at matching offsets
+embedded=slowpass(spin_system,params_big,H_big,R_big,K_big);
+sample_idx=round(linspace(1,numel(actual),params_big.npoints));
+result=test_close(result,'independent spatial modes',embedded,actual(sample_idx),1e-11,1e-9,...
+                  'unpopulated spatial modes must not alter the rank-zero response');
 clear H_big R_big K_big;
 
 % Anisotropic diffusion parameters for the isotropic spin system
@@ -135,9 +135,9 @@ result=test_close(result,'liquid and gridfree',sle_spec,liquid_spec,1e-12,1e-10,
 
 % Check that enabling ZTE leaves the spectrum unchanged
 spin_zte=spin_system; spin_zte.sys.enable=[spin_zte.sys.enable {'zte'}];
-result=test_close(result,'ZTE not invoked',...
+result=test_close(result,'ZTE invariance',...
                   gridfree(spin_zte,@slowpass,params_sle,'esr'),sle_spec,1e-12,1e-10,...
-                  'the saturated solver does not call trajectory reduction');
+                  'trajectory reduction must not alter the saturated spectrum');
 
 % Exercise finite-input checks without accepting a downstream numerical failure
 bad_values={NaN,Inf,-1,[1 2]};

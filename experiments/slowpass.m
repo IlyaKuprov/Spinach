@@ -92,11 +92,6 @@ freq_grid=2*pi*linspace(parameters.sweep(1),...
                         parameters.sweep(2),...
                         parameters.npoints)';
 
-% Saturated detection is a separate steady state problem
-if strcmp(parameters.mode,'saturated')
-    spectrum=saturated(spin_system,parameters,H,R,K,freq_grid); return;
-end
-
 % Preallocate the answer
 spectrum=zeros(size(freq_grid),'like',1i);
 
@@ -105,9 +100,6 @@ spectrum=zeros(size(freq_grid),'like',1i);
 
 % Compose the Liouvillian
 L=H+1i*R+1i*K;
-
-% Compute subspace projectors
-projectors=reduce(spin_system,L,parameters.coil);
 
 % Get identity directions only in Liouville-space formalisms
 U=sparse(size(L,1),0);
@@ -127,6 +119,43 @@ if ~strcmp(spin_system.bas.formalism,'zeeman-wavef')
     end
 end
 
+% Sweep the frequency of the whole system in linear mode
+offs_op=speye(size(L));
+
+% Saturated mode sweeps the offset of the irradiated spins instead
+if strcmp(parameters.mode,'saturated')
+
+    % Get the irradiation and the frequency offset operators
+    irr_op=operator(spin_system,'Lx',parameters.spins{1});
+    offs_op=operator(spin_system,'Lz',parameters.spins{1});
+
+    % Substance concentrations are conserved: pin the unit states
+    rho_unit=unit_state(spin_system);
+
+    % Embed the spin objects in the spatial basis
+    if isfield(parameters,'spc_dim')
+        irr_op=kron(speye(parameters.spc_dim),irr_op);
+        offs_op=kron(speye(parameters.spc_dim),offs_op);
+        rho_unit=kron(sparse(1,1,1,parameters.spc_dim,1),rho_unit);
+    end
+
+    % Add the irradiation to the Liouvillian
+    L=L+2*pi*parameters.irr_powers*irr_op;
+
+    % Thermalised relaxation turns the pinned unit states into the source
+    parameters.rho0=-1i*L*rho_unit;
+
+    % Account for the pinned unit states at the detector
+    spectrum=spectrum+parameters.coil'*rho_unit;
+
+    % Remove the unit states from the dynamics
+    L=L-L*(U*U');
+
+end
+
+% Compute subspace projectors
+projectors=reduce(spin_system,L,parameters.coil);
+
 % Loop over subspaces
 for k=1:numel(projectors)
     
@@ -134,7 +163,7 @@ for k=1:numel(projectors)
     rho0_subs=projectors{k}'*parameters.rho0;
     coil_subs=projectors{k}'*parameters.coil;
     L_subs=projectors{k}'*L*projectors{k};
-    Id_subs=speye(size(L_subs));
+    offs_subs=projectors{k}'*offs_op*projectors{k};
 
     % Normalise the projected identity directions
     U_subs=projectors{k}'*U; U_subs=U_subs(:,any(U_subs,1));
@@ -157,24 +186,25 @@ for k=1:numel(projectors)
         
         % Move the objects to GPU
         rho0_subs=gpuArray(full(rho0_subs)); L_subs=gpuArray(full(L_subs));
-        coil_subs=gpuArray(full(coil_subs)); Id_subs=gpuArray(Id_subs);
+        coil_subs=gpuArray(full(coil_subs)); offs_subs=gpuArray(offs_subs);
         
         % Run the calculation using backslash
         parfor n=1:numel(freq_grid)
-            spectrum_subs=dot(coil_subs,((1i*L_subs+1i*freq_grid(n)*Id_subs)\rho0_subs));
+            spectrum_subs=dot(coil_subs,((1i*L_subs+1i*freq_grid(n)*offs_subs)\rho0_subs));
             spectrum(n)=spectrum(n)+gather(spectrum_subs);
         end
         
     else
        
-        % For large problems use GMRES
-        if (size(rho0_subs,1)>5000)&&(size(rho0_subs,2)==1)
+        % Use GMRES for large problems; offset sweeps leave zero ILU pivots
+        if (size(rho0_subs,1)>5000)&&(size(rho0_subs,2)==1)&&...
+           strcmp(parameters.mode,'linear')
             
             % Inform the user
             report(spin_system,'using preconditioned CPU GMRES path...');
             
             % Get preconditioners
-            [M1,M2]=ilu(1i*L_subs+1i*mean(freq_grid)*Id_subs,...
+            [M1,M2]=ilu(1i*L_subs+1i*mean(freq_grid)*offs_subs,...
                         struct('type','crout','droptol',1e-3));
             report(spin_system,['nnz(L)='    num2str(nnz(L_subs)) ...
                                 ', nnz(M1)=' num2str(nnz(M1))     ...
@@ -184,7 +214,7 @@ for k=1:numel(projectors)
             parfor n=1:numel(freq_grid)
             
                 % Run using preconditioned GMRES
-                spectrum(n)=spectrum(n)+coil_subs'*gmres(1i*L_subs+1i*freq_grid(n)*Id_subs,...
+                spectrum(n)=spectrum(n)+coil_subs'*gmres(1i*L_subs+1i*freq_grid(n)*offs_subs,...
                                         rho0_subs,10,1e-6,numel(rho0_subs),M1,M2);
                 
             end
@@ -198,7 +228,7 @@ for k=1:numel(projectors)
             parfor n=1:numel(freq_grid)
                 
                 % Run using backslash on CPU
-                spectrum(n)=spectrum(n)+dot(coil_subs,((1i*L_subs+1i*freq_grid(n)*Id_subs)\rho0_subs));
+                spectrum(n)=spectrum(n)+dot(coil_subs,((1i*L_subs+1i*freq_grid(n)*offs_subs)\rho0_subs));
                 
             end
             
@@ -208,102 +238,16 @@ for k=1:numel(projectors)
     
 end
 
-% Get the sampling rate implied by the frequency grid
-sample_rate=abs(parameters.sweep(2)-parameters.sweep(1))*...
-            parameters.npoints/(parameters.npoints-1);
+% Linear response follows the unnormalised FFT amplitude convention
+if strcmp(parameters.mode,'linear')
 
-% Match the unnormalised FFT amplitude convention
-spectrum=spectrum*sample_rate;
+    % Get the sampling rate implied by the frequency grid
+    sample_rate=abs(parameters.sweep(2)-parameters.sweep(1))*...
+                parameters.npoints/(parameters.npoints-1);
 
-end
+    % Scale the spectrum
+    spectrum=spectrum*sample_rate;
 
-% Steady state detection under continuous irradiation
-function spectrum=saturated(spin_system,parameters,H,R,K,freq_grid)
-
-% Get the irradiation and the frequency offset operators
-irr_op=operator(spin_system,'Lx',parameters.spins{1});
-offs_op=operator(spin_system,'Lz',parameters.spins{1});
-
-% Embed the spin operators in every spatial basis coordinate
-if isfield(parameters,'spc_dim')
-    irr_op=kron(speye(parameters.spc_dim),irr_op);
-    offs_op=kron(speye(parameters.spc_dim),offs_op);
-end
-
-% Compose the Liouvillian at zero offset
-L=H+1i*R+1i*K+2*pi*parameters.irr_powers*irr_op;
-
-% Substance concentrations are conserved: pin the unit states
-unit_idx=spin_system.bas.offsets(1:end-1)+1;
-active=true(size(L,1),1); active(unit_idx)=false;
-
-% Thermalised relaxation turns the unit states into the source
-source=-L(active,unit_idx)*spin_system.chem.concs(:);
-
-% Project out the unit states
-L=L(active,active); offs_op=offs_op(active,active);
-coil=parameters.coil(active);
-
-% Preallocate the answer
-spectrum=zeros(size(freq_grid),'like',1i);
-
-% For large problems use GMRES
-if size(L,1)>1e5
-
-    % Inform the user
-    report(spin_system,'using preconditioned CPU GMRES path...');
-
-    % Scale the problem by its typical diagonal element
-    diag_mags=full(abs(diag(L)));
-    scale=median(diag_mags(diag_mags>0));
-    L=L/scale; offs_op=offs_op/scale; source=source/scale;
-
-    % Preallocate convergence flags
-    flags=zeros(size(freq_grid));
-
-    % Run the calculation in parallel
-    parfor n=1:numel(freq_grid)
-
-        % Get the Liouvillian and its preconditioners at the current offset
-        A=L+freq_grid(n)*offs_op;
-        [M1,M2]=ilu(A+1e-6*speye(size(A)),struct('type','crout','droptol',1e-3));
-
-        % Run preconditioned GMRES
-        [rho,flags(n)]=gmres(A,source,10,1e-6,numel(source),M1,M2);
-
-        % Store the signal
-        spectrum(n)=dot(coil,rho);
-
-    end
-
-    % Catch convergence failures
-    failed=find(flags~=0,1);
-    if ~isempty(failed)
-        error('steady-state GMRES did not converge at offset %g Hz.',...
-              freq_grid(failed)/(2*pi));
-    end
-
-else
-
-    % Inform the user
-    report(spin_system,'using CPU backslash path...');
-
-    % Run the calculation in parallel
-    parfor n=1:numel(freq_grid)
-
-        % Run using backslash on CPU
-        spectrum(n)=dot(coil,(L+freq_grid(n)*offs_op)\source);
-
-    end
-
-end
-
-% Add the contribution of the pinned unit states
-spectrum=spectrum+parameters.coil(unit_idx)'*spin_system.chem.concs(:);
-
-% Catch non-finite solutions
-if any(~isfinite(spectrum))
-    error('steady-state solve returned non-finite values.');
 end
 
 end

@@ -109,9 +109,9 @@ fidelity=(fidelity_a+fidelity_b)/2;
 % Penalty on the squared norm of the dirt
 switch spin_system.bas.formalism
     case 'zeeman-hilb'
-        impurity=cellfun(@(x)real(hdot(x,x)),dirt_sum);
+        impurity=cellfun(@(dirt)real(hdot(dirt,dirt)),dirt_sum);
     otherwise
-        impurity=cellfun(@(x)norm(x,2)^2,dirt_sum);
+        impurity=cellfun(@(dirt)norm(dirt,2)^2,dirt_sum);
 end
 
 % Subtract the case-weighted impurity penalty from the fidelity

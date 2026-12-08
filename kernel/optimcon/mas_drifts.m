@@ -100,7 +100,9 @@ if (nargout<2)&&any(sph_grid.weights~=sph_grid.weights(1))
 end
 
 % Divide each grid weight equally among the initial rotor phases
-weights=repelem(sph_grid.weights(:)/parameters.n_phases,parameters.n_phases);
+if nargout>1
+    weights=repelem(sph_grid.weights(:)/parameters.n_phases,parameters.n_phases);
+end
 
 % Get rotor axis orientation
 [rotor_phi,rotor_theta,~]=cart2sph(parameters.axis(1),...
@@ -166,7 +168,7 @@ parfor n=1:n_orients %#ok<*PFBNS>
             end
 
             % Transform the Hermitian part with respect to this carrier
-            stack{k}=rotframe(spin_system,C{f},(stack{k}+stack{k}')/2,...
+            stack{k}=rotframe(spin_system,C{f},stack{k},...
                               frames{f}{1},frames{f}{2});
 
         end
@@ -262,4 +264,5 @@ end
 % but not simpler.
 %
 % Albert Einstein
+
 

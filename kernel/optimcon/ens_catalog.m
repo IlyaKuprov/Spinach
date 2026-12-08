@@ -107,31 +107,30 @@ if ens_budget<n_cases
 
 end
 
-% Give each retained case its drift weight, then normalise once
+% Check the retained measure and compute its weights if requested
 if isfield(control,'drift_weights')
 
     % Refuse unequal replication without a specified joint measure
-    counts=accumarray(catalog(:,2),ones(size(catalog,1),1),[control.ndrifts 1]);
+    counts=accumarray(catalog(:,2),1,[control.ndrifts 1]);
     if any(counts~=counts(1))
         error('Spinach:optimcon:unequalDriftReplication',...
               'drift weights require equal retained case counts per drift.');
     end
 
-    % Find the scale before summation to avoid overflow for large finite weights
-    case_weights=control.drift_weights(catalog(:,2));
-    scale=max(case_weights);
-
-    % Require a positive weight in the retained ensemble
-    if isempty(scale)||(scale==0)
+    % Every drift occurs equally often, so its largest weight sets the scale
+    scale=max(control.drift_weights);
+    if isempty(catalog)||(scale==0)
         error('Spinach:optimcon:zeroDriftWeight',...
               'the retained ensemble must have positive total drift weight.');
     end
 
-    % Rescale the case weights and normalise to unit sum
-    case_weights=case_weights/scale;
-    case_weights=case_weights/sum(case_weights);
+    % Scale before summation to avoid overflow for large finite weights
+    if nargout>2
+        case_weights=control.drift_weights(catalog(:,2))/scale;
+        case_weights=case_weights/sum(case_weights);
+    end
 
-else
+elseif nargout>2
 
     % Give equal weight to the retained members, including budgeted subsets
     n_cases=size(catalog,1);
@@ -156,4 +155,5 @@ end
 % a new semantic level in which one can be absolutely precise.
 %
 % Edsger W. Dijkstra
+
 

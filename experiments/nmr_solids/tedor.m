@@ -9,16 +9,17 @@
 %
 %    spin_system          - Spinach data structure
 %
-%    parameters.spins     - cell row of two distinct spin-1/2 isotope
-%                           labels, prepared channel first
+%    parameters.spins     - cell row of two character rows naming distinct
+%                           spin-1/2 isotopes, prepared channel first
 %
-%    parameters.sequence  - 'direct', 'zf-cycle', or 'zf-filter'
+%    parameters.sequence  - character row: 'direct', 'zf-cycle', or 'zf-filter'
 %
 %    parameters.rate      - non-zero signed MAS rate in Hz
 %
 %    parameters.ncycles   - non-negative integer row of mixing counts
 %
-%    parameters.rf        - positive common pulse amplitude in Hz
+%    parameters.rf        - positive common pulse amplitude in Hz, at least
+%                           abs(parameters.rate) to fit a pi pulse
 %
 %    parameters.npoints   - positive integer acquisition length
 %                           (direct only)
@@ -116,8 +117,8 @@ end
 Sy=kron(space_id,operator(spin_system,'Ly',parameters.spins{2}));
 
 % Set up the two ZF recoupling arms
-first={L,L+rf*Sx,L,L+rf*Sy};
-second={L+rf*Sx,L,L+rf*Sy,L};
+first_arm={L,L+rf*Sx,L,L+rf*Sy};
+second_arm={L+rf*Sx,L,L+rf*Sy,L};
 first_times=[half_gap width half_gap width];
 second_times=[width half_gap width half_gap];
 
@@ -131,36 +132,33 @@ signal=complex(zeros(1,numel(parameters.ncycles)));
 % Echoes for the requested mixing counts
 for n=1:numel(parameters.ncycles)
 
-    % Mixing count and initial state
-    count=parameters.ncycles(n);
-    rho=parameters.rho0;
-
     % Prepare before conversion using the source order of both arms
-    rho=prop_train(spin_system,first,first_times,count,rho);
+    count=parameters.ncycles(n);
+    rho=prop_train(spin_system,first_arm,first_times,count,parameters.rho0);
     rho=prop_train(spin_system,echo,echo_times,1,rho);
-    rho=prop_train(spin_system,second,second_times,count,rho);
+    rho=prop_train(spin_system,second_arm,second_times,count,rho);
 
     % The two ideal quarter turns commute and combine into pi rotations
-    minus=step(spin_system,Ix,rho,pi);
+    rho_minus=step(spin_system,Ix,rho,pi);
 
     % Select the element filter or the signed phase cycle
     if strcmp(parameters.sequence,'zf-filter')
 
         % Select observed single-quantum and zero partner coherence
-        rho=coherence(spin_system,minus,{{parameters.spins{1},[-1 1]},...
-                                         {parameters.spins{2},0}});
+        rho=coherence(spin_system,rho_minus,...
+                      {{parameters.spins{1},[-1 1]},{parameters.spins{2},0}});
 
     else
 
         % Add the equal-phase branch (positive receiver) and subtract the other
-        rho=step(spin_system,Ix+Sx,rho,pi)-minus;
+        rho=step(spin_system,Ix+Sx,rho,pi)-rho_minus;
 
     end
 
     % Repeat the same recoupling sandwich
-    rho=prop_train(spin_system,first,first_times,count,rho);
+    rho=prop_train(spin_system,first_arm,first_times,count,rho);
     rho=prop_train(spin_system,echo,echo_times,1,rho);
-    rho=prop_train(spin_system,second,second_times,count,rho);
+    rho=prop_train(spin_system,second_arm,second_times,count,rho);
 
     % Detect the signed echo
     signal(n)=parameters.coil'*rho;
@@ -196,16 +194,18 @@ if ~isnumeric(H)||~isnumeric(R)||~isnumeric(K)||...
             [numel(parameters.rho0) numel(parameters.rho0)])
     error('H, R, and K must be explicit matrices matching the lifted state.');
 end
-if ~iscell(parameters.spins)||~isequal(size(parameters.spins),[1 2])||...
-   ~all(cellfun(@ischar,parameters.spins))||...
+if (~iscell(parameters.spins))||(~isequal(size(parameters.spins),[1 2]))||...
+   (~all(cellfun(@(s)ischar(s)&&isrow(s),parameters.spins)))||...
    any(~ismember(parameters.spins,spin_system.comp.isotopes))||...
    strcmp(parameters.spins{1},parameters.spins{2})||...
-   spin_system.comp.nspins~=2||any(spin_system.comp.mults~=2)
-    error('TEDOR requires the two distinct spin-1/2 isotopes of the system.');
+   (spin_system.comp.nspins~=2)||any(spin_system.comp.mults~=2)
+    error(['parameters.spins must be a cell row naming the two distinct '...
+           'spin-1/2 isotopes of the system as character rows.']);
 end
-if ~ischar(parameters.sequence)||...
-   ~ismember(parameters.sequence,{'direct','zf-cycle','zf-filter'})
-    error('Unknown TEDOR sequence.');
+if (~ischar(parameters.sequence))||(~isrow(parameters.sequence))||...
+   (~ismember(parameters.sequence,{'direct','zf-cycle','zf-filter'}))
+    error(['parameters.sequence must be ''direct'', ''zf-cycle'', '...
+           'or ''zf-filter''.']);
 end
 if (~isnumeric(parameters.rate))||(~isscalar(parameters.rate))||...
    (~isreal(parameters.rate))||(~isfinite(parameters.rate))||...
@@ -231,7 +231,7 @@ if strcmp(parameters.sequence,'direct')
     end
 end
 if parameters.rf<abs(parameters.rate)
-    error('The pi pulse must fit within half a rotor period.');
+    error('parameters.rf must be at least abs(parameters.rate).');
 end
 end
 

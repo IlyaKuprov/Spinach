@@ -64,16 +64,36 @@ cases={'cce_single_nucleus', @cce_one_nucleus;...
        'mecce_dissipative_bath', @mecce_density_case;...
        'cce_methyl_molecular', @fixture_cce_methyl;...
        'cce_molecular_powder', @fixture_cce_powder};
-for n=1:size(cases,1)
 
-    % Execute each compact calculation and retain the standard harness fields only
-    name=cases{n,1};
+% Evaluate the independent physical models on separate workers
+records=cell(size(cases,1),1);
+captures=cell(size(cases,1),1);
+parfor n=1:size(cases,1)
+    entry=cases(n,:);
+    [records{n},captures{n}]=check_fixture(entry{1},entry{2});
+end
+
+% Assemble the check records and physical references in declaration order
+for n=1:size(cases,1)
+    result.messages=[result.messages records{n}.messages];
+    result.failures=[result.failures records{n}.failures];
+    reference_capture.(cases{n,1})=captures{n};
+end
+test_record(result);
+
+end
+
+% Compare one native CCE example with its independent physical reference
+function [result,snapshot]=check_fixture(name,fixture)
+
+    % Initialise the fixture record
+    result=new_test_result('kernel/cce_examples',name,'');
     started=tic;
     if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                           'cce_p1_electron_bath','pcce_electron_layer',...
                           'cce_erbium_cawo4','cce_hbn_quadrupoles',...
                           'cce_methyl_molecular','cce_sic_divacancy','cce_sip_donor'})
-        [answer,diagnostics]=cases{n,2}();
+        [answer,diagnostics]=fixture();
         switch name
             case 'cce_noise_spectrum'
 
@@ -1231,14 +1251,13 @@ for n=1:size(cases,1)
         end
         actual=struct('value',answer,'reference_error',reference_error,...
                       'valid',diagnostics.reduction.valid,'density',[]);
-        reference_capture.(name)=snapshot;
-        reference_capture.(name).diagnostics=diagnostics;
+        snapshot.diagnostics=diagnostics;
         result=test_true(result,[name ' projected error bounds'],...
                          all(diagnostics.reduction.abs_error_bound>0),...
                          'Projected spectral error bounds must reach the reducer.');
     elseif ismember(name,{'gcce_sic_clock','gcce_highspin_siv','gcce_votpp',...
                               'gcce_two_centres','gcce_finite_drive','mecce_dissipative_bath'})
-        [answer,diagnostics]=cases{n,2}();
+        [answer,diagnostics]=fixture();
         actual=diagnostics.reduction;
         actual.times=diagnostics.parameters.times(:);
 
@@ -1344,7 +1363,6 @@ for n=1:size(cases,1)
 
                 % Retain this case reference in the public capture structure
                 actual.reference_error=reference_error;
-                reference_capture.gcce_sic_clock=snapshot;
             case 'gcce_highspin_siv'
 
                 % Start fresh physical inputs for this independent reference
@@ -1436,7 +1454,6 @@ for n=1:size(cases,1)
 
                 % Retain this case reference in the public capture structure
                 actual.reference_error=reference_error;
-                reference_capture.gcce_highspin_siv=snapshot;
             case 'gcce_votpp'
 
                 % Start fresh physical inputs for this independent reference
@@ -1529,7 +1546,6 @@ for n=1:size(cases,1)
 
                 % Retain this case reference in the public capture structure
                 actual.reference_error=reference_error;
-                reference_capture.gcce_votpp=snapshot;
             case 'gcce_finite_drive'
 
                 % Independent two-spin Hamiltonian including the finite rectangular drive
@@ -1567,7 +1583,6 @@ for n=1:size(cases,1)
 
                 % Retain this case reference in the public capture structure
                 actual.reference_error=reference_error;
-                reference_capture.gcce_finite_drive=snapshot;
             case 'gcce_two_centres'
 
                 % Start fresh physical inputs for this independent reference
@@ -1723,7 +1738,6 @@ for n=1:size(cases,1)
 
                 % Retain this case reference in the public capture structure
                 actual.reference_error=reference_error;
-                reference_capture.gcce_two_centres=snapshot;
             case 'mecce_dissipative_bath'
 
                 % Start fresh physical inputs for this independent reference
@@ -1805,14 +1819,13 @@ for n=1:size(cases,1)
 
                 % Retain this case reference in the public capture structure
                 actual.reference_error=reference_error;
-                reference_capture.mecce_dissipative_bath=snapshot;
                 result=test_true(result,'Liouville arithmetic bounds',...
                                  all(diagnostics.reduction.abs_error_bound>0,'all'),...
                                  'The stock Liouville action retains its arithmetic estimate.');
         end
-        reference_capture.(name).diagnostics=diagnostics;
+        snapshot.diagnostics=diagnostics;
     elseif strcmp(name,'cce_deer_bandwidth')
-        [answer,diagnostics]=cases{n,2}();
+        [answer,diagnostics]=fixture();
         actual=diagnostics.reduction;
         actual.value=answer;
         actual.density=[];
@@ -1854,9 +1867,8 @@ for n=1:size(cases,1)
 
         % Retain this case reference in the public capture structure
         actual.reference_error=reference_error;
-        reference_capture.cce_deer_bandwidth=snapshot;
     elseif strcmp(name,'cce_molecular_powder')
-        [answer,diagnostics]=cases{n,2}();
+        [answer,diagnostics]=fixture();
         actual=diagnostics.reduction;
         actual.value=answer;
         actual.density=[];
@@ -1947,9 +1959,8 @@ for n=1:size(cases,1)
 
         % Retain this case reference in the public capture structure
         actual.reference_error=reference_error;
-        reference_capture.cce_molecular_powder=snapshot;
     elseif strcmp(name,'cce_polarized_bath')
-        [answer,diagnostics]=cases{n,2}();
+        [answer,diagnostics]=fixture();
         actual=diagnostics.reduction;
         actual.value=answer;
 
@@ -1983,9 +1994,8 @@ for n=1:size(cases,1)
 
         % Retain this case reference in the public capture structure
         actual.sampling_error=sampling_error;
-        reference_capture.cce_polarized_bath=snapshot;
         actual.density=[];
-        reference_capture.cce_polarized_bath.diagnostics=diagnostics;
+        snapshot.diagnostics=diagnostics;
         parts=diagnostics.reduction.samples;
 
         % Remove the realised sampling imbalance before comparing with the exact mixed bath
@@ -2014,7 +2024,8 @@ for n=1:size(cases,1)
                           diagnostics.reduction.abs_error_bound,bound+rounding*magnitude,0,0,...
                           'Deterministic summation error is distinct from estimator uncertainty.');
     else
-        actual=cases{n,2}();
+        actual=fixture();
+        snapshot=struct();
     end
     result=test_true(result,[name ' valid'],all(actual.valid,'all'),...
                      'Every displayed time point has a valid expansion.');
@@ -2095,8 +2106,6 @@ for n=1:size(cases,1)
 
     end
     fprintf('Fixture %s completed in %.3f s.\n',name,toc(started));
-
-end
 
 end
 

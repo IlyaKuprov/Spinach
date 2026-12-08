@@ -1,9 +1,9 @@
-% Ensemble case catalog for optimal control problems. Enumerates the
-% Cartesian product of the state-target pairs, the drift generators,
+% Ensemble case catalogue for optimal control problems. Enumerates the
+% Cartesian product of the state pairs or gate targets, the drifts,
 % the control power levels, the resonance offsets, the phase cycle
 % lines, and the distortion functions; then applies the ensemble
-% correlation filters and the ensemble budget. Each row of the cata-
-% log is one ensemble case to be simulated at each evaluation of the
+% correlation filters and the ensemble budget. Each catalogue row
+% is one ensemble case to be simulated at each evaluation of the
 % control sequence fidelity. Syntax:
 %
 %              [catalog,ens_sizes,case_weights]=ens_catalog(control)
@@ -14,10 +14,10 @@
 %
 % Outputs:
 %
-%    catalog    - [n_cases x 6] array of ensemble indices; the col-
-%                 umns index the state-target pair, the drift gene-
-%                 rator, the power level, the offset combination,
-%                 the phase cycle line, and the distortion function
+%    catalog    - [n_cases x 6] array of ensemble indices for the
+%                 target (state pair or gate), drift generator, power
+%                 level, offset combination, phase cycle line, and
+%                 distortion function
 %
 %    ens_sizes  - [1 x 6] array of the ensemble dimension sizes the
 %                 catalog was built from, in the same column order
@@ -43,9 +43,9 @@ end
 
 % Extract ensemble grid dimensions
 if isfield(control,'gate_targets')
-    n_state_pairs=numel(control.gate_targets);
+    n_targets=numel(control.gate_targets);
 else
-    n_state_pairs=numel(control.rho_init);
+    n_targets=numel(control.rho_init);
 end
 
 % Count the drift, power, phase-cycle, and distortion settings
@@ -55,11 +55,11 @@ n_phase_specs=size(control.phase_cycle,1);
 n_distortions=size(control.distortion,1);
 
 % Record the grid dimensions
-ens_sizes=[n_state_pairs n_ens_systems n_power_levls ...
+ens_sizes=[n_targets n_ens_systems n_power_levls...
            n_offset_vals n_phase_specs n_distortions];
 
-% Create a catalog of the ensemble
-catalog=(1:n_state_pairs)';
+% Create a catalogue of the ensemble
+catalog=(1:n_targets)';
 catalog=[kron(ones(n_ens_systems,1),catalog) kron((1:n_ens_systems)',ones(size(catalog,1),1))];
 catalog=[kron(ones(n_power_levls,1),catalog) kron((1:n_power_levls)',ones(size(catalog,1),1))];
 catalog=[kron(ones(n_offset_vals,1),catalog) kron((1:n_offset_vals)',ones(size(catalog,1),1))];
@@ -72,14 +72,14 @@ else
     catalog=[kron(ones(n_distortions,1),catalog) kron((1:n_distortions)',ones(size(catalog,1),1))];
 end
 
-% Ensemble correlation: own state pair for each member
+% Ensemble correlation: own state pair or gate target for each member
 if ismember('rho_ens',control.ens_corrs)
     catalog=catalog(:,2:end);
     catalog=unique(catalog,'rows','stable');
     catalog=[(1:size(catalog,1))' catalog];
 end
 
-% Ensemble correlation: own state pair for each drift
+% Ensemble correlation: own state pair or gate target for each drift
 if ismember('rho_drift',control.ens_corrs)
     catalog(catalog(:,1)~=catalog(:,2),:)=[];
 end

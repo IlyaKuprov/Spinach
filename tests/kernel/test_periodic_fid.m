@@ -1,7 +1,7 @@
 % Test: kernel/periodic_acquire | Periodic complex acquisition
 % Compares periodic acquisition with direct chronological evolution. Syntax:
 %
-%                    result=test_periodic_acquire()
+%                    result=test_periodic_fid()
 %
 % Outputs:
 %
@@ -13,16 +13,20 @@
 %
 % talos@spindynamics.org
 
-function result=test_periodic_acquire()
+function result=test_periodic_fid()
 
 % Declare the test
 result=new_test_result('kernel/periodic_acquire',...
                        'Periodic complex acquisition',...
-                       'Periodic propagation must match chronological products.');
+                       ['Periodic propagation must match '...
+                        'chronological products.']);
 
-% Hilbert-space formalism and Hermiticity tolerance
-spin_system.bas.formalism='zeeman-hilb';
-spin_system.tols.liouv_zero=1e-10;
+% Build a spin-half Hilbert space with the standard tolerance policy
+sys.magnet=0;
+sys.isotopes={'1H'};
+bas.formalism='zeeman-hilb';
+bas.approximation={'none'};
+spin_system=test_spin_system(sys,struct(),bas);
 
 % Rotor and acquisition timing
 parameters.rate=2500;
@@ -61,10 +65,19 @@ for n=1:numel(ref)
     rho=U*rho*U';
 end
 
-% Compare against the periodic callback
+% Compare every residual tick with the mixed drift and RF reference
 fid=periodic_acquire(spin_system,parameters,H,zero,zero);
 result=test_close(result,'shifted combined period',fid,ref,1e-12,0,...
                   'Keep RF and drift aligned across noncommuting ticks.');
+
+% Reacquire the same trajectory at period boundaries only
+period_grid=parameters;
+period_grid.dwell=numel(H)*parameters.dwell;
+period_ref=ref(1:numel(H):end);
+period_grid.npoints=numel(period_ref);
+fid=periodic_acquire(spin_system,period_grid,H,zero,zero);
+result=test_close(result,'complete periods',fid,period_ref,1e-12,0,...
+                  'Only the identity prefix is needed at period boundaries.');
 
 % One full rotor period per dwell, without RF
 parameters.start_tick=1;
@@ -75,33 +88,36 @@ parameters.dwell=1/parameters.rate;
 fid=periodic_acquire(spin_system,parameters,H(1),zero,zero);
 ref=0.5*exp(-2i*pi*720*(0:parameters.npoints-1)*parameters.dwell);
 result=test_close(result,'signed frequency',fid,ref,1e-12,0,...
-                  'The non-Hermitian receiver resolves the sign of phase evolution.');
+                  ['The non-Hermitian receiver resolves '...
+                   'the sign of phase evolution.']);
 
 % One tick of a 41-node rotor grid per dwell
 parameters.rate=6000;
-parameters.dwell=1/(6000*41);
+parameters.dwell=1/(parameters.rate*41);
 
 % Accept the one-tick boundary when the inferred count rounds down slightly
 fid=periodic_acquire(spin_system,parameters,repmat(H(1),1,41),zero,zero);
 ref=0.5*exp(-2i*pi*720*(0:parameters.npoints-1)*parameters.dwell);
 result=test_close(result,'one-tick roundoff',fid,ref,1e-12,0,...
-                  'A sub-ulp deficit in one tick must not reject a synchronous dwell.');
+                  ['A sub-ulp deficit in one tick must not '...
+                   'reject a synchronous dwell.']);
 
 % One tick of a 115-node rotor grid per dwell
 parameters.rate=1000;
-parameters.dwell=1/(1000*115);
+parameters.dwell=1/(parameters.rate*115);
 
 % Resolve the two-ulp deficit from a different rotor grid
 fid=periodic_acquire(spin_system,parameters,repmat(H(1),1,115),zero,zero);
 ref=0.5*exp(-2i*pi*720*(0:parameters.npoints-1)*parameters.dwell);
 result=test_close(result,'accumulated one-tick roundoff',fid,ref,1e-12,0,...
-                  'The count recovery must allow the combined arithmetic roundoff.');
+                  ['The count recovery must allow the '...
+                   'combined arithmetic roundoff.']);
 
 % Restore the single-tick rotor period for the rejection checks
 parameters.dwell=1/parameters.rate;
 
-% Reject asynchronous acquisition, a nonperiodic waveform, and dissipation
-for n=1:3
+% Reject unsupported timing, RF, relaxation, and state or receiver arrays
+for n=1:5
 
     % Start from valid parameters and zero relaxation
     malformed=parameters;
@@ -110,13 +126,19 @@ for n=1:3
     % Introduce one invalid input at a time
     if n==1
         malformed.dwell=malformed.dwell/3;
-        reason='integer number of rotor ticks';
+        reason='parameters.dwell must be a positive integer';
     elseif n==2
         malformed.tick_rf={zero,zero};
-        reason='exactly one period';
-    else
+        reason='parameters.tick_rf must be an empty cell array or a cell';
+    elseif n==3
         R=eye(2);
-        reason='zero relaxation and kinetics';
+        reason='R and K must be numeric and zero';
+    elseif n==4
+        malformed.rho0=num2cell(parameters.rho0);
+        reason='parameters.rho0';
+    else
+        malformed.coil=num2cell(parameters.coil);
+        reason='parameters.coil';
     end
 
     % A call that returns normally is not a rejection

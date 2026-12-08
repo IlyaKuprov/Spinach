@@ -26,10 +26,10 @@
 %
 %    parameters.npoints    - number of acquired samples, a positive integer
 %
-%    parameters.rho0       - initial Hilbert-space density matrix,
+%    parameters.rho0       - numeric initial Hilbert-space density matrix,
 %                            the same size as each Hamiltonian in H
 %
-%    parameters.coil       - Hilbert-space detection matrix,
+%    parameters.coil       - numeric Hilbert-space detection matrix,
 %                            the same size as parameters.rho0
 %
 %    H                     - cell vector of equally sized square
@@ -60,43 +60,53 @@ grumble(spin_system,parameters,H,R,K);
 
 % Recover a synchronous dwell before building the period
 count=numel(H);
-ticks=parameters.dwell*abs(parameters.rate)*count;
-dwell_ticks=round(ticks);
+dwell_ratio=parameters.dwell*abs(parameters.rate)*count;
+dwell_ticks=round(dwell_ratio);
 
 % Reject an asynchronous sampling grid
-if ~isfinite(ticks)||dwell_ticks<1||abs(ticks-dwell_ticks)>(3*eps)*dwell_ticks
-    error('Acquisition dwell must be a positive integer number of rotor ticks.');
+if (~isfinite(dwell_ratio))||(dwell_ticks<1)||...
+   (abs(dwell_ratio-dwell_ticks)>(3*eps)*dwell_ticks)
+    error('parameters.dwell must be a positive integer number of rotor ticks.');
 end
 
 % Rotate chronological tick indices, then map to Fourier nodes
-ticks=mod((0:count-1)+parameters.start_tick-1,count);
-order=mod(-sign(parameters.rate)*ticks,count)+1;
+chron_ticks=mod((0:count-1)+parameters.start_tick-1,count);
+order=mod(-sign(parameters.rate)*chron_ticks,count)+1;
 
 % Duration of one rotor tick in seconds
 dt=1/(abs(parameters.rate)*count);
 
-% Start the prefix products with the identity
-prefix=cell(1,count+1);
-prefix{1}=eye(size(H{1}));
+% Locate the within-period prefixes on the acquisition grid
+sample_ticks=(0:parameters.npoints-1)*dwell_ticks;
+[residuals,~,prefix_idx]=unique(mod(sample_ticks,count));
+prefix=cell(size(residuals));
 
-% Compute prefixes and the one-period propagator
+% Accumulate one period, saving only the sampled prefixes
+period_prop=eye(size(H{1}));
+k=1;
 for n=1:count
+
+    % Save the product up to, but not including, the next tick
+    if (k<=numel(residuals))&&(residuals(k)==n-1)
+        prefix{k}=period_prop;
+        k=k+1;
+    end
 
     % Drift Hamiltonian at the Fourier node
     L=H{order(n)};
 
     % Add the matching control; RF is already indexed in chronological order
     if ~isempty(parameters.tick_rf)
-        L=L+parameters.tick_rf{ticks(n)+1};
+        L=L+parameters.tick_rf{chron_ticks(n)+1};
     end
 
     % Form a unitary tick propagator for the period product
-    prefix{n+1}=expm(-0.5i*full(L+L')*dt)*prefix{n};
+    period_prop=expm(-0.5i*full(L+L')*dt)*period_prop;
 
 end
 
 % Decompose the unitary period in an orthonormal basis
-[V,T]=schur(prefix{end},'complex');
+[V,T]=schur(period_prop,'complex');
 phase=angle(diag(T));
 
 % Initial state in the Schur basis
@@ -109,11 +119,10 @@ fid=complex(zeros(1,parameters.npoints));
 for n=1:numel(fid)
 
     % Count the complete rotor periods before this sample
-    ticks=(n-1)*dwell_ticks;
-    periods=floor(ticks/count);
+    periods=floor(sample_ticks(n)/count);
 
     % Combine the integer period power with the residual prefix
-    U=prefix{mod(ticks,count)+1}*V;
+    U=prefix{prefix_idx(n)}*V;
     phase_factor=exp(1i*periods*phase);
     evolved=U*(rho.*(phase_factor*phase_factor'))*U';
 
@@ -127,29 +136,34 @@ end
 % Consistency enforcement
 function grumble(spin_system,parameters,H,R,K)
 if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')
-    error('Periodic acquisition requires zeeman-hilb formalism.');
+    error('spin_system.bas.formalism must be zeeman-hilb.');
 end
-if ~isnumeric(R)||~isnumeric(K)||any(R(:)~=0)||any(K(:)~=0)
-    error('Periodic acquisition requires zero relaxation and kinetics.');
+if (~isnumeric(R))||(~isnumeric(K))||any(R(:)~=0)||any(K(:)~=0)
+    error('R and K must be numeric and zero.');
 end
-if ~iscell(H)||~isvector(H)||isempty(H)
-    error('H must contain one rotor period of Hamiltonians.');
+if (~iscell(H))||(~isvector(H))||isempty(H)
+    error(['H must be a non-empty cell vector of Hamiltonians '...
+           'spanning one rotor period.']);
 end
 shape=size(H{1});
-if numel(shape)~=2||shape(1)~=shape(2)||...
+if (numel(shape)~=2)||(shape(1)~=shape(2))||...
    any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&...
                      norm(x-x','fro')<=spin_system.tols.liouv_zero*numel(x),H))
-    error('The rotor Hamiltonians must be equally sized Hermitian matrices.');
+    error(['H must contain equally sized square numeric matrices, Hermitian '...
+           'to within spin_system.tols.liouv_zero per element.']);
 end
-if ~iscell(parameters.tick_rf)||...
+if (~iscell(parameters.tick_rf))||...
    (~isempty(parameters.tick_rf)&&...
-    (~isvector(parameters.tick_rf)||numel(parameters.tick_rf)~=numel(H)||...
+    ((~isvector(parameters.tick_rf))||(numel(parameters.tick_rf)~=numel(H))||...
      any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&...
                        ishermitian(x),parameters.tick_rf))))
-    error('Supply either no RF or exactly one period of Hermitian RF matrices.');
+    error(['parameters.tick_rf must be an empty cell array or a cell '...
+           'vector of numel(H) Hermitian numeric matrices the size of H{1}.']);
 end
-if ~isequal(size(parameters.rho0),size(parameters.coil),shape)
-    error('Initial state and receiver must match the Hamiltonian dimensions.');
+if (~isnumeric(parameters.rho0))||(~isnumeric(parameters.coil))||...
+   (~isequal(size(parameters.rho0),size(parameters.coil),shape))
+    error(['parameters.rho0 and parameters.coil must be numeric matrices '...
+           'the size of H{1}.']);
 end
 if (~isnumeric(parameters.rate))||(~isreal(parameters.rate))||...
    (~isscalar(parameters.rate))||(~isfinite(parameters.rate))||...

@@ -265,6 +265,14 @@ The intervening experiment-parameter block is omitted here; this is a layout exc
 
 - Keep assertions and reference comparisons when correctness, convergence, or benchmarking is the subject of the example. Do not graft a generic test harness or progress-reporting framework onto an ordinary simulation.
 
+### Code restyling rules
+
+- In large homogeneous assignment blocks, do not move numbers that are decimal-aligned between adjacent lines: that is done for readability.
+
+- Do not restyle short instruction sequences like "command; command; command;" when they are on the same line: that is done for readability.
+
+- Before addressing a code style violation, consider if the violation may be intentional to improve code readability. Do not restyle violations that are clearly intended to improve code readability.
+
 ### Applying the instructions
 
 Choose a nearby example from the same scientific family as the starting point, then apply the rules above. Preserve the existing scientific content when restyling: parameter values, data, references, approximations, ordering, and result interpretation must not change accidentally. Follow the current repository's `AGENTS.md` if its rules change. Legacy deviations are not instructions for new code.

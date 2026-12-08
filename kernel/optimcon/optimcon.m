@@ -12,9 +12,9 @@
 %     control      - control data structure described
 %                    in detail in the online manual
 %
-%                    The optional control.drift_weights vector supplies
-%                    one finite non-negative real weight per drift; the
-%                    weights require a full ensemble with equal counts per drift
+%                    Optional control.drift_weights is a column with one
+%                    finite non-negative real weight per drift. It requires
+%                    a full ensemble with equal counts per drift.
 %
 % Outputs:
 %
@@ -825,7 +825,7 @@ end
 
 % Store the optional quadrature weights in drift order
 if isfield(control,'drift_weights')
-    spin_system.control.drift_weights=double(control.drift_weights(:));
+    spin_system.control.drift_weights=double(control.drift_weights);
     control=rmfield(control,'drift_weights');
 end
 
@@ -1582,11 +1582,13 @@ if ~isstruct(control)
 end
 if isfield(control,'drift_weights')
     weights=control.drift_weights;
-    if ~isfield(control,'drifts')||~isnumeric(weights)||~isvector(weights)||...
-       ~isreal(weights)||numel(weights)~=numel(control.drifts)||...
+    if (~isfield(control,'drifts'))||(~isnumeric(weights))||...
+       (~iscolumn(weights))||(~isreal(weights))||...
+       (numel(weights)~=numel(control.drifts))||...
        any(~isfinite(weights))||any(weights<0)
         error('Spinach:optimcon:badDriftWeights',...
-              'control.drift_weights must contain one finite nonnegative real weight per drift.');
+              ['control.drift_weights must be a column of finite '...
+               'non-negative real weights, one per drift.']);
     end
 end
 if isfield(control,'method')&&ismember(control.method,{'newton','goodwin'})&&...
@@ -1603,4 +1605,5 @@ end
 % is the opposite of charity.
 %
 % Ayn Rand, "Atlas Shrugged"
+
 

@@ -26,7 +26,7 @@ axis_expt_hb=axis_ppm;
 spec_expt_hb=spec;
 
 % Normalise the data
-spec_expt_f=spec_expt_f/max(spec_expt_f);
+spec_expt_f= spec_expt_f/max(spec_expt_f);
 spec_expt_ha=spec_expt_ha/max(spec_expt_ha);
 spec_expt_hb=spec_expt_hb/max(spec_expt_hb);
 
@@ -69,59 +69,59 @@ sys.isotopes={'12C', '12C', '12C', '12C', '12C', '12C', '12C',     ...
 
 % Chemical shifts
 inter.zeeman.scalar=cell(1,23);
-inter.zeeman.scalar{14}=1.0092;
-inter.zeeman.scalar{15}=1.0092;
-inter.zeeman.scalar{16}=1.0092;
-inter.zeeman.scalar{21}=1.0092;
-inter.zeeman.scalar{22}=1.0092;
-inter.zeeman.scalar{23}=1.0092;
-inter.zeeman.scalar{11}=4.6834;
-inter.zeeman.scalar{17}=4.6834;
-inter.zeeman.scalar{10}=-184.1865;
-inter.zeeman.scalar{18}=-184.1865;
-inter.zeeman.scalar{8}=1.7970;
-inter.zeeman.scalar{9}=1.7970;
-inter.zeeman.scalar{13}=1.6942;
-inter.zeeman.scalar{20}=1.6942;
-inter.zeeman.scalar{19}=1.6370;
-inter.zeeman.scalar{12}=1.6370;
+inter.zeeman.scalar{14}=    1.0092;
+inter.zeeman.scalar{15}=    1.0092;
+inter.zeeman.scalar{16}=    1.0092;
+inter.zeeman.scalar{21}=    1.0092;
+inter.zeeman.scalar{22}=    1.0092;
+inter.zeeman.scalar{23}=    1.0092;
+inter.zeeman.scalar{11}=    4.6834; 
+inter.zeeman.scalar{17}=    4.6834;
+inter.zeeman.scalar{10}= -184.1865;
+inter.zeeman.scalar{18}= -184.1865;
+inter.zeeman.scalar{8}=     1.7970;
+inter.zeeman.scalar{9}=     1.7970;
+inter.zeeman.scalar{13}=    1.6942;
+inter.zeeman.scalar{20}=    1.6942;
+inter.zeeman.scalar{19}=    1.6370;
+inter.zeeman.scalar{12}=    1.6370;
 
 % J-couplings
 inter.coupling.scalar=cell(23);
-inter.coupling.scalar{19, 20}=params(1);
-inter.coupling.scalar{17, 8}=params(2);
-inter.coupling.scalar{17, 9}=params(3);
-inter.coupling.scalar{17, 19}=params(14);
-inter.coupling.scalar{17, 20}=params(15);
-inter.coupling.scalar{12, 13}=params(1);
-inter.coupling.scalar{11, 8}=params(3);
-inter.coupling.scalar{11, 9}=params(2);
-inter.coupling.scalar{11, 12}=params(14);
-inter.coupling.scalar{11, 13}=params(15);
-inter.coupling.scalar{8,  9}=params(10);
-inter.coupling.scalar{10, 8}=params(4);
-inter.coupling.scalar{10, 9}=params(5);
-inter.coupling.scalar{10, 11}=params(12);
-inter.coupling.scalar{10, 13}=params(7);
-inter.coupling.scalar{10, 12}=params(6);
-inter.coupling.scalar{18, 9}=params(4);
-inter.coupling.scalar{18, 8}=params(5);
-inter.coupling.scalar{18, 17}=params(12);
-inter.coupling.scalar{18, 20}=params(7);
-inter.coupling.scalar{18, 19}=params(6);
-inter.coupling.scalar{10, 18}=params(8);
-inter.coupling.scalar{12,14}=7.45;
-inter.coupling.scalar{12,15}=7.45;
-inter.coupling.scalar{12,16}=7.45;
-inter.coupling.scalar{13,14}=7.45;
-inter.coupling.scalar{13,15}=7.45;
-inter.coupling.scalar{13,16}=7.45;
-inter.coupling.scalar{19,21}=7.45;
-inter.coupling.scalar{19,22}=7.45;
-inter.coupling.scalar{19,23}=7.45;
-inter.coupling.scalar{20,21}=7.45;
-inter.coupling.scalar{20,22}=7.45;
-inter.coupling.scalar{20,23}=7.45;
+inter.coupling.scalar{19, 20}= params(1); 
+inter.coupling.scalar{17, 8}=  params(2);
+inter.coupling.scalar{17, 9}=  params(3);
+inter.coupling.scalar{17, 19}= params(14);
+inter.coupling.scalar{17, 20}= params(15);
+inter.coupling.scalar{12, 13}= params(1);
+inter.coupling.scalar{11, 8}=  params(3);
+inter.coupling.scalar{11, 9}=  params(2);
+inter.coupling.scalar{11, 12}= params(14);
+inter.coupling.scalar{11, 13}= params(15);
+inter.coupling.scalar{8,  9}=  params(10);
+inter.coupling.scalar{10, 8}=  params(4); 
+inter.coupling.scalar{10, 9}=  params(5); 
+inter.coupling.scalar{10, 11}= params(12);
+inter.coupling.scalar{10, 13}= params(7); 
+inter.coupling.scalar{10, 12}= params(6);
+inter.coupling.scalar{18, 9}=  params(4);
+inter.coupling.scalar{18, 8}=  params(5);
+inter.coupling.scalar{18, 17}= params(12);
+inter.coupling.scalar{18, 20}= params(7); 
+inter.coupling.scalar{18, 19}= params(6); 
+inter.coupling.scalar{10, 18}= params(8);
+inter.coupling.scalar{12,14}=  7.45;
+inter.coupling.scalar{12,15}=  7.45;
+inter.coupling.scalar{12,16}=  7.45;
+inter.coupling.scalar{13,14}=  7.45;
+inter.coupling.scalar{13,15}=  7.45;
+inter.coupling.scalar{13,16}=  7.45;
+inter.coupling.scalar{19,21}=  7.45;
+inter.coupling.scalar{19,22}=  7.45;
+inter.coupling.scalar{19,23}=  7.45;
+inter.coupling.scalar{20,21}=  7.45;
+inter.coupling.scalar{20,22}=  7.45;
+inter.coupling.scalar{20,23}=  7.45;
 
 % Basis set
 bas.formalism='zeeman-hilb';
@@ -168,12 +168,12 @@ parameters_hb.axis_units='ppm';
 parameters_hb.invert_axis=1;
 
 % Simulation
-fid_f=liquid(spin_system,@acquire,parameters_f, 'nmr');
+fid_f= liquid(spin_system,@acquire,parameters_f, 'nmr');
 fid_ha=liquid(spin_system,@acquire,parameters_ha,'nmr');
 fid_hb=liquid(spin_system,@acquire,parameters_hb,'nmr');
 
 % Apodisation and scaling
-fid_f=params(9)*apodisation(spin_system,fid_f, {{'exp',6}})/1e4;
+fid_f= params(9)* apodisation(spin_system,fid_f, {{'exp',6}})/1e4;
 fid_ha=params(13)*apodisation(spin_system,fid_ha,{{'gauss',10.0}})/1e5;
 fid_hb=params(11)*apodisation(spin_system,fid_hb,{{'gauss',6.5}})/1e5;
 
@@ -186,10 +186,10 @@ spec_theo_hb=real(fftshift(fft(fid_hb,parameters_hb.zerofill)));
 spec_theo_hb=spec_theo_hb(end:-1:1);
 
 % Axis unification and interpolation
-axis_theo_f=sweep2ticks(parameters_f.offset, parameters_f.sweep, parameters_f.zerofill);
+axis_theo_f= sweep2ticks(parameters_f.offset, parameters_f.sweep, parameters_f.zerofill);
 axis_theo_ha=sweep2ticks(parameters_ha.offset,parameters_ha.sweep,parameters_ha.zerofill);
 axis_theo_hb=sweep2ticks(parameters_hb.offset,parameters_hb.sweep,parameters_hb.zerofill);
-axis_theo_f=-2*pi*1e6*axis_theo_f/spin_system.inter.basefrqs(10);
+axis_theo_f= -2*pi*1e6*axis_theo_f/spin_system.inter.basefrqs(10);
 axis_theo_ha=-2*pi*1e6*axis_theo_ha/spin_system.inter.basefrqs(9);
 axis_theo_hb=-2*pi*1e6*axis_theo_hb/spin_system.inter.basefrqs(9);
 spec_theo_f=interp1(axis_theo_f, spec_theo_f, axis_expt_f, 'pchip');
@@ -212,7 +212,7 @@ set(gca,'XDir','reverse'); kxlabel('chemical shift, ppm'); kgrid;
 klegend({'experiment','simulation'}); disp(params); drawnow;
 
 % Error functional
-err=norm(spec_expt_f-spec_theo_f)^2+   ...
+err=  norm(spec_expt_f-spec_theo_f)^2+   ...
     2*norm(spec_expt_ha-spec_theo_ha)^2+ ...
     2*norm(spec_expt_hb-spec_theo_hb)^2;
 

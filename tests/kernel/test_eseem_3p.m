@@ -146,7 +146,8 @@ try
     powder(spin_system,@eseem_3p,parameters,'esr');
     refused=false;
 catch err
-    refused=strcmp(err.identifier,'MATLAB:expectedNonnegative');
+    refused=strcmp(err.message,...
+                   'parameters.pulse_duration must be a finite non-negative scalar.');
 end
 
 % Record the rejection check

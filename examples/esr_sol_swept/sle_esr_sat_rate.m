@@ -77,10 +77,8 @@ spin_system=basis(spin_system,bas);
 % Orientational basis truncation
 parameters.max_rank=10;
 
-% Irradiated and detected isotope
+% Electron irradiation and transverse detection
 parameters.spins={'E'};
-
-% Transverse detection state
 parameters.coil=coil_state(spin_system,'L+','E');
 
 % Isotropic nitroxide resonance relative to the free electron
@@ -89,13 +87,16 @@ centre_freq=shift_hz(1);
 g_iso=(1+1e-6*shift_ppm(1))*spin_system.tols.freeg;
 hz_per_gauss=1e6*gauss2mhz(1,g_iso);
 
-% Frequency interval corresponding to the displayed 3300 to 3420 Gauss
+% Saturated CW detection
 parameters.mode='saturated';
+
+% Frequency interval corresponding to 3300 to 3420 Gauss
 parameters.sweep=centre_freq+hz_per_gauss*[-60 60];
 parameters.npoints=512;
 
 % Magnetic field axis in Gauss, ascending with the offset grid
-freq_axis=linspace(parameters.sweep(1),parameters.sweep(2),parameters.npoints)';
+freq_axis=linspace(parameters.sweep(1),parameters.sweep(2),...
+                   parameters.npoints)';
 field_axis=spin_system.inter.magnet*1e4+(freq_axis-centre_freq)/hz_per_gauss;
 
 % Microwave field amplitude of 0.5 Gauss, as a nutation frequency
@@ -127,6 +128,8 @@ for n=1:numel(r_grid)
 
     % Derivative spectrum on the ascending field axis
     subplot(2,2,n); plot(field_axis,spectra(:,n));
+
+    % Annotate the panel and set its field limits
     kxlabel('magnetic field, Gauss'); kylabel('first derivative, a.u.');
     ktitle(['$R$ = ' num2str(r_grid(n),'%.4g') ' s$^{-1}$']);
     xlim([min(field_axis) max(field_axis)]); box on;

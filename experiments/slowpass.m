@@ -1,9 +1,8 @@
-% Slow passage detection - calculates spectrum values at the user-
-% specified frequency positions using the Fourier transform of the
-% Liouville - von Neumann equation. The biggest advantage over the
-% fid+fft style detection is easy parallelization and the possibi-
-% lity of getting spectrum values at specific frequencies without
-% recalculating the entire free induction decay. Syntax:
+% Slow-passage detection at specified frequencies. In linear response
+% the Fourier transform of the Liouville-von Neumann equation gives
+% the spectrum directly, without computing a free induction decay.
+% Frequency points can be calculated independently and in parallel.
+% Saturated CW detection solves for the driven steady state. Syntax:
 %
 %         spectrum=slowpass(spin_system,parameters,H,R,K)
 %
@@ -34,19 +33,18 @@
 %
 % Outputs:
 %
-%    spectrum  - the spectrum of the system with the specified
-%                starting state detected on the specified coil
-%                state within the frequency interval requested
+%    spectrum  - complex column on the requested frequency grid. Linear
+%                mode detects the response to rho0 on coil, with FFT
+%                scaling. Saturated mode returns the stationary detector
+%                expectation without FFT scaling.
 %
-% Saturated mode returns the stationary detector expectation without FFT
-% scaling. Use thermalised relaxation, explicit spherical-tensor Liouville
-% matrices, and a basis retaining populations and both transverse orders.
-% Substance populations must be conserved. For gridfree the equilibrium
-% distribution must be uniform. See doi:10.1007/s00723-021-01390-7.
+% Saturated mode requires thermalised relaxation, explicit spherical-tensor
+% Liouville matrices, and a basis retaining populations and both transverse
+% orders. Substance populations must be conserved; for gridfree the
+% equilibrium distribution must be uniform. See doi:10.1007/s00723-021-01390-7.
 %
-% Linear mode: relaxation must be present in the system dynamics, or the
-%       matrix inversion operation would fail to converge. The re-
-%       laxation matrix R must *not* be thermalized.
+% Linear mode requires relaxation to damp the response; the relaxation
+% superoperator R must not be thermalised.
 %
 % Note: Liouville-space identity components are excluded only when
 %       the identity sector is decoupled from spin order in both
@@ -105,9 +103,8 @@ if saturated
     sweep_op=sweep_op(active,active);
     coil_subs=parameters.coil(active);
 
-    % Include the known contribution of the pinned coordinates
+    % Start the single-block solution with the pinned detector contribution
     spectrum=(parameters.coil(unit_idx)'*spin_system.chem.concs(:))*ones(size(freq_grid));
-
     nblocks=1;
 
 else
@@ -128,23 +125,30 @@ else
         % Get normalised unit states, one per substance
         U=cell(1,spin_system.bas.nsubst);
         for n=1:spin_system.bas.nsubst
+
+            % Select a unit concentration for this substance alone
             unit_system=spin_system; unit_system.chem.concs(:)=0;
             unit_system.chem.concs(n)=1; U{n}=unit_state(unit_system);
+
         end
+
+        % Collect one identity column per substance
         U=[U{:}];
 
         % Embed the spin identities in every spatial basis coordinate
         if isfield(parameters,'spc_dim')
             U=kron(speye(parameters.spc_dim),U);
         end
+
     end
 
+    % Accumulate the linear response over the detected subspaces
     spectrum=zeros(size(freq_grid),'like',1i);
     nblocks=numel(projectors);
 
 end
 
-% Solve the same shifted system in every contributing block
+% Sweep the shifted systems in each contributing block
 for k=1:nblocks
 
     % Linear response uses a projected resolvent in each detection subspace
@@ -168,6 +172,7 @@ for k=1:nblocks
             L_subs=L_subs-1i*(U_subs*U_subs');
         end
 
+        % Form the Fourier-domain generator and its frequency shift
         L_subs=1i*L_subs;
         sweep_op=1i*speye(size(L_subs));
 
@@ -178,46 +183,90 @@ for k=1:nblocks
     iterative=~use_gpu&&(size(rho0_subs,2)==1)&&...
               ((saturated&&(size(L_subs,1)>1e5))||(~saturated&&(size(L_subs,1)>5000)));
     M1=[]; M2=[];
+
+    % Prepare the selected linear solver
     if use_gpu
+
+        % Move the linear system and its detection state to the GPU
         report(spin_system,'using GPU backslash path...');
         L_subs=gpuArray(full(L_subs)); sweep_op=gpuArray(sweep_op);
         rho0_subs=gpuArray(full(rho0_subs)); coil_subs=gpuArray(full(coil_subs));
+
     elseif iterative
+
+        % Prepare the CPU GMRES solve
         report(spin_system,'using preconditioned CPU GMRES path...');
         if saturated
+
+            % Scale the driven system by a typical nonzero diagonal magnitude
             diag_mags=full(abs(diag(L_subs)));
             diag_scale=median(diag_mags(diag_mags>0));
             L_subs=L_subs/diag_scale; sweep_op=sweep_op/diag_scale;
             rho0_subs=full(rho0_subs/diag_scale);
+
         else
-            [M1,M2]=ilu(L_subs+mean(freq_grid)*sweep_op,struct('type','crout','droptol',1e-3));
+
+            % Precondition the linear sweep at its central frequency
+            [M1,M2]=ilu(L_subs+mean(freq_grid)*sweep_op,...
+                        struct('type','crout','droptol',1e-3));
+
         end
+
     else
+
+        % Factorise each shifted system directly on the CPU
         report(spin_system,'using CPU backslash path...');
+
     end
 
-    % Solve, detect, and accumulate each frequency point
+    % Record convergence diagnostics for the sweep
     flags=zeros(size(freq_grid)); residuals=zeros(size(freq_grid));
+
+    % Solve, detect, and accumulate each frequency point
     parfor n=1:numel(freq_grid)
+
+        % Shift the system to this frequency
         A=L_subs+freq_grid(n)*sweep_op;
         if iterative
+
+            % Solve the preconditioned linear or steady-state system
             if saturated
-                [P,Q]=ilu(A+1e-6*speye(size(A)),struct('type','crout','droptol',1e-3));
+
+                % Construct the right preconditioner at this offset
+                [P,Q]=ilu(A+1e-6*speye(size(A)),...
+                          struct('type','crout','droptol',1e-3));
                 action=@(x)A*(Q\(P\x));
+
+                % Recover the physical state and record its residual
                 [rho,flag]=gmres(action,rho0_subs,10,1e-6,numel(rho0_subs));
                 rho=Q\(P\rho);
                 residuals(n)=norm(A*rho-rho0_subs);
+
             else
+
+                % Reuse the mid-sweep factors for the linear response
                 [rho,flag]=gmres(A,rho0_subs,10,1e-6,numel(rho0_subs),M1,M2);
+
             end
+
+            % Keep the convergence flag for this frequency
             flags(n)=flag;
+
         else
+
+            % Solve the shifted system directly
             rho=A\rho0_subs;
+
         end
+
+        % Detect the state and add this block to the spectrum
         response=dot(coil_subs,rho);
         if use_gpu, response=gather(response); end
         spectrum(n)=spectrum(n)+response;
+
     end
+
+    % Check the solves for this block
     grumble('solution');
 
 end
@@ -228,19 +277,21 @@ if ~saturated
                        parameters.npoints/(parameters.npoints-1));
 end
 
-% Consistency enforcement
+    % Consistency enforcement
     function grumble(stage)
         if strcmp(stage,'solution')
             if ~saturated
                 failed=find(flags~=0,1);
                 if ~isempty(failed)
-                    warning('linear GMRES returned flag %d at offset %g Hz.',flags(failed),freq_grid(failed)/(2*pi));
+                    warning('linear GMRES returned flag %d at offset %g Hz.',...
+                            flags(failed),freq_grid(failed)/(2*pi));
                 end
                 return;
             end
             failed=find((flags~=0)|(residuals>1e-6*norm(rho0_subs)),1);
             if ~isempty(failed)
-                error('steady-state GMRES did not converge at offset %g Hz.',freq_grid(failed)/(2*pi));
+                error('steady-state GMRES did not converge at offset %g Hz.',...
+                      freq_grid(failed)/(2*pi));
             end
             if any(~isfinite(spectrum)), error('steady-state solve returned non-finite values.'); end
             return;

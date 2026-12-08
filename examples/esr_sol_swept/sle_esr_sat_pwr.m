@@ -81,10 +81,8 @@ spin_system=basis(spin_system,bas);
 % Orientational basis truncation
 parameters.max_rank=10;
 
-% Irradiated and detected isotope
+% Electron irradiation and transverse detection
 parameters.spins={'E'};
-
-% Transverse detection state
 parameters.coil=coil_state(spin_system,'L+','E');
 
 % Isotropic nitroxide resonance relative to the free electron
@@ -93,13 +91,16 @@ centre_freq=shift_hz(1);
 g_iso=(1+1e-6*shift_ppm(1))*spin_system.tols.freeg;
 hz_per_gauss=1e6*gauss2mhz(1,g_iso);
 
-% Frequency interval corresponding to the displayed 3300 to 3420 Gauss
+% Saturated CW detection
 parameters.mode='saturated';
+
+% Frequency interval corresponding to 3300 to 3420 Gauss
 parameters.sweep=centre_freq+hz_per_gauss*[-60 60];
 parameters.npoints=512;
 
 % Magnetic field axis in Gauss, ascending with the offset grid
-freq_axis=linspace(parameters.sweep(1),parameters.sweep(2),parameters.npoints)';
+freq_axis=linspace(parameters.sweep(1),parameters.sweep(2),...
+                   parameters.npoints)';
 field_axis=spin_system.inter.magnet*1e4+(freq_axis-centre_freq)/hz_per_gauss;
 
 % Isotropic rotational diffusion at 1e8 1/s
@@ -128,7 +129,7 @@ for n=1:numel(b1_grid)
     % Absorption, differentiated with respect to the magnetic field
     derivative=gradient(-imag(spectrum),field_axis);
 
-    % Peak-to-peak amplitude of the central hyperfine line
+    % Peak-to-peak amplitude within the fixed central window
     ptp_amp(n)=max(derivative(region_idx))-min(derivative(region_idx));
 
 end
@@ -149,16 +150,20 @@ fit_par=exp(p_opt);
 residuals=sat_model(p_opt,b1_grid)-ptp_amp;
 r_squared=1-sum(residuals.^2)/sum((ptp_amp-mean(ptp_amp)).^2);
 
-% Report the fit beside the published values
+% Report the fitted saturation parameters and goodness of fit
 disp(['saturation parameter P = ' num2str(fit_par(2))]);
 disp(['correction exponent    = ' num2str(fit_par(3))]);
 disp(['determination R^2      = ' num2str(r_squared)]);
 
-% Plot the simulated amplitudes against the fitted saturation law
+% Fine microwave-field grid for the fitted saturation law
 b1_fine=logspace(log10(min(b1_grid)),log10(max(b1_grid)),200);
+
+% Compare the simulated amplitudes with the fitted saturation law
 kfigure('Position',[100 100 1000 760]);
 plot(b1_grid,ptp_amp,'o'); hold on;
 plot(b1_fine,sat_model(p_opt,b1_fine),'-');
+
+% Label the amplitude comparison
 kxlabel('$B_1$, Gauss');
 kylabel('central-window peak-to-peak amplitude, a.u.');
 klegend('SLE simulation','empirical law','Location','Best'); box on;

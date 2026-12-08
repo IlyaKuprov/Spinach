@@ -8,8 +8,8 @@
 %
 %    result  - regression test result with explanatory messages
 %
-% The absolute and relative tolerances are 32*eps for the schedules
-% and 1e-11 for the echoes.
+% Schedule tolerances follow phase arithmetic and duration summation.
+% Echo round-off scales with the state norms and pulse products in both arms.
 
 function result=test_relay_echo()
 
@@ -61,17 +61,23 @@ parameters.coil=parameters.coil+coil_state(spin_system,{'L+','L+'},{1,2});
                            '90270_pulse','homo_double_quantum_nupicycle');
 
 % Construct the four reference phase blocks
-angle=pi*11/26;
-block=repmat([angle; angle+pi; -angle; -angle+pi],13,1);
-literal=[block; -block; pi-block; pi+block];
+symmetry_phase=pi*11/26;
+block=repmat([symmetry_phase; symmetry_phase+pi;...
+             -symmetry_phase; -symmetry_phase+pi],13,1);
+ref_phases=[block; -block; pi-block; pi+block];
+
+% Allow for a phase product, a division, two pi shifts, and phasor rounding
+phase_tol=5*eps*norm(ref_phases);
 
 % Check the SR26 phases modulo a full turn
-result=test_close(result,'SR26 event phasors',exp(1i*phase),exp(1i*literal),...
-                  32*eps,32*eps,'The phase blocks agree modulo a full turn.');
+result=test_close(result,'SR26 event phasors',exp(1i*phase),...
+                  exp(1i*ref_phases),phase_tol,0,...
+                  'The phase blocks agree modulo a full turn.');
 
-% Check the alternating flip angles
-result=test_close(result,'SR26 flip angles',rf*width,[pi/2 3*pi/2],...
-                  32*eps,32*eps,...
+% Allow for RF division, width scaling, and the final flip-angle product
+ref_flips=[pi/2 3*pi/2];
+result=test_close(result,'SR26 flip angles',rf*width,ref_flips,...
+                  3*eps*norm(ref_flips),0,...
                   'Flip angles alternate between 90 and 270 degrees.');
 
 % S3 phases and their expected signs along y
@@ -81,10 +87,16 @@ s3_sign=[-1 1 -1 1 -1 1 1 -1 1 -1 1 -1].';
 % Segment flip angles in turns for the total S3 duration check
 s3_turns=repmat([1 3/4 1/4],1,4);
 
+% Allow for rounding pi, the degree conversion factor, product, and phasor
+phase_tol=4*eps*norm(s3_phase);
+
 % Check the signed y phases
 result=test_close(result,'S3 event phasors',exp(1i*s3_phase),1i*s3_sign,...
-                  32*eps,32*eps,...
+                  phase_tol,0,...
                   'The source phases follow the specified signed y-axis order.');
+
+% Dot-product round-off at the preparation and receiver scale
+overlap_tol=size(H,1)*eps*norm(parameters.rho0)*norm(parameters.coil);
 
 % Compare both compilers with explicit chronological products
 for n=1:2
@@ -114,9 +126,12 @@ for n=1:2
 
     end
 
+    % Allow for n-1 width additions and one multiplication by the rotor rate
+    period_tol=numel(widths)*eps(16);
+
     % Check the common rotor time per arm
     result=test_close(result,'rotor periods per arm',...
-                      sum(widths)*parameters.rate,16,32*eps,32*eps,...
+                      sum(widths)*parameters.rate,16,period_tol,0,...
                       'Both source schedules span 16 rotor periods.');
 
     % Start the reference block at the identity
@@ -124,8 +139,8 @@ for n=1:2
 
     % Compose the block segment by segment without the sequence-specific compilers
     for k=1:numel(widths)
-        angle=parameters.phases(k);
-        L=H+parameters.rf*(cos(angle)*Sx+sin(angle)*Sy);
+        pulse_phase=parameters.phases(k);
+        L=H+parameters.rf*(cos(pulse_phase)*Sx+sin(pulse_phase)*Sy);
         P=expm(full(-1i*widths(k)*L))*P;
     end
 
@@ -135,23 +150,35 @@ for n=1:2
 
     % Evaluate both forward arms with selection of both DQ signs between them
     for k=2:numel(ref)
-        rho=coherence(spin_system,P^(k-1)*parameters.rho0,{{'all',[-2 2]}});
-        ref(k)=parameters.coil'*(P^(k-1)*rho);
+        arm_prop=P^(k-1);
+        rho=coherence(spin_system,arm_prop*parameters.rho0,{{'all',[-2 2]}});
+        ref(k)=parameters.coil'*(arm_prop*rho);
     end
 
     % Run the sequence under test
     signal=relay_echo(spin_system,parameters,H,R,K);
 
+    % Count the pulse products and block applications in both arms plus readout
+    echo_tol=(2*parameters.counts*(numel(widths)+1)+1)*overlap_tol;
+
     % Compare the computed complex echo, including the unfiltered zero sample
-    result=test_close(result,'relay echo',signal,ref,1e-11,1e-11,...
+    result=test_close(result,'relay echo',signal,ref,norm(echo_tol),0,...
                       'The two identical forward arms surround the DQ filter.');
 
     % Check for a resolvable echo at a non-zero repeat count
     result=test_true(result,'non-zero finite-pulse echo',...
-                     any(abs(ref(2:end))>1e-11),...
+                     any(abs(ref(2:end))>echo_tol(2:end)),...
                      'The reference has a resolvable nonzero repeat signal.');
 
 end
+
+% A zero-only acquisition at the reverse MAS rate still returns the overlap
+zero_params=parameters;
+zero_params.counts=0;
+zero_params.rate=-parameters.rate;
+signal=relay_echo(spin_system,zero_params,H,R,K);
+result=test_close(result,'zero-only echo',signal,ref(1),0,0,...
+                  'With no pulse blocks the receiver sees the initial state.');
 
 % A nonintegral rotor count must be rejected, not rounded
 parameters.widths(1)=parameters.widths(1)+1/(2*parameters.rate);
@@ -167,6 +194,19 @@ end
 % Check rejection of the half-rotor timing error
 result=test_true(result,'non-synchronous block',rejected,...
                  'A half-rotor timing error is rejected before propagation.');
+
+% A stationary rotor has no finite period, even for a zero-count acquisition
+zero_params.rate=0;
+rejected=false;
+try
+    relay_echo(spin_system,zero_params,H,R,K);
+catch exception
+    rejected=contains(exception.message,'parameters.rate');
+end
+
+% Check that the zero rate is diagnosed before propagation
+result=test_true(result,'zero MAS rate',rejected,...
+                 'Rotor synchronisation requires a non-zero rate.');
 
 end
 

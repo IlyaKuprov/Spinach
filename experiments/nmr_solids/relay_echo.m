@@ -23,7 +23,7 @@
 %
 %    parameters.counts  - row of successive counts starting at zero
 %
-%    parameters.rate    - rotor frequency (Hz), from singlerot settings
+%    parameters.rate    - finite non-zero rotor frequency (Hz), from singlerot
 %
 %    parameters.spc_dim - rotor-space dimension from singlerot
 %
@@ -45,6 +45,15 @@ function signal=relay_echo(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(spin_system,parameters,H);
 
+% Initialise the preparation and receiver
+rho=parameters.rho0;
+coil=parameters.coil;
+
+% Set the unfiltered zero-count sample and skip unused propagation
+signal=zeros(size(parameters.counts));
+signal(1)=coil'*rho;
+if isscalar(signal), return; end
+
 % Form the MAS drift
 L=H+1i*R+1i*K;
 
@@ -53,43 +62,31 @@ space_id=speye(parameters.spc_dim);
 Sx=kron(space_id,operator(spin_system,'Lx',parameters.spins{1}));
 Sy=kron(space_id,operator(spin_system,'Ly',parameters.spins{1}));
 
-% Compile the rotor-synchronised pulse block
+% Start the block propagator at the identity
+P=speye(size(L));
+
+% Compile the rotor-synchronised pulse block in chronological order
 if parameters.sr26
 
     % Reuse the distinct phase-duration segments of SR26
     [blocks,order]=rseq_compiler(spin_system,L,Sx,Sy,parameters.phases,...
                                  parameters.rf,parameters.widths,'90270_pulse');
 
+    % Each new segment acts last
+    for n=1:numel(order)
+        P=blocks{order(n)}*P;
+    end
+
 else
 
-    % Reserve propagator slots for finite pulses with one duration per phase
-    blocks=cell(size(parameters.phases));
-    order=1:numel(blocks);
-
-    % Add the phased drive to the drift to build each segment propagator
-    for n=order
+    % Fold each finite pulse directly into the product
+    for n=1:numel(parameters.phases)
         phase=parameters.phases(n);
         drive=parameters.rf*(cos(phase)*Sx+sin(phase)*Sy);
-        blocks{n}=propagator(spin_system,L+drive,parameters.widths(n));
+        P=propagator(spin_system,L+drive,parameters.widths(n))*P;
     end
 
 end
-
-% Start the block propagator at the identity
-P=speye(size(L));
-
-% Accumulate the chronological product once, each new segment acting last
-for n=1:numel(order)
-    P=blocks{order(n)}*P;
-end
-
-% Initialise the preparation and receiver
-rho=parameters.rho0;
-coil=parameters.coil;
-
-% Set the zero-count sample before coherence selection
-signal=zeros(size(parameters.counts));
-signal(1)=coil'*rho;
 
 % Advance the two arms and retain only total double-quantum coherence
 for n=2:numel(signal)
@@ -108,51 +105,57 @@ end
 % Consistency enforcement
 function grumble(spin_system,parameters,H)
 if ~ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
-    error('relay_echo requires a Liouville-space singlerot calculation.');
+    error('spin_system.bas.formalism must be sphten-liouv or zeeman-liouv.');
 end
 if ~isnumeric(H)
-    error('relay_echo requires a matrix generator, not a polyadic.');
+    error('the generator H must be numeric, not a polyadic.');
 end
 if numel(parameters.spins)~=1
-    error('relay_echo requires exactly one RF channel in parameters.spins.');
+    error('parameters.spins must specify exactly one RF channel.');
 end
-if ~isfield(parameters,'rho0')||~isfield(parameters,'coil')
-    error('Specify both preparation and receiver states.');
+if (~isfield(parameters,'rho0'))||(~isfield(parameters,'coil'))
+    error('parameters.rho0 and parameters.coil are both required.');
 end
-if ~iscolumn(parameters.rho0)||...
-   ~isequal(size(parameters.coil),size(parameters.rho0))||...
-   numel(parameters.rho0)~=size(H,1)
-    error('Preparation and receiver must be column states matching the generator.');
+if (~iscolumn(parameters.rho0))||...
+   (~isequal(size(parameters.coil),size(parameters.rho0)))||...
+   (numel(parameters.rho0)~=size(H,1))
+    error('parameters.rho0 and parameters.coil must be columns matching H.');
 end
-if ~isnumeric(parameters.phases)||~iscolumn(parameters.phases)||...
-   isempty(parameters.phases)||~isreal(parameters.phases)||...
+if (~isnumeric(parameters.phases))||(~iscolumn(parameters.phases))||...
+   isempty(parameters.phases)||(~isreal(parameters.phases))||...
    any(~isfinite(parameters.phases))
-    error('Pulse phases must be a nonempty column of finite real numbers.');
+    error('parameters.phases must be a non-empty, real, finite column.');
 end
-if ~isnumeric(parameters.widths)||~isrow(parameters.widths)||...
-   ~isreal(parameters.widths)||...
+if (~isnumeric(parameters.widths))||(~isrow(parameters.widths))||...
+   (~isreal(parameters.widths))||...
    any(~isfinite(parameters.widths)|parameters.widths<=0)
-    error('Pulse widths must be a row of finite positive real numbers.');
+    error('parameters.widths must be a row of finite positive real numbers.');
 end
-if ~isnumeric(parameters.rf)||~isscalar(parameters.rf)||...
-   ~isreal(parameters.rf)||~isfinite(parameters.rf)||parameters.rf<=0
-    error('RF amplitude must be a finite positive real scalar.');
+if (~isnumeric(parameters.rf))||(~isscalar(parameters.rf))||...
+   (~isreal(parameters.rf))||(~isfinite(parameters.rf))||(parameters.rf<=0)
+    error('parameters.rf must be a finite positive real scalar.');
 end
-if ~islogical(parameters.sr26)||~isscalar(parameters.sr26)
-    error('The SR26 compiler switch must be a logical scalar.');
+if (~islogical(parameters.sr26))||(~isscalar(parameters.sr26))
+    error('parameters.sr26 must be a logical scalar.');
 end
 if isempty(parameters.counts)||...
-   ~isequal(parameters.counts,0:numel(parameters.counts)-1)
-    error('Supply successive counts from zero in a nonempty row.');
+   (~isequal(parameters.counts,0:numel(parameters.counts)-1))
+    error('parameters.counts must be a row of successive integers from zero.');
+end
+if (~isnumeric(parameters.rate))||(~isreal(parameters.rate))||...
+   (~isscalar(parameters.rate))||(~isfinite(parameters.rate))||...
+   (parameters.rate==0)
+    error('parameters.rate must be a finite non-zero real scalar.');
 end
 if parameters.sr26
-    if numel(parameters.widths)~=2||mod(numel(parameters.phases),2)~=0
-        error('The SR26 compiler needs paired phases and two alternating widths.');
+    if (numel(parameters.widths)~=2)||(mod(numel(parameters.phases),2)~=0)
+        error(['parameters.sr26 needs paired parameters.phases and '...
+               'two alternating parameters.widths.']);
     end
     duration=sum(parameters.widths)*numel(parameters.phases)/2;
 else
     if numel(parameters.widths)~=numel(parameters.phases)
-        error('Supply one duration for each phase.');
+        error('parameters.widths must match parameters.phases in length.');
     end
     duration=sum(parameters.widths);
 end

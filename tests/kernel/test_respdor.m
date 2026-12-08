@@ -50,6 +50,12 @@ parameters.sat_rf=40e3;
 % Retain the active quadrupolar interaction in the dipole-off system
 for n=1:2
 
+    % Remove only the heteronuclear dipole for the null
+    if n==2
+        inter.coupling.eigs{1,2}=[];
+        inter.coupling.euler{1,2}=[];
+    end
+
     % Build the coupled or uncoupled carbon-nitrogen pair
     spin_system=test_spin_system(sys,inter,bas);
 
@@ -112,10 +118,6 @@ for n=1:2
 
     end
 
-    % Remove only the heteronuclear dipole for the null
-    inter.coupling.eigs{1,2}=[];
-    inter.coupling.euler{1,2}=[];
-
 end
 
 % Reject a window shorter than the observed-channel inversion
@@ -148,16 +150,22 @@ Sz=kron(eye(2),diag([1 0 -1]));
 % Express the rotating tensor projections directly in Cartesian geometry
 period=1/parameters.rate;
 axis_z=[-parameters.axis(1),0,parameters.axis(3)];
-axis_proj=@(t,a,b) axis_z*[sin(b)*cos(a-2*pi*t/period);...
-                         sin(b)*sin(a-2*pi*t/period); cos(b)];
+axis_proj=@(t,alpha_rad,beta_rad)...
+          axis_z*[sin(beta_rad)*cos(alpha_rad-2*pi*t/period);...
+                  sin(beta_rad)*sin(alpha_rad-2*pi*t/period);...
+                  cos(beta_rad)];
 
 % Dipolar and quadrupolar frequencies in Hz
 dip_hz=@(t) -1200*(3*axis_proj(t,0.31,0.58)^2-1);
 quad_hz=@(t) 9e3*(3*axis_proj(t,-0.28,0.72)^2-1)/2;
 
+% Time-independent secular interaction operators
+dip_op=Iz*Sz;
+quad_op=3*Sz^2-2*eye(6);
+
 % Time-dependent secular Hamiltonian in rad/s
 offset=parameters.offset(1)*Iz+parameters.offset(2)*Sz;
-drift=@(t) 2*pi*(offset+dip_hz(t)*Iz*Sz+quad_hz(t)*(3*Sz^2-2*eye(6)));
+drift=@(t) 2*pi*(offset+dip_hz(t)*dip_op+quad_hz(t)*quad_op);
 
 % Specify the chronological recoupling events as duration and Cartesian RF
 if parameters.sequence=='R'
@@ -216,8 +224,9 @@ for n=1:numel(parameters.ncycles)
     if count>0
 
         % Repeated arms use the same unitary on both sides of each echo
-        U=block^count*echo_ref*block^count;
-        V=block^count*echo_on*block^count;
+        arm_prop=block^count;
+        U=arm_prop*echo_ref*arm_prop;
+        V=arm_prop*echo_on*arm_prop;
 
         % Project each propagated density onto the receiver for this schedule
         curve(:,n)=[trace(coil'*U*rho*U'); trace(coil'*V*rho*V')]/6;
@@ -253,12 +262,12 @@ for n=1:size(events,1)
     stop=start+events(n,1);
     rf=2*pi*(events(n,2)*Ix+events(n,3)*Iy+events(n,4)*Sx);
 
-    % Integrate the propagator with the time-dependent drift
+    % Integrate the propagator; a three-point span suppresses the step history
     rhs=@(t,y) reshape(-1i*(drift(t)+rf)*reshape(y,6,6),36,1);
-    [~,path]=ode113(rhs,[start stop],U(:),options);
+    [~,samples]=ode113(rhs,[start (start+stop)/2 stop],U(:),options);
 
     % Carry the final propagator and time into the next event
-    U=reshape(path(end,:),6,6);
+    U=reshape(samples(end,:),6,6);
     start=stop;
 
 end

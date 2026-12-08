@@ -12,8 +12,9 @@
 %     control      - control data structure described
 %                    in detail in the online manual
 %
-%     control.drift_weights - optional finite nonnegative weight per drift;
-%                             weights require the full correlated ensemble
+%                    The optional control.drift_weights vector supplies
+%                    one finite non-negative real weight per drift; the
+%                    weights require a full ensemble with equal counts per drift
 %
 % Outputs:
 %
@@ -822,13 +823,10 @@ if isfield(control,'amplitudes')
 
 end
 
-% Read the optional quadrature weights in drift order
+% Store the optional quadrature weights in drift order
 if isfield(control,'drift_weights')
-
-    % Store the weights in drift order
     spin_system.control.drift_weights=double(control.drift_weights(:));
     control=rmfield(control,'drift_weights');
-
 end
 
 % Process freeze mask

@@ -45,36 +45,37 @@ up_next=(I-m-1).*(I+m+2);
 down_next=(I+m-1).*(I-m+2);
 
 % Sum the two single- and two double-quantum paths with weights 1/(m-m_prime)
-energy=down.*(2*m-1).^2-up.*(2*m+1).^2+...
-       (down.*down_next-up.*up_next)/2;
+level_factors=down.*(2*m-1).^2-up.*(2*m+1).^2+...
+              (down.*down_next-up.*up_next)/2;
 
 % Principal zz component of the quadrupolar tensor in Hz
 tensor_zz=cq_hz/(2*I*(2*I-1));
 
 % Apply the uniform orientation average and subtract the two levels
-shift=tensor_zz^2*(3+eta^2)*diff(energy)/(40*nu0_hz);
+shift=tensor_zz^2*(3+eta^2)*diff(level_factors)/(40*nu0_hz);
 
 end
 
 % Consistency enforcement
 function grumble(I,cq_hz,eta,nu0_hz,m_from,m_to)
-if ~isnumeric(I)||~isreal(I)||~isscalar(I)||I<1||mod(2*I,1)~=0
-    error('I must be an integer or half-integer at least one.');
+if (~isnumeric(I))||(~isreal(I))||(~isscalar(I))||(I<1)||(mod(2*I,1)~=0)
+    error('I must be a scalar integer or half-integer of at least one.');
 end
-if ~isnumeric(cq_hz)||~isreal(cq_hz)||~isscalar(cq_hz)||~isfinite(cq_hz)
-    error('cq_hz must be finite and real.');
+if (~isnumeric(cq_hz))||(~isreal(cq_hz))||(~isscalar(cq_hz))||(~isfinite(cq_hz))
+    error('cq_hz must be a finite real scalar.');
 end
-if ~isnumeric(eta)||~isreal(eta)||~isscalar(eta)||~isfinite(eta)||eta<0||eta>1
-    error('eta must be between zero and one.');
+if (~isnumeric(eta))||(~isreal(eta))||(~isscalar(eta))||...
+   (~isfinite(eta))||(eta<0)||(eta>1)
+    error('eta must be a finite real scalar between zero and one.');
 end
-if ~isnumeric(nu0_hz)||~isreal(nu0_hz)||~isscalar(nu0_hz)||...
-   ~isfinite(nu0_hz)||nu0_hz==0
-    error('nu0_hz must be finite, nonzero, and real.');
+if (~isnumeric(nu0_hz))||(~isreal(nu0_hz))||(~isscalar(nu0_hz))||...
+   (~isfinite(nu0_hz))||(nu0_hz==0)
+    error('nu0_hz must be a finite nonzero real scalar.');
 end
-if ~isnumeric(m_from)||~isnumeric(m_to)||~isreal(m_from)||~isreal(m_to)||...
-   ~isscalar(m_from)||~isscalar(m_to)||m_from==m_to||...
-   any(abs([m_from m_to])>I)||any(mod(I-[m_from m_to],1)~=0)
-    error('m_from and m_to must be distinct Zeeman levels of I.');
+if (~isnumeric(m_from))||(~isnumeric(m_to))||(~isreal(m_from))||...
+   (~isreal(m_to))||(~isscalar(m_from))||(~isscalar(m_to))||...
+   (m_from==m_to)||any(abs([m_from m_to])>I)||any(mod(I-[m_from m_to],1)~=0)
+    error('m_from and m_to must be distinct scalar Zeeman levels of I.');
 end
 end
 

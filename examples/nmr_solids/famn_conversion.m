@@ -10,6 +10,8 @@ function famn_conversion()
 % Magnetic field and isotope
 sys.magnet=2*pi*800e6/spin('1H');
 sys.isotopes={'17O'};
+[~,mult]=spin(sys.isotopes{1});
+nuc_spin=(mult-1)/2;
 
 % Parallel pool
 sys.parallel={'processes',1};
@@ -44,6 +46,7 @@ train_ticks=pulse_count*pulse_ticks(end);
 
 % Build a distinct hold-out set by changing both coupling and orientation
 cq_hz=[7.1 7.1 6.8 7.4]*1e6;
+eta=0.6;
 angles=[0.2 0.7 0.4; 1.2 1.4 2.3; 0.9 1.1 0.5; 2.5 0.8 1.5];
 
 % Allocate storage for the ensemble propagators
@@ -53,7 +56,7 @@ prefix=cell(1,numel(cq_hz));
 for n=1:numel(cq_hz)
 
     % Quadrupolar coupling tensor
-    inter.coupling.matrix={eeqq2nqi(cq_hz(n),0.6,5/2,[0 0 0])};
+    inter.coupling.matrix={eeqq2nqi(cq_hz(n),eta,nuc_spin,[0 0 0])};
 
     % Spinach housekeeping
     spin_system=basis(create(sys,inter),bas);
@@ -82,8 +85,10 @@ for n=1:numel(cq_hz)
         midpoint=(drift(:,:,left)+drift(:,:,right))/2;
 
         % Advance the propagators for both RF phases over the same interval
-        prefix{n}(:,:,k+1,1)=expm(-1i*dwell*(midpoint+rf))*prefix{n}(:,:,k,1);
-        prefix{n}(:,:,k+1,2)=expm(-1i*dwell*(midpoint-rf))*prefix{n}(:,:,k,2);
+        prefix{n}(:,:,k+1,1)=propagator(spin_system,midpoint+rf,dwell)*...
+                             prefix{n}(:,:,k,1);
+        prefix{n}(:,:,k+1,2)=propagator(spin_system,midpoint-rf,dwell)*...
+                             prefix{n}(:,:,k,2);
 
     end
 
@@ -94,18 +99,18 @@ rho=sparse(5,2,1,dim,dim);
 coil=coil_state(spin_system,'CT-',1);
 
 % Signed Zeeman coefficient in Hz
-nu_hz=-sys.magnet*spin('17O')/(2*pi);
+nu_hz=spin_system.inter.basefrqs(1)/(2*pi);
 
 % Report the quadrupolar shift
 fprintf('CT second-order isotropic correction: %.4f Hz\n',...
-        quad_iso_shift(5/2,cq_hz(1),0.6,nu_hz,0.5,-0.5));
+        quad_iso_shift(nuc_spin,cq_hz(1),eta,nu_hz,0.5,-0.5));
 
 % Label the transfer results
 fprintf('Objective      Pulses  Duration/us   Train signed   Hold-out signed\n');
 objectives={'Signed','Rate'};
 
 % Optimise one pulse, then append the opposite phase and retune all durations
-for penalty=[0 1]
+for j=1:numel(objectives)
 
     % Start each objective from the same single-pulse duration
     seed=seed_tick*ones(1,pulse_count);
@@ -128,14 +133,14 @@ for penalty=[0 1]
 
                 % Current train and score before varying this pulse
                 trial=ticks;
-                best=conversion(ticks,prefix(1:2),rho,coil,penalty);
+                best=conversion(ticks,prefix(1:2),rho,coil,objectives{j});
 
                 % Pick the best duration for this pulse without moving on ties
                 for candidate=pulse_ticks
 
                     % Score this duration with the other pulses fixed
                     trial(k)=candidate;
-                    score=conversion(trial,prefix(1:2),rho,coil,penalty);
+                    score=conversion(trial,prefix(1:2),rho,coil,objectives{j});
 
                     % Keep strictly improving changes
                     if score>best
@@ -150,12 +155,12 @@ for penalty=[0 1]
         end
 
         % Signed transfer on the design and hold-out sets
-        [~,train]=conversion(ticks,prefix(1:2),rho,coil,0);
-        [~,held_out]=conversion(ticks,prefix(3:4),rho,coil,0);
+        [~,train]=conversion(ticks,prefix(1:2),rho,coil,'Signed');
+        [~,held_out]=conversion(ticks,prefix(3:4),rho,coil,'Signed');
 
         % Report the signed transfer independently of either design objective
         fprintf('%-12s %6d %12.3f %14.6f %17.6f\n',...
-                objectives{penalty+1},n,1e6*dwell*sum(ticks),train,held_out);
+                objectives{j},n,1e6*dwell*sum(ticks),train,held_out);
 
         % Use the last pulse duration as the seed for the appended pulse
         seed=[ticks repmat(ticks(end),1,pulse_count-n)];
@@ -167,7 +172,7 @@ end
 end
 
 % Evaluate signed transfer and the selected optimisation objective
-function [score,signal]=conversion(ticks,prefix,rho,coil,penalty)
+function [score,signal]=conversion(ticks,prefix,rho,coil,objective_name)
 
 % Indices of the finite pulse boundaries
 limits=[0 cumsum(ticks)]+1;
@@ -197,7 +202,7 @@ overlap=mean(values);
 signal=real(overlap);
 
 % Choose signed transfer or squared overlap modulus per squared tick count
-if penalty==0
+if strcmp(objective_name,'Signed')
     score=signal;
 else
     score=abs(overlap/sum(ticks))^2;

@@ -1,5 +1,7 @@
 % Test: kernel/quad_iso_shift | Quadrupolar powder shifts
-% Checks second-order powder shifts with exact oriented energies. Syntax:
+% Compares analytic shifts with the second-order matrix-element sum on a
+% powder grid exact through rank four. Full diagonalisation checks the
+% signs and the convergence of both shifts at high field. Syntax:
 %
 %                 result=test_quad_iso_shift()
 %
@@ -20,41 +22,48 @@ cq_hz=2e6;
 eta=0.64;
 
 % Signed Zeeman coefficients in Hz
-fields=[80e6 320e6];
+zeeman_hz=[80e6 320e6];
 
 % Spin-3/2 Zeeman basis and Cartesian operators
-m=[1.5 0.5 -0.5 -1.5];
-lz=diag(m);
-lp=diag([sqrt(3) 2 sqrt(3)],1);
-operators={(lp+lp')/2,(lp-lp')/(2i),lz};
+spin_ops=pauli(4);
+operators={spin_ops.x,spin_ops.y,spin_ops.z};
+m=full(diag(spin_ops.z)).';
+
+% Zeeman gaps in units of the signed frequency, excluding diagonal terms
+level_gaps=m.'-m;
+level_gaps(1:numel(m)+1:end)=Inf;
 
 % Central and satellite transition indices
 pairs=[2 3; 1 2];
 
+% Uniform grid for each of the two azimuths
+azimuths=(0:7)*pi/4;
+
 % Allow exact integration of fourth-degree polynomials in cos(beta)
-nodes=[ -0.861136311594053 -0.339981043584856 0.339981043584856 0.861136311594053];
-weights=[0.347854845137454  0.652145154862546 0.652145154862546 0.347854845137454]/2;
+[nodes,weights]=gaussleg(-1,1,3);
+weights=weights/(2*numel(azimuths)^2);
 
 % Storage for the relative errors
-errors=zeros(2,2);
+errors=zeros(numel(zeeman_hz),size(pairs,1));
 
 % Test both fields by powder quadrature of shifts from exact diagonalisation
-for n=1:numel(fields)
+for n=1:numel(zeeman_hz)
 
     % Set the signed Zeeman coefficient for this field
-    nu_hz=fields(n);
+    nu_hz=zeeman_hz(n);
 
     % Initialise the four powder-averaged level shifts
-    shifts=zeros(1,4);
+    shifts=zeros(size(m));
+    second_order=zeros(size(m));
 
     % Sample eight equally spaced alpha angles
-    for alpha=(0:7)*pi/4
+    for alpha=azimuths
 
         % Integrate over cos(beta) at the quadrature nodes
         for k=1:numel(nodes)
 
             % Sample eight equally spaced gamma angles
-            for gamma=(0:7)*pi/4
+            for gamma=azimuths
 
                 % Form the oriented quadrupolar tensor
                 Q=eeqq2nqi(cq_hz,eta,3/2,[alpha acos(nodes(k)) gamma]);
@@ -68,10 +77,15 @@ for n=1:numel(fields)
                 end
 
                 % Track full Hamiltonian levels by descending Zeeman ordering
-                energies=sort(eig(nu_hz*lz+(H+H')/2),'descend');
+                H=(H+H')/2;
+                energies=sort(eig(nu_hz*spin_ops.z+H),'descend');
 
                 % Average level shifts with uniform alpha and gamma weights
-                shifts=shifts+weights(k)*(energies.'-nu_hz*m)/64;
+                shifts=shifts+weights(k)*(energies.'-nu_hz*m);
+
+                % Average the independent second-order level shifts
+                second_order=second_order+weights(k)*...
+                             sum(abs(H).^2./level_gaps,2).'/nu_hz;
 
             end
 
@@ -79,8 +93,11 @@ for n=1:numel(fields)
 
     end
 
+    % Roundoff in two level sums over all nodes on the second-order Hz scale
+    roundoff=2*numel(nodes)*numel(azimuths)^2*eps(cq_hz^2/abs(nu_hz));
+
     % Compare both transition shifts with differences of mean energy shifts
-    for k=1:2
+    for k=1:size(pairs,1)
 
         % Second-order shift for this transition
         levels=pairs(k,:);
@@ -90,11 +107,17 @@ for n=1:numel(fields)
         expected=diff(shifts(levels));
         errors(n,k)=abs((observed-expected)/observed);
 
-        % Require matching signs and less than 0.5% relative error
+        % Compare the analytic shift with the independent second-order powder sum
+        result=test_close(result,...
+                          ['powder sum: transition ' int2str(k) ' field ' int2str(n)],...
+                          observed,diff(second_order(levels)),roundoff,0,...
+                          'the powder sum reproduces the analytic shift in Hz');
+
+        % Require the sign found by exact diagonalisation at this field
         result=test_true(result,...
                          ['signed transition ' int2str(k) ' field ' int2str(n)],...
-                         sign(observed)==sign(expected)&&errors(n,k)<0.005,...
-                         'full-Hamiltonian powder shifts agree in Hz and sign with perturbation theory');
+                         sign(observed)==sign(expected),...
+                         'full-Hamiltonian and perturbative shifts have the same sign');
 
     end
 
@@ -106,14 +129,14 @@ result=test_true(result,'high-field convergence',...
                  'the relative error decreases at higher field for both transitions');
 
 % Check signed frequency reversal
-plus=quad_iso_shift(3/2,cq_hz,eta,fields(1),0.5,-0.5);
-minus=quad_iso_shift(3/2,cq_hz,eta,-fields(1),0.5,-0.5);
-result=test_close(result,'signed field reversal',minus,-plus,0,0,...
+pos_shift=quad_iso_shift(3/2,cq_hz,eta,zeeman_hz(1),0.5,-0.5);
+neg_shift=quad_iso_shift(3/2,cq_hz,eta,-zeeman_hz(1),0.5,-0.5);
+result=test_close(result,'signed field reversal',neg_shift,-pos_shift,0,0,...
                   'the second-order correction reverses with the signed Zeeman coefficient');
 
 % Check zero coupling
 result=test_close(result,'zero coupling',...
-                  quad_iso_shift(3/2,0,eta,fields(1),0.5,-0.5),0,0,0,...
+                  quad_iso_shift(3/2,0,eta,zeeman_hz(1),0.5,-0.5),0,0,0,...
                   'without quadrupolar interactions the shift vanishes');
 
 end

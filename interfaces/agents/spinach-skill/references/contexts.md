@@ -235,7 +235,7 @@ conversion pulses and returns the complex shifted echo in direct-by-indirect ord
 Use distinct spectral widths: the indirect width is 9/17 times the
 rotor rate, whereas the direct width is the rotor rate. For a high-field
 powder shift diagnostic use `quad_iso_shift` with the signed Zeeman
-coefficient. `famn_conversion` compares signed and length-penalised
+coefficient in Hz (`spin_system.inter.basefrqs(n)/(2*pi)`). `famn_conversion` compares signed transfer with squared overlap modulus per squared train length for
 finite-pulse MQ-to-CT conversion on separate design and validation sets. The
 time grid follows the rotor phase continuously across pulse boundaries.
 

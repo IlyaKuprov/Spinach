@@ -22,7 +22,7 @@
 %    ens_sizes  - [1 x 6] array of the ensemble dimension sizes the
 %                 catalog was built from, in the same column order
 %
-%    case_weights - normalised [n_cases x 1] weights in catalog order
+%  case_weights - normalised [n_cases x 1] weights in catalogue order
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -127,13 +127,17 @@ if isfield(control,'drift_weights')
               'drift weights require equal retained case counts per drift.');
     end
 
-    % Scale before summation to avoid overflow for large finite weights
+    % Find the scale before summation to avoid overflow for large finite weights
     case_weights=control.drift_weights(catalog(:,2));
     scale=max(case_weights);
+
+    % Require a positive weight in the retained ensemble
     if isempty(scale)||(scale==0)
         error('Spinach:optimcon:zeroDriftWeight',...
               'the retained ensemble must have positive total drift weight.');
     end
+
+    % Rescale the case weights and normalise to unit sum
     case_weights=case_weights/scale;
     case_weights=case_weights/sum(case_weights);
 

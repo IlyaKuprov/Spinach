@@ -83,6 +83,8 @@ end
 
 % Ensemble averages of fidelity, gradient, and Hessian
 fidelity=fidelities*control.case_weights;
+
+% Restore the dimensions of the requested derivatives
 if n_outputs>2
     gradient=reshape(gradient,size(waveform));
 end
@@ -125,7 +127,9 @@ function grumble(spin_system,waveform,n_outputs)
 if ~isfield(spin_system,'control')
     error('control data missing from spin_system, run optimcon() first.');
 end
-if ~all(isfield(spin_system.control,{'catalog','ens_sizes','invariants','drift_slices','frozen_fields','worker_cases','pool_id','case_weights'}))
+if ~all(isfield(spin_system.control,{'catalog','ens_sizes','invariants',...
+                                     'drift_slices','frozen_fields',...
+                                     'worker_cases','pool_id','case_weights'}))
     error('ensemble catalog missing from spin_system, run optimcon() first.');
 end
 current_pool=gcp('nocreate'); pool_id=0;
@@ -168,7 +172,8 @@ if numel(spin_system.control.pulse_dt)~=spin_system.control.pulse_nsteps
 end
 [catalog_now,ens_sizes_now]=ens_catalog(spin_system.control);
 state_mode=~isfield(spin_system.control,'gate_targets');
-if (state_mode&&(numel(spin_system.control.rho_targ)~=numel(spin_system.control.rho_init)))||...
+if (state_mode&&(numel(spin_system.control.rho_targ)~=...
+                 numel(spin_system.control.rho_init)))||...
    (~isequal(ens_sizes_now,spin_system.control.ens_sizes))||...
    (~isequal(catalog_now,spin_system.control.catalog))
     error('ensemble composition changed after optimcon(), re-run optimcon().');

@@ -40,7 +40,9 @@ Set `parameters.mode='saturated'` to solve the driven steady state at each offse
 
 Requires sphten-liouv, explicit matrices, thermalised relaxation, and a unique stationary solution after each substance population is fixed. Population-changing kinetics are rejected. Spin-only contexts and gridfree with its uniform orientational distribution are supported; other spatial contexts and orienting potentials are outside the contract. Keep longitudinal and both transverse coherence orders in the basis. No trajectory reduction is applied.
 
-Both modes sweep systems of the form `(A + omega*B)*rho = source`. In linear mode the shift acts as the identity (with the resolvent factor of i); in saturated mode it acts as the irradiated isotope’s longitudinal commutator on the unpinned coordinates.
+The two modes do not share solver code. After input validation, a saturated request is passed to a local function and the linear-response body is not entered; the linear path is the same with or without the saturated mode in the file. In saturated mode the swept operator is the irradiated isotope’s longitudinal commutator on the unpinned coordinates.
+
+Linear mode uses GPU backslash when `gpu` is enabled. Otherwise, a single right-hand side with more than 5000 coordinates goes to GMRES, preconditioned by an incomplete LU factorisation at the mid-sweep frequency, and smaller problems use CPU backslash. MATLAB’s `gmres` prints its own convergence diagnostic at each point; the iterate is used regardless.
 
 The saturated CPU path uses direct backslash up to 100000 active coordinates and scaled, shifted-ILU right-preconditioned GMRES above that. Factors are recomputed at each offset; the shift affects only the preconditioner. Iterative convergence and the unpreconditioned relative residual are checked at 1e-6. There is no GPU or polyadic path.
 

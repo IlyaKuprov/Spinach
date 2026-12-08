@@ -19,15 +19,15 @@ csa_hz=1200*diag([-0.5 -0.5 1.0]);
 sys.magnet=2*pi*carrier_hz/spin('13C');
 sys.isotopes={'13C'};
 
-% Local process pool
-sys.parallel={'processes',1};
-
 % Chemical shift tensor in ppm
 inter.zeeman.matrix={(-1e6/carrier_hz)*(shift_hz*eye(3)+csa_hz)};
 
 % Basis set
 bas.formalism='zeeman-liouv';
 bas.approximation={'none'};
+
+% Local process pool
+sys.parallel={'processes',1};
 
 % Spinach housekeeping
 spin_system=create(sys,inter);
@@ -55,11 +55,26 @@ tilt_rot={euler2dcm(0,tilts(1),0),euler2dcm(0,tilts(2),0)};
 % Five equispaced phases resolve all harmonics of the rank-two CSA
 rotor_phases=2*pi*(0:4)/5;
 
+% Prepare the ten tilt and rotor-phase products for the native Hamiltonians
+rotor_poses=cell(numel(tilts),numel(rotor_phases));
+for s=1:numel(rotor_phases)
+    phase_rot=euler2dcm(-rotor_phases(s),0,0);
+    for k=1:numel(tilts)
+        rotor_poses{k,s}=tilt_rot{k}*phase_rot;
+    end
+end
+
 % Prepare the quadrature midpoints, with the first interval ending at the jump
 edges=[0 t_jump+t_after];
 n_slices=64;
 dt=diff(edges)/n_slices;
 mid_times=edges(1:end-1)+((1:n_slices).'-0.5)*dt;
+
+% Integrate the five rotor harmonics from zero and from the jump
+omega=2*pi*rate*[-2 -1 1 2].';
+ac_integrals=(exp(1i*omega*edges(2:end))-1)./(1i*omega);
+integral_full=[ac_integrals(1:2,:);edges(2:end);ac_integrals(3:4,:)];
+integral_after=integral_full-integral_full(:,1);
 
 % Preallocate the Cartesian components of the lab Z axis
 lab_z=zeros(3,numel(mid_times));
@@ -86,7 +101,7 @@ for n=1:numel(grid.weights)
     % Apply the five rotor poses at each tilt without rotating the spin state
     for k=1:numel(tilts)
         for s=1:numel(rotor_phases)
-            pose=tilt_rot{k}*euler2dcm(-rotor_phases(s),0,0)*crystal;
+            pose=rotor_poses{k,s}*crystal;
             freq(k,s)=real(rho'*(H+orientation(Q,dcm2euler(pose)))*rho);
         end
     end
@@ -95,17 +110,20 @@ for n=1:numel(grid.weights)
     coeff=fftshift(fft(freq,[],2),2)/numel(rotor_phases);
 
     % Integrate the commuting secular Hamiltonian across both intervals
-    first=delay_phase(coeff(1,:),rate,0,t_jump);
-    same=delay_phase(coeff(1,:),rate,t_jump,t_jump+t_after);
-    jump=delay_phase(coeff(2,:),rate,t_jump,t_jump+t_after);
+    phase_before=real(coeff(1,:)*integral_full(:,1));
+    phase_same=real(coeff(1,:)*integral_after);
+    phase_jump=real(coeff(2,:)*integral_after);
+
+    % Equal-axis roundoff: two products per harmonic plus the split and join
+    phase_full=real(coeff(1,:)*integral_full);
+    phase_tol=(2*numel(rotor_phases)+2)*eps*norm(coeff(1,:),1)*edges(2:end);
 
     % Check phase additivity for equal axes
-    continuous=delay_phase(coeff(1,:),rate,0,t_jump+t_after);
-    assert(max(abs(first+same-continuous))<1e-11);
+    assert(all(abs(phase_before+phase_same-phase_full)<=phase_tol));
 
     % Accumulate the powder-averaged coherences for both axis settings
     weight=grid.weights(n);
-    traces=traces+weight*exp(-1i*[first+same; first+jump]);
+    traces=traces+weight*exp(-1i*(phase_before+[phase_same;phase_jump]));
 
     % Independent Cartesian secular shift at the quadrature midpoints
     rotor_csa=crystal*(2*pi*csa_hz)*crystal';
@@ -119,15 +137,25 @@ for n=1:numel(grid.weights)
 
 end
 
-% Verify that both powder-averaged signals agree at the axis jump
-assert(abs(traces(1,1)-traces(2,1))<1e-12);
+% Zero post-jump integrals give identical powder summands at the jump
+assert(traces(1,1)==traces(2,1));
 
-% Compare the two complex jumped traces and check the effect of the axis jump
-error_max=max(abs(traces(2,:)-midpoint));
-assert(error_max<1e-3&&norm(traces(1,:)-traces(2,:))>1e-3);
+% The rank-two shift curvature is bounded by its amplitude times (2 omega)^2
+shift_curvature=(4*pi*rate)^2*2*pi*norm(csa_hz);
+
+% The midpoint phase error is bounded by curvature times dt^3/24 per slice
+midpoint_tol=shift_curvature*norm(grid.weights,1)*n_slices*cumsum(dt.^3)/24;
+
+% Compare the jumped trace with the direct midpoint reference
+midpoint_error=abs(traces(2,:)-midpoint);
+assert(all(midpoint_error<=midpoint_tol));
+
+% Require the two axis settings to have disjoint midpoint error bands
+assert(any(abs(traces(1,:)-traces(2,:))>2*midpoint_tol));
 
 % Report the maximum discrepancy from the midpoint reference
-fprintf('DAS jumped trace versus direct midpoint: %.6g\n',error_max);
+disp(['DAS jumped trace versus direct midpoint: '...
+      num2str(max(midpoint_error),'%.6g')]);
 
 % Plot the real part of the same normalised coherence in both runs
 kfigure();
@@ -135,18 +163,6 @@ plot(1e3*t_after,real(traces).');
 kxlabel('Time after axis jump, ms');
 kylabel('Real coherence'); kgrid;
 klegend({'Equal axes','Axis jump'});
-
-end
-
-% Integrate the five secular frequency harmonics between times in seconds
-function phase=delay_phase(coeff,rate,start,stop)
-
-% Integrate the oscillating harmonics
-omega=2*pi*rate*[-2 -1 1 2].';
-osc=(exp(1i*omega*stop)-exp(1i*omega*start))./(1i*omega);
-
-% Add the DC term to obtain the accumulated phase
-phase=real(coeff(3)*(stop-start)+coeff([1 2 4 5])*osc);
 
 end
 

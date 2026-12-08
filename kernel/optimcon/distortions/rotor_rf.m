@@ -34,14 +34,16 @@ w(2:2:end,:)=imag(rf);
 if nargout>1
 
     % Use consecutive vector indices for each quadrature pair
-    x=(1:2:numel(w)).';
-    y=x+1;
+    x_idx=(1:2:numel(w)).';
+    y_idx=x_idx+1;
+
+    % Extract each gain component only once at Jacobian precision
+    gain_real=double(real(gain(:)));
+    gain_imag=double(imag(gain(:)));
 
     % Place the real and imaginary gain components in the Jacobian
-    J=sparse([x;y;y;x],[x;y;x;y],...
-             double([real(gain(:));real(gain(:));...
-                     imag(gain(:));-imag(gain(:))]),...
-             numel(w),numel(w));
+    J=sparse([x_idx;y_idx;y_idx;x_idx],[x_idx;y_idx;x_idx;y_idx],...
+             [gain_real;gain_real;gain_imag;-gain_imag],numel(w),numel(w));
 
 end
 

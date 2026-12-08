@@ -66,12 +66,12 @@ for fixture=1:4
 
     % Common drift scale and equal weights before the two-member override
     drift_scales=drift_scale*ones(size(powers));
-    weights=ones(size(powers))/numel(powers);
+    weights=ones(numel(powers),1)/numel(powers);
 
     % Unequal weights for the two drifts matched to the power levels
     if fixture==2
         drift_scales=[-0.7 2.1];
-        weights=[1 3]/4;
+        weights=[1;3]/4;
     end
 
     % Independently propagate both experiments in Hilbert space
@@ -136,7 +136,7 @@ for fixture=1:4
             end
 
             % Check the drift-weighted cooperative objective against direct propagation
-            expected=weights*(mean(primary,2)-dirt_cost);
+            expected=weights.'*(mean(primary,2)-dirt_cost);
             label=sprintf('fixture %d %s %s',fixture,formalisms{form_idx},measures{measure_idx});
             result=test_close(result,[label ' objective'],fidelity(1),expected,1e-11,0,...
                               'Independent propagation must retain the requested primary measure.');

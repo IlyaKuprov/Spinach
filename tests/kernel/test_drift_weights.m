@@ -1,7 +1,7 @@
 % Test: kernel/optimcon_weights | Weighted ensemble objectives
 % Checks drift-weighted ensemble objectives and derivatives. Syntax:
 %
-%                  result=test_optimcon_weights()
+%                  result=test_drift_weights()
 %
 % Outputs:
 %
@@ -14,7 +14,7 @@
 %
 % Talos <talos@spindynamics.org>
 
-function result=test_optimcon_weights()
+function result=test_drift_weights()
 
 % Build a quiet one-spin Hilbert-space problem
 sys.isotopes={'1H'};
@@ -59,7 +59,7 @@ control.l_bound=-100;
 control.u_bound=100;
 
 % Evaluate each isolated drift, offset, and correlated power combination
-single=cell(4,2);
+drift_means=cell(4,2);
 raw_traj=cell(6,1);
 for n=1:2
 
@@ -70,24 +70,25 @@ for n=1:2
     local_control.traj_opts={};
 
     % Reference outputs at the three individual offsets
-    parts=cell(4,3);
+    offset_results=cell(4,3);
     for k=1:3
 
         % Evaluate a single member, including the wrapper penalty channels
         local_control.offsets={control.offsets{1}(k)};
         local_system=optimcon(spin_system,local_control);
         local_system.control.return_traj=true;
-        [traj,parts{2:4,k}]=grape_xy(waveform,local_system);
+        [traj,offset_results{2:4,k}]=grape_xy(waveform,local_system);
 
         % Store the raw trajectory by case and its forward history by offset
         raw_traj{n+2*(k-1)}=traj{1};
-        parts{1,k}=traj{1}.forward;
+        offset_results{1,k}=traj{1}.forward;
 
     end
 
     % Average the three equally replicated offsets before applying drift weights
     for k=1:4
-        single{k,n}=(1/3)*(parts{k,1}+parts{k,2}+parts{k,3});
+        drift_means{k,n}=(1/3)*(offset_results{k,1}+offset_results{k,2}+...
+                                offset_results{k,3});
     end
 
 end
@@ -95,48 +96,55 @@ end
 % Test an unequal quadrature, a uniform quadrature, and a zero-weight member
 result=new_test_result('kernel/optimcon_weights',...
                        'Weighted ensemble objectives',...
-                       'Checks case-order weighting after physical waveform transformations.');
+                       ['Checks case-order weighting after physical '...
+                        'waveform transformations.']);
 
-% Check that the two drifts give distinguishable fidelities
-result=test_true(result,'distinct objectives',...
-                 abs(single{2,1}(1)-single{2,2}(1))>1e-3,...
-                 'The individual drift fidelities must distinguish the two weights.');
+% Raw weights and normalised fractions for each two-drift mixture
+weights=[1 1 1;...
+         3 1 0];
+norm_weights=weights./sum(weights,1);
+abs_tol=1e-12;
+
+% Even the closest mixtures must have disjoint fidelity tolerance intervals
+mix_step=min(diff(sort(norm_weights(1,:))));
+drift_gap=abs(drift_means{2,1}(1)-drift_means{2,2}(1));
+result=test_true(result,'distinct objectives',drift_gap*mix_step>2*abs_tol,...
+                 'The drift fidelities must distinguish the three mixtures.');
 
 % Compare each quadrature with explicit weighted sums
-for weights={[1 3],[1 1],[1 0]}
+for n=1:size(weights,2)
 
     % Construct and evaluate the ensemble for this pair of drift weights
     local_control=control;
-    local_control.drift_weights=weights{1};
+    local_control.drift_weights=weights(:,n);
     local_system=optimcon(spin_system,local_control);
     local_system.control.return_traj=true;
     [traj,fid,grad,hess]=grape_xy(waveform,local_system);
 
-    % Normalised drift weights for the reference sums
-    w=weights{1}/sum(weights{1});
-    label=sprintf('%g:%g',weights{1});
+    % Form the reference sums over the two drifts
+    expected=norm_weights(1,n)*drift_means(:,1)+...
+             norm_weights(2,n)*drift_means(:,2);
+    label=sprintf('%g:%g',weights(:,n));
 
     % Compare the physical and penalty channels for fidelity and derivatives
-    result=test_close(result,[label ' fidelity'],fid,...
-                      w(1)*single{2,1}+w(2)*single{2,2},1e-12,0,...
-                      'Weighted physical fidelities and unchanged penalty channels.');
-    result=test_close(result,[label ' gradient'],grad,...
-                      w(1)*single{3,1}+w(2)*single{3,2},1e-12,0,...
+    result=test_close(result,[label ' fidelity'],fid,expected{2},abs_tol,0,...
+                      ['Weighted physical fidelities and unchanged '...
+                       'penalty channels.']);
+    result=test_close(result,[label ' gradient'],grad,expected{3},abs_tol,0,...
                       'The weights multiply the pulled-back gradients.');
-    result=test_close(result,[label ' Hessian'],hess,...
-                      w(1)*single{4,1}+w(2)*single{4,2},1e-12,0,...
+    result=test_close(result,[label ' Hessian'],hess,expected{4},abs_tol,0,...
                       'The weights multiply the transformed Hessians.');
 
     % Compare the average forward trajectory with the weighted reference
-    expected=w(1)*single{1,1}+w(2)*single{1,2};
     result=test_close(result,[label ' trajectory'],...
-                      horzcat(traj{1}.forward{:}),horzcat(expected{:}),1e-12,0,...
+                      horzcat(traj{1}.forward{:}),horzcat(expected{1}{:}),...
+                      abs_tol,0,...
                       'Average trajectory weights match the objective.');
 
 end
 
 % Verify reordered diagnostic trajectories without applying case weights
-local_control.drift_weights=[1 3];
+local_control.drift_weights=[1;3];
 local_control.traj_opts={};
 local_system=optimcon(spin_system,local_control);
 local_system.control.return_traj=true;
@@ -144,20 +152,21 @@ local_system.control.return_traj=true;
 % Check that drift sorting changes the case order
 order=[local_system.control.worker_cases{:}];
 result=test_true(result,'nontrivial worker ordering',~isequal(order,1:6),...
-                 'The fixture must exercise drift sorting on a non-drift-major catalog.');
+                 ['The fixture must exercise drift sorting on a '...
+                  'non-drift-major catalogue.']);
 
 % Check the unweighted trajectories in catalogue order
 [traj,~]=grape_xy(waveform,local_system);
 for n=1:numel(traj)
     result=test_close(result,sprintf('raw trajectory %d',n),...
                       horzcat(traj{n}.forward{:}),...
-                      horzcat(raw_traj{n}.forward{:}),1e-12,0,...
-                      'Raw trajectories retain catalog order and scale.');
+                      horzcat(raw_traj{n}.forward{:}),abs_tol,0,...
+                      'Raw trajectories retain catalogue order and scale.');
 end
 
 % Check that explicit uniform weights reproduce the default
 uniform=control;
-uniform.drift_weights=[1 1];
+uniform.drift_weights=[1;1];
 [~,fid_u,grad_u,hess_u]=grape_xy(waveform,optimcon(spin_system,uniform));
 [~,fid_d,grad_d,hess_d]=grape_xy(waveform,optimcon(spin_system,control));
 
@@ -169,20 +178,23 @@ result=test_close(result,'default gradient',grad_u,grad_d,0,0,...
 result=test_close(result,'default Hessian',hess_u,hess_d,0,0,...
                   'Uniform explicit and default Hessians agree.');
 
-% Refuse stochastic budgets, all-zero weights, and an invalid weight count
-for n=1:3
+% Reject stochastic budgets and invalid weight values, counts, or shapes
+for n=1:4
 
     % Select the invalid input and expected error
     invalid=control;
     if n==1
-        invalid.drift_weights=[1 3];
+        invalid.drift_weights=[1;3];
         invalid.budget=0.5;
         err_id='Spinach:optimcon:weightedBudget';
     elseif n==2
-        invalid.drift_weights=[0 0];
+        invalid.drift_weights=[0;0];
         err_id='Spinach:optimcon:zeroDriftWeight';
-    else
+    elseif n==3
         invalid.drift_weights=1;
+        err_id='Spinach:optimcon:badDriftWeights';
+    else
+        invalid.drift_weights=[1 3];
         err_id='Spinach:optimcon:badDriftWeights';
     end
 

@@ -64,7 +64,7 @@ parameters.tick_rf={2*pi*120*Y,2*pi*90*Z,2*pi*70*X};
 
 % Build the prefixes without using a receiver or initial state
 prefix=period_propagators(spin_system,rmfield(parameters,{'rho0','coil'}),...
-                          H,zero,zero);
+                          H,zero,zero,0:numel(H));
 
 % Accumulate reference propagators in the order of ticks 2, 3, and 1
 tick_time=1/(3*abs(parameters.rate));
@@ -76,6 +76,12 @@ U=expm(-1i*(H{1}+parameters.tick_rf{1})*tick_time)*Q;
 result=test_close(result,'signed shifted prefixes',...
                   [prefix{2:end}],[P Q U],1e-12,0,...
                   'Reverse the rotor direction and shift drift and RF together.');
+
+% Select the period boundaries without storing any intermediate prefixes
+edge_prefix=period_propagators(spin_system,parameters,H,zero,zero,[0 numel(H)]);
+result=test_true(result,'period boundaries only',...
+                 isequal(edge_prefix,prefix([1 end])),...
+                 'Unrequested intermediate products need not be retained.');
 
 % Restore the positive rotor rate and remove the RF
 parameters.rate=-parameters.rate;
@@ -111,7 +117,7 @@ for freq=[500 537]
 end
 
 % Unitary basis change for the degenerate subspace
-Q=[1 1i;1i 1]/sqrt(2);
+basis_rot=[1 1i;1i 1]/sqrt(2);
 
 % State and receiver for the identity period
 rho=parameters.rho0;
@@ -126,7 +132,8 @@ result=test_close(result,'degenerate line',[freq amp band],...
                   'All zero-frequency transitions contribute to the one physical line.');
 
 % Resolve the amplitudes in the rotated basis
-[~,rotated,~]=period_lines({eye(2),eye(2)},parameters.rate,Q'*rho*Q,Q'*coil*Q);
+[~,rotated]=period_lines({eye(2),eye(2)},parameters.rate,...
+                         basis_rot'*rho*basis_rot,basis_rot'*coil*basis_rot);
 
 % Check basis invariance of the coincident amplitude
 result=test_close(result,'degenerate basis invariance',rotated,amp,1e-13,0,...

@@ -10,12 +10,12 @@
 %
 % Parameters:
 %
-%   prefix - row cell of equally spaced unitary prefixes, including
-%            identity and the complete period
+%   prefix - cell row of equally spaced single or double unitary matrices,
+%            including the identity and the complete period
 %
 %   rate   - positive rotor rate in Hz
 %
-%   rho    - square initial density matrix
+%   rho    - non-empty square numeric initial density matrix
 %
 %   coil   - detection matrix of the same size, not necessarily Hermitian
 %
@@ -29,7 +29,14 @@
 %
 % Note: coincident amplitudes are summed, with no amplitude threshold.
 %       A coincident group retains the sideband label of its first
-%       sorted line.
+%       sorted line. Two computed frequencies are compared at their working
+%       precision, allowing half an ulp per operation for each frequency.
+%
+% Note: in dimension d, a complex dot product costs order d eps in roundoff,
+%       and the Frobenius norm of a unitary is sqrt(d). Each product thus
+%       contributes up to d squared eps at first order. Both factors in a
+%       prefix Gram matrix accumulate tick products. The initial identity
+%       has no products; one ulp per entry gives a Frobenius scale of d eps.
 %
 % talos@spindynamics.org
 
@@ -59,23 +66,26 @@ for n=1:count
 end
 
 % Convert eigenphase differences to folded secular frequencies
-base=reshape(-(phase-phase.')*rate/(2*pi),[],1);
-base=mod(base+rate/2,rate)-rate/2;
+secular_freq=reshape(-(phase-phase.')*rate/(2*pi),[],1);
+secular_freq=mod(secular_freq+rate/2,rate)-rate/2;
 
 % Remove the folded secular phase before Fourier transforming micromotion
-local=detection.*rho(:).*exp(2i*pi*base*tick);
-amplitude=fftshift(ifft(local,[],2),2);
+tick_signal=detection.*rho(:).*exp(2i*pi*secular_freq*tick);
+amplitude=fftshift(ifft(tick_signal,[],2),2);
 
 % Fold the rotor sidebands into the tick-sampled bandwidth
 sideband=(-floor(count/2):ceil(count/2)-1).';
 bandwidth=count*rate;
-frequency=mod(base+rate*sideband.'+bandwidth/2,bandwidth)-bandwidth/2;
+frequency=mod(secular_freq+rate*sideband.'+bandwidth/2,bandwidth)-bandwidth/2;
 
 % Sort the lines by frequency
 [frequency,order]=sort(frequency(:));
 
+% Six operations convert and fold the phase gap; six more fold the sideband
+tolerance=6*(eps(cast(2*rate,'like',frequency))+...
+             eps(cast(bandwidth,'like',frequency)));
+
 % Group coincident frequencies at the roundoff scale of the tick bandwidth
-tolerance=32*eps(bandwidth);
 group=cumsum([true;diff(frequency)>tolerance]);
 first=[true;diff(group)>0];
 
@@ -94,20 +104,30 @@ if (~isnumeric(rate))||(~isreal(rate))||(~isscalar(rate))||...
    (~isfinite(rate))||(rate<=0)
     error('rate must be a real, finite, positive scalar.');
 end
-if ~iscell(prefix)||~isrow(prefix)||numel(prefix)<2
-    error('Supply the identity and all propagated prefixes in a cell row.');
+if (~iscell(prefix))||(~isrow(prefix))||(numel(prefix)<2)
+    error(['prefix must be a cell row containing the identity '...
+           'and tick products.']);
 end
-if ~isnumeric(rho)||~isnumeric(coil)||~ismatrix(rho)||...
-   size(rho,1)~=size(rho,2)||~isequal(size(rho),size(coil))
-    error('The initial state and detection matrix must have the same square dimensions.');
+if (~isnumeric(rho))||(~isnumeric(coil))||(~ismatrix(rho))||isempty(rho)||...
+   (size(rho,1)~=size(rho,2))||(~isequal(size(rho),size(coil)))
+    error(['rho and coil must be non-empty numeric matrices '...
+           'of equal square size.']);
 end
 dim=size(rho,1);
-if ~all(cellfun(@(x) isnumeric(x)&&isequal(size(x),[dim dim])&&...
-                     norm(x'*x-eye(dim),'fro')<=32*numel(prefix)*dim*eps,prefix))
-    error('The prefixes must be unitary matrices of the density matrix dimension.');
+for n=1:numel(prefix)
+    prop=prefix{n};
+    if (~isfloat(prop))||(~isequal(size(prop),[dim dim]))
+        error(['prefix matrices must be single or double '...
+               'and the same size as rho.']);
+    end
+    gram_tol=(2*n-1)*dim^2*eps(class(prop));
+    if ~(norm(prop'*prop-eye(dim),'fro')<=gram_tol)
+        error('prefix must contain unitary propagators.');
+    end
 end
-if norm(prefix{1}-eye(dim),'fro')>32*dim*eps
-    error('The first prefix must be the identity.');
+identity_tol=dim*eps(class(prefix{1}));
+if norm(prefix{1}-eye(dim),'fro')>identity_tol
+    error('the first matrix in prefix must be the identity.');
 end
 end
 

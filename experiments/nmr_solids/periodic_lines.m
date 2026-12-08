@@ -41,7 +41,7 @@ function lines=periodic_lines(spin_system,parameters,H,R,K)
 grumble(parameters);
 
 % Build the period propagators without constructing a finite FID
-[prefix,~]=period_propagators(spin_system,parameters,H,R,K);
+prefix=period_propagators(spin_system,parameters,H,R,K,0:numel(H));
 
 % Resolve the frequencies, amplitudes, and sideband indices of the spectrum
 [freq,amp,band]=period_lines(prefix,abs(parameters.rate),...
@@ -54,8 +54,8 @@ end
 
 % Consistency enforcement
 function grumble(parameters)
-if ~isfield(parameters,'sum_up')||~isequal(parameters.sum_up,false)
-    error('Periodic line acquisition requires parameters.sum_up=false.');
+if (~isfield(parameters,'sum_up'))||(~isequal(parameters.sum_up,false))
+    error('parameters.sum_up must be false for separate crystal line lists.');
 end
 end
 

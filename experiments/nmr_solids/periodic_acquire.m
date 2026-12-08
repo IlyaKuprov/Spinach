@@ -69,11 +69,15 @@ if (~isfinite(dwell_ratio))||(dwell_ticks<1)||...
     error('parameters.dwell must be a positive integer number of rotor ticks.');
 end
 
+% Locate the within-period prefixes on the acquisition grid
+sample_ticks=(0:parameters.npoints-1)*dwell_ticks;
+[residuals,~,prefix_idx]=unique(mod(sample_ticks,count));
+
 % Build the shared chronological prefixes
-[prefix,~]=period_propagators(spin_system,parameters,H,R,K);
+prefix=period_propagators(spin_system,parameters,H,R,K,[residuals count]);
 
 % Decompose the unitary period in an orthonormal basis
-[V,T]=schur(period_prop,'complex');
+[V,T]=schur(prefix{end},'complex');
 phase=angle(diag(T));
 
 % Initial state in the Schur basis
@@ -102,9 +106,20 @@ end
 
 % Consistency enforcement
 function grumble(parameters,H)
-if iscell(H)&&~isempty(H)&&...
-   ~isequal(size(parameters.rho0),size(parameters.coil),size(H{1}))
-    error('Initial state and receiver must match the Hamiltonian dimensions.');
+if (~iscell(H))||(~isvector(H))||isempty(H)
+    error(['H must be a non-empty cell vector of Hamiltonians '...
+           'spanning one rotor period.']);
+end
+if (~isnumeric(parameters.rho0))||(~ismatrix(parameters.rho0))||...
+   (~isnumeric(parameters.coil))||(~ismatrix(parameters.coil))||...
+   (~isequal(size(parameters.rho0),size(parameters.coil),size(H{1})))
+    error(['parameters.rho0 and parameters.coil must be numeric matrices '...
+           'the same size as the Hamiltonians.']);
+end
+if (~isnumeric(parameters.rate))||(~isreal(parameters.rate))||...
+   (~isscalar(parameters.rate))||(~isfinite(parameters.rate))||...
+   (parameters.rate==0)
+    error('parameters.rate must be a real, finite, non-zero scalar.');
 end
 if (~isnumeric(parameters.dwell))||(~isreal(parameters.dwell))||...
    (~isscalar(parameters.dwell))||(~isfinite(parameters.dwell))||...

@@ -4,7 +4,7 @@
 % of the generator after checking the drift against the Liouvillian
 % tolerance. Syntax:
 %
-%         [prefix,dt]=period_propagators(spin_system,parameters,H,R,K)
+%     prefix=period_propagators(spin_system,parameters,H,R,K,prefix_ticks)
 %
 % Parameters:
 %
@@ -20,76 +20,93 @@
 %
 %    R,K                   - zero relaxation and kinetics matrices
 %
+%    prefix_ticks          - strictly increasing row of integer tick counts,
+%                            starting at zero and ending at the period length
+%
 % Outputs:
 %
-%    prefix                - cell row, from identity to the full period
-%
-%    dt                    - tick length in seconds
+%    prefix                - cell row of products at the requested ticks,
+%                            from identity to the full period
 %
 % talos@spindynamics.org
 
-function [prefix,dt]=period_propagators(spin_system,parameters,H,R,K)
+function prefix=period_propagators(spin_system,parameters,H,R,K,prefix_ticks)
 
 % Check consistency
-grumble(spin_system,parameters,H,R,K);
+grumble(spin_system,parameters,H,R,K,prefix_ticks);
 
 % Number of ticks in one rotor period
 count=numel(H);
 
 % Rotate the chronological tick indices
-ticks=mod((0:count-1)+parameters.start_tick-1,count);
+chron_ticks=mod((0:count-1)+parameters.start_tick-1,count);
 
 % Map chronological ticks to Fourier nodes for the signed rotor rate
-order=mod(-sign(parameters.rate)*ticks,count)+1;
+order=mod(-sign(parameters.rate)*chron_ticks,count)+1;
 
 % Duration of one rotor tick
 dt=1/(abs(parameters.rate)*count);
 
 % Initialise the prefix product at the identity
-prefix=cell(1,count+1);
-prefix{1}=eye(size(H{1}));
+prefix=cell(size(prefix_ticks));
+period_prop=eye(size(H{1}));
+k=1;
 
 % Compute prefixes and the one-period propagator
 for n=1:count
+
+    % Save the product before this tick if its boundary was requested
+    if prefix_ticks(k)==n-1
+        prefix{k}=period_prop;
+        k=k+1;
+    end
 
     % Select the drift Hamiltonian for the current tick
     L=H{order(n)};
 
     % Add the same tick's control: RF is already indexed in chronological order
     if ~isempty(parameters.tick_rf)
-        L=L+parameters.tick_rf{ticks(n)+1};
+        L=L+parameters.tick_rf{chron_ticks(n)+1};
     end
 
     % Form a unitary tick propagator for the period product
-    prefix{n+1}=expm(-0.5i*full(L+L')*dt)*prefix{n};
+    period_prop=expm(-0.5i*full(L+L')*dt)*period_prop;
 
 end
+
+% Store the complete period
+prefix{end}=period_prop;
 
 end
 
 % Consistency enforcement
-function grumble(spin_system,parameters,H,R,K)
+function grumble(spin_system,parameters,H,R,K,prefix_ticks)
 if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')
-    error('Periodic acquisition requires zeeman-hilb formalism.');
+    error('spin_system.bas.formalism must be zeeman-hilb.');
 end
-if ~isnumeric(R)||~isnumeric(K)||any(R(:)~=0)||any(K(:)~=0)
-    error('Periodic acquisition requires zero relaxation and kinetics.');
+if (~isnumeric(R))||(~isnumeric(K))||any(R(:)~=0)||any(K(:)~=0)
+    error('R and K must be numeric and zero.');
 end
-if ~iscell(H)||~isvector(H)||isempty(H)
-    error('H must contain one rotor period of Hamiltonians.');
+if (~iscell(H))||(~isvector(H))||isempty(H)
+    error(['H must be a non-empty cell vector of Hamiltonians '...
+           'spanning one rotor period.']);
 end
 shape=size(H{1});
-if numel(shape)~=2||shape(1)~=shape(2)||...
-   any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&...
-                     norm(x-x','fro')<=spin_system.tols.liouv_zero*numel(x),H))
-    error('The rotor Hamiltonians must be equally sized Hermitian matrices.');
+if (numel(shape)~=2)||(shape(1)~=shape(2))||...
+   any(~cellfun(@(drift_ham) isnumeric(drift_ham)&&...
+                             isequal(size(drift_ham),shape)&&...
+                             (norm(drift_ham-drift_ham','fro')<=...
+                              spin_system.tols.liouv_zero*numel(drift_ham)),H))
+    error(['H must contain equally sized square numeric matrices, Hermitian '...
+           'to within spin_system.tols.liouv_zero per element.']);
 end
-if ~iscell(parameters.tick_rf)||...
+if (~iscell(parameters.tick_rf))||...
    (~isempty(parameters.tick_rf)&&...
-    (~isvector(parameters.tick_rf)||numel(parameters.tick_rf)~=numel(H)||...
-     any(~cellfun(@(x) isnumeric(x)&&isequal(size(x),shape)&&...
-                       ishermitian(x),parameters.tick_rf))))
-    error('Supply either no RF or exactly one period of Hermitian RF matrices.');
+    ((~isvector(parameters.tick_rf))||(numel(parameters.tick_rf)~=numel(H))||...
+     any(~cellfun(@(rf_ham) isnumeric(rf_ham)&&isequal(size(rf_ham),shape)&&...
+                            ishermitian(rf_ham),parameters.tick_rf))))
+    error(['parameters.tick_rf must be an empty cell array or a cell '...
+           'vector with one matching Hermitian numeric matrix per tick.']);
 end
 if (~isnumeric(parameters.rate))||(~isreal(parameters.rate))||...
    (~isscalar(parameters.rate))||(~isfinite(parameters.rate))||...
@@ -101,6 +118,13 @@ if (~isnumeric(parameters.start_tick))||(~isreal(parameters.start_tick))||...
    (parameters.start_tick>numel(H))||...
    (parameters.start_tick~=fix(parameters.start_tick))
     error('parameters.start_tick must be an integer between 1 and numel(H).');
+end
+if (~isnumeric(prefix_ticks))||(~isreal(prefix_ticks))||...
+   (~isrow(prefix_ticks))||isempty(prefix_ticks)||(prefix_ticks(1)~=0)||...
+   (prefix_ticks(end)~=numel(H))||any(diff(prefix_ticks)<=0)||...
+   any(prefix_ticks~=fix(prefix_ticks))
+    error(['prefix_ticks must be a strictly increasing row of integer tick '...
+           'counts from zero to the end of the period.']);
 end
 end
 

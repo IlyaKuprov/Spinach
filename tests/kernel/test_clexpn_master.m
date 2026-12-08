@@ -18,13 +18,12 @@ result=new_test_result('kernel/clexpn_master','Native master equation CCE',...
 sys.magnet=0;
 sys.isotopes={'E','1H','1H'};
 sys.output='hush';
-sys.parallel={'processes',1};
+sys.parallel={'processes',2};
 sys.tols.cce_atol=1e-10;
 sys.tols.cce_rtol=1e-10;
 sys.tols.cce_mem=2^26;
-pool=gcp('nocreate');
-if ~isempty(pool)
-    delete(pool);
+if poolsize()==1
+    delete(gcp('nocreate'));
 end
 inter.zeeman.scalar={0,0,0};
 inter.coupling.matrix=cell(3);
@@ -150,17 +149,15 @@ p.cce.checkpoint.resume=true;
 delete(file);
 result=test_close(result,'Native checkpoint resume',first,resumed,0,0,'Exact task records survive restart.');
 p.cce=rmfield(p.cce,'checkpoint');
-delete(gcp('nocreate'));
-sys.parallel={'processes',2};
-parallel_system=create(sys,inter);
-parallel=clexpn(parallel_system,@free_evolution,p,'labframe');
-result=test_close(result,'Native parallel determinism',parallel,first,0,0,'Workers return raw indexed records only.');
+
+% Compare indexed parallel records with serial scheduling inside one worker
+future=parfeval(gcp(),@clexpn,1,s,@free_evolution,p,'labframe');
+serial=fetchOutputs(future);
+result=test_close(result,'Native parallel determinism',serial,first,0,0,'Workers return raw indexed records only.');
 
 % Finite Liouville drives retain uncertainty under strict numerical budgets
 request=p;
-delete(gcp('nocreate'));
-sys.parallel={'processes',1};
-strict=create(sys,inter);
+strict=s;
 strict.tols.cce_atol=1e-30;
 strict.tols.cce_rtol=0;
 request.times=[0 0.05 0.1 0.2];

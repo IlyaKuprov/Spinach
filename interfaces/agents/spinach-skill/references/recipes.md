@@ -482,8 +482,7 @@ experiments are `nmr_spen/ufcosy_2spin.m` and `ufdosy_1spin.m`.
 
 ## Optimal control
 
-For phase-insensitive gate control, supply `control.gate_targets` instead of state pairs; use `rho_drift` to match targets to offsets.
-Use terminal square fidelity, rectangle slices, and LBFGS or RBFGS. Targets are Hilbert-sized unitaries; phase and Cartesian wrappers return values and gradients, not gate Hessians.
+For phase-insensitive gate control, supply a nonempty cell vector of Hilbert-sized unitary matrices in `control.gate_targets` instead of state pairs. Use `rho_drift` for one target per drift or `rho_ens` for one per ensemble member. Rectangle slices and LBFGS or RBFGS are required. The terminal fidelity is the squared normalised trace overlap; `control.fidelity` need not be supplied. Phase and Cartesian wrappers return values and gradients, not gate Hessians.
 See `SORDOR/sordor_phase.m` for a phase-only example with an offset-specific target gate.
 
 Use `rotor_rf` for sampled complex RF gains, with `dist_drift` to link each map to its physical drift.

@@ -32,12 +32,13 @@ Lz=operator(spin_system,'Lz','1H');
 seed=readmatrix(fullfile(fileparts(mfilename('fullpath')),'burbop_seed.txt'));
 
 % Seed amplitudes relative to 10 kHz and phases in radians
-control.amplitudes=seed(:,1).'/1e4;
+rf_ref_hz=10e3;
+control.amplitudes=seed(:,1).'/rf_ref_hz;
 phase=deg2rad(seed(:,2).');
 
 % Pulse slice durations and RF power level
 control.pulse_dt=0.5e-6*ones(size(phase));
-control.pwr_levels=2*pi*1e4;
+control.pwr_levels=2*pi*rf_ref_hz;
 
 % Two transverse control axes on the proton channel
 control.isotopes={'1H'};
@@ -60,7 +61,16 @@ control.drifts=cell(size(offsets));
 control.gate_targets=cell(size(offsets));
 
 % Cartesian spin operators for checking the target rotations
-controls={Lx,Ly,Lz};
+cart_ops={Lx,Ly,Lz};
+
+% Squared Frobenius norms for the Cartesian projections
+op_norm_sq=zeros(size(cart_ops));
+for j=1:numel(cart_ops)
+    op_norm_sq(j)=real(hdot(cart_ops{j},cart_ops{j}));
+end
+
+% Scale roundoff from two products and a Frobenius dot by the rotation norm
+rot_tol=(2*size(Lx,1)+numel(Lx))*eps*sqrt(numel(cart_ops));
 
 % Build the drift and target for each offset
 for n=1:numel(offsets)
@@ -69,25 +79,25 @@ for n=1:numel(offsets)
     control.drifts{n}={2*pi*offsets(n)*Lz};
 
     % Quarter turn about the dispersed transverse axis
-    axis=[cos(dispersion(n));sin(dispersion(n));0];
-    target=expm(-1i*(pi/2)*(axis(1)*Lx+axis(2)*Ly));
+    rot_axis=[cos(dispersion(n));sin(dispersion(n));0];
+    target=expm(-1i*(pi/2)*(rot_axis(1)*Lx+rot_axis(2)*Ly));
 
     % Preallocate the Cartesian rotation matrix
     rotation=zeros(3);
 
     % Project each rotated spin operator onto the Cartesian basis
     for k=1:3
+        rotated_op=target*cart_ops{k}*target';
         for j=1:3
-            rotation(j,k)=real(hdot(controls{j},target*controls{k}*target'))/...
-                          real(hdot(controls{j},controls{j}));
+            rotation(j,k)=real(hdot(cart_ops{j},rotated_op))/op_norm_sq(j);
         end
     end
 
     % Check the complete target rotation against Rodrigues' quarter-turn formula
-    cross_axis=[ 0       -axis(3)  axis(2);...
-                 axis(3)  0       -axis(1);...
-                -axis(2)  axis(1)  0];
-    assert(norm(rotation-axis*axis'-cross_axis,'fro')<1e-12);
+    cross_axis=[ 0           -rot_axis(3)  rot_axis(2);...
+                 rot_axis(3)  0           -rot_axis(1);...
+                -rot_axis(2)  rot_axis(1)  0];
+    assert(norm(rotation-rot_axis*rot_axis'-cross_axis,'fro')<rot_tol);
 
     % Store the target gate for this offset
     control.gate_targets{n}=target;
@@ -101,17 +111,17 @@ assert(isequal(dispersion,fliplr(dispersion)));
 spin_system=optimcon(spin_system,control);
 
 % Score the unchanged seed
-[~,before]=grape_phase(phase,spin_system);
+[~,seed_fidelity]=grape_phase(phase,spin_system);
 
 % Refine its phases at fixed amplitudes
 phase=fmaxnewton(spin_system,@grape_phase,phase);
 
 % Score the refined pulse
-[~,after]=grape_phase(phase,spin_system);
+[~,refined_fidelity]=grape_phase(phase,spin_system);
 
 % Compare the seed and refined gate fidelities
 fprintf('SORDOR seed and refined gate fidelity: %.10g %.10g\n',...
-        before(1),after(1));
+        seed_fidelity(1),refined_fidelity(1));
 
 end
 

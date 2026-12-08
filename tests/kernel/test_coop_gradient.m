@@ -64,26 +64,10 @@ for fixture=1:4
         amplitudes=[0 0]; pulse_dt=[0.1 0.2]; drift_scale=0;
     end
 
-    % Independently propagate both experiments in Hilbert space
-    overlaps=zeros(numel(powers),2); dirt_cost=zeros(numel(powers),1);
-    endpoints=cell(numel(powers),2);
-    for power_idx=1:numel(powers)
-        dirt_sum=zeros(2);
-        for pulse_idx=1:2
-            rho=rho_init;
-            for slice=1:numel(pulse_dt)
-                H=drift_scale*spin_ops.z+powers(power_idx)*amplitudes(slice)*...
-                  (cos(phase_pair(pulse_idx,slice))*spin_ops.x+...
-                   sin(phase_pair(pulse_idx,slice))*spin_ops.y);
-                P=expm(-1i*H*pulse_dt(slice)); rho=P*rho*P';
-            end
-            overlap=sum(conj(rho_targ).*rho,'all');
-            overlaps(power_idx,pulse_idx)=overlap;
-            endpoints{power_idx,pulse_idx}=rho;
-            dirt_sum=dirt_sum+rho-rho_targ*overlap/norm(rho_targ,'fro')^2;
-        end
-        dirt_cost(power_idx)=norm(dirt_sum,'fro')^2;
-    end
+    % Use the same independent matrix experiment for values and phase differences
+    reference=@(phase)direct_score(phase,spin_ops,powers,amplitudes,pulse_dt,...
+                                   drift_scale,rho_init,rho_targ);
+    [scores,endpoints]=reference(phase_pair);
 
     % Configure equivalent density-operator representations
     for form_idx=1:2
@@ -112,11 +96,7 @@ for fixture=1:4
             local_system=optimcon(spin_system,control);
             [traj_data,fidelity,gradient]=grape_coop(phase_pair,local_system);
             gradient=gradient(:,:,1);
-            switch measures{measure_idx}
-                case 'real', primary=real(overlaps);
-                case 'square', primary=abs(overlaps).^2;
-            end
-            expected=mean(primary,'all')-mean(dirt_cost);
+            expected=scores(measure_idx);
             label=sprintf('fixture %d %s %s',fixture,formalisms{form_idx},measures{measure_idx});
             result=test_close(result,[label ' objective'],fidelity(1),expected,1e-11,0,...
                               'Independent propagation must retain the requested primary measure.');
@@ -142,9 +122,9 @@ for fixture=1:4
                 for n=1:numel(phase_pair)
                     plus=phase_pair; minus=phase_pair;
                     plus(n)=plus(n)+step_size; minus(n)=minus(n)-step_size;
-                    [~,fp]=grape_coop(plus,local_system);
-                    [~,fm]=grape_coop(minus,local_system);
-                    fd_grad(n)=(fp(1)-fm(1))/(2*step_size);
+                    fp=reference(plus);
+                    fm=reference(minus);
+                    fd_grad(n)=(fp(measure_idx)-fm(measure_idx))/(2*step_size);
                 end
                 fprintf('COOP %s h=%.1e error=%.12e scale=%.12e\n',...
                         label,step_size,norm(gradient-fd_grad,'fro'),norm(fd_grad,'fro'));
@@ -418,6 +398,36 @@ end
 result=test_true(result,'frozen cooperative gradient rejected',...
                  strcmp(coop_caught,'gradient too small at iter 1, find a better guess.'),...
                  'Frozen coordinates must retain the assembled-gradient guard.');
+
+end
+
+% Calculate both cooperative scores by direct Hilbert-space propagation
+function [scores,endpoints]=direct_score(phase_pair,spin_ops,powers,amplitudes,pulse_dt,...
+                                         drift_scale,rho_init,rho_targ)
+
+% Independently propagate both experiments in Hilbert space
+overlaps=zeros(numel(powers),2); dirt_cost=zeros(numel(powers),1);
+endpoints=cell(numel(powers),2);
+for power_idx=1:numel(powers)
+    dirt_sum=zeros(2);
+    for pulse_idx=1:2
+        rho=rho_init;
+        for slice=1:numel(pulse_dt)
+            H=drift_scale*spin_ops.z+powers(power_idx)*amplitudes(slice)*...
+              (cos(phase_pair(pulse_idx,slice))*spin_ops.x+...
+               sin(phase_pair(pulse_idx,slice))*spin_ops.y);
+            P=expm(-1i*H*pulse_dt(slice)); rho=P*rho*P';
+        end
+        overlap=sum(conj(rho_targ).*rho,'all');
+        overlaps(power_idx,pulse_idx)=overlap;
+        endpoints{power_idx,pulse_idx}=rho;
+        dirt_sum=dirt_sum+rho-rho_targ*overlap/norm(rho_targ,'fro')^2;
+    end
+    dirt_cost(power_idx)=norm(dirt_sum,'fro')^2;
+end
+
+% Subtract the same mean squared impurity from both primary measures
+scores=[mean(real(overlaps),'all') mean(abs(overlaps).^2,'all')]-mean(dirt_cost);
 
 end
 

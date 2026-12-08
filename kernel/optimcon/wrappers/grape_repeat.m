@@ -85,8 +85,7 @@ function grumble(waveform,spin_system,n_outputs)
 if n_outputs<2
     error('request at least trajectory and fidelity outputs.');
 end
-if ~isstruct(spin_system)||~isscalar(spin_system)||...
-   ~isfield(spin_system,'control')
+if (~isfield(spin_system,'control'))||(~isscalar(spin_system))
     error('call optimcon on the full control problem first.');
 end
 if ~isnumeric(waveform)||~isreal(waveform)||~ismatrix(waveform)||...

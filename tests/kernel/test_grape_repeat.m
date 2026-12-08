@@ -66,17 +66,25 @@ result=test_close(result,'expanded fidelity and penalty',fid,expected,0,0,...
 % Perturb the short waveform along the test direction
 direction=[-0.7 0.5];
 delta=eps^(1/3);
-plus=waveform+delta*direction;
-minus=waveform-delta*direction;
+wf_plus=waveform+delta*direction;
+wf_minus=waveform-delta*direction;
 
 % Move both copies together on the complete waveform
-[~,fid_plus,grad_plus]=grape_xy([plus plus],spin_system);
-[~,fid_minus,grad_minus]=grape_xy([minus minus],spin_system);
+[~,fid_plus,grad_plus]=grape_xy([wf_plus wf_plus],spin_system);
+[~,fid_minus,grad_minus]=grape_xy([wf_minus wf_minus],spin_system);
+
+% Spin-half rotation bounds the cubic Taylor term; the penalty is quadratic
+block_dt=sum(reshape(control.pulse_dt,numel(direction),[]),2);
+trunc_tol=(delta^2/6)*(abs(direction)*block_dt)^3;
+
+% Round-off from two matrix products per dwell divided by the 2*delta span
+roundoff=size(S.y,1)*numel(control.pulse_dt)*eps/delta;
+fid_tol=trunc_tol+roundoff*(norm(fid_plus)+norm(fid_minus));
 
 % Check the physical and penalty derivatives along the test direction
 deriv=reshape(sum(grad.*direction,2),1,[]);
 result=test_close(result,'tied directional derivative',deriv,...
-                  (fid_plus-fid_minus)/(2*delta),1e-8,1e-8,...
+                  (fid_plus-fid_minus)/(2*delta),fid_tol,0,...
                   'a tied perturbation changes the controls at every repeated time');
 
 % Estimate the tied Hessian action by central differences of the full gradient
@@ -89,8 +97,12 @@ for n=1:size(hess,3)
     observed(:,n)=hess(:,:,n)*direction.';
 end
 
+% The block gradient adds a dwell factor; summing two copies has norm sqrt(2)
+hess_tol=norm(block_dt)*trunc_tol+sqrt(2)*roundoff*...
+         (norm(grad_plus(:))+norm(grad_minus(:)));
+
 % Check both Hessian axes against an expanded, tied perturbation
-result=test_close(result,'tied Hessian action',observed,expected,1e-8,1e-8,...
+result=test_close(result,'tied Hessian action',observed,expected,hess_tol,0,...
                   'both input and output derivative axes are tied across the full time grid.');
 
 % Optimise the actual short guess through the public optimiser

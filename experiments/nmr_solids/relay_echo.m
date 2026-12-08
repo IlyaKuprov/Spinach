@@ -1,13 +1,13 @@
 % Repeated double-quantum-selected recoupling in the singlerot context.
 % Compiles one rotor-synchronised block, applies the requested number
 % of blocks on both sides of a total order +/-2 filter, and detects
-% the resulting state. Zero blocks return the initial receiver overlap.
-%
-% Syntax:
+% the resulting state. Zero blocks return the initial receiver overlap. Syntax:
 %
 %          signal=relay_echo(spin_system,parameters,H,R,K)
 %
 % Parameters:
+%
+%    spin_system        - Spinach spin system structure
 %
 %    parameters.spins   - single RF channel, a one-element cell
 %                         array containing an isotope label
@@ -31,7 +31,8 @@
 %
 %    parameters.coil    - receiver column, lifted by singlerot
 %
-%    H,R,K              - matrix generators from singlerot
+%    H,R,K              - Hamiltonian, relaxation, and kinetics matrix
+%                         generators from singlerot
 %
 % Outputs:
 %
@@ -44,11 +45,15 @@ function signal=relay_echo(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(spin_system,parameters,H);
 
-% Form spatially replicated RF controls and the MAS drift
+% Form the MAS drift
 L=H+1i*R+1i*K;
+
+% Spatially replicated RF controls
 space_id=speye(parameters.spc_dim);
 Sx=kron(space_id,operator(spin_system,'Lx',parameters.spins{1}));
 Sy=kron(space_id,operator(spin_system,'Ly',parameters.spins{1}));
+
+% Compile the rotor-synchronised pulse block
 if parameters.sr26
 
     % Reuse the distinct phase-duration segments of SR26
@@ -57,32 +62,32 @@ if parameters.sr26
 
 else
 
-    % Compile finite pulses with one duration per phase
+    % Reserve propagator slots for finite pulses with one duration per phase
     blocks=cell(size(parameters.phases));
     order=1:numel(blocks);
-    for n=order
 
-        % Add the phased drive to the drift for this segment
+    % Add the phased drive to the drift to build each segment propagator
+    for n=order
         phase=parameters.phases(n);
         drive=parameters.rf*(cos(phase)*Sx+sin(phase)*Sy);
         blocks{n}=propagator(spin_system,L+drive,parameters.widths(n));
-
     end
 
 end
 
-% Accumulate the chronological product once
+% Start the block propagator at the identity
 P=speye(size(L));
+
+% Accumulate the chronological product once, each new segment acting last
 for n=1:numel(order)
-
-    % Each new segment acts after the previous ones
     P=blocks{order(n)}*P;
-
 end
 
-% Set the zero-count sample before coherence selection
+% Initialise the preparation and receiver
 rho=parameters.rho0;
 coil=parameters.coil;
+
+% Set the zero-count sample before coherence selection
 signal=zeros(size(parameters.counts));
 signal(1)=coil'*rho;
 
@@ -92,6 +97,8 @@ for n=2:numel(signal)
     % Propagate the preparation forward and the receiver by the adjoint
     rho=P*rho;
     coil=P'*coil;
+
+    % Detect the echo with double-quantum selection between the two arms
     signal(n)=coil'*coherence(spin_system,rho,{{'all',[-2 2]}});
 
 end
@@ -112,16 +119,19 @@ end
 if ~isfield(parameters,'rho0')||~isfield(parameters,'coil')
     error('Specify both preparation and receiver states.');
 end
-if ~iscolumn(parameters.rho0)||~isequal(size(parameters.coil),size(parameters.rho0))||...
+if ~iscolumn(parameters.rho0)||...
+   ~isequal(size(parameters.coil),size(parameters.rho0))||...
    numel(parameters.rho0)~=size(H,1)
     error('Preparation and receiver must be column states matching the generator.');
 end
-if ~isnumeric(parameters.phases)||~iscolumn(parameters.phases)||isempty(parameters.phases)||...
-   ~isreal(parameters.phases)||any(~isfinite(parameters.phases))
+if ~isnumeric(parameters.phases)||~iscolumn(parameters.phases)||...
+   isempty(parameters.phases)||~isreal(parameters.phases)||...
+   any(~isfinite(parameters.phases))
     error('Pulse phases must be a nonempty column of finite real numbers.');
 end
 if ~isnumeric(parameters.widths)||~isrow(parameters.widths)||...
-   ~isreal(parameters.widths)||any(~isfinite(parameters.widths)|parameters.widths<=0)
+   ~isreal(parameters.widths)||...
+   any(~isfinite(parameters.widths)|parameters.widths<=0)
     error('Pulse widths must be a row of finite positive real numbers.');
 end
 if ~isnumeric(parameters.rf)||~isscalar(parameters.rf)||...
@@ -131,7 +141,8 @@ end
 if ~islogical(parameters.sr26)||~isscalar(parameters.sr26)
     error('The SR26 compiler switch must be a logical scalar.');
 end
-if isempty(parameters.counts)||~isequal(parameters.counts,0:numel(parameters.counts)-1)
+if isempty(parameters.counts)||...
+   ~isequal(parameters.counts,0:numel(parameters.counts)-1)
     error('Supply successive counts from zero in a nonempty row.');
 end
 if parameters.sr26
@@ -146,7 +157,8 @@ else
     duration=sum(parameters.widths);
 end
 rotations=duration*abs(parameters.rate);
-if ~isfinite(rotations)||abs(rotations-round(rotations))>eps(rotations)*numel(parameters.phases)
+if ~isfinite(rotations)||...
+   abs(rotations-round(rotations))>eps(rotations)*numel(parameters.phases)
     error('The repeated block duration must be an integer number of rotor periods.');
 end
 end

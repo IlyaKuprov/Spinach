@@ -81,6 +81,8 @@ trace_tol=3*parameters.g_n_steps*step_tol+parameters.npts*eps;
 
 % Both sides of the ratio carry error, as does the reference voxel mean
 ratio_tol=2*trace_tol/(1-trace_tol)+parameters.npts*eps;
+
+% Check the uniform-field phase and gradient refocusing
 assert(max(abs(uniform/uniform(1)-phase))<ratio_tol);
 assert(max(abs(echo-profile))<ratio_tol);
 

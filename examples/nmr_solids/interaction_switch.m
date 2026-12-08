@@ -80,6 +80,8 @@ signal=signal/signal(1);
 
 % J-on frequency rounding and two six-flop complex products per time step
 signal_tol=on_time(end)*spin_system.tols.liouv_zero+2*6*numel(signal)*eps;
+
+% Compare the calculated coherence to the analytic result
 assert(max(abs(signal-expected))<signal_tol);
 
 % Plot both the held coherence and its resumed scalar evolution

@@ -1,6 +1,6 @@
-# Literal spin-system import
+# SIMPSON spin-system import
 
-`[sys,inter]=s2spinach(filename)` reads a single literal `spinsys` block
+`[sys,inter]=s2spinach(filename)` reads a single SIMPSON `spinsys` block
 without evaluating expressions. It preserves the isotope order of the
 `nuclei` record; `channels` describes RF addressing, not additional spins.
 Supply the field in tesla as `sys.magnet`, and choose the basis and

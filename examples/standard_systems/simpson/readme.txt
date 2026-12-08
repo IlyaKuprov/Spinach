@@ -1,8 +1,8 @@
-These input files were kindly provided by Zdenek Tosner,
+These SIMPSON input files were kindly provided by Zdenek Tosner,
 Thomas Vosegaard, and Niels Chr. Nielsen (Aarhus University,
 Denmark).
 
-Use s2spinach to read one literal spinsys block: nuclei, channels,
+Use s2spinach to read one SIMPSON spinsys block: nuclei, channels,
 ppm shifts, dipoles, J couplings, and quadrupolar tensors. Nonzero
 shift amplitudes must end in p. Expressions and pulse programs
 are not run, and the caller chooses the field and Hamiltonian

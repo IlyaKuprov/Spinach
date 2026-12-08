@@ -1,10 +1,10 @@
-% Reads a literal spinsys block into native Spinach inputs. Syntax:
+% Reads a SIMPSON spinsys block into native Spinach inputs. Syntax:
 %
 %                  [sys,inter]=s2spinach(filename)
 %
 % Parameters:
 %
-%     filename  - path to a text file containing one literal
+%     filename  - path to a text file containing one SIMPSON
 %                 spinsys block, as a character row or scalar string
 %
 % Outputs:
@@ -32,7 +32,7 @@ function [sys,inter]=s2spinach(filename)
 % Check consistency
 grumble(filename);
 
-% Tokenise the literal block and retain source line numbers
+% Tokenise the SIMPSON spinsys block and retain source line numbers
 lines=regexp(fileread(filename),'\r\n|\n|\r','split');
 records=cell(size(lines));
 opened=false;
@@ -53,7 +53,7 @@ for n=1:numel(lines)
     elseif opened&&~closed
         records{n}=regexp(line,'\s+','split');
     else
-        error('s2spinach:syntax','%s:%d: expected a single literal spinsys block.',filename,n);
+        error('s2spinach:syntax','%s:%d: expected a single SIMPSON spinsys block.',filename,n);
     end
 
 end
@@ -96,7 +96,7 @@ for n=1:nspins
 
 end
 
-% Allocate native input cells and define the literal record sizes
+% Allocate native input cells and define the SIMPSON record sizes
 inter.zeeman.matrix=cell(1,nspins);
 inter.coupling.scalar=cell(nspins);
 inter.coupling.matrix=cell(nspins);

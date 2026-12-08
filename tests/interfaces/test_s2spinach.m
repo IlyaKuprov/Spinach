@@ -1,5 +1,5 @@
-% Test: interfaces/s2spinach | literal spin-system reader
-% Tests literal spin-system input against the bundled examples,
+% Test: interfaces/s2spinach | SIMPSON spin-system reader
+% Tests SIMPSON spin-system input against the bundled examples,
 % independently evaluated rank-two projections, and native Hamiltonians.
 % Syntax:
 %
@@ -12,8 +12,8 @@
 function result=test_s2spinach()
 
 % State the scope of the regression
-result=new_test_result('interfaces/s2spinach','literal spin-system reader',...
-                       'literal records produce native inputs with matching units and axes.');
+result=new_test_result('interfaces/s2spinach','SIMPSON spin-system reader',...
+                       'SIMPSON records produce native inputs with matching units and axes.');
 
 % Find the bundled decks and set up a native basis
 root_dir=fileparts(fileparts(fileparts(mfilename('fullpath'))));
@@ -39,7 +39,7 @@ for n=1:numel(deck_names)
 
 end
 
-% Write a literal fixture with nonzero unequal angles and out-of-order records
+% Write a SIMPSON fixture with nonzero unequal angles and out-of-order records
 file_name=[tempname() '.spinsys'];
 file_id=fopen(file_name,'w');
 remove_file=onCleanup(@()delete(file_name));

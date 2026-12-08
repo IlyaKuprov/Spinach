@@ -22,7 +22,7 @@
 %    ens_sizes  - [1 x 6] array of the ensemble dimension sizes the
 %                 catalog was built from, in the same column order
 %
-%    case_weights - normalised [n_cases x 1] weights in catalog order
+%  case_weights - normalised [n_cases x 1] weights in catalogue order
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -62,16 +62,12 @@ catalog=[kron(ones(n_ens_systems,1),catalog) kron((1:n_ens_systems)',ones(size(c
 catalog=[kron(ones(n_power_levls,1),catalog) kron((1:n_power_levls)',ones(size(catalog,1),1))];
 catalog=[kron(ones(n_offset_vals,1),catalog) kron((1:n_offset_vals)',ones(size(catalog,1),1))];
 catalog=[kron(ones(n_phase_specs,1),catalog) kron((1:n_phase_specs)',ones(size(catalog,1),1))];
+
+% Match drift and distortion without forming unavailable pairs, or enumerate all
 if ismember('dist_drift',control.ens_corrs)
-
-    % Match the drift and distortion without forming unavailable pairs
     catalog=sortrows([catalog catalog(:,2)],6);
-
 else
-
-    % Enumerate the independent distortion dimension
     catalog=[kron(ones(n_distortions,1),catalog) kron((1:n_distortions)',ones(size(catalog,1),1))];
-
 end
 
 % Ensemble correlation: own state pair for each member
@@ -131,13 +127,17 @@ if isfield(control,'drift_weights')
               'drift weights require equal retained case counts per drift.');
     end
 
-    % Scale before summation to avoid overflow for large finite weights
+    % Find the scale before summation to avoid overflow for large finite weights
     case_weights=control.drift_weights(catalog(:,2));
     scale=max(case_weights);
+
+    % Require a positive weight in the retained ensemble
     if isempty(scale)||(scale==0)
         error('Spinach:optimcon:zeroDriftWeight',...
               'the retained ensemble must have positive total drift weight.');
     end
+
+    % Rescale the case weights and normalise to unit sum
     case_weights=case_weights/scale;
     case_weights=case_weights/sum(case_weights);
 

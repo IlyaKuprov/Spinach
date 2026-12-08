@@ -104,6 +104,8 @@ for m=1:n_mine
             rho_targ=control.case_targets{n};
         end
     end
+
+    % Drift and initial waveform for this case
     L=drifts{n_sys}; local_waveform=waveform;
 
     % Phase cycle: a rotation of each control channel and phases on the states
@@ -158,7 +160,7 @@ for m=1:n_mine
     end
     traj{m}=outputs{1}; fid(m)=outputs{2};
 
-    % Apply the quadrature weight after the physical waveform pullback
+    % Read the quadrature weight to apply after the physical waveform pullback
     weight=control.case_weights(n);
 
     % Gradient through the Jacobian, the phase cycle, and the power level

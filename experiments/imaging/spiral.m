@@ -1,6 +1,6 @@
 % 2D imaging sequence with spiral sampling of the k-space. Syntax:
 %
-%   mri=spiral_pulse_sequence(spin_system,parameters,H,R,K,G,F)
+%   mri=spiral(spin_system,parameters,H,R,K,G,F)
 %
 % This sequence must be called from the imaging() context, which
 % would provide H,R,K,G, and F. 

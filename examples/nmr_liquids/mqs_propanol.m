@@ -16,7 +16,7 @@ sys.magnet=14.1;
 sys.isotopes={'1H','1H','1H','1H','1H','1H','1H'};
 inter.zeeman.scalar={3.438,3.438,1.429,1.429,0.775,0.775,0.775};
 
-% 2J couplings
+% Three-bond proton couplings
 inter.coupling.scalar{1,3}=7.5;
 inter.coupling.scalar{1,4}=7.5;
 inter.coupling.scalar{2,3}=7.5;
@@ -28,7 +28,7 @@ inter.coupling.scalar{4,5}=7.0;
 inter.coupling.scalar{4,6}=7.0;
 inter.coupling.scalar{4,7}=7.0;
 
-% 3J couplings
+% Four-bond proton couplings
 inter.coupling.scalar{1,5}=0.5;
 inter.coupling.scalar{1,6}=0.5;
 inter.coupling.scalar{1,7}=0.5;

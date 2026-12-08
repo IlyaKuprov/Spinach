@@ -8,7 +8,7 @@
 %   parameters.axis     - spinning axis, given as a normalized
 %                         3-element vector
 %
-%   parameters.offset   - a cell array giving transmitter off-
+%   parameters.offset   - a numeric array giving transmitter off-
 %                         sets in Hz on each of the spins listed
 %                         in parameters.spins array
 %

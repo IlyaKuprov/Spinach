@@ -9,7 +9,7 @@
 
 function singlet_yield_anisotropy_1()
 
-% Unit magnet (field sweep)
+% Unit magnet for Zeeman scaling
 sys.magnet=1;
 
 % System specification
@@ -19,6 +19,7 @@ inter.coupling.matrix=cell(3);
 inter.coupling.matrix{1,3}=gauss2mhz([5e6   0    0; 
                                       0   4e6    0;
                                       0     0 10e6]);
+
 % Basis set
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};

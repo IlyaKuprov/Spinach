@@ -4,7 +4,7 @@
 
 ## Purpose
 
-A 13C-detected simulation of the source's Double TROSY example. The source estimates a calculation time of seconds. The four-spin fragment contains two `1H`, one `19F`, and one `13C`; its tensors, coordinates, and scalar-coupling submatrix are selected from a parsed DFT output. The DFT entries selected are `[10 20 19 8]` in that spin order. The source labels the input a 3-fluorotyrosine calculation, while the input filename is `4_fluoro_phe.out`; the structure's naming is therefore left as the source presents it rather than reconciled here.
+A 13C-detected simulation of the source's Double TROSY example. The source estimates a calculation time of seconds. The four-spin fragment contains two `1H`, one `19F`, and one `13C`; its tensors, coordinates, and scalar-coupling submatrix are selected from the 4-fluorophenylalanine DFT output `4_fluoro_phe.out`. The DFT entries selected are `[10 20 19 8]` in that spin order.
 
 ## Relaxation and acquisition
 

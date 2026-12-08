@@ -39,7 +39,7 @@ spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 spin_system.mesh=mesh;
 
-% Initial condition: Lz in one cell in the middle
+% Initial condition: Lz shared equally between cells 1240 and 1246 in the middle
 parameters.rho0_ph{1}=zeros(spin_system.mesh.vor.ncells,1);
 parameters.rho0_ph{1}([1240 1246])=0.5;
 parameters.rho0_st{1}=state(spin_system,'Lz','1H');

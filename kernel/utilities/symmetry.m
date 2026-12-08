@@ -341,12 +341,12 @@ if isfield(bas,'sym_group')
     
 else
     
-    % Enforce no sys.sym_spins without sys.sym_group
+    % Enforce no bas.sym_spins without bas.sym_group
     if isfield(bas,'sym_spins')
         error('bas.sym_group must be specified alongside bas.sym_spins.');
     end
     
-    % Enforce no sys.sym_a1g_only without sys.sym_group
+    % Enforce no bas.sym_a1g_only without bas.sym_group
     if isfield(bas,'sym_a1g_only')
         error('bas.sym_group must be specified alongside bas.sym_a1g_only.');
     end

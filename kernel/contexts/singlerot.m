@@ -27,7 +27,7 @@
 %                         the pulse sequence involves, e.g. 
 %                         {'1H','13C'}
 %
-%   parameters.offset   - a cell array giving transmitter off-
+%   parameters.offset   - a numeric array giving transmitter off-
 %                         sets in Hz on each of the spins listed
 %                         in parameters.spins array
 %

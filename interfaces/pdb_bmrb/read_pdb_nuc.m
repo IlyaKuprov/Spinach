@@ -75,7 +75,7 @@ if numel(unique(chain_ids))>1
     error('multiple chains found, the PDB file must contain a single chain.');
 end
 
-% Capitalise amino acid type specifications
+% Capitalise nucleotide type specifications
 for n=1:numel(res_typ)
     res_typ{n}=upper(res_typ{n}); %#ok<AGROW>
 end

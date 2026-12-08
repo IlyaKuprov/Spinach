@@ -55,7 +55,7 @@ unique_coherence_orders=unique(coherence_orders).';
 % Choose initial state weightings
 weighting=[0,0,0,0,0,1,0];
 
-% Weight coherence orders by the number of states
+% Scale each coherence-order subspace to its prescribed norm
 weight_idx=1;
 for coherence_order=unique_coherence_orders
     subspace_mask=(coherence_order==coherence_orders);

@@ -1,6 +1,6 @@
 % Frequency axis for FFT with optional zero-filling. Syntax:
 %
-%       [f_shift,f,df,nfft]=fft_freq_axis(npts,dt,zf)
+%       [f_shift,f,df]=fft_freq_axis(npts,dt,zf)
 %
 % Parameters:
 %

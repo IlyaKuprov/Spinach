@@ -34,7 +34,7 @@ file_id=fopen(file_name,'w');
 % Decide data dimensions
 if isvector(fid)
     
-    % Interleave real and imaginary parts
+    % Write the real parts first and then the imaginary parts
     for n=1:numel(fid)
         fprintf(file_id,'%d %12.8E \n',[n real(fid(n))]);
     end
@@ -47,7 +47,7 @@ elseif ismatrix(fid)
     % Write out the fid
     for k=1:size(fid,2)
         
-        % Interleave real and imaginary parts
+        % Write the real parts first and then the imaginary parts
         for n=1:size(fid,1)
             fprintf(file_id,'%d %d %12.8E \n',[n k real(fid(n,k))]);
         end
@@ -63,7 +63,7 @@ elseif ndims(fid)==3
     for m=1:size(fid,3)
         for k=1:size(fid,2)
             
-            % Interleave real and imaginary parts
+            % Write the real parts first and then the imaginary parts
             for n=1:size(fid,1)
                 fprintf(file_id,'%d %d %d %12.8E \n',[n k m real(fid(n,k,m))]);
             end

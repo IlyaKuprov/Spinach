@@ -21,8 +21,7 @@ V=[-0.507708    0.520032    0.686877
    -0.628364   -0.768961    0.117719];
 inter.zeeman.matrix{1}=V'*diag(D)*V;
 
-% Spin-orbit corrections
-% to the DD couplings
+% Spin-orbit corrections to the DD couplings
 sys.enable={'sodd'};
 
 % Nuclear shift tensor
@@ -35,7 +34,7 @@ R=[-0.00244652355382  0.10885648156199  0.99405446578366
 [alp,bet,gam]=dcm2euler(R');
 
 % Liza - this needs more decimal places
-rkd=[ -0.2821    0.7292   	 0.6234
+rkd=[ -0.2821    0.7292        0.6234
        0.2751   -0.5610      0.7807
        0.9191    0.3918     -0.0423 ];
 [a,b,g]=dcm2euler(rkd');
@@ -119,7 +118,7 @@ sph_grid=load([spin_system.sys.root_dir '/kernel/grids/' ...
 alphas=sph_grid.alphas; betas=sph_grid.betas;
 gammas=sph_grid.gammas; weights=sph_grid.weights;
 
-% Orientation average (3 angles)
+% Orientation average over the two-angle Lebedev grid
 R=zeros(4,4,'like',1i);
 parfor n=1:numel(weights)
     

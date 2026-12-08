@@ -1,7 +1,8 @@
 % A simple 1D bin packing algorithm. Collects the list of  numbers
 % supplied into sublists that sum to the number that is smaller or
 % equal to the number specified. The algorithm is not optimal, but
-% it does the job. Syntax:
+% it does the job. Boxes larger than the bin size are returned in bins
+% of their own and are exempt from this size limit. Syntax:
 %
 %                  bins=binpack(box_sizes,bin_size)
 %

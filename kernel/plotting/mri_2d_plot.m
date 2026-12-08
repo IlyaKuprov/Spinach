@@ -104,7 +104,7 @@ switch method
 
     case 'k-space'
 
-        % Spatial frequency ranges, Hz/m
+        % Label the spatial frequency axes in rad/m
         kxlabel('$k_2$, rad/m'); kylabel('$k_1$, rad/m');
 
 end

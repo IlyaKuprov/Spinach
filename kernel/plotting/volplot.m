@@ -70,7 +70,7 @@ if (~isempty(min_neg))&&(min_neg<0)
     data_cube(data_cube<0)=-data_cube(data_cube<0)/min_neg;
     disp(['Negative values divided by ' num2str(-min_neg) ' to map them into [-1,0].']);
     
-    % Clip the positive values
+    % Clip the negative values
     if clip_ranges(2)<1
         data_cube(data_cube<-clip_ranges(2))=-clip_ranges(2);
         data_cube(data_cube<0)=data_cube(data_cube<0)/clip_ranges(2);

@@ -6,7 +6,7 @@
 %
 % Relaxation is included as extended T1/T2 theory.
 %
-% The analytical calculation is done for isotropic parts of the
+% No analytical calculation is performed for isotropic parts of the
 % electron g-factors.
 %
 % Calculation time: seconds.

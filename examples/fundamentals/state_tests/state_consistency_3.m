@@ -55,7 +55,7 @@ if (norm(Q{1}-Qpp*Qpp',1)>1e-6)||...
     error('State construction test FAILED.');
 end
 
-% Move to Liouville space
+% Use Hilbert space for the completeness test
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
 

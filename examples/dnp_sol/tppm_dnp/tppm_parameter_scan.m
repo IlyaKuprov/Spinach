@@ -58,7 +58,7 @@ nutfrqs=linspace(10e6,50e6,30);
 % Hush the output
 spin_system.sys.output='hush';
 
-% Generate axis ticks
+% Generate contour plot coordinates
 [X,Y]=meshgrid(offsets/1e6,nutfrqs/1e6);
 
 % Get the figure going

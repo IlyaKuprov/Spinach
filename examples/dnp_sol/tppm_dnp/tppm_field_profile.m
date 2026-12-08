@@ -1,6 +1,6 @@
 % Field profile of a TPPM DNP experiment. <I_z> after a fixed 
-% contact time is calculated as a function of electron pulse
-% amplitude and offset. Further information in:
+% contact time is calculated as a function of offset at fixed
+% electron pulse amplitude. Further information in:
 %
 %             https://doi.org/10.1063/5.0153053
 %

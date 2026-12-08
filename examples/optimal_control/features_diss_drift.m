@@ -102,7 +102,7 @@ control.pulse_dt=4e-5*ones(1,500);                % Slice durations
 control.penalties={'NS'};                         % Penalties
 control.p_weights=0.01;                           % Penalty weights
 control.method='lbfgs';                           % Optimisation method
-control.max_iter=500;                             % Termination tolerance
+control.max_iter=500;                             % Iteration limit
 
 % Control trajectory analysis plots
 control.plotting={'correlation_order','local_each_spin',...
@@ -111,8 +111,7 @@ control.plotting={'correlation_order','local_each_spin',...
 % Spinach housekeeping
 spin_system=optimcon(spin_system,control);
 
-% Start with pi/2 on 1H;
-% end with pi/2 on 13C
+% Start with pi/2 on 1H; end with pi/2 on 13C
 guess=randn(6,500)/10; 
 guess(2,1:20)=0.25;
 guess(4,(end-20):end)=0.25;

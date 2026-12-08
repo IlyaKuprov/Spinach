@@ -1,6 +1,7 @@
 % Three-site position exchange for a deuterium nucleus. The sites
-% differ in the chemical shift and the orientation of the quadru-
-% polar tensor. Set to reproduce Figure 2 in:
+% differ in the orientation of the quadru-
+% polar tensor; no chemical shift difference is specified.
+% Set to reproduce Figure 2 in:
 %
 %            https://doi.org/10.1016/j.jmr.2021.106974
 %

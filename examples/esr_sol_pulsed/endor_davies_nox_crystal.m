@@ -72,7 +72,7 @@ kfigure(); scale_figure([1.5 1.5]); subplot(2,2,1);
 plot_1d(spin_system,real(spectrum),parameters);
 ktitle('Single crystal ESR spectrum');
 
-%% Stage 2: ENDOR, left line
+%% Stage 2: ENDOR at three electron lines
 
 % Sequence parameters
 clear('parameters');

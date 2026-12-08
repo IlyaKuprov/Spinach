@@ -139,11 +139,11 @@ rho_stack_neg=evolution(spin_system,L,[],rho_stack_neg,tau,1,'final');
 rho_stack_pos=step(spin_system,Cx+Hx,rho_stack_pos,pi);
 rho_stack_neg=step(spin_system,Cx+Hx,rho_stack_neg,pi);
 
-% Delta evolution
+% tau evolution
 rho_stack_pos=evolution(spin_system,L,[],rho_stack_pos,tau,1,'final');
 rho_stack_neg=evolution(spin_system,L,[],rho_stack_neg,tau,1,'final');
 
-% Decoupling of S spin
+% Decouple the requested F2 nuclei
 [L,rho_stack_pos]=decouple(spin_system,L,rho_stack_pos,parameters.decouple_f2);
 [L,rho_stack_neg]=decouple(spin_system,L,rho_stack_neg,parameters.decouple_f2);
 

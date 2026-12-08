@@ -6,8 +6,8 @@
 %      1. A unit sphere in a Cartesian space is scaled by 
 %         abs(Axx) in the x direction, abs(Ayy) in the y 
 %         direction and abs(Azz) in the z direction, where
-%         Axx, Ayy, Azz are the eigenvalues of the CST ten-
-%         sor in units of ppm.
+%         Axx, Ayy, Azz are the eigenvalues of the selected
+%         NQI or EFG tensor after any isotropic subtraction.
 %
 %      2. A set of axes is drawn inside the sphere with a 
 %         red axis for a positive eigenvalue, and a blue

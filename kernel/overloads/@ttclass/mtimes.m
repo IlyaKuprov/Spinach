@@ -1,4 +1,4 @@
-% Performs tensor train multiplication followed by a shrink. Syntax:
+% Performs tensor train multiplication with a final shrink for train-by-train products. Syntax:
 %
 %                           c=mtimes(a,b)
 %
@@ -10,7 +10,7 @@
 %
 % Outputs:
 %
-%      c - a tensor train object
+%      c - a tensor train object or a numeric result
 %
 % d.savostyanov@soton.ac.uk
 % ilya.kuprov@weizmann.ac.il

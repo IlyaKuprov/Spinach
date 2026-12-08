@@ -2,7 +2,7 @@
 % quality is defined as the norm of the residual of spherical harmon-
 % ics or Wigner functions integrated using the grid provided. Syntax:
 %
-%  grid_profile=grid_test(alphas,betas,gammas,weights,max_rank,sfun)
+%  grid_profile=grid_test(alphas,betas,gammas,weights,ranks,sfun)
 %
 % Parameters:
 %

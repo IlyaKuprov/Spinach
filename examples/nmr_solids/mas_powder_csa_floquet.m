@@ -1,5 +1,5 @@
-% Powder magic angle spinning spectrum of a single anisotropically shielded
-% proton spin using a Floquet theory based formalism.
+% Powder magic angle spinning spectrum of two anisotropically shielded
+% proton spins using a Floquet theory based formalism.
 %
 % Calculation time: seconds
 %

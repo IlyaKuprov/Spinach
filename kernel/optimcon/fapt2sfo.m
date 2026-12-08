@@ -57,7 +57,7 @@ if ~exist('time_grid','var')
     % Find the end time of the sequence
     end_time=max(cellfun(@(x)x(5),fapt));
 
-    % Get the time grid with dt < half Nyquist
+    % Use a grid spacing no greater than 1/(4*max_freq)
     dt_hN=1/(4*max_freq); npts=ceil(end_time/dt_hN)+1;
     time_grid=linspace(0,end_time,npts); dt=time_grid(2);
 

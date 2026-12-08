@@ -40,7 +40,7 @@ end
 % When B is a scalar
 if ~isa(b,'opium')&&isnumeric(b)&&isscalar(b)
     
-    % Return opium multiplied by A
+    % Return opium multiplied by B
     c=a; c.coeff=b*c.coeff; return
     
 end
@@ -53,7 +53,7 @@ if ~isa(b,'opium')&&isnumeric(b)
         error('matrix dimensions are not consistent.');
     end
     
-    % Return A multiplied by opium 
+    % Return opium multiplied by B
     c=a.coeff*b; return
     
 end

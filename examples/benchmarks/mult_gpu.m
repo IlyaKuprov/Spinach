@@ -51,7 +51,7 @@ for n=1:numel(sizes)
     
 end
 
-% Convert to GFlops
+% Convert to TFLOPS
 mmTFlopsCPU=(2*N.^3-N.^2)./mmTimesCPU/1e12;
 mmTFlopsGPU=(2*N.^3-N.^2)./mmTimesGPU/1e12;
 

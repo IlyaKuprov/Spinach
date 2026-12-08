@@ -48,7 +48,7 @@ switch norm_type
         
     case 2
         
-        % Maximum absolute eigenvalue
+        % Largest singular value
         error('2-norm is not available for ttclass');
         
     otherwise

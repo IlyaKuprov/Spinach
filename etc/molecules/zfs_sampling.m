@@ -42,7 +42,7 @@ function [D,E,W]=zfs_sampling(npoints_d,npoints_e,tol)
 % Check consistency
 grumble(npoints_d,npoints_e,tol);
 
-% Generate Gauss-Legendre point set for D/D1
+% Generate Gauss-Legendre point set for D/D0
 [X,WX]=gaussleg(-2,2,npoints_d);
 
 % Get the standard deviation for unit FWHM

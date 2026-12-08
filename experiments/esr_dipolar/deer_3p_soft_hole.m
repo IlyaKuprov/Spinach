@@ -53,7 +53,7 @@
 %
 % Outputs:
 %
-%    fids  - three free induction decays that should be apo-
+%    fids  - four free induction decays that should be apo-
 %            dised and Fourier transformed
 %
 % Note: for the method, start with 'expm', change to 'expv' if the
@@ -93,6 +93,7 @@ rho2=shaped_pulse_af(spin_system,L,Ex,Ey,parameters.rho0,parameters.pulse_frq(2)
 rho3=shaped_pulse_af(spin_system,L,Ex,Ey,parameters.rho0,parameters.pulse_frq(3),parameters.pulse_pwr(3),...
                                                          parameters.pulse_dur(3),parameters.pulse_phi(3),...
                                                          parameters.pulse_rnk(3),parameters.method);                                  
+
 % Hard pulse
 parameters.rho0=step(spin_system,Ey,[parameters.rho0 rho1 rho2 rho3],pi/2);
                                   

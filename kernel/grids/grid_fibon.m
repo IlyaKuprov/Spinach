@@ -5,7 +5,7 @@
 %
 % Parameters:
 %
-%      type - 'fibonacci', 'zcw', or 'zcwn'
+%      type - 'fib', 'zcw', or 'zcwn'
 %
 %      parm - point count parameter, the resulting
 %             grid will have 2*n+1 points ('fib'),

@@ -64,7 +64,7 @@ classdef (InferiorClasses={?gpuArray}) opium
             
         end
         
-        % Numeric property
+        % Matrix property
         function n=ismatrix(op) %#ok<MANU>
             
             n=true(); % Always

@@ -89,7 +89,7 @@ switch method
             cheap_diff=max(abs(Psq-P),[],'all');
             P=Psq; n_iter=n_iter+1;
 
-            % Detect algorithm stagnation
+            % Enforce the iteration limit
             if n_iter>30, error('steady state convergence failure.'); end
 
         end
@@ -129,7 +129,7 @@ switch method
                     % Update the steady state
                     rho(active)=rho(active)+du; n_iter=n_iter+1;
 
-                    % Detect algorithm stagnation
+                    % Enforce the iteration limit
                     if n_iter>10, error('steady state convergence failure.'); end
 
                 end
@@ -160,7 +160,7 @@ switch method
                     % Update the steady state
                     rho=rho+du; n_iter=n_iter+1;
 
-                    % Detect algorithm stagnation
+                    % Enforce the iteration limit
                     if n_iter>10, error('steady state convergence failure.'); end
 
                 end

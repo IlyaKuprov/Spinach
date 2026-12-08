@@ -90,7 +90,7 @@ for n=1:numel(rows)
     % Accumulate couplings from individual periodic images
     tensors{n,3}=zeros(3);
 
-    % Loop over PBC directions
+    % Loop over retained periodic images
     for k=1:size(prox{n,3},1)
         
         % Get the distance

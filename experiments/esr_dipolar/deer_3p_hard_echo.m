@@ -36,7 +36,7 @@
 % Outputs:
 %
 %      echo - the signal detected during the parameters.tc interval
-%             with parameters.nsteps points in it
+%             with parameters.nsteps+1 points in it
 %
 % ledwards@cbs.mpg.de
 % ilya.kuprov@weizmann.ac.il

@@ -1,5 +1,5 @@
 % Standard pulse-acquire sequence with a hard pulse. The user must sup-
-% ply the pulse operator, the pulse duration and the initial condition.
+% ply the pulse operator, the pulse angle, and the initial condition.
 % Echo detection may optionally be used. Syntax:
 %
 %             fid=hp_acquire(spin_system,parameters,H,R,K)

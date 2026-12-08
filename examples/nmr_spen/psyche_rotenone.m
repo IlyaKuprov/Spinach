@@ -114,10 +114,11 @@ kfigure(); scale_figure([2.0 1.5]); subplot(1,2,1);
 plot_2d(spin_system,abs(spectrum_2d),parameters,...
         20,[0.05 1.0 0.05 1.0],2,256,6,'positive');
  
-% Plotting: 1D projection
+% Plotting: reconstructed pure-shift spectrum
 subplot(1,2,2);
 parameters.sweep=parameters.sweep(2);
 parameters.zerofill=parameters.zerofill(2);
 plot_1d(spin_system,imag(spectrum_ps),parameters);
 
 end
+

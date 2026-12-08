@@ -1,9 +1,10 @@
 % Cache management heuristics. Looks after the scratch folder and
 % prevents it from filling up the disk. Do not call directly.
 %
-% The function inspects the scratch folder and deletes any files
-% that are older than the threshold (default is 365 days) speci-
-% fied in spin_system.tols.cache_mem field.
+% The function inspects the scratch folder and attempts to delete files and
+% directories matching spinach_* that are older than the threshold specified
+% in the spin_system.tols.cache_mem field (default is 365 days). It skips the
+% current parallel pool directory.
 %
 % ilya.kuprov@weizmann.ac.il
 %

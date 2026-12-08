@@ -1,7 +1,7 @@
 % Ultrafast multiple-quantum NMR, a literal implementation of Figure 1A
 % from (http://dx.doi.org/10.1002/cphc.201800667). Syntax:
 %
-%             fid=ufmq_nmr(spin_system,parameters,H,R,K,G,F)
+%             fid=ufmq(spin_system,parameters,H,R,K,G,F)
 %
 % This sequence must be called from the imaging() context, which
 % would provide H, R, K, G, and F. Parameters:

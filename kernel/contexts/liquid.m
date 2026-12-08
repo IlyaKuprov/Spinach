@@ -18,7 +18,7 @@
 %                       spins that the pulse sequence works on, in
 %                       the order of channels, e.g. {'1H','13C'}
 %
-%  parameters.offset  - a cell array giving
+%  parameters.offset  - a numeric array giving
 %                       transmitter offsets on each of the spins
 %                       listed in parameters.spins array.
 %

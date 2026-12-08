@@ -83,11 +83,11 @@ control.max_iter=100;                           % Termination condition
 
 % Initial guess
 guess=randn(6,100)/10; 
-guess(:,[30:40 70:80])=0.1;        % Frozen at 100 Hz
+guess(:,[30:40 70:80])=0.1;        % Frozen at 0.1 of the power level
 
 % Freeze region
 control.freeze=false(6,100);
-control.freeze(:,[30:40 70:80])=1; % Frozen at 100 Hz
+control.freeze(:,[30:40 70:80])=1; % Frozen at 0.1 of the power level
 
 % Plots during optimisation
 control.plotting={'correlation_order','local_each_spin',...

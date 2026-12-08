@@ -55,7 +55,7 @@ end
 % Move to logarithmic coordinates
 log_lam=log10(lam); log_err=log10(err); log_reg=log10(reg);
 
-% Resample using quintic spline
+% Resample using order-five spline
 sp_err=spapi(optknt(log_lam,5),log_lam,log_err);
 sp_reg=spapi(optknt(log_lam,5),log_lam,log_reg);
 log_err=fnval(linspace(min(log_lam),max(log_lam),1000),sp_err);

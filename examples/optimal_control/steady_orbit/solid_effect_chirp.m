@@ -125,7 +125,7 @@ extra_phase=-2*pi*140e6*time_axis;
 phases=wrapTo2Pi(phases+extra_phase);
 guess=[phases zeros(1,20) zeros(1,1)];
 
-% Run the optimisation and save the entire workspace
+% Run the optimisation
 pulse_profile=fmaxnewton(spin_system,@grape_phase,guess); %#ok<NASGU>
 
 end

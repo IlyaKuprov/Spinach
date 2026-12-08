@@ -61,11 +61,9 @@
 %                           of the source cube, a positive in-
 %                           teger greater than 10
 %
-%     lambda              - regularisation parameters, the first
-%                           element is the coefficient in front
-%                           of the contrast term and the second
-%                           element is the coefficient in front
-%                           of the Tikhonov term
+%     lambda              - scalar regularisation coefficient for the
+%                           Tikhonov term; parameters.sharpen controls
+%                           the contrast term
 %
 % Outputs:
 %

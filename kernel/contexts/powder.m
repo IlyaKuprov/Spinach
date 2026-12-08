@@ -15,13 +15,19 @@
 %                        pulse sequence works on, in the order
 %                        of channels, e.g. {'1H','13C'}
 %
-%   parameters.offset  - a cell array giving transmitter offsets
+%   parameters.offset  - a numeric array giving transmitter offsets
 %                        in Hz on each of the spins listed in
 %                        parameters.spins
 % 
 %   parameters.grid    - name of the spherical averaging grid 
 %                        file (see the grids directory in the
 %                        kernel).
+%                         Alternatively, a scalar structure with
+%                         alphas, betas, gammas (radians), and
+%                         weights: non-empty real finite numeric
+%                         vectors of equal length. Weights
+%                         are used without normalisation; row and
+%                         column vectors are both accepted.
 % 
 %   parameters.rframes - rotating frame specification, e.g.
 %                        {{'13C',2},{'14N,3}} requests second
@@ -32,12 +38,6 @@
 %                        this option is used, the assumptions
 %                        on the respective spins should be
 %                        laboratory frame.
-%                         Alternatively, a scalar structure with
-%                         alphas, betas, gammas (radians), and
-%                         weights: non-empty real finite numeric
-%                         vectors of equal length. Weights
-%                         are used without normalisation; row and
-%                         column vectors are both accepted.
 %
 %   parameters.needs   - a cell array of strings specifying ad-
 %                        ditional information required by the

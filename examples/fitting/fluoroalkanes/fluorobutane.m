@@ -1,4 +1,4 @@
-% Fitting of 1H NMR spectrum of 2-fluoropentane with respect
+% Fitting of 1H and 19F NMR spectra of 2-fluorobutane with respect
 % to J-couplings. See our paper for further details:
 %
 %        https://doi.org/doi/10.1021/acs.joc.4c00670

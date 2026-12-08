@@ -55,7 +55,7 @@
 % Note: this function is only applicable to the trajectories recorded
 %       in sphten-liouv formalism.
 %
-% Note: unit state population is ignored.
+% Note: unit state population is ignored except for level_populations.
 %
 % gareth.charnock@oerc.ox.ac.uk
 % ilya.kuprov@weizmann.ac.il

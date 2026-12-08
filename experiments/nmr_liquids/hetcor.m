@@ -91,7 +91,7 @@ rho_stack=+step(spin_system,Lx_F1+Lx_F2,rho_stack,+pi/2)...
 % 1/3J part of delta evolution
 rho_stack=evolution(spin_system,L,[],rho_stack,delta_3,1,'final');
 
-% F1 decoupling
+% Decouple the requested nuclei for detection
 [L,rho_stack]=decouple(spin_system,L,rho_stack,parameters.decouple);
 
 % F2 detection

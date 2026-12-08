@@ -1,4 +1,4 @@
-% Steady state populations of various spin states a function of rotational
+% Steady state amplitudes of spin operators as a function of rotational
 % correlation time in a DNP experiment with two electrons connected by ex-
 % change coupling, both coupled to a nucleus by dipolar couplings. Further
 % particulars in:
@@ -141,3 +141,4 @@ legend({'${ 2 \hat N_ {z} \hat E_ {1z} }$',...
 xlim([min(tau_c) max(tau_c)]*1e12);
 
 end
+

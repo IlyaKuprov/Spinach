@@ -10,7 +10,7 @@
 %                              pulses, Hz
 %
 %      parameters.pulse_pwr  - power levels for the three
-%                              pulses, Hz
+%                              pulses, rad/s
 %
 %      parameters.pulse_dur  - durations for the three
 %                              pulses, seconds

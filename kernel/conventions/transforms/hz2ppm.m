@@ -26,7 +26,7 @@ function ppm=hz2ppm(hz,B0,nucleus)
 % Check consistency
 grumble(hz,B0,nucleus);
 
-% Calculate chemical shift in Hz
+% Calculate chemical shift in ppm from the offset in Hz
 ppm=1e6*(2*pi*hz)/(B0*spin(nucleus)); 
 
 end

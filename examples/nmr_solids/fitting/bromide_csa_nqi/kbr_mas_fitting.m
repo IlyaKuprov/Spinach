@@ -97,7 +97,7 @@ errfun(best_fit);
         % Apodisation
         fid=apodisation(spin_system,fid,{{'none'}});
 
-        % Fourier transform and scaling
+        % Fourier transform
         spec_theo=real(fftshift(fft(fid,parameters.zerofill)));
 
         % Plotting

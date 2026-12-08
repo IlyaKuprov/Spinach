@@ -1,4 +1,4 @@
-% Computing PCS using different models in basic Cu(II) and Co(II) porphyrin 
+% Computing PCS using the point model in basic Cu(II) and Co(II) porphyrin
 % complexes. The metal is at the origin. See the "getting started" manual at
 %
 % http://spindynamics.org/wiki/index.php?title=Pseudocontact_shift_analysis

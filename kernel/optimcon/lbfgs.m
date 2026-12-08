@@ -48,8 +48,7 @@ valid=isfinite(dgdx)&isfinite(dgdg)&isfinite(dxdx)&...
 dx_hist=dx_hist(:,valid);
 dg_hist=dg_hist(:,valid);
 
-% Return steepest ascent
-% if all pairs are bad
+% Return steepest ascent if all pairs are bad
 if isempty(dx_hist)
     direction=g; return; 
 end
@@ -66,7 +65,7 @@ for n=1:N
     g=g-alpha(n)*dg_hist(:,n);
 end
 
-% Scaling of initial Hessian (identity matrix)
+% Scaling of initial inverse Hessian (identity matrix)
 p_k=dg_hist(:,1)'*dx_hist(:,1)/sum(dg_hist(:,1).^2);
 
 % Direction

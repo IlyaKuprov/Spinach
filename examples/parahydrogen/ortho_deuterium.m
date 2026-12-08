@@ -55,7 +55,7 @@ parameters.axis_units='ppm';
 % Simulation
 fid=liquid(spin_system,@hp_acquire,parameters,'nmr');
 
-% Apodisation and sign flip
+% Apodisation
 fid=apodisation(spin_system,fid,{{'exp',6}});
 
 % Fourier transform

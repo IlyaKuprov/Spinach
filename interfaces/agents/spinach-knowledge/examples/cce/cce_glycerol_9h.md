@@ -1,0 +1,5 @@
+# cce_glycerol_9h
+
+This example asks how many orders of conventional CCE are needed to describe a compact proton cluster during CP-2 and CP-5. The OPLS coordinates are one candidate for [Jeschke’s Fig. 1](https://doi.org/10.21203/rs.3.rs-11846201/v1), not an identification of the manuscript’s cluster or a powder average. The sites file preserves the original atom numbers and gives positions in Å relative to the solvent’s all-atom centroid. The dashed curves are the published full computations from the [data archive](https://doi.org/10.5281/zenodo.24462323), not Spinach output.
+
+All nine protons couple to one another. The high-field `'nmr'` assumptions preserve electron–proton longitudinal couplings and proton–proton flip-flops. The electron therefore has two invariant conditional bath Hamiltonians, and the ninth order is the exact echo for this finite bath. Orders one through eight are cumulative products, not isolated contributions of one cluster size. The abscissa is the time from preparation to observation, not the delay between refocusing pulses. The vertical markers describe the experimental glass, not the isolated nine-proton simulation.

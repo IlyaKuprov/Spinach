@@ -158,6 +158,8 @@ The legacy entry points `cce`, `cce_bath`, `cce_cluster`, `cce_master`, `cce_noi
 
 ## Source-pinned physical fixtures
 
+For a high-field electron/proton Carr–Purcell train with longitudinal hyperfine coupling and secular proton flip-flops, use the `'nmr'` assumptions in `clexpn`, `@cpmg_echo`, and the **total** echo durations. In `cce_glycerol_9h` the complete nine-proton graph gives all 511 nonempty subsets. An order-nine calculation yields the cumulative prefixes in `diagnostics.reduction.by_order(:,:,order+1)`; only the last is the exact result for this candidate bath.
+
 Use [sys,inter,fixture]=cce_fixture('nv_four_c13','6f7282b6') for the fixed four-13C NV input dataset. It supplies full physical tensors, source metadata, coordinates as metadata, and the original 41-point total-time row through 0.5 ms. Apply observed-Sz projection explicitly in the example; select the transition, bath state, order, numerical policy, and execution resources separately. Do not replace this fixed bath with an isotope-abundance sample or shorten its grid when reproducing the fixture.
 
 ## Removed input ownership

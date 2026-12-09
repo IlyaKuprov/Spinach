@@ -1,0 +1,95 @@
+% Carr-Purcell echoes of a nine-proton cluster in water/glycerol glass:
+% comparison with Fig. 1 of G. Jeschke, doi:10.21203/rs.3.rs-11846201/v1.
+% The OPLS coordinates are from wg50_box_opls_annealed_50K.cc1 in the
+% author's archive (doi:10.5281/zenodo.24462323). The electron is at the all-atom
+% centroid. Of the protons 5--8 Angstrom away, site 4604 and its eight
+% nearest neighbours minimise the sum of cubed intracluster distances.
+%
+% The field has polar angles (67.5,180) degrees in the box frame. This is
+% a candidate, not an identification: the paper does not specify the box
+% or orientation. Dashed curves show the archived exact computations for
+% comparison. Dotted lines mark the experimental decay times.
+%
+% Calculation time: about four minutes on 64 process workers.
+
+function cce_glycerol_9h()
+
+% Electron-centred proton coordinates and published full-cluster echoes
+folder=fileparts(mfilename('fullpath'));
+sites=readmatrix(fullfile(folder,'glycerol_9h_sites.csv'));
+published=readmatrix(fullfile(folder,'glycerol_9h_exact.csv'));
+
+% All point dipoles in the ten-spin system, with no distance screening
+sys.magnet=1.241;
+sys.isotopes=[{'E'} repmat({'1H'},1,9)];
+inter.coordinates=num2cell([0 0 0; sites(:,2:4)],2);
+sys.tols.prox_cutoff=inf;
+sys.tols.cce_atol=1e-3;
+sys.tols.cce_mem=2^30;
+sys.parallel={'processes',64};
+sys.output='hush';
+
+% Spinach housekeeping
+spin_system=create(sys,inter);
+
+% High-field electron coherence and ideal refocusing on the total-time axis
+parameters.observed=1;
+parameters.transition=struct('spins',1,'ms',[1/2 -1/2]);
+parameters.orientation=deg2rad([0 67.5 0]);
+parameters.cce.approximation='projected';
+parameters.cce.order=9;
+times=linspace(0,40e-6,1024);
+pulses=[2 5];
+
+% Split the independent echo times evenly between the available workers
+edges=round(linspace(0,numel(times),poolsize()+1));
+blocks=mat2cell(times,1,diff(edges));
+
+% Experimental Tdec and ten-percent crossings in microseconds
+decay_times=[11.21 15.23;...
+             25.10 37.30];
+
+% Compute the expansion once per pulse count and collect all nine orders
+kfigure('Position',[100 100 1150 460]);
+tiledlayout(1,2,'TileSpacing','compact');
+for n=1:numel(pulses)
+
+    % The NMR assumption set retains SzIz hyperfine and secular proton dipoles
+    parameters.nloops=pulses(n);
+    echoes=cell(size(blocks));
+    parfor k=1:numel(blocks)
+
+        % Evaluate all subsets, including the full bath, at these echo times
+        local=parameters;
+        local.times=blocks{k};
+        [~,details]=clexpn(spin_system,@cpmg_echo,local,'nmr');
+        echoes{k}=reshape(real(details.reduction.by_order(:,:,2:10)),[],9);
+
+    end
+    curves=vertcat(echoes{:});
+
+    % Compare the partial products with the exact and published echoes
+    nexttile(); hold on;
+    colororder(turbo(8));
+    plot(1e6*times,curves(:,1:8),'LineWidth',1);
+    plot(1e6*times,curves(:,9),'k-','LineWidth',2);
+    plot(published(:,1),published(:,n+1),'k--','LineWidth',1.5);
+    xline(decay_times(n,1),':','$T_{dec}$','Interpreter','latex');
+    xline(decay_times(n,2),':','$T_{10\%}$','Interpreter','latex');
+
+    % Label each sequence on the same total-duration axis
+    xlim([0 40]);
+    kxlabel('Total echo time / $\mu$s');
+    kylabel('Normalised echo amplitude');
+    ktitle(sprintf('CP-%d (OPLS candidate)',pulses(n)));
+    if n==1
+        klegend([("CCE-"+(1:8)) "OPLS full cluster" "Published full cluster"],...
+                'Location','southwest','NumColumns',2);
+    end
+
+end
+
+end
+
+% #NHEAD #NWIKI
+

@@ -2,7 +2,7 @@
 
 Source: [MATLAB implementation](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/integrity/exorcise.m) · [Spin Dynamics Wiki](https://spindynamics.org/wiki/index.php?title=exorcise.m).
 
-- Signature: `exorcise(mode)`
+- Signature: `exorcise(mode,file_name)`
 
 ## Purpose
 
@@ -16,7 +16,7 @@ For source violations, the first failing file encountered is opened with MATLAB 
 
 ## Input and output
 
-`mode` must be a character string equal to `'online'` or `'offline'`; other values fail in `grumble(mode)`. The routine returns no value. It does not compute a physical quantity, so no equation, normalisation, output shape, or frequency units apply.
+`mode` must be a character string equal to `'online'` or `'offline'`; other values fail in `grumble(mode,file_name)`. The optional `file_name` is a character string with the path to an existing `.m` file; when it is given, only that file is inspected, with the same checks and the same folder-based exemptions, and when it is omitted the whole distribution is scanned. The routine returns no value. It does not compute a physical quantity, so no equation, normalisation, output shape, or frequency units apply.
 
 ## Source guard
 

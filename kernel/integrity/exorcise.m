@@ -2,13 +2,17 @@
 % do not conform to the house style. Opens the first one and
 % complains to the console. Syntax:
 %
-%                        exorcise(mode)
+%                   exorcise(mode,file_name)
 %
 % Parameters:
 %
-%   mode   - 'online' checks the documentation
-%            Wiki for the corresponding page; 'offline'
-%            skips the Wiki check 
+%   mode      - 'online' checks the documentation
+%               Wiki for the corresponding page; 'offline'
+%               skips the Wiki check
+%
+%   file_name - (optional) path to the only file to be
+%               inspected; when omitted, all distribution
+%               folders are searched
 %
 % Any user contribution that this function has something to
 % say about will either be brought under the house style, or
@@ -20,10 +24,13 @@
 %
 % <https://spindynamics.org/wiki/index.php?title=exorcise.m>
 
-function exorcise(mode)
+function exorcise(mode,file_name)
+
+% Search the entire distribution by default
+if ~exist('file_name','var'), file_name=''; end
 
 % Check consistency
-grumble(mode);
+grumble(mode,file_name);
 
 % List top level directories
 top_level={'kernel','interfaces','experiments','etc'};
@@ -31,15 +38,25 @@ top_level={'kernel','interfaces','experiments','etc'};
 % External package directories
 foreign_dirs={'jsonlab-1.5'};
 
-% Get the directory trees
-mfiles=cell(numel(top_level,1));
-P=mfilename('fullpath'); P=P(1:(end-8));
-for n=1:numel(top_level)
-    mfiles{n}=dir([P '..' filesep '..' filesep ...
-                   top_level{n} filesep '**' filesep '*.m']);
+% Get the file list
+if isempty(file_name)
+
+    % Get the directory trees in random order
+    mfiles=cell(numel(top_level,1));
+    P=mfilename('fullpath'); P=P(1:(end-8));
+    for n=1:numel(top_level)
+        mfiles{n}=dir([P '..' filesep '..' filesep ...
+                       top_level{n} filesep '**' filesep '*.m']);
+    end
+    mfiles=cell2mat(mfiles');
+    mfiles=mfiles(randperm(numel(mfiles)));
+
+else
+
+    % Take the file that the user has specified
+    mfiles=dir(file_name);
+
 end
-mfiles=cell2mat(mfiles'); 
-mfiles=mfiles(randperm(numel(mfiles)));
 
 % Process the files
 for k=1:numel(mfiles)
@@ -624,12 +641,18 @@ end
 end
 
 % Consistency enforcement
-function grumble(mode)
+function grumble(mode,file_name)
 if ~ischar(mode)
     error('mode must be a character string.');
 end
 if ~ismember(mode,{'online','offline'})
     error('mode can be either ''online'' or ''offline''.');
+end
+if ~ischar(file_name)
+    error('file_name must be a character string.');
+end
+if (~isempty(file_name))&&((~endsWith(file_name,'.m'))||(~isfile(file_name)))
+    error('file_name must point to an existing Matlab file.');
 end
 end
 

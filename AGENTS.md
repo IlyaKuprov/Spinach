@@ -307,7 +307,7 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 ### Review before delivery
 
-- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the house-style checker `exorcise('offline')`, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness.
+- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the house-style checker `exorcise('offline',file_name)`, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness.
 
 - **Final review question:** Can a Spinach scientist see the model, the algorithm, and the numerical costs directly, without mentally dismantling software scaffolding? If not, simplify the design before polishing its formatting.
 

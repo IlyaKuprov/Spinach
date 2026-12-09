@@ -2,13 +2,17 @@
 % do not conform to the house style. Opens the first one and
 % complains to the console. Syntax:
 %
-%                        exorcise(mode)
+%                   exorcise(mode,file_name)
 %
 % Parameters:
 %
-%   mode   - 'online' checks the documentation
-%            Wiki for the corresponding page; 'offline'
-%            skips the Wiki check 
+%   mode      - 'online' checks the documentation
+%               Wiki for the corresponding page; 'offline'
+%               skips the Wiki check
+%
+%   file_name - (optional) path to the only file to be
+%               inspected; when omitted, all distribution
+%               folders are searched
 %
 % Any user contribution that this function has something to
 % say about will either be brought under the house style, or
@@ -20,10 +24,13 @@
 %
 % <https://spindynamics.org/wiki/index.php?title=exorcise.m>
 
-function exorcise(mode)
+function exorcise(mode,file_name)
+
+% Search the entire distribution by default
+if ~exist('file_name','var'), file_name=''; end
 
 % Check consistency
-grumble(mode);
+grumble(mode,file_name);
 
 % List top level directories
 top_level={'kernel','interfaces','experiments','etc'};
@@ -31,15 +38,25 @@ top_level={'kernel','interfaces','experiments','etc'};
 % External package directories
 foreign_dirs={'jsonlab-1.5'};
 
-% Get the directory trees
-mfiles=cell(numel(top_level,1));
-P=mfilename('fullpath'); P=P(1:(end-8));
-for n=1:numel(top_level)
-    mfiles{n}=dir([P '..' filesep '..' filesep ...
-                   top_level{n} filesep '**' filesep '*.m']);
+% Get the file list
+if isempty(file_name)
+
+    % Get the directory trees in random order
+    mfiles=cell(numel(top_level,1));
+    P=mfilename('fullpath'); P=P(1:(end-8));
+    for n=1:numel(top_level)
+        mfiles{n}=dir([P '..' filesep '..' filesep ...
+                       top_level{n} filesep '**' filesep '*.m']);
+    end
+    mfiles=cell2mat(mfiles');
+    mfiles=mfiles(randperm(numel(mfiles)));
+
+else
+
+    % Take the file that the user has specified
+    mfiles=dir(file_name);
+
 end
-mfiles=cell2mat(mfiles'); 
-mfiles=mfiles(randperm(numel(mfiles)));
 
 % Process the files
 for k=1:numel(mfiles)
@@ -61,24 +78,32 @@ for k=1:numel(mfiles)
         code_line_idx=find((~cellfun(@isempty,content))&...
                            (~startsWith(strtrim(content),'%')),1,'first');
         if isempty(code_line_idx)
+
+            % A file without code has no construct
             top_line='';
             is_function=false;
             is_classdef=false;
             has_input_args=false;
             has_output_args=false;
+
         else
+
+            % Read the declaration and its arguments
             top_line=strtrim(content{code_line_idx});
             is_function=startsWith(top_line,'function');
             is_classdef=startsWith(top_line,'classdef');
             arg_block=regexp(top_line,'\(([^)]*)\)','tokens','once');
             has_input_args=(~isempty(arg_block))&&(~isempty(strtrim(arg_block{1})));
             has_output_args=contains(top_line,'=');
+
         end
 
         % Apply exceptions
         grumbler_ex=false; header_ex=false; 
         wiki_ex=false; norm_ex=false;
         for m=1:numel(content)
+
+            % Look for the exception tags
             if contains(content{m},'#NGRUM')
                 grumbler_ex=true;
             end
@@ -91,6 +116,7 @@ for k=1:numel(mfiles)
             if contains(content{m},'#NORMOK')
                 norm_ex=true;
             end
+
         end
         
         % Check for excessive white space
@@ -159,6 +185,8 @@ for k=1:numel(mfiles)
             % Ensure grumble is the last function in file
             grumble_line=find(contains(content,'function grumble('),1,'first');
             if ~isempty(grumble_line)
+
+                % Compare with the last function declaration
                 if function_lines(end)~=grumble_line
                     edit(file_name); error('grumbler function must be last in file');
                 end
@@ -206,6 +234,8 @@ for k=1:numel(mfiles)
         
         % Check that the documentation page exists on the Wiki
         if strcmp(mode,'online')&&(~wiki_ex)
+
+            % Ask the Wiki for the page
             wiki_options=weboptions('ContentType','text','Timeout',Inf,...
                                     'UserAgent','spinach_exorcism_module');
             try
@@ -214,7 +244,10 @@ for k=1:numel(mfiles)
                 edit(file_name); web(wiki_address,'-browser');
                 error('documentation page missing from the wiki');
             end
-            pause(0.25); % do not make too many requests all at once
+
+            % Do not make too many requests all at once
+            pause(0.25);
+
         end
         
         % Check that norms specify type explicitly
@@ -348,19 +381,33 @@ for k=1:numel(mfiles)
 
         end
         
+        % Compact or padded layout in each control-flow block
+        [bad_line,complaint]=block_layout(content);
+        if ~isempty(bad_line)
+            edit(file_name);
+            error([complaint ' at line ' num2str(bad_line)]);
+        end
+
         % disp() instead of report() when spin_system is available
         if is_function&&contains(top_line,'spin_system')
+
+            % Inspect every line of the file
             for m=1:numel(content)
+
+                % Complain about disp() outside blank lines and comments
                 line_text=strtrim(content{m});
                 if isempty(line_text), continue; end
                 if strcmp(line_text(1),'%'), continue; end
                 if contains(line_text,'disp(')
                     edit(file_name); error(['disp() used when spin_system is available, line ' num2str(m)]);
                 end
+
             end
+
         end
         
     end
+
 end
 
 % Report success
@@ -382,24 +429,27 @@ code_line=lower(strip_strings_and_comments(line_text));
     'start','end','match');
 end
 
-% Remove string literals and comments from a line
-function code_line=strip_strings_and_comments(line_text)
-code_chars=[]; in_string=false; n=1;
+% Split a line into code without string literals and its comment
+function [code_line,tail_text]=strip_strings_and_comments(line_text)
+code_chars=[]; quote=''; n=1;
 while n<=numel(line_text)
-    if in_string
-        if strcmp(line_text(n),'''')
-            if (n<numel(line_text))&&strcmp(line_text(n+1),'''')
+    if ~isempty(quote)
+        if strcmp(line_text(n),quote)
+            if (n<numel(line_text))&&strcmp(line_text(n+1),quote)
                 n=n+2;
             else
-                in_string=false;
+                quote='';
                 n=n+1;
             end
         else
             n=n+1;
         end
     else
-        if strcmp(line_text(n),'''')
-            in_string=true;
+        if strcmp(line_text(n),'''')&&(n>1)&&...
+           (~isempty(regexp(line_text(n-1),'[\w\)\]\}\.'']','once')))
+            n=n+1;
+        elseif any(line_text(n)=='''"')
+            quote=line_text(n);
             n=n+1;
         elseif strcmp(line_text(n),'%')
             break;
@@ -410,6 +460,7 @@ while n<=numel(line_text)
     end
 end
 code_line=char(code_chars);
+tail_text=line_text(n:end);
 end
 
 % Decide whether an "end" token closes a code block
@@ -455,13 +506,175 @@ for n=(start_line+1):numel(content)
 end
 end
 
+% Find the first block that is neither compact nor padded
+function [bad_line,complaint]=block_layout(content)
+
+% Keywords that open and divide the blocks
+flow_words={'if','for','parfor','while','switch','try','spmd'};
+branch_words={'elseif','else','case','otherwise','catch'};
+
+% Locate blank lines, captions, and comments other than directives
+[code_lines,tails]=cellfun(@strip_strings_and_comments,content,'UniformOutput',false);
+blank=cellfun(@isempty,strtrim(content));
+caption=startsWith(strtrim(content),'%');
+remark=~cellfun(@isempty,regexp(tails,'^%(?!\s*#)','once'));
+
+% Find the lines that continue an ellipsis or an open array from the line above
+carried=false(size(content));
+unclosed=0;
+for m=2:numel(content)
+    row=regexprep(code_lines{m-1},'\.\.\..*$','');
+    unclosed=max(unclosed+nnz(ismember(row,'[{'))-nnz(ismember(row,']}')),0);
+    carried(m)=(unclosed>0)||contains(code_lines{m-1},'...');
+end
+starts=find((~cellfun(@isempty,strtrim(code_lines)))&(~carried))';
+
+% Start with a clean verdict and an empty block stack
+bad_line=[];
+complaint='';
+stack=struct('kind',{},'marks',{},'counts',{});
+
+% Process the file one statement at a time
+for first_line=starts
+
+    % Find the last continuation line
+    last_line=first_line;
+    while (last_line<numel(content))&&carried(last_line+1)
+        last_line=last_line+1;
+    end
+
+    % Count the keywords that open and close blocks
+    n_starts=0;
+    n_ends=0;
+    for m=first_line:last_line
+        [tokens,token_start,token_end,code_line]=control_tokens(content{m});
+        n_starts=n_starts+nnz(ismember(tokens,flow_words));
+        for p=find(strcmp(tokens,'end'))
+            n_ends=n_ends+is_block_end_token(code_line,token_start(p),token_end(p));
+        end
+    end
+
+    % Count the statements outside brackets that share these lines
+    joined=strjoin(regexprep(code_lines(first_line:last_line)','\.\.\..*$',''),' ');
+    depth=cumsum(ismember(joined,'([{')-ismember(joined,')]}'));
+    joined(depth>0)=' ';
+    n_parts=max(nnz(~cellfun(@isempty,strtrim(strsplit(joined,{';',','})))),1);
+
+    % Close, divide, or open a block, or count a statement
+    head=regexp(strtrim(code_lines{first_line}),'^[A-Za-z_]\w*','match','once');
+    if strcmp(head,'end')
+
+        % Close as many blocks as the statement ends
+        for n=1:min(n_ends,numel(stack))
+
+            % Judge the block unless it sits in the grumbler
+            stack(end).marks=[stack(end).marks; first_line last_line];
+            if ismember(stack(end).kind,flow_words)&&(~ismember('grumble',{stack.kind}))
+                [bad_line,complaint]=judge_block(blank,caption,remark,stack(end).marks,stack(end).counts);
+            end
+
+            % Stop at the first offender, otherwise drop the block
+            if ~isempty(bad_line), return; end
+            stack(end)=[];
+
+        end
+
+    elseif ismember(head,branch_words)&&(~isempty(stack))&&ismember(stack(end).kind,flow_words)
+
+        % Record the keyword line and start counting a new branch
+        stack(end).marks=[stack(end).marks; first_line last_line];
+        stack(end).counts=[stack(end).counts 0];
+
+    elseif ismember(head,flow_words)&&(n_starts>n_ends)
+
+        % Count the block as one statement of its parent and open it
+        if ~isempty(stack), stack(end).counts(end)=stack(end).counts(end)+1; end
+        stack(end+1)=struct('kind',head,'marks',[first_line last_line],'counts',0); %#ok<AGROW>
+
+    elseif startsWith(strtrim(code_lines{first_line}),'function grumble(')
+
+        % Mark the grumbler, where the layout rule does not apply
+        stack(end+1)=struct('kind','grumble','marks',[first_line last_line],'counts',0); %#ok<AGROW>
+
+    elseif ~isempty(stack)
+
+        % Count the statements, taking a one-line block as one
+        if ismember(head,flow_words), n_parts=1; end
+        stack(end).counts(end)=stack(end).counts(end)+n_parts;
+
+    end
+
+end
+
+end
+
+% Judge one block against the compact and the padded layouts
+function [bad_line,complaint]=judge_block(blank,caption,remark,marks,counts)
+
+% Look after every keyword line but the last and before every one but the first
+padded=[blank(marks(1:(end-1),2)+1); blank(marks(2:end,1)-1)];
+
+% Start with a clean verdict
+bad_line=[];
+complaint='';
+
+% Apply the rules of the layout that the block has taken
+if ~any(padded)
+
+    % A compact block has no blank lines, no comments, and short branches
+    inside=((marks(1,2)+1):(marks(end,1)-1))';
+    if any(blank(inside))
+        bad_line=inside(find(blank(inside),1));
+        complaint='blank line inside a compact block';
+    elseif any(remark(inside))
+        bad_line=inside(find(remark(inside),1));
+        complaint='comment inside a compact block';
+    elseif any(counts>3)
+        bad_line=marks(1,1);
+        complaint='more than three statements in a branch of a compact block';
+    end
+
+elseif all(padded)
+
+    % Every branch of a padded block opens with a caption
+    for n=1:(size(marks,1)-1)
+
+        % Find the first line of the branch body
+        body=((marks(n,2)+1):(marks(n+1,1)-1))';
+        opening=body(find(~blank(body),1));
+
+        % Complain when it is not a comment
+        if (~isempty(opening))&&(~caption(opening))
+            bad_line=opening;
+            complaint='padded block branch without a caption comment';
+            return;
+        end
+
+    end
+
+else
+
+    % Anything else mixes the two layouts
+    bad_line=marks(1,1);
+    complaint='block mixes the compact and the padded layouts';
+
+end
+
+end
+
 % Consistency enforcement
-function grumble(mode)
+function grumble(mode,file_name)
 if ~ischar(mode)
     error('mode must be a character string.');
 end
 if ~ismember(mode,{'online','offline'})
     error('mode can be either ''online'' or ''offline''.');
+end
+if ~ischar(file_name)
+    error('file_name must be a character string.');
+end
+if (~isempty(file_name))&&((~endsWith(file_name,'.m'))||(~isfile(file_name)))
+    error('file_name must point to an existing Matlab file.');
 end
 end
 

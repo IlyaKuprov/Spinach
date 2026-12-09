@@ -220,6 +220,9 @@ result=test_true(result,'exorcise canonical path',strcmp(which('exorcise'),exorc
 err_text=local_error_text(@()exorcise('bad-mode'));
 result=test_true(result,'exorcise invalid mode guard',contains(err_text,'online'),...
                  'exorcise must reject modes other than online and offline before repository scanning starts');
+err_text=local_error_text(@()exorcise('offline','__no_such_file_for_regression__.m'));
+result=test_true(result,'exorcise missing file guard',contains(err_text,'existing Matlab file'),...
+                 'exorcise must reject a file name that does not point to an existing Matlab file');
 
 % Check patrol can exit safely on an empty target selection
 result=test_true(result,'patrol canonical path',strcmp(which('patrol'),patrol_file),...

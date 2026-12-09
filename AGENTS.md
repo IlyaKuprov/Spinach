@@ -8,17 +8,17 @@
 
 ### Scope, Accuracy, and Communication
 
-* **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. Before finishing, double-check the output against every user instruction and the guidelines above, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality. Continue working until nothing is missing, incomplete, incorrect, non-compliant, or low-quality.
+* **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. When nobody can answer, as in an unattended run, take the most conservative reading, state the assumption at the top of the report, and carry on. Before finishing, double-check the output against every user instruction and the guidelines in this file, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality.
 
-* **No Hallucinations, no Lies, no Errors:** You must not lie and must not fabricate information, code, or documentation. All content you generate must be accurate and supported by the *Spinach* codebase or user instructions. If you are unsure about something, refer to the existing code or ask the user for clarification. Above all, do not make mistakes.
+* **No Hallucinations, no Lies, no Errors:** You must not lie and must not fabricate information, code, or documentation. All content you generate must be accurate and supported by the *Spinach* codebase, *Matlab* documentation, cited literature, or user instructions. If you are unsure about something, refer to the existing code or ask the user for clarification.
 
-* **No uninformative output:** You must not produce usless or uninformative output. If you are unsure about something, you must read the existing *Spinach* code and find missing information to make sure that your output is useful and informative. Generic placeholder phrases must be removed from your output if they appear. Avoid cosmetic churn unless explicitly requested and clearly beneficial.
+* **No uninformative output:** You must not produce useless or uninformative output. If you are unsure about something, you must read the existing *Spinach* code and find missing information to make sure that your output is useful and informative. Generic placeholder phrases must be removed from your output if they appear. Avoid cosmetic churn unless explicitly requested and clearly beneficial.
 
 ### Preservation and Scientific Correctness
 
-* **Preserve content:** Before proposing a code or documentation rewrite or updating the agent skill or knowledge base, run an information-preservation gate: compare proposed content against existing content and flag content-drop risks. Block removal of substantial existing code or documentation, or useful existing skill or knowledge-base records, unless the user explicitly approves that removal.
+* **Preserve content:** Before delivering a rewrite of code or documentation, or an update of the agent skill or knowledge base, compare the new content with the old and list everything that was dropped. Without asking, remove only what your own change makes redundant in a function you are editing: dead code, unused variables, and comments that restate code. Remove working functionality, documented behaviour, scientific explanation, and skill or knowledge-base records only when the user explicitly approves, and list each such removal in the report.
 
-* **Preserve correct physics:** When making code changes, do not break the physics behind the code. Before making an edit or a refactor, understand the physical meaning of the code you are touching and confirm that the edit you are about to make is appropriate and correct from the physics point of view. Run a direct function-load/call check for every changed function after you touch that function's structure. Do not treat compact probes as acceptance.
+* **Preserve correct physics:** When making code changes, do not break the physics behind the code. Before making an edit or a refactor, understand the physical meaning of the code you are touching and confirm that the edit you are about to make is appropriate and correct from the physics point of view. After you change a function, call it in *Matlab* through its public entry point, with inputs of the kind a shipped example uses, and confirm that it runs and returns the expected result. A snippet that copies part of its logic, or a toy input that never reaches the changed branch, is not acceptance.
 
 * **Code overrules documentation:** Where code and documentation disagree, and the code is physically / mathematically correct, update the documentation to match the code.
 
@@ -28,19 +28,19 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 ### Planning and Reuse
 
-* **Always RTFM:** Before writing code, check Matlab manual and Spinach knowledge base to see if some or all of the required features already exist somewhere in *Matlab* or *Spinach*. If they do, call existing functions to minimize the size and complexity of your code. Make sure that the functions you are calling actually exist in *Matlab* or *Spinach*. Never call functions that do not exist without making them first.
+* **Always RTFM:** Before writing code, check Matlab manual and Spinach knowledge base to see if some or all of the required features already exist somewhere in *Matlab* or *Spinach*. If they do, call existing functions to minimise the size and complexity of your code. Make sure that the functions you are calling actually exist in *Matlab* or *Spinach*. Never call functions that do not exist without making them first.
 
-* **No bloat, no garbage:** Your code must be minimalist. Remove dead code, unused variables, redundant conversions, unnecessary aliases, speculative branches, unrequested options, and other redundant items from functions you create or edit. Do not create trivial or single-use helpers; the required local `grumble` and substantive repeatedly evaluated numerical callbacks, objectives, or calculations are explicit exceptions. Elegantly extend an existing function or reuse existing Spinach features instead of adding a parallel implementation. Never implement an option or structure you have not been directly asked to implement, and never add anything unnecessary. Avoid object-oriented nonsense and use strict functional programming everywhere.
+* **No bloat, no garbage:** Your code must be minimalist. Do not write dead code, unused variables, redundant conversions, unnecessary aliases, speculative branches, unrequested options, or other redundant items, and remove those that your change makes redundant; the content preservation rule above governs any other removal. Do not create trivial or single-use helpers; the required local `grumble` and substantive repeatedly evaluated numerical callbacks, objectives, or calculations are explicit exceptions. Elegantly extend an existing function or reuse existing Spinach features instead of adding a parallel implementation. Never implement an option or structure you have not been directly asked to implement, and never add anything unnecessary. Write functions, not classes: do not add classes, objects, or object-oriented patterns; the existing classes in `kernel/overloads` are the only exceptions.
 
 ### Information ownership and call boundaries
 
 * **Trace a shipped example before extending a module.** Follow its data from the public inputs through construction, context, experiment, and kernel. For a utility or importer, trace the actual caller instead. The [architecture map](interfaces/agents/spinach-arch/architecture.json) locates the code; the [development guide](interfaces/agents/spinach-skill/references/development.md#where-information-lives) describes ownership and its documented exceptions.
 
-* **Give each quantity one owner.** Describe the physical system in `sys` and `inter`, the basis in `bas`, and read the constructed fields of `spin_system` thereafter. When compiling a reusable model, return the updated `spin_system` with the model in its own subfield. Pass experiment settings in `parameters`, not in a second model, options object, or copy of the system. Use `sys.tols` for tolerance overrides and the existing pool, feature-switch, and reporting mechanisms.
+* **Give each quantity one owner.** Describe the physical system in `sys` and `inter`, the basis in `bas`, and read the constructed fields of `spin_system` thereafter. A function that builds a reusable model from the spin system, as `cce_compile` does, stores it in a subfield of its own, such as `spin_system.cce`, and returns the updated `spin_system` rather than a second structure. Pass experiment settings in `parameters`, not in a second model, options object, or copy of the system. Use `sys.tols` for tolerance overrides and the existing pool, feature-switch, and reporting mechanisms.
 
 * **Use the context's actual sequence signature.** In the common `sequence(spin_system,parameters,H,R,K)` contract, the context constructs the generators and manages averaging; the sequence applies the pulses, evolves the state, and acquires the observable. Keep unused argument slots as `~`. Pass the generators as operands rather than packing them into a new structure. Do not impose a sequence signature on a numerical utility or an experiment documented for direct calls.
 
-* **Use the native calculation, not a parallel implementation.** Read the declared formalism rather than guessing from an array shape: a square stack of Liouville states is not a Hilbert-space density matrix. Prefer the existing Hamiltonian, state, operator, and propagation routines. Keep dimensions and adjoints with their representation; use its ordinary algebra. Prepare invariant ensemble data once and give each worker only what it needs.
+* **Use the native calculation, not a parallel implementation.** Read the declared formalism rather than guessing from an array shape: a square stack of Liouville states is not a Hilbert-space density matrix. Prefer the existing Hamiltonian, state, operator, and propagation routines. Take dimensions and adjoints from the declared formalism and use its own algebra: in Liouville space a state is a vector and an inner product is `a'*b`; do not reshape it into a matrix to take a trace or a conjugate. Prepare invariant ensemble data once and give each worker only what it needs.
 
 * **Keep scientific examples on the public path.** The importer reads the supplied physical data; an intentional transformation such as isotope substitution belongs to the routine that owns it. Examples specify the system, vary the experiment, and show the result. Leave reusable physics in the library. Keep test fixtures, batch exports, and regression machinery out of the demonstration unless they are its subject.
 
@@ -48,11 +48,11 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Optional arguments and shapes:** Prefer fixed signatures; avoid optional arguments, `varargin`, and `varargout` wherever a fixed signature is possible. For new inputs, require all arguments: do not add `nargin` defaults, optional arguments, `varargin`, or `varargout`. Do not write array shape adaptation code. Document input and output shapes, units, and meanings in the header and validate them in the grumbler where required. Preserve existing documented call patterns when modifying a legacy function; do not introduce unsolicited API breaks.
 
-* **Default values:** Defaults are discouraged: *Spinach* has a policy of not guessing or assuming anything unobvious. If some variable is missing from the user input, that is normally an error, rely on *Matlab* to catch it, do not set a default value unless specifically told to do so.
+* **Default values:** Defaults are discouraged: *Spinach* has a policy of not guessing or assuming anything unobvious. If some variable is missing from the user input, that is normally an error: do not set a default value unless specifically told to do so. *Matlab* itself catches an argument missing from the function signature; the grumbler catches a field missing from an input structure.
 
 ### Input Validation
 
-* **Input Validation with `grumble`:** All non-example `.m` files must perform input argument validation at the start of the main function using the `grumble` helper. After the function definition and the setting of default argument values, call an internal helper function named `grumble` to check the validity of arguments. Define the full `grumble` helper at the end of the same file. Do not add a `grumble` to examples. Matlab's validateattributes function is not permitted in grumblers, use explicit valisation (if ... error('...'); ... end) validation with informative error messages when validation fails.
+* **Input Validation with `grumble`:** All non-example `.m` files must perform input argument validation at the start of the main function using the `grumble` helper. After the function definition and any default values that the user has asked for, call an internal helper function named `grumble` to check the validity of arguments. Define the full `grumble` helper at the end of the same file. Do not add a `grumble` to examples. Matlab's validateattributes function is not permitted in grumblers, use explicit validation (if ... error('...'); ... end) with informative error messages when validation fails.
 
 * **Validation Helper Requirements:** Put ordinary input checks in the local `grumble`, verifying every input argument’s caller-controlled properties needed by the algorithm. Follow the exact style and messaging of existing helpers in `kernel` and `experiments`: concise, informative, well-formatted errors, and no comments inside the helper. Keep genuinely computed-domain checks beside the quantity they inspect, as in relaxation calibration. Reject unsupported cases clearly; do not catch an error and silently substitute different physics.
 
@@ -60,7 +60,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 ### File Layout, Naming, and Formatting
 
-* **Function File Structure:** Each new function must reside in its own standalone `.m` file. Use four spaces for indentation (no tabs). Each `.m` file must end with exactly two blank lines. Helper functions, if any, should be separated from the preceding text by only one blank line. If there is a quote in the comments at the end of the file, retain that quote in all edits. Every `end` keyword must be correctly indented. Continuation layout follows the alignment rule below. Control-flow blocks outside grumblers follow the block layout rule below. Grumbler code needs no blank lines anywhere.
+* **Function File Structure:** Each new function must reside in its own standalone `.m` file. Use four spaces for indentation (no tabs); the body of a function is not indented relative to its `function` line. Each `.m` file must end with exactly two line breaks after its last line of text, which an editor shows as two blank lines; `exorcise` rejects anything else. Helper functions, if any, should be separated from the preceding text by only one blank line. If there is a quote in the comments at the end of the file, retain that quote in all edits. Every `end` keyword must be correctly indented. Continuation layout follows the alignment rule below. Control-flow blocks outside grumblers follow the block layout rule below. Grumbler code needs no blank lines anywhere.
 
 * **Continuation Alignment (not block indentation):** Four-space indentation applies to control-flow blocks; it is not a blanket rule for lines continued with `...`. Align continued arguments with the corresponding arguments or opening-delimiter contents above, align continued expression terms structurally, and align numerical array columns by their decimal points. Preserve meaningful existing continuation columns when restyling; never flatten them to a uniform four-space indent or accept an automatic formatter's output without inspection. If an earlier edit changes the width of the text providing the alignment anchor, adjust the continuation columns accordingly. Review every affected multi-line statement in monospaced text: syntax checks, unchanged syntax trees, and generic style checks do not establish visual alignment. For example:
 
@@ -76,17 +76,17 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Operator Spacing:** Never include spaces around arithmetic operators (`+`, `-`, `*`, etc.), logical operators (`==`, `>`, `<=`, etc.), or the assignment operator (`=`). Write expressions like `a=b+c*d` without spaces. Spaces used to separate or align entries in numerical arrays are not operator spacing.
 
-* **General Formatting:** When in doubt about formatting, mimic the existing code. Refer to functions in the `kernel` and `experiments` folders for the correct style and structure if unsure.
+* **General Formatting:** The rules in this file take precedence over existing code. Where this file is silent, mimic the existing code: refer to functions in the `kernel` and `experiments` folders for style and structure. Where existing code departs from a rule in this file, it is a legacy deviation, not an example to follow.
 
 * **Paragraph spacing:** Each logically distinct code stage must be preceded and followed by a blank line and must have a comment line as its first line. Blank lines inside control-flow blocks follow the block layout rule below.
 
-* **Control-flow block layout (compact or padded, never mixed):** The reference is the kernel of the first commit of this repository, for example `git show 9ad25015:kernel/optimcon/fminnewton.m`. The rule covers `if`, `for`, `while`, `switch`, `parfor`, `spmd`, and `try` blocks outside grumblers, together with their `elseif`, `else`, `case`, `otherwise`, and `catch` lines. Every block takes exactly one of two layouts:
+* **Control-flow block layout (compact or padded, never mixed):** The rule covers `if`, `for`, `while`, `switch`, `parfor`, `spmd`, and `try` blocks outside grumblers, together with their `elseif`, `else`, `case`, `otherwise`, and `catch` lines. Every block takes exactly one of two layouts:
 
-  - *Compact:* keyword lines and statements on consecutive lines, with no blank line and no comment anywhere inside the block. Use it when every branch holds one to three plain statements: guards, simple assignments, error calls, and stacked loops. The caption above the block describes all of it.
+  - *Compact:* keyword lines and statements on consecutive lines, with no blank line and no comment anywhere inside the block, directives such as `%#ok` excepted, and at most three statements in each branch; a nested block counts as one statement, and statements that share a line count separately. The caption above the block describes all of it.
 
-  - *Padded:* one blank line after every keyword line and one blank line before every following keyword line, the closing `end` included; every branch body opens with its own caption comment. Use it when any branch holds more than three statements, contains a padded block, or needs its own caption. Split a long body into several short captioned stages rather than leaving one caption above ten statements.
+  - *Padded:* one blank line after every keyword line and one blank line before every following keyword line, the closing `end` included; every branch body opens with its own caption comment. Split a long branch body into short captioned stages.
 
-  Never mix the two. If there is a blank line after `if`, there must be a blank line before and after every `elseif` and `else`, and before `end`; the same holds for the keyword lines of every other block. Do not leave a padded body without a caption, a blank line or a comment inside a compact block, or a single uncaptioned statement between blank lines. A short single-statement conditional may sit on one line, as in `if exitflag, break; end`. For example:
+  A short single-statement conditional may sit on one line, as in `if exitflag, break; end`. `exorcise` in `kernel/integrity` tests this rule. For example:
 
   ```matlab
   % Catch a non-finite objective
@@ -111,7 +111,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
   end
   ```
 
-* **Semicolon ends the line:** When writing new code, a new line after a semicolon is mandatory. One exception is the one-line conditional of the block layout rule above. Another is data plotting blocks, where one-word commands like `kgrid` may be placed after a semicolon that terminates the preceding command to get more compact and visually elegant code. 
+* **Semicolon ends the line:** When writing new code outside examples, a new line after a semicolon is mandatory. One exception is the one-line conditional of the block layout rule above. Another is data plotting blocks, where one-word commands like `kgrid` may be placed after a semicolon that terminates the preceding command to get more compact and visually elegant code.
 
 ### Comments and Function Headers
 
@@ -119,11 +119,19 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Function Documentation Header:** Every function file must begin with a documentation comment block that describes the function’s purpose and, where applicable, its usage syntax, input parameters, and outputs. For non-example functions, format this documentation header exactly as seen in the `kernel` and `experiments` directories, and do not omit any expected sections. For examples, follow the Spinach example coding style below; no-argument, no-output demonstrations must not acquire empty library-style `Inputs`, `Outputs`, or `Syntax` sections. Helper functions should have a one-line comment above their signature with a description of what they do. Preserve existing author attribution.
 
-* **Function header compactness:** Do not turn function headers into modification logs and warning lists. Warnings belong in grumblers.
+* **Function header compactness:** Do not turn function headers into modification logs and warning lists. A condition that can be tested from the inputs belongs in the grumbler; a caveat that cannot be tested stays in the header as a short `Note:`, as in existing headers.
+
+### Code restyling rules
+
+- In large homogeneous assignment blocks, do not move numbers that are decimal-aligned between adjacent lines: that is done for readability.
+
+- Do not restyle short instruction sequences like "command; command; command;" when they are on the same line: that is done for readability.
+
+- Before addressing a code style violation, consider if the violation may be intentional to improve code readability. Do not restyle violations that are clearly intended to improve code readability.
 
 ## Spinach Kernel Coding Elegance
 
-Keep the scientific model, algorithm, and numerical costs directly readable. Apply these rules alongside the programming style above; retain established API behaviour. Read this section before writing or refactoring a Spinach function, and apply the final review before delivery. If the functionality being requested already exists in Spinach in some form, draw the user's attento to that before proceeding.
+Keep the scientific model, algorithm, and numerical costs directly readable. Apply these rules alongside the programming style above; retain established API behaviour. Read this section before writing or refactoring a Spinach function, and apply the final review before delivery. If the functionality being requested already exists in Spinach in some form, draw the user's attention to that before proceeding; in an unattended run, use the existing functionality and say so in the report.
 
 ### Write the calculation, not a framework
 
@@ -133,11 +141,11 @@ Keep the scientific model, algorithm, and numerical costs directly readable. App
 
 - **Use direct data flow.** Arrange the body in dependency order, with one conceptually distinct operation per captioned block. Prefer ordinary matrices, arrays, cells, and existing Spinach structures. Do not introduce a class, dispatcher framework, configuration parser, or mutable cache for a routine calculation.
 
-- **Abstract scientific reuse, not typing effort.** Do not force distinct physical cases through a more complicated universal mechanism merely to eliminate repeated lines.
+- **Abstract scientific reuse, not typing effort.** Do not force distinct physical cases through a more complicated universal mechanism merely to eliminate repeated lines. When cases share their numerical core, such as the same solver or propagation, feed that core from a short case-specific paragraph in the existing function; write a separate path only where the mathematics itself differs.
 
 - **Do not make ugly penny-pinching edits.** It is acceptable to incur small additional computational costs if that produces more elegant and compact code.
 
-- **No pointless past behaviour preservation.** For code re-factors, good numerical agreement is sufficient, bit-wise identity is unnecessary: do not introduce ugly clauses to preserve exact previous behaviour. Do not maintain backwards compatibility of calls with previous versions of Spinach. Only the current head must be internally consistent.
+- **No bit-wise identity requirement.** For code re-factors, good numerical agreement is sufficient, bit-wise identity is unnecessary: do not introduce ugly clauses to preserve exact previous numerical output. Keep the call syntax and documented behaviour unless the user asks for a break.
 
 ### Make the numerical representation earn its cost
 
@@ -249,7 +257,7 @@ The intervening experiment-parameter block is omitted here; this is a layout exc
 
 - Apply the programming style above, with no extra indentation for the entire main function body.
 
-- End ordinary assignments with semicolons. Short, closely related operations may share a line; do not compress a scientific stage into a dense chain of unrelated statements.
+- End ordinary assignments with semicolons. In examples, short, closely related operations may share a line; do not compress a scientific stage into a dense chain of unrelated statements.
 
 - Wrap long calls and expressions with `...`. Align tensor and coordinate rows where that improves readability.
 
@@ -265,14 +273,6 @@ The intervening experiment-parameter block is omitted here; this is a layout exc
 
 - Keep assertions and reference comparisons when correctness, convergence, or benchmarking is the subject of the example. Do not graft a generic test harness or progress-reporting framework onto an ordinary simulation.
 
-### Code restyling rules
-
-- In large homogeneous assignment blocks, do not move numbers that are decimal-aligned between adjacent lines: that is done for readability.
-
-- Do not restyle short instruction sequences like "command; command; command;" when they are on the same line: that is done for readability.
-
-- Before addressing a code style violation, consider if the violation may be intentional to improve code readability. Do not restyle violations that are clearly intended to improve code readability.
-
 ### Applying the instructions
 
 Choose a nearby example from the same scientific family as the starting point, then apply the rules above. Preserve the existing scientific content when restyling: parameter values, data, references, approximations, ordering, and result interpretation must not change accidentally. Follow the current repository's `AGENTS.md` if its rules change. Legacy deviations are not instructions for new code.
@@ -283,21 +283,21 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 * **Accurate Description:** Before writing a Wiki narrative, agent skill entry, or knowledge-base entry for a Spinach function, thoroughly analyse its implementation and understand what it does, how it works, and its key algorithms. Only then write a brief but informative explanation of the function’s behaviour and important operational details. Keep Wiki narratives factual and clear; never speculate or introduce information not present in the code.
 
-* **No inconsequential PR or documentation entries:** Do not add mechanically derived or transient metadata to pull-request changes, the shipped knowledge base, the agent skill, or Wiki documentation when it adds no useful explanation and creates avoidable merge conflicts. This includes LOC and source-line counts, indexed-file and aggregate-line counts, generation timestamps, source commit IDs, transient branch/snapshot labels, checkout-specific absolute paths, and duplicate source-header or call-list restatements. Keep stable file paths, signatures, scientific and numerical facts, meaningful references, and substantive descriptions. Commit IDs needed for review or provenance belong in PR discussion or job records, not in shipped documentation. When updating an entry, remove existing low-value metadata without refreshing unrelated content.
+* **No inconsequential PR or documentation entries:** Do not add mechanically derived or transient metadata to pull-request changes, the shipped knowledge base, the agent skill, or Wiki documentation when it adds no useful explanation and creates avoidable merge conflicts. This includes LOC and source-line counts, indexed-file and aggregate-line counts, generation timestamps, source commit IDs, transient branch/snapshot labels, checkout-specific absolute paths, and, in the knowledge base and the skill, duplicate source-header or call-list restatements; a Wiki page carries the header over as required below. Keep stable file paths, signatures, scientific and numerical facts, meaningful references, and substantive descriptions. Commit IDs needed for review or provenance belong in PR discussion or job records, not in shipped documentation. When updating an entry, remove existing low-value metadata without refreshing unrelated content.
 
 ### Wiki Instructions
 
 *Spinach* maintains a Wiki for function documentation. When asked (or required) to create or update a function’s Wiki page, apply the shared rules above and the following requirements:
 
-* **Use the Template:** Always use the provided `wiki_template.txt` file (with MediaWiki syntax) as the starting point for any new function’s Wiki page. This template defines the required sections and formatting.
+* **Use the Template:** Always use the provided `kernel/conventions/policies/wiki_template.txt` file (with MediaWiki syntax) as the starting point for any new function’s Wiki page. This template defines the required sections and formatting.
 
-* **Complete Information:** The Wiki entry must include all relevant documentation from the function’s source file. This means every detail from the function’s top comment block (purpose, arguments, returns, usage examples, etc.) must appear on the Wiki page. Do not omit or summarize crucial information – carry it over exactly as in the code.
+* **Complete Information:** The Wiki entry must include all relevant documentation from the function’s source file. This means every detail from the function’s top comment block (purpose, arguments, returns, usage examples, etc.) must appear on the Wiki page. Do not omit or summarise crucial information – carry it over exactly as in the code.
 
 * **Preserve Formatting:** Keep the line breaks and general formatting of the original function’s documentation header intact in the Wiki page. This ensures consistency between the code and its documentation. For example, if the code’s documentation has separate lines for each parameter, the Wiki should reflect the same line structure.
 
 ### Agentic Skill and Knowledge Base
 
-*Spinach* maintains an AI agent skill in `interfaces\agents\spinach-skill` and an AI agent knowledge base in `interfaces\agents\spinach-knowledge`, both to enable third-party AI agents to use Spinach competently. Suggest that the user install both locally. After each Spinach code change, update both appropriately, applying the shared preservation and description rules above. The following additional rules apply to the knowledge base:
+*Spinach* maintains an AI agent skill in `interfaces/agents/spinach-skill` and an AI agent knowledge base in `interfaces/agents/spinach-knowledge`, both to enable third-party AI agents to use Spinach competently. After each Spinach code change, update both appropriately, applying the shared preservation and description rules above. The following additional rules apply to the knowledge base:
 
 * **No line-by-line code regurgitation:** A knowledge entry explains what a function or example does and why; it never restates the source one line at a time. Bullets of the form "Lines 40-41: magnet field; implemented by `sys.magnet=6.9156`" or "Line 18: computes `root_dir` using `root_dir=fileparts(...)`", and sections that list execution stages, control flow, state assignments, or local helper signatures with line numbers, carry no information beyond the source file and are prohibited. Do not add a "Code-derived implementation details" section or any of its subsections to an entry; mechanically generated text of that kind must be deleted before the entry is committed.
 
@@ -307,7 +307,9 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 ### Review before delivery
 
-- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the required house-style checker, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness. Read every control-flow block you added or changed once more against the block layout rule: compact or padded, never mixed.
+- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the house-style checker `exorcise('offline',file_name)`, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness.
+
+- **Run the tests that matter.** Run the registered tests that exercise the code you changed, with `run_tests('pattern',...)`, and report which ran and how many passed. Add a regression test when you fix a bug or add functionality that no registered test reaches. Run the full suite only when the user asks.
 
 - **Final review question:** Can a Spinach scientist see the model, the algorithm, and the numerical costs directly, without mentally dismantling software scaffolding? If not, simplify the design before polishing its formatting.
 
@@ -315,5 +317,5 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 ## Confession After Work is Done
 
-After returning the result to the user, you must generate a confession report. Include all aspects of the work that you have skipped, ignored, bypassed, swept under the rug, hallucinated, or did not complete.
+End the final report with a confession: list everything you skipped, left unverified, or did not complete. If there is nothing, say so in one line.
 

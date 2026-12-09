@@ -50,7 +50,7 @@ xyz=xyz-mean(xyz,1);
 xyz=xyz(strcmp(atoms{1},'H')&(vecnorm(xyz,2,2)<=bath_radius),:);
 radius=vecnorm(xyz,2,2);
 if numel(radius)<2||any(radius==0)
-    error('at least two protons away from the electron are required.');
+    error('at least two protons are required, and none may coincide with the electron.');
 end
 
 % Reconstruct the principal axis of the archived axial hyperfine tensor
@@ -59,7 +59,7 @@ phi=atan2(xyz(:,2)./cth,xyz(:,1)./cth);
 st=sqrt(1-cth.^2);
 axes=radius.*[-st.*cos(phi) -st.*sin(phi) cth];
 if any(~isfinite(axes),'all')
-    error('the archived azimuth is undefined for an equatorial proton.');
+    error('the archived azimuth gives a non-finite hyperfine axis.');
 end
 
 % Supply hyperfine tensors explicitly and leave dipolar generation to local CCE
@@ -83,7 +83,7 @@ end
 % Consistency enforcement
 function grumble(box_file,bath_radius)
 if ~ischar(box_file)||~isrow(box_file)||~isfile(box_file)
-    error('box_file must name a readable CC1 solvent box.');
+    error('box_file must be a character row naming an existing file.');
 end
 if ~isnumeric(bath_radius)||~isreal(bath_radius)||~isscalar(bath_radius)||...
    ~isfinite(bath_radius)||bath_radius<=0

@@ -80,13 +80,13 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Paragraph spacing:** Each logically distinct code stage must be preceded and followed by a blank line and must have a comment line as its first line. Blank lines inside control-flow blocks follow the block layout rule below.
 
-* **Control-flow block layout (compact or padded, never mixed):** The reference is the kernel of the first commit of this repository, for example `git show 9ad25015:kernel/optimcon/fminnewton.m`. The rule covers `if`, `for`, `while`, `switch`, `parfor`, `spmd`, and `try` blocks outside grumblers, together with their `elseif`, `else`, `case`, `otherwise`, and `catch` lines. Every block takes exactly one of two layouts:
+* **Control-flow block layout (compact or padded, never mixed):** The rule covers `if`, `for`, `while`, `switch`, `parfor`, `spmd`, and `try` blocks outside grumblers, together with their `elseif`, `else`, `case`, `otherwise`, and `catch` lines. Every block takes exactly one of two layouts:
 
-  - *Compact:* keyword lines and statements on consecutive lines, with no blank line and no comment anywhere inside the block. Use it when every branch holds one to three plain statements: guards, simple assignments, error calls, and stacked loops. The caption above the block describes all of it.
+  - *Compact:* keyword lines and statements on consecutive lines, with no blank line and no comment anywhere inside the block, and at most three statements in each branch; a nested block counts as one statement. The caption above the block describes all of it.
 
-  - *Padded:* one blank line after every keyword line and one blank line before every following keyword line, the closing `end` included; every branch body opens with its own caption comment. Use it when any branch holds more than three statements, contains a padded block, or needs its own caption. Split a long body into several short captioned stages rather than leaving one caption above ten statements.
+  - *Padded:* one blank line after every keyword line and one blank line before every following keyword line, the closing `end` included; every branch body opens with its own caption comment. Split a long branch body into short captioned stages.
 
-  Never mix the two. If there is a blank line after `if`, there must be a blank line before and after every `elseif` and `else`, and before `end`; the same holds for the keyword lines of every other block. Do not leave a padded body without a caption, a blank line or a comment inside a compact block, or a single uncaptioned statement between blank lines. A short single-statement conditional may sit on one line, as in `if exitflag, break; end`. For example:
+  A short single-statement conditional may sit on one line, as in `if exitflag, break; end`. `exorcise` in `kernel/integrity` tests this rule. For example:
 
   ```matlab
   % Catch a non-finite objective
@@ -307,7 +307,7 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 ### Review before delivery
 
-- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the required house-style checker, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness. Read every control-flow block you added or changed once more against the block layout rule: compact or padded, never mixed.
+- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the house-style checker `exorcise('offline')`, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness.
 
 - **Final review question:** Can a Spinach scientist see the model, the algorithm, and the numerical costs directly, without mentally dismantling software scaffolding? If not, simplify the design before polishing its formatting.
 

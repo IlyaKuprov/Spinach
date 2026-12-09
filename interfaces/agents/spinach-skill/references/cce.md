@@ -195,3 +195,33 @@ Use `clexpn(spin_system,@hahn_echo,parameters,'labframe')` with `observed=1`, `t
 For a paper-scale benchmark, select the material example by figure rather than assuming a common output shape. The diamond NV and SiC clock examples return order-resolved echoes; the VO(TPP) example returns register energies and fields as well as the proton echo and times. The Finland and OX063 examples compute the published powder-averaged pair-approximation curves, not small-cluster orientation demonstrations. The corresponding knowledge entries distinguish archived input realisations from independently generated baths and document numerical discrepancies.
 
 Internal inspection of `spin_system.cce.pairs`: each unordered pair has a bare Cartesian tensor for graph scoring and a retained tensor for Hamiltonians. Read the retained tensor in ascending physical-ID order, transposing it for reversed sites; missing pairs have no coupling.
+
+### Local nearest-proton Carr–Purcell expansion
+
+For the secular solvent-box model of Jeschke (doi:10.5281/zenodo.24462323),
+use the restricted local expansion rather than a connected-graph cutoff:
+`[sys,inter]=lcce_solvent(box_file,20)`, `spin_system=create(sys,inter)`,
+then `spin_system=lcce_compile(spin_system,order,6)`. Distances are in
+Angstrom. Specify the available pool in `sys.parallel` before `create`.
+The importer retains the archived hyperfine tensor axes but leaves the
+proton geometry unchanged. For an independently specified system, supply
+the actual proton positions and the desired electron–proton tensors in
+Hz; set `sys.tols.prox_cutoff=0` to avoid pre-generating dipolar couplings.
+
+Call `[echo,local]=lcce_echo(spin_system,parameters)` for each field
+orientation, supplying only `orientation` (Spinach active ZYZ triple),
+`nloops` (ideal pi pulses), and `times` (increasing row of total seconds).
+Average the **completed** echo rows with the powder weights. `local` is
+optional: it contains raw nearest-cluster echoes assigned to the first
+generating proton. Bin those rows by that proton's radius, multiply within
+each bin, then powder-average each bin. The radial observable intentionally
+does not include overlap division or the otherwise missing cutoff pairs.
+
+This restricted path assumes one observed electron, an unpolarised proton
+bath, longitudinal hyperfine interactions, and secular proton point dipoles.
+Its family is the union of downward-closed nearest-neighbour clusters and
+all pairs within the chosen cutoff. Each requested order requires a fresh
+`lcce_compile`: lower-order local families need not equal the corresponding
+layers of a higher-order family. The ordinary `clexpn` protocol remains
+appropriate for general tensors, state preparation, dissipation, and
+conventional connected or partitioned families.

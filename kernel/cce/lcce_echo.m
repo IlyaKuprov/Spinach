@@ -31,7 +31,7 @@ function [echo,local]=lcce_echo(spin_system,parameters)
 % Check consistency
 grumble(spin_system,parameters);
 
-% Project all hyperfine and included nuclear dipolar tensors onto the field
+% Project the declared electron-proton tensors onto the field
 R=euler2dcm(parameters.orientation);
 axis=R(3,:).';
 xyz=vertcat(spin_system.inter.coordinates{2:end});
@@ -39,6 +39,8 @@ pairs=spin_system.inter.coupling.matrix;
 ids=sort(reshape(cell2mat(pairs(:,1:2)),[],2),2);
 hf=zeros(size(xyz,1),1);
 hf(ids(:,2)-1)=cellfun(@(x)axis.'*x*axis,pairs(:,3));
+
+% Compute the secular proton dipoles on the bonds needed by this family
 bonds=spin_system.lcce.bonds;
 delta=xyz(bonds(:,1),:)-xyz(bonds(:,2),:);
 dist=vecnorm(delta,2,2);
@@ -60,7 +62,7 @@ if nargout>1
     local=ones(size(xyz,1),numel(times));
 end
 
-% Evaluate pair rows in bounded batches of at most one MiB per real array
+% Target one MiB per real pair-by-time array, with at least one pair per batch
 rows=sites{2};
 weights=powers{2};
 block=max(1,floor(2^17/numel(times)));

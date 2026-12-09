@@ -13,9 +13,11 @@
 
 function result=test_lcce_echo()
 
-% Five collinear protons produce the overlapping triples 123, 234, and 345
+% Register the comparison with the independent projected CPMG experiment
 result=new_test_result('kernel/lcce_echo','Secular local Carr-Purcell expansion',...
                        'Check the local product and its raw centre attribution against native CPMG.');
+
+% Five collinear protons produce the overlapping triples 123, 234, and 345
 sys.magnet=0;
 sys.isotopes=[{'E'} repmat({'1H'},1,5)];
 sys.parallel={'processes',1};
@@ -28,6 +30,8 @@ inter.coupling.matrix=cell(6);
 for k=1:5
     inter.coupling.matrix{1,k+1}=diag([0 0 40000/k^2]);
 end
+
+% Check which proton first generated each distinct triple
 system=create(sys,inter);
 system=lcce_compile(system,3,3.5);
 result=test_close(result,'Unique centre attribution',system.lcce.centres,[1;3;4],0,0,...
@@ -41,6 +45,8 @@ for k=1:5
         inter.coupling.matrix{k+1,j+1}=coupling*diag([-1/2 -1/2 1])/(2*pi);
     end
 end
+
+% Prepare native laboratory-frame generators for the same pulse train
 native=create(sys,inter);
 p.times=[0 1e-6 3e-6 8e-6];
 p.orientation=[0 0 0];

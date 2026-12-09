@@ -63,11 +63,13 @@ parfor k=1:numel(weights)
         end
 
     end
+
+    % Add this orientation's complete shell products to the powder average
     powder=powder+weights(k)*shells;
 
 end
 
-% Normalise the cumulative log attenuation to the complete 20 Angstrom bath
+% Normalise to the summed log attenuation of the raw shell products
 cumulative=cumsum(log(powder./sum(weights)),1);
 profiles=cumulative./cumulative(end,:,:);
 

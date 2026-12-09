@@ -57,18 +57,20 @@ kfigure('Position',[100 100 1150 460]);
 tiledlayout(1,2,'TileSpacing','compact');
 for n=1:numel(pulses)
 
-    % The NMR assumption set retains SzIz hyperfine and secular proton dipoles
+    % Set the number of refocusing pulses for all time blocks
     parameters.nloops=pulses(n);
     echoes=cell(size(blocks));
     parfor k=1:numel(blocks)
 
-        % Evaluate all subsets, including the full bath, at these echo times
+        % Retain SzIz hyperfine and secular proton dipoles in every subset
         local=parameters;
         local.times=blocks{k};
         [~,details]=clexpn(spin_system,@cpmg_echo,local,'nmr');
         echoes{k}=reshape(real(details.reduction.by_order(:,:,2:10)),[],9);
 
     end
+
+    % Join the cumulative-order echoes in acquisition order
     curves=vertcat(echoes{:});
 
     % Compare the partial products with the exact and published echoes

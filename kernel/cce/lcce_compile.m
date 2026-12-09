@@ -20,6 +20,8 @@
 % once. Integer powers convert this product of irreducible factors into
 % a product of raw echoes; zero-power raw echoes are not needed.
 %
+% talos@spindynamics.org
+%
 % <https://spindynamics.org/wiki/index.php?title=lcce_compile.m>
 
 function spin_system=lcce_compile(spin_system,order,pair_cutoff)

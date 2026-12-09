@@ -12,6 +12,8 @@
 % tables stop at seven, and only AMBER CP-2 is computed at order eight.
 % The simulations cover all experimental times at 0.05 microsecond steps;
 % the decay panels show 0 to 25 microseconds, not the full RMSD interval.
+%
+% talos@spindynamics.org
 
 function lcce_glycerol_orders()
 

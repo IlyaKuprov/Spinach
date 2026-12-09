@@ -20,6 +20,8 @@
 % angles; away from the equator its unoriented axis is (x,y,-abs(z)).
 % All retained H sites are protons, independent of the solvent label.
 %
+% talos@spindynamics.org
+%
 % <https://spindynamics.org/wiki/index.php?title=lcce_solvent.m>
 
 function [sys,inter]=lcce_solvent(box_file,bath_radius)

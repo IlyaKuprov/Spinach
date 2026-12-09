@@ -13,6 +13,8 @@
 % the original sampling grid was not deposited.
 % Overlap corrections and extra pairs affect the total echo but are
 % not assigned to individual protons in this distance analysis.
+%
+% talos@spindynamics.org
 
 function lcce_glycerol_radial()
 

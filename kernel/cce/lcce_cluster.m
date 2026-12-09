@@ -18,6 +18,8 @@
 % spin inversion interchanges the branches and pairs opposite Iz sectors;
 % only one sector of each pair is required for the real, mixed-state echo.
 %
+% talos@spindynamics.org
+%
 % <https://spindynamics.org/wiki/index.php?title=lcce_cluster.m>
 
 function echo=lcce_cluster(hyperfine,dipolar,times,nloops)

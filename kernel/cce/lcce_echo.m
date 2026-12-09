@@ -22,6 +22,8 @@
 % for that time; nonzero small denominators are not clipped or replaced.
 % Average completed echoes over orientations, not the couplings.
 %
+% talos@spindynamics.org
+%
 % <https://spindynamics.org/wiki/index.php?title=lcce_echo.m>
 
 function [echo,local]=lcce_echo(spin_system,parameters)

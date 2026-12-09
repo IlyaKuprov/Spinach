@@ -13,6 +13,8 @@
 % Experimental RMSD is the deviation of that fit from the measured echo.
 % CHARMM (redistribution restricted) and ortho-terphenyl (OTP, coordinates
 % not deposited) are plotted as published values, not simulated here.
+%
+% talos@spindynamics.org
 
 function lcce_glycerol_pulses()
 

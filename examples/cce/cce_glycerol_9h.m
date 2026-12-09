@@ -12,6 +12,8 @@
 % doi:10.5281/zenodo.24462323.
 %
 % Calculation time: about four minutes on 64 process workers.
+%
+% talos@spindynamics.org
 
 function cce_glycerol_9h()
 

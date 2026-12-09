@@ -9,7 +9,7 @@
 %
 %    result - standard regression result structure
 %
-% <https://spindynamics.org/wiki/index.php?title=lcce_echo.m>
+% talos@spindynamics.org
 
 function result=test_lcce_echo()
 
@@ -97,4 +97,6 @@ result=test_true(result,'Reject imposed bath couplings',rejected,...
                  'The point-dipole local model must not silently discard other bath tensors.');
 
 end
+
+% #NWIKI
 

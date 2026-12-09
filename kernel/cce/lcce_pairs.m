@@ -19,6 +19,8 @@
 % a loss proportional to the square of a Chebyshev polynomial U_(n-1).
 % The two fully polarised states contribute unity.
 %
+% talos@spindynamics.org
+%
 % <https://spindynamics.org/wiki/index.php?title=lcce_pairs.m>
 
 function echo=lcce_pairs(detuning,dipolar,times,nloops)

@@ -315,5 +315,5 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 ## Confession After Work is Done
 
-After returning the result to the user, you must generate a confession report. Include all aspects of the work that you have skipped, ignored, bypassed, swept under the rug, hallucinated, or did not complete.
+End the final report with a confession: list everything you skipped, left unverified, or did not complete. If there is nothing, say so in one line.
 

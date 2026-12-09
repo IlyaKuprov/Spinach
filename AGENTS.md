@@ -76,7 +76,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Operator Spacing:** Never include spaces around arithmetic operators (`+`, `-`, `*`, etc.), logical operators (`==`, `>`, `<=`, etc.), or the assignment operator (`=`). Write expressions like `a=b+c*d` without spaces. Spaces used to separate or align entries in numerical arrays are not operator spacing.
 
-* **General Formatting:** When in doubt about formatting, mimic the existing code. Refer to functions in the `kernel` and `experiments` folders for the correct style and structure if unsure.
+* **General Formatting:** The rules in this file take precedence over existing code. Where this file is silent, mimic the existing code: refer to functions in the `kernel` and `experiments` folders for style and structure. Where existing code departs from a rule in this file, it is a legacy deviation, not an example to follow.
 
 * **Paragraph spacing:** Each logically distinct code stage must be preceded and followed by a blank line and must have a comment line as its first line. Blank lines inside control-flow blocks follow the block layout rule below.
 

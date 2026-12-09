@@ -1,8 +1,9 @@
 % Effect of one to five Carr-Purcell pi pulses on electron decoherence
 % in water/glycerol glass: Fig. 4 of G. Jeschke, Quantitative Simulation
 % of Dynamical Decoupling by Local Cluster Correlation Expansion,
-% doi:10.21203/rs.3.rs-11846201/v1. Boxes, powder grid, experimental
-% traces, and reference values are from doi:10.5281/zenodo.24462323.
+% doi:10.21203/rs.3.rs-11846201/v1. Solvent boxes, experimental traces,
+% and reference values are from doi:10.5281/zenodo.24462323. The 41-node
+% powder grid follows the quadrature specified in the archived scripts.
 % The importer follows the hyperfine axis convention of the author's scripts.
 %
 % AMBER and OPLS are simulated at LCCE-7. For CP-2 decay time only,

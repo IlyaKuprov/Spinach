@@ -1,15 +1,15 @@
-% Exploratory reconstruction of Fig. 1 in G. Jeschke,
-% doi:10.21203/rs.3.rs-11846201/v1. The AMBER coordinates are from
-% wg50_box_amber_annealed_50K.cc1 (doi:10.5281/zenodo.24462323).
-% Restricting all nine protons to 5--8 Angstrom from the all-atom
-% centroid selects site 22514 and its eight nearest shell neighbours.
+% Conventional CCE convergence for CP-2 and CP-5 echoes of a nine-proton
+% water/glycerol cluster (Fig. 1 of G. Jeschke, doi:10.21203/rs.3.rs-11846201/v1).
+% Neither the cluster nor the field direction was specified. The AMBER
+% candidate is the tightest neighbourhood in the 5-8 Angstrom shell about
+% the all-atom centroid: site 22514 and its eight nearest shell neighbours.
 %
-% The field's two angles were fitted to every 16th CP-2 CCE-2 point.
-% The CP-5 and full-cluster curves were not fitted. The geometry and
-% Hamiltonian parameters were not adjusted. This is an off-grid model
-% inference; the actual orientation used in Fig. 1 remains unconfirmed.
-% Dashed lines are archived full computations for each pulse count.
-% Dotted lines mark experimental Tdec and ten-percent decay times.
+% Only the two field angles were fitted, using every sixteenth CP-2 CCE-2
+% sample. The maximum differences from the published full-cluster echoes
+% (dashed; not fitted) are about 0.0014 for CP-2 and 0.00057 for CP-5.
+% Dotted lines mark the experimental integral and 10% decay times.
+% Coordinates and reference traces: J. Soetbeer and G. Jeschke,
+% doi:10.5281/zenodo.24462323.
 %
 % Calculation time: about four minutes on 64 process workers.
 
@@ -82,7 +82,7 @@ for n=1:numel(pulses)
     xlim([0 40]);
     kxlabel('Total echo time / $\mu$s');
     kylabel('Normalised echo amplitude');
-    ktitle(sprintf('CP-%d (AMBER angle estimate)',pulses(n)));
+    ktitle(sprintf('CP-%d (inferred cluster and field)',pulses(n)));
     if n==1
         klegend([("CCE-"+(1:8)) "AMBER full cluster" "Published full cluster"],...
                 'Location','southwest','NumColumns',2);

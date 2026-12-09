@@ -1,14 +1,15 @@
-% Carr-Purcell echoes of a nine-proton cluster in water/glycerol glass:
-% comparison with Fig. 1 of G. Jeschke, doi:10.21203/rs.3.rs-11846201/v1.
-% The OPLS coordinates are from wg50_box_opls_annealed_50K.cc1 in the
-% author's archive (doi:10.5281/zenodo.24462323). The electron is at the all-atom
-% centroid. Of the protons 5--8 Angstrom away, site 4604 and its eight
-% nearest neighbours minimise the sum of cubed intracluster distances.
+% Exploratory reconstruction of Fig. 1 in G. Jeschke,
+% doi:10.21203/rs.3.rs-11846201/v1. The AMBER coordinates are from
+% wg50_box_amber_annealed_50K.cc1 (doi:10.5281/zenodo.24462323).
+% Restricting all nine protons to 5--8 Angstrom from the all-atom
+% centroid selects site 22514 and its eight nearest shell neighbours.
 %
-% The field has polar angles (67.5,180) degrees in the box frame. This is
-% a candidate, not an identification: the paper does not specify the box
-% or orientation. Dashed curves show the archived exact computations for
-% comparison. Dotted lines mark the experimental decay times.
+% The field's two angles were fitted to every 16th CP-2 CCE-2 point.
+% The CP-5 and full-cluster curves were not fitted. The geometry and
+% Hamiltonian parameters were not adjusted. This is an off-grid model
+% inference; the actual orientation used in Fig. 1 remains unconfirmed.
+% Dashed lines are archived full computations for each pulse count.
+% Dotted lines mark experimental Tdec and ten-percent decay times.
 %
 % Calculation time: about four minutes on 64 process workers.
 
@@ -35,7 +36,7 @@ spin_system=create(sys,inter);
 % High-field electron coherence and ideal refocusing on the total-time axis
 parameters.observed=1;
 parameters.transition=struct('spins',1,'ms',[1/2 -1/2]);
-parameters.orientation=deg2rad([0 67.5 0]);
+parameters.orientation=deg2rad([0 -37.89182544 -0.45902059]);
 parameters.cce.approximation='projected';
 parameters.cce.order=9;
 times=linspace(0,40e-6,1024);
@@ -81,9 +82,9 @@ for n=1:numel(pulses)
     xlim([0 40]);
     kxlabel('Total echo time / $\mu$s');
     kylabel('Normalised echo amplitude');
-    ktitle(sprintf('CP-%d (OPLS candidate)',pulses(n)));
+    ktitle(sprintf('CP-%d (AMBER angle estimate)',pulses(n)));
     if n==1
-        klegend([("CCE-"+(1:8)) "OPLS full cluster" "Published full cluster"],...
+        klegend([("CCE-"+(1:8)) "AMBER full cluster" "Published full cluster"],...
                 'Location','southwest','NumColumns',2);
     end
 

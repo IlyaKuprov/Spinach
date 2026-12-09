@@ -5,10 +5,16 @@
 %
 % Parameters:
 %
-%    hyperfine - column of longitudinal hyperfine couplings in rad/s
-%    dipolar   - symmetric matrix of Dzz values in rad/s, zero diagonal
-%    times     - row of total echo times in seconds
-%    nloops    - number of ideal pi pulses, at (k-1/2)*T/nloops
+%    hyperfine - n-by-1 longitudinal hyperfine couplings in rad/s,
+%                for two to eight protons
+%
+%    dipolar   - n-by-n symmetric matrix of Dzz values in rad/s,
+%                with zero diagonal
+%
+%    times     - row of nonnegative total echo times in seconds
+%
+%    nloops    - positive integer number of ideal pi pulses,
+%                at (k-1/2)*T/nloops for total echo time T
 %
 % Outputs:
 %

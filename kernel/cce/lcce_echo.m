@@ -6,13 +6,18 @@
 % Parameters:
 %
 %    spin_system - output of lcce_compile()
-%    parameters.orientation - Spinach active ZYZ Euler triple in radians
-%    parameters.times       - row of increasing total echo times (seconds)
+%
+%    parameters.orientation - 1-by-3 active ZYZ Euler angles in radians
+%
+%    parameters.times       - strictly increasing row of nonnegative
+%                             total echo times in seconds
+%
 %    parameters.nloops      - positive integer number of ideal pi pulses
 %
 % Outputs:
 %
 %    echo  - row of normalised real echoes, including overlap corrections
+%
 %    local - proton-by-time array of raw nearest-cluster echoes (optional);
 %            duplicate centres have unit rows. Bin these raw contributions
 %            by the distance of the generating proton for distance analysis.

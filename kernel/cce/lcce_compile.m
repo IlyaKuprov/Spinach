@@ -6,10 +6,15 @@
 % Parameters:
 %
 %    spin_system - create() output: one electron followed by protons in
-%                  file order, positions in Angstrom. Set prox_cutoff=0;
-%                  declare electron-proton hyperfine tensors explicitly.
-%    order       - size of each nearest-proton neighbourhood, 2..8
-%    pair_cutoff - inclusive proton-proton distance cutoff in Angstrom
+%                  file order, positions in Angstrom, common proton Zeeman
+%                  tensor, and no relaxation or exchange. Set prox_cutoff=0;
+%                  supply only the electron-proton coupling tensors.
+%
+%    order       - integer size of each nearest-proton neighbourhood, 2..8,
+%                  no larger than the proton count
+%
+%    pair_cutoff - positive scalar proton-proton cutoff in Angstrom,
+%                  inclusive
 %
 % Outputs:
 %

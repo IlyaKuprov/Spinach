@@ -1,7 +1,9 @@
 % Test: kernel/lcce_echo | Secular local Carr-Purcell expansion
 % Compare nearest-neighbour clusters, shared correlations, one missing
 % short pair, and uncorrected radial factors with independent native
-% projected CPMG calculations. Syntax:
+% projected CPMG calculations. Echoes are compared in the vector 2-norm,
+% with absolute and relative tolerances of 5e-13 and a unit floor on the
+% reference norm. Syntax:
 %
 %                      result=test_lcce_echo()
 %

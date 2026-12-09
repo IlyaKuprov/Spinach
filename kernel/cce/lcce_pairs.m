@@ -6,9 +6,12 @@
 % Parameters:
 %
 %     detuning - column of hyperfine differences (rad/s)
+%
 %     dipolar  - matching column of secular dipolar couplings (rad/s)
-%     times    - row of total echo times (seconds)
-%     nloops   - number of equally spaced ideal refocusing pulses
+%
+%     times    - row of nonnegative total echo times (seconds)
+%
+%     nloops   - positive integer number of equally spaced ideal pi pulses
 %
 % Outputs:
 %

@@ -6,13 +6,16 @@
 %
 % Parameters:
 %
-%    box_file    - CC1 text file, atom count followed by element and
-%                  Cartesian x,y,z coordinates in Angstrom
-%    bath_radius - inclusive electron-proton cutoff in Angstrom
+%    box_file    - character row naming a CC1 file: atom count followed
+%                  by element symbols and Cartesian coordinates in Angstrom
+%
+%    bath_radius - positive scalar electron-proton cutoff in Angstrom,
+%                  inclusive
 %
 % Outputs:
 %
-%    sys, inter  - Spinach input structures for create() and lcce_compile()
+%    sys, inter  - input structures for create(); pass the constructed
+%                  spin system to lcce_compile()
 %
 % The electron sits at the arithmetic mean of all atom positions. Keep
 % the actual proton coordinates for internuclear interactions. Only for

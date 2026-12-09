@@ -121,6 +121,14 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Function header compactness:** Do not turn function headers into modification logs and warning lists. A condition that can be tested from the inputs belongs in the grumbler; a caveat that cannot be tested stays in the header as a short `Note:`, as in existing headers.
 
+### Code restyling rules
+
+- In large homogeneous assignment blocks, do not move numbers that are decimal-aligned between adjacent lines: that is done for readability.
+
+- Do not restyle short instruction sequences like "command; command; command;" when they are on the same line: that is done for readability.
+
+- Before addressing a code style violation, consider if the violation may be intentional to improve code readability. Do not restyle violations that are clearly intended to improve code readability.
+
 ## Spinach Kernel Coding Elegance
 
 Keep the scientific model, algorithm, and numerical costs directly readable. Apply these rules alongside the programming style above; retain established API behaviour. Read this section before writing or refactoring a Spinach function, and apply the final review before delivery. If the functionality being requested already exists in Spinach in some form, draw the user's attention to that before proceeding.
@@ -264,14 +272,6 @@ The intervening experiment-parameter block is omitted here; this is a layout exc
 - Use a concise `disp` or `report` for quantities that are better reported numerically. Save a figure, waveform, or data file when it is part of the demonstrated workflow, not as automatic reporting boilerplate.
 
 - Keep assertions and reference comparisons when correctness, convergence, or benchmarking is the subject of the example. Do not graft a generic test harness or progress-reporting framework onto an ordinary simulation.
-
-### Code restyling rules
-
-- In large homogeneous assignment blocks, do not move numbers that are decimal-aligned between adjacent lines: that is done for readability.
-
-- Do not restyle short instruction sequences like "command; command; command;" when they are on the same line: that is done for readability.
-
-- Before addressing a code style violation, consider if the violation may be intentional to improve code readability. Do not restyle violations that are clearly intended to improve code readability.
 
 ### Applying the instructions
 

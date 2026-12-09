@@ -513,12 +513,20 @@ function [bad_line,complaint]=block_layout(content)
 flow_words={'if','for','parfor','while','switch','try','spmd'};
 branch_words={'elseif','else','case','otherwise','catch'};
 
-% Locate blank lines, captions, comments other than directives, and statement starts
+% Locate blank lines, captions, and comments other than directives
 [code_lines,tails]=cellfun(@strip_strings_and_comments,content,'UniformOutput',false);
 blank=cellfun(@isempty,strtrim(content));
 caption=startsWith(strtrim(content),'%');
 remark=~cellfun(@isempty,regexp(tails,'^%(?!\s*#)','once'));
-carried=[false; contains(code_lines(1:(end-1)),'...')];
+
+% Find the lines that continue an ellipsis or an open array from the line above
+carried=false(size(content));
+unclosed=0;
+for m=2:numel(content)
+    row=regexprep(code_lines{m-1},'\.\.\..*$','');
+    unclosed=max(unclosed+nnz(ismember(row,'[{'))-nnz(ismember(row,']}')),0);
+    carried(m)=(unclosed>0)||contains(code_lines{m-1},'...');
+end
 starts=find((~cellfun(@isempty,strtrim(code_lines)))&(~carried))';
 
 % Start with a clean verdict and an empty block stack

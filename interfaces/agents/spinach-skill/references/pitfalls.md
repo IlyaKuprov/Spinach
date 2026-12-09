@@ -139,6 +139,7 @@ Requesting a relaxation theory pulls in its own required fields:
 | `relaxation destination must be specified in inter.equilibrium variable.` | `'zero'`, `'IME'`, or `'dibari'`. |
 | `inter.temperature is required when relaxation has a target.` | Set the temperature in kelvin. |
 | `R1 and R2 rates must be specified with extended T1,T2 relaxation theory.` | Set `inter.r1_rates`, `inter.r2_rates` in Hz. |
+| `inter.r1_rates may only be specified with T1,T2 relaxation theory.` | Add `'t1_t2'` to `inter.relaxation`, or remove the field; the same rule exists for `inter.r2_rates`. |
 
 Physics-guard errors in the same area mean the model is invalid, not that a
 field is missing: `T1,2>>tau_c validity condition violation in Redfield
@@ -313,6 +314,11 @@ Run every unattended simulation through this pattern:
    term with its coefficient in Hz, the basis dimension before and after
    reduction, and every `WARNING` default. Most silent wrong-result traps
    above are visible in this narration before the spectrum is ever plotted.
+
+`create` closes every open file on the client and reseeds the random number
+generator from the clock. Open log and result files after `create`, or write
+them at the end of the script; a file identifier obtained earlier is no
+longer valid. Set a reproducibility seed after the last `create` call.
 
 If the script must plot, headless rendering needs
 `set(0,'DefaultFigureVisible','off')`, `opengl('save','software')`, and

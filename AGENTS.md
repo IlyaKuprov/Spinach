@@ -8,7 +8,7 @@
 
 ### Scope, Accuracy, and Communication
 
-* **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. Before finishing, double-check the output against every user instruction and the guidelines above, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality.
+* **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. When nobody can answer, as in an unattended run, take the most conservative reading, state the assumption at the top of the report, and carry on. Before finishing, double-check the output against every user instruction and the guidelines above, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality.
 
 * **No Hallucinations, no Lies, no Errors:** You must not lie and must not fabricate information, code, or documentation. All content you generate must be accurate and supported by the *Spinach* codebase, *Matlab* documentation, cited literature, or user instructions. If you are unsure about something, refer to the existing code or ask the user for clarification.
 
@@ -131,7 +131,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 ## Spinach Kernel Coding Elegance
 
-Keep the scientific model, algorithm, and numerical costs directly readable. Apply these rules alongside the programming style above; retain established API behaviour. Read this section before writing or refactoring a Spinach function, and apply the final review before delivery. If the functionality being requested already exists in Spinach in some form, draw the user's attention to that before proceeding.
+Keep the scientific model, algorithm, and numerical costs directly readable. Apply these rules alongside the programming style above; retain established API behaviour. Read this section before writing or refactoring a Spinach function, and apply the final review before delivery. If the functionality being requested already exists in Spinach in some form, draw the user's attention to that before proceeding; in an unattended run, use the existing functionality and say so in the report.
 
 ### Write the calculation, not a framework
 

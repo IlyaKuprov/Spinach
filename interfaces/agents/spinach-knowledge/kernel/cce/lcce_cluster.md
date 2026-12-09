@@ -3,10 +3,11 @@
 `kernel/cce/lcce_cluster.m` uses only the two electron-Sz branches:
 the bath generator has an IzIz diagonal and magnetisation-conserving
 flip-flops of amplitude −Dzz/4; switching branch flips the longitudinal
-hyperfine field. Each total-proton-Iz sector is diagonalised just once per
-branch for a complete time grid. Global spin inversion pairs the nonzero
-opposite magnetisation sectors with equal real traces. Fully polarised
-sectors have no echo loss.
+hyperfine field. An isolated pair uses the analytical flip-flop result.
+For larger clusters, global spin inversion gives equal real traces in
+opposite magnetisation sectors. Only one of each such pair, and the zero
+sector when present, needs diagonalisation once per branch for the whole
+time grid. Fully polarised sectors have no echo loss and are skipped.
 
 One Hahn cell is the product of the two conditional half-interval
 propagators. They are complex symmetric here, so the reversed cell is the

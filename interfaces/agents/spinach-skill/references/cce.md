@@ -158,8 +158,6 @@ The legacy entry points `cce`, `cce_bath`, `cce_cluster`, `cce_master`, `cce_noi
 
 ## Source-pinned physical fixtures
 
-For a high-field electron/proton Carr–Purcell train with longitudinal hyperfine coupling and secular proton flip-flops, use the `'nmr'` assumptions in `clexpn`, `@cpmg_echo`, and the **total** echo durations. In `cce_glycerol_9h` the complete nine-proton graph gives all 511 nonempty subsets. An order-nine calculation yields the cumulative prefixes in `diagnostics.reduction.by_order(:,:,order+1)`; only the last is the exact result for this candidate bath.
-
 Use [sys,inter,fixture]=cce_fixture('nv_four_c13','6f7282b6') for the fixed four-13C NV input dataset. It supplies full physical tensors, source metadata, coordinates as metadata, and the original 41-point total-time row through 0.5 ms. Apply observed-Sz projection explicitly in the example; select the transition, bath state, order, numerical policy, and execution resources separately. Do not replace this fixed bath with an isotope-abundance sample or shorten its grid when reproducing the fixture.
 
 ## Removed input ownership
@@ -198,32 +196,43 @@ For a paper-scale benchmark, select the material example by figure rather than a
 
 Internal inspection of `spin_system.cce.pairs`: each unordered pair has a bare Cartesian tensor for graph scoring and a retained tensor for Hamiltonians. Read the retained tensor in ascending physical-ID order, transposing it for reversed sites; missing pairs have no coupling.
 
-### Local nearest-proton Carr–Purcell expansion
+## Carr–Purcell echoes in water/glycerol
 
-For the secular solvent-box model of Jeschke (doi:10.5281/zenodo.24462323),
-use the restricted local expansion rather than a connected-graph cutoff:
-`[sys,inter]=lcce_solvent(box_file,20)`, `spin_system=create(sys,inter)`,
-then `spin_system=lcce_compile(spin_system,order,6)`. Distances are in
-Angstrom. Specify the available pool in `sys.parallel` before `create`.
-The importer retains the archived hyperfine tensor axes but leaves the
-proton geometry unchanged. For an independently specified system, supply
-the actual proton positions and the desired electron–proton tensors in
-Hz; set `sys.tols.prox_cutoff=0` to avoid pre-generating dipolar couplings.
+Distinguish the two expansions in [Jeschke’s study](https://doi.org/10.21203/rs.3.rs-11846201/v1).
+For conventional CCE on a high-field electron/proton cluster, use `clexpn`
+with `@cpmg_echo`, `'nmr'` assumptions (longitudinal hyperfine coupling and
+secular proton flip-flops), and **total** echo durations. In `cce_glycerol_9h`
+the complete nine-proton graph gives all 511 nonempty subsets. An order-nine
+calculation supplies every cumulative order in
+`diagnostics.reduction.by_order(:,:,order+1)`; the ninth is exact for the
+inferred cluster and field, not proof that they were used in the paper.
 
-Call `[echo,local]=lcce_echo(spin_system,parameters)` for each field
-orientation, supplying only `orientation` (Spinach active ZYZ triple),
-`nloops` (ideal pi pulses), and `times` (increasing row of total seconds).
-Average the **completed** echo rows with the powder weights. `local` is
-optional: it contains raw nearest-cluster echoes assigned to the first
-generating proton. Bin those rows by that proton's radius, multiply within
-each bin, then powder-average each bin. The radial observable intentionally
-does not include overlap division or the otherwise missing cutoff pairs.
+For local CCE on a [deposited solvent box](https://doi.org/10.5281/zenodo.24462323),
+use `[sys,inter]=lcce_solvent(box_file,20)`, set `sys.parallel`, then call
+`spin_system=create(sys,inter)`. The importer follows the archived hyperfine
+axis convention without moving the protons. For an independently specified
+system, supply the proton coordinates and electron–proton tensors (Hz), and
+set `sys.tols.prox_cutoff=0` to prevent dipolar network generation.
 
-This restricted path assumes one observed electron, an unpolarised proton
-bath, longitudinal hyperfine interactions, and secular proton point dipoles.
-Its family is the union of downward-closed nearest-neighbour clusters and
-all pairs within the chosen cutoff. Each requested order requires a fresh
-`lcce_compile`: lower-order local families need not equal the corresponding
-layers of a higher-order family. The ordinary `clexpn` protocol remains
-appropriate for general tensors, state preparation, dissipation, and
-conventional connected or partitioned families.
+`spin_system=lcce_compile(spin_system,order,6)` takes every subset of each
+nearest-proton neighbourhood and adds otherwise missing pairs within 6 Å;
+the bath radius and pair cutoff are both in Å. Compile each order separately:
+the lower layers of a larger neighbourhood are not the lower-order local
+expansion. This model assumes one electron, an unpolarised proton bath,
+longitudinal hyperfine interactions, and secular proton point dipoles.
+Use ordinary `clexpn` for general tensors, state preparation, dissipation,
+or conventional connected or partitioned families.
+
+Call `[echo,local]=lcce_echo(spin_system,parameters)` for each orientation,
+with only `orientation` (active ZYZ Euler triple in radians), `nloops`
+(number of ideal pi pulses), and `times` (increasing row of total durations
+in seconds). Average the **completed** echoes with the powder weights.
+For RMSD, interpolate the powder echo onto every measured time: the 25 µs
+display window in `lcce_glycerol_orders` is shorter than either trace.
+
+Request `local` only for the distance observable. In `lcce_glycerol_radial`,
+the first proton to generate each distinct neighbourhood owns its raw echo.
+Multiply the raw echoes within each proton-radius shell, then powder-average
+the shell products. Normalise their cumulative log attenuation by its value
+at the last shell, **not** by the overlap-corrected total echo: neither overlap
+division nor the otherwise missing cutoff pairs belong to a radius shell.

@@ -8,7 +8,7 @@
 
 ### Scope, Accuracy, and Communication
 
-* **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. When nobody can answer, as in an unattended run, take the most conservative reading, state the assumption at the top of the report, and carry on. Before finishing, double-check the output against every user instruction and the guidelines above, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality.
+* **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. When nobody can answer, as in an unattended run, take the most conservative reading, state the assumption at the top of the report, and carry on. Before finishing, double-check the output against every user instruction and the guidelines in this file, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality.
 
 * **No Hallucinations, no Lies, no Errors:** You must not lie and must not fabricate information, code, or documentation. All content you generate must be accurate and supported by the *Spinach* codebase, *Matlab* documentation, cited literature, or user instructions. If you are unsure about something, refer to the existing code or ask the user for clarification.
 
@@ -289,7 +289,7 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 *Spinach* maintains a Wiki for function documentation. When asked (or required) to create or update a function’s Wiki page, apply the shared rules above and the following requirements:
 
-* **Use the Template:** Always use the provided `wiki_template.txt` file (with MediaWiki syntax) as the starting point for any new function’s Wiki page. This template defines the required sections and formatting.
+* **Use the Template:** Always use the provided `kernel/conventions/policies/wiki_template.txt` file (with MediaWiki syntax) as the starting point for any new function’s Wiki page. This template defines the required sections and formatting.
 
 * **Complete Information:** The Wiki entry must include all relevant documentation from the function’s source file. This means every detail from the function’s top comment block (purpose, arguments, returns, usage examples, etc.) must appear on the Wiki page. Do not omit or summarise crucial information – carry it over exactly as in the code.
 
@@ -297,7 +297,7 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 ### Agentic Skill and Knowledge Base
 
-*Spinach* maintains an AI agent skill in `interfaces\agents\spinach-skill` and an AI agent knowledge base in `interfaces\agents\spinach-knowledge`, both to enable third-party AI agents to use Spinach competently. After each Spinach code change, update both appropriately, applying the shared preservation and description rules above. The following additional rules apply to the knowledge base:
+*Spinach* maintains an AI agent skill in `interfaces/agents/spinach-skill` and an AI agent knowledge base in `interfaces/agents/spinach-knowledge`, both to enable third-party AI agents to use Spinach competently. After each Spinach code change, update both appropriately, applying the shared preservation and description rules above. The following additional rules apply to the knowledge base:
 
 * **No line-by-line code regurgitation:** A knowledge entry explains what a function or example does and why; it never restates the source one line at a time. Bullets of the form "Lines 40-41: magnet field; implemented by `sys.magnet=6.9156`" or "Line 18: computes `root_dir` using `root_dir=fileparts(...)`", and sections that list execution stages, control flow, state assignments, or local helper signatures with line numbers, carry no information beyond the source file and are prohibited. Do not add a "Code-derived implementation details" section or any of its subsections to an entry; mechanically generated text of that kind must be deleted before the entry is committed.
 

@@ -111,7 +111,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
   end
   ```
 
-* **Semicolon ends the line:** When writing new code outside examples, a new line after a semicolon is mandatory. One exception is the one-line conditional of the block layout rule above. Another is data plotting blocks, where one-word commands like `kgrid` may be placed after a semicolon that terminates the preceding command to get more compact and visually elegant code. 
+* **Semicolon ends the line:** When writing new code outside examples, a new line after a semicolon is mandatory. One exception is the one-line conditional of the block layout rule above. Another is data plotting blocks, where one-word commands like `kgrid` may be placed after a semicolon that terminates the preceding command to get more compact and visually elegant code.
 
 ### Comments and Function Headers
 
@@ -283,7 +283,7 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 * **Accurate Description:** Before writing a Wiki narrative, agent skill entry, or knowledge-base entry for a Spinach function, thoroughly analyse its implementation and understand what it does, how it works, and its key algorithms. Only then write a brief but informative explanation of the function’s behaviour and important operational details. Keep Wiki narratives factual and clear; never speculate or introduce information not present in the code.
 
-* **No inconsequential PR or documentation entries:** Do not add mechanically derived or transient metadata to pull-request changes, the shipped knowledge base, the agent skill, or Wiki documentation when it adds no useful explanation and creates avoidable merge conflicts. This includes LOC and source-line counts, indexed-file and aggregate-line counts, generation timestamps, source commit IDs, transient branch/snapshot labels, checkout-specific absolute paths, and duplicate source-header or call-list restatements. Keep stable file paths, signatures, scientific and numerical facts, meaningful references, and substantive descriptions. Commit IDs needed for review or provenance belong in PR discussion or job records, not in shipped documentation. When updating an entry, remove existing low-value metadata without refreshing unrelated content.
+* **No inconsequential PR or documentation entries:** Do not add mechanically derived or transient metadata to pull-request changes, the shipped knowledge base, the agent skill, or Wiki documentation when it adds no useful explanation and creates avoidable merge conflicts. This includes LOC and source-line counts, indexed-file and aggregate-line counts, generation timestamps, source commit IDs, transient branch/snapshot labels, checkout-specific absolute paths, and, in the knowledge base and the skill, duplicate source-header or call-list restatements; a Wiki page carries the header over as required below. Keep stable file paths, signatures, scientific and numerical facts, meaningful references, and substantive descriptions. Commit IDs needed for review or provenance belong in PR discussion or job records, not in shipped documentation. When updating an entry, remove existing low-value metadata without refreshing unrelated content.
 
 ### Wiki Instructions
 

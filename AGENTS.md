@@ -82,7 +82,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Control-flow block layout (compact or padded, never mixed):** The rule covers `if`, `for`, `while`, `switch`, `parfor`, `spmd`, and `try` blocks outside grumblers, together with their `elseif`, `else`, `case`, `otherwise`, and `catch` lines. Every block takes exactly one of two layouts:
 
-  - *Compact:* keyword lines and statements on consecutive lines, with no blank line and no comment anywhere inside the block, and at most three statements in each branch; a nested block counts as one statement. The caption above the block describes all of it.
+  - *Compact:* keyword lines and statements on consecutive lines, with no blank line and no comment anywhere inside the block, directives such as `%#ok` excepted, and at most three statements in each branch; a nested block counts as one statement, and statements that share a line count separately. The caption above the block describes all of it.
 
   - *Padded:* one blank line after every keyword line and one blank line before every following keyword line, the closing `end` included; every branch body opens with its own caption comment. Split a long branch body into short captioned stages.
 

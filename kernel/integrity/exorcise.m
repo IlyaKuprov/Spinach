@@ -234,6 +234,8 @@ for k=1:numel(mfiles)
         
         % Check that the documentation page exists on the Wiki
         if strcmp(mode,'online')&&(~wiki_ex)
+
+            % Ask the Wiki for the page
             wiki_options=weboptions('ContentType','text','Timeout',Inf,...
                                     'UserAgent','spinach_exorcism_module');
             try
@@ -242,7 +244,10 @@ for k=1:numel(mfiles)
                 edit(file_name); web(wiki_address,'-browser');
                 error('documentation page missing from the wiki');
             end
-            pause(0.25); % do not make too many requests all at once
+
+            % Do not make too many requests all at once
+            pause(0.25);
+
         end
         
         % Check that norms specify type explicitly
@@ -424,8 +429,8 @@ code_line=lower(strip_strings_and_comments(line_text));
     'start','end','match');
 end
 
-% Remove string literals and comments from a line, keeping transposes
-function code_line=strip_strings_and_comments(line_text)
+% Split a line into code without string literals and its comment
+function [code_line,tail_text]=strip_strings_and_comments(line_text)
 code_chars=[]; quote=''; n=1;
 while n<=numel(line_text)
     if ~isempty(quote)
@@ -455,6 +460,7 @@ while n<=numel(line_text)
     end
 end
 code_line=char(code_chars);
+tail_text=line_text(n:end);
 end
 
 % Decide whether an "end" token closes a code block
@@ -507,10 +513,11 @@ function [bad_line,complaint]=block_layout(content)
 flow_words={'if','for','parfor','while','switch','try','spmd'};
 branch_words={'elseif','else','case','otherwise','catch'};
 
-% Locate blank lines, comment lines, and statement starts
-code_lines=cellfun(@strip_strings_and_comments,content,'UniformOutput',false);
+% Locate blank lines, captions, comments other than directives, and statement starts
+[code_lines,tails]=cellfun(@strip_strings_and_comments,content,'UniformOutput',false);
 blank=cellfun(@isempty,strtrim(content));
-remark=startsWith(strtrim(content),'%');
+caption=startsWith(strtrim(content),'%');
+remark=~cellfun(@isempty,regexp(tails,'^%(?!\s*#)','once'));
 carried=[false; contains(code_lines(1:(end-1)),'...')];
 starts=find((~cellfun(@isempty,strtrim(code_lines)))&(~carried))';
 
@@ -539,6 +546,12 @@ for first_line=starts
         end
     end
 
+    % Count the statements outside brackets that share these lines
+    joined=strjoin(regexprep(code_lines(first_line:last_line)','\.\.\..*$',''),' ');
+    depth=cumsum(ismember(joined,'([{')-ismember(joined,')]}'));
+    joined(depth>0)=' ';
+    n_parts=max(nnz(~cellfun(@isempty,strtrim(strsplit(joined,{';',','})))),1);
+
     % Close, divide, or open a block, or count a statement
     head=regexp(strtrim(code_lines{first_line}),'^[A-Za-z_]\w*','match','once');
     if strcmp(head,'end')
@@ -549,7 +562,7 @@ for first_line=starts
             % Judge the block unless it sits in the grumbler
             stack(end).marks=[stack(end).marks; first_line last_line];
             if ismember(stack(end).kind,flow_words)&&(~ismember('grumble',{stack.kind}))
-                [bad_line,complaint]=judge_block(blank,remark,stack(end).marks,stack(end).counts);
+                [bad_line,complaint]=judge_block(blank,caption,remark,stack(end).marks,stack(end).counts);
             end
 
             % Stop at the first offender, otherwise drop the block
@@ -577,8 +590,9 @@ for first_line=starts
 
     elseif ~isempty(stack)
 
-        % Count an ordinary statement in the current branch
-        stack(end).counts(end)=stack(end).counts(end)+1;
+        % Count the statements, taking a one-line block as one
+        if ismember(head,flow_words), n_parts=1; end
+        stack(end).counts(end)=stack(end).counts(end)+n_parts;
 
     end
 
@@ -587,7 +601,7 @@ end
 end
 
 % Judge one block against the compact and the padded layouts
-function [bad_line,complaint]=judge_block(blank,remark,marks,counts)
+function [bad_line,complaint]=judge_block(blank,caption,remark,marks,counts)
 
 % Look after every keyword line but the last and before every one but the first
 padded=[blank(marks(1:(end-1),2)+1); blank(marks(2:end,1)-1)];
@@ -622,7 +636,7 @@ elseif all(padded)
         opening=body(find(~blank(body),1));
 
         % Complain when it is not a comment
-        if (~isempty(opening))&&(~remark(opening))
+        if (~isempty(opening))&&(~caption(opening))
             bad_line=opening;
             complaint='padded block branch without a caption comment';
             return;

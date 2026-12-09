@@ -133,7 +133,7 @@ Keep the scientific model, algorithm, and numerical costs directly readable. App
 
 - **Use direct data flow.** Arrange the body in dependency order, with one conceptually distinct operation per captioned block. Prefer ordinary matrices, arrays, cells, and existing Spinach structures. Do not introduce a class, dispatcher framework, configuration parser, or mutable cache for a routine calculation.
 
-- **Abstract scientific reuse, not typing effort.** Do not force distinct physical cases through a more complicated universal mechanism merely to eliminate repeated lines.
+- **Abstract scientific reuse, not typing effort.** Do not force distinct physical cases through a more complicated universal mechanism merely to eliminate repeated lines. When cases share their numerical core, such as the same solver or propagation, feed that core from a short case-specific paragraph in the existing function; write a separate path only where the mathematics itself differs.
 
 - **Do not make ugly penny-pinching edits.** It is acceptable to incur small additional computational costs if that produces more elegant and compact code.
 

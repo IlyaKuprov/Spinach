@@ -119,7 +119,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Function Documentation Header:** Every function file must begin with a documentation comment block that describes the function’s purpose and, where applicable, its usage syntax, input parameters, and outputs. For non-example functions, format this documentation header exactly as seen in the `kernel` and `experiments` directories, and do not omit any expected sections. For examples, follow the Spinach example coding style below; no-argument, no-output demonstrations must not acquire empty library-style `Inputs`, `Outputs`, or `Syntax` sections. Helper functions should have a one-line comment above their signature with a description of what they do. Preserve existing author attribution.
 
-* **Function header compactness:** Do not turn function headers into modification logs and warning lists. Warnings belong in grumblers.
+* **Function header compactness:** Do not turn function headers into modification logs and warning lists. A condition that can be tested from the inputs belongs in the grumbler; a caveat that cannot be tested stays in the header as a short `Note:`, as in existing headers.
 
 ## Spinach Kernel Coding Elegance
 

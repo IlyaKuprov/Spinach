@@ -111,7 +111,7 @@ All code contributions must follow *Spinach*’s existing coding style and struc
   end
   ```
 
-* **Semicolon ends the line:** When writing new code, a new line after a semicolon is mandatory. One exception is the one-line conditional of the block layout rule above. Another is data plotting blocks, where one-word commands like `kgrid` may be placed after a semicolon that terminates the preceding command to get more compact and visually elegant code. 
+* **Semicolon ends the line:** When writing new code outside examples, a new line after a semicolon is mandatory. One exception is the one-line conditional of the block layout rule above. Another is data plotting blocks, where one-word commands like `kgrid` may be placed after a semicolon that terminates the preceding command to get more compact and visually elegant code. 
 
 ### Comments and Function Headers
 
@@ -249,7 +249,7 @@ The intervening experiment-parameter block is omitted here; this is a layout exc
 
 - Apply the programming style above, with no extra indentation for the entire main function body.
 
-- End ordinary assignments with semicolons. Short, closely related operations may share a line; do not compress a scientific stage into a dense chain of unrelated statements.
+- End ordinary assignments with semicolons. In examples, short, closely related operations may share a line; do not compress a scientific stage into a dense chain of unrelated statements.
 
 - Wrap long calls and expressions with `...`. Align tensor and coordinate rows where that improves readability.
 

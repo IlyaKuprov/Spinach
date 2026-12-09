@@ -1,0 +1,9 @@
+# lcce_glycerol_pulses
+
+[Jeschke's Fig. 4](https://doi.org/10.21203/rs.3.rs-11846201/v1) asks two different questions about the same echoes: how long coherence survives, and how well the full decay shape matches experiment. The example varies the number of ideal refocusing pulses without changing either water/glycerol bath. It uses the [deposited](https://doi.org/10.5281/zenodo.24462323) AMBER and OPLS boxes and weights the complete local-cluster echo at each of the 41 powder orientations. The CHARMM and ortho-terphenyl series are published references, not output from these two calculations.
+
+The simulated decay time is an endpoint-inclusive sum of the normalised echo over **total sequence time**. RMSD instead uses the whole measured trace, from the end of the dead time to the last acquired point. The experimental RMSD is the residual of the stretched-exponential fit, not a measurement uncertainty. Experimental decay times are quoted: integrating the archived stretched exponentials does not in general recover the tabulated values.
+
+The seventh-order simulated traces reproduce the published RMSD assignment. For CP-2 the archived AMBER eighth-order integral, not the seventh-order one, matches the water/glycerol decay-time panel. The example applies this order assignment to OPLS as well; its order-eight reference trace was not deposited. The integration spacings are reconstructed from the archive; the seventh-order CP-2 through CP-5 window extends to 80 microseconds so the comparison never extrapolates the simulated echo into the measured interval.
+
+The two pulse-count tables reproduce `fit_quality_vs_pi_pulses_Tdec.csv` and `fit_quality_vs_pi_pulses_RMSD.csv` from Janne Soetbeer and Gunnar Jeschke's [data archive](https://doi.org/10.5281/zenodo.24462323) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); only line endings differ.

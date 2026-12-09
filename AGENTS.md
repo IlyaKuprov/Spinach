@@ -137,7 +137,7 @@ Keep the scientific model, algorithm, and numerical costs directly readable. App
 
 - **Do not make ugly penny-pinching edits.** It is acceptable to incur small additional computational costs if that produces more elegant and compact code.
 
-- **No pointless past behaviour preservation.** For code re-factors, good numerical agreement is sufficient, bit-wise identity is unnecessary: do not introduce ugly clauses to preserve exact previous behaviour. Do not maintain backwards compatibility of calls with previous versions of Spinach. Only the current head must be internally consistent.
+- **No bit-wise identity requirement.** For code re-factors, good numerical agreement is sufficient, bit-wise identity is unnecessary: do not introduce ugly clauses to preserve exact previous numerical output. Keep the call syntax and documented behaviour unless the user asks for a break.
 
 ### Make the numerical representation earn its cost
 

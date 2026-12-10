@@ -210,6 +210,13 @@ coordinates in angstrom, using free-particle magnetogyric ratios;
 builds a sparse logical connectivity matrix; `nearest_spin` and `dihedral` are geometry
 helpers.
 
+For a distant dipolar imaging experiment, `inter.magnetisation` is a
+row of signed equilibrium magnetisation densities in A/m, in isotope-list
+order. It is independent of `inter.chem.concs` and of receive-coil
+sensitivity. A calibrated total for equivalent sites is divided among
+those sites. Changing the material means rebuilding the system. Switch
+feedback off on the same sample with the imaging request `needs={}`.
+
 ## Magnetic susceptibility and paramagnetic shifts
 
 ```matlab

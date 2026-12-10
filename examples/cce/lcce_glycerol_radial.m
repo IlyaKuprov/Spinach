@@ -14,6 +14,8 @@
 % Overlap corrections and extra pairs affect the total echo but are
 % not assigned to individual protons in this distance analysis.
 %
+% Calculation time: about one minute on 64 process workers.
+%
 % talos@spindynamics.org
 
 function lcce_glycerol_radial()

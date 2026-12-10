@@ -14,6 +14,8 @@
 % CHARMM (redistribution restricted) and ortho-terphenyl (OTP, coordinates
 % not deposited) are plotted as published values, not simulated here.
 %
+% Calculation time: about two and a quarter hours on 64 process workers.
+%
 % talos@spindynamics.org
 
 function lcce_glycerol_pulses()

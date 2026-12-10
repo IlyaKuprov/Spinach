@@ -3,13 +3,19 @@
 % G. Jeschke, Quantitative Simulation of Dynamical Decoupling by Local
 % Cluster Correlation Expansion, doi:10.21203/rs.3.rs-11846201/v1.
 %
-% The AMBER and OPLS solvent boxes, measured echoes, stretched-exponential
-% fits, and tabulated RMSDs are from doi:10.5281/zenodo.24462323. The
-% importer follows the hyperfine axis convention of the author's scripts.
-% CHARMM RMSDs are shown as published because the non-commercial
-% licence of the CHARMM36 coordinates precludes shipping that box here.
-% The CHARMM and OPLS order-eight markers in (b) are omitted: the RMSD
-% tables stop at seven, and only AMBER CP-2 is computed at order eight.
+% The AMBER and OPLS boxes, measured echoes, and stretched-exponential
+% fits are from J. Soetbeer and G. Jeschke, doi:10.5281/zenodo.24462323
+% (CC BY 4.0). The importer follows the hyperfine axis convention of the
+% author's scripts.
+%
+% The CHARMM36 box is adapted from TEMPO_Gly_70A.pdb, provided by
+% S. M. Jahn, E. R. Canarie, and S. Stoll (doi:10.1021/acs.jpclett.2c00939.s002).
+% The TEMPO radical and massless TIP4P water sites were removed.
+% This box alone is licensed for non-commercial use under CC BY-NC 4.0
+% (https://creativecommons.org/licenses/by-nc/4.0/).
+%
+% Only AMBER CP-2 is computed at order eight. The CHARMM and OPLS
+% order-eight markers in (b) are omitted; their RMSD tables stop at seven.
 % The simulations cover all experimental times at 0.05 microsecond steps;
 % the decay panels show 0 to 25 microseconds, not the full RMSD interval.
 %
@@ -21,12 +27,13 @@ function lcce_glycerol_orders()
 
 % Solvent boxes and the 41-orientation powder quadrature
 folder=fileparts(mfilename('fullpath'));
-boxes={'amber','opls'};
+boxes={'amber','charmm','opls'};
 grid=readmatrix(fullfile(folder,'glycerol_powder_grid.csv'));
 
 % Local orders by solvent box (rows) and Carr-Purcell sequence (columns)
 pulses=[2 3];
 orders={2:8 2:7;...
+        2:7 2:7;...
         2:7 2:7};
 times=(0:0.05:45)*1e-6;
 
@@ -81,9 +88,8 @@ tiledlayout(2,2,'TileSpacing','compact');
 panels=['ab';'cd'];
 for n=1:numel(pulses)
 
-    % Read the measured echo, its fit, and the published CHARMM deviations
+    % Read the measured echo and its stretched-exponential fit
     trace=readmatrix(fullfile(folder,sprintf('glycerol_cp%d_jeschke.csv',pulses(n))));
-    published=readmatrix(fullfile(folder,sprintf('glycerol_cp%d_rmsd.csv',pulses(n))));
 
     % Overlay the independently simulated AMBER decays on the measurement
     nexttile(); hold on;
@@ -104,14 +110,13 @@ for n=1:numel(pulses)
         plot(orders{b,n},rms(sampled-trace(:,2),1),'.','MarkerSize',16);
     end
 
-    % Compare the simulations with the published CHARMM values and the fit residual
-    plot(published(:,1),published(:,3),'s','MarkerSize',5,'LineWidth',1.2);
+    % Compare the simulation errors with the stretched-exponential fit residual
     yline(rms(trace(:,3)-trace(:,2)),'k:','LineWidth',1.5);
-    xticks(unique([orders{1,n} published(:,1).']));
+    xticks(unique([orders{:,n}]));
     kxlabel('LCCE order'); kylabel('RMSD to experiment');
     ktitle(sprintf('(%c) CP-%d: convergence',panels(n,2),pulses(n)));
     if n==1
-        klegend('AMBER','OPLS','CHARMM (published)','SE fit','Location','northeast');
+        klegend('AMBER','CHARMM','OPLS','SE fit','Location','northeast');
     end
 
 end

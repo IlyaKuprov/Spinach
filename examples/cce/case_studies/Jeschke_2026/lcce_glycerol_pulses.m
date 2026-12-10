@@ -21,7 +21,7 @@
 % from the measured echo. Ortho-terphenyl (OTP) is shown as published:
 % the solvent coordinates were not deposited.
 %
-% Calculation time: about two and a quarter hours on 64 process workers.
+% Calculation time: about three and a quarter hours on 64 process workers.
 %
 % talos@spindynamics.org
 

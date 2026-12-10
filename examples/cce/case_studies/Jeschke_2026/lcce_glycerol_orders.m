@@ -19,7 +19,7 @@
 % The simulations cover all experimental times at 0.05 microsecond steps;
 % the decay panels show 0 to 25 microseconds, not the full RMSD interval.
 %
-% Calculation time: about 52 minutes on 64 process workers.
+% Calculation time: about 84 minutes on 64 process workers.
 %
 % talos@spindynamics.org
 

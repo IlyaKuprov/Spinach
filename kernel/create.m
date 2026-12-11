@@ -353,7 +353,7 @@ if ~isworkernode
 
         % Start the parallel pool and immediately restore the client settings
         current_pool=parpool(c,spin_system.sys.parallel{2});
-        clear affinity_guard;
+        if exist('affinity_guard','var'), clear affinity_guard; end
 
         % Disable pool timeout
         current_pool.IdleTimeout=Inf;

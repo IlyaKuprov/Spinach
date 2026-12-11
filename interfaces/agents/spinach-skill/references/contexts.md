@@ -375,6 +375,9 @@ build their own generators and take no `H,R,K`.
 parameter idiom, from `phase_enc_2d`: `t_echo` (seconds), `pe_grad_amp` and
 `ro_grad_amp` (T/m), `pe_grad_dur` and `ro_grad_dur` (seconds), `image_size`,
 and the optional `diff_g_amp`.
+To audit a diffusion waveform independently of propagation, pass its signed
+XYZ gradient endpoints (T/m) and interval durations (s) to `diff_btensor`.
+Check the residual dephasing at the echo before interpreting the tensor.
 
 **Spatially encoded and diffusion** (`experiments/spen/`, also
 `(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,

@@ -192,6 +192,16 @@ Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
 `pdsd_simple.m`.
 
+For coherent windowed LG4 homonuclear decoupling under MAS, use
+`singlerot(spin_system,@wlg4,parameters,'nmr')` in Zeeman Hilbert space.
+Specify one isotope in `parameters.spins`, transverse RF in `parameters.rf`
+(Hz), and the free window and maximum integration step in `parameters.window`
+and `parameters.max_step` (seconds). Set the initial density matrix, detection
+operator, and sample count in `rho0`, `coil`, and `npoints` of `parameters`.
+The first sample follows two full-turn pulses and one free window.
+`examples/nmr_solids/windowed_lg.m` varies the RF and window independently
+and reports the dominant magnitude peak width on the unscaled frequency axis.
+
 For a direct single-crystal MAS route check, run
 `examples/fundamentals/mas_fplanck_slices.m`. It compares midpoint-sliced
 `rotor_stack` evolution against `singlerot` in Fokker–Planck Liouville

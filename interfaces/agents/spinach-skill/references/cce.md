@@ -195,3 +195,44 @@ Use `clexpn(spin_system,@hahn_echo,parameters,'labframe')` with `observed=1`, `t
 For a paper-scale benchmark, select the material example by figure rather than assuming a common output shape. The diamond NV and SiC clock examples return order-resolved echoes; the VO(TPP) example returns register energies and fields as well as the proton echo and times. The Finland and OX063 examples compute the published powder-averaged pair-approximation curves, not small-cluster orientation demonstrations. The corresponding knowledge entries distinguish archived input realisations from independently generated baths and document numerical discrepancies.
 
 Internal inspection of `spin_system.cce.pairs`: each unordered pair has a bare Cartesian tensor for graph scoring and a retained tensor for Hamiltonians. Read the retained tensor in ascending physical-ID order, transposing it for reversed sites; missing pairs have no coupling.
+
+## Carr–Purcell echoes in water/glycerol
+
+Distinguish the two expansions in [Jeschke’s study](https://doi.org/10.21203/rs.3.rs-11846201/v1).
+For conventional CCE on a high-field electron/proton cluster, use `clexpn`
+with `@cpmg_echo`, `'nmr'` assumptions (longitudinal hyperfine coupling and
+secular proton flip-flops), and **total** echo durations. In `cce_glycerol_9h`
+the complete nine-proton graph gives all 511 nonempty subsets. An order-nine
+calculation supplies every cumulative order in
+`diagnostics.reduction.by_order(:,:,order+1)`; the ninth is exact for the
+inferred cluster and field, not proof that they were used in the paper.
+
+For local CCE on a [deposited solvent box](https://doi.org/10.5281/zenodo.24462323),
+use `[sys,inter]=lcce_solvent(box_file,20)`, set `sys.parallel`, then call
+`spin_system=create(sys,inter)`. The importer follows the archived hyperfine
+axis convention without moving the protons. For an independently specified
+system, supply the proton coordinates and electron–proton tensors (Hz), and
+set `sys.tols.prox_cutoff=0` to prevent dipolar network generation.
+
+`spin_system=lcce_compile(spin_system,order,6)` takes every subset of each
+nearest-proton neighbourhood and adds otherwise missing pairs within 6 Å;
+the bath radius and pair cutoff are both in Å. Compile each order separately:
+the lower layers of a larger neighbourhood are not the lower-order local
+expansion. This model assumes one electron, an unpolarised proton bath,
+longitudinal hyperfine interactions, and secular proton point dipoles.
+Use ordinary `clexpn` for general tensors, state preparation, dissipation,
+or conventional connected or partitioned families.
+
+Call `[echo,local]=lcce_echo(spin_system,parameters)` for each orientation,
+with only `orientation` (active ZYZ Euler triple in radians), `nloops`
+(number of ideal pi pulses), and `times` (increasing row of total durations
+in seconds). Average the **completed** echoes with the powder weights.
+For RMSD, interpolate the powder echo onto every measured time: the 25 µs
+display window in `lcce_glycerol_orders` is shorter than either trace.
+
+Request `local` only for the distance observable. In `lcce_glycerol_radial`,
+the first proton to generate each distinct neighbourhood owns its raw echo.
+Multiply the raw echoes within each proton-radius shell, then powder-average
+the shell products. Normalise their cumulative log attenuation by its value
+at the last shell, **not** by the overlap-corrected total echo: neither overlap
+division nor the otherwise missing cutoff pairs belong to a radius shell.

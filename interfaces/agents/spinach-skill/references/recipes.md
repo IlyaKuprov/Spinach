@@ -191,6 +191,11 @@ together. `gridfree` takes the same three but no grid, `doublerot` handles DOR.
 Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
 `pdsd_simple.m`.
+For static PISEMA, `pisema_tilt.m` compares aligned and tilted nitrogen–proton
+pairs with `crystal(spin_system,@pisema_trace,parameters,'nmr')`. Set
+`parameters.spins={'15N','1H'}`, supply the unrotated state and nitrogen
+RF amplitude in Hz, and let the sequence apply the tilt and both FSLG
+segments. The proton receiver samples at time zero and after each cycle.
 
 For a direct single-crystal MAS route check, run
 `examples/fundamentals/mas_fplanck_slices.m`. It compares midpoint-sliced

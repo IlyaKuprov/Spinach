@@ -213,6 +213,12 @@ rotor stack; refine FP rank, midpoint slices, and rotor-phase quadrature
 separately. The finite-grid CSA test does not cover quadrupolar powder
 satellites or optimal-control gradients.
 
+To switch a scalar interaction during an experiment, see
+`examples/nmr_solids/interaction_switch.m`. It uses a Hamiltonian for each
+physical setting, acquires with `evolution`, and passes the final density
+matrix of one interval into the next with `step`. The comparison uses the
+accumulated J-on time, not the time since the last switch.
+
 ## Quadrupolar nuclei and NQR
 
 Quadrupolar coupling is a self-coupling on the diagonal of the coupling cell
@@ -515,6 +521,11 @@ at all; use it to verify a spatial discretisation before adding magnetisation.
 `microfluidics/plain_nmr.m` runs the `meshflow` context on an imported
 finite-element mesh, coupling flow, diffusion, reaction and NMR. Ultrafast
 experiments are `nmr_spen/ufcosy_2spin.m` and `ufdosy_1spin.m`.
+
+For an analytic check on a stationary 1D sample,
+`examples/imaging/field_profile_echo.m` separates the uniform offset phase from
+the gradient echo and compares the latter with the discrete voxel sum rather
+than the continuous sinc limit.
 
 ## Optimal control
 

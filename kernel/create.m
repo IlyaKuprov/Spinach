@@ -210,6 +210,7 @@ if ~isempty(spin_system.sys.enable)
     if ismember('op_cache',spin_system.sys.enable),   report(spin_system,'         > operator caching'); end
     if ismember('ham_cache',spin_system.sys.enable),  report(spin_system,'         > Hamiltonian caching'); end
     if ismember('prop_cache',spin_system.sys.enable), report(spin_system,'         > propagator caching'); end
+    if ismember('affix',spin_system.sys.enable),      report(spin_system,'         > Windows R2026b local pool affinity workaround requested'); end
     if ismember('greedy',spin_system.sys.enable),     report(spin_system,'         > greedy parallelisation'); end
     if ismember('paranoia',spin_system.sys.enable),   report(spin_system,'         > paranoid numerical accuracy settings'); end
     if ismember('cowboy',spin_system.sys.enable),     report(spin_system,'         > loose numerical accuracy settings'); end
@@ -341,8 +342,25 @@ if ~isworkernode
         % Head process may use what it wants
         maxNumCompThreads(feature('numcores'));
         
-        % Start the parallel pool
+        % Apply the opt-in affinity workaround to new local Windows R2026b pools
+        if ismember('affix',spin_system.sys.enable)&&ispc&&...
+           strcmp(version('-release'),'2026b')&&isa(c,'parallel.cluster.Local')
+
+            % Require the support P-file from this Spinach installation
+            helper_path=fullfile(fileparts(mfilename('fullpath')),'undocs','setAffinityProperties.p');
+            if ~strcmpi(which('setAffinityProperties'),helper_path)
+                error('affix requires the MathWorks setAffinityProperties.p in kernel/undocs, without path shadowing.');
+            end
+
+            % Restore client settings even if pool creation fails
+            affinity_guard=onCleanup(@()setAffinityProperties("off"));
+            setAffinityProperties("on");
+
+        end
+
+        % Start the parallel pool and immediately restore the client settings
         current_pool=parpool(c,spin_system.sys.parallel{2});
+        if exist('affinity_guard','var'), clear affinity_guard; end
 
         % Disable pool timeout
         current_pool.IdleTimeout=Inf;
@@ -1431,7 +1449,7 @@ if isfield(sys,'enable')
         error('sys.enable must be a cell array of strings.');
     end
     if any(~ismember(sys.enable,{'zte','gpu','op_cache','greedy','paranoia','sodd',...
-                                 'cowboy','polyadic','prop_cache','ham_cache'}))
+                                 'cowboy','polyadic','prop_cache','ham_cache','affix'}))
         error('unrecognised switch in sys.enable field.');
     end
 end

@@ -18,6 +18,10 @@
   replace a foreign pool; do not pre-open one or assume a requested worker
   count was accepted. Inspect its report. Follow the actual execution host
   allocation, not a hard-coded laptop or cluster worker count.
+- On an affected multi-group Windows R2026b host, install the MathWorks Support
+  file `setAffinityProperties.p` in `kernel/undocs/` and add `'affix'` to
+  `sys.enable` before starting a fresh local process pool. The switch is off
+  by default; an existing pool is not changed.
 - Inspect large arrays, orientation grids, time steps, ensembles, and output
   size before production. Start with a physically meaningful reduced case.
   Keep diagnostic plots out of tight objective/gradient loops.

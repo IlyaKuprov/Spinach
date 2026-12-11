@@ -341,8 +341,19 @@ if ~isworkernode
         % Head process may use what it wants
         maxNumCompThreads(feature('numcores'));
         
-        % Start the parallel pool
+        % Apply the MathWorks affinity workaround during local Windows R2026b pool startup
+        if ispc&&strcmp(version('-release'),'2026b')&&isa(c,'parallel.cluster.Local')
+            if isfile(fullfile(fileparts(mfilename('fullpath')),'private','setAffinityProperties.p'))
+                affinity_guard=onCleanup(@()setAffinityProperties("off"));
+                setAffinityProperties("on");
+            else
+                report(spin_system,'Windows R2026b: install the MathWorks setAffinityProperties.p in kernel/private to enable the worker affinity workaround.');
+            end
+        end
+
+        % Start the parallel pool and immediately restore the client settings
         current_pool=parpool(c,spin_system.sys.parallel{2});
+        clear affinity_guard;
 
         % Disable pool timeout
         current_pool.IdleTimeout=Inf;

@@ -192,6 +192,13 @@ Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
 `pdsd_simple.m`.
 
+For coherent periodic FIDs use `periodic_acquire` with Hilbert-space
+`singlerot`. It assumes coherent, piecewise-constant ticks and a dwell that
+is a whole number of ticks. Only the within-period positions actually sampled
+need stored prefix propagators; at whole-period dwells this is just the
+identity. `periodic_mas_trace.m` compares `step` propagation and rotor-grid
+refinement at fixed acquisition dwell.
+
 For a direct single-crystal MAS route check, run
 `examples/fundamentals/mas_fplanck_slices.m`. It compares midpoint-sliced
 `rotor_stack` evolution against `singlerot` in Fokker–Planck Liouville

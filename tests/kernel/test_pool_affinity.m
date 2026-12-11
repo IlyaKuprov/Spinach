@@ -4,27 +4,29 @@
 % Run from a fresh Matlab session on an idle multi-group Windows R2026b
 % host. One processor group contains at most 64 logical processors. Syntax:
 %
-%                  cores=test_pool_affinity(nworkers)
+%                  cores=test_pool_affinity(nworkers,use_affix)
 %
 % Parameters:
 %
-%    nworkers - number of local processes to start, greater than 64
+%    nworkers  - number of local processes to start, greater than 64
+%
+%    use_affix - logical scalar: false for the control, true for the fix
 %
 % Outputs:
 %
 %    cores    - three aggregate CPU/wall time ratios, one per stage
 %
 % A large drop towards one group's capacity after the first product is
-% the regression signature. Compare unpatched and patched pool startup
-% on the same machine; background activity can affect these readings.
+% the regression signature. Run both settings on the same machine;
+% background activity can affect these readings.
 %
 % Manual regression test, not a public library function. #NWIKI
 % talos@spindynamics.org
 
-function cores=test_pool_affinity(nworkers)
+function cores=test_pool_affinity(nworkers,use_affix)
 
 % Check the requested pool size
-grumble(nworkers);
+grumble(nworkers,use_affix);
 
 % Do not destroy or reuse somebody else's pool
 if ~isempty(gcp('nocreate'))
@@ -35,6 +37,7 @@ end
 sys.magnet=9.4;
 sys.isotopes={'1H'};
 sys.parallel={'processes',nworkers};
+if use_affix, sys.enable={'affix'}; end
 create(sys,struct());
 pool=gcp('nocreate');
 pool_guard=onCleanup(@()delete(pool));
@@ -84,13 +87,16 @@ end
 end
 
 % Input validation
-function grumble(nworkers)
+function grumble(nworkers,use_affix)
 if ~ispc||~strcmp(version('-release'),'2026b')
     error('this benchmark requires Windows and Matlab R2026b.');
 end
 if ~isnumeric(nworkers)||~isreal(nworkers)||~isscalar(nworkers)||...
    ~isfinite(nworkers)||nworkers~=fix(nworkers)||nworkers<=64
     error('nworkers must be an integer greater than 64.');
+end
+if ~islogical(use_affix)||~isscalar(use_affix)
+    error('use_affix must be a logical scalar.');
 end
 end
 

@@ -342,25 +342,14 @@ if ~isworkernode
         % Head process may use what it wants
         maxNumCompThreads(feature('numcores'));
         
-        % Apply the opt-in affinity workaround to new local Windows R2026b pools
-        if ismember('affix',spin_system.sys.enable)&&ispc&&...
-           strcmp(version('-release'),'2026b')&&isa(c,'parallel.cluster.Local')
-
-            % Require the support P-file from this Spinach installation
-            helper_path=fullfile(fileparts(mfilename('fullpath')),'undocs','setAffinityProperties.p');
-            if ~strcmpi(which('setAffinityProperties'),helper_path)
-                error('affix requires the MathWorks setAffinityProperties.p in kernel/undocs, without path shadowing.');
-            end
-
-            % Restore client settings even if pool creation fails
-            affinity_guard=onCleanup(@()setAffinityProperties("off"));
+        % Apply the MathWorks affinity workaround only on request
+        if ismember('affix',spin_system.sys.enable)
             setAffinityProperties("on");
-
+            current_pool=parpool(c,spin_system.sys.parallel{2});
+            setAffinityProperties("off");
+        else
+            current_pool=parpool(c,spin_system.sys.parallel{2});
         end
-
-        % Start the parallel pool and immediately restore the client settings
-        current_pool=parpool(c,spin_system.sys.parallel{2});
-        if exist('affinity_guard','var'), clear affinity_guard; end
 
         % Disable pool timeout
         current_pool.IdleTimeout=Inf;

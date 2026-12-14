@@ -99,23 +99,15 @@ cache_file=[own_path 'sle_xlk_' md5_hash({pot_order,pot_list,dten}) '.mat'];
 table_file=[own_path 'sle_3j_order_' num2str(pot_order) '.mat'];
 
 % Check the cache
-if exist(cache_file,'file')
-
-    % Lift data from the cache if the file is already available
-    load(cache_file,'xlk');
-
-else
+xlk=read_record(cache_file,'xlk');
+if isempty(xlk)
 
     % Get the maximum rank of the potential terms
     rank_max=pot_order/2;
 
     % Check the Wigner 3j symbol cache
-    if exist(table_file,'file')
-
-        % Lift data from the cache if the file is already available
-        load(table_file,'w3j');
-
-    else
+    w3j=read_record(table_file,'w3j');
+    if isempty(w3j)
 
         % Preallocate the table, indices are L1/2+1, L2/2+1, L/2+1, rank_max+1-K1, rank_max+1-K2
         w3j=zeros(rank_max/2+1,rank_max/2+1,pot_order/2+1,2*rank_max+1,2*rank_max+1);
@@ -136,12 +128,8 @@ else
             end
         end
 
-        % Try to save a cache record, but don't insist
-        try
-            save(table_file,'w3j','-v7.3');
-        catch
-            warning('Spinach installation appears to be write-protected');
-        end
+        % Publish only a complete cache record
+        write_record(table_file,'w3j',w3j);
 
     end
 
@@ -222,15 +210,37 @@ else
         end
     end
 
-    % Try to save a cache record, but don't insist
-    try
-        save(cache_file,'xlk','-v7.3');
-    catch
-        warning('Spinach installation appears to be write-protected');
-    end
+    % Publish only a complete cache record
+    write_record(cache_file,'xlk',xlk);
 
 end
 
+end
+
+% Treat an unreadable optional cache as a miss
+function data=read_record(file,name)
+data=[];
+if isfile(file)
+    try
+        record=load(file,name);
+        data=record.(name);
+    catch
+        warning('unreadable SLE cache record: %s',file);
+    end
+end
+end
+
+% Keep incomplete records out of concurrent calculations
+function write_record(file,name,data)
+temp_file=[tempname(fileparts(file)) '.mat'];
+try
+    record.(name)=data;
+    save(temp_file,'-struct','record','-v7.3');
+    movefile(temp_file,file,'f');
+catch
+    if isfile(temp_file), delete(temp_file); end
+    warning('unable to store SLE cache record: %s',file);
+end
 end
 
 % Consistency enforcement

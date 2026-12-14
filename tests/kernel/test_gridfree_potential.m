@@ -49,7 +49,7 @@ bad_pots={struct('L',3,'K',0,'c',1),struct('L',2,'K',1,'c',1),...
           struct('L',2,'K',4,'c',1),struct('L',2,'K',-2,'c',1),...
           struct('L',0,'K',0,'c',1),struct('L',2,'K',0,'c',1i),...
           struct('L',2,'K',0,'c',Inf),struct('L',2,'K',0),...
-          struct('L',2,'K',0,'c',1,'d',1),{{good,good}},{1},...
+          struct('L',2,'K',0,'c',1,'d',1),{good,good},{1},...
           struct('L',[2 4],'K',0,'c',1)};
 for n=1:numel(bad_pots)
     bad_pars=parameters;
@@ -118,6 +118,19 @@ catch
 end
 result=test_true(result,'potential with sample spinning',caught,...
                  'a potential combined with sample spinning must be rejected');
+
+% Reject an under-resolved lowest mode before dividing by its vanishing overlap
+bad_pars=parameters;
+bad_pars.max_rank=1;
+bad_pars.potential=struct('L',2,'K',0,'c',3);
+try
+    gridfree(spin_system,@capture_fn,bad_pars,'esr');
+    caught=false;
+catch err
+    caught=strcmp(err.identifier,'Spinach:gridfree:equilibrium');
+end
+result=test_true(result,'unresolved equilibrium',caught,...
+                 'a mode orthogonal to the constant must not be used to initialise the state');
 
 % Build the operator and the state for a potential given as a cell array
 parameters.potential={struct('L',2,'K',0,'c',1.5)};

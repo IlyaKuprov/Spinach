@@ -100,33 +100,42 @@ xlk_4=sle_xlk(8,cases(3).pot_rank,cases(3).pot_proj,cases(3).pot_coef,cases(3).t
 result=test_true(result,'term order independence',isequal(xlk_3,xlk_4),...
                  'the potential is a sum, so the listing order must not change the coefficients');
 
-% Locate the cache record of a potential not used elsewhere in the test
-pot_list=sortrows([2 0 1.2345678]);
-cache_file=[fileparts(which('sle_xlk')) filesep 'sle_xlk_' md5_hash({4,pot_list,eye(3)/(6*0.7)}) '.mat'];
-if exist(cache_file,'file')
+% Exercise disk caching only on writable installations
+cache_dir=fileparts(which('sle_xlk'));
+probe=tempname(cache_dir);
+fid=fopen(probe,'w');
+if fid~=-1
+
+    % Use a private key so no shared coefficient record is overwritten
+    fclose(fid);
+    delete(probe);
+    coef=1+rand();
+    pot_list=[2 0 coef];
+    cache_file=fullfile(cache_dir,['sle_xlk_' md5_hash({4,pot_list,inv(6*0.7*eye(3))}) '.mat']);
+
+    % Compare the computed and reloaded coefficients
+    xlk_calc=sle_xlk(4,2,0,coef,0.7);
+    result=test_true(result,'cache record written',isfile(cache_file),...
+                     'the first call must store the coefficients in the kernel/cache directory');
+    xlk_load=sle_xlk(4,2,0,coef,0.7);
+    result=test_true(result,'cache reload identical',isequal(xlk_calc,xlk_load),...
+                     'the coefficients loaded from the cache must be identical to the computed ones');
+
+    % Verify a cache hit with an unmistakable marker
+    xlk=cellfun(@(x)x+1,xlk_calc,'UniformOutput',false);
+    save(cache_file,'xlk');
+    xlk_read=sle_xlk(4,2,0,coef,0.7);
+    result=test_true(result,'cache record is used',isequal(xlk_read,xlk),...
+                     'a call with a cache record present must return the record content');
+
+    % Recover from an incomplete record
+    fclose(fopen(cache_file,'w'));
+    xlk_read=sle_xlk(4,2,0,coef,0.7);
+    result=test_true(result,'incomplete cache recovery',isequal(xlk_read,xlk_calc),...
+                     'an unreadable cache must not change the coefficients');
     delete(cache_file);
+
 end
-
-% Compute the coefficients, then load them from the cache
-tic;
-xlk_calc=sle_xlk(4,2,0,1.2345678,0.7);
-time_calc=toc;
-result=test_true(result,'cache record written',exist(cache_file,'file')==2,...
-                 'the first call must store the coefficients in the kernel/cache directory');
-tic;
-xlk_load=sle_xlk(4,2,0,1.2345678,0.7);
-time_load=toc;
-fprintf('sle_xlk first call %.4f s, second call %.4f s\n',time_calc,time_load);
-result=test_true(result,'cache reload identical',isequal(xlk_calc,xlk_load),...
-                 'the coefficients loaded from the cache must be identical to the computed ones');
-
-% Replace the cache record with a marker and check that the second call reads it
-xlk=cellfun(@(x)x+1,xlk_calc,'UniformOutput',false);
-save(cache_file,'xlk');
-xlk_read=sle_xlk(4,2,0,1.2345678,0.7);
-result=test_true(result,'cache record is used',isequal(xlk_read,xlk),...
-                 'a call with a cache record present must return the record content');
-delete(cache_file);
 
 % Check the validation errors
 bad_args={{4,3,0,1,1},{4,2,1,1,1},{4,2,4,1,1},{4,2,-2,1,1},{4,2,0,1i,1},...

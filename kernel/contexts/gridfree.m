@@ -148,8 +148,7 @@
 % Note: the existing diffusion code for parameters.tau_c without a poten-
 %       tial is unchanged and acts on the lab frame index M of the Wigner
 %       functions - for a non-isotropic tensor this is not the same as
-%       body-fixed diffusion (see the note above and the results of the
-%       validation).
+%       body-fixed diffusion (see above).
 %
 % Note: the choice of the Wigner D function rank truncation level depends on
 %       on the spinning rate (the slower the spinning, the greater ranks are
@@ -168,6 +167,7 @@
 % step/iserstep; this context accepts only static kinetics matrices.
 %
 % ilya.kuprov@weizmann.ac.il
+% Alexey Bogdanov
 %
 % <https://spindynamics.org/wiki/index.php?title=gridfree.m>
 
@@ -359,6 +359,11 @@ if isfield(parameters,'tau_c')
         [rd_vecs,rd_vals]=eig((rd_block+rd_block')/2,'vector');
         [rd_vals,idx]=sort(rd_vals);
         rd_vecs=rd_vecs(:,idx);
+
+        % Reject a truncated mode with no resolvable isotropic component
+        if abs(rd_vecs(1,1))<=eps
+            error('Spinach:gridfree:equilibrium','no isotropic overlap in the lowest mode, increase max_rank.');
+        end
         psi_zero=rd_vecs(:,1)*conj(rd_vecs(1,1))/abs(rd_vecs(1,1));
 
         % Add the potential terms to the operator, rotating them from the director frame into the lab frame

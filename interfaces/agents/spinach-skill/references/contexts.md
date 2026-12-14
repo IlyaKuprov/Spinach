@@ -65,6 +65,8 @@ context can compute. The accepted strings differ by context:
 | `.axis` | spinning axis as a normalised three-element vector, the direction about which the rotor turns | `singlerot`, `floquet`, `gridfree` |
 | `.max_rank` | maximum rotor harmonic (or Wigner D-function) rank retained; increase to convergence, a good first guess is the number of expected sidebands | `singlerot`, `floquet`, `gridfree` |
 | `.rate_outer`, `.rate_inner`, `.axis_outer`, `.axis_inner`, `.rank_outer`, `.rank_inner` | the same three quantities for each of the two rotors | `doublerot` |
+| `.potential` | orienting energy in kT units: e.g. `struct('L',2,'K',0,'c',1)` favours molecular Z along the director. Use unique even L ≥ 2, even K from 0 to L, real c; negative K partners are implicit. Requires molecular-frame tau_c and no sample spinning. | `gridfree` |
+| `.director_tilt` | director-to-field angle in radians, 0 to π, required only with a potential. Increase max_rank to converge both equilibrium and spectrum; see `sle_esr_pot_psi_1`. | `gridfree` |
 | `.tau_c` | rotational diffusion correlation times in seconds; a scalar for isotropic diffusion, a 3x3 matrix for anisotropic | `gridfree` |
 | `.serial` | true disables automatic parallelisation | `powder`, `singlerot`, `doublerot`, `floquet` |
 | `.sum_up` | 1 (default) returns the powder average, 0 returns a cell array of per-orientation answers | `powder`, `singlerot`, `doublerot`, `floquet` |

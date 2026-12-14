@@ -42,6 +42,54 @@
 %                    pic rotational diffusion; the rotational dif-
 %                    fusion tensor is inv(6*tau_c).
 %
+%         .potential - optional orienting (ordering) potential, a struc-
+%                    ture array or a cell array of structures, each
+%                    with three fields: L (even integer, at least 2),
+%                    K (even integer, 0<=K<=L), and c (real finite
+%                    number, dimensionless coefficient c(L,K)). The
+%                    reduced potential in the molecular frame is
+%
+%                      u(Omega)/kT=-sum[c(L,K)*D(L,0,K)(Omega)]
+%
+%                    where Omega are the Euler angles of the rotation
+%                    from the molecular frame into the lab frame, the
+%                    director (the axis of the potential) makes the
+%                    angle parameters.director_tilt with the magnetic
+%                    field (lab frame Z axis), D(L,M,N)
+%                    are Wigner functions of the same convention as the
+%                    spatial basis of sle_operators.m (M is the lab
+%                    frame index and N is the molecular frame index),
+%                    and the sum runs over all listed terms and, for
+%                    K>0, over their partners (L,-K) with c(L,-K)=c(L,K)
+%                    - the potential is real and the equilibrium orien-
+%                    tation distribution is proportional to exp(-u/kT).
+%                    This is the convention of Potential.cpp in Orthos,
+%                    a positive c(2,0) orients the molecular Z axis
+%                    along the director. Each (L,K) pair may be speci-
+%                    fied only once. Requires parameters.tau_c and
+%                    parameters.director_tilt, and cannot be combined
+%                    with non-zero parameters.rate.
+%
+%  .director_tilt - angle psi (radians, 0<=psi<=pi) between the di-
+%                    rector of the potential and the magnetic field,
+%                    required when parameters.potential is present and
+%                    not allowed otherwise. The director frame is ob-
+%                    tained from the lab frame by a rotation through
+%                    psi about the lab Y axis; only psi has a physical
+%                    meaning, because the azimuth of the director
+%                    around the field and its rotation around its own
+%                    axis do not change the spectrum. Potentials with
+%                    even L give identical spectra for psi and pi-psi.
+%                    In the lab frame basis the potential and the dif-
+%                    fusion operator terms W(Omega) are expanded in
+%                    D(L,M,K) with coefficients X(L,K)*d(L,0,M)(-psi),
+%                    where X(L,K) from sle_xlk.m do not depend on psi
+%                    and are cached once for all tilt angles. The
+%                    equilibrium state is the one computed for psi=0
+%                    rotated in the same way. This is a single direc-
+%                    tor orientation; averaging over a distribution
+%                    of director orientations is not performed.
+%
 %         .add_terms - optional cell array of two-element cell ar-
 %                    rays {c,A}; each term c*A is added to the iso-
 %                    tropic spin Hamiltonian after the frequency
@@ -63,6 +111,45 @@
 %
 %     this context function returns the powder average of whatever it 
 %     is that the pulse sequence returns
+%
+% Note: when parameters.potential is present, the rotational diffusion
+%       tensor inv(6*tau_c) is defined in the molecular frame, the same
+%       frame as the potential and the spin interaction tensors, and the
+%       diffusion operator is built from the body-fixed rotation genera-
+%       tors (acting on the molecular frame index N of the Wigner func-
+%       tions, obtained from the lab frame ones by swapping M and N). The
+%       Fokker-Planck operator is symmetrised with respect to the equili-
+%       brium distribution exp(-u/kT) (Freed's form, as in Orthos): the
+%       state is replaced by its ratio to sqrt(P0) and the diffusion ope-
+%       rator acquires a multiplicative term W(Omega), expanded in D(L,0,K)
+%       with even L up to 2*max(L) by sle_xlk.m. The operator has the
+%       form Rd+W with Hermitian Rd and W (the product of Wigner func-
+%       tions that makes W is computed from Wigner 3j symbols, which are
+%       tabulated once per order and kept in kernel/cache). The initial
+%       state and the detection state are rho0 (x) psi0 and coil (x) psi0,
+%       where psi0=sqrt(P0), normalised to unity, is taken as the lowest
+%       eigenvector of the zero lab projection block of the spatial ope-
+%       rator for a director along the field, with its |0,0,0> compo-
+%       nent made real and positive, rotated into the tilted director
+%       frame (the L-truncated basis is invariant under such rotations,
+%       so this is also the lowest eigenvector of the tilted operator). Its
+%       eigenvalue is zero in a complete basis; its value and the value of
+%       the next eigenvalue are reported, and a warning is issued if the
+%       lowest one is larger than 1e-6 of the next one. Without a poten-
+%       tial the state is |0,0,0> and nothing changes.
+%
+% Note: with a potential, sle_operators.m is called with the interaction
+%       ranks plus all even ranks up to 2*max(L), the coefficients of W
+%       are cached by sle_xlk.m in kernel/cache (the files
+%       sle_xlk_<hash>.mat, where the hash covers the potential, the dif-
+%       fusion tensor, and the order; the files sle_3j_order_<n>.mat con-
+%       tain the 3j tables), and wipe_cache.m does not touch them.
+%
+% Note: the existing diffusion code for parameters.tau_c without a poten-
+%       tial is unchanged and acts on the lab frame index M of the Wigner
+%       functions - for a non-isotropic tensor this is not the same as
+%       body-fixed diffusion (see the note above and the results of the
+%       validation).
 %
 % Note: the choice of the Wigner D function rank truncation level depends on
 %       on the spinning rate (the slower the spinning, the greater ranks are
@@ -118,8 +205,35 @@ if any(int_ranks>parameters.max_rank)
     report(spin_system,'WARNING - max_rank is below an interaction rank, its anisotropy is truncated.');
 end
 
+% Get the orienting potential terms and the spatial ranks that they need
+if isfield(parameters,'potential')
+
+    % Get the potential terms as a structure array
+    if iscell(parameters.potential)
+        pot_terms=[parameters.potential{:}];
+    else
+        pot_terms=parameters.potential;
+    end
+
+    % Get the ranks, projections, and coefficients of the terms
+    pot_rank=[pot_terms.L];
+    pot_proj=[pot_terms.K];
+    pot_coef=[pot_terms.c];
+
+    % Add the even ranks up to twice the highest potential rank
+    pot_order=2*max(pot_rank);
+    spc_ranks=unique([int_ranks 2:2:pot_order]);
+    report(spin_system,['orienting potential present, highest 3j rank: ' num2str(pot_order)]);
+
+else
+
+    % Only the interaction ranks are needed
+    spc_ranks=int_ranks;
+
+end
+
 % Get spatial operators
-[Lx,Ly,Lz,D,~]=sle_operators(parameters.max_rank,int_ranks);
+[Lx,Ly,Lz,D,space_basis]=sle_operators(parameters.max_rank,spc_ranks);
 
 % Apply offsets
 H=frqoffset(spin_system,H,parameters);
@@ -199,7 +313,84 @@ end
 if isfield(parameters,'tau_c')
     
     % Build diffusion operator
-    if isscalar(parameters.tau_c)
+    if isfield(parameters,'potential')
+
+        % Get the rotation generators of the molecular frame by swapping the lab and molecular projection indices
+        wig_rank=space_basis(:,1);
+        lab_proj=space_basis(:,2);
+        mol_proj=space_basis(:,3);
+        swap_idx=wig_rank.*(4*wig_rank.^2+6*(wig_rank-mol_proj)+5)/3-mol_proj-lab_proj+1;
+        body_ops={Lx(swap_idx,swap_idx),Ly(swap_idx,swap_idx),Lz(swap_idx,swap_idx)};
+
+        % Get the diffusion tensor in the molecular frame
+        if isscalar(parameters.tau_c)
+            dten=eye(3)/(6*parameters.tau_c);
+        else
+            dten=inv(6*parameters.tau_c);
+        end
+
+        % Build the body-fixed rotational diffusion operator
+        Rd=sparse(size(Lx,1),size(Lx,1));
+        for j=1:3
+            for k=1:3
+                Rd=Rd+dten(j,k)*body_ops{j}*body_ops{k};
+            end
+        end
+
+        % Get the potential coefficients, the rank zero term is a constant
+        xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,parameters.tau_c);
+
+        % Extract the zero lab projection block, which contains the equilibrium state for a director along the field
+        zero_idx=find(lab_proj==0);
+
+        % Assemble that block with the potential terms in the director frame
+        rd_block=Rd(zero_idx,zero_idx)+xlk{1}*speye(numel(zero_idx));
+        for n=2:numel(xlk)
+            for k=1:(2*(2*(n-1))+1)
+                rd_block=rd_block+xlk{n}(k)*D{2*(n-1)}{2*(n-1)+1,k}(zero_idx,zero_idx);
+            end
+        end
+        rd_block=full(rd_block);
+        if norm(rd_block-rd_block','fro')>1e-10*norm(rd_block,'fro')
+            error('the potential-symmetrised diffusion operator is not Hermitian.');
+        end
+
+        % Get the equilibrium state as the lowest eigenvector of the block, with the |0,0,0> component made positive
+        [rd_vecs,rd_vals]=eig((rd_block+rd_block')/2,'vector');
+        [rd_vals,idx]=sort(rd_vals);
+        rd_vecs=rd_vecs(:,idx);
+        psi_zero=rd_vecs(:,1)*conj(rd_vecs(1,1))/abs(rd_vecs(1,1));
+
+        % Add the potential terms to the operator, rotating them from the director frame into the lab frame
+        Rd=Rd+xlk{1}*speye(size(Lx,1));
+        for n=2:numel(xlk)
+            tilt_wig=wigner(2*(n-1),0,-parameters.director_tilt,0);
+            for m=1:(2*(2*(n-1))+1)
+                for k=1:(2*(2*(n-1))+1)
+                    Rd=Rd+xlk{n}(k)*tilt_wig(2*(n-1)+1,m)*D{2*(n-1)}{m,k};
+                end
+            end
+        end
+
+        % Rotate the equilibrium state from the director frame into the lab frame
+        P=sparse(size(Lx,1),1);
+        for n=0:parameters.max_rank
+            tilt_wig=wigner(n,0,-parameters.director_tilt,0);
+            rank_sel=(wig_rank(zero_idx)==n);
+            for m=1:(2*n+1)
+                tgt_idx=n*(4*n^2+6*(n-(n+1-m))+5)/3-(n+1-m)-mol_proj(zero_idx(rank_sel))+1;
+                P=P+sparse(tgt_idx,1,psi_zero(rank_sel)*tilt_wig(n+1,m),size(Lx,1),1);
+            end
+        end
+
+        % Report the lowest eigenvalue, which should be zero in a complete basis
+        report(spin_system,['lowest eigenvalue of the diffusion operator in potential: ' num2str(rd_vals(1)) ' 1/s']);
+        report(spin_system,['next eigenvalue of the diffusion operator in potential:   ' num2str(rd_vals(2)) ' 1/s']);
+        if rd_vals(1)>1e-6*rd_vals(2)
+            report(spin_system,'WARNING - the equilibrium state is not converged, increase max_rank.');
+        end
+
+    elseif isscalar(parameters.tau_c)
         
         % Isotropic rotational diffusion
         diff_iso=1/(6*parameters.tau_c);
@@ -238,8 +429,10 @@ H_whos=whos('H'); report(spin_system,['memory footprint of H array: ' num2str(H_
 R_whos=whos('R'); report(spin_system,['memory footprint of R array: ' num2str(R_whos.bytes/1024^3) ' GB']);
 K_whos=whos('K'); report(spin_system,['memory footprint of K array: ' num2str(K_whos.bytes/1024^3) ' GB']);
 
-% Project initial and detection states into D[0,0,0]
-P=spalloc(spc_dim,1,1); P(1)=1;
+% Project initial and detection states into D[0,0,0] unless there is a potential
+if ~isfield(parameters,'potential')
+    P=sparse(1,1,1,spc_dim,1);
+end
 if isfield(parameters,'rho0')
     parameters.rho0=kron(P,parameters.rho0);
 end
@@ -314,8 +507,9 @@ if isfield(parameters,'tau_c')
     if (~isreal(parameters.tau_c))||(~isnumeric(parameters.tau_c))
         error('parameters.tau_c must have real elements.');
     end
-    if (numel(parameters.tau_c)~=1)&&(numel(parameters.tau_c)~=9)
-        error('parameters.tau_c must be a scalar or a 3x3 matrix.');
+    if (~isscalar(parameters.tau_c)&&~isequal(size(parameters.tau_c),[3 3]))||...
+       any(~isfinite(parameters.tau_c),'all')
+        error('parameters.tau_c must be a finite scalar or a finite 3x3 matrix.');
     end
     if isscalar(parameters.tau_c)&&(parameters.tau_c<=0)
         error('parameters.tau_c must be positive.');
@@ -326,6 +520,57 @@ if isfield(parameters,'tau_c')
            any(eig((parameters.tau_c+parameters.tau_c')/2)<=0)
             error('3x3 parameters.tau_c must be symmetric positive definite.');
         end
+    end
+end
+
+if isfield(parameters,'director_tilt')&&(~isfield(parameters,'potential'))
+    error('parameters.director_tilt only makes sense together with parameters.potential.');
+end
+if isfield(parameters,'potential')
+    if ~isfield(parameters,'tau_c')
+        error('parameters.tau_c must be specified when parameters.potential is present.');
+    end
+    if isfield(parameters,'rate')&&(abs(parameters.rate)>0)
+        error('parameters.potential cannot be combined with sample spinning.');
+    end
+    if ~isfield(parameters,'director_tilt')
+        error('parameters.director_tilt must be specified when parameters.potential is present.');
+    end
+    if (~isnumeric(parameters.director_tilt))||(~isreal(parameters.director_tilt))||...
+       (~isscalar(parameters.director_tilt))||(~isfinite(parameters.director_tilt))||...
+       (parameters.director_tilt<0)||(parameters.director_tilt>pi)
+        error('parameters.director_tilt must be a real number between 0 and pi (radians).');
+    end
+    if iscell(parameters.potential)
+        pot_terms=parameters.potential(:);
+    else
+        pot_terms=num2cell(parameters.potential(:));
+    end
+    if isempty(pot_terms)||(~all(cellfun(@isstruct,pot_terms)))
+        error('parameters.potential must be a structure array or a cell array of structures.');
+    end
+    pot_pairs=zeros(numel(pot_terms),2);
+    for n=1:numel(pot_terms)
+        if (~isscalar(pot_terms{n}))||(~isequal(sort(fieldnames(pot_terms{n})),{'K';'L';'c'}))
+            error('each term of parameters.potential must be a scalar structure with fields L, K, and c.');
+        end
+        pot_term=pot_terms{n};
+        if (~isnumeric(pot_term.L))||(~isreal(pot_term.L))||(~isscalar(pot_term.L))||...
+           (mod(pot_term.L,2)~=0)||(pot_term.L<2)
+            error('potential rank L must be an even integer not smaller than 2.');
+        end
+        if (~isnumeric(pot_term.K))||(~isreal(pot_term.K))||(~isscalar(pot_term.K))||...
+           (mod(pot_term.K,2)~=0)||(pot_term.K<0)||(pot_term.K>pot_term.L)
+            error('potential projection K must be an even integer with 0<=K<=L.');
+        end
+        if (~isnumeric(pot_term.c))||(~isreal(pot_term.c))||(~isscalar(pot_term.c))||...
+           (~isfinite(pot_term.c))
+            error('potential coefficient c must be a finite real number.');
+        end
+        pot_pairs(n,:)=[pot_term.L pot_term.K];
+    end
+    if size(unique(pot_pairs,'rows'),1)~=size(pot_pairs,1)
+        error('each combination of L and K can only appear once in parameters.potential.');
     end
 end
 

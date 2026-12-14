@@ -84,6 +84,13 @@ function xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,tau_c)
 % Check consistency
 grumble(pot_order,pot_rank,pot_proj,pot_coef,tau_c);
 
+% Keep integer indices from rounding fractional coefficients in the cache key
+pot_order=double(pot_order);
+pot_rank=double(pot_rank);
+pot_proj=double(pot_proj);
+pot_coef=double(pot_coef);
+tau_c=double(tau_c);
+
 % Get the molecular frame diffusion tensor
 if isscalar(tau_c)
     tau_c=tau_c*eye(3);
@@ -265,7 +272,7 @@ if (~isnumeric(pot_coef))||(~isreal(pot_coef))||(~isrow(pot_coef))||...
    (numel(pot_coef)~=numel(pot_rank))||(~all(isfinite(pot_coef)))
     error('pot_coef must be a row vector of finite real numbers, one per potential term.');
 end
-if size(unique([pot_rank' pot_proj'],'rows'),1)~=numel(pot_rank)
+if size(unique([double(pot_rank') double(pot_proj')],'rows'),1)~=numel(pot_rank)
     error('each combination of L and K can only appear once in the potential.');
 end
 if (~isnumeric(tau_c))||(~isreal(tau_c))||...

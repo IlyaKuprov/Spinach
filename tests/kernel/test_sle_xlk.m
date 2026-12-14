@@ -100,6 +100,13 @@ xlk_4=sle_xlk(8,cases(3).pot_rank,cases(3).pot_proj,cases(3).pot_coef,cases(3).t
 result=test_true(result,'term order independence',isequal(xlk_3,xlk_4),...
                  'the potential is a sum, so the listing order must not change the coefficients');
 
+% Integer projection indices must not round the potential in a cache key
+weak=sle_xlk(4,2,uint8(0),0.2,0.721);
+strong=sle_xlk(4,2,uint8(0),0.3,0.721);
+control=sle_xlk(4,2,0,0.3,0.721);
+result=test_true(result,'fractional coefficients',~isequal(weak,strong)&&isequal(strong,control),...
+                 'different fractional strengths must remain distinct for integer projections');
+
 % Exercise disk caching only on writable installations
 cache_dir=fileparts(which('sle_xlk'));
 probe=tempname(cache_dir);

@@ -216,9 +216,10 @@ if isfield(parameters,'potential')
     end
 
     % Get the ranks, projections, and coefficients of the terms
-    pot_rank=[pot_terms.L];
-    pot_proj=[pot_terms.K];
-    pot_coef=[pot_terms.c];
+    pot_terms=reshape(pot_terms,1,[]);
+    pot_rank=arrayfun(@(t)double(t.L),pot_terms);
+    pot_proj=arrayfun(@(t)double(t.K),pot_terms);
+    pot_coef=arrayfun(@(t)double(t.c),pot_terms);
 
     % Add the even ranks up to twice the highest potential rank
     pot_order=2*max(pot_rank);
@@ -323,10 +324,11 @@ if isfield(parameters,'tau_c')
         body_ops={Lx(swap_idx,swap_idx),Ly(swap_idx,swap_idx),Lz(swap_idx,swap_idx)};
 
         % Get the diffusion tensor in the molecular frame
-        if isscalar(parameters.tau_c)
-            dten=eye(3)/(6*parameters.tau_c);
+        tau_c=double(parameters.tau_c);
+        if isscalar(tau_c)
+            dten=eye(3)/(6*tau_c);
         else
-            dten=inv(6*parameters.tau_c);
+            dten=inv(6*tau_c);
         end
 
         % Build the body-fixed rotational diffusion operator
@@ -338,7 +340,7 @@ if isfield(parameters,'tau_c')
         end
 
         % Get the potential coefficients, the rank zero term is a constant
-        xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,parameters.tau_c);
+        xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,tau_c);
 
         % Extract the zero lab projection block, which contains the equilibrium state for a director along the field
         zero_idx=find(lab_proj==0);
@@ -572,7 +574,7 @@ if isfield(parameters,'potential')
            (~isfinite(pot_term.c))
             error('potential coefficient c must be a finite real number.');
         end
-        pot_pairs(n,:)=[pot_term.L pot_term.K];
+        pot_pairs(n,:)=[double(pot_term.L) double(pot_term.K)];
     end
     if size(unique(pot_pairs,'rows'),1)~=size(pot_pairs,1)
         error('each combination of L and K can only appear once in parameters.potential.');

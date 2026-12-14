@@ -75,9 +75,9 @@
 %       which only cleans the scratch directory; delete them manually
 %       if the 3j symbol convention is ever changed.
 %
-% <https://spindynamics.org/wiki/index.php?title=sle_xlk.m>
-%
 % Alexey Bogdanov
+%
+% <https://spindynamics.org/wiki/index.php?title=sle_xlk.m>
 
 function xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,tau_c)
 

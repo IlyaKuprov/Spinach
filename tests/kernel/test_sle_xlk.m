@@ -20,6 +20,8 @@
 % dation errors are checked as well.
 %
 % Alexey Bogdanov
+%
+% <https://spindynamics.org/wiki/index.php?title=test_sle_xlk.m>
 
 function result=test_sle_xlk()
 

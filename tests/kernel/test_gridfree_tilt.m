@@ -19,6 +19,8 @@
 % the equilibrium state of the tilt for a zero potential.
 %
 % Alexey Bogdanov
+%
+% <https://spindynamics.org/wiki/index.php?title=test_gridfree_tilt.m>
 
 function result=test_gridfree_tilt()
 
@@ -81,8 +83,14 @@ weights=zeros(npts,1);
 % Loop over the grid
 pt=0;
 for n=1:numel(cos_nodes)
+
+    % Integrate over the lab azimuth
     for a=1:numel(alpha_nodes)
+
+        % Integrate over the molecular azimuth
         for g=1:numel(gamma_nodes)
+
+            % Weight this orientation in the lab frame
             pt=pt+1;
             beta=acos(cos_nodes(n));
             weights(pt)=cos_wts(n)*(2*pi/numel(alpha_nodes))*(2*pi/numel(gamma_nodes));
@@ -106,8 +114,11 @@ for n=1:numel(cos_nodes)
             w_tilt(pt)=w_func(xlk,0,alpha_d,beta_d,gamma_d);
             w_zero(pt)=w_func(xlk,0,alpha_nodes(a),beta,gamma_nodes(g));
             ro_tilt(pt)=ro_func([2 2],[0 2],[1.2 0.5],alpha_d,beta_d,gamma_d);
+
         end
+
     end
+
 end
 
 % Project the tilt-dependent part of the operator onto the basis
@@ -121,15 +132,15 @@ result=test_close(result,'tilted operator against quadrature',diff_err,0,1e-10,0
 
 % Project the square root of the equilibrium distribution onto the basis
 psi_quad=conj(basis_vals)'*(weights.*exp(ro_tilt/2));
-psi_quad=psi_quad/norm(psi_quad);
-psi_err=norm(psi_t-psi_quad);
+psi_quad=psi_quad/norm(psi_quad,2);
+psi_err=norm(psi_t-psi_quad,2);
 fprintf('tilted state against quadrature: error %.3e\n',psi_err);
 result=test_close(result,'tilted state against quadrature',psi_err,0,1e-3,0,...
                   'the state must converge to the projection of the square root of the equilibrium distribution');
 
 % Check the residual of the tilted operator on the tilted state
-residual=norm(rd_t*psi_t);
-fprintf('tilted operator acting on the tilted state: %.3e (untilted: %.3e)\n',residual,norm(rd_0*full(answer_0.rho0((0:(spc_dim-1))*spn_dim+nz_idx))/parameters.rho0(nz_idx)));
+residual=norm(rd_t*psi_t,2);
+fprintf('tilted operator acting on the tilted state: %.3e (untilted: %.3e)\n',residual,norm(rd_0*full(answer_0.rho0((0:(spc_dim-1))*spn_dim+nz_idx))/parameters.rho0(nz_idx),2));
 result=test_true(result,'tilted state is the zero mode',residual<1e-4/parameters.tau_c,...
                  'the tilted operator must annihilate the tilted state within truncation error');
 
@@ -141,7 +152,7 @@ result=test_close(result,'tilted operator Hermiticity',herm_err,0,1e-12,0,'the t
 [eig_vecs,eig_vals]=eig(full((rd_t+rd_t')/2),'vector');
 [~,low_idx]=min(eig_vals);
 eig_vec=eig_vecs(:,low_idx)*conj(eig_vecs(1,low_idx))/abs(eig_vecs(1,low_idx));
-result=test_close(result,'tilted state is the lowest eigenvector',norm(psi_t-eig_vec),0,1e-10,0,...
+result=test_close(result,'tilted state is the lowest eigenvector',norm(psi_t-eig_vec,2),0,1e-10,0,...
                   'the tilted state must be the lowest eigenvector of the tilted operator');
 
 % Check that zero potential gives a state that does not depend on the tilt
@@ -150,7 +161,7 @@ answer_z=gridfree(spin_system,@capture_fn,parameters,'esr');
 psi_z=full(answer_z.rho0((0:(spc_dim-1))*spn_dim+nz_idx))/parameters.rho0(nz_idx);
 unit_vec=zeros(spc_dim,1);
 unit_vec(1)=1;
-result=test_close(result,'zero potential state',norm(psi_z-unit_vec),0,1e-12,0,...
+result=test_close(result,'zero potential state',norm(psi_z-unit_vec,2),0,1e-12,0,...
                   'a zero potential must give the |0,0,0> state at any tilt');
 
 end

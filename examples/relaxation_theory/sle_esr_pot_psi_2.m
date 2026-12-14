@@ -19,9 +19,13 @@
 % This example has c20=2 and psi=0 and 90 degrees; the diffusion rate is
 % 8.1e7 1/s.
 %
+% Syntax: sle_esr_pot_psi_2() from examples/relaxation_theory
+%
 % Calculation time: about 1 minute with a 59-worker pool (rank 8, two cases)
 %
 % Alexey Bogdanov
+%
+% <https://spindynamics.org/wiki/index.php?title=sle_esr_pot_psi_2.m>
 
 function sle_esr_pot_psi_2()
 
@@ -129,11 +133,16 @@ end
 % Plotting
 kfigure();
 for n=1:numel(ref_idx)
+
+    % Overlay the peak-normalised derivatives
     subplot(2,numel(ref_idx),n); plot(field_axis,spc_ref(:,n),'k-',field_axis,spc_sle(:,n),'r--');
     kgrid; kxlabel('magnetic field, Gauss'); kylabel('d(absorption)/dB, normalised');
     ktitle(['c20=' num2str(c20_values(n)) ', psi=' num2str(psi_values(n)) ' deg']); klegend({'frnmin5','Spinach'},'Location','northeast');
+
+    % Display the residual on the same field axis
     subplot(2,numel(ref_idx),numel(ref_idx)+n); plot(field_axis,spc_sle(:,n)-spc_ref(:,n),'b-');
     kgrid; kxlabel('magnetic field, Gauss'); kylabel('Spinach-frnmin5');
+
 end
 
 end

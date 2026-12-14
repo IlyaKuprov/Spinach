@@ -20,10 +20,14 @@
 % orthorhombic K=2 term, c20=1 and c22=0.8 (rate 8.1e7 1/s), and the slower
 % motion of rate 1e7 1/s with c20=1.
 %
+% Syntax: sle_esr_pot_psi_3() from examples/relaxation_theory
+%
 % Calculation time: about 1.5 minutes with a 59-worker pool (rank 8, two cases,
 % including the pool start)
 %
 % Alexey Bogdanov
+%
+% <https://spindynamics.org/wiki/index.php?title=sle_esr_pot_psi_3.m>
 
 function sle_esr_pot_psi_3()
 
@@ -134,11 +138,16 @@ end
 % Plotting
 kfigure();
 for n=1:numel(ref_idx)
+
+    % Overlay the peak-normalised derivatives
     subplot(2,numel(ref_idx),n); plot(field_axis,spc_ref(:,n),'k-',field_axis,spc_sle(:,n),'r--');
     kgrid; kxlabel('magnetic field, Gauss'); kylabel('d(absorption)/dB, normalised');
     ktitle(['c20=' num2str(c20_values(n)) ', c22=' num2str(c22_values(n)) ', R=' num2str(diff_rates(n),'%.1e') ' 1/s']); klegend({'frnmin5','Spinach'},'Location','northeast');
+
+    % Display the residual on the same field axis
     subplot(2,numel(ref_idx),numel(ref_idx)+n); plot(field_axis,spc_sle(:,n)-spc_ref(:,n),'b-');
     kgrid; kxlabel('magnetic field, Gauss'); kylabel('Spinach-frnmin5');
+
 end
 
 end

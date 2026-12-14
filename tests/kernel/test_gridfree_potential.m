@@ -14,6 +14,8 @@
 % ponent, and equal to the quadrature projection of exp(-u/2).
 %
 % Alexey Bogdanov
+%
+% <https://spindynamics.org/wiki/index.php?title=test_gridfree_potential.m>
 
 function result=test_gridfree_potential()
 
@@ -52,6 +54,8 @@ bad_pots={struct('L',3,'K',0,'c',1),struct('L',2,'K',1,'c',1),...
           struct('L',2,'K',0,'c',1,'d',1),{good,good},{1},...
           struct('L',[2 4],'K',0,'c',1)};
 for n=1:numel(bad_pots)
+
+    % Check rejection by the public context
     bad_pars=parameters;
     bad_pars.potential=bad_pots{n};
     try
@@ -62,7 +66,10 @@ for n=1:numel(bad_pots)
     end
     result=test_true(result,['potential validation error ' num2str(n)],caught,...
                      'inadmissible potential specifications must be rejected');
+
 end
+
+% Check the required companion fields
 bad_pars=parameters;
 bad_pars.potential=good;
 bad_pars=rmfield(bad_pars,'tau_c');
@@ -86,6 +93,8 @@ end
 result=test_true(result,'potential without director_tilt',caught,...
                  'a potential without a director tilt must be rejected');
 for bad_tilt={NaN,-0.1,4,1i,[0.1 0.2],'a'}
+
+    % Check rejection by the public context
     bad_pars=parameters;
     bad_pars.potential=good;
     bad_pars.director_tilt=bad_tilt{1};
@@ -97,7 +106,10 @@ for bad_tilt={NaN,-0.1,4,1i,[0.1 0.2],'a'}
     end
     result=test_true(result,'inadmissible director_tilt',caught,...
                      'a director tilt outside [0,pi] or not a real scalar must be rejected');
+
 end
+
+% Check the required companion fields
 bad_pars=parameters;
 try
     gridfree(spin_system,@capture_fn,bad_pars,'esr');
@@ -161,8 +173,8 @@ result=test_true(result,'operator positive semidefinite',min_eig>-1e-6,...
                  'the diffusion operator must have no negative eigenvalues');
 
 % Check the state normalisation, the sign convention, and the residual
-fprintf('norm of psi0 %.15f, |0,0,0> component %.6f%+.3ei\n',norm(psi_zero),real(psi_zero(1)),imag(psi_zero(1)));
-result=test_close(result,'psi0 norm',norm(psi_zero),1,1e-12,0,'the state must be normalised');
+fprintf('norm of psi0 %.15f, |0,0,0> component %.6f%+.3ei\n',norm(psi_zero,2),real(psi_zero(1)),imag(psi_zero(1)));
+result=test_close(result,'psi0 norm',norm(psi_zero,2),1,1e-12,0,'the state must be normalised');
 result=test_true(result,'psi0 sign',(abs(imag(psi_zero(1)))<1e-14)&&(real(psi_zero(1))>0),...
                  'the |0,0,0> component must be real and positive');
 residual=real(psi_zero'*rd_op*psi_zero);
@@ -174,6 +186,8 @@ result=test_true(result,'psi0 lowest eigenvalue',residual<1e-5/parameters.tau_c,
 [cos_nodes,cos_wts]=gauss_leg(40);
 psi_quad=zeros(spc_dim,1);
 for ten_rank=0:2:parameters.max_rank
+
+    % Project the axial distribution onto this rank
     wig_vals=zeros(size(cos_nodes));
     for n=1:numel(cos_nodes)
         wig=wigner(ten_rank,0,acos(cos_nodes(n)),0);
@@ -181,9 +195,10 @@ for ten_rank=0:2:parameters.max_rank
     end
     row_idx=ten_rank*(4*ten_rank^2+6*ten_rank+5)/3-0+1;
     psi_quad(row_idx)=sqrt(2*ten_rank+1)*sum(cos_wts.*wig_vals.*exp(1.5*(3*cos_nodes.^2-1)/4));
+
 end
-psi_quad=psi_quad/norm(psi_quad);
-quad_err=norm(psi_zero-psi_quad);
+psi_quad=psi_quad/norm(psi_quad,2);
+quad_err=norm(psi_zero-psi_quad,2);
 fprintf('psi0 against quadrature, max_rank=%d: %.3e\n',parameters.max_rank,quad_err);
 result=test_close(result,'psi0 against quadrature',quad_err,0,1e-4,0,...
                   'the state must converge to the projection of the square root of the equilibrium distribution');

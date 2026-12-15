@@ -60,10 +60,10 @@ kfigure(); scale_figure([2 2]);
 tiledlayout(2,2);
 
 % Simulate the published shapes over the offset and RF-scale grid
-for pulse_index=1:2
+for p=1:2
 
     % Read the author-provided waveform
-    waveform=readmatrix(fullfile(source_dir,wave_files{pulse_index}),...
+    waveform=readmatrix(fullfile(source_dir,wave_files{p}),...
                         'NumHeaderLines',5);
     assert(size(waveform,2)==3);
 
@@ -75,49 +75,48 @@ for pulse_index=1:2
     fidelity=zeros(numel(offset_hz),numel(rf_scales));
 
     % Loop over resonance offsets
-    parfor n_offset=1:numel(offset_hz)
+    parfor n=1:numel(offset_hz)
 
         % Offset Hamiltonian and response row
-        drift=H+2*pi*offset_hz(n_offset)*lz;
+        drift=H+2*pi*offset_hz(n)*lz;
         row=zeros(1,numel(rf_scales));
 
         % Loop over RF scalings
-        for n_scale=1:numel(rf_scales)
+        for k=1:numel(rf_scales)
 
             % Scale the deposited waveform
-            rf_x=rf_scales(n_scale)*xy_rad(1,:); %#ok<PFBNS>
-            rf_y=rf_scales(n_scale)*xy_rad(2,:);
+            rf_x=rf_scales(k)*xy_rad(1,:); %#ok<PFBNS>
+            rf_y=rf_scales(k)*xy_rad(2,:);
 
             % Propagate the initial state
             final_state=shaped_pulse_xy(spin_system,drift,{lx,ly},...
                                         {rf_x,rf_y},pulse_dt,rho_z,'expv-pwc');
 
             % Score the excitation or inversion transfer
-            row(n_scale)=real(targets{pulse_index}'*final_state); %#ok<PFBNS>
+            row(k)=real(targets{p}'*final_state); %#ok<PFBNS>
 
         end
 
         % Store the response row
-        fidelity(n_offset,:)=row;
+        fidelity(n,:)=row;
 
     end
 
     % Plot the deposited waveform in physical units
-    nexttile(2*pulse_index-1);
+    nexttile(2*p-1);
     time_us=1e6*cumsum(pulse_dt);
     plot(time_us,xy_rad(1,:)/(2*pi*1e3),...
          time_us,xy_rad(2,:)/(2*pi*1e3)); xlim tight; ylim padded;
     kxlabel('time (microseconds)'); kylabel('RF quadratures (kHz)');
-    ktitle(names{pulse_index}); klegend({'X','Y'}); kgrid;
+    ktitle(names{p}); klegend({'X','Y'}); kgrid;
 
     % Plot the independently propagated offset and B1 response
-    nexttile(2*pulse_index);
+    nexttile(2*p);
     imagesc(offset_hz/1e3,rf_scales,fidelity.'); axis xy;
     kxlabel('offset (kHz)'); kylabel('relative $B_1$');
-    ktitle('transfer efficiency'); colorbar; clim([min(fidelity(:)) 1]);
+    ktitle('transfer efficiency'); kcolourbar; clim([min(fidelity(:)) 1]);
 
 end
 
 end
-
 

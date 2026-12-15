@@ -28,8 +28,7 @@ inter.coordinates={[0.000 0.000 0.000];
                    [0.000 0.000 3.500]};
 
 % Get electron-nuclear distance
-r_en=norm(inter.coordinates{2}-...
-          inter.coordinates{1},2);
+r_en=norm(inter.coordinates{2}-inter.coordinates{1},2);
 
 % Relaxation rates, distance and ori. dep. R1n
 inter.relaxation={'t1_t2'};
@@ -122,7 +121,7 @@ spin_system=optimcon(spin_system,control);
 pts_range=-4*linspace(-pi,pi,720);
 guess=[wrapTo2Pi(4*pi*sin(pts_range)) zeros(1,20) 0];
 
-% Run the optimisation and save the entire workspace
+% Run the optimisation
 pulse_profile=fmaxnewton(spin_system,@grape_phase,guess); %#ok<NASGU>
 
 end

@@ -29,6 +29,27 @@
 % eighteen 13C nuclei. Nuclei are labelled according to Peaker, 2016, and
 % labels are listed in sys.labels
 %
+% 13C site source map, in row order below:
+%
+% G1_C1    - C1, Cox et al. 1994, Table 2
+% G2_C3    - C3, Cox et al. 1994, Table 2, with sign from Peaker et al. 2016
+% G3_calc  - Peaker et al. 2016, Table 4
+% G4_C5    - C5, Cox et al. 1994, Table 2, assignment from Peaker et al. 2016
+% G5_calc  - Peaker et al. 2016, Table 4
+% G6_calc  - Peaker et al. 2016, Table 4
+% G7_calc  - Peaker et al. 2016, Table 4
+% G8_C2    - C2, Cox et al. 1994, Table 2, assignment from Peaker et al. 2016
+% G9_calc  - Peaker et al. 2016, Table 4
+% G10_calc - Peaker et al. 2016, Table 4
+% G11_calc - Peaker et al. 2016, Table 4
+% G12_calc - Peaker et al. 2016, Table 4
+% G13_calc - Peaker et al. 2016, Table 4
+% G14_C4   - C4, Cox et al. 1994, Table 2, assignment from Peaker et al. 2016
+% G15_calc - Peaker et al. 2016, Table 4
+% G16_calc - Peaker et al. 2016, Table 4
+% G17_calc - Peaker et al. 2016, Table 4
+% G18_calc - Peaker et al. 2016, Table 4
+%
 % Parameters:
 %
 %   a structure (parameters.*) with the following fields:
@@ -66,14 +87,17 @@ switch parameters.orientation
 
     case '100'
 
+        % Align [100] with the magnetic field
         R=rotmat_align([1 0 0],[0 0 1])*crys2def';
 
     case '110'
 
+        % Align [110] with the magnetic field
         R=rotmat_align([1 1 0],[0 0 1])*crys2def';
 
     case '111'
 
+        % Align [111] with the magnetic field
         R=rotmat_align([1 1 1],[0 0 1])*crys2def';
 
     otherwise
@@ -118,27 +142,6 @@ switch parameters.nitrogen
         error('wrong nitrogen isotope.');
 
 end
-
-% 13C site source map, in row order below:
-%
-% G1_C1    - C1, Cox et al. 1994, Table 2
-% G2_C3    - C3, Cox et al. 1994, Table 2, with sign from Peaker et al. 2016
-% G3_calc  - Peaker et al. 2016, Table 4
-% G4_C5    - C5, Cox et al. 1994, Table 2, assignment from Peaker et al. 2016
-% G5_calc  - Peaker et al. 2016, Table 4
-% G6_calc  - Peaker et al. 2016, Table 4
-% G7_calc  - Peaker et al. 2016, Table 4
-% G8_C2    - C2, Cox et al. 1994, Table 2, assignment from Peaker et al. 2016
-% G9_calc  - Peaker et al. 2016, Table 4
-% G10_calc - Peaker et al. 2016, Table 4
-% G11_calc - Peaker et al. 2016, Table 4
-% G12_calc - Peaker et al. 2016, Table 4
-% G13_calc - Peaker et al. 2016, Table 4
-% G14_C4   - C4, Cox et al. 1994, Table 2, assignment from Peaker et al. 2016
-% G15_calc - Peaker et al. 2016, Table 4
-% G16_calc - Peaker et al. 2016, Table 4
-% G17_calc - Peaker et al. 2016, Table 4
-% G18_calc - Peaker et al. 2016, Table 4
 
 % 13C hyperfine eigenvalues in MHz
 hfc_vals=[+139.531 +139.531 +338.171;

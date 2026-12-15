@@ -44,6 +44,7 @@ classdef (InferiorClasses={?gpuArray}) rcv
             % Check consistency
             grumble(varargin{:});
 
+            % Distinguish matrix input from explicit triplets
             if nargin==1
 
                 % Do nothing if already RCV
@@ -52,10 +53,9 @@ classdef (InferiorClasses={?gpuArray}) rcv
                     % Return input
                     obj=varargin{1};
 
-                % Convert Matlab matrices to RCV
                 elseif ismatrix(varargin{1})
                     
-                    % Preserve location
+                    % Preserve the matrix location when converting to RCV
                     obj.isGPU=isa(varargin{1},'gpuArray');
 
                     % Get dimensions

@@ -83,6 +83,7 @@ for n=1:numel(methods)
                       'propagator output is the ordered product of constant-slice propagators');
     result=test_close(result,['shaped_pulse_xy ' methods{n} ' trajectory'],traj_obs{end},ref_rho,1e-10,1e-10,...
                       'trajectory storage returns the final propagated state');
+
 end
 
 % Define a constant amplitude-frequency pulse
@@ -117,6 +118,7 @@ for n=1:numel(methods)
                       'constant amplitude-frequency controls fold back to exact Cartesian propagation');
     result=test_close(result,['shaped_pulse_af ' methods{n} ' trajectory'],traj_obs{end},ref_rho,1e-10,1e-10,...
                       'the folded trajectory final point matches the returned final state');
+
 end
 
 end
@@ -137,5 +139,4 @@ bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 
 end
-
 

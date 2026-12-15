@@ -24,6 +24,9 @@ sys.magnet=0;
 sys.output='hush';
 sys.disable={'hygiene'};
 sys.parallel={'local',1};
+sys.tols.cce_atol=1e-8;
+sys.tols.cce_rtol=1e-8;
+sys.tols.cce_mem=2^29;
 inter.zeeman.matrix=repmat({zeros(3)},1,nb+1);
 inter.coupling.matrix=cell(nb+1);
 spin_system=create(sys,inter);
@@ -34,12 +37,12 @@ for j=1:nb
     % Set each bath field and observed-spin coupling
     spin_system.inter.zeeman.matrix{j+1}(3,3)=fields(j+1);
     tensor{1,j+1}=[0 0 0;0 0 0;31*j -17*j 19*j];
-    spin_system.inter.coupling.matrix{1,j+1}=tensor{1,j+1}.';
+    spin_system=cce_test_write(spin_system,[1 j+1],tensor{1,j+1}.');
     for k=j+1:nb
 
         % Set the bath-pair interaction tensor
         tensor{j+1,k+1}=diag([11 -7 13])/(j+k);
-        spin_system.inter.coupling.matrix{j+1,k+1}=tensor{j+1,k+1}.';
+        spin_system=cce_test_write(spin_system,[j+1 k+1],tensor{j+1,k+1}.');
 
     end
 
@@ -52,10 +55,8 @@ p.transition.alpha=[1;0];
 p.transition.beta=[0;1];
 p.orientation=[0 0 0];
 p.cce.interaction_cutoff=Inf;
-p.cce.graph=struct('mode','complete','score','coupling_norm');
 p.cce.meanfield='none';
 p.times=linspace(0,0.018,13);
-p.cce.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^29);
 maximum=0;
 max_bound=0;
 for pure=[false true]
@@ -63,6 +64,8 @@ for pure=[false true]
     % Prepare normalised complex product states or maximally mixed factors
     states=repmat({eye(2)/2},1,nb);
     if pure
+
+        % Initialise the pure state one bath spin at a time
         for j=1:nb
 
             % Prepare each pure bath-spin density
@@ -70,8 +73,9 @@ for pure=[false true]
             states{j}=v*v';
 
         end
+
     end
-    p.cce.bath_state=struct('mode','explicit_product','rho',{states});
+    p.bath_state=states;
     for hahn=[false true]
 
         % Select free evolution or the Hahn experiment
@@ -183,5 +187,4 @@ metrics.maximum_bound=max_bound;
 disp(metrics);
 
 end
-
 

@@ -190,28 +190,23 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,pulse_sequence,parameters,assumptions)
-
 if ~isa(pulse_sequence,'function_handle')
     error('pulse_sequence argument must be a function handle.');
 end
-
 if ~ischar(assumptions)
     error('assumptions argument must be a character string.');
 end
 if ~ismember(assumptions,{'labframe','cavity','spin-phonon'})
     error('assumptions must be labframe, cavity, or spin-phonon in this context.');
 end
-
 if ~any(ismember({'C','V','T'},spin_system.comp.types),'all')
     error('no bosonic modes in the system, use liquid, crystal, or powder contexts.');
 end
-
 if isfield(spin_system.inter,'modes')&&...
    (~ismember(spin_system.bas.formalism,{'zeeman-liouv','sphten-liouv'}))&&...
    any([spin_system.inter.modes.damp spin_system.inter.modes.dephase]>0)
     error('dissipative bosonic modes require a Liouville space formalism.');
 end
-
 if ~iscell(parameters.spins)
     error('parameters.spins must be a cell array of character strings.');
 end
@@ -227,14 +222,12 @@ for n=1:numel(parameters.spins)
         error('parameters.spins may only contain spin species.');
     end
 end
-
 if ~isnumeric(parameters.offset)
     error('parameters.offset must be an array of real numbers.');
 end
 if numel(parameters.offset)~=numel(parameters.spins)
     error('parameters.offset must have the same number of elements as parameters.spins.');
 end
-
 n_modes=nnz(ismember(spin_system.comp.types,{'C','V','T'}));
 if (~isnumeric(parameters.mode_offset))||(~isreal(parameters.mode_offset))||...
    any(~isfinite(parameters.mode_offset),'all')
@@ -243,12 +236,10 @@ end
 if numel(parameters.mode_offset)~=n_modes
     error('parameters.mode_offset must have one element per bosonic mode.');
 end
-
 if (~isnumeric(parameters.orientation))||(~isreal(parameters.orientation))||...
    (numel(parameters.orientation)~=3)
     error('parameters.orientation must be a real three-element vector of Euler angles.');
 end
-
 if ~iscell(parameters.rframes)
     error('parameters.rframes must be a cell array.');
 end
@@ -273,14 +264,12 @@ for n=1:numel(parameters.rframes)
         error('the second part of each element of parameters.rframes must be a number.');
     end
 end
-
 if (~iscell(parameters.needs))||any(~cellfun(@ischar,parameters.needs(:)))
     error('parameters.needs must be a cell array of character strings.');
 end
 if any(~ismember(parameters.needs(:),{'rho_eq'}))
     error('parameters.needs may only contain ''rho_eq'' in this context.');
 end
-
 end
 
 % There is nothing so practical as a good theory.

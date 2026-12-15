@@ -38,6 +38,8 @@ W=weyl(nlevels);
 % Compute the product
 P=speye(nlevels,nlevels);
 for n=1:numel(prod_spec)
+
+    % Apply the next factor in the specified order
     switch prod_spec(n)
 
         case 'C'
@@ -61,6 +63,7 @@ for n=1:numel(prod_spec)
             error('unknown operator specification.');
 
     end
+
 end
 
 % Spherical tensor expansion

@@ -56,11 +56,14 @@ end
 
 % Rank 2 components
 if exist('rank2','var')&&~isempty(rank2)
+
+    % Add the five rank-two contributions
     M=M+(1/2)*[1 1i 0; 1i -1 0; 0 0 0]*rank2(1);
     M=M-(1/2)*[0 0 1; 0 0 1i; 1 1i 0]*rank2(2);
     M=M+(1/sqrt(6))*[-1 0 0; 0 -1 0; 0 0 2]*rank2(3);
     M=M+(1/2)*[0 0 1; 0 0 -1i; 1 -1i 0]*rank2(4);
     M=M+(1/2)*[1 -1i 0; -1i -1 0; 0 0 0]*rank2(5);
+
 end
 
 end

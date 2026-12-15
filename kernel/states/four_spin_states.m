@@ -74,86 +74,102 @@ EEEE=state(spin_system,{'E', 'E', 'E', 'E' },num2cell(spins(:)));
 % Build the state
 switch spin_state
 
-    case 'S(x)S'   % Singlet (x) singlet
-        
+    case 'S(x)S'
+
+        % Singlet (x) singlet
         rho=EEEE/16-(EEXX+EEYY+EEZZ+XXEE+YYEE+ZZEE)/4+...
             XXXX+XXYY+XXZZ+YYXX+YYYY+YYZZ+ZZXX+ZZYY+ZZZZ;
 
-    case 'S(x)TU'  % Singlet (x) triplet-up
+    case 'S(x)TU'
 
+        % Singlet (x) triplet-up
         rho=EEEE/16+(EEEZ+EEZE)/8+(EEZZ-XXEE-YYEE-ZZEE)/4-...
             (XXEZ+XXZE+YYEZ+YYZE+ZZEZ+ZZZE)/2-XXZZ-YYZZ-ZZZZ;
 
-    case 'S(x)T0'  % Singlet (x) triplet-middle
+    case 'S(x)T0'
 
+        % Singlet (x) triplet-middle
         rho=EEEE/16+(EEXX+EEYY-EEZZ-XXEE-YYEE-ZZEE)/4-...
             XXXX-XXYY+XXZZ-YYXX-YYYY+YYZZ-ZZXX-ZZYY+ZZZZ;
         
-    case 'S(x)TD'  % Singlet (x) triplet-down
-        
+    case 'S(x)TD'
+
+        % Singlet (x) triplet-down
         rho=EEEE/16-(EEEZ+EEZE)/8+(EEZZ-XXEE-YYEE-ZZEE)/4+...
             (XXEZ+XXZE+YYEZ+YYZE+ZZEZ+ZZZE)/2-XXZZ-YYZZ-ZZZZ;
 
-    case 'TU(x)S'  % Triplet-up (x) singlet
-        
+    case 'TU(x)S'
+
+        % Triplet-up (x) singlet
         rho=EEEE/16+(EZEE+ZEEE)/8-(EEXX+EEYY+EEZZ-ZZEE)/4-...
             (EZXX+EZYY+EZZZ+ZEXX+ZEYY+ZEZZ)/2-ZZXX-ZZYY-ZZZZ;
 
-    case 'T0(x)S'  % Triplet-middle (x) singlet
-        
+    case 'T0(x)S'
+
+        % Triplet-middle (x) singlet
         rho=EEEE/16-(EEXX+EEYY+EEZZ-XXEE-YYEE+ZZEE)/4-...
             XXXX-XXYY-XXZZ-YYXX-YYYY-YYZZ+ZZXX+ZZYY+ZZZZ;
         
-    case 'TD(x)S'  % Triplet-down (x) singlet
-        
+    case 'TD(x)S'
+
+        % Triplet-down (x) singlet
         rho=EEEE/16-(EZEE+ZEEE)/8-(EEXX+EEYY+EEZZ-ZZEE)/4+...
             (EZXX+EZYY+EZZZ+ZEXX+ZEYY+ZEZZ)/2-ZZXX-ZZYY-ZZZZ;
 
-    case 'TU(x)TU' % Triplet-up (x) triplet-up
-        
+    case 'TU(x)TU'
+
+        % Triplet-up (x) triplet-up
         rho=EEEE/16+(EEEZ+EEZE+EZEE+ZEEE)/8+...
             (EEZZ+EZEZ+EZZE+ZEEZ+ZEZE+ZZEE)/4+...
             (EZZZ+ZEZZ+ZZEZ+ZZZE)/2+ZZZZ;
 
-    case 'T0(x)TU' % Triplet-middle (x) triplet-up
+    case 'T0(x)TU'
 
+        % Triplet-middle (x) triplet-up
         rho=EEEE/16+(EEEZ+EEZE)/8+(EEZZ+XXEE+YYEE-ZZEE)/4+...
             (XXEZ+XXZE+YYEZ+YYZE-ZZEZ-ZZZE)/2+XXZZ+YYZZ-ZZZZ;
         
-    case 'TD(x)TU' % Triplet-down (x) triplet-up
-        
+    case 'TD(x)TU'
+
+        % Triplet-down (x) triplet-up
         rho=EEEE/16+(EEEZ+EEZE-EZEE-ZEEE)/8+...
             (EEZZ-EZEZ-EZZE-ZEEZ-ZEZE+ZZEE)/4-...
             (EZZZ+ZEZZ-ZZEZ-ZZZE)/2+ZZZZ;
 
-    case 'TU(x)T0' % Triplet-up (x) triplet-middle
-        
+    case 'TU(x)T0'
+
+        % Triplet-up (x) triplet-middle
         rho=EEEE/16+(EZEE+ZEEE)/8+(EEXX+EEYY-EEZZ+ZZEE)/4+...
             (EZXX+EZYY-EZZZ+ZEXX+ZEYY-ZEZZ)/2+ZZXX+ZZYY-ZZZZ;
 
-    case 'T0(x)T0' % Triplet-middle (x) triplet-middle
-        
+    case 'T0(x)T0'
+
+        % Triplet-middle (x) triplet-middle
         rho=EEEE/16+(EEXX+EEYY-EEZZ+XXEE+YYEE-ZZEE)/4+...
             XXXX+XXYY-XXZZ+YYXX+YYYY-YYZZ-ZZXX-ZZYY+ZZZZ;
         
-    case 'TD(x)T0' % Triplet-down (x) triplet-middle
-        
+    case 'TD(x)T0'
+
+        % Triplet-down (x) triplet-middle
         rho=EEEE/16-(EZEE+ZEEE)/8+(EEXX+EEYY-EEZZ+ZZEE)/4-...
             (EZXX+EZYY-EZZZ+ZEXX+ZEYY-ZEZZ)/2+ZZXX+ZZYY-ZZZZ;
 
-    case 'TU(x)TD' % Triplet-up (x) triplet-down
-        
+    case 'TU(x)TD'
+
+        % Triplet-up (x) triplet-down
         rho=EEEE/16-(EEEZ+EEZE-EZEE-ZEEE)/8+...
             (EEZZ-EZEZ-EZZE-ZEEZ-ZEZE+ZZEE)/4+...
             (EZZZ+ZEZZ-ZZEZ-ZZZE)/2+ZZZZ;
 
-    case 'T0(x)TD' % Triplet-middle (x) triplet-down
-        
+    case 'T0(x)TD'
+
+        % Triplet-middle (x) triplet-down
         rho=EEEE/16-(EEEZ+EEZE)/8+(EEZZ+XXEE+YYEE-ZZEE)/4-...
             (XXEZ+XXZE+YYEZ+YYZE-ZZEZ-ZZZE)/2+XXZZ+YYZZ-ZZZZ;
         
-    case 'TD(x)TD' % Triplet-down (x) triplet-down
-        
+    case 'TD(x)TD'
+
+        % Triplet-down (x) triplet-down
         rho=EEEE/16-(EEEZ+EEZE+EZEE+ZEEE)/8+...
             (EEZZ+EZEZ+EZZE+ZEEZ+ZEZE+ZZEE)/4-...
             (EZZZ+ZEZZ+ZZEZ+ZZZE)/2+ZZZZ;

@@ -27,10 +27,13 @@ end
 % Shift column indices by the running column count
 rows=cell(nargin,1); cols=cell(nargin,1); vals=cell(nargin,1); ncols=int64(0);
 for n=1:nargin
+
+    % Shift column indices by the width already accumulated
     rows{n}=varargin{n}.row;
     cols{n}=varargin{n}.col+ncols;
     vals{n}=varargin{n}.val;
     ncols=ncols+varargin{n}.numCols;
+
 end
 
 % Concatenate RCV arrays once

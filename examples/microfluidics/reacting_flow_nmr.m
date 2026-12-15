@@ -92,10 +92,13 @@ chem_time_grid=linspace(0,chem_dt*chem_nsteps,chem_nsteps+1);
 A=cell(spin_system.mesh.vor.ncells,1); B=cell(spin_system.mesh.vor.ncells,1);
 C=cell(spin_system.mesh.vor.ncells,1); D=cell(spin_system.mesh.vor.ncells,1);
 parfor n=1:spin_system.mesh.vor.ncells
+
+    % Interpolate the four reacting species in this cell
     A{n}=griddedInterpolant(chem_time_grid,squeeze(chem_traj(1,n,:)),'makima','none');
     B{n}=griddedInterpolant(chem_time_grid,squeeze(chem_traj(2,n,:)),'makima','none');
     C{n}=griddedInterpolant(chem_time_grid,squeeze(chem_traj(3,n,:)),'makima','none');
     D{n}=griddedInterpolant(chem_time_grid,squeeze(chem_traj(4,n,:)),'makima','none');
+
 end
 
 %% Full chemistry + hydrodynamics + spin dynamics stage

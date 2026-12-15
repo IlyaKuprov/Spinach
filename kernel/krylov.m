@@ -72,10 +72,16 @@ grumble(spin_system,L,coil,rho,timestep,nsteps,output);
 
 % Upload data to GPU or optimise layout
 if ismember('gpu',spin_system.sys.enable)
+
+    % Move the generator and states to the GPU
     L=gpuArray(L); rho=gpuArray(full(rho));
     coil=gpuArray(coil); location='GPU';
+
 else
+
+    % Keep the states in full storage on the CPU
     location='CPU'; rho=full(rho);
+
 end
 
 % Start feedback timer

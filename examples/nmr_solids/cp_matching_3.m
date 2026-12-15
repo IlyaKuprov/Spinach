@@ -55,6 +55,7 @@ parameters.grid='rep_2ang_200pts_oct';
 cp=zeros(numel(powers),numel(powers)); kfigure();
 for n=1:numel(powers)
     
+    % Scan the 15N power at fixed proton power
     parfor k=1:numel(powers)
         
         % MAS parameters

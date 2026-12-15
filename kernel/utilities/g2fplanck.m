@@ -19,11 +19,11 @@
 %       ordered as {Gx,Gy,Gz}, normalised to 1 T/m, empty
 %       matrices for non-exitent dimensions
 %
-% Note: gradients are assumed to be linear and centered on the
+% Note: gradients are assumed to be linear and centred on the
 %       middle of the sample.
 %
 % Note: the direct product order is Z(x)Y(x)X(x)Spin, this cor-
-%       responds to a column-wise vectorization of a 3D array
+%       responds to a column-wise vectorisation of a 3D array
 %       with dimensions ordered as [X Y Z].
 %
 % Note: polyadic objects are returned, use inflate() to get the
@@ -48,17 +48,17 @@ Gx=[]; Gy=[]; Gz=[]; %#ok<NASGU>
 
 % Build gradient operators
 switch numel(parameters.npts)
-    
+
     case 1
-        
-        % Generate normalized gradient operators in 1D
+
+        % Generate normalised gradient operators in 1D
         Gx=linspace(-0.5,0.5,parameters.npts(1));
         Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
         Gx=parameters.dims(1)*polyadic({{Gx,H}});
         
     case 2
-        
-        % Generate normalized gradient operators in 2D
+
+        % Generate normalised gradient operators in 2D
         Gx=parameters.dims(1)*linspace(-0.5,0.5,parameters.npts(1));
         Gy=parameters.dims(2)*linspace(-0.5,0.5,parameters.npts(2));
         Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
@@ -68,16 +68,19 @@ switch numel(parameters.npts)
         
         % Rotate gradients if necessary
         if isfield(parameters,'grad_angles')
+
+            % Rotate the two in-plane gradients
             R=[cos(parameters.grad_angles) -sin(parameters.grad_angles);
                sin(parameters.grad_angles)  cos(parameters.grad_angles)];
             Gx_new=Gx*R(1,1)+Gy*R(1,2);
             Gy_new=Gx*R(2,1)+Gy*R(2,2);
             Gx=Gx_new; Gy=Gy_new;
+
         end
 
     case 3
-        
-        % Generate normalized gradient operators
+
+        % Generate normalised gradient operators
         Gx=parameters.dims(1)*linspace(-0.5,0.5,parameters.npts(1));
         Gy=parameters.dims(2)*linspace(-0.5,0.5,parameters.npts(2));
         Gz=parameters.dims(3)*linspace(-0.5,0.5,parameters.npts(3));
@@ -90,15 +93,18 @@ switch numel(parameters.npts)
         
         % Rotate gradients if necessary
         if isfield(parameters,'grad_angles')
+
+            % Rotate the Cartesian gradients by the supplied Euler angles
             R=euler2dcm(parameters.grad_angles);
             Gx_new=Gx*R(1,1)+Gy*R(1,2)+Gz*R(1,3);
             Gy_new=Gx*R(2,1)+Gy*R(2,2)+Gz*R(2,3);
             Gz_new=Gx*R(3,1)+Gy*R(3,2)+Gz*R(3,3);
             Gx=Gx_new; Gy=Gy_new; Gz=Gz_new;
+
         end
         
     otherwise
-        
+
         % Complain and bomb out
         error('incorrect number of spatial dimensions.');
         

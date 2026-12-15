@@ -9,7 +9,7 @@
 
 function singlet_yield_anisotropy_2()
 
-% Unit magnet (field sweep)
+% Unit magnet for Zeeman scaling
 sys.magnet=1;
 
 % Isotopes

@@ -53,12 +53,11 @@ if all(abs(diag(dcm_comp)-[1;1;1])<1e-12)
     % Identity rotation
     rot_cmp=[pi/2 0 -pi/2];
 
-% Handle the singular beta=pi branch 
 elseif (abs(dcm_comp(3,3)+1)<1e-12)&&...
        (abs(rot_one(1)-rot_two(1))<1e-12)&&...
        (abs(rot_one(3)-rot_two(3))<1e-12)
 
-    % Recover alpha-gamma from both matrix elements
+    % At beta=pi: recover alpha-gamma from both matrix elements
     alpha_m_gamma=atan2(-dcm_comp(2,1),-dcm_comp(1,1));
 
     % Recover the third angle

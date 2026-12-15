@@ -1,4 +1,4 @@
-% Cross-polarization experiment between protons and 14N overtone
+% Cross-polarisation experiment between protons and 14N overtone
 % transition in glycine under MAS. Glycine quadrupolar tensor da-
 % ta comes from the paper by O'Dell and Ratcliffe:
 %

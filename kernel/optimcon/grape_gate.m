@@ -30,6 +30,8 @@
 % Note: slice histories are retained only when the gradient is requested.
 %
 % Talos <talos@spindynamics.org>
+%
+% <https://spindynamics.org/wiki/index.php?title=grape_gate.m>
 
 function [traj,fidelity,grad]=grape_gate(spin_system,drifts,ops,wave,target)
 
@@ -147,5 +149,4 @@ for n=1:numel(ops)
     end
 end
 end
-
 

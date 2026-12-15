@@ -17,6 +17,8 @@ result=new_test_result('kernel/fourlap_poly','Implicit Fourier Laplacian',...
 
 % Exercise unequal periods and odd/even axes in one to three dimensions
 for npoints={1,8,9,[4 5],[3 4 5]}
+
+    % Build the reference Laplacian for the specified grid and periods
     points=npoints{1}; periods=2+(1:numel(points));
     reference=fourlap(points,periods); nvoxels=prod(points);
     spin_system.sys.enable={};
@@ -41,6 +43,7 @@ for npoints={1,8,9,[4 5],[3 4 5]}
     observed=step(spin_system,1i*implicit,rhs,0.01);
     result=test_close(result,'diffusion propagation',observed,expm(0.01*full(reference))*rhs,...
                       1e-10,1e-10,'the implicit Laplacian retains diffusion decay');
+
 end
 
 % Preserve the even-grid second derivative of the Nyquist mode
@@ -51,5 +54,4 @@ result=test_close(result,'Nyquist second derivative',implicit*nyquist,-16*nyquis
                   1e-12,1e-12,'the second derivative retains the Nyquist eigenvalue');
 
 end
-
 

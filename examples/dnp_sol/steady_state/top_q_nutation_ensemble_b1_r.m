@@ -24,7 +24,7 @@ set(gca,'projection','perspective');
 
 % Plot the curves              
 for n=1:numel(nu)
-    top_field_profile_b1_r(nu(n))
+    top_b1_r_profile(nu(n));
 end
 
 % Save results
@@ -32,7 +32,8 @@ savefig(gcf,'top_q_nutation_ensemble_b1_r.fig');
 
 end
 
-function top_field_profile_b1_r(nu)
+% Plot the TOP field profile at one nutation frequency
+function top_b1_r_profile(nu)
 
 % Q-band magnet
 sys.magnet=1.2142;
@@ -74,8 +75,7 @@ for n=1:numel(r)
     inter.coordinates={[0.000 0.000 0.000];
                        [0.000 0.000 r(n) ]};
        
-    % Relaxation rates, distance and orientation 
-    % dependence provided using a function handle
+    % Function handle for distance- and orientation-dependent R1n
     inter.relaxation={'t1_t2'};
     r1n_rate=@(alp,bet,gam)r1n_dnp(sys.magnet,inter.temperature,...
                                    2.00230,1e-3,52,r(n),bet);
@@ -101,7 +101,7 @@ for n=1:numel(r)
     parameters.el_offs=offsets;
 
     % Calculate shot spacing
-    parameters.shot_spacing=153e-6 - parameters.nloops*(parameters.pulse_dur+parameters.delay_dur);
+    parameters.shot_spacing=153e-6-parameters.nloops*(parameters.pulse_dur+parameters.delay_dur);
 
     % Over B1 fields
     for k=1:numel(b1)

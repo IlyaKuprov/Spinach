@@ -28,7 +28,7 @@
 % zero off-diagonal matrix or overflowing exponential factor. Diagonal
 % component products must remain in the normal double working range;
 % unsupported subnormal products are rejected before phase quantisation.
-% Coefficients, terms and time are assembled in one binary-exponent frame,
+% Coefficients, terms, and time are assembled in one binary-exponent frame,
 % restoring only its structurally observable part. Compensated entrywise sums
 % use TwoSum (Ogita et al., DOI:10.1137/030601818, Algorithms 3.1 and 4.1).
 % Compensation is column-sized; sparse columns are assembled once. A zero entry whose
@@ -73,7 +73,7 @@
 % Constant requests and common structural stationary supports avoid action evaluation;
 % computed zero actions are never used to infer stationarity. Sparse terms
 % remain sparse through the maintained exponential actions.
-% Training, projection and evaluation remain separate. No physical system,
+% Training, projection, and evaluation remain separate. No physical system,
 % metric, reference, processing policy or positivity constraint is inferred.
 % Snapshot reconstruction energy does not certify observable accuracy.
 %
@@ -109,9 +109,12 @@ coordinates=intersect(reachable_support(terms,active,find(rho),false),...
                       reachable_support(terms,active,find(coil),true));
 if isempty(coordinates), fid(:)=0; return; end
 if numel(coordinates)<size(rho,1)
+
+    % Restrict active terms and rebase the retained state and coil
     for n=active, terms{n}=terms{n}(coordinates,coordinates); end
     [rho,rebase]=binary_normalise(rho(coordinates)); state_exp=state_exp+rebase;
     [coil,rebase]=binary_normalise(coil(coordinates)); coil_exp=coil_exp+rebase;
+
 end
 
 % Determine a common binary frame for the complete time-scaled affine sum
@@ -138,11 +141,14 @@ for k=1:nranks
     % Transform each component addition into its value and exact rounding residual
     column=sparse(nranks,1); correction=column; uncertain=(column~=0);
     for n=active
+
+        % Accumulate the scaled term and its rounding residual
         term=binary_scale(terms{n}(:,k),-term_exp(n));
         scaled=binary_scale(checked_product(term,factors(n)),exponents(n)-common_exp);
         [column,residual]=two_sum(column,scaled);
         [correction,roundoff]=two_sum(correction,residual);
         uncertain=uncertain|(roundoff~=0);
+
     end
 
     % Reject zero entries whose accumulated correction lost information
@@ -163,9 +169,12 @@ coordinates=intersect(reachable_support({A},1,find(rho),false),...
                       reachable_support({A},1,find(coil),true));
 if isempty(coordinates), fid(:)=0; return; end
 if numel(coordinates)<size(rho,1)
+
+    % Restrict the assembled generator and rebase the state and coil
     A=A(coordinates,coordinates);
     [rho,rebase]=binary_normalise(rho(coordinates)); state_exp=state_exp+rebase;
     [coil,rebase]=binary_normalise(coil(coordinates)); coil_exp=coil_exp+rebase;
+
 end
 
 % Restore only the observable part of the time-scaled generator
@@ -233,7 +242,7 @@ while completed<nsteps
     % Bound action storage and growth without altering the physical generator
     growth_bound=max(real(shifted_diag)+radii);
     if growth_bound>0
-        width=min(width,max(1,floor((log(realmax)-log(norm(rho)))/growth_bound)));
+        width=min(width,max(1,floor((log(realmax)-log(norm(rho,2)))/growth_bound)));
     end
 
     % Evaluate only the requested actions with no implicit trace shift
@@ -249,6 +258,8 @@ while completed<nsteps
     % Restore each observable while carrying the last normalised state forward
     base_exp=state_exp;
     for k=1:width
+
+        % Extract the amplitude of each propagated column
         [column,column_exp]=binary_normalise(actions(:,k));
         if ~any(column), error('working exponential action underflowed to zero.'); end
         fractional=k*(growth-growth_exp*log(2)); fractional_exp=floor(fractional/log(2));
@@ -257,6 +268,7 @@ while completed<nsteps
         state_exp=base_exp+column_exp+k*growth_exp+fractional_exp+rebase;
         if abs(state_exp)>=flintmax, error('state exponent exceeds the exact integer range.'); end
         fid(completed+k+1)=detect_scaled(coil,column,repmat(state_exp+coil_exp,size(column)));
+
     end
     rho=column; completed=completed+width;
 
@@ -278,17 +290,26 @@ function [radii,norms,minimum,exponent]=action_bounds(A,diagonal)
 % Measure the Hermitian row radii and both induced column norms once
 largest=max(max(abs(real(diagonal)),[],'all'),max(abs(imag(diagonal)),[],'all'));
 if issparse(A)
+
+    % Bound growth using sparse row and column sums
     norms=full([sum(abs(A),1).' sum(abs(A),2)]); minimum=component_min(A);
     radii=norms(:,1)/2+norms(:,2)/2;
     largest=full(max(largest,max(max(abs(real(A)),[],'all'),max(abs(imag(A)),[],'all'))));
+
 else
+
+    % Scan dense rows and columns without forming a Hermitian matrix
     radii=zeros(size(A,1),1); norms=zeros(size(A,1),2); minimum=Inf;
     for k=1:size(A,1)
+
+        % Compute the local radius, norm sums, and minimum component
         column=A(:,k); row=A(k,:)';
         radii(k)=sum(abs(column/2+row/2)); norms(k,:)=[sum(abs(column)) sum(abs(row))];
         minimum=min(minimum,component_min(column));
         largest=max(largest,max(max(abs(real(column)),[],'all'),max(abs(imag(column)),[],'all')));
+
     end
+
 end
 [~,exponent]=log2(largest);
 
@@ -299,17 +320,23 @@ function growth=real_growth(A,diagonal,exponent,rho)
 
 % The real Rayleigh rate is identical for a generator and its Hermitian adjoint
 if issparse(A)
+
+    % Accumulate the sparse quadratic form by columns
     left=rho'; overlap=0;
     for k=1:size(A,2)
         overlap=overlap+(left*binary_scale(A(:,k),-exponent))*rho(k);
     end
     overlap=overlap+left*(binary_scale(diagonal,-exponent).*rho);
+
 else
+
+    % Assemble the scaled dense action one column at a time
     action=zeros(size(rho));
     for k=1:size(A,2)
         action=action+binary_scale(A(:,k),-exponent)*rho(k);
     end
     action=action+binary_scale(diagonal,-exponent).*rho; overlap=rho'*action;
+
 end
 growth=pow2(real(overlap)/(rho'*rho),exponent);
 
@@ -358,13 +385,18 @@ components(1,:)={real(coil),real(rho)};
 components(2,:)={imag(coil),imag(rho)};
 signal=complex(0);
 for n=1:2
+
+    % Collect the products for one component of the complex result
     fractions=[]; powers=[];
     for k=1:2
+
+        % Factor nonzero operands into fractions and binary exponents
         left=components{k,1}; right=components{k,2}; indices=find((left~=0)&(right~=0));
         [left_frac,left_exp]=log2(abs(full(left(indices))));
         [right_frac,right_exp]=log2(abs(full(right(indices))));
         fractions=[fractions;sign(left(indices)).*sign(right(indices)).*left_frac.*right_frac]; %#ok<AGROW>
         powers=[powers;left_exp+right_exp+exponent(indices)]; %#ok<AGROW>
+
     end
     if ~isempty(powers)
 
@@ -372,10 +404,13 @@ for n=1:2
         [powers,~,groups]=unique(powers); totals=zeros(size(powers));
         corrections=totals; uncertain=false(size(powers));
         for k=1:numel(fractions)
+
+            % Compensate sums within each exponent group
             group=groups(k);
             [totals(group),residual]=two_sum(totals(group),fractions(k));
             [corrections(group),roundoff]=two_sum(corrections(group),residual);
             uncertain(group)=uncertain(group)||(roundoff~=0);
+
         end
         fractions=totals+corrections;
         if any(uncertain&(fractions==0))
@@ -383,6 +418,8 @@ for n=1:2
         end
         powers=powers(fractions~=0); fractions=fractions(fractions~=0);
         if ~isempty(powers)
+
+            % Align the groups and detect lost components
             common=max(powers); scaled=pow2(fractions,powers-common);
             lost=pow2(scaled,common-powers)~=fractions;
             if any(lost)
@@ -408,11 +445,13 @@ for n=1:2
                 error('observable cancellation cannot certify a zero signal component.');
             end
             signal=signal+(1i^(n-1))*pow2(total,common);
+
         end
 
     end
     components(1,:)={real(coil),imag(rho)};
     components(2,:)={-imag(coil),real(rho)};
+
 end
 if ~isfinite(signal), error('detected observable must be finite.'); end
 
@@ -435,8 +474,12 @@ end
 
 % Discover neighbours from bounded dense slices or stored sparse columns
 while head<=tail
+
+    % Expand the next coordinate in the support graph
     coordinate=queue(head); head=head+1;
     for n=active
+
+        % Find neighbours along the requested traversal direction
         if backward&&~issparse(terms{n})
             neighbours=find(terms{n}(coordinate,:).');
         else
@@ -445,7 +488,9 @@ while head<=tail
         neighbours=neighbours(~visited(neighbours)); visited(neighbours)=true;
         queue(tail+(1:numel(neighbours)))=neighbours; tail=tail+numel(neighbours);
         if tail==nranks, coordinates=(1:nranks).'; return; end
+
     end
+
 end
 coordinates=find(visited);
 
@@ -468,17 +513,26 @@ function minimum=component_min(data)
 % Preserve stored sparse traversal without copying dense matrix components
 minimum=Inf;
 if issparse(data)
+
+    % Inspect only stored nonzero components
     parts=nonzeros(real(data));
     if ~isempty(parts), minimum=min(abs(parts)); end
     parts=nonzeros(imag(data));
     if ~isempty(parts), minimum=min(minimum,min(abs(parts))); end
+
 else
+
+    % Limit dense working storage to one column
     for k=1:size(data,2)
+
+        % Compare nonzero real and imaginary components
         parts=real(data(:,k)); parts=parts(parts~=0);
         if ~isempty(parts), minimum=min(minimum,min(abs(parts))); end
         parts=imag(data(:,k)); parts=parts(parts~=0);
         if ~isempty(parts), minimum=min(minimum,min(abs(parts))); end
+
     end
+
 end
 
 end
@@ -517,5 +571,4 @@ if ~isa(nsteps,'double')||~isreal(nsteps)||~isscalar(nsteps)||...
     error('nsteps must be a nonnegative integer.');
 end
 end
-
 

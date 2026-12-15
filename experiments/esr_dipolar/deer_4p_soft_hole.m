@@ -96,6 +96,7 @@ rho3=shaped_pulse_af(spin_system,L,Ex,Ey,parameters.rho0,parameters.pulse_frq(3)
 rho4=shaped_pulse_af(spin_system,L,Ex,Ey,parameters.rho0,parameters.pulse_frq(4),parameters.pulse_pwr(4),...
                                                          parameters.pulse_dur(4),parameters.pulse_phi(4),...
                                                          parameters.pulse_rnk(4),parameters.method);
+
 % Hard pulse
 parameters.rho0=step(spin_system,Ey,[rho1 rho2 rho3 rho4],pi/2);
                                   

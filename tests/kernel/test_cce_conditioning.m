@@ -133,4 +133,3 @@ result=test_true(result,'Direct singularity is reported honestly',~direct.valid&
 
 end
 
-

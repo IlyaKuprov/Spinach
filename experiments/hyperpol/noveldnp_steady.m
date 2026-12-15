@@ -35,7 +35,7 @@
 %     parameters.flipback     - 0: NOVEL without flipback pulse
 %                               1: NOVEL with flipback pulse
 %
-%     parameters.addshift     - shift to center the field profile
+%     parameters.addshift     - shift to centre the field profile
 %
 %     parameters.el_offs      - microwave resonance offsets
 %
@@ -71,6 +71,7 @@ for n=1:numel(parameters.el_offs)
     % Add rotating frame offset terms to the Liouvillian
     L_curr=L+2*pi*(parameters.el_offs(n)+parameters.addshift)*Ez;
 
+    % Choose between NOVEL and solid-effect irradiation
     if parameters.flippulse % NOVEL
     
         % Add microwave irradiation along X during the 90-degree flip pulse
@@ -84,6 +85,7 @@ for n=1:numel(parameters.el_offs)
           propagator(spin_system,L_pulse,parameters.pulse_dur);
         P=clean_up(spin_system,P,spin_system.tols.prop_chop);
     
+        % Include the optional flipback pulse
         if parameters.flipback
 
             % Add microwave irradiation along -X during the 90-degree flipback pulse
@@ -93,7 +95,7 @@ for n=1:numel(parameters.el_offs)
             P=propagator(spin_system,L_flipback,parameters.pulse_dur)*P;
             P=clean_up(spin_system,P,spin_system.tols.prop_chop);
 
-         end
+        end
 
     else % SE
  

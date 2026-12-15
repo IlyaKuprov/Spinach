@@ -57,33 +57,47 @@ is_mode=any(name(1)=='CVT')&&...
 
 % Initialise the physical table and numerical projections once per process
 if isempty(isotopes)&&(~is_ghost&&~is_mode||nargout>2)
+
+    % Load the isotope table and check its schema
     source_file=fullfile(fileparts(mfilename('fullpath')), '..', 'etc', 'isotopes.mat');
     loaded=load(source_file,'isotopes'); isotopes=loaded.isotopes;
     if isotopes.Properties.UserData.schema~=1
         error('unsupported isotope table schema.');
     end
+
+    % Index the cached nuclear properties
     row_map=dictionary(isotopes.isotope,(1:height(isotopes))');
     gammas=isotopes.gamma; mults=2*isotopes.spin+1;
     usable=isfinite(gammas)&isfinite(mults)&isotopes.spin_status=="confirmed";
+
 end
 
 % Return the full physical-data table only through the metadata output
 if strcmp(name,'table')
+
+    % Return the full table through the third output
     if nargout<3
         error('the table selector requires the third output.');
     end
     gamma=[]; multiplicity=[]; data=isotopes;
     return
+
 end
 
 % Preserve ghost and abstract mode numerical behaviour
 if is_ghost
+
+    % Assign a spin-zero placeholder
     gamma=0; multiplicity=1;
+
 elseif is_mode
+
+    % Read the number of mode levels from the label
     multiplicity=str2double(name(2:end)); gamma=0;
     if multiplicity<3
         error('bosonic modes need at least three energy levels.');
     end
+
 else
 
     % Resolve high-spin electron multiplicities and physical dictionary keys
@@ -117,6 +131,7 @@ else
         end
     end
     return
+
 end
 
 % Return a typed empty metadata table for abstract specifications
@@ -146,5 +161,4 @@ end
 % man of clean conscience. He's the man who'll beat us.
 %
 % Ayn Rand, "Atlas Shrugged"
-
 

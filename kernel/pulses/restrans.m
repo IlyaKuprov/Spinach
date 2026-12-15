@@ -65,8 +65,7 @@ dt=pi/(16*omega);
 % Signal model
 switch model
 
-    % Piecewise-constant
-    case 'pwc'
+    case 'pwc'  % Piecewise-constant
 
         % Assume that the user has slice midpoints
         nslices=numel(X_user); tmax=nslices*dt_user;
@@ -79,8 +78,7 @@ switch model
         X0=interp1(user_time_grid,X_user,circuit_time_grid,'nearest','extrap');
         Y0=interp1(user_time_grid,Y_user,circuit_time_grid,'nearest','extrap');
         
-    % Piecewise-linear
-    case {'pwl','pwl_tsc'}
+    case {'pwl','pwl_tsc'}  % Piecewise-linear
 
         % Assume that the user has slice edges
         nslices=numel(X_user)-1; tmax=nslices*dt_user;
@@ -108,10 +106,13 @@ rgb_bb=rgb_bd+1; rgb_bb=rgb_bb/max(rgb_bb);
 
 % Diagnostic plotting if no outputs
 if nargout==0
+
+    % Compare the supplied and interpolated quadratures
     plot(user_time_grid,X_user,'.','Color',rgb_rb); hold on;
     plot(user_time_grid,Y_user,'.','Color',rgb_bb);
     plot(circuit_time_grid,X0,'-','Color',rgb_rb); 
     plot(circuit_time_grid,Y0,'-','Color',rgb_bb); 
+
 end
 
 % Generate wall clock input signal
@@ -143,14 +144,19 @@ end
 
 % Diagnostic plotting if no outputs
 if nargout==0
+
+    % Overlay the resonator output
     plot(circuit_time_grid,X,'-','Color',rgb_rd);
     plot(circuit_time_grid,Y,'-','Color',rgb_bd);
+
+    % Label the time axis and all three pairs of quadratures
     kxlabel('time, seconds'); xlim('tight');
     kylabel('amplitude, rad/s'); kgrid;
     klegend({'X, user',  'Y, user', ...
              'X, input', 'Y, input',...
              'X, output','Y, output'},  ...
              'Location','Best');
+
 end
 
 end

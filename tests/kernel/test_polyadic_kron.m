@@ -25,6 +25,8 @@ rng(240924);
 
 % Build complex non-Hermitian sums with rectangular multiple affixes
 for trial=1:3
+
+    % Generate independent complex factors for the products
     a=randn(2)+1i*randn(2);
     b=randn(3)+1i*randn(3);
     c=randn(2)+1i*randn(2);
@@ -44,7 +46,11 @@ for trial=1:3
 
     % Compare full expansion and complex two-column action in both orders
     for shape=1:numel(objects)
+
+        % Test both orderings of the Kronecker factors
         for order=1:2
+
+            % Place the additional factor on either side
             if order==1
                 Q=kron(objects{shape},ext);
                 ref=kron(refs{shape},ext);
@@ -58,8 +64,11 @@ for trial=1:3
                               'Tensor extension must preserve every matrix factor.');
             result=test_close(result,[label ' action'],Q*rhs,ref*rhs,1e-12,1e-12,...
                               'Deferred action must agree with explicit expansion.');
+
         end
+
     end
+
 end
 
 % Build a physical one-spin Liouville system with one process worker
@@ -84,6 +93,8 @@ parameters.deriv={'period',3};
 parameters.v=0;
 velocities={1e-3,1e-3*ones(10),ones(10,1)*(1:10)*1e-3};
 for flow_case=1:numel(velocities)
+
+    % Compare the flow operator with the explicit representation
     parameters.u=velocities{flow_case};
     ref=full(v2fplanck(dense_system,parameters));
     Q=v2fplanck(spin_system,parameters);
@@ -106,6 +117,7 @@ for flow_case=1:numel(velocities)
                       'Polyadic and sparse production generators must agree.');
     result=test_close(result,[label ' action'],Q*rhs,ref*rhs,1e-12,1e-12,...
                       'Spin-space flow action must not depend on its representation.');
+
 end
 
 % Check uniform flow on independently differentiated spin-component profiles
@@ -116,5 +128,4 @@ result=test_close(result,'spin-component flow lifting',uniform_ref*profiles(:),.
                   expected(:),1e-12,1e-12,'each spin component follows its own voxel profile');
 
 end
-
 

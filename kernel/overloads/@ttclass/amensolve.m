@@ -134,8 +134,7 @@ if opts.enrichment_rank>0
 
 end
 
-% The TT truncation accumulates the error from a single step with the
-% factor sqrt(d). Therefore, the tolerance should be adjusted to sqrt(d).
+% Allow for sqrt(d) accumulation of local TT truncation errors
 local_tolerance=tol/sqrt(d);
 
 % Initialise some variables of the main loop
@@ -250,8 +249,7 @@ while ~satisfied
                 % Limit the rank to rmax
                 new_rx=min(new_rx, opts.rmax);
 
-                % Shrink SVD factors to r
-                % U*S will be cast to the neighbouring block
+                % Truncate to rank r and pass U*S to the neighbouring block
                 u=u(:,1:new_rx)*diag(s(1:new_rx));
 
                 % The current block will be left orthogonal
@@ -301,8 +299,7 @@ while ~satisfied
             zblock=reshape(zblock, [rz(k), sz(k)*rz(k+1)]);
             [zblock,~]=qr(zblock.', 0); zblock=zblock.';
 
-            % Careful: store the old rank of z, since it is that will be used
-            % in the solution enrichment, not the updated value after the QR
+            % Enrich the solution with the rank of z before the QR update
             old_rz=rz(k);
 
             % Now replace it
@@ -317,9 +314,7 @@ while ~satisfied
             % Apply enrichment to the solution
             if (opts.enrichment_rank>0)&&(iter>1)&&(flipped)
 
-                % The enrichment uses a mixed interface: the one of Z on
-                % the left, but the one of X on the right, since it must
-                % concatenate with the solution block.
+                % Use Z on the left and X on the right to join the solution block
 
                 % First, project y to Z-I-X
                 zblock_y=local_vector(reduction_ZY{k}, y.cores{k,1}, reduction_XY{k+1});
@@ -429,11 +424,11 @@ if flipped
     sz=sz(d:-1:1);
 end
 
-% Cast spatial solution to the desired form
+% Restore the four core dimensions and distribute the norm equally
 rx=x.ranks;
 norm_x=exp(sum(log(norm_x))/d); % distribute norms equally
 for k=1:d
-    x.cores{k,1}=reshape(x.cores{k,1}, [rx(k), sz(k), 1, rx(k+1)]); % store the sizes in
+    x.cores{k,1}=reshape(x.cores{k,1}, [rx(k), sz(k), 1, rx(k+1)]);
     x.cores{k,1}=x.cores{k,1}*norm_x;
 end
 x.coeff=1; x.tolerance=(norm_x^d)*tol;
@@ -487,20 +482,21 @@ if exist('x0','var')
 end
 end
 
-% Takes right reductions of sizes (ra x rw x rx), and flips them to the left
-% form (rw x rx x ra). Note: ranks should be given in the initial order.
+% Flip (ra,rw,rx) to (rw,rx,ra) using ranks in the original order
 function [interface]=revert_interface(interface, ra, rw, rx)
 
+% Count interfaces and supply the singleton vector rank
 d=numel(interface)-1; % We trust it to come with R==1
 if (nargin<4)
     rx=ones(size(rw));
 end
 
-for i=1:d
-    interface{i}=reshape(interface{i}, ra(i), rw(i)*rx(i));
-    interface{i}=interface{i}.';
+% Move the leading rank behind the other indices
+for k=1:d
+    interface{k}=reshape(interface{k}, ra(k), rw(k)*rx(k));
+    interface{k}=interface{k}.';
     if (nargin>3)
-        interface{i}=reshape(interface{i}, rw(i), rx(i), ra(i));
+        interface{k}=reshape(interface{k}, rw(k), rx(k), ra(k));
     end
 end
 
@@ -508,8 +504,7 @@ end
 interface=interface(d+1:-1:1);
 end
 
-% Accumulates the right interface reduction of the matrix, W{k:d}'*A{k:d}*X{k:d}
-% Right reduction has the form of the last matrix TT block, i.e. [ra, rw, rx]
+% Reduce W{k:d}'*A{k:d}*X{k:d} from the right to a [ra,rw,rx] block
 function [interface,nrm]=reduce_matrix(interface, w, A, x)
 
 % Read the matrix and vector core dimensions
@@ -541,6 +536,7 @@ interface=wc*interface;   % size rw1, rx1 ra1
 interface=reshape(interface, rw1*rx1, ra1);
 interface=interface.';
 
+% Extract the interface norm when requested
 if (nargout>1)
     nrm=norm(interface,'fro');
     interface=interface/nrm;
@@ -550,8 +546,7 @@ end
 interface=reshape(interface, ra1, rw1, rx1);
 end
 
-% Accumulates the right interface reduction of the vector, W{k:d}'*X{k:d}
-% Right reduction has the form of the last vector TT block, i.e. [rx, rw]
+% Reduce W{k:d}'*X{k:d} from the right to an [rx,rw] block
 function [interface,nrm]=reduce_vector(interface, w, x)
 
 % Read the bra and ket core dimensions
@@ -567,14 +562,14 @@ interface=tmp*interface; % size rx1 n x rw2
 interface=reshape(interface, rx1, n*rw2);
 interface=interface*wc'; % size rx1, rw1
 
+% Extract the interface norm when requested
 if (nargout>1)
     nrm=norm(interface,'fro');
     interface=interface/nrm;
 end
 end
 
-% A matrix-vectors product for the matrix in the 3D TT (WAX1-A-WAX2), and
-% full vectors of size (rx1*m*rx2). Returns (rw1*n*rw2)
+% Apply WAX1-A-WAX2 to a full rx1*m*rx2 vector to obtain rw1*n*rw2 entries
 function w=local_matvec(x, left_WAX, A, right_WAX)
 
 % Read the matrix and interface dimensions

@@ -196,22 +196,28 @@ for k=1:2
 end
 estimates=zeros(numel(request.times),1);
 for n=1:numel(request.times)
+
+    % Split the evolution at drive boundaries
     time=request.times(n);
     starts=[request.drive.time];
     stops=starts+[request.drive.duration];
     cuts=unique([0 time starts(starts>0&starts<time) stops(stops>0&stops<time)]);
     for k=1:numel(cuts)-1
+
+        % Add the drives active at the interval midpoint
         generator=L;
         midpoint=(cuts(k)+cuts(k+1))/2;
         for j=find(starts<=midpoint&stops>midpoint)
             generator=generator+controls{j};
         end
         estimates(n)=estimates(n)+1+(cuts(k+1)-cuts(k))*norm(generator,1);
+
     end
+
 end
 estimates=64*eps*size(L,1)*estimates;
 result=test_close(result,'Driven Liouville segment estimate',aux.abs_error_bound,2*estimates,...
-                  16*eps*norm(estimates),0,...
+                  16*eps*norm(estimates,2),0,...
                   'Selected normalised coherence divides by its one-half preparation reference.');
 
 % Explicit receiver magnitude and normalisation scale the same propagation estimate
@@ -229,9 +235,8 @@ result=test_close(result,'Driven Liouville reference scaling',normalised.abs_err
 local.output='density';
 [~,densities]=finite_drive(retained,local,H,R,K);
 result=test_close(result,'Driven Liouville density scaling',densities.abs_error_bound,...
-                  repmat(estimates,1,4),16*eps*norm(estimates),0,...
+                  repmat(estimates,1,4),16*eps*norm(estimates,2),0,...
                   'Density entries retain the unscaled segment estimate.');
 
 end
-
 

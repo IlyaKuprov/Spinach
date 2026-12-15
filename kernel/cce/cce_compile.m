@@ -27,6 +27,8 @@
 %                 coordinates in Angstrom, and retained approximation data
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_compile.m>
 
 function spin_system=cce_compile(spin_system,parameters,assumptions)
 
@@ -60,6 +62,7 @@ if isfield(parameters.cce,'interaction_cutoff')
     cutoff=parameters.cce.interaction_cutoff;
 end
 
+% Count spins in the full system
 nspins=spin_system.comp.nspins;
 
 % Rotate canonical Cartesian tensors into the requested laboratory frame
@@ -80,12 +83,15 @@ to=cell2mat(list(:,2));
 index=sparse(from,to,1:size(list,1),nspins,nspins);
 omit=false(size(list,1),1);
 for r=find(from==to).'
+
+    % Rotate significant on-site tensors and retain their strength labels
     n=from(r);
     tensor=list{r,3};
     if norm(tensor,2)>2*pi*spin_system.tols.inter_cutoff
         spin_system.cce.quadratic{n}=rotation*tensor*rotation.';
     end
     spin_system.cce.quadratic_strength{n}=spin_system.inter.coupling.strength{r,3};
+
 end
 
 % Combine opposite directions in ascending unordered physical pair order
@@ -140,16 +146,22 @@ for p=1:numel(n_ids)
 
     % Apply only the explicitly requested physical distance cutoff
     if isfinite(cutoff)&&(norm(tensor,'fro')>0)
+
+        % Check that both coordinates are available before screening
         if isempty(spin_system.inter.coordinates{n})||isempty(spin_system.inter.coordinates{k})
             error('finite interaction_cutoff requires coordinates for every coupled pair.');
         end
-        if norm(spin_system.inter.coordinates{n}-spin_system.inter.coordinates{k})>cutoff
+        if norm(spin_system.inter.coordinates{n}-spin_system.inter.coordinates{k},2)>cutoff
+
+            % Record the omitted pair and suppress both directed interactions
             spin_system.cce.omitted_pairs(end+1,:)=[n k];
             rows=[index(n,k) index(k,n)];
             omit(rows(rows>0))=true;
             tensor=zeros(3);
             retained=zeros(3);
+
         end
+
     end
 
     % A cancelled bare tensor can still have a nonzero retained part
@@ -204,6 +216,8 @@ end
 
 % Resolve the observed transition after compiling its native tensor model
 if isfield(parameters,'transition')
+
+    % Resolve the observed transition and check its storage requirements
     [spin_system.cce.transition,spin_system.cce.transition_meta]=cce_transition(spin_system,parameters,assumptions);
     dimension=numel(spin_system.cce.transition.alpha);
     if 32*dimension^2>spin_system.tols.cce_mem
@@ -211,6 +225,7 @@ if isfield(parameters,'transition')
     end
     spin_system.cce.manifold_projectors.alpha=spin_system.cce.transition.alpha*spin_system.cce.transition.alpha';
     spin_system.cce.manifold_projectors.beta=spin_system.cce.transition.beta*spin_system.cce.transition.beta';
+
 end
 
 end
@@ -218,31 +233,38 @@ end
 % Apply the stock Cartesian retention convention to an ordered pair
 function tensor=retain_pair(tensor,strength)
 switch strength
+
     case 'strong'
 
         % Retain every Cartesian component
+
     case 'secular'
 
         % Retain zero total Zeeman quantum order including antisymmetric xy
         value=(tensor(1,1)+tensor(2,2))/2;
         cross=(tensor(1,2)-tensor(2,1))/2;
         tensor=[value cross 0;-cross value 0;0 0 tensor(3,3)];
+
     case 'zz'
 
         % Retain the longitudinal product only
         tensor=diag([0 0 tensor(3,3)]);
+
     case 'z*'
 
         % Retain the first spin longitudinal components
         tensor(1:2,:)=0;
+
     case '*z'
 
         % Retain the second spin longitudinal components
         tensor(:,1:2)=0;
+
     case 'ignore'
 
         % Remove the entire ordered interaction
         tensor=zeros(3);
+
     otherwise
 
         % Leave unsupported domains for the stock backend
@@ -283,5 +305,4 @@ if isfield(spin_system,'bas')&&...
     error('cce_compile:formalism','Only complete Zeeman representations are supported.');
 end
 end
-
 

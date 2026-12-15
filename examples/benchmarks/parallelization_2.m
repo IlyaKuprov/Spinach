@@ -1,4 +1,4 @@
-% Parallelization test: multi-threaded evaluation of observables in Hilbert
+% Parallelisation test: multi-threaded evaluation of observables in Hilbert
 % space time propagation for pyrene radical spin system at low field. For
 % further information, see:
 %
@@ -13,6 +13,7 @@ function parallelization_2()
 options.no_xyz=1;
 [sys,inter]=g2spinach(gparse('../standard_systems/pyrene_cation.log'),...
                       {'E','H'},[0 0],options);
+
 % Magnet field
 sys.magnet=50e-6;
 
@@ -38,9 +39,12 @@ rho=operator(spin_system,'Lz','E');
 ncores=[2 4 8 16 32 64 128 256 512 1024];
 ncores=ncores(ncores<=feature('numcores'));
 for n=ncores
+
+    % Restart the pool and time propagation with this worker count
     delete(gcp('nocreate')); parpool(n); pause(10); tic;
     evolution(spin_system,H,rho,rho,5e-9,200,'observable');
     disp([num2str(n) ' cores, execution time ' num2str(toc) ' seconds']);
+
 end
 
 end

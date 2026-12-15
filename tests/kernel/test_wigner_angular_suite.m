@@ -113,4 +113,3 @@ result=test_close(result,'spher_harmon Y10',spher_harmon(1,0,th,ph),sqrt(3/(4*pi
 
 end
 
-

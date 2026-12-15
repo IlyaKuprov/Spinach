@@ -223,4 +223,3 @@ result=test_close(result,'voitlander branch relabelling',spec_local,spec_ref,1e-
 
 end
 
-

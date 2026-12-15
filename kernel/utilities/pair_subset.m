@@ -16,6 +16,8 @@
 %               original record order
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=pair_subset.m>
 
 function pairs=pair_subset(pairs,spin_map)
 
@@ -41,5 +43,4 @@ if (~isnumeric(spin_map))||(~isreal(spin_map))||(~iscolumn(spin_map))
     error('spin_map must be a real numeric column vector.');
 end
 end
-
 

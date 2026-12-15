@@ -48,6 +48,7 @@ for j=1:4
     end
 end
 
+% Compare the conventional expansion with a dense echo
 parameters=choices();
 parameters=cce_options(spin_system,parameters,@hahn_echo,'labframe');
 exact=dense_echo(inter,2:4,parameters.times);
@@ -160,6 +161,8 @@ result=test_true(result,'Adaptive pilot and held-out gates',...
 
 % Bound diagnostics for both pilot and held-out configuration arrays
 for field={'pilot_configs','heldout_configs'}
+
+    % Constrain the pilot calculation with a small memory budget
     q=parameters;
     tight=model;
     tight.tols.cce_mem=2^16;
@@ -174,6 +177,7 @@ for field={'pilot_configs','heldout_configs'}
     end
     result=test_true(result,['Adaptive ' field{1} ' memory preflight'],refused,...
                      'Pilot and held-out configurations and diagnostics must fit the budget before patch evaluation.');
+
 end
 
 % Restrict the coupling graph to an ordered proper patch
@@ -314,7 +318,6 @@ result=test_true(result,'Fractional spatial ceiling rejected',...
                  'Spatial iteration budgets are whole counts.');
 invalid.cce.partition.max_rounds=2;
 bad_model=model;
-bad_model_p=model_p;
 bad_model.inter.coordinates{2}=[];
 refused=false;
 try
@@ -340,6 +343,8 @@ end
 
 % Traverse unresolved density reductions until the full three-spin patch is retained
 for method={'gcce','megcce'}
+
+    % Set up the generalised partition calculation
     local_system=spin_system;
     q=choices();
     q.cce.approximation='generalized';
@@ -375,6 +380,7 @@ for method={'gcce','megcce'}
     result=test_true(result,['Unresolved density round ceiling ' method{1}],...
                      ~limited.complete&&numel(limited.groups)==2,...
                      'An unresolved intermediate may advance but cannot be accepted.');
+
 end
 
 % Keep the group partition compatible with generalised observed-density dynamics
@@ -410,6 +416,8 @@ result=test_true(result,'Master-equation adaptive evaluator',...
 
 % Bypass singular auxiliary factors whenever the complete patch is included
 for method={'gcce','megcce'}
+
+    % Construct the generalised model for this partition
     local_system=spin_system;
     q=choices();
     q.cce.approximation='generalized';
@@ -429,8 +437,7 @@ for method={'gcce','megcce'}
     [reference,reference_diag]=clexpn(local_system,@free_evolution,q,'labframe');
     q=cce_options(local_system,q,@free_evolution,'labframe');
     local_model_p=cce_options(local_system,q,@cce_compile,'labframe');
-    local_model=cce_compile(local_system,local_model_p,'labframe');
-    local_model_sequence=@free_evolution;
+    cce_compile(local_system,local_model_p,'labframe');
     states=reference_diag.ensemble;
     q.cce.partition.adaptive=true;
     q.cce.partition.patches={2};
@@ -441,13 +448,15 @@ for method={'gcce','megcce'}
     q.cce.partition.pilot_configs=states.spin_config;
     q.cce.partition.heldout_configs=states.spin_config;
     for policy={'mask','error'}
+
+        % Measure the patched signal or record its rejection
         q.cce.zero_policy=policy{1};
         accepted=false;
         patch_error=Inf;
         try
             [probe,probe_diag]=clexpn(local_system,@free_evolution,q,'labframe');
             accepted=all(probe_diag.reduction.valid,'all');
-            patch_error=norm(probe(:)-reference(:));
+            patch_error=norm(probe(:)-reference(:),2);
         catch exception
             fprintf('EXACT_PATCH %s %s error=%s\n',method{1},policy{1},exception.identifier);
         end
@@ -457,11 +466,15 @@ for method={'gcce','megcce'}
                           patch_error,0,1e-12,1e-12,...
                           'Adaptive validation must agree with the public exact-full-bath bypass.');
         fprintf('EXACT_PATCH %s %s accepted=%d error=%.3e\n',method{1},policy{1},accepted,patch_error);
+
     end
+
 end
 
 % Reject every incomplete adaptive partition before a one-output production call
 for refusal=1:4
+
+    % Select a partition option combination that must fail
     q=choices();
     q.cce.expansion='partition';
     q.cce.order=1;
@@ -480,6 +493,8 @@ for refusal=1:4
         case 4
             q.cce.partition.patch_atol=1e-3;
             q.cce.partition.patch_rtol=0;
+        otherwise
+            error('unknown partition rejection case.');
     end
     rejected=false;
     try
@@ -489,6 +504,7 @@ for refusal=1:4
     end
     result=test_true(result,['Incomplete production partition ' num2str(refusal)],...
                      rejected,'Pilot, held-out, capacity, and iteration failures cannot become ordinary answers.');
+
 end
 
 % Print quantitative evidence without adding nonstandard result fields
@@ -563,12 +579,14 @@ density=kron(ones(2)/2,eye(db)/db);
 pulse=expm(-1i*pi*ops{1,1});
 value=zeros(numel(times),1);
 for k=1:numel(times)
+
+    % Propagate the dense state through an ideal Hahn echo
     free=expm(-1i*hamiltonian*times(k)/2);
     propagator=free*pulse*free;
     final=propagator*density*propagator';
     value(k)=2*trace(final(1:db,db+1:end));
-end
 
 end
 
+end
 

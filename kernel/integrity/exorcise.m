@@ -11,14 +11,14 @@
 %               skips the Wiki check
 %
 %   file_name - (optional) path to the only file to be
-%               inspected; when omitted, all distribution
-%               folders are searched
+%               inspected; when omitted, the kernel, interfaces,
+%               experiments, and etc folders are searched
 %
 % Any user contribution that this function has something to
 % say about will either be brought under the house style, or
 % rejected back to the user, depending on the amount of work
-% involved. Always run this function before a commit if you
-% have write access to Spinach repository.
+% involved. Run this check before committing library changes.
+% Examples and tests are out of scope, even in single-file mode.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -423,14 +423,14 @@ end
 
 % Extract control-flow tokens from a line
 function [tokens,token_start,token_end,code_line]=control_tokens(line_text)
-code_line=lower(strip_strings_and_comments(line_text));
+code_line=lower(split_code_comment(line_text));
 [token_start,token_end,tokens]=regexp(code_line,...
     '(?<![A-Za-z0-9_])(if|for|parfor|while|switch|try|spmd|function|classdef|otherwise|end)(?![A-Za-z0-9_])',...
     'start','end','match');
 end
 
 % Split a line into code without string literals and its comment
-function [code_line,tail_text]=strip_strings_and_comments(line_text)
+function [code_line,tail_text]=split_code_comment(line_text)
 code_chars=[]; quote=''; n=1;
 while n<=numel(line_text)
     if ~isempty(quote)
@@ -514,7 +514,7 @@ flow_words={'if','for','parfor','while','switch','try','spmd'};
 branch_words={'elseif','else','case','otherwise','catch'};
 
 % Locate blank lines, captions, and comments other than directives
-[code_lines,tails]=cellfun(@strip_strings_and_comments,content,'UniformOutput',false);
+[code_lines,tails]=cellfun(@split_code_comment,content,'UniformOutput',false);
 blank=cellfun(@isempty,strtrim(content));
 caption=startsWith(strtrim(content),'%');
 remark=~cellfun(@isempty,regexp(tails,'^%(?!\s*#)','once'));

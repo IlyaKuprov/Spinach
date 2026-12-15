@@ -94,29 +94,38 @@ set(gca,'Projection','perspective','Box','on','XGrid','on','YGrid','on',...
 
 % Draw planes parallel to the XY plane
 for n=1:nz
+
+    % Mask weak values and plot the remaining XY slice
     plane=squeeze(data_cube(n,:,:)); plane(abs(plane)<1/64)=NaN;
     [X,Y]=meshgrid(linspace(xmin,xmax,nx),linspace(ymin,ymax,ny)); Z=linspace(zmin,zmax,nz); Z=Z(n)*ones(ny,nx);
     if ~all(isnan(plane(:)))
         surf(X,Y,Z,plane,'FaceAlpha','flat','EdgeAlpha',0,'AlphaDataMapping','scaled','AlphaData',abs(plane));
     end
+
 end
     
 % Draw planes parallel to the XZ plane
 for n=1:ny
+
+    % Mask weak values and plot the remaining XZ slice
     plane=squeeze(data_cube(:,n,:)); plane(abs(plane)<1/64)=NaN;
     [X,Z]=meshgrid(linspace(xmin,xmax,nx),linspace(zmin,zmax,nz)); Y=linspace(ymin,ymax,ny); Y=Y(n)*ones(nz,nx);
     if ~all(isnan(plane(:)))
         surf(X,Y,Z,plane,'FaceAlpha','flat','EdgeAlpha',0,'AlphaDataMapping','scaled','AlphaData',abs(plane));
     end
+
 end
     
 % Draw planes parallel to the YZ plane
 for n=1:nx
+
+    % Mask weak values and plot the remaining YZ slice
     plane=squeeze(data_cube(:,:,n)); plane(abs(plane)<1/64)=NaN;
     [Y,Z]=meshgrid(linspace(ymin,ymax,ny),linspace(zmin,zmax,nz)); X=linspace(xmin,xmax,nx); X=X(n)*ones(nz,ny);
     if ~all(isnan(plane(:)))
         surf(X,Y,Z,plane,'FaceAlpha','flat','EdgeAlpha',0,'AlphaDataMapping','scaled','AlphaData',abs(plane));
     end
+
 end
 
 % Set blue -> white -> red colormap

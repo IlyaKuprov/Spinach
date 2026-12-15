@@ -188,6 +188,8 @@ end
 
 % Disabled features report
 if ~isempty(spin_system.sys.disable)
+
+    % List disabled features and their descriptions
     report(spin_system,'WARNING: the following functionality is disabled by the user');
     if ismember('hygiene',spin_system.sys.disable),   report(spin_system,'         > health checks at start-up'); end
     if ismember('pt',spin_system.sys.disable),        report(spin_system,'         > detection of non-interacting subspaces'); end
@@ -200,10 +202,13 @@ if ~isempty(spin_system.sys.disable)
     if ismember('merge',spin_system.sys.disable),     report(spin_system,'         > small subspace merging inside evolution() function'); end
     if ismember('colorbar',spin_system.sys.disable),  report(spin_system,'         > colorbar drawing by plotting utilities'); end
     if ismember('asyredf',spin_system.sys.disable),   report(spin_system,'         > asynchronous Redfied superoperator evaluation'); end
+
 end
 
 % Enabled features report
 if ~isempty(spin_system.sys.enable)
+
+    % List enabled features and their descriptions
     report(spin_system,'WARNING: the following functionality is enabled by the user');
     if ismember('zte',spin_system.sys.enable),       report(spin_system,'         > elimination of unpopulated states'); end
     if ismember('gpu',spin_system.sys.enable),        report(spin_system,'         > GPU arithmetic'); end
@@ -215,6 +220,7 @@ if ~isempty(spin_system.sys.enable)
     if ismember('cowboy',spin_system.sys.enable),     report(spin_system,'         > loose numerical accuracy settings'); end
     if ismember('polyadic',spin_system.sys.enable),   report(spin_system,'         > polyadic arithmetic with spatial degrees of freedom'); end
     if ismember('sodd',spin_system.sys.enable),       report(spin_system,'         > spin-orbit corrections to dipolar couplings'); end
+
 end
 
 % Get a unique job identifier by hashing the clock and the process identifier
@@ -570,9 +576,13 @@ if isfield(inter,'modes')
     % Compile the significant scalar couplings in column-major order
     pair_flds={'exchange','kerr','longitudinal','dispersive'};
     for f=1:numel(pair_flds)
+
+        % Collect the coupling records for this interaction
         name=pair_flds{f};
         pairs=cell(0,3);
         if isfield(inter.modes,name)
+
+            % Discard weak couplings and convert the rest to rad/s
             pairs=cell_records(inter.modes.(name));
             keep=cellfun(@(x)abs(x)>spin_system.tols.inter_cutoff,pairs(:,3));
             for n=find(~keep)'
@@ -581,18 +591,26 @@ if isfield(inter,'modes')
             end
             pairs=pairs(keep,:);
             pairs(:,3)=cellfun(@(x)2*pi*x,pairs(:,3),'UniformOutput',false);
+
         end
         spin_system.inter.modes.(name)=pairs;
+
     end
 
     % Compile the tensor and field derivatives in angular frequency units
     mod_flds={'coupling_mod','zeeman_mod'};
     for f=1:numel(mod_flds)
+
+        % Collect the derivatives for this interaction
         name=mod_flds{f};
         pairs=cell(0,3);
         if isfield(inter.modes,name)
+
+            % Extract the specified modulation orders
             pairs=cell_records(inter.modes.(name));
             for n=1:size(pairs,1)
+
+                % Trim unused orders and convert the derivatives to rad/s
                 orders=pairs{n,3};
                 last=find(~cellfun(@isempty,orders),1,'last');
                 if isempty(last), pairs{n,3}=[]; continue; end
@@ -608,10 +626,13 @@ if isfield(inter,'modes')
                     end
                 end
                 pairs{n,3}=orders;
+
             end
             pairs=pairs(~cellfun(@isempty,pairs(:,3)),:);
+
         end
         spin_system.inter.modes.(name)=pairs;
+
     end
 
     % Report mode parameters to the user
@@ -690,8 +711,14 @@ if isfield(inter,'zeeman')
 
     % Absorb eigenvalues and Euler angles
     if isfield(inter.zeeman,'eigs')
+
+        % Convert the principal values for each spin
         for n=1:spin_system.comp.nspins
+
+            % Skip vanishing tensors
             if max(abs(inter.zeeman.eigs{n}))>0
+
+                % Rotate nonzero principal values into the molecular frame
                 if (~isfield(inter.zeeman,'euler'))||isempty(inter.zeeman.euler{n})
                     S=eye(3,3);
                 else
@@ -701,8 +728,11 @@ if isfield(inter,'zeeman')
                 component=(component+component')/2;
                 spin_system.inter.zeeman.matrix{n}=...
                 spin_system.inter.zeeman.matrix{n}+component;
+
             end
+
         end
+
     end
     
     % Absorb tensors
@@ -716,7 +746,7 @@ if isfield(inter,'zeeman')
     
     % Absorb scalars
     if isfield(inter.zeeman,'scalar')
-         for n=1:spin_system.comp.nspins
+        for n=1:spin_system.comp.nspins
             if abs(inter.zeeman.scalar{n})>0
                 spin_system.inter.zeeman.matrix{n}=spin_system.inter.zeeman.matrix{n}+eye(3)*inter.zeeman.scalar{n};
             end
@@ -865,10 +895,13 @@ if isfield(inter,'order_matrix')
     % Inform the user
     report(spin_system,'order matrices supplied by the user:');
     for n=1:numel(spin_system.chem.parts)
+
+        % Report the spins in this chemical subsystem
         report(spin_system,['  Chemical subsystem ' num2str(n) ':']);
         report(spin_system,['     ' num2str(spin_system.inter.order_matrix{n}(1,:),'%+10.6e  %+10.6e  %+10.6e')]);
         report(spin_system,['     ' num2str(spin_system.inter.order_matrix{n}(2,:),'%+10.6e  %+10.6e  %+10.6e')]);
         report(spin_system,['     ' num2str(spin_system.inter.order_matrix{n}(3,:),'%+10.6e  %+10.6e  %+10.6e')]);
+
     end
     
 else
@@ -936,10 +969,14 @@ if isfield(inter,'coupling')
     formats={'eigs','matrix','scalar'};
     blocks=cell(numel(formats),1);
     for m=1:numel(formats)
+
+        % Skip absent coupling formats
         if ~isfield(inter.coupling,formats{m}), continue; end
         records=cell_records(inter.coupling.(formats{m}));
         keep=false(size(records,1),1);
         for q=1:size(records,1)
+
+            % Test the magnitude of each coupling before conversion
             [n,k,component]=records{q,:};
             if strcmp(formats{m},'eigs')
                 component=diag(component);
@@ -948,23 +985,34 @@ if isfield(inter,'coupling')
 
             % Convert the specified representation to a Cartesian tensor in rad/s
             switch formats{m}
+
                 case 'eigs'
+
+                    % Rotate the principal values and restore symmetry
                     S=eye(3);
                     if ~isempty(inter.coupling.euler{n,k})
                         S=euler2dcm(inter.coupling.euler{n,k});
                     end
                     component=2*pi*S*component*S';
                     component=(component+component')/2;
+
                 case 'matrix'
+
+                    % Convert the Cartesian tensor to rad/s
                     component=2*pi*component;
+
                 case 'scalar'
+
+                    % Expand the isotropic coupling into a diagonal tensor
                     component=2*pi*eye(3)*component;
+
             end
             records{q,3}=component;
             keep(q)=true;
 
         end
         blocks{m}=records(keep,:);
+
     end
     spin_system.inter.coupling.matrix=sum_couplings([spin_system.inter.coupling.matrix;vertcat(blocks{:})]);
 
@@ -985,6 +1033,8 @@ end
 pairs=spin_system.inter.coupling.matrix;
 keep=true(size(pairs,1),1);
 for q=1:size(pairs,1)
+
+    % Screen the coupling by magnitude and spin multiplicities
     n=pairs{q,1};
     k=pairs{q,2};
     magnitude=norm(pairs{q,3},2);
@@ -994,6 +1044,7 @@ for q=1:size(pairs,1)
         error('Spinach:create:crossSubstanceCoupling',...
               'couplings detected between spins in different chemical species.');
     end
+
 end
 spin_system.inter.coupling.matrix=pairs(keep,:);
 
@@ -1176,20 +1227,18 @@ if isfield(inter,'r1_rates')
             % Just report the rate
             report(spin_system,['   ' spin_name ' R1 rate (Hz): ' num2str(spin_system.rlx.r1_rates{n},'%+5.3e  ')]);
         
-        % Orientation-dependent: matrix
         elseif isnumeric(spin_system.rlx.r1_rates{n})&&...
                (size(spin_system.rlx.r1_rates{n},1)==3)&&...
                (size(spin_system.rlx.r1_rates{n},2)==3)
 
-            % Report the matrix
+            % Report the orientation-dependent rate tensor
             report(spin_system,['   ' spin_name ' R1 tensor (Hz): ' num2str(spin_system.rlx.r1_rates{n}(1,:),'%+5.3e  ')]);
             report(spin_system,['   ' eq_blanks '                 ' num2str(spin_system.rlx.r1_rates{n}(2,:),'%+5.3e  ')]);
             report(spin_system,['   ' eq_blanks '                 ' num2str(spin_system.rlx.r1_rates{n}(3,:),'%+5.3e  ')]);
 
-        % Orientation-dependent: function handle
         elseif isa(spin_system.rlx.r1_rates{n},'function_handle')
 
-            % Report that the rate is a function handle
+            % Identify the orientation-dependent rate function
             report(spin_system,['   ' spin_name ' R1 rate (Hz): user-specified Euler angle function handle']);
 
             % Return a few values for checking
@@ -1236,20 +1285,18 @@ if isfield(inter,'r2_rates')
             % Just report the rate
             report(spin_system,['   ' spin_name ' R2 rate (Hz): ' num2str(spin_system.rlx.r2_rates{n},'%+5.3e  ')]);
         
-        % Orientation-dependent: matrix
         elseif isnumeric(spin_system.rlx.r2_rates{n})&&...
                (size(spin_system.rlx.r2_rates{n},1)==3)&&...
                (size(spin_system.rlx.r2_rates{n},2)==3)
 
-            % Report the matrix
+            % Report the orientation-dependent rate tensor
             report(spin_system,['   ' spin_name ' R2 tensor (Hz): ' num2str(spin_system.rlx.r2_rates{n}(1,:),'%+5.3e  ')]);
             report(spin_system,['   ' eq_blanks '                 ' num2str(spin_system.rlx.r2_rates{n}(2,:),'%+5.3e  ')]);
             report(spin_system,['   ' eq_blanks '                 ' num2str(spin_system.rlx.r2_rates{n}(3,:),'%+5.3e  ')]);
 
-        % Orientation-dependent: function handle
         elseif isa(spin_system.rlx.r2_rates{n},'function_handle')
 
-            % Report that the rate is a function handle
+            % Identify the orientation-dependent rate function
             report(spin_system,['   ' spin_name ' R2 rate (Hz): user-specified Euler angle function handle']);
 
             % Return a few values for checking
@@ -1378,6 +1425,8 @@ end
 
 % Apply interaction drops
 if isfield(inter,'ignore')
+
+    % Locate the interactions to be ignored
     keys=reshape(cell2mat(spin_system.inter.coupling.matrix(:,1:2)),[],2);
     ignored=cellfun(@(x)x(:)',inter.ignore,'UniformOutput',false);
     ignored=vertcat(ignored{:});
@@ -1389,6 +1438,7 @@ if isfield(inter,'ignore')
                                                   ' and ' int2str(inter.ignore{n}(2)) ...
                             ' ignored on user request.']);
     end
+
 end                         
 
 % Catch unparsed options
@@ -2587,5 +2637,4 @@ end
 % the soil for those who did not.
 %
 % Benjamin Franklin
-
 

@@ -18,6 +18,7 @@
 
 function A=unit_like(A)
 
+% Match the representation of the input
 if isa(A,'ttclass')
     
     % Unit tensor train of the same topology

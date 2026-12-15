@@ -388,11 +388,14 @@ for n=1:size(pair_list,1)
                         report(spin_system,['  T[1,-1]:                  -0.5*(LmSz-LzSm) x ' num2str(lam_coupling(3)/(2*pi),'%+0.5e') ' Hz']);
                     end
                     if norm(phi_coupling,2)>spin_system.tols.liouv_zero
+
+                        % Report the five rank-two coupling components
                         report(spin_system,['  T[2,+2]:                        0.5*(LpSp) x ' num2str(phi_coupling(1)/(2*pi),'%+0.5e') ' Hz']);
                         report(spin_system,['  T[2,+1]:                  -0.5*(LzSp+LpSz) x ' num2str(phi_coupling(2)/(2*pi),'%+0.5e') ' Hz']);
                         report(spin_system,['  T[2, 0]: sqrt(2/3)*(LzSz-0.25*(LpSm+LmSp)) x ' num2str(phi_coupling(3)/(2*pi),'%+0.5e') ' Hz']);
                         report(spin_system,['  T[2,-1]:                   0.5*(LzSm+LmSz) x ' num2str(phi_coupling(4)/(2*pi),'%+0.5e') ' Hz']);
                         report(spin_system,['  T[2,-2]:                        0.5*(LmSm) x ' num2str(phi_coupling(5)/(2*pi),'%+0.5e') ' Hz']);
+
                     end
                     
                     % Prepare spherical tensor descriptors
@@ -678,12 +681,18 @@ end
 
 % Parfor timing
 if ~isworkernode&&(nworkers>0)
+
+    % Collect operator assembly progress on the client
     D=parallel.pool.DataQueue;
     afterEach(D,@(~)parfor_progr);
     terms_done=0; last_toc=0;
     tic; do_diag=true;
+
 else
+
+    % Run without a progress queue
     do_diag=false; D=[]; tic;
+
 end
 
 % Parfor progress updater
@@ -738,16 +747,25 @@ vals=zeros(max_nnz,1); curr_idx=0;
 
 % Assemble isotropic part in indexed form
 for n=1:nterms
+
+    % Skip negligible isotropic coefficients
     if abs(descr.isotropic(n))>spin_system.tols.liouv_zero
+
+        % Retrieve the indexed operator and count its entries
         curr_oper=oper{n}; curr_oper_nnz=size(curr_oper,1);
         if curr_oper_nnz>0
+
+            % Append the nonzero entries of the current operator
             idx_range=curr_idx+(1:curr_oper_nnz);
             rows(idx_range)=curr_oper(:,1);
             cols(idx_range)=curr_oper(:,2);
             vals(idx_range)=descr.isotropic(n)*curr_oper(:,3);
             curr_idx=curr_idx+curr_oper_nnz;
+
         end
+
     end
+
 end
 
 % Convert to sparse matrix
@@ -769,6 +787,8 @@ if build_aniso
 
         % Projection loops
         for m=1:(2*r+1)
+
+            % Process all components at this rank
             for k=1:(2*r+1)
 
                 % Preallocate index arrays
@@ -784,17 +804,26 @@ if build_aniso
 
                 % Assemble anisotropic part in indexed form
                 for n=1:nterms
+
+                    % Combine the interaction and operator coefficients
                     coeff=descr.ist_coeff(n,r^2+k-1)*descr.irr_comp(n,r^2+m-1);
                     if abs(coeff)>spin_system.tols.liouv_zero
+
+                        % Retrieve the indexed operator and count its entries
                         curr_oper=oper{n}; curr_oper_nnz=size(curr_oper,1);
                         if curr_oper_nnz>0
+
+                            % Append the nonzero entries of the current operator
                             idx_range=curr_idx+(1:curr_oper_nnz);
                             rows(idx_range)=curr_oper(:,1);
                             cols(idx_range)=curr_oper(:,2);
                             vals(idx_range)=coeff*curr_oper(:,3);
                             curr_idx=curr_idx+curr_oper_nnz;
+
                         end
+
                     end
+
                 end
 
                 % Convert to sparse matrix
@@ -806,6 +835,7 @@ if build_aniso
                 end
                 
             end
+
         end
 
     end
@@ -836,6 +866,7 @@ if build_aniso
         % Loop over spherical ranks
         for r=1:numel(spin_system.inter.giant.coeff{n})
             
+            % Select the retained giant-spin terms
             switch spin_system.inter.giant.strength{n}
                 
                 case 'strong'
@@ -985,6 +1016,8 @@ if isfield(spin_system.inter,'modes')
 
     % Process mode energy terms
     for k=mode_list
+
+        % Apply the specified mode frequency approximation
         switch mstr.frqs
 
             case {'full','offset'}
@@ -1020,11 +1053,16 @@ if isfield(spin_system.inter,'modes')
                 error(['unknown strength specification for the energy of mode ' num2str(k)]);
 
         end
+
     end
 
     % Process mode anharmonicity terms
     for k=mode_list
+
+        % Skip negligible anharmonicities
         if abs(modes.anharms(k))>spin_system.tols.liouv_zero
+
+            % Select the retained anharmonicity terms
             switch mstr.anharms
 
                 case 'full'
@@ -1047,7 +1085,9 @@ if isfield(spin_system.inter,'modes')
                     error(['unknown strength specification for the anharmonicity of mode ' num2str(k)]);
 
             end
+
         end
+
     end
 
     % Process exchange coupling terms
@@ -1500,5 +1540,4 @@ end
 % 
 % Yours sincerely,
 % Ilya Kuprov.
-
 

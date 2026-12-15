@@ -21,13 +21,13 @@
 %
 %       options.nh_csa - 'tcb' (default) for Tjandra, Curtis,
 %                        and Bodenhausen, 'bax' for Cornilescu
-%                        and Bax, and 'pol' for Case, Polenova
+%                        and Bax, and 'pol' for Case, Polenova,
 %                        and Gronenborn eigenvalues and orien-
 %                        tations of the CSA tensors
 %
 % Outputs:
 %
-%       CSAa - a cell array of 3x3 CSA tensors in ppm
+%       CSAs - a cell array of 3x3 CSA tensors in ppm
 %
 % Note: these CSAs are very approximate. For accurate relaxation
 %       analysis you must supply your own tensors.
@@ -96,24 +96,19 @@ for n=1:(max(aa_nums)-1)
         % Build the eigenvalue matrix
         switch options.nh_csa
 
-            % Cornilescu and Bax
             case 'bax'
-                
-                % https://doi.org/10.1021/ja0016194
+
+                % Cornilescu and Bax, https://doi.org/10.1021/ja0016194
                 D=diag([-108.0 62.0 46.0]);
 
-            % Tjandra, Curtis, and Bodenhausen
             case 'tcb'
-                
-                % https://doi.org/10.1007/s10858-006-9037-6
-                % https://doi.org/10.1021/ja00083a028
-                % https://doi.org/10.1021/ja042863o
+
+                % Tjandra, Curtis, and Bodenhausen (references above)
                 D=diag([-125.0 45.0 80.0]);
             
-            % Case, Polenova, Gronenborn
             case 'pol'
-                
-                % https://doi.org/10.1039/C8CP00647D
+
+                % Case, Polenova, and Gronenborn (doi:10.1039/C8CP00647D)
                 D=diag([-92.4 34.7 57.7]);
 
             otherwise
@@ -258,24 +253,19 @@ for n=2:max(aa_nums)
         % Build the eigenvalue matrix
         switch options.nh_csa
 
-            % Cornilescu and Bax
             case 'bax'
-                
-                % https://doi.org/10.1021/ja0016194
+
+                % Cornilescu and Bax, https://doi.org/10.1021/ja0016194
                 D=diag([6.00 0.00 -6.00]);
 
-            % Tjandra, Curtis, and Bodenhausen
             case 'tcb'
-                
-                % https://doi.org/10.1007/s10858-006-9037-6
-                % https://doi.org/10.1021/ja00083a028
-                % https://doi.org/10.1021/ja042863o
+
+                % Tjandra, Curtis, and Bodenhausen (references above)
                 D=diag([7.00 0.00 -7.00]);
             
-            % Case, Polenova, Gronenborn
             case 'pol'
-                
-                % https://doi.org/10.1039/C8CP00647D
+
+                % Case, Polenova, and Gronenborn (doi:10.1039/C8CP00647D)
                 D=diag([6.66 0.67 -7.33]);
 
             otherwise

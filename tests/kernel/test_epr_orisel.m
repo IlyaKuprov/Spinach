@@ -40,6 +40,8 @@ assert(max(abs(strengths-0.25))<1e-12);
 
 % Supply current angles to population callbacks, overriding stale inputs
 for stale=[false true]
+
+    % Supply an orientation-dependent state to the selector
     dynamic=p;
     dynamic.rho0=@(B,a,b,g)(0.7+0.1*cos(b))*pure.rho0+...
                           (0.3-0.1*cos(b))*(eye(2)-pure.rho0);
@@ -48,6 +50,7 @@ for stale=[false true]
     actual=cellfun(@(x)x(1),tc.intensities);
     expected=.25*(.4+.2*cos(gc.betas(:)));
     assert(max(abs(actual(:)-expected))<1e-12);
+
 end
 
 % Check unequal orientation-dependent strengths by direct diagonalisation
@@ -58,6 +61,8 @@ sa=create(sys,inter_a); sa=basis(sa,bas);
 [iz,qz]=hamiltonian(assume(sa,'labframe','zeeman'));
 sx=operator(sa,'Lx',1); reference=zeros(size(ga.weights));
 for n=1:numel(ga.weights)
+
+    % Construct the Hamiltonian for this orientation
     hz=iz+orientation(qz,[ga.alphas(n) ga.betas(n) ga.gammas(n)]);
     hz=(hz+hz')/2;
     [va,ea]=eig(full(hz*p.magnetic/sys.magnet),'vector');
@@ -65,6 +70,7 @@ for n=1:numel(ga.weights)
     populations=real(diag(va'*pure.rho0*va));
     reference(n)=abs(va(:,1)'*sx*va(:,2))^2*(populations(1)-populations(2));
     assert(abs(ta.intensities{n}(1)-reference(n))<1e-12);
+
 end
 assert(max(reference)>min(reference));
 fprintf('ANISOTROPIC INTENSITY range %.12g to %.12g\n',...
@@ -78,10 +84,13 @@ im.chem.parts={1,2}; im.chem.reactions={}; im.chem.concs=[1 1];
 bm=bas; bm.approximation={'none','none'};
 sm=create(sm_sys,im); sm=basis(sm,bm);
 for excluded=[0 2]
+
+    % Choose whether to exclude a spin from EPR excitation
     pm=p; if excluded~=0, pm.exclude_from_EPR=excluded; end
     [~,tm]=epr_orisel_transitions(sm,pm);
     assert(all(cellfun(@(x)~isempty(x),tm.frequencies)));
     assert(max(abs(cellfun(@(x)x(1),tm.frequencies)-t.frequencies{1}(1)))<1e-4);
+
 end
 
 % Verify the Zeeman frequency and its field derivative independently
@@ -97,11 +106,14 @@ peak_height=sqrt(4*log(2)/pi)/p.bandwidth_EPR;
 expected=peak_height*cellfun(@(x)x(1),peak.intensities);
 assert(max(abs(peak.selection_weights./expected-1))<1e-12);
 for sign=[-1 1]
+
+    % Place the microwave frequency at either bandwidth edge
     half=p; half.mw_frq=p.mw_frq+sign*p.bandwidth_EPR/2;
     [~,t]=epr_orisel_transitions(s,half);
     ratio=t.selection_weights./peak.selection_weights;
     assert(max(abs(ratio-.5))<1e-10);
     fprintf('PASS Gaussian half-height at %+g MHz: %.12f\n',sign*50,ratio(1));
+
 end
 
 % Verify that obsolete fields no longer affect physics or row selection
@@ -145,7 +157,7 @@ assert_fails(@()epr_orisel_grid(g,q));
 q.selection_weights(1)=1; q.grid_cutoff=1;
 assert_fails(@()epr_orisel_grid(g,q));
 
-% Reject nonfinite, complex, empty and mismatched supplied responses
+% Reject nonfinite, complex, empty, and mismatched supplied responses
 q.grid_cutoff=0;
 for bad=[NaN inf 1i]
     q.selection_weights(1)=bad;
@@ -171,9 +183,12 @@ inter.coupling.matrix{1,2}=diag([14 14 95])*1e6;
 sn=create(sys,inter); sn=basis(sn,bas);
 selectors={2,[false true],'14N',{'nitrogen'}};
 for k=1:numel(selectors)
+
+    % Set the requested EPR exclusion and evaluate the transition
     ex=p; ex.exclude_from_EPR=selectors{k};
     [~,t]=epr_orisel_transitions(sn,ex);
     assert(max(abs(t.selection_weights-peak.selection_weights))<1e-14);
+
 end
 ex=p; ex.exclude_from_EPR=1;
 assert_fails(@()epr_orisel_transitions(sn,ex));
@@ -232,6 +247,7 @@ for k=1:numel(w)
            'patch colour must encode its orientation weight.');
 end
 
+% Check the tick marks and axis limits
 assert(~isempty(a.XTick)&&~isempty(a.YTick)&&~isempty(a.ZTick));
 assert(~isequal(a.XColor,'none')&&~isequal(a.YColor,'none')&&~isequal(a.ZColor,'none'));
 assert(~ishold); cla; hold on; plot_orisel(g,zeros(size(w)),1); assert(ishold);
@@ -259,5 +275,4 @@ end
 % Check the fixed no-input interface
 function grumble()
 end
-
 

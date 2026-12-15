@@ -9,7 +9,7 @@
 % spin correlation approximation is used, wherein five-spin and 
 % higher correlations are dropped from the basis set.
 %
-% The waveform is optimized with LBFGS-GRAPE algorithm with point-
+% The waveform is optimised with LBFGS-GRAPE algorithm with point-
 % by-point variation and a penalty on the waveform amplitude.
 %
 %          http://dx.doi.org/10.1016/j.jmr.2011.07.023

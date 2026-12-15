@@ -79,27 +79,29 @@ x=r.*cos(p); y=r.*sin(p);
 
 % Transform derivatives
 if (nargin>2)&&(nargout>2)
-    
     Dx=+Dr.*cos(p)-Dp.*sin(p)./r;
     Dy=+Dr.*sin(p)+Dp.*cos(p)./r;
-    
 end
 
 % Transform second derivatives
 if (nargin>4)&&(nargout>4)
     
+    % Differentiate the x component with respect to x
     Dxx=+diag(((sin(p).^2)./r).*Dr)+diag((sin(2*p)./(r.^2)).*Dp)...
         +(cos(p')*cos(p)).*Drr+((sin(p)./r)'*(sin(p)./r)).*Dpp...
         -(cos(p')*(sin(p)./r)).*Dpr-((sin(p)./r)'*cos(p)).*Drp;
     
+    % Form the xy block of the Hessian
     Dxy=-diag((sin(2*p)./(2*r)).*Dr)+diag(((1-2*(cos(p).^2))./(r.^2)).*Dp)...
         +(sin(p')*cos(p)).*Drr-((cos(p)./r)'*(sin(p)./r)).*Dpp...
         -(sin(p')*(sin(p)./r)).*Dpr+((cos(p)./r)'*cos(p)).*Drp;
     
+    % Form the yx block of the Hessian
     Dyx=-diag((sin(2*p)./(2*r)).*Dr)-diag(((1-2*(sin(p).^2))./(r.^2)).*Dp)...
         +(cos(p')*sin(p)).*Drr-((sin(p)./r)'*(cos(p)./r)).*Dpp...
         +(cos(p')*(cos(p)./r)).*Dpr-((sin(p)./r)'*sin(p)).*Drp;
     
+    % Differentiate the y component with respect to y
     Dyy=+diag(((cos(p).^2)./r).*Dr)-diag((sin(2*p)./(r.^2)).*Dp)...
         +(sin(p')*sin(p)).*Drr+((cos(p)./r)'*(cos(p)./r)).*Dpp...
         +(sin(p')*(cos(p)./r)).*Dpr+((cos(p)./r)'*sin(p)).*Drp;

@@ -126,4 +126,3 @@ result=test_close(result,'sech_pulse y control',Cy,y_ref,1e-15,1e-15,...
 
 end
 
-

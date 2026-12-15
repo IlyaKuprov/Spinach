@@ -26,6 +26,8 @@
 %              exterior spin expectations
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_segments.m>
 
 function segments=cce_segments(system,parameters,drift,events)
 
@@ -115,6 +117,8 @@ for t=1:numel(schedule.times)
         right=boundaries(b);
         ham_config=spin_config;
         if strcmp(parameters.cce.meanfield,'static')
+
+            % Rebuild the Hamiltonian with the updated exterior states
             ham_config.bath_rho=states;
             for field={'expectations','exterior_ids','exterior_expectations'}
                 if isfield(ham_config,field{1})
@@ -123,31 +127,45 @@ for t=1:numel(schedule.times)
             end
             [current,~]=cce_subsystem(system,parameters,sites,ham_config,[]);
             [H,~,~]=cce_generators(current,parameters,[]);
+
         else
+
+            % Reuse the drift Hamiltonian
             H=drift;
+
         end
         midpoint=(left+right)/2;
         for j=1:numel(events)
+
+            % Select finite pulses active at the segment midpoint
             if ~strcmp(events(j).type,'finite')||midpoint<starts(j)||midpoint>=stops(j)||right==left
                 continue;
             end
             event=events(j);
             axis=axis_vector(event.axis);
             for id=reshape(intersect(event.target,ids,'stable'),1,[])
+
+                % Add the drive and detuning for this target
                 pos=ids==id;
                 drive=zeros(dimension);
                 for a=1:3
                     drive=drive+axis(a)*operators{ids==id,a};
                 end
                 H=H+event.amplitude*drive+event.detuning*operators{pos,3};
+
             end
+
         end
 
         % Apply endpoint ideal events in stable input order and update the exterior
         pulse=eye(dimension);
         if total>0
+
+            % Locate events at the right boundary
             indices=find(starts==right);
             for j=reshape(indices,1,[])
+
+                % Separate ideal rotations from finite pulses
                 event=events(j);
                 if ~strcmp(event.type,'ideal')
                     continue;
@@ -170,6 +188,8 @@ for t=1:numel(schedule.times)
                     base=kron(event.operator,eye(prod(dims(rest))));
                     map=zeros(d,1);
                     for k=0:d-1
+
+                        % Convert the basis index to spin digits and reorder them
                         digits=zeros(1,numel(dims));
                         remainder=k;
                         for q=numel(dims):-1:1
@@ -181,6 +201,7 @@ for t=1:numel(schedule.times)
                             index=index*dims(q)+digits(q);
                         end
                         map(k+1)=index+1;
+
                     end
                     P=base(map,map);
                     scale=1;
@@ -188,7 +209,10 @@ for t=1:numel(schedule.times)
                         scale=event.angle;
                     end
                     pulse=expm(-1i*scale*P)*pulse;
+
                 else
+
+                    % Rotate the retained spins about the specified axis
                     axis=axis_vector(event.axis);
                     generator=zeros(dimension);
                     for id=reshape(intersect(event.target,ids,'stable'),1,[])
@@ -198,6 +222,8 @@ for t=1:numel(schedule.times)
                     end
                     pulse=expm(-1i*event.angle*generator)*pulse;
                     for id=reshape(exterior,1,[])
+
+                        % Update the exterior spin and its mean components
                         pos=find(spin_config.bath_ids==id);
                         spin=pauli(system.comp.mults(id));
                         x=spin.x;
@@ -209,10 +235,13 @@ for t=1:numel(schedule.times)
                         for a=1:3
                             expectations(pos,a)=real(trace(states{pos}*ops{a}));
                         end
+
                     end
 
                 end
+
             end
+
         end
 
         % Store the interval and post-pulse exterior state without hidden averaging
@@ -302,7 +331,7 @@ for event=events
             axis=double('xyz'==axis);
         end
         if ~isnumeric(axis)||~isreal(axis)||~isequal(size(axis),[1 3])||...
-           any(~isfinite(axis))||abs(norm(axis)-1)>3*eps
+           any(~isfinite(axis))||abs(norm(axis,2)-1)>3*eps
             error('cce_segments:axis','Supply a Cartesian label or a real unit axis.');
         end
     end
@@ -312,5 +341,4 @@ for event=events
     end
 end
 end
-
 

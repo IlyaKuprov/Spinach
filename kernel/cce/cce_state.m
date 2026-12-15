@@ -25,6 +25,8 @@
 %   rho - sparse retained density matrix or column-major Liouville vector
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_state.m>
 
 function rho=cce_state(spin_system,states,spins)
 
@@ -36,6 +38,7 @@ if ischar(states)||(iscell(states)&&all(cellfun(@ischar,states)))
 
     % Conventional spin-density operators use the common operator algebra
     rho=cce_operator(spin_system,states,spins);
+
 else
 
     % Every physical population is supplied explicitly in local dimension
@@ -43,12 +46,15 @@ else
     rho=sparse(1);
     [~,order]=ismember(ids,spins);
     for n=1:numel(ids)
+
+        % Append the local density matrix in cluster order
         d=spin_system.comp.mults(spin_system.cce.ids(n));
         local=states{order(n)};
         if isvector(local)&&numel(local)==d
             local=diag(local);
         end
         rho=kron(rho,sparse(local));
+
     end
 
 end
@@ -117,5 +123,4 @@ if 16*prod(system.comp.mults(system.cce.ids))^2>system.tols.cce_mem
     error('cce_state:memory','Requested density exceeds the memory budget.');
 end
 end
-
 

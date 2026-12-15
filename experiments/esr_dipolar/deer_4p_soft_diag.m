@@ -38,7 +38,7 @@
 %                              pected second echo position
 %
 %      parameters.echo_npts  - number of points in the second
-%                              echo discretization, at least two
+%                              echo discretisation, at least two
 %
 %      parameters.rho0       - initial state
 %

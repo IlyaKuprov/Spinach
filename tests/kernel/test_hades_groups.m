@@ -112,4 +112,3 @@ result=test_close(result,'immutable catalogue',system.control.catalog,c,0,0,'mas
 
 end
 
-

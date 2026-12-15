@@ -27,6 +27,8 @@
 % See also cce_checkpoint, cce_evaluate, clexpn.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_schedule.m>
 
 function raw=cce_schedule(spin_system,clusters,ensemble,pulse_sequence,parameters)
 
@@ -57,8 +59,12 @@ end
 % Count retained experiment-owned control intervals before dispatch
 segment_count=0;
 if isequal(pulse_sequence,@finite_drive)||isequal(pulse_sequence,@refocusing_train)
+
+    % Resolve pulse boundaries for the workspace estimate
     events=cce_pulse_events(parameters);
     for t=parameters.times
+
+        % Count distinct pulse boundaries within this interval
         starts=[events.at].';
         stops=starts;
         for j=1:numel(events)
@@ -71,12 +77,16 @@ if isequal(pulse_sequence,@finite_drive)||isequal(pulse_sequence,@refocusing_tra
             end
         end
         segment_count=segment_count+numel(unique([0;t;starts(starts>0&starts<t);stops(stops>0&stops<t)]));
+
     end
+
 end
 
 % Reserve full physical construction and every simultaneous propagation workspace
 peak=0;
 for k=0:numel(clusters)
+
+    % Estimate the full and propagated dimensions for this cluster
     sites=[];
     if k>0
         sites=clusters(k).sites;
@@ -114,8 +124,11 @@ for k=0:numel(clusters)
         propagated=propagated^2;
 
     end
+
+    % Include propagation and pulse segment storage in the peak estimate
     workspace=workspace+16*24*propagated^2+segment_count*(48*dimension^2+24*numel(parameters.cce.bath_spins)+8);
     peak=max(peak,workspace);
+
 end
 
 % Use as many pool workers as the memory budget admits; none inside a worker
@@ -147,7 +160,11 @@ ids=zeros(ns*nc,3);
 indices=zeros(ns*nc,2);
 position=0;
 for n=1:ns
+
+    % Assign task identifiers in cluster order
     for k=1:nc
+
+        % Reserve cluster zero for the reference task
         position=position+1;
         id=0;
         if k>1
@@ -155,7 +172,9 @@ for n=1:ns
         end
         ids(position,:)=[ensemble.spin_config(n).configuration_id ensemble.spin_config(n).state_id id];
         indices(position,:)=[n k];
+
     end
+
 end
 [ids,order]=sortrows(ids,[1 2 3]);
 indices=indices(order,:);
@@ -198,11 +217,15 @@ if ~isempty(filename)
     batch_size=workers;
 end
 for b=1:batch_size:numel(pending)
+
+    % Select the cluster and configuration for each pending task
     selected=pending(b:min(b+batch_size-1,numel(pending)));
     records=cell(numel(selected),1);
     tasks=indices(selected,:);
     local_clusters=task_clusters(tasks(:,2));
     configuration_ids=tasks(:,1);
+
+    % Evaluate the batch on the client or in parallel
     if workers<2
         for j=1:numel(selected)
             records{j}=native_task(spin_system,local_clusters(j),family,ensemble,pulse_sequence,parameters,configuration_ids(j));
@@ -212,14 +235,19 @@ for b=1:batch_size:numel(pending)
             records{j}=native_task(spin_system,local_clusters(j),family,ensemble,pulse_sequence,parameters,configuration_ids(j));
         end
     end
+
+    % Record completed tasks before saving the checkpoint
     state.records(selected)=records;
     state.completed(selected)=true;
     if ~isempty(filename)
         state=cce_checkpoint(filename,'write',state);
     end
+
 end
 raw=cell(1,ns);
 for n=1:ns
+
+    % Restore the cluster order and drop unevaluated interlaced tasks
     records=cell(1,nc);
     for k=1:nc
         position=positions((n-1)*nc+k);
@@ -229,6 +257,7 @@ for n=1:ns
         records=records(~cellfun(@(item)strcmp(item.kind,'not_evaluated'),records));
     end
     raw{n}=[records{:}];
+
 end
 
 end
@@ -238,9 +267,13 @@ function raw=native_task(spin_system,cluster,family,ensemble,pulse_sequence,para
 
 % Keep conditioned tasks on the same physical family and configuration
 if isfield(parameters.cce,'interlaced')
+
+    % Set the reference configuration and check for a full bath
     parameters.cce.interlaced.reference_state=config_id;
     complete=any(arrayfun(@(item)isequal(sort(item.sites),sort(parameters.cce.bath_spins)),family));
     if complete&&~isequal(sort(cluster.sites),sort(parameters.cce.bath_spins))
+
+        % Mark smaller clusters as unevaluated when the full bath is present
         channels=1;
         if isfield(parameters,'coil')&&iscell(parameters.coil)
             channels=numel(parameters.coil);
@@ -255,11 +288,19 @@ if isfield(parameters.cce,'interlaced')
            (isfield(parameters,'bath_jumps')&&~isempty(parameters.bath_jumps))
             raw.generator=[];
         end
+
     else
+
+        % Evaluate the conditioned cluster
         raw=cce_interlace(spin_system,cluster,family,ensemble,pulse_sequence,parameters);
+
     end
+
 else
+
+    % Evaluate the selected configuration directly
     raw=cce_evaluate(spin_system,cluster,ensemble.spin_config(config_id),pulse_sequence,parameters);
+
 end
 end
 
@@ -276,5 +317,4 @@ if isfield(parameters.cce,'interlaced')&&~isfield(parameters,'bath_samples')
     error('cce_schedule:interlaced','Interlaced expansion needs sampled states.');
 end
 end
-
 

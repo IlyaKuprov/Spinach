@@ -41,7 +41,7 @@ function [chi,err]=pms2chi(hfcs,shifts,isotopes)
 % Check consistency
 grumble(hfcs,shifts,isotopes);
 
-% Set minimizer parameters
+% Set minimiser parameters
 options=optimoptions('fminunc','Algorithm','quasi-newton','Display','iter',...
                      'GradObj','off','HessUpdate','bfgs','MaxIter',100,...
                      'MaxFunEvals',Inf,'UseParallel',true);

@@ -81,7 +81,7 @@ for n=1:numel(freq)
 
     % Detect the fixed point and check its stationarity
     reference(n)=parameters.coil'*rho;
-    result=test_true(result,'stationary residual',norm(L*rho)<1e-7,...
+    result=test_true(result,'stationary residual',norm(L*rho,2)<1e-7,...
                      'the independent fixed point must solve the generator equation');
 
 end
@@ -213,5 +213,4 @@ result=test_close(result,'zero concentration',...
                   1.7*single_spec,1e-12,1e-10,'zero population must produce no signal');
 
 end
-
 

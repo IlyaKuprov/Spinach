@@ -97,4 +97,3 @@ result=test_close(result,'four-spin state action',signal/(parameters.coil'*param
 
 end
 
-

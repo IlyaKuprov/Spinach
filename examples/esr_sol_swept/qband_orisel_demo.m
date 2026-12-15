@@ -51,13 +51,17 @@ spin_system=basis(spin_system,bas);
 % Compute and display the three orientation selections
 kfigure(); scale_figure([numel(fields) 1.0]);
 for n=1:numel(fields)
+
+    % Select crystallites at this field
     parameters.magnetic=fields(n); subplot(1,numel(fields),n);
     [selection_grid,selection]=epr_orisel_grid(spin_system,parameters);
+
+    % Plot the selected orientations and grid size
     plot_orisel(selection.grid,selection.selected_weights,1);
     ktitle(sprintf('%.4f T (%d pts)',fields(n),...
-           numel(selection_grid.weights))); drawnow;
-end
+                   numel(selection_grid.weights))); drawnow;
 
 end
 
+end
 

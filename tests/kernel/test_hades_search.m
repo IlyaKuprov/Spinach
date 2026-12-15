@@ -40,7 +40,7 @@ for k=1:3
     assert(calls==3+trials(k)&&data.count.fx==calls);
     assert(points(1)==0&&points(2)==-points(3));
     assert(abs(points(2))==control.hades_sigma);
-    assert(norm(points(4:calls)-step*(1:trials(k)),Inf)<1e-13);
+    assert(norm(points(4:calls)-step*(1:trials(k)),inf)<1e-13);
     assert(abs(x-step*accepted(k))<1e-13);
 
 end
@@ -48,6 +48,7 @@ end
     % Keep the central difference slope at one for all three objectives
     function [traj,fid]=objective(point,~)
 
+        % Record the trial and apply the selected objective
         calls=calls+1;
         points(calls)=point;
         traj=point;
@@ -61,5 +62,4 @@ end
     end
 
 end
-
 

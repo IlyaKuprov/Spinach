@@ -80,10 +80,9 @@ omega=2*pi*parameters.mw_freq;
 % Pathway selection
 switch spin_system.bas.formalism
     
-    % Hilbert space
     case 'zeeman-hilb'
         
-        % Initial field grid: trisect the window
+        % Hilbert space: initial field grid: trisect the window
         left_edge=min(parameters.window);
         right_edge=max(parameters.window);
         grid=[left_edge+0*(right_edge-left_edge)/3 ...
@@ -308,6 +307,8 @@ switch spin_system.bas.formalism
 
                     % Rediagonalise at unstable roots
                     if ~stable_states
+
+                        % Evaluate the resonance properties at the interpolated field
                         reson_field=grid(n-1)+alpha*dx;
                         [~,V_root,dE_root,T_root,LP_root]=rspt_eig(spin_system,parameters,Hz,Hc,Hmw,reson_field);
 
@@ -336,6 +337,7 @@ switch spin_system.bas.formalism
                         tm_base=T_root(source(k),destin(k));
                         pd_base=LP_root(source(k))-LP_root(destin(k));
                         jac_slope=dE_root(destin(k))-dE_root(source(k));
+
                     end
 
                     % Scale the field-sweep Jacobian to electron EPR order
@@ -372,10 +374,9 @@ switch spin_system.bas.formalism
         
         end
         
-    % Liouville space formalism
     case {'zeeman-liouv','sphten-liouv'}
         
-        % Set up the generalised eigenfield pencil
+        % Liouville space formalism: set up the generalised eigenfield pencil
         left_mat=omega*eye(size(Hc))-full(Hc);
         right_mat=full(Hz);
 
@@ -453,7 +454,7 @@ if (~isnumeric(Hc))||(size(Hc,1)~=size(Hc,2))||...
     error('Hc and Hz must be square matrices of the same size.');
 end
 if (~ishermitian(Hc))||(~ishermitian(Hz))
-     error('Hc and Hz must be Hermitian.');
+    error('Hc and Hz must be Hermitian.');
 end
 if ~isfield(parameters,'mw_freq')
     error('resonance frequency must be supplied in parameters.mw_freq field.');

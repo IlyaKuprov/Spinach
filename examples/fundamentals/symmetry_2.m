@@ -11,6 +11,7 @@ function symmetry_2()
 sys.magnet=9.4;
 sys.isotopes={'1H','1H','1H','1H','1H','1H','1H','1H','1H','1H','1H','1H','1H'};
 
+% Chemical shifts and scalar couplings
 inter.zeeman.scalar={0.89 0.89 0.89 0.895 0.895 0.895 1.16 1.16 1.16 1.2 1.39 1.71 3.85};
 inter.coupling.scalar=num2cell(...
       [  0         0         0         0         0         0         0         0         0         0         0    6.7200         0

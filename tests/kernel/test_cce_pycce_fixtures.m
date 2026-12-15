@@ -30,6 +30,8 @@ raw_errors=zeros(1,numel(fixtures));
 final_errors=raw_errors;
 bounds=raw_errors;
 for f=1:numel(fixtures)
+
+    % Read the bath dimensions for this PyCCE case
     fixture=fixtures(f);
     nb=numel(fixture.bath.N);
 
@@ -54,6 +56,8 @@ for f=1:numel(fixtures)
     spin_system=cce_test_write(spin_system,[1 1],2*pi*1000*diag([-D/3+E -D/3-E 2*D/3]));
     gyros=zeros(1,nb);
     for j=1:nb
+
+        % Recover the isotope parameters for each bath site
         type=fixture.bath.types.(matlab.lang.makeValidName(fixture.bath.N{j}));
         gyros(j)=type.gyro;
         spin_system.inter.zeeman.matrix{j+1}(3,:)=-type.gyro*field*1000;
@@ -66,14 +70,21 @@ for f=1:numel(fixtures)
             spin_system=cce_test_write(spin_system,[1 j+1],tensor_value);
         end
         spin_system=cce_test_write(spin_system,[j+1 j+1],2*pi*1000*squeeze(fixture.bath.Q(j,:,:)).');
+
     end
     for j=1:nb
+
+        % Enumerate distinct pairs of bath spins
         for k=j+1:nb
+
+            % Construct the dipolar coupling in the fixture units
             r=fixture.bath.xyz(j,:)-fixture.bath.xyz(k,:);
-            distance=norm(r);
+            distance=norm(r,2);
             tensor=1000*1.05457172*gyros(j)*gyros(k)*(eye(3)-3*(r.'*r)/distance^2)/distance^3;
             spin_system=cce_test_write(spin_system,[j+1 k+1],tensor.');
+
         end
+
     end
 
     % Resolve the exact observed-state and selective logical-pulse convention
@@ -103,6 +114,8 @@ for f=1:numel(fixtures)
 
     % Compare the raw traces, not only the final absolute echo envelope
     for j=1:numel(fixture.raw)
+
+        % Match the reference cluster by its sorted site list
         expected=fixture.raw(j);
         sites=sort(expected.sites(:).');
         index=find(arrayfun(@(r)isequal(r.sites,sites),actual.clusters),1)+1;
@@ -117,6 +130,7 @@ for f=1:numel(fixtures)
         bounds(f)=max(bounds(f),bound);
         result=test_true(result,'PyCCE raw subset',discrepancy<=2*bound,...
                          'Two eigensolvers plus exact decimal input serialization bounds.');
+
     end
 
     % Preserve external signal-column labels and the documented phase convention
@@ -130,6 +144,8 @@ for f=1:numel(fixtures)
     records=actual.raw{1};
     records(1).value(:)=1;
     for j=1:numel(fixture.raw)
+
+        % Identify the raw cluster for this reference signal
         expected=fixture.raw(j);
         sites=sort(expected.sites(:).');
         index=find(arrayfun(@(r)isequal(r.sites,sites),actual.clusters),1)+1;
@@ -137,6 +153,7 @@ for f=1:numel(fixtures)
             index=1;
         end
         records(index).value=expected.real+1i*convention*expected.imag;
+
     end
     for j=1:numel(records)
         records(j).abs_error_bound(:)=0;
@@ -149,6 +166,7 @@ for f=1:numel(fixtures)
     rounding=operations*eps/(1-operations*eps);
     result=test_close(result,'PyCCE reduction only',reduced.value,reference,...
                       rounding,rounding,'Same raw traces, independently compiled subset powers.');
+
 end
 metrics.raw_errors=raw_errors;
 metrics.final_errors=final_errors;
@@ -158,5 +176,4 @@ metrics.maximum_raw_bounds=bounds;
 disp(metrics);
 
 end
-
 

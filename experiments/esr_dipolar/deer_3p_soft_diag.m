@@ -47,7 +47,7 @@
 %                              pected echo position
 %
 %      parameters.echo_npts  - number of points in the echo
-%                              discretization
+%                              discretisation
 %
 %      parameters.method     - soft puse propagation method,
 %                              'expv' for Krylov propagation,

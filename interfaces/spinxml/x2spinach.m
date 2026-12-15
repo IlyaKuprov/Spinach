@@ -175,12 +175,12 @@ for n=1:numel(xml.children)
                 % Process units
                 inter_units=xml.children(n).attributes(k).value;
                 
-             elseif strcmpi(xml.children(n).attributes(k).name,'label')
+            elseif strcmpi(xml.children(n).attributes(k).name,'label')
                 
                 % Process the label
                 inter_label=xml.children(n).attributes(k).value;
                 
-             elseif strcmpi(xml.children(n).attributes(k).name,'reference')
+            elseif strcmpi(xml.children(n).attributes(k).name,'reference')
                 
                 % Process the reference
                 inter_reference=xml.children(n).attributes(k).value;
@@ -316,6 +316,7 @@ for n=1:numel(xml.children)
                 clear('iso','sp','sk');
             
             % Presence of the orientation tag causes DCM to be built
+
             elseif strcmpi(xml.children(n).children(k).name,'orientation')
                 
                 % Process rotation specifications

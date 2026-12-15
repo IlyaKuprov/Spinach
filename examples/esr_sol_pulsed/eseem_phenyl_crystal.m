@@ -13,6 +13,7 @@ function eseem_phenyl_crystal()
 options.no_xyz=1;
 [sys,inter]=g2spinach(gparse('../standard_systems/phenyl.log'),...
                       {'E','H'},[0 0],options);
+
 % Magnet field
 sys.magnet=0.33;
 
@@ -46,7 +47,7 @@ kfigure(); subplot(2,1,1);
 plot((0:(parameters.npoints-1))*parameters.timestep*1e6,real(fid));
 kxlabel('time, $\mu$s'); axis tight; kgrid;
 
-% Crude apodization
+% Crude apodisation
 fid=apodisation(spin_system,fid-mean(fid),{{'kaiser',6}});
 
 % Fourier transform

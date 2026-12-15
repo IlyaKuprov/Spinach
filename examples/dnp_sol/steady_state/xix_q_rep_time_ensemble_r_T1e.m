@@ -11,7 +11,7 @@
 function xix_q_rep_time_ensemble_r_T1e()
 
 % Electron relaxation times to use, seconds
-T1e=[10e-3, 3.0e-3, 1.0e-3, 0.3e-3, 0.1e-3];
+t1e=[10e-3, 3.0e-3, 1.0e-3, 0.3e-3, 0.1e-3];
 
 % Get the figure started
 kfigure(); hold on; kgrid;
@@ -20,8 +20,8 @@ kylabel('$\langle I_Z \rangle _{\infty}$');
 xlim([0 1]); ylim([0 1.6e-3]);
 
 % Plot the curves
-for n=1:numel(T1e)
-    xix_rep_time_ensemble_r(T1e(n));
+for n=1:numel(t1e)
+    xix_rep_time_r(t1e(n));
 end
 
 % Add the legend and save the plot
@@ -33,7 +33,7 @@ savefig(gcf,'xix_q_rep_time_ensemble_r_T1e.fig');
 end
 
 % Simulation for a specific T1e
-function xix_rep_time_ensemble_r(T1e)
+function xix_rep_time_r(t1e)
 
 % Q-band magnet
 sys.magnet=1.2142;
@@ -74,12 +74,11 @@ for n=1:numel(r)
     inter.coordinates={[0.000 0.000 0.000];
                        [0.000 0.000 r(n) ]};
        
-    % Relaxation rates, distance and orientation 
-    % dependence provided using a function handle
+    % Function handle for distance- and orientation-dependent R1n
     inter.relaxation={'t1_t2'};
     r1n_rate=@(alp,bet,gam)r1n_dnp(sys.magnet,inter.temperature,...
-                                   2.00230,T1e,52,r(n),bet);
-    inter.r1_rates={1/T1e r1n_rate};
+                                   2.00230,t1e,52,r(n),bet);
+    inter.r1_rates={1/t1e r1n_rate};
     inter.r2_rates={200e3 50e3};
     inter.rlx_keep='diagonal';
     inter.equilibrium='dibari';

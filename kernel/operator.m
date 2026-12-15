@@ -113,6 +113,8 @@ if iscell(spins), subst=which_subst(spin_system,cell2mat(spins)); end
 
 % Retain spin selection before identity descriptors lose their labels
 if spin_system.bas.nsubst>1
+
+    % Resolve spin labels to global spin indices
     if ischar(spins)
         switch spins
             case 'all'
@@ -127,17 +129,23 @@ if spin_system.bas.nsubst>1
         if isempty(spins), error('no such spins in the system.'); end
     end
     if isnumeric(spins)
+
+        % Collect the individual spin contributions as triplets
         A=cell(numel(spins),1);
         for n=1:numel(spins)
             A{n}=operator(spin_system,{operators},{spins(n)},operator_type,'xyz');
         end
         A=cell2mat(A);
+
+        % Assemble the sparse matrix if requested
         if strcmp(format,'csc')
             matrix_dim=spin_system.bas.offsets(end);
             A=sparse(A(:,1),A(:,2),complex(A(:,3)),matrix_dim,matrix_dim);
         end
         return;
+
     end
+
 end
 
 % Parse the human specification into Spinach notation
@@ -152,10 +160,9 @@ A=cell(numel(opspecs),1);
 % Decide how to proceed
 switch spin_system.bas.formalism
     
-    % Spherical tensor basis
     case 'sphten-liouv'
 
-        % Build summation terms
+        % Build summation terms in the spherical tensor basis
         parfor (n=1:numel(opspecs),nworkers)
 
             % Get the superoperator
@@ -173,17 +180,19 @@ switch spin_system.bas.formalism
 
         end
                 
-    % Zeeman basis formalisms
     case {'zeeman-wavef',...
           'zeeman-hilb',...
           'zeeman-liouv'}
 
-        % Restrict tensor products to the hosting substance
+        % Restrict Zeeman tensor products to the hosting substance
         mults=spin_system.comp.mults; offset=0;
         if spin_system.bas.nsubst>1
+
+            % Select local multiplicities, basis offset, and operator labels
             spins=spin_system.chem.parts{subst};
             mults=mults(spins); offset=spin_system.bas.offsets(subst);
             for n=1:numel(opspecs), opspecs{n}=opspecs{n}(spins); end
+
         end
         formalism=spin_system.bas.formalism;
         
@@ -310,5 +319,4 @@ end
 % problem. But I would like to understand it too.
 %
 % Eugene Wigner
-
 

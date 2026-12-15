@@ -48,16 +48,19 @@ switch indices(1)
             
             case +1
                 
+                % Antisymmetric raising and longitudinal terms
                 T=-(1/2)*(operator(spin_system,{'L+','Lz'},{spin_a spin_b},type,'csc')-...
                           operator(spin_system,{'Lz','L+'},{spin_a spin_b},type,'csc'));
                     
             case  0
                 
+                % Antisymmetric flip-flop terms
                 T=-(1/8)*(operator(spin_system,{'L+','L-'},{spin_a spin_b},type,'csc')-...
                           operator(spin_system,{'L-','L+'},{spin_a spin_b},type,'csc'));
                       
             case -1
                 
+                % Antisymmetric lowering and longitudinal terms
                 T=-(1/2)*(operator(spin_system,{'L-','Lz'},{spin_a spin_b},type,'csc')-...
                           operator(spin_system,{'Lz','L-'},{spin_a spin_b},type,'csc'));
                       
@@ -75,26 +78,31 @@ switch indices(1)
             
             case +2
                 
+                % Double raising term
                 T=+(1/2)*operator(spin_system,{'L+','L+'},{spin_a spin_b},type,'csc');
                 
             case +1
                 
+                % Symmetric raising and longitudinal terms
                 T=-(1/2)*(operator(spin_system,{'Lz','L+'},{spin_a spin_b},type,'csc')+...
                           operator(spin_system,{'L+','Lz'},{spin_a spin_b},type,'csc'));
                       
             case  0
                 
+                % Longitudinal and flip-flop terms
                 T=+sqrt(2/3)*(operator(spin_system,{'Lz','Lz'},{spin_a spin_b},type,'csc')-...
                        (1/4)*(operator(spin_system,{'L+','L-'},{spin_a spin_b},type,'csc')+...
                               operator(spin_system,{'L-','L+'},{spin_a spin_b},type,'csc')));
                       
             case -1
                 
+                % Symmetric lowering and longitudinal terms
                 T=+(1/2)*(operator(spin_system,{'Lz','L-'},{spin_a spin_b},type,'csc')+...
                           operator(spin_system,{'L-','Lz'},{spin_a spin_b},type,'csc'));
                 
             case -2
                 
+                % Double lowering term
                 T=+(1/2)*operator(spin_system,{'L-','L-'},{spin_a spin_b},type,'csc');
                 
             otherwise

@@ -43,7 +43,7 @@ grumble(l,alp,bet,gam);
 
 % Rank 1 hard-coded for speed
 if l==1
-    
+
     % Blob components
     egp1=exp(-1i*1*gam); egm1=exp(-1i*(-1)*gam); 
     eap1=exp(-1i*1*alp); eam1=exp(-1i*(-1)*alp);
@@ -54,10 +54,9 @@ if l==1
        egp1*sb/sqrt(2), cb, -egm1*sb/sqrt(2); eam1*egp1*(1/2-cb/2),  ...
        eam1*sb/sqrt(2), eam1*egm1*(1/2+cb/2)];
     
-% Rank 2 hard-coded for speed
 elseif l==2
-    
-    % Blob components
+
+    % Precompute the phase and angle factors for the hard-coded rank 2 case
     egp2=exp(-1i*2*gam); egp1=exp(-1i*1*gam); 
     egm1=exp(-1i*(-1)*gam); egm2=exp(-1i*(-2)*gam);
     eap2=exp(-1i*2*alp); eap1=exp(-1i*1*alp);
@@ -77,7 +76,7 @@ elseif l==2
        eam2*sb*(1+cb)/2*egm1, eam2*cbh4*egm2];
     
 else
-    
+
     % Get Pauli matrices
     L=pauli(2*l+1);
     

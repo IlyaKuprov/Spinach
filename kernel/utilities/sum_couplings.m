@@ -13,6 +13,8 @@
 %            keys are accumulated in their original input order
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=sum_couplings.m>
 
 function pairs=sum_couplings(pairs)
 
@@ -42,5 +44,4 @@ if (~iscell(pairs))||(~ismatrix(pairs))||(size(pairs,2)~=3)
     error('pairs must be a three-column cell array.');
 end
 end
-
 

@@ -1,6 +1,15 @@
 % Numerical regression fixture for the original disjoint proton model.
 % Retains the independent dense-reference comparison in test_cce_examples.
 %
+% Syntax:
+%
+%               [answer,diagnostics]=fixture_cce_methyl()
+%
+% Outputs:
+%
+%     answer      - Hahn echo signal
+%     diagnostics - cluster-expansion diagnostics
+%
 % ilya.kuprov@weizmann.ac.il
 
 function [answer,diagnostics]=fixture_cce_methyl()
@@ -46,5 +55,4 @@ spin_system=create(sys,inter);
 [answer,diagnostics]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
 
 end
-
 

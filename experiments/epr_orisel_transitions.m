@@ -38,8 +38,8 @@
 % This lab-Z assignment is only meaningful in the high-field regime;
 % strongly mixed transitions can be mislabelled or omitted even when
 % all rows are requested. Multiple-electron selection is unsupported.
-% Selection uses one electron spin and fixed laboratory-x polarization.
-% It is not a pulse simulation: saturation, relaxation and strain are
+% Selection uses one electron spin and fixed laboratory-x polarisation.
+% It is not a pulse simulation: saturation, relaxation, and strain are
 % absent. The input spin system must have a nonzero reference field.
 %
 % For the existing selector-only entry point, set spin_selector and
@@ -48,14 +48,19 @@
 %
 % ilya.kuprov@weizmann.ac.il
 % alexey.bogdanov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=epr_orisel_transitions.m>
 
 function [sph_grid,transitions]=epr_orisel_transitions(spin_system,parameters)
 
 % Preserve the established selector-only entry point
 if isfield(parameters,'spin_selector')
+
+    % Validate the selector and return only the spin indices
     grumble(spin_system,parameters);
     sph_grid=spin_selection_indices(spin_system,parameters.spin_selector);
     transitions=[]; return
+
 end
 
 % Resolve established optional parameters
@@ -120,19 +125,31 @@ parfor(n=1:n_orients,nworkers)
     selection_row=zeros(n_rows,1);
     sz_diag=real(diag(v'*sz*v));
     for k=1:ne-1
+
+        % Pair each level with the higher levels
         for m=k+1:ne
+
+            % Test the population-weighted transition intensity
             iij=t(k,m)*(lp(k)-lp(m));
             if iij>parameters.intensity_cutoff
+
+                % Assign the transition to an electron spin projection
                 idx=round(min(sz_diag([k m]))+n_rows/2+1);
                 if (idx>=1)&&(idx<=n_rows)
+
+                    % Store the transition and its field derivative
                     ntran=ntran+1;
                     freq_hz(ntran)=(e(m)-e(k))/(2*pi);
                     intensity(ntran)=iij;
                     row_idx(ntran)=idx;
                     dfdb_hz(ntran)=(de(m)-de(k))/(2*pi);
+
                 end
+
             end
+
         end
+
     end
 
     % Apply an area-normalised Gaussian intensity profile
@@ -230,5 +247,4 @@ if ~isnumeric(parameters.rspt_order)||~isreal(parameters.rspt_order)||...
     error('parameters.rspt_order must be 1, 2, 3, 4, or Inf.');
 end
 end
-
 

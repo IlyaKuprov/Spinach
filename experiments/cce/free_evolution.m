@@ -32,6 +32,8 @@
 %    aux    - propagation diagnostics and absolute arithmetic error bounds
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=free_evolution.m>
 
 function [answer,aux]=free_evolution(spin_system,parameters,H,R,K)
 
@@ -60,5 +62,4 @@ if any(isfield(parameters,{'sequence','drive','refocusing','train'}))
           'Use finite_drive, refocusing_train, or hahn_echo for controls.');
 end
 end
-
 

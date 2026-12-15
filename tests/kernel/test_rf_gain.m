@@ -46,4 +46,3 @@ result=test_true(result,'malformed gain',rejected,...
 
 end
 
-

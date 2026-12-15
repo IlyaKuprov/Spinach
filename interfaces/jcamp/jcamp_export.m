@@ -69,6 +69,8 @@
 % Cammack et al., doi:10.1351/pac200678030613.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=jcamp_export.m>
 
 function text=jcamp_export(data)
 
@@ -722,5 +724,4 @@ for n=1:numel(data.blocks)
     end
 end
 end
-
 

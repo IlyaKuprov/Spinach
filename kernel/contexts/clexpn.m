@@ -66,6 +66,8 @@
 %                 and orientations. Only a summed grid has a combined reduction.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=clexpn.m>
 
 function [answer,diagnostics]=clexpn(spin_system,pulse_sequence,parameters,assumptions)
 
@@ -78,6 +80,8 @@ grumble(spin_system,pulse_sequence,parameters,assumptions);
 
 % Resolve the quadrature before any checkpoint or cluster evaluation
 if isfield(parameters,'grid')
+
+    % Retain positive quadrature weights and renormalise them
     grid=parameters.grid;
     indices=find(grid.weights(:)>0);
     if numel(indices)>1&&isfield(parameters.cce,'checkpoint')
@@ -88,6 +92,7 @@ if isfield(parameters,'grid')
         grid.(field{1})=double(data(indices));
     end
     grid.weights=grid.weights/sum(grid.weights);
+
 end
 
 % Use the supplied finite bath when no expansion order was declared
@@ -120,6 +125,8 @@ configs=repmat(configuration,1,count);
 bases=cell(1,numel(ids));
 probabilities=bases;
 for n=1:count
+
+    % Assign a reproducible random substream to each sampled configuration
     if sampled
         stream=RandStream('Threefry','Seed',parameters.bath_seed);
         stream.Substream=n;
@@ -127,6 +134,8 @@ for n=1:count
     configs(n).state_id=n;
     configs(n).bath_rho=cell(1,numel(ids));
     for j=1:numel(ids)
+
+        % Determine the local dimension before constructing the bath state
         d=spin_system.comp.mults(ids(j));
         if sampled
 
@@ -160,13 +169,17 @@ for n=1:count
 
         end
         configs(n).bath_rho{j}=rho;
+
     end
+
 end
 ensemble=struct('spin_config',configs,'weights',[configs.weight],...
                 'bases',{bases},'probabilities',{probabilities});
 
 % A single crystal returns the experiment's natural numeric output
 if ~isfield(parameters,'grid')
+
+    % Evaluate the single orientation without powder summation
     if isfield(parameters,'sum_up')
         parameters=rmfield(parameters,'sum_up');
     end
@@ -174,6 +187,7 @@ if ~isfield(parameters,'grid')
     answer=diagnostics.reduction.value;
     diagnostics.elapsed_seconds=toc(started);
     return;
+
 end
 
 % Rotate the physical model independently at each positive-weight grid node
@@ -273,6 +287,8 @@ started=tic;
 
 % Reduce an implicit complete family under the analytical Hahn assumptions
 if strcmp(parameters.cce.backend,'analytical_hahn')
+
+    % Compute the analytical Hahn signal and record its diagnostics
     diagnostics.reduction=cce_analytical_hahn(spin_system,parameters,pulse_sequence,assumptions);
     diagnostics.parameters=parameters;
     diagnostics.physical_ids=1:spin_system.comp.nspins;
@@ -280,6 +296,7 @@ if strcmp(parameters.cce.backend,'analytical_hahn')
     diagnostics.bath_ids=parameters.cce.bath_spins;
     diagnostics.elapsed_seconds=toc(started);
     return;
+
 end
 
 % Compile immutable physical data, not a full-bath basis
@@ -302,6 +319,8 @@ end
 % Build the physical connectivity and downward-closed cluster family
 graph=cce_graph(spin_system,parameters);
 if isfield(parameters.cce,'partition')
+
+    % Resolve the adaptive partition and require convergence
     partition=cce_partition(spin_system,graph,parameters,pulse_sequence);
     if ~partition.complete
         error('clexpn:partition','Partition adaptation is incomplete: %s.',partition.diagnostics.reason);
@@ -310,6 +329,7 @@ if isfield(parameters.cce,'partition')
         parameters.cce.groups=partition.groups;
     end
     diagnostics.partition=partition;
+
 end
 clusters=cce_clusters(spin_system,graph,parameters);
 
@@ -352,12 +372,15 @@ for field={'value','by_order','abs_error_bound','by_order_error'}
     end
 end
 for n=2:numel(parts)
+
+    % Combine validity masks and retain failure reasons
     current=parts{n};
     reduced.valid=reduced.valid&current.valid;
     reduced.reason(~current.valid)=current.reason(~current.valid);
     reduced.by_order_valid=reduced.by_order_valid&current.by_order_valid;
     failed=~current.by_order_valid;
     reduced.by_order_reason(failed)=current.by_order_reason(failed);
+
 end
 
 end
@@ -382,5 +405,4 @@ if isfield(parameters.cce,'selection')&&isfield(parameters.cce.selection,'adapti
     error('clexpn:adaptive','Adaptive convergence policy is not yet available.');
 end
 end
-
 

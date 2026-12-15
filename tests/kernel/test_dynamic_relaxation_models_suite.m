@@ -163,4 +163,3 @@ result=test_true(result,'serial Redfield damping sign',real(trace(R))<0,...
 
 end
 
-

@@ -36,7 +36,7 @@ parameters.offset=0;
 parameters.rframes={{'13C',1}};
 parameters.rho0=state(spin_system,'L+','13C');
 parameters.coil=coil_state(spin_system,'Lz','13C');
-parameters.ref_norm=norm(parameters.rho0)*norm(parameters.coil);
+parameters.ref_norm=norm(parameters.rho0,2)*norm(parameters.coil,2);
 parameters.rf_op=operator(spin_system,'Lx','13C');
 parameters.rf_amp=2*pi*3500;
 parameters.duration=1/parameters.rate;
@@ -71,7 +71,7 @@ parameters.rframes={{'27Al',3}};
 rho_ct=sparse(3,4,1,6,6);
 parameters.rho0=rho_ct(:);
 parameters.coil=parameters.rho0;
-parameters.ref_norm=norm(parameters.rho0)*norm(parameters.coil);
+parameters.ref_norm=norm(parameters.rho0,2)*norm(parameters.coil,2);
 parameters.rf_op=operator(spin_system,'Lx','27Al');
 parameters.rf_amp=0;
 
@@ -97,7 +97,7 @@ end
 
 % Compare phase-space propagation with a midpoint rotor stack
 function [fp_sig,sl_sig]=compare_routes(spin_system,parameters,...
-                                         rotor_ranks,slice_counts)
+                                        rotor_ranks,slice_counts)
 
 % Propagate a single-crystal phase delta with the FP rotor generator
 fp_sig=zeros(size(rotor_ranks));
@@ -112,10 +112,14 @@ end
 sl_sig=zeros(size(slice_counts));
 parameters.masframe='rotor';
 for slice_idx=1:numel(slice_counts)
+
+    % Build the midpoint rotor stack
     slice_count=slice_counts(slice_idx);
     parameters.max_rank=(slice_count-1)/2;
     parameters.orientation=[0 0 -pi/slice_count];
     liouv_stack=rotor_stack(spin_system,parameters,'labframe');
+
+    % Propagate over one rotor period
     rho=parameters.rho0;
     for step_idx=1:slice_count
         rotor_idx=mod(1-step_idx,slice_count)+1;
@@ -123,9 +127,12 @@ for slice_idx=1:numel(slice_counts)
                           parameters.rf_amp*parameters.rf_op)*...
                  (parameters.duration/slice_count))*rho;
     end
+
+    % Detect and normalise the signal
     sl_sig(slice_idx)=(parameters.coil'*rho)/parameters.ref_norm;
     fprintf('Slices %d: %.9g%+.9gi\n',slice_count,...
             real(sl_sig(slice_idx)),imag(sl_sig(slice_idx)));
+
 end
 
 end
@@ -159,5 +166,4 @@ assert(all(isfinite([fp_step sl_step route_gap]))&&...
        '%s MAS routes have not converged to the same signal.',label);
 
 end
-
 

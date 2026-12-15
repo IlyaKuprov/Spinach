@@ -33,8 +33,8 @@ Lx=operator(spin_system,'Lx','1H');
 Ly=operator(spin_system,'Ly','1H');
 rho_init=state(spin_system,'Lz','1H');
 rho_targ=state(spin_system,'Lx','1H');
-rho_init=rho_init/norm(rho_init);
-rho_targ=rho_targ/norm(rho_targ);
+rho_init=rho_init/norm(rho_init,2);
+rho_targ=rho_targ/norm(rho_targ,2);
 
 % Two rectangular slices with only x then y enabled
 rf_scale=[1 5];
@@ -62,7 +62,7 @@ guess=diag([0.08 0.55])/angle_scale;
 % Establish a common starting overlap and projected gradient
 oc_system=optimcon(spin_system,control);
 [~,start_fid,gradient]=grape_xy(guess,oc_system);
-grad_norm=norm(gradient(~control.freeze));
+grad_norm=norm(gradient(~control.freeze),2);
 fprintf('Initial overlap: %.12f; free gradient norm: %.12f\n',...
         start_fid(1),grad_norm);
 
@@ -132,5 +132,4 @@ clim([-1 1]);
 klegend(dots,[{'Common start'} labels],'Location','southwest');
 
 end
-
 

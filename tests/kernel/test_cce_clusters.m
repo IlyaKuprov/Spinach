@@ -54,6 +54,8 @@ result=test_true(result,'Root bath radius selects sites',isequal(radius_graph.ba
 counts=0;
 max_error=0;
 for n=0:7
+
+    % Compare the selected graph families at this size
     for topology=1:5
 
         % Construct path, cycle, complete, empty, and deterministic dense graphs
@@ -80,6 +82,8 @@ for n=0:7
             clusters=cce_clusters(model,graph,parameters);
             reference=false(1,2^n-1);
             for mask=1:2^n-1
+
+                % Enumerate vertex subsets within the order limit
                 vertices=find(bitget(mask,1:n));
                 if numel(vertices)>order
                     continue;
@@ -97,6 +101,7 @@ for n=0:7
                         end
                     end
                 end
+
             end
             observed=false(size(reference));
             for k=1:numel(clusters)
@@ -117,6 +122,7 @@ for n=0:7
         end
 
     end
+
 end
 result=test_true(result,'Brute-force families through seven vertices',counts==180,...
                  sprintf('%d topology/order cases exactly equal exhaustive subset closure',counts));
@@ -126,11 +132,15 @@ result=test_close(result,'Exact Mobius incidence identities',max_error,0,0,0,...
 % Exhaust every labelled graph through four vertices at every expansion order
 all_graph_cases=0;
 for n=1:4
+
+    % List candidate edges for exhaustive graph enumeration
     edges=nchoosek(1:max(n,2),2);
     if n==1
         edges=zeros(0,2);
     end
     for graph_mask=0:2^size(edges,1)-1
+
+        % Decode the graph mask into an adjacency matrix
         adjacency=false(n);
         for edge=1:size(edges,1)
             if bitget(graph_mask,edge)
@@ -145,10 +155,14 @@ for n=1:4
         parameters=struct('observed',1,...
                           'cce',struct('bath_spins',2:n+1,'order',0,'expansion','standard'));
         for order=0:n
+
+            % Compare generated clusters with exhaustive enumeration
             parameters.cce.order=order;
             clusters=cce_clusters(model,graph,parameters);
             reference=false(1,2^n-1);
             for mask=1:2^n-1
+
+                % Test each vertex subset within the order limit
                 vertices=find(bitget(mask,1:n));
                 if numel(vertices)>order
                     continue;
@@ -164,6 +178,7 @@ for n=1:4
                         end
                     end
                 end
+
             end
             observed=false(size(reference));
             for k=1:numel(clusters)
@@ -171,8 +186,11 @@ for n=1:4
             end
             assert(isequal(observed,reference),'exhaustive labelled-graph comparison failed');
             all_graph_cases=all_graph_cases+1;
+
         end
+
     end
+
 end
 result=test_true(result,'Every labelled graph through four vertices',all_graph_cases==360,...
                  '360 graph/order cases exactly equal independent Boolean-transitive-closure enumeration');
@@ -185,6 +203,8 @@ parameters=struct('observed',1,...
                   'cce',struct('bath_spins',2:4,'order',2,'expansion','standard'));
 expected={int64([0 -1 0 1 1]),int64([-1 -1 -1 1 1 1]),int64([0 0 1 1])};
 for topology=1:3
+
+    % Select a three-site topology
     adjacency=logical([0 1 0;1 0 1;0 1 0]);
     if topology==2
         adjacency=~eye(3);
@@ -198,6 +218,7 @@ for topology=1:3
     result=test_true(result,['Named family powers ' num2str(topology)],...
                      isequal([named.mobius_power],expected{topology}),...
                      'chain, triangle and disconnected pair-plus-singleton coefficients are exact');
+
 end
 
 % Check cap selection, mandatory closure, and physical composite dimensions
@@ -333,5 +354,4 @@ result=test_true(result,'Duplicate explicit-family refusal',rejected,...
                  'duplicate user clusters are invalid input, not graph-generation duplicates');
 
 end
-
 

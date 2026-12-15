@@ -167,7 +167,7 @@ else
                 M=M(hit_list); M1=M1*ones(size(M)); M2=M2(hit_list);
                 N=N(hit_list); N1=N1*ones(size(N)); N2=N2(hit_list);
 
-                % Scaling factor equivalent to normalizing the Wigner D functions
+                % Scaling factor equivalent to normalising the Wigner D functions
                 normalization_factor=sqrt((2*L2+1)./(2*L+1));
 
                 % Compute the structure coefficients of the Wigner D functions
@@ -190,7 +190,8 @@ else
 
     end
         
-    try % Try to save a cache record, but don't insist
+    % Try to save a cache record, but don't insist
+    try
         save(cache_file,'space_basis','Lx','Ly','Lz',...
                         'D','-v7.3'); drawnow;
     catch
@@ -218,5 +219,4 @@ end
 % To invent, you need a good imagination and a pile of junk.
 % 
 % Thomas Edison
-
 

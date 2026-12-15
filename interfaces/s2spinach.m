@@ -26,6 +26,8 @@
 % anisotropic J inputs are half the corresponding traceless zz value.
 % Euler angles are passive ZYZ in degrees, and eta uses yy minus xx.
 % anas2mat uses zz-(xx+yy)/2, so a unit traceless zz has anisotropy 3/2.
+%
+% <https://spindynamics.org/wiki/index.php?title=s2spinach.m>
 
 function [sys,inter]=s2spinach(filename)
 
@@ -236,5 +238,4 @@ if ~isfile(filename)
     error('input file does not exist: %s',filename);
 end
 end
-
 

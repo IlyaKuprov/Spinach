@@ -62,6 +62,7 @@ end
     % Return separate point-dependent penalty and trajectory markers
     function [traj,fid]=objective(point,~)
 
+        % Record the objective call and its trajectory
         calls=calls+1;
         points(calls)=point;
         traj=[point point^2];
@@ -71,5 +72,4 @@ end
     end
 
 end
-
 

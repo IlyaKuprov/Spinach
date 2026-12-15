@@ -23,7 +23,7 @@ result=new_test_result('kernel/dynamic_equilibrium_frontends',...
                        'thermalisation and steady-state helpers must produce explicit fixed points.');
 
 % Check IME and DiBari thermalisation branches
-result=local_test_thermalize(result);
+result=test_thermalisation(result);
 
 % Check Newton and squaring steady-state solvers
 result=local_test_steady(result);
@@ -33,11 +33,11 @@ result=local_test_residual(result);
 
 end
 
-
-function result=local_test_thermalize(result)
+% Check thermalisation in Liouville space
+function result=test_thermalisation(result)
 
 % Build a one-spin spherical-tensor Liouville-space system
-spin_system=local_liouville_system();
+spin_system=liouville_system();
 dim=spin_system.bas.offsets(end);
 unit=unit_state(spin_system);
 R=-diag([0;ones(dim-1,1)]);
@@ -60,11 +60,11 @@ result=test_close(result,'thermalize DiBari product',R_dibari,R_ref,1e-14,1e-14,
 
 end
 
-
+% Test the steady-state solvers
 function result=local_test_steady(result)
 
 % Build a one-spin spherical-tensor Liouville-space system
-spin_system=local_liouville_system();
+spin_system=liouville_system();
 dim=spin_system.bas.offsets(end);
 
 % Construct a contractive affine propagator with a known fixed point
@@ -96,7 +96,7 @@ result=test_close(result,'steady squaring solver',rho_obs,rho_ss,1e-10,1e-10,...
 
 end
 
-
+% Check residual interactions in a heteronuclear system
 function result=local_test_residual(result)
 
 % Build a heteronuclear spin system with coordinates and weak order
@@ -132,8 +132,8 @@ result=test_close(result,'residual coupling off-diagonal removal',J_after-diag(d
 
 end
 
-
-function spin_system=local_liouville_system()
+% Prepare the one-spin Liouville space
+function spin_system=liouville_system()
 
 % Build the common one-spin spherical-tensor Liouville-space system
 sys.magnet=14.1;
@@ -145,5 +145,4 @@ spin_system=test_spin_system(sys,inter,bas);
 spin_system=assume(spin_system,'nmr');
 
 end
-
 

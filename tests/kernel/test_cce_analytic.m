@@ -107,8 +107,8 @@ end
 echo=clexpn(spin_system,@hahn_echo,p,'labframe');
 a=[transverse/2 0 omega+longitudinal/2];
 b=[-transverse/2 0 omega-longitudinal/2];
-modulation=norm(cross(a,b))^2/(norm(a)^2*norm(b)^2);
-reference=1-2*modulation*sin(norm(a)*p.times(:)/4).^2.*sin(norm(b)*p.times(:)/4).^2;
+modulation=norm(cross(a,b),2)^2/(norm(a,2)^2*norm(b,2)^2);
+reference=1-2*modulation*sin(norm(a,2)*p.times(:)/4).^2.*sin(norm(b,2)*p.times(:)/4).^2;
 result=test_close(result,'one-spin Hahn formula',echo,reference,1e-11,1e-11,'Independent analytic or dense reference.');
 result=test_true(result,'zero time is unity',echo(1)==1,'Independent analytic or dense reference.');
 
@@ -123,6 +123,8 @@ result=test_true(result,'Absolute event inclusion per sample',...
                  'Zero and shorter samples omit the pulse; equality and later samples include it.');
 values=zeros(numel(q.times),1);
 for k=1:numel(q.times)
+
+    % Split the evolution at the pulse boundary
     t=q.times(k);
     a=min(t,0.001);
     b=max(0,t-0.001);
@@ -132,6 +134,7 @@ for k=1:numel(q.times)
     if t>=q.refocusing.time
         values(k)=conj(values(k));
     end
+
 end
 result=test_close(result,'Absolute pulse fixed receiver reference',absolute,values,...
                   2e-12,2e-12,'Each requested duration uses only pulses at or before its endpoint.');
@@ -178,6 +181,8 @@ initial=kron(probe.rho0,eye(2)/2);
 pulse=kron(expm(-1i*pi*x),eye(2));
 expected_density=complex(zeros(numel(probe.times),4));
 for index=1:numel(probe.times)
+
+    % Construct the reference propagator around the refocusing pulse
     time=probe.times(index);
     before=min(time,probe.refocusing.time);
     propagator=expm(-1i*before*full_hamiltonian);
@@ -193,6 +198,7 @@ for index=1:numel(probe.times)
         end
     end
     expected_density(index,:)=observed(:).';
+
 end
 for propagation={'eig','expm'}
     probe.cce.propagator=propagation{1};
@@ -211,5 +217,4 @@ result=test_close(result,'Projected absolute full-density receiver',absolute,...
 disp(metrics);
 
 end
-
 

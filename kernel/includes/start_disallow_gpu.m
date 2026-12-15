@@ -4,6 +4,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 %
+% #NHEAD #NGRUM
 % <https://spindynamics.org/wiki/index.php?title=start_disallow_gpu.m>
 
 % Check if GPU is currently enabled
@@ -20,6 +21,4 @@ end
 % me square in the eyes and said "same high bro, Stokes theorem".
 %
 % Internet folklore
-
-% #NHEAD #NGRUM
 

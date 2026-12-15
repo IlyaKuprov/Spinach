@@ -49,7 +49,6 @@ HF=cell(1,numel(t_ref));
 % Pre-compute Euler angles and H(t)
 for n=1:numel(t_ref)
     HF{n}=H+orientation(Q,[0 mag 2*pi*(n-1)/(numel(t_ref)-1)]);
-
 end 
 
 % Run reference simulation
@@ -112,7 +111,7 @@ for k=1:numel(np)
 end
 
 % Plotting
-kfigure(); grid on; plot(np',error);
+kfigure(); kgrid; plot(np',error);
 set(gca,'YScale','log','XScale','log');
 set(gca,'MinorGridLineStyle','-'); 
 set(gca,'MinorGridColor',0.9*[1 1 1]);
@@ -125,5 +124,4 @@ kgrid; xlim tight; ylim([1e-13 1e-2]);
 scale_figure([1.00 0.65]);
 
 end
-
 

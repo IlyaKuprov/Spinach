@@ -79,18 +79,21 @@ control.max_iter=0; control.plotting={}; control.steady=true;
 s=optimcon(s,control); s.control.return_traj=true;
 waveform=[.3 -.2 .1;-.1 .4 .2];
 [traj,fidelity,gradient]=grape_liouv(s,control.drifts{1},control.operators,...
-                                  waveform,control.rho_init{1},control.rho_targ{1},'real');
+                                     waveform,control.rho_init{1},control.rho_targ{1},'real');
 
 % Compare with separate single-substance calls without changing the pulse timing
 reference=zeros(size(gradient)); ref_fidelity=0;
 for n=1:2
+
+    % Restrict the basis to the current substance
     idx=(s.bas.offsets(n)+1):s.bas.offsets(n+1);
     local=s; local.bas.offsets=[0;4]; local.bas.nsubst=1;
     local.chem.concs=s.chem.concs(n); local.chem.parts={1};
     [~,local_fid,reference(n,:)]=grape_liouv(local,{1i*R(idx,idx)},...
-        {control.operators{n}(idx,idx)},waveform(n,:),...
-        control.rho_init{1}(idx),control.rho_targ{1}(idx),'real');
+                                             {control.operators{n}(idx,idx)},waveform(n,:),...
+                                             control.rho_init{1}(idx),control.rho_targ{1}(idx),'real');
     ref_fidelity=ref_fidelity+local_fid;
+
 end
 result=test_close(result,'segmented steady gradient',gradient,reference,1e-12,1e-12,...
                   'block-local controls have the concatenated single-substance gradients');
@@ -103,6 +106,8 @@ fprintf('CWDM_GRAPE_STEADY gradient_error=%.16g fidelity_error=%.16g unit_error=
 
 % Reject an identity observable in either substance before the adjoint solve
 for n=1:2
+
+    % Test rejection of a target with a unit component
     target=control.rho_targ{1}; target(units(n))=1; rejected=false;
     try
         grape_liouv(s,control.drifts{1},control.operators,waveform,control.rho_init{1},target,'real');
@@ -112,6 +117,7 @@ for n=1:2
     result=test_true(result,['steady target trace ' int2str(n)],rejected,...
                      'a target must be traceless in every substance');
     fprintf('CWDM_GRAPE_TRACE block=%d rejected=%d\n',n,rejected);
+
 end
 
 end
@@ -133,13 +139,19 @@ end
 spin_system.bas.formalism=formalisms{form_idx}; control=struct();
 control.isotopes={'1H'}; control.channels=[1;1];
 if form_idx==1
+
+    % Represent the spin operators as commutator superoperators
     lx=kron(eye(2),spin_ops.x)-kron(transpose(spin_ops.x),eye(2));
     ly=kron(eye(2),spin_ops.y)-kron(transpose(spin_ops.y),eye(2));
     lz=kron(eye(2),spin_ops.z)-kron(transpose(spin_ops.z),eye(2));
     control.rho_init={rho_init(:)}; control.rho_targ={rho_targ(:)};
+
 else
+
+    % Retain the spin matrices and Hilbert-space states
     lx=spin_ops.x; ly=spin_ops.y; lz=spin_ops.z;
     control.rho_init={rho_init}; control.rho_targ={rho_targ};
+
 end
 control.operators={lx,ly}; control.drifts={{0.7*lz}};
 control.pwr_levels=1.3; control.pulse_dt=[0.04 0.05 0.06];
@@ -149,6 +161,8 @@ control.l_bound=-100; control.u_bound=100;
 
 % Cover identity, temporal, phase, combined, empty-mask, and trapezium paths
 for variant=1:6
+
+    % Prepare the waveform and freeze mask for this case
     local_control=control; wave=waveform;
     mask=false(size(wave)); mask(:,end)=true;
     if ismember(variant,[2 4 5 6])
@@ -180,20 +194,29 @@ for variant=1:6
 
     % Differentiate the public objective on free input coordinates
     for increment=[1e-3 1e-4 eps('double')^(1/3)]
+
+        % Estimate the gradient at this perturbation scale
         numerical=zeros(size(wave));
         for n=find(~mask(:))'
+
+            % Perturb an unfrozen control in both directions
             plus=wave; minus=wave;
             plus(n)=plus(n)+increment; minus(n)=minus(n)-increment;
             [~,fp]=grape_xy(plus,local_system); [~,fm]=grape_xy(minus,local_system);
             numerical(n)=(fp(1)-fm(1))/(2*increment);
+
         end
         result=test_close(result,[label ' gradient'],gradient(~mask),numerical(~mask),1e-8,1e-8,...
                           'active gradients must agree with centred objective differences');
+
     end
+
 end
 
 % Check curvilinear masks after coupled and dimension-changing maps
 for variant=1:9
+
+    % Set up the control transformation for this variant
     local_control=control; wave=waveform;
     u2x=@(u)u; dx_du=@(u)eye(numel(u));
     if variant==2
@@ -247,8 +270,12 @@ for variant=1:9
 
     % Differentiate the full public objective at three finite-difference increments
     for increment=[1e-4 1e-5 eps('double')^(1/3)]
+
+        % Form the numerical gradient in the transformed coordinates
         numerical=zeros(size(gradient));
         for n=find(~mask(:))'
+
+            % Vary a free entry of the input waveform
             plus=wave; minus=wave;
             plus(n)=plus(n)+increment; minus(n)=minus(n)-increment;
             [~,fp]=grape_curv(plus,u2x,dx_du,local_system);
@@ -256,12 +283,15 @@ for variant=1:9
             for k=1:numel(fidelity)
                 numerical(n+(k-1)*numel(wave))=(fp(k)-fm(k))/(2*increment);
             end
+
         end
         result=test_close(result,[label ' gradient'],gradient(~full_mask),numerical(~full_mask),1e-8,1e-8,...
                           'curvilinear derivatives must agree with objective differences');
         fprintf('%s h=%.1e error=%.6e reference=%.6e\n',label,increment,...
-                norm(gradient(~full_mask)-numerical(~full_mask)),norm(numerical(~full_mask)));
+                norm(gradient(~full_mask)-numerical(~full_mask),2),norm(numerical(~full_mask),2));
+
     end
+
 end
 
 % Preserve phase-only gradients and exact Hessians with power scaling
@@ -282,6 +312,8 @@ result=test_close(result,'phase Hessian',hessian,free_hess,1e-12,1e-12,...
 % Cover supported exact Hessians with phase mixing and asymmetric freezing
 methods={'newton','goodwin','newton'};
 for method_idx=1:3
+
+    % Select a method supported in this representation
     if (form_idx==2)&&(method_idx==3), continue; end
     local_control=control; local_control.method=methods{method_idx};
     local_control.phase_cycle=[0 0.7 0];
@@ -307,40 +339,53 @@ for method_idx=1:3
 
     % Compare active curvature with finite differences of production gradients
     for increment=[1e-3 1e-4 eps('double')^(1/3)]
+
+        % Estimate the Hessian from gradient differences
         numerical=zeros(numel(waveform),numel(waveform));
         for n=find(~mask(:))'
+
+            % Perturb one free coordinate to obtain a Hessian column
             plus=waveform; minus=waveform;
             plus(n)=plus(n)+increment; minus(n)=minus(n)-increment;
             [~,~,gp]=grape_xy(plus,local_system); [~,~,gm]=grape_xy(minus,local_system);
             gp=gp(:,:,1); gm=gm(:,:,1); numerical(:,n)=(gp(:)-gm(:))/(2*increment);
+
         end
         result=test_close(result,[label ' Hessian'],hessian,numerical,1e-8,1e-8,...
                           'active Hessians must differentiate the constrained gradient');
+
     end
+
 end
 
 % Preserve the direct Liouville engine mask without ensemble maps
 if form_idx==1
+
+    % Apply the mask directly to the Liouville-space controls
     direct_control=control; direct_control.freeze=mask;
     direct_system=optimcon(spin_system,direct_control);
     [~,~,direct_grad]=grape_liouv(direct_system,control.drifts{1},control.operators,...
-                                 waveform,control.rho_init{1},control.rho_targ{1},'real');
+                                  waveform,control.rho_init{1},control.rho_targ{1},'real');
     direct_system.control.freeze=[];
     [~,~,free_grad]=grape_liouv(direct_system,control.drifts{1},control.operators,...
-                               waveform,control.rho_init{1},control.rho_targ{1},'real');
+                                waveform,control.rho_init{1},control.rho_targ{1},'real');
     free_grad(mask)=0;
     result=test_close(result,'direct engine mask',direct_grad,free_grad,0,0,...
                       'direct engine calls must retain their existing mask semantics');
+
 else
+
+    % Apply the mask directly to the Hilbert-space controls
     direct_control=control; direct_control.freeze=mask;
     direct_system=optimcon(spin_system,direct_control);
     [~,~,direct_grad]=grape_hilb(direct_system,control.drifts{1},control.operators,...
-                                waveform,control.rho_init{1},control.rho_targ{1},'real');
+                                 waveform,control.rho_init{1},control.rho_targ{1},'real');
     direct_system.control.freeze=[];
     [~,~,free_grad]=grape_hilb(direct_system,control.drifts{1},control.operators,...
-                              waveform,control.rho_init{1},control.rho_targ{1},'real');
+                               waveform,control.rho_init{1},control.rho_targ{1},'real');
     result=test_close(result,'direct Hilbert mask',direct_grad,free_grad,0,0,...
                       'direct Hilbert calls retain their existing unmasked derivatives');
+
 end
 
 end
@@ -351,5 +396,4 @@ rows=(size(waveform,2)-1)*size(waveform,1)+(1:2);
 J=speye(numel(waveform)); J(rows,:)=0; J(rows(1),rows)=1;
 waveform(:,end)=[sum(waveform(:,end));0];
 end
-
 

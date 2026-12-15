@@ -21,8 +21,7 @@ sys.isotopes={'E16','E16','E16'};
 % g-tensor eigenvalues
 g_eigs=[1.325781502 1.322640525 1.317917615];
 
-% Spin-orbit corrections
-% to the DD couplings
+% Spin-orbit corrections to the DD couplings
 sys.enable={'sodd'};
 
 % g-tensor eigenvectors

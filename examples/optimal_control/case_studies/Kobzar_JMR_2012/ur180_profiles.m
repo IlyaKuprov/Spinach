@@ -64,30 +64,30 @@ rf_scales=linspace(0.6,1.4,50);
 fidelity=zeros(numel(offset_hz),numel(rf_scales));
 
 % Loop over resonance offsets
-parfor n_offset=1:numel(offset_hz)
+parfor n=1:numel(offset_hz)
 
     % Offset Hamiltonian and response row
-    drift=H+2*pi*offset_hz(n_offset)*lz;
+    drift=H+2*pi*offset_hz(n)*lz;
     row=zeros(1,numel(rf_scales));
 
     % Loop over RF scalings
-    for n_scale=1:numel(rf_scales)
+    for k=1:numel(rf_scales)
 
         % Scale the deposited waveform
-        rf_x=rf_scales(n_scale)*xy_rad(1,:); %#ok<PFBNS>
-        rf_y=rf_scales(n_scale)*xy_rad(2,:);
+        rf_x=rf_scales(k)*xy_rad(1,:); %#ok<PFBNS>
+        rf_y=rf_scales(k)*xy_rad(2,:);
 
         % Propagate all three Cartesian states
         final_state=shaped_pulse_xy(spin_system,drift,{lx,ly},...
                                     {rf_x,rf_y},pulse_dt,initial,'expv-pwc');
 
         % Score the three-state rotation
-        row(n_scale)=real(trace(target'*final_state))/3;
+        row(k)=real(trace(target'*final_state))/3;
 
     end
 
     % Store the response row
-    fidelity(n_offset,:)=row;
+    fidelity(n,:)=row;
 
 end
 
@@ -115,7 +115,7 @@ ktitle('RF at nominal power'); kgrid; xlim tight; ylim padded;
 % Plot the offset-by-RF robustness map
 nexttile; imagesc(offset_hz/1e3,rf_scales,quality.'); 
 kxlabel('offset (kHz)'); kylabel('relative $B_1$');
-ktitle('y-axis 180 degree overlap'); colorbar;
+ktitle('y-axis 180 degree overlap'); kcolourbar;
 clim([min(quality(:)) 1]); axis xy;
 
 % Plot the RF-scale response profiles

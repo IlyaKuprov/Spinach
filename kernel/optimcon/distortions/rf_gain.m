@@ -58,4 +58,3 @@ if (~isfloat(gain))||(~isequal(size(gain),[size(w,1)/2 size(w,2)]))||...
 end
 end
 
-

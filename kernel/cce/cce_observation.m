@@ -36,6 +36,8 @@
 %   meta      - ordering, receiver phase, and applied normalisation reference
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_observation.m>
 
 function [rho0,coil,reference,meta]=cce_observation(spin_system,parameters)
 
@@ -109,6 +111,8 @@ for k=1:numel(spin_system.cce.bath_rho)
 end
 projected=strcmp(parameters.cce.approximation,'projected');
 if projected
+
+    % Resolve the detector on the selected transition
     alpha=spin_system.cce.transition.alpha;
     beta=spin_system.cce.transition.beta;
     basis_detector=alpha*beta';
@@ -121,7 +125,10 @@ if projected
     rho0=rho0(:);
     coil=coefficient*eye(db);
     coil=coil(:);
+
 else
+
+    % Extend the observed state and detectors to the full cluster
     rho0=kron(observed,bath);
     coil=cell(size(detectors));
     for k=1:numel(detectors)
@@ -134,6 +141,7 @@ else
     if isscalar(coil)
         coil=coil{1};
     end
+
 end
 
 % Keep actual and applied references distinct so normalisation occurs once
@@ -238,5 +246,4 @@ if strcmp(parameters.cce.approximation,'projected')&&...
     error('cce_observation:projected','Projected evolution requires one selected-transition detector.');
 end
 end
-
 

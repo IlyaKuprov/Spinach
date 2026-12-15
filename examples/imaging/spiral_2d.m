@@ -54,7 +54,7 @@ parameters.deriv={'period',3};
 
 % Relaxation phantom
 [R1,R2]=rlx_t1_t2(spin_system);
-load('../../etc/phantoms/letter_a.mat','R1Ph','R2Ph');
+load(fullfile('..','..','etc','phantoms','letter_a.mat'),'R1Ph','R2Ph');
 parameters.rlx_ph={R1Ph,R2Ph};
 parameters.rlx_op={R1,R2};
 
@@ -80,9 +80,9 @@ parameters.pe_grad_amp=parameters.grad_amp;
 
 % Plotting
 loc=get(0,'defaultfigureposition'); figure('Position',[loc(1:2) 3*loc(3) loc(4)]);
-subplot(1,3,1); mri_2d_plot(mri, parameters,'image');   title('recorded image');
-subplot(1,3,2); mri_2d_plot(R1Ph,parameters,'phantom'); title('R1 phantom');
-subplot(1,3,3); mri_2d_plot(R2Ph,parameters,'phantom'); title('R2 phantom');
+subplot(1,3,1); mri_2d_plot(mri, parameters,'image');   ktitle('recorded image');
+subplot(1,3,2); mri_2d_plot(R1Ph,parameters,'phantom'); ktitle('R1 phantom');
+subplot(1,3,3); mri_2d_plot(R2Ph,parameters,'phantom'); ktitle('R2 phantom');
 
 end
 

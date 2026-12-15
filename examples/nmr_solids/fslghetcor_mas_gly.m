@@ -1,5 +1,10 @@
 % FSLG-HETCOR of alpha-glycine powder under MAS.
 %
+% Frequency-switched Lee-Goldburg uses two pulses per block. The
+% effective Hamiltonian scales chemical shifts by 1/sqrt(3), though
+% the experimental factor may differ. The factor sqrt(2/3) accounts
+% for the tilt of the effective field at the magic angle.
+%
 % Calculation time: hours on NVidia Tesla A100,
 %                   much longer on CPU
 %
@@ -75,11 +80,7 @@ f1_sin=fftshift(fft(fid.sin,parameters.zerofill(2),1),1);
 f1_states=real(f1_cos)+1i*real(f1_sin);
 spectrum=fftshift(fft(f1_states,parameters.zerofill(1),2),2);
 
-% Custom sweep and offset in the F1 direction: 2 pulses per block 
-% in frequency-switched Lee-Goldburg; 1/sqrt(3) is the scaling of 
-% the chemical shift in the effective Hamiltonian, it may vary in
-% the actual experiment; sqrt(2/3) accounts for the fact that the
-% effective field is at the magic angle.
+% Set the F1 sweep width and offset
 parameters.sweep(1)=sqrt(3)*parameters.hi_pwr/(2*parameters.nblocks*sqrt(2/3));
 parameters.offset(1)=0;
 

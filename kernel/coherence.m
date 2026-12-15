@@ -109,18 +109,18 @@ for n=1:numel(spec)
     % Determine coherence order of each basis state
     if strcmp(spin_system.bas.formalism,'sphten-liouv')
         if islogical(spins), spins=find(spins); end
-        coherence_orders_present=zeros(spn_dim,1);
+        coherence_orders=zeros(spn_dim,1);
         for k=1:spin_system.bas.nsubst
             local_spins=ismember(spin_system.chem.parts{k},spins);
             idx=(spin_system.bas.offsets(k)+1):spin_system.bas.offsets(k+1);
-            coherence_orders_present(idx)=sum(M{k}(:,local_spins),2);
+            coherence_orders(idx)=sum(M{k}(:,local_spins),2);
         end
     else
-        coherence_orders_present=sum(M(:,spins),2);
+        coherence_orders=sum(M(:,spins),2);
     end
   
     % Wipe all coherence orders except those specified by the user
-    state_mask(:,n)=ismember(coherence_orders_present,spec{n}{2});
+    state_mask(:,n)=ismember(coherence_orders,spec{n}{2});
         
 end
 

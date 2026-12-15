@@ -44,6 +44,7 @@ assert(isequal(data.fx_sep_pen,[-1 13])&&isequal(data.traj_data,guess));
     % Encode the waveform independently in the split score and trajectory
     function [traj,fid]=objective(point,system)
 
+        % Verify the unchanged initial point and encode its score
         assert(nargout==2&&isequal(point,guess));
         assert(isequal(system.control.ens_weights,system.control.catalog(:,3)));
         calls=calls+1;
@@ -53,5 +54,4 @@ assert(isequal(data.fx_sep_pen,[-1 13])&&isequal(data.traj_data,guess));
     end
 
 end
-
 

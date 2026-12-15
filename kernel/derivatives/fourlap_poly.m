@@ -19,6 +19,8 @@
 % Upload an implicit result once with gpuArray for GPU actions.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=fourlap_poly.m>
 
 function L=fourlap_poly(spin_system,npoints,extents)
 
@@ -64,5 +66,4 @@ if (~isnumeric(extents))||(~isreal(extents))||(~isrow(extents))||...
     error('extents must be a matching row of finite positive real periods.');
 end
 end
-
 

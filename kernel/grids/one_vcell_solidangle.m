@@ -15,7 +15,7 @@
 %
 % Outputs:
 %
-%     S      - the solid angle, radians
+%     S      - the solid angle, steradians
 %
 % brunoluong@yahoo.com
 % ilya.kuprov@weizmann.ac.il
@@ -33,25 +33,47 @@ end
 
 % Straightforward math
 if nargin<2
+
+    % Use the first vertex as the triangle fan centre
     n=size(v,2);
     s=zeros(1,n-2);
+
+    % Accumulate signed triangle contributions
     for k=2:n-1
+
+        % Form a triangle with the first vertex
         T=v(:,[1 k k+1]);
+
+        % Compute its signed half-angle contribution
         num=det(T);
         denom=1+sum(sum(T.*T(:,[2 3 1]),1),2);
         s(k-1)=atan2(num,denom);
+
     end
+
 else
+
+    % Close the vertex ring around the supplied centre
     v(:,end+1)=v(:,1);
     n=size(v,2);
     s=zeros(1,n-1);
+
+    % Accumulate signed triangle contributions
     for k=1:n-1
+
+        % Form a triangle with the supplied centre
         T=[centre, v(:,[k k+1])];
+
+        % Compute its signed half-angle contribution
         num=det(T);
         denom=1+sum(sum(T.*T(:,[2 3 1]),1),2);
         s(k)=atan2(num,denom);
+
     end
+
 end
+
+% Sum the signed solid angles
 S=2*sum(s);
 
 end

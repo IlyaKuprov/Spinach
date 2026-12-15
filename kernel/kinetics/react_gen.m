@@ -61,6 +61,7 @@ for n=1:numel(reaction.products)
         end
         missing=missing|~found;
         sources(:,k)=spin_system.bas.offsets(reactant)+index;
+
     end
 
     % Report truncation separately from unmatched product-spin orders
@@ -68,6 +69,7 @@ for n=1:numel(reaction.products)
            num2str(nnz(present&missing)) ' product rows without a source']);
     present=present&~missing;
     maps{n}=[spin_system.bas.offsets(product)+find(present) sources(present,:)];
+
 end
 
 end

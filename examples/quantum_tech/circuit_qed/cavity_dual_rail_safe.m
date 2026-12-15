@@ -49,7 +49,7 @@ H_hilb=hamiltonian(assume(spin_system,'labframe'));
 num_b=operator(spin_system,'N',1);
 drive_op=operator(spin_system,'C',1)+operator(spin_system,'A',1);
 noise_op=num_b+sens_c(1)*operator(spin_system,'N',2)+sens_c(2)*operator(spin_system,'N',3)+...
-       sens_x(1)*operator(spin_system,{'N','N'},{1,2})+sens_x(2)*operator(spin_system,{'N','N'},{1,3});
+         sens_x(1)*operator(spin_system,{'N','N'},{1,2})+sens_x(2)*operator(spin_system,{'N','N'},{1,3});
 
 % Positions of the bare |g,0,0>, |g,1,0>, and |g,0,1> states
 idx=[find(diag(state(spin_system,{'BL1','BL1','BL1'},{1,2,3}))>0.5) ...
@@ -59,6 +59,8 @@ idx=[find(diag(state(spin_system,{'BL1','BL1','BL1'},{1,2,3}))>0.5) ...
 % Flux noise dephasing rates of the two rails under the drive, Eq. (4.93) with |ln(omega_ir*t)|=4
 rates=zeros(2,numel(detunings)); dw=2*pi*1e3; shifts=[-dw dw];
 for n=1:numel(detunings)
+
+    % Identify the dressed levels at both frequency shifts
     energies=zeros(2,3);
     for m=1:2
         [vecs,vals]=eig(full(H_hilb+2*pi*detunings(n)*num_b+omega0*drive_op+shifts(m)*noise_op));
@@ -66,8 +68,11 @@ for n=1:numel(detunings)
             [~,col]=max(abs(vecs(idx(j),:))); energies(m,j)=vals(col,col);
         end
     end
+
+    % Estimate both transition sensitivities and dephasing rates
     suscept=(energies(2,2:3)-energies(2,1)-energies(1,2:3)+energies(1,1))/(2*dw);
     rates(:,n)=noise_amp*dwb_dphi*sqrt(2*4)*abs(suscept)';
+
 end
 
 % Undriven rates from the bare dispersive sensitivities, Eq. (4.95)

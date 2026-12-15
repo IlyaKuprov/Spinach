@@ -83,4 +83,3 @@ result=test_true(result,'react_gen reordered local columns',...
 
 end
 
-

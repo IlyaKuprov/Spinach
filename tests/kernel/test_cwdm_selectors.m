@@ -20,7 +20,7 @@ function result=test_cwdm_selectors()
 % Build independently labelled radical-pair and diamagnetic product blocks
 fprintf('TESTING: CWDM selectors and CIDNP transport T14-T15\n');
 result=new_test_result('kernel/cwdm_selectors','CWDM selectors T14-T15',...
-                      'Selective reaction loss and nuclear product arrival against Hilbert algebra.');
+                       'Selective reaction loss and nuclear product arrival against Hilbert algebra.');
 sys.magnet=1; sys.isotopes={'E','E','1H','1H'};
 sys.output='hush'; sys.disable={'hygiene'}; sys.parallel={'local',1};
 inter.chem.parts={1:3,4,[]}; inter.chem.concs=[0.7 0 0];
@@ -107,12 +107,15 @@ loss=-1i*(kron(eye(8),hilb_ham)-kron(hilb_ham.',eye(8)))...
        +3*(kron(eye(8),triplet_proj)+kron(triplet_proj.',eye(8))))/2;
 arrival=zeros(5,64);
 for n=1:64
+
+    % Project an elementary matrix onto the singlet sector
     element=zeros(8); element(n)=1; selected=singlet_proj*element*singlet_proj;
     nuclear=zeros(2);
     for k=1:4
         block=(2*k-1):(2*k); nuclear=nuclear+selected(block,block);
     end
     arrival(:,n)=[2*nuclear(:);3*trace(triplet_proj*element)];
+
 end
 reference=expm([loss zeros(64,5);arrival zeros(5)]*0.43)*[rho(:);zeros(5,1)];
 final=expm(full(K-1i*H)*0.43)*eta;
@@ -135,8 +138,7 @@ expected=trace(spin.z*reshape(reference(product),2,2));
 result=test_close(result,'T15 nuclear polarisation',coil'*final,expected,1e-10,0,...
                   'the product coil detects the transported nuclear expectation value');
 fprintf('CWDM_T15_HILBERT_ERROR %.12g POLARISATION_ERROR %.12g\n',...
-        norm(observed-reference),abs(coil'*final-expected));
+        norm(observed-reference,2),abs(coil'*final-expected));
 
 end
-
 

@@ -41,6 +41,8 @@
 %       Supply the electron offset in Hz through the context.
 %
 % Talos <talos@spindynamics.org>
+%
+% <https://spindynamics.org/wiki/index.php?title=eseem_3p.m>
 
 function fid=eseem_3p(spin_system,parameters,H,R,K)
 
@@ -119,5 +121,4 @@ if (~isnumeric(parameters.npoints))||(~isreal(parameters.npoints))||...
     error('parameters.npoints must be a positive integer.');
 end
 end
-
 

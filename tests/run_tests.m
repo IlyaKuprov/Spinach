@@ -88,6 +88,7 @@ for n=1:numel(manifest)
     if options.stop_on_fail&&strcmp(result.status,'FAIL')
         break;
     end
+
 end
 
 % Summarise outcomes
@@ -115,5 +116,4 @@ for n=1:2:numel(option_list)
     end
 end
 end
-
 

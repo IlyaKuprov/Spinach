@@ -1,4 +1,4 @@
-% Fitting of 1H NMR spectrum of 2-fluoropentane with respect
+% Fitting of 1H and 19F NMR spectra of 2-fluorobutane with respect
 % to J-couplings. See our paper for further details:
 %
 %        https://doi.org/doi/10.1021/acs.joc.4c00670
@@ -189,8 +189,8 @@ kgrid; set(gca,'XDir','reverse'); kxlabel('chemical shift, ppm');
 disp(params); drawnow;
 
 % Error functional
-err=norm(real(expt_h)-real(sim_h))^2+...
-    norm(real(expt_f)-real(sim_f))^2;
+err=norm(real(expt_h)-real(sim_h),2)^2+...
+    norm(real(expt_f)-real(sim_f),2)^2;
 
 end
 

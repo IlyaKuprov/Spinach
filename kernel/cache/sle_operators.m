@@ -23,9 +23,10 @@
 %                 to be used in the building of the lab
 %                 space diffusion operator.
 %
-%     D         - a cell array with one element per interac-
-%                 tion rank r in int_ranks, each a cell array
-%                 of Wigner function product superoperators,
+%     D         - a cell array indexed by interaction rank, with
+%                 empty cells for unrequested ranks up to the largest
+%                 requested rank. For each rank r in int_ranks, D{r}
+%                 is a cell array of Wigner function product superoperators,
 %                 corresponding to multiplication by D[r,M,N]
 %                 of the basis Wigner functions, to be used
 %                 in the building of the spin Hamiltonian
@@ -166,7 +167,7 @@ else
                 M=M(hit_list); M1=M1*ones(size(M)); M2=M2(hit_list);
                 N=N(hit_list); N1=N1*ones(size(N)); N2=N2(hit_list);
 
-                % Scaling factor equivalent to normalizing the Wigner D functions
+                % Scaling factor equivalent to normalising the Wigner D functions
                 normalization_factor=sqrt((2*L2+1)./(2*L+1));
 
                 % Compute the structure coefficients of the Wigner D functions
@@ -189,7 +190,8 @@ else
 
     end
         
-    try % Try to save a cache record, but don't insist
+    % Try to save a cache record, but don't insist
+    try
         save(cache_file,'space_basis','Lx','Ly','Lz',...
                         'D','-v7.3'); drawnow;
     catch
@@ -217,5 +219,4 @@ end
 % To invent, you need a good imagination and a pile of junk.
 % 
 % Thomas Edison
-
 

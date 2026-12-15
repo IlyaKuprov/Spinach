@@ -18,10 +18,10 @@ L_comm=hilb2liouv(H,'comm');
 L_acomm=hilb2liouv(H,'acomm');
 R_vec=hilb2liouv(R,'statevec');
 
-% Build Hilbert-space products for vectorization checks
+% Build Hilbert-space products for vectorisation checks
 HR=H*R; RH=R*H;
 
-% Compare left, right, commutator and anticommutator actions
+% Compare left, right, commutator, and anticommutator actions
 err_left=norm(L_left*R_vec-HR(:),2);
 err_right=norm(L_right*R_vec-RH(:),2);
 err_comm=norm(L_comm*R_vec-reshape(HR-RH,[],1),2);

@@ -63,7 +63,7 @@ if ismember('13C',spin_system.comp.isotopes)
     K=decouple(spin_system,K,[],{'13C'});
 end
 
-% Evolution time discretization
+% Evolution time discretisation
 t1.nsteps=parameters.npoints(1); t1.timestep=1/parameters.sweep(1);
 t2.nsteps=parameters.npoints(2); t2.timestep=1/parameters.sweep(2);
 t3.nsteps=parameters.npoints(3); t3.timestep=1/parameters.sweep(3);

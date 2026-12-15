@@ -45,7 +45,7 @@
 %              the states specified in parameters.coil at each
 %              of the microwave frequencies supplied
 %
-% Note: the relaxation superoperator must NOT be thermalized for
+% Note: the relaxation superoperator must NOT be thermalised for
 %       this type of calculation (inter.equilibrium='zero').
 %
 % With polyadics enabled, fp-gmres uses implicit FFT differentiation
@@ -79,6 +79,8 @@ switch spin_system.bas.formalism
         R=R-(mean(abs(diag(R)))/dim)*(u0*u0');
 
 end
+
+% Check conditioning after damping the trace direction
 Rc=condest(R);
 if Rc>1e9, error('R must be non-singular.'); end
 if any(ismember({'redfield','naka-zwan'},spin_system.rlx.theories))&&...
@@ -89,12 +91,12 @@ end
 % Preallocate the answer
 dnp=zeros([numel(parameters.mw_frq) size(parameters.coil,2)],'like',1i);
 
+% Select the steady-state calculation method
 switch parameters.method
 
-    % Fokker-Planck path    
     case {'fp-backs','fp-gmres'}
 
-        % Translate frequency offsets
+        % Translate frequency offsets for the Fokker-Planck calculation
         carrier_freq=-spin('E')*(parameters.g_ref/spin_system.tols.freeg)*spin_system.inter.magnet;
         parameters.mw_frq=carrier_freq+parameters.mw_frq;
 
@@ -117,17 +119,23 @@ switch parameters.method
         % Lift operators without opening implicit Fourier factors
         cosines=spdiags(cos(phases),0,spc_dim,spc_dim);
         if use_poly
+
+            % Keep the phase and spin factors separate
             PT=polyadic({{d_dphi,opium(spn_dim,1)}});
             H=polyadic({{opium(spc_dim,1),H}});
             R=polyadic({{opium(spc_dim,1),R}});
             K=polyadic({{opium(spc_dim,1),K}});
             MW=polyadic({{cosines,parameters.mw_pwr*parameters.mw_oper}});
+
         else
+
+            % Form the explicit Kronecker products
             PT=kron(d_dphi,speye(spn_dim,spn_dim));
             H=kron(speye(spc_dim,spc_dim),H);
             R=kron(speye(spc_dim,spc_dim),R);
             K=kron(speye(spc_dim,spc_dim),K);
             MW=parameters.mw_pwr*kron(cosines,parameters.mw_oper);
+
         end
 
         % Precompute the right hand side
@@ -151,18 +159,26 @@ switch parameters.method
 
                     % Precondition implicit GMRES with spin-sized Fourier blocks
                     if use_poly
+
+                        % Factorise the Fourier blocks independently
                         inverses=cell(1,spc_dim);
-                        for phase=1:spc_dim
-                            inverses{phase}=decomposition(-1i*static_gen+...
-                                parameters.mw_frq(n)*wave_nums(phase)*speye(spn_dim),'lu'); %#ok<PFBNS>
+                        for k=1:spc_dim
+                            inverses{k}=decomposition(-1i*static_gen+...
+                                                      parameters.mw_frq(n)*wave_nums(k)*speye(spn_dim),'lu'); %#ok<PFBNS>
                         end
+
+                        % Solve with the implicit Fourier preconditioner
                         [big_inv,flag,relres]=gmres(@(x)-1i*(L*x),b,min(10,numel(b)),...
-                            1e-10,numel(b),@(x)phase_inverse(x,inverses,spn_dim,spc_dim));
+                                                    1e-10,numel(b),@(x)phase_inverse(x,inverses,spn_dim,spc_dim));
                         if flag~=0
                             error('implicit DNP GMRES failed: flag=%d, relative residual=%g.',flag,relres);
                         end
+
                     else
+
+                        % Solve with the explicit generator as preconditioner
                         big_inv=gmres(-1i*L,b,10,1e-10,numel(b),L);
+
                     end
 
                 case 'fp-backs'
@@ -182,10 +198,9 @@ switch parameters.method
 
         end
 
-    % Liouville space path
     case {'lvn-gmres','lvn-backs'}
 
-        % Translate frequency offsets
+        % Translate frequency offsets for the Liouville-space calculation
         parameters.mw_frq=parameters.mw_frq-spin('E')*spin_system.inter.magnet*...
                          (parameters.g_ref-spin_system.tols.freeg)/spin_system.tols.freeg;
 
@@ -228,7 +243,7 @@ switch parameters.method
 
     otherwise
 
-        % Compain and bomb out
+        % Complain and bomb out
         error('unknown calculation method.');
 
 end
@@ -242,8 +257,8 @@ function answer=phase_inverse(rhs,inverses,spn_dim,spc_dim)
 answer=fft(reshape(rhs,spn_dim,spc_dim),[],2);
 
 % Solve the independent spin-sized Fourier blocks
-for phase=1:spc_dim
-    answer(:,phase)=inverses{phase}\answer(:,phase);
+for k=1:spc_dim
+    answer(:,k)=inverses{k}\answer(:,k);
 end
 
 % Return to the physical phase coordinate and vectorise
@@ -323,5 +338,4 @@ end
 % Too many people want to *have written*.
 %
 % Terry Pratchett
-
 

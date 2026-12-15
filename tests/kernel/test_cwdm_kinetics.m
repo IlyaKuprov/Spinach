@@ -19,7 +19,7 @@ function result=test_cwdm_kinetics()
 % Construct A+B to C with a spin-free product sink
 fprintf('TESTING: CWDM mass action and reaction maps T8-T11\n');
 result=new_test_result('kernel/cwdm_kinetics','CWDM chemistry T8-T11',...
-                      'Direct-sum reaction generators against analytic references.');
+                       'Direct-sum reaction generators against analytic references.');
 sys.magnet=1; sys.isotopes={'1H','1H','1H','1H'};
 sys.output='hush'; sys.disable={'hygiene'}; sys.parallel={'local',1};
 inter.chem.parts={1,2,3:4,[]}; inter.chem.concs=[0.7 0.3 0 0];
@@ -46,6 +46,8 @@ result=test_close(result,'T8 units',chem_concs(s,K(0,eta)*eta),[-10.5 -10.5 10.5
 % Sample states independently of their spin orders and initial populations
 rng(8); balance=[1;1;2;2];
 for n=1:8
+
+    % Generate a random state and include a zero concentration
     eta=randn(s.bas.offsets(end),1);
     concs=rand(1,4); if n==1, concs(1)=0; end
     eta(s.bas.offsets(1:end-1)+1)=concs;
@@ -55,12 +57,13 @@ for n=1:8
                       'spin orders do not enter nonselective mass action');
     result=test_close(result,['T8 balance ' num2str(n)],deriv*balance,0,1e-12,0,...
                       'the product contains two reactant atom equivalents');
+
 end
 
 % Report mixed row and column memberships without changing the generator
 mixed=s; mixed.chem.parts={1,2,[3;4],[]};
 mixed.chem.reactions={struct('reactants',[3 1],'products',[],...
-                            'matching',zeros(0,2),'rate',2,'closure','additive')};
+                             'matching',zeros(0,2),'rate',2,'closure','additive')};
 ordinary=kinetics(mixed); mixed.sys.output=1;
 text=evalc('summary_kinetics(mixed);'); reported=kinetics(mixed);
 result=test_true(result,'mixed membership reporting',contains(text,'traced spins [1 3 4]'),...
@@ -226,11 +229,14 @@ eta=unit_state(s); rhs=@(t,y)K(t,y)*y;
 [~,trajectory]=ode45(rhs,[0 0.02],full(eta),odeset('RelTol',1e-12,'AbsTol',1e-14));
 reference=trajectory(end,:)'; errors=zeros(1,3);
 for n=1:3
+
+    % Integrate to the same endpoint with a refined time step
     dt=0.002/2^(n-1); current=eta;
     for k=1:round(0.02/dt)
         current=step(s,{@(t,y)1i*K(t,y),(k-1)*dt,'RKMK4'},current,dt);
     end
-    errors(n)=norm(current-reference);
+    errors(n)=norm(current-reference,2);
+
 end
 fprintf('CWDM_T10_ERRORS %.12g %.12g %.12g RATIOS %.8g %.8g\n',...
         errors,errors(1:2)./errors(2:3));
@@ -244,5 +250,4 @@ function rate=counted_rate(t)
 end
 
 end
-
 

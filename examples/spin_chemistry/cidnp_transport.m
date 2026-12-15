@@ -54,4 +54,3 @@ kxlabel('time, seconds'); kylabel('product nuclear polarisation');
 
 end
 
-

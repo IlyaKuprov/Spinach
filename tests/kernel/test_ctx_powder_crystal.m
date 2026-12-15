@@ -56,4 +56,3 @@ result=test_close(result,'single orientation powder',fid_powder,fid_crystal,1e-1
 
 end
 
-

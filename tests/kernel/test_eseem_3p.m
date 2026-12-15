@@ -158,4 +158,3 @@ result=test_true(result,'negative pulse duration',refused,...
 
 end
 
-

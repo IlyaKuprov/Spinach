@@ -77,4 +77,3 @@ result=test_true(result,'binpack deterministic indices',pack_ok,...
 
 end
 
-

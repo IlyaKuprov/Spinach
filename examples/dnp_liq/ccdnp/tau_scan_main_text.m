@@ -30,10 +30,11 @@ inter.zeeman.euler{1,3}=[-1.145 0.061 1.143];
 inter.coupling.scalar=cell(3,3);
 inter.coupling.scalar{2,3}=3e6;        
 
-% Cooridnates
+% Coordinates
 inter.coordinates={[ 0.000  0.000  0.000];
                    [ 5.090  0.010  0.958];
                    [-5.090  0.061  1.032]};   
+
 % Basis set
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};

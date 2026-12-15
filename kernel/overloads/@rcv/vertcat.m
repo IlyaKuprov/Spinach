@@ -27,10 +27,13 @@ end
 % Shift row indices by the running row count
 rows=cell(nargin,1); cols=cell(nargin,1); vals=cell(nargin,1); nrows=int64(0);
 for n=1:nargin
+
+    % Shift row indices by the height already accumulated
     rows{n}=varargin{n}.row+nrows;
     cols{n}=varargin{n}.col;
     vals{n}=varargin{n}.val;
     nrows=nrows+varargin{n}.numRows;
+
 end
 
 % Concatenate RCV arrays once

@@ -15,13 +15,19 @@
 %                        pulse sequence works on, in the order
 %                        of channels, e.g. {'1H','13C'}
 %
-%   parameters.offset  - a cell array giving transmitter offsets
+%   parameters.offset  - a numeric array giving transmitter offsets
 %                        in Hz on each of the spins listed in
 %                        parameters.spins
 % 
 %   parameters.grid    - name of the spherical averaging grid 
 %                        file (see the grids directory in the
 %                        kernel).
+%                         Alternatively, a scalar structure with
+%                         alphas, betas, gammas (radians), and
+%                         weights: non-empty real finite numeric
+%                         vectors of equal length. Weights
+%                         are used without normalisation; row and
+%                         column vectors are both accepted.
 % 
 %   parameters.rframes - rotating frame specification, e.g.
 %                        {{'13C',2},{'14N,3}} requests second
@@ -32,12 +38,6 @@
 %                        this option is used, the assumptions
 %                        on the respective spins should be
 %                        laboratory frame.
-%                         Alternatively, a scalar structure with
-%                         alphas, betas, gammas (radians), and
-%                         weights: non-empty real finite numeric
-%                         vectors of equal length. Weights
-%                         are used without normalisation; row and
-%                         column vectors are both accepted.
 %
 %   parameters.needs   - a cell array of strings specifying ad-
 %                        ditional information required by the
@@ -226,12 +226,18 @@ end
 
 % Parfor rigging
 if ~isworkernode
+
+    % Collect orientation progress on the client
     DQ=parallel.pool.DataQueue;
     afterEach(DQ,@(~)parfor_progr);
     orients_done=0; last_toc=0;
     tic; do_diag=true;
+
 else
+
+    % Disable progress reporting inside a worker
     do_diag=false; DQ=[];
+
 end
 
 % Parfor progress updater
@@ -358,8 +364,6 @@ end
 
 % Consistency checking
 function grumble(spin_system,pulse_sequence,parameters,assumptions)
-
-% Spherical grid
 if ~isfield(parameters,'grid')
     error('spherical averaging grid must be specified in parameters.grid variable.');
 elseif isempty(parameters.grid)
@@ -369,18 +373,12 @@ elseif isstruct(parameters.grid)
 elseif ~ischar(parameters.grid)
     error('parameters.grid variable must be a character string or a spherical grid structure.');
 end
-
-% Pulse sequence
 if ~isa(pulse_sequence,'function_handle')
     error('pulse_sequence argument must be a function handle.');
 end
-
-% Assumptions
 if ~ischar(assumptions)
     error('assumptions argument must be a character string.');
 end
-
-% Active spins
 if ~isfield(parameters,'spins')
     error('working spins must be specified in parameters.spins field.');
 elseif isempty(parameters.spins)
@@ -392,8 +390,6 @@ elseif ~all(cellfun(@ischar,parameters.spins))
 elseif any(~ismember(parameters.spins,spin_system.comp.isotopes))
     error('parameters.spins refers to a spin that is not present in the system.');
 end
-
-% Offsets
 if isempty(parameters.offset)
     error('parameters.offset variable cannot be empty.');
 elseif ~isnumeric(parameters.offset)
@@ -403,8 +399,6 @@ elseif ~isfield(parameters,'spins')
 elseif numel(parameters.offset)~=numel(parameters.spins)
     error('parameters.offset variable must have the same number of elements as parameters.spins.');
 end
-
-% Rotating frame transformations
 if ~isfield(parameters,'rframes')
     error('parameters.rframes variable must be specified.');
 elseif ~iscell(parameters.rframes)
@@ -427,8 +421,6 @@ for n=1:numel(parameters.rframes)
         error('the second part of each element of parameters.rframes must be a number.');
     end
 end
-
-% Additional needs
 if isfield(parameters,'needs')
     if (~iscell(parameters.needs))||any(~cellfun(@ischar,parameters.needs(:)))
         error('parameters.needs must be a cell array of character strings.');
@@ -446,7 +438,6 @@ if isfield(parameters,'needs')
         end
     end
 end
-
 end
 
 % Do not confuse altruism with kindness. The irreducible primary of
@@ -460,5 +451,4 @@ end
 % No. Altruism says: Yes.
 %
 % Ayn Rand
-
 

@@ -15,7 +15,7 @@ set(gca,'GridAlpha',1,...
         'GridLineStyle','-');
 set(gca,'Layer','bottom');
 
-end
+end % #NGRUM #NHEAD
 
 % Frigid gentlewomen of the jury! I had thought that 
 % months, perhaps years, would elapse before I dared
@@ -25,6 +25,4 @@ end
 % strange: it was she who seduced me.
 %
 % Vladimir Nabokov, "Lolita"
-
-% #NGRUM #NHEAD
 

@@ -29,7 +29,6 @@ inter.coordinates={[0 0 0]; 30*[sind(20) 0 cosd(20)]};
 % Basis set
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
-               
 
 % Spinach housekeeping
 spin_system=create(sys,inter);
@@ -77,13 +76,13 @@ kfigure(); scale_figure([1.0 2.0]);
 time_axis=(0:parameters.nsteps)*parameters.stepsize;
 subplot(4,1,1); plot(freq_axis_hz,hard_pulse_spec);
 kxlabel('Offset frequency, Hz'); xlim tight; kgrid; 
-title('frequency swept spectrum');
+ktitle('frequency swept spectrum');
 subplot(4,1,2); plot(freq_axis_hz,pump_pulse_spec); 
 kxlabel('Offset frequency, Hz'); xlim tight; kgrid; 
-title('excitation profile, probe spin');
+ktitle('excitation profile, probe spin');
 subplot(4,1,3); plot(freq_axis_hz,prob_pulse_spec); 
 kxlabel('Offset frequency, Hz'); xlim tight; kgrid; 
-title('excitation profile, pump spin');
+ktitle('excitation profile, pump spin');
 subplot(4,1,4); plot(time_axis,-imag(deer.deer_trace));
 kxlabel('time, seconds'); xlim tight; kgrid; 
 ktitle('DEER trace');

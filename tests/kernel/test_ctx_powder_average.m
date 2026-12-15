@@ -63,4 +63,3 @@ result=test_close(result,'weighted powder sum',fid_avg,fid_ref,1e-12,1e-12,...
 
 end
 
-

@@ -19,6 +19,13 @@
 %
 %    the function creates a figure
 %
+% Optional edge overlay for the current axes:
+%
+% patch(spin_system.mesh.plot.edg_a,...
+%       spin_system.mesh.plot.edg_b,...
+%       0,'EdgeColor',[0.5 0.5 0.5],'FaceColor','none',...
+%         'LineWidth',0.5,'LineJoin','round');
+%
 % ilya.kuprov@weizmann.ac.il
 %
 % <https://spindynamics.org/wiki/index.php?title=mesh_plot.m>
@@ -27,12 +34,6 @@ function mesh_plot(spin_system,qscale,nodelabels)
 
 % Check consistency
 grumble(spin_system,qscale,nodelabels);
-
-% % Draw the edges
-% patch(spin_system.mesh.plot.edg_a,...
-%       spin_system.mesh.plot.edg_b,...
-%       0,'EdgeColor',[0.5 0.5 0.5],'FaceColor','none',...
-%         'LineWidth',0.5,'LineJoin','round');
 
 % Draw the triangles
 patch(spin_system.mesh.plot.tri_a,...
@@ -67,11 +68,14 @@ end
 
 % Assign labels to mesh and wall points 
 if nodelabels
+
+    % Number the mesh vertices and clip labels to the axes
     np_mesh=size(spin_system.mesh.x,1);
     plabels=arrayfun(@(n){sprintf('%d',n)},(1:np_mesh)');
     hpl=text(spin_system.mesh.x,...
              spin_system.mesh.y,plabels,'FontSize', 8);
     set(hpl,'Clipping','on');  
+
 end
 
 end

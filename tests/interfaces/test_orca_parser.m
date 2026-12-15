@@ -11,7 +11,7 @@
 % and incompletely printed nucleus numbering onto the atoms of the
 % coordinate table, and the numerical values of the g-tensor and of
 % the hyperfine tensors against the quantities that ORCA itself
-% prints separately in the same logs.
+% prints separately in the same logs, including the signed xy entries.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -41,12 +41,23 @@ result=test_close(result,'methyl radical hyperfine',trace(proton_hfc)/3,...
                   -65.1341,1e-4,1e-4,...
                   'the isotropic hyperfine coupling matches the A(iso) printed by ORCA');
 
+% Check the signed xy components at the precision of the printed tensors
+result=test_close(result,'g-tensor xy',props.g_tensor.matrix(1,2),-0.0000004,5e-8,0,...
+                  'the electronic g-matrix retains its printed xy component');
+result=test_close(result,'hyperfine xy',proton_hfc(1,2),-0.0245,5e-5,0,...
+                  'the proton hyperfine tensor retains its printed xy component in MHz');
+
 % Copper porphyrin, hyperfine tensors printed for the protons only
 props=oparse(fullfile(root_dir,'examples','visualisation','porphyrine.out'));
 tensor_atoms=find(~cellfun(@isempty,props.hfc.full.matrix));
 proton_atoms=find(strcmp(props.symbols,'H'));
 result=test_true(result,'skipped nucleus numbering',isequal(tensor_atoms,proton_atoms),...
                  'ORCA numbers printed nuclei from zero and skips the ones it was not asked about');
+result=test_true(result,'unlisted copper isotope',strcmp(props.isotopes{1},'63Cu'),...
+                 'an unlisted copper nucleus uses the ORCA magnetic isotope default');
+result=test_true(result,'magnetic proton isotopes',isequal(size(props.isotopes),[props.natoms 1])&&...
+                 all(strcmp(props.isotopes(proton_atoms),'1H')),...
+                 'the column uses magnetic proton labels rather than quadrupolar deuterium labels');
 result=test_true(result,'atom count',props.natoms==37,...
                  'the coordinate table sets the length of every per-atom output');
 

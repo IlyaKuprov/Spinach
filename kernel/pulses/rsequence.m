@@ -70,6 +70,7 @@
 function [phases,pulse_amp,pulse_dur]=rsequence(n_rotor_periods,n_blocks_per_period,...
                                                 phase_factor,n_cycle_repeats,mas_rate,...
                                                 element_type,supercycle_type)
+
 % Check consistency
 grumble(n_rotor_periods,n_blocks_per_period,phase_factor,...
         n_cycle_repeats,mas_rate,element_type,supercycle_type);
@@ -83,8 +84,7 @@ r_element_dur=n_rotor_periods*rotor_period/n_blocks_per_period;
 % Decide sequence element
 switch element_type
 
-    % A train of pi pulses
-    case '180_pulse'
+    case '180_pulse'  % A train of pi pulses
 
         % Get RF amplitude (rad/s)
         pulse_amp=pi/r_element_dur;
@@ -98,9 +98,7 @@ switch element_type
             phases(q+1)=((-1)^q)*pi*phase_factor/n_blocks_per_period;
         end
     
-    % A train of composite pulses with 
-    % the overall duration of a 360 pulse
-    case '90270_pulse'
+    case '90270_pulse'  % Composite pulses, each as long as a 360-degree pulse
 
         % Get RF amplitude (rad/s)
         pulse_amp=2*pi/r_element_dur;
@@ -136,8 +134,7 @@ switch supercycle_type
 
     case 'homo_double_quantum_nupicycle'
 
-        % Replicate with inverted phases 
-        % and a two-step pi supercycle
+        % Replicate with inverted phases and a two-step pi supercycle
         phases=[phases; -phases; -phases+pi; phases+pi];
 
     case 'homo_double_quantum_nucycle'

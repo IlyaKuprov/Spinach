@@ -80,6 +80,7 @@ if parameters.n_13c>0
         hfc_mat=rot_mat*diag([30.2e6 30.2e6 66.2e6])*rot_mat';
         nuclei{nuc_idx+n}=struct('iso','13C','A',hfc_mat);
     end
+
 end
 
 % Build the Spinach structures

@@ -22,6 +22,7 @@ Regression test for affixed polyadic tensor products and spin-space flow lifting
 - The scalar case stores the reference as `uniform_ref`; the voxel case checks that its reference matches `uniform_ref` within `1e-12` (label `scalar versus voxel flow`).
 - For non-scalar velocities, `hydrodynamics(spin_system,parameters)` is called and the test checks that `flow_x*parameters.u(:)` equals `zeros(100,1)` within `1e-12` (label `flow divergence`), confirming the transverse shear is divergence-free.
 - Each flow case checks that `size(Q)` is `[400 400]` (label with ` dimensions`), that `full(Q)` matches the reference (label with ` full`), and that `Q*rhs` matches `ref*rhs` for a complex two-column right-hand side (label with ` action`), all with tolerances `1e-12` except the dimension check which uses `0`.
+- The uniform-flow generator must match independent spatial differentiation of each spin-component profile, with spin components grouped by voxel.
 
 ## Inputs and outputs
 

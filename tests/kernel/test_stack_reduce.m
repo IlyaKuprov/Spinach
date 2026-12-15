@@ -36,22 +36,31 @@ for k=1:numel(forms)
     spin_system=basis(create(sys,inter),bas);
     spin_system=assume(spin_system,'nmr'); H=hamiltonian(spin_system);
     if strcmp(forms{k},'zeeman-wavef')
+
+        % Use antisymmetric and symmetric wavefunctions
         rho=[0;1;-1;0]/sqrt(2); sym=[0;1;1;0]/sqrt(2);
+
     else
+
+        % Normalise the difference and sum of the spin polarisations
         rho=state(spin_system,'Lz',1)-state(spin_system,'Lz',2);
         sym=state(spin_system,'Lz',1)+state(spin_system,'Lz',2);
-        rho=rho/norm(rho); sym=sym/norm(sym);
+        rho=rho/norm(rho,2); sym=sym/norm(sym,2);
         H=H-0.3i*speye(size(H));
+
     end
 
     % Compare single, repeated, phase-shifted, and mixed-sector columns
     stacks={rho,[rho rho],[rho 1i*rho],[rho sym],...
             [rho+1i*sym rho-1i*sym zeros(size(rho))]};
     for n=1:numel(stacks)
+
+        % Compare the entire stack with direct exponentiation
         inputs=stacks{n}; exact=expm(full(-0.003i*H))*inputs;
         got=evolution(spin_system,H,[],inputs,0.003,1,'final');
         result=test_close(result,[forms{k} ' stack ' num2str(n)],got,exact,1e-7,1e-7,...
                           'every column must follow its own exact exponential trajectory');
+
     end
 
     % Require useful reduction rather than a blanket identity projector
@@ -62,6 +71,7 @@ for k=1:numel(forms)
                      'unoccupied symmetry sectors and coordinates must still be removed');
     result=test_close(result,[forms{k} ' retained columns'],P*(P'*[rho 1i*rho]),...
                       [rho 1i*rho],1e-8,1e-8,'projection must preserve both true columns');
+
 end
 
 % In Hilbert space, screen each density matrix without an averaged proxy
@@ -97,6 +107,7 @@ for n=1:size(inputs,2)
     Q=zte(spin_system,H,inputs(:,n));
     if isscalar(Q), Q=speye(size(H)); end
     expected=expected|logical(diag(Q*Q'));
+
 end
 result=test_close(result,'ZTE trajectory union',retained,double(expected),0,0,...
                   'stack screening must retain the union of individual trajectories');
@@ -214,5 +225,4 @@ result=test_true(result,'delayed support beyond union plateau',...
                  'the second column reaches row four after an unchanged union count');
 
 end
-
 

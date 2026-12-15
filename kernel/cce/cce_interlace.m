@@ -27,14 +27,24 @@
 %                                               of cylinders for included
 %                                               superclusters of cluster
 %
-%   parameters.cce.interlaced.raw_only        - optional raw-only flag
+%   parameters.cce.interlaced.raw_only        - true leaves all factor
+%                                               fields empty
 %
 % Outputs:
 %
-%   raw - probability-weighted conditional average, condition_sites, and
-%         conditional-average diagnostics. Configurations are unique, weights
-%         are conditional probabilities, and the distribution signature records
-%         both assignments and weights exactly
+%   raw.value  - probability-weighted conditional cluster average, not
+%                the reduced quotient
+%
+%   raw.factor - separately reduced quotient, with validity mask in
+%                raw.factor_valid and absolute error estimate in
+%                raw.factor_abs_error_bound
+%
+%   raw.condition_sites - conditioning sites for denominator reduction
+%
+% Note: configurations are unique. The distribution signature records
+%       assignments and conditional weights exactly. Assignment probabilities
+%       use shifted logarithmic products. Numerical residuals retain the
+%       worst constituent solve.
 %
 % Note: Denominator subsets must reuse raw.condition_sites rather than their
 %       own default cylinder family.

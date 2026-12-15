@@ -5,20 +5,28 @@
 %
 % spin_system is cce_compile output and parameters are resolved by
 % cce_options. sites is an ordered row of physical bath IDs.
+%
 % configuration is a scalar structure; bath_ids and bath_rho specify product
 % density matrices in matching order. Omitted densities use the declared
-% mixed_product or explicit_product declaration; sampling requires an explicit
-% configuration. configuration_id, state_id and weight are optional metadata.
+% mixed_product or explicit_product declaration; sampling requires an
+% explicit configuration. configuration_id, state_id and weight are optional
+% metadata.
+%
 % Explicit exterior_ids/exterior_expectations override no physical states:
 % they must agree with the corresponding configuration density matrices.
-% cache=[] starts a caller-owned single-entry cache, keyed by the entire spin_system,
-% ordered sites and configuration. No process-global or persistent cache exists.
+%
+% cache=[] starts a caller-owned single-entry cache, keyed by the entire
+% spin_system, ordered sites and configuration. No process-global or
+% persistent cache exists.
+%
 % spin_system.cce carries observed-first IDs, mappings, dimensions, local
 % Pauli matrices, local bath densities, and exterior mean fields.
 % spin_system.bas.formalism is zeeman-hilb or zeeman-liouv.
+%
 % A finite cce.meanfield_radius requires observed and exterior coordinates;
-% exterior sites within that Angstrom distance of any observed spin contribute.
-% Included sites need no geometry for this state-dependent radius selection.
+% exterior sites within that Angstrom distance of any observed spin
+% contribute. Included sites need no geometry for this state-dependent radius
+% selection.
 %
 % Parameters:
 %

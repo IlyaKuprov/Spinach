@@ -2,12 +2,14 @@
 %
 %                 reduced=cce_reduce(spin_system,raw,clusters,parameters)
 %
-% raw is a vector of records with cluster_id (0 for observed-spin-only), value
-% (ntime by nout), abs_error_bound and valid of matching size. Every
-% family member appears exactly once; gather order is immaterial. One
+% raw is a vector of records with cluster_id (0 for observed-spin-only),
+% value (ntime by nout), abs_error_bound and valid of matching size.
+%
+% Every family member appears exactly once; gather order is immaterial. One
 % configuration/state is reduced per call, before ensemble averaging.
-% Error bounds are absolute and must include propagation uncertainty.
-% Invalid input masks propagate as raw_invalid in the reduced result.
+%
+% Error bounds are absolute and must include propagation uncertainty. Invalid
+% input masks propagate as raw_invalid in the reduced result.
 %
 % parameters.method selects additive noise or multiplicative dynamics;
 % reducer is powers (default) or direct. sys.tols.cce_atol and cce_rtol
@@ -15,28 +17,31 @@
 % (default mask). No epsilon replacement or magnitude clipping.
 %
 % Output value/valid/reason/abs_error_bound correspond to maximum order;
-% by_order and matching diagnostics have an extra final dimension for
-% orders 0:max_order. reason codes are ok, raw_invalid, baseline_zero,
+% by_order and matching diagnostics have an extra final dimension for orders
+% 0:max_order. reason codes are ok, raw_invalid, baseline_zero,
 % denominator_unresolved, uncertain_zero, arithmetic_range, error_budget.
-% Powers use deterministic compensated log-amplitude and phase sums;
-% exact zeros with strictly positive powers are valid if their supplied
-% uncertainty is zero and every denominator is resolved. Complete bath
-% exact-reference bypass belongs to the native ensemble reduction. Native
-% cce.bath_spins is the graph-selected domain; complete_record indexes the
-% corresponding raw record, or is empty if the family is truncated.
+%
+% Powers use deterministic compensated log-amplitude and phase sums; exact
+% zeros with strictly positive powers are valid if their supplied uncertainty
+% is zero and every denominator is resolved.
+%
+% Complete bath exact-reference bypass belongs to the native ensemble
+% reduction. Native cce.bath_spins is the graph-selected domain;
+% complete_record indexes the corresponding raw record, or is empty if the
+% family is truncated.
 %
 % Parameters:
 %
-%   raw - records with cluster_id, time-by-observable value, logical valid,
-%   and nonnegative abs_error_bound.
-%   clusters - ordered subset-closed records from cce_clusters.
+%   raw        - records with cluster_id, time-by-observable value, logical valid,
+%                and nonnegative abs_error_bound.
+%   clusters   - ordered subset-closed records from cce_clusters.
 %   parameters - method; optional reducer=powers|direct (default powers),
-%   zero_policy=mask|error (default mask).
+%                zero_policy=mask|error (default mask).
 %
 % Outputs:
 %
 %   reduced - values, validity/error/reason arrays, by-order results,
-%   cluster/cumulant and conditioning diagnostics.
+%             cluster/cumulant and conditioning diagnostics.
 %
 % Periodic segments use unnormalised raw segment responses: at order n the
 % surviving powers are +1 for length n and -1 for length n-1 (n>1).
@@ -45,9 +50,10 @@
 % Multiplicative convention: F(empty)=1; F(C)=E(C)/E(empty),
 % K(C)=F(C)/product(K(S), nonempty proper S subset C), and
 % E_approx=E(empty)*product(K(C), retained nonempty C).
-% For noise, K(C)=E(C)-E(empty)-sum(K(S), proper nonempty S),
-% and E_approx=E(empty)+sum(K(C)). Masks remain explicit;
-% unresolved denominators are never replaced by epsilon.
+%
+% For noise, K(C)=E(C)-E(empty)-sum(K(S), proper nonempty S), and
+% E_approx=E(empty)+sum(K(C)). Masks remain explicit; unresolved denominators
+% are never replaced by epsilon.
 %
 % See also cce_clusters, clexpn.
 % Reference: https://doi.org/10.1103/PhysRevB.78.085315

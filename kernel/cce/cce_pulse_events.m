@@ -5,14 +5,21 @@
 %
 % Internal service for native acquisition. Each drive structure contains
 % spins, axis, amplitude (rad/s), detuning (rad/s), and duration (seconds).
+%
 % Equal-length row amplitudes/durations describe consecutive rectangular
 % waveform slices. Optional time is the pulse start in seconds, otherwise
 % zero; a matching time row specifies explicit slice starts. A single pulse
-% may instead declare fraction in [0,1]. A drive structure row adds independently
-% phased, timed, and detuned pulses. refocusing is a cell row of physical ideal-pulse descriptors: spins,
-% either integrated Hermitian operator or axis/angle, and time or fraction.
-% train contains name (xy8 or udd), count, axis, and spins. No raw event
-% array, omitted operator angle, or legacy parameter spelling is accepted.
+% may instead declare fraction in [0,1].
+%
+% A drive structure row adds independently phased, timed, and detuned pulses.
+%
+% refocusing is a cell row of physical ideal-pulse descriptors: spins, either
+% integrated Hermitian operator or axis/angle, and time or fraction.
+%
+% train contains name (xy8 or udd), count, axis, and spins.
+%
+% No raw event array, omitted operator angle, or legacy parameter spelling is
+% accepted.
 %
 % Parameters:
 %

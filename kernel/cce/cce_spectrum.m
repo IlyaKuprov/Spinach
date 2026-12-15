@@ -2,33 +2,35 @@
 %
 %               spectrum=cce_spectrum(times,correlation,parameters)
 %
-% times is a strictly increasing seconds column; correlation has one row
-% per time. parameters.spectrum requires convention='exp(+i*omega*t)',
-% sidedness='two-sided'/'one-sided', window='none'/'hann', frequency_grid
-% (angular frequencies rad/s), time_domain='full'/'positive', and
-% weights='trapezoid'/'rectangle'. Positive-time input is extended by
-% C(-t)=conj(C(t)), and therefore asserts stationarity. One-sided output
-% requires a real even correlation and doubles only nonzero frequencies.
-% Evenness and reality are tested using dimensionless residuals separately
-% for each correlation column.
+% Positive-time input is extended by C(-t)=conj(C(t)), and therefore asserts
+% stationarity. One-sided output requires a real even correlation and doubles
+% only nonzero frequencies. Evenness and reality are tested using
+% dimensionless residuals separately for each correlation column.
+%
 % Rectangle uses uniform dt at every sample, suitable for DFT Parseval;
 % trapezoid uses endpoint half weights. No window-power renormalisation.
-% Optional spectrum.modulation is a real column on the ORIGINAL time
-% mesh: filter=|integral y(t)exp(+i*omega*t)dt|^2, in seconds squared.
+%
+% Optional spectrum.modulation is a real column on the ORIGINAL time mesh:
+% filter=|integral y(t)exp(+i*omega*t)dt|^2, in seconds squared.
 %
 % Parameters:
 %
-%   times - time samples in seconds.
-%   correlation - time-by-observable complex correlations.
-%   parameters.spectrum - frequency_grid (rad/s), convention=exp(+i*omega*t),
-%   sidedness=two-sided|one-sided, window=none|hann,
-%   time_domain=full|positive, weights=trapezoid|rectangle; positive-time
-%   extension additionally requires stationary=true.
+%   times       - strictly increasing column of times in seconds
+%   correlation - time-by-observable complex correlations
+%   parameters  - structure with the following fields in spectrum:
+%
+%       frequency_grid - angular frequencies in rad/s
+%       convention     - exp(+i*omega*t)
+%       sidedness      - two-sided or one-sided
+%       window         - none or hann
+%       time_domain    - full or positive
+%       weights        - trapezoid or rectangle
+%       stationary     - must be true for positive-time extension
 %
 % Outputs:
 %
 %   spectrum - angular-frequency grid, transformed values and declared
-%   convention/quadrature metadata.
+%              convention/quadrature metadata.
 %
 % See also noise_correlation.
 %

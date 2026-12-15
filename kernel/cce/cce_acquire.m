@@ -5,29 +5,37 @@
 %
 % parameters.times gives elapsed times in seconds. rho0 and coil are explicit
 % observed-spin matrices, or transition selects preparation and detection.
-% preparation may contain state and detector descriptors. normalized defaults
-% to true for signals. output is signal, observable, or density; density output
-% is the column-vectorised observed density, one row per elapsed time.
+% preparation may contain state and detector descriptors.
+%
+% normalized defaults to true for signals. output is signal, observable, or
+% density; density output is the column-vectorised observed density, one row
+% per elapsed time.
+%
 % Optional aux retains coherent spectral residuals and absolute error bounds.
 % Coherent projected FIDs with an explicit receiver scale the state error
 % estimate by its Hilbert-Schmidt norm and the applied reference divisor.
+%
 % Finite Hilbert controls use segmentwise expm and preserve the original
 % 16*d^3*eps*sum(1+abs(dt)*norm(H,2)) arithmetic bound, including the initial
 % zero-duration interval.
+%
 % Native drive, refocusing, and train declarations are compiled internally.
-% Caller-supplied sequence fields are rejected, including empty arrays.
-% Drift and relaxation remain active during drives; overlapping drives add.
-% Ideal and static-exterior Hilbert segments use cce_segments; pure finite
-% drives retain streamed propagation. Projected drives are unsupported.
+% Caller-supplied sequence fields are rejected, including empty arrays. Drift
+% and relaxation remain active during drives; overlapping drives add. Ideal
+% and static-exterior Hilbert segments use cce_segments; pure finite drives
+% retain streamed propagation. Projected drives are unsupported.
+%
 % H,R,K are conventional angular-frequency generators, or the projected
-% branch pair and dissipator from cce_generators. No pulse or receiver is implicit.
+% branch pair and dissipator from cce_generators. No pulse or receiver is
+% implicit.
 %
 % GKSL relaxation uses stock exponential action and its floating-point
 % estimate 64*eps*n*(1+norm(L,1)*time), scaled by the detector/reference.
 % Finite Liouville drives sum this estimate over their nonzero intervals.
+%
 % Master-equation generators retain dense arithmetic. L=H+1i*R+1i*K.
-% Projected propagation carries a
-% coherence block, not a physical density; density requires generalised CCE.
+% Projected propagation carries a coherence block, not a physical density;
+% density requires generalised CCE.
 %
 % Parameters:
 %

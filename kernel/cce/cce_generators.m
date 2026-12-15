@@ -4,28 +4,37 @@
 %   [H,R,K,spin_system,cache]=cce_generators(spin_system,parameters,cache)
 %
 % spin_system is cce_subsystem output; parameters is a resolved native
-% experiment structure. Conventional generators obey L=H+1i*R+1i*K and
-% exp(-1i*L*t). R is the GKSL dissipator in s^-1; K is zero. Dissipation
-% requires zeeman-liouv, except for projected branches. A projected
-% dissipator acts on an alpha/beta coherence block, not a density. Its
-% swapped branch is S*conj(R)*S', where S transposes the bath indices.
+% experiment structure.
+%
+% Conventional generators obey L=H+1i*R+1i*K and exp(-1i*L*t). R is the GKSL
+% dissipator in s^-1; K is zero. Dissipation requires zeeman-liouv, except
+% for projected branches. A projected dissipator acts on an alpha/beta
+% coherence block, not a density. Its swapped branch is S*conj(R)*S', where S
+% transposes the bath indices.
+%
 % parameters.bath_jumps uses support, operator, and rate; supported spin
 % descriptors are L+, L-, Lx, Ly, and Lz, or explicit ordered matrices.
+%
 % Zero-rate jumps are omitted before closure checks; active split supports
 % and exterior jumps driving a frozen mean field are refused, except that
 % periodic_segments explicitly freezes the exterior and omits exterior jumps.
-% Projected H is the cell pair {left,right} of branch Hamiltonians, R is
-% the dissipator acting on column-vectorised bath coherence, and K is [].
-% cce_evolution takes them as {left,right,R}. A refocusing pulse swaps
-% the two branches and reverses the projected dissipator.
+%
+% Projected H is the cell pair {left,right} of branch Hamiltonians, R is the
+% dissipator acting on column-vectorised bath coherence, and K is [].
+% cce_evolution takes them as {left,right,R}. A refocusing pulse swaps the
+% two branches and reverses the projected dissipator.
+%
 % Conditional midpoint Hahn projection omits the isolated register terms:
 % their two scalar phases cancel exactly between equal swapped intervals.
-% parameters.cce.backend selects auto/direct/stock. The returned spin
-% system carries the generator data in its cce subfield: roundoff_bound,
-% backend, and operators, with projection_leakage and hamiltonian_norm for
-% projected generators. Master-equation cce.generator retains the physical
-% Hamiltonians, spin operators, and included jump pairs for completed
-% raw-task evidence.
+%
+% parameters.cce.backend selects auto/direct/stock. The returned spin system
+% carries the generator data in its cce subfield: roundoff_bound, backend,
+% and operators, with projection_leakage and hamiltonian_norm for projected
+% generators.
+%
+% Master-equation cce.generator retains the physical Hamiltonians, spin
+% operators, and included jump pairs for completed raw-task evidence.
+%
 % cache is [] or the separate exact generator cache returned here.
 %
 % Parameters:

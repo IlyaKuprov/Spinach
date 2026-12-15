@@ -27,14 +27,21 @@
 % Defaults: generalised evolution, clusters joined by retained couplings and
 % observed-spin mediation, mixed product bath density, no mean field,
 % power-counting reduction, and averaging completed expansions.
-% Explicit physical populations, quadrupoles,
-% polarisation, jump directions/rates, and second-order projection are never
-% invented. For closed-system Hilbert Hahn echoes with an energy-level
-% transition and ideal midpoint pi pulse, cce.projection='conditional' explicitly drops register-changing
-% matrix elements instead of requiring invariant observed manifolds.
+%
+% Explicit physical populations, quadrupoles, polarisation, jump
+% directions/rates, and second-order projection are never invented.
+%
+% For closed-system Hilbert Hahn echoes with an energy-level transition and
+% ideal midpoint pi pulse, cce.projection='conditional' explicitly drops
+% register-changing matrix elements instead of requiring invariant observed
+% manifolds.
+%
 % Canonical tensors and declared pump frequencies are not converted.
+%
 % noise.descriptors contains operators, spins, and coefficient; its physical
-% validation and retained-cluster matrix construction belong to noise_correlation.
+% validation and retained-cluster matrix construction belong to
+% noise_correlation.
+%
 % Periodic segments require fixed-order projected free induction, a single
 % cycle, and an explicit static exterior product state. Exterior jumps are
 % omitted in this approximation; active jumps with split support are refused.

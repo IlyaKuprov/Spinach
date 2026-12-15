@@ -4,29 +4,36 @@
 %   [rho0,coil,reference,meta]=cce_observation(spin_system,parameters)
 %
 % Explicit rho0 is an observed-spin density matrix; coil is an observed
-% detector matrix or cell vector. Otherwise preparation is 'transition' (the
-% equal alpha/beta superposition) or a structure with states and spins for
-% cce_state; 'transverse' prepares (identity+2*Lx)/2 for one spin one-half.
-% detection is 'transition' (alpha*beta') or a structure with
-% operators and spins for cce_operator. Descriptor spins are physical IDs.
-% A selected transition supplies the standard preparation/detection only
-% when neither an explicit override nor a descriptor is present. No
-% polarised state is guessed when no transition or preparation is given.
+% detector matrix or cell vector.
+%
+% Otherwise preparation is 'transition' (the equal alpha/beta superposition)
+% or a structure with states and spins for cce_state; 'transverse' prepares
+% (identity+2*Lx)/2 for one spin one-half.
+%
+% detection is 'transition' (alpha*beta') or a structure with operators and
+% spins for cce_operator. Descriptor spins are physical IDs.
+%
+% A selected transition supplies the standard preparation/detection only when
+% neither an explicit override nor a descriptor is present. No polarised
+% state is guessed when no transition or preparation is given.
+%
 % receiver_phase is radians and multiplies the detected signal by
 % exp(-1i*receiver_phase). normalized is explicit logical; default false.
+%
 % reference is the actual initial detected signal before normalisation.
 % meta.normalization_divisor is reference if normalized, otherwise ones;
 % meta.initial_signal always reports the unnormalised initial detection.
 % Nothing in this service divides the state or detector by the reference.
+%
 % Projected output is a column-major bath-coherence block with a trace
 % detector; generalised output follows spin_system.bas.formalism.
 %
 % Parameters:
 %
 %   spin_system - retained subsystem returned by cce_subsystem
-%   parameters     - preparation and detection descriptors, optional observed
-%                    density rho0 and detector coil, receiver_phase in radians,
-%                    and the declared cce.approximation
+%   parameters  - preparation and detection descriptors, optional observed
+%                 density rho0 and detector coil, receiver_phase in radians,
+%                 and the declared cce.approximation
 %
 % Outputs:
 %

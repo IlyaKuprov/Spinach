@@ -96,24 +96,20 @@ beta_factor=spin_system.tols.hbar/(spin_system.tols.kbol*spin_system.rlx.tempera
 % Decide how to proceed
 switch spin_system.bas.formalism
     
-    % Liouville space formalisms
-    case {'sphten-liouv','zeeman-liouv'}
+    case {'sphten-liouv','zeeman-liouv'}  % Liouville space formalisms
 
         % Get the thermodynamic unit state
         switch spin_system.bas.formalism
 
             case 'sphten-liouv'
 
-                % Unit population of T(0,0) state, normalisation is
-                % such because prod(spin_system.comp.mults) can be-
-                % come too large for double precision arithmetic
+                % Use unit T(0,0) population to avoid overflow of the multiplicity product
                 unit=sparse(spin_system.bas.offsets(1:end-1)+1,1,1,...
                             spin_system.bas.offsets(end),1);
 
             case 'zeeman-liouv'
 
-                % Stretched unit matrix, normalisation matched to
-                % the Hilbert space because systems are small
+                % Match Hilbert space normalisation for these small systems
                 blocks=cell(spin_system.bas.nsubst,1);
                 for n=1:spin_system.bas.nsubst
                     block=speye(prod(spin_system.comp.mults(spin_system.chem.parts{n})));
@@ -152,20 +148,25 @@ switch spin_system.bas.formalism
             rho(idx)=spin_system.chem.concs(n)*rho(idx)/dot(unit(idx),rho(idx));
         end
         
-    % Hilbert space
-    case {'zeeman-hilb'}
+    case {'zeeman-hilb'}  % Hilbert space
 
         % Apply the stock trace normalisation independently to each block
         if spin_system.bas.nsubst>1
+
+            % Compute the individual equilibrium blocks before assembly
             blocks=cell(spin_system.bas.nsubst,1);
             for n=1:spin_system.bas.nsubst
+
+                % Restrict the system and Hamiltonian to one substance
                 idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
                 local_system=spin_system; local_system.bas.nsubst=1;
                 local_system.bas.nstates=numel(idx); local_system.bas.offsets=[0;numel(idx)];
                 local_system.chem.concs=spin_system.chem.concs(n);
                 blocks{n}=equilibrium(local_system,I(idx,idx));
+
             end
             rho=blkdiag(blocks{:}); return
+
         end
         
         % Estimate the norm
@@ -183,10 +184,10 @@ switch spin_system.bas.formalism
         % Move to GPU if appropriate
         if ismember('gpu',spin_system.sys.enable), rho=gpuArray(rho); end
             
-        % Carefully square up
+        % Renormalise after each squaring for numerical stability
         if scaling_factor>1
             for n=1:n_squarings
-                rho=rho*rho; rho=rho/trace(rho); % Numerical stability
+                rho=rho*rho; rho=rho/trace(rho);
                 rho=clean_up(spin_system,rho,spin_system.tols.prop_chop);
             end
         end

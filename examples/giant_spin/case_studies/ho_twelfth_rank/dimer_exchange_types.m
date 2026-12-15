@@ -42,13 +42,11 @@ tensors={[0.2 0 0; 0 0.2 0; 0 0 0.2], ...
 colours={[1 0 0],[0 0 1],[0 0.6 0],[1 0.65 0]}; 
 labels=cell(1,8);
 
-% Super-Ohmic bath, lambda^2*I0 of the paper 
-% (lambda=10 cm^-1, I0=1e-10 ps/rad) in rad/s units
+% Super-Ohmic bath in rad/s: lambda^2*I0, lambda=10 cm^-1, I0=1e-10 ps/rad
 parameters.phonon_alpha=2;
 parameters.phonon_i0=1e2*1e-10*1e12*(1e-12)^2*0.1883651568463003^2;
 
-% Sweep: 10 T/ms to 1 T in 10 ns 
-% stairs, output every 10 stairs
+% Sweep: 10 T/ms to 1 T in 10 ns stairs, output every 10 stairs
 parameters.field_prof=@(t) 1e4*t;
 parameters.timestep=1e-8; parameters.nsteps=1e4; parameters.nout=10;
 
@@ -68,15 +66,12 @@ for n=1:4
     spin_system=create(sys,inter);
     spin_system=basis(spin_system,bas);
 
-    % Spin-phonon coupling operator: unit elements 
-    % between adjacent total S_z states, projections 
-    % rounded to exact integers
+    % Spin-phonon coupling: unit elements between adjacent rounded total S_z states
     Sz=full(operator(spin_system,'Lz','E')); 
     msz=round(2*diag(Sz))/2;
     parameters.phonon_x=double(abs(msz-msz.')==1);
 
-    % Observable: total magnetic moment 
-    % along Z in Bohr magnetons
+    % Observable: total magnetic moment along Z in Bohr magnetons
     parameters.coil=-2.0*Sz;
 
     % Run the simulation
@@ -94,8 +89,7 @@ for n=1:4
     end
     answers{n}.obs_eq=m_eq;
 
-    % Equilibrium as a solid line and the sweep as a
-    % dashed line in the colour of the tensor
+    % Equilibrium (solid) and sweep (dashed) in the tensor colour
     plot(answers{n}.field,m_eq,'-','Color',colours{n},'LineWidth',1.5);
     plot(answers{n}.field,answers{n}.obs,'--',...
          'Color',colours{n},'LineWidth',1.5);

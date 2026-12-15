@@ -109,11 +109,17 @@ P=propagator(spin_system,L+parameters.Ga*G{1},parameters.deltat);
 
 % Move to the GPU if necessary
 if ismember('gpu',spin_system.sys.enable)
+
+    % Transfer both propagators, the state, and the coil
     P=gpuArray(P); PL=gpuArray(PL);
     rho=gpuArray(full(rho));
     coil=gpuArray(parameters.coil);
+
 else
+
+    % Keep the state and coil on the CPU
     rho=full(rho); coil=parameters.coil;
+
 end
 
 % Generate loop starts
@@ -129,12 +135,15 @@ fid=zeros([parameters.npoints parameters.nloops],'like',1i);
 % Propagate the system
 report(spin_system,'computing loop bodies...');
 parfor m=1:parameters.nloops %#ok<*PFBNS>
+
+    % Acquire one readout from its precomputed initial state
     rho=rho_stack{m};
     local_fid=zeros(parameters.npoints,1);
     for n=1:parameters.npoints
         local_fid(n)=gather(coil'*rho); rho=P*rho;
     end
     fid(:,m)=local_fid;
+
 end
 report(spin_system,'propagation finished.');
 

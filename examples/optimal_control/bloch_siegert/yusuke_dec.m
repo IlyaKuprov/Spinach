@@ -1,7 +1,7 @@
 % 1H{14N} continuous-wave decoupling at 70 kHz MAS with the Ramsey
 % shift broadening of the 1H line by the inhomogeneous 14N decoupler
 % field: simulated reproduction of Figures 4 and 5a of Nehra, Agar-
-% wal and Nishiyama, Solid State Nucl. Magn. Reson. 137 (2025) 102006
+% wal, and Nishiyama, Solid State Nucl. Magn. Reson. 137 (2025) 102006
 % for the amide 1H-14N pair of N-acetyl-L-alanine. 
 %
 % The residual dipolar splitting and the second-order quadrupolar
@@ -19,7 +19,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 
-function ramsey_shift_14n_decoupling()
+function yusuke_dec()
 
 % Magnet field from the 1H frequency of 599.6 MHz
 sys.magnet=2*pi*599.6e6/spin('1H');

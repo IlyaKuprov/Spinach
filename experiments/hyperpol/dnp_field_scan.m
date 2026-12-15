@@ -42,7 +42,7 @@
 %              the states specified in parameters.coil at each
 %              of the fields supplied
 % 
-% Note: the relaxation superoperator should NOT be thermalized
+% Note: the relaxation superoperator should NOT be thermalised
 %       for this type of calculation. Segmented substance inputs
 %       are not yet supported.
 %

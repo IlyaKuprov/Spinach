@@ -41,8 +41,11 @@ grumble(f0,df0,f1,df1,x);
 % Adapt to input
 if isscalar(f0)&&isscalar(df0)&&...
    isscalar(f1)&&isscalar(df1)&&(~isscalar(x))
+
+    % Replicate endpoint values and derivatives over the evaluation grid
     f0=f0*ones(size(x)); df0=df0*ones(size(x));
     f1=f1*ones(size(x)); df1=df1*ones(size(x));
+
 end
 
 % Preallocate the output

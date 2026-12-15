@@ -89,9 +89,7 @@ result=test_close(result,'shift_iso anisotropy preservation',shift_aniso,orig_an
 
 % Check direct coupling tensor extraction from both storage directions
 spin_system=local_tensor_system();
-spin_system.inter.coupling.matrix=cell(2);
-spin_system.inter.coupling.matrix{1,2}=diag([1 2 3]);
-spin_system.inter.coupling.matrix{2,1}=diag([4 5 6]);
+spin_system.inter.coupling.matrix={2,1,diag([4 5 6]);1,2,diag([1 2 3])};
 result=test_close(result,'get_coupling bidirectional sum',...
                   get_coupling(spin_system,1,2),diag([5 7 9]),1e-15,1e-15,...
                   'coupling tensors stored in both spin orders are summed on extraction');
@@ -117,6 +115,7 @@ end
 % Minimal spin_system for corrfun
 function spin_system=local_corr_system()
 
+% Set the representation and rotational correlation parameters
 spin_system.bas.formalism='sphten-liouv';
 spin_system.bas.basis={[1 0;0 1;1 1;0 0]};
 spin_system.bas.offsets=[0;4]; spin_system.bas.tot_cord={[1;1;2;0]};
@@ -128,11 +127,11 @@ end
 % Minimal spin_system for tensor extractors
 function spin_system=local_tensor_system()
 
+% Set the two-spin tensor data
 spin_system.comp.nspins=2;
 spin_system.comp.isotopes={'1H','13C'};
 spin_system.inter=struct();
 spin_system.tols=struct();
 
 end
-
 

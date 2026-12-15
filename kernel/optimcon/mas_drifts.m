@@ -1,8 +1,8 @@
 % Drift Hamiltonians under magic angle spinning, resolved in rotor
 % phase, for every combination of a two-angle powder grid orienta-
-% tion and an initial rotor phase. The Hamiltonian is taken to se-
-% cond order in the rotating frame of the nucleus, and is held 
-% constant within each rotor phase tick. Syntax:
+% tion and an initial rotor phase. The legacy single frame uses
+% second order; ordered frames use their specified orders. The
+% Hamiltonian is constant within each rotor phase tick. Syntax:
 %
 %              [drifts,weights]=mas_drifts(spin_system,parameters)
 %
@@ -17,8 +17,8 @@
 %                          its fixed second order. Each order is a
 %                          non-negative integer or Inf.
 %
-%    parameters.axis     - spinning axis, a normalised row
-%                          vector with three elements
+%    parameters.axis     - spinning axis direction, a non-zero
+%                          row vector with three elements
 %
 %    parameters.grid     - powder grid name or structure accepted by
 %                          grid_check, with non-negative weights and
@@ -104,12 +104,6 @@ if nargout>1
     weights=repelem(sph_grid.weights(:)/parameters.n_phases,parameters.n_phases);
 end
 
-% Get rotor axis orientation
-[rotor_phi,rotor_theta,~]=cart2sph(parameters.axis(1),...
-                                   parameters.axis(2),...
-                                   parameters.axis(3));
-rotor_theta=pi/2-rotor_theta;
-
 % Rotor phases at tick midpoints
 rotor_phases=2*pi*((1:parameters.n_ticks)-0.5)/parameters.n_ticks;
 
@@ -123,38 +117,16 @@ spin_system.sys.output='hush';
 n_orients=numel(sph_grid.alphas); orient_drifts=cell(1,n_orients);
 parfor n=1:n_orients %#ok<*PFBNS>
 
-    % Preallocate the rotor stack
-    stack=cell(1,parameters.n_ticks);
+    % Anisotropic part at each rotor phase tick
+    aniso=rotor_orient(Q,parameters.axis,[sph_grid.alphas(n) sph_grid.betas(n) ...
+                                          sph_grid.gammas(n)],rotor_phases);
 
     % Loop over rotor phase ticks
+    stack=cell(1,parameters.n_ticks);
     for k=1:parameters.n_ticks
 
-        % Start with the isotropic part
-        stack{k}=H;
-
-        % Loop over spherical ranks
-        for r=1:numel(Q)
-
-            % Compute crystallite orientation
-            D_mol2rot=wigner(r,sph_grid.alphas(n),sph_grid.betas(n),sph_grid.gammas(n));
-
-            % Compute rotor axis tilt
-            D_lab2rot=wigner(r,rotor_phi,rotor_theta,0);
-
-            % Compute rotor rotation
-            D_rotor=wigner(r,0,0,rotor_phases(k));
-
-            % Compose rotations
-            D_comp=D_lab2rot*D_rotor*D_mol2rot;
-
-            % Build the anisotropic part
-            for p=1:(2*r+1)
-                for q=1:(2*r+1)
-                    stack{k}=stack{k}+D_comp(p,q)*Q{r}{p,q};
-                end
-            end
-
-        end
+        % Add the isotropic part
+        stack{k}=H+aniso{k};
 
         % Take the Hermitian part at this rotor tick
         stack{k}=(stack{k}+stack{k}')/2;
@@ -225,8 +197,8 @@ if ~isfield(parameters,'axis')
 end
 if (~isnumeric(parameters.axis))||(~isreal(parameters.axis))||...
    (~isrow(parameters.axis))||(numel(parameters.axis)~=3)||...
-   any(~isfinite(parameters.axis))||(abs(norm(parameters.axis,2)-1)>1e-6)
-    error('parameters.axis must be a normalised row vector with three finite real elements.');
+   any(~isfinite(parameters.axis))||(norm(parameters.axis,2)==0)
+    error('parameters.axis must be a non-zero row vector with three finite real elements.');
 end
 if ~isfield(parameters,'grid')
     error('powder grid must be specified in parameters.grid field.');
@@ -264,5 +236,4 @@ end
 % but not simpler.
 %
 % Albert Einstein
-
 

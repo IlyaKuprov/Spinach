@@ -14,8 +14,7 @@ function plain_nmr()
 % Disable reactions for the static mixture spectrum
 inter.chem.reactions={};
 
-% Equal reacting-species concentrations,
-% unpopulated solvent assumed deuterated
+% Equal reacting-species concentrations with solvent at 0.01
 inter.chem.concs=[1 1 1 1 0.01];
 
 % Magnet field

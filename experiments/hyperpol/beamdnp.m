@@ -67,10 +67,9 @@ contact_curve(1)=hdot(parameters.coil,parameters.rho0);
 % Adapt to the formalism
 switch spin_system.bas.formalism
 
-    % Hilbert space
     case 'zeeman-hilb'
 
-        % Precompute the complete loop propagator
+        % Precompute the complete Hilbert-space loop propagator
         P=propagator(spin_system,L2,parameters.pulse_dur(2))*...
           propagator(spin_system,L1,parameters.pulse_dur(1));
 
@@ -82,10 +81,9 @@ switch spin_system.bas.formalism
 
         end
 
-    % Liouville space
     case {'zeeman-liouv','sphten-liouv'}
 
-        % Precompute individual event propagators
+        % Precompute individual Liouville-space event propagators
         P1=propagator(spin_system,L1,parameters.pulse_dur(1));
         P2=propagator(spin_system,L2,parameters.pulse_dur(2));
 

@@ -18,7 +18,7 @@ function result=test_dac_solvent()
 % Load the shared physical definition
 fprintf('TESTING: Diels-Alder solvent spin preservation\n');
 result=new_test_result('kernel/dac_solvent','Diels-Alder solvent',...
-                      'Acetonitrile retains its three protons and relaxation.');
+                       'Acetonitrile retains its three protons and relaxation.');
 [sys,inter,bas,kin]=dac_reaction();
 result=test_true(result,'thirty protons',numel(sys.isotopes)==30&&...
                  all(strcmp(sys.isotopes,'1H'))&&...
@@ -65,5 +65,4 @@ result=test_true(result,'unexcited solvent',nnz(rho(solvent))==0,...
                  'selecting reacting species excludes solvent magnetisation');
 
 end
-
 

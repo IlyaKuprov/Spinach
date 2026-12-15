@@ -15,7 +15,7 @@ function syn_difluorobutane()
 load('syn_dfb_proton.mat','ch_axis_hz','ch_expt_data',...
                           'me_axis_hz','me_expt_data');
 
-% Normalize the data
+% Normalise the data
 ch_expt_data=-2*ch_expt_data/trapz(ch_axis_hz,ch_expt_data); 
 me_expt_data=-6*me_expt_data/trapz(me_axis_hz,me_expt_data);
 
@@ -29,7 +29,7 @@ guess=[23.95 6.47 0.90 4.36 18.15 47.88 -11.61 13.63 1.7];
 % Get a figure going
 kfigure(); scale_figure([1.0 1.5]);
 
-% Set optimizer options
+% Set optimiser options
 options=optimset('Display','iter','MaxIter',5000,'MaxFunEvals',Inf,...
                  'DiffMinChange',1e-3,'FinDiffType','central');
 
@@ -149,7 +149,7 @@ plot(axis_hz,real(sim_spec),'b-'); hold off; xlim([645 700]); kgrid;
 kxlabel('Frequency, Hz'); klegend({'experiment','simulation'}); drawnow;
 
 % Error functional
-err=norm(real(expt_data)-real(sim_spec))^2;
+err=norm(real(expt_data)-real(sim_spec),2)^2;
 
 end
 

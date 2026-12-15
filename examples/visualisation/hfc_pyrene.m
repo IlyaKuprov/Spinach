@@ -8,7 +8,7 @@ function hfc_pyrene()
 % Read the Gaussian log
 props=gparse('pyrene_cation.log');
 
-% Do the visualization
+% Do the visualisation
 kfigure(); 
 subplot(1,2,1);
 options.style='ellipsoids';

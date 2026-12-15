@@ -15,6 +15,7 @@ Regression test for the ORCA log parser (`oparse`) that runs on the ORCA output 
   - Version detection: `props.orca_version` equals `'4.1.1'`, confirming the parser branch is chosen from the ORCA version banner.
   - g-tensor: `props.g_tensor.matrix(1,1)` is close to `2.0022269` with absolute and relative tolerances `1e-7`, confirming the g-matrix is read from the electronic g-matrix section.
   - Hyperfine: `gauss2mhz(props.hfc.full.matrix{2})` is converted, and `trace(proton_hfc)/3` is close to `-65.1341` with tolerances `1e-4`, confirming the isotropic hyperfine coupling matches the A(iso) printed by ORCA.
+  - The signed xy entries must match the printed electronic g-matrix and raw proton hyperfine matrix to half a unit in their last printed decimal places.
 - Parses the copper porphyrin log (`examples/visualisation/porphyrine.out`, where hyperfine tensors are printed for the protons only) and checks:
   - Skipped nucleus numbering: the atoms with non-empty `props.hfc.full.matrix` entries exactly match the atoms whose symbol is `'H'`, because ORCA numbers printed nuclei from zero and skips the ones it was not asked about.
   - Atom count: `props.natoms == 37`, confirming the coordinate table sets the length of every per-atom output.

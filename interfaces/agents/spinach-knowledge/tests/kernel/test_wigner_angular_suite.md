@@ -29,6 +29,8 @@ Wigner D matrix checks:
 - `wigner(2,0,0,0)` is compared to `eye(5)` (tolerances `1e-14`), because zero Euler angles give the identity Wigner D matrix.
 - For `D=wigner(2,0.2,0.4,0.7)`, the product `D'*D` is compared to `eye(5)` (tolerances `1e-13`), verifying that Wigner D matrices are unitary rotation representations.
 
+The complex rank-two matrix for those nonzero Euler angles is also compared to the ordered product of angular-momentum matrix exponentials, which distinguishes incorrect phases from the specified rotation.
+
 Spherical harmonics checks, evaluated on the angle grids `th=[0 pi/2 pi]` and `ph=[0 pi/3 pi/7]`:
 
 - `spher_harmon(0,0,th,ph)` is compared to `ones(size(th))/sqrt(4*pi)` (tolerances `1e-14`), because `Y_0^0` is the constant `1/sqrt(4*pi)`.

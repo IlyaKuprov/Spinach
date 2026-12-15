@@ -1,6 +1,6 @@
 % Powder magic angle spinning spectrum of a single quadrupolar
 % deuterium nucleus using Floquet theory. Perturbative correcti-
-% ons to the rotationg frame transformation are not applied.
+% ons to the rotating frame transformation are not applied.
 %
 % Calculation time: seconds
 %

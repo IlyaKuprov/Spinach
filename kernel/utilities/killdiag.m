@@ -25,7 +25,7 @@ grumble(spec,brush_dim);
 
 % Loop over the column index
 for n=1:size(spec,2)
-    
+
     % Find the row index
     k=n*size(spec,1)/size(spec,2);
     

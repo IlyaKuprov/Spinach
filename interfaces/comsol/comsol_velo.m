@@ -29,12 +29,18 @@ fid=fopen(file_name,'r');
 
 % Velocity readout count
 while true
+
+    % Find the node count in the header
     next_line=fgetl(fid);
     if contains(next_line,'% Nodes:')
+
+        % Read the count and skip to the data
         nvel=textscan(next_line,'%s %s %f');
         nvel=nvel{3}; fgetl(fid); fgetl(fid);
         fgetl(fid); fgetl(fid); break
+
     end
+
 end
 disp(['found ' num2str(nvel) ' velocity readouts']);
 
@@ -42,9 +48,12 @@ disp(['found ' num2str(nvel) ' velocity readouts']);
 X=nan(nvel,1); Y=nan(nvel,1);
 U=nan(nvel,1); V=nan(nvel,1);
 for n=1:nvel
+
+    % Extract the in-plane coordinates and velocities
     VS=textscan(fgetl(fid),'%f %f %f %f %f');
     X(n)=VS{1}; Y(n)=VS{2};
     U(n)=VS{4}; V(n)=VS{5}; 
+
 end
 
 % Close the file

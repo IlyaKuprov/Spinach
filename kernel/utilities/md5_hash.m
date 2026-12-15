@@ -28,6 +28,8 @@ hashstr=sprintf('%.2x',hashstr);
 
 end
 
+% #NGRUM
+
 % The basic principle of the new education is to be that dunces and
 % idlers must not be made to feel inferior to intelligent and indus-
 % trious pupils. That would be "undemocratic". These differences be-
@@ -40,6 +42,4 @@ end
 % the English already use the phrase - "parity of esteem".
 %
 % C.S. Lewis
-
-% #NGRUM
 

@@ -42,6 +42,7 @@ for n=1:7
         bmrb_lines(n)=sprintf('%d %d GLY %s X %.4f 0 1',...
                               n,resnums(n),labels{n},n+0.125);
     end
+
 end
 writelines(pdb_lines,pdb_file); writelines(bmrb_lines,bmrb_file);
 
@@ -56,6 +57,7 @@ for n=1:7
     for k=1:3
         csa_lines(4*n+2+k)=sprintf('%12.4f %12.4f %12.4f',atom*tensor(k,:));
     end
+
 end
 writelines(csa_lines,csa_file);
 
@@ -81,6 +83,7 @@ for n=1:numel(retained)
     % Compare all nine components including the antisymmetric part
     result=test_close(result,['Gaussian rows ' num2str(n)],inter.zeeman.matrix{n},...
                       retained(n)*tensor,0,0,'serial and all labels identify the tensor, not table order');
+
 end
 
 % Retain BMRB isotropy and imported carbons under each explicit N/H override
@@ -101,6 +104,7 @@ for mode={'tcb','bax','pol'}
                      isequal(overridden.zeeman.matrix([1 2 5 6]),inter.zeeman.matrix([1 2 5 6]))&&...
                      isequal(overridden.zeeman.scalar,inter.zeeman.scalar),...
                      'carbon and non-amide proton tensors and all isotropic shifts are unchanged');
+
 end
 options=rmfield(options,'nh_csa');
 
@@ -156,6 +160,7 @@ for n=1:numel(invalids)
     end
     result=test_true(result,['invalid table ' num2str(n)],caught,...
                      'invalid or missing CSA data cannot silently become guessed tensors');
+
 end
 
 % Reject invalid file options at the input boundary
@@ -167,8 +172,8 @@ for invalid={17,"filename",'',fullfile(work_dir,'absent.txt')}
                   'caught=contains(exception.message,''options.csa_file''); end']); %#ok<NASGU>
     result=test_true(result,'invalid file option',caught,...
                      'csa_file must be a non-empty character row vector naming an existing file');
-end
 
 end
 
+end
 

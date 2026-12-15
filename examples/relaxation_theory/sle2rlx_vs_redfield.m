@@ -19,7 +19,7 @@ function sle2rlx_vs_redfield()
 % Nitroxide radical
 options.no_xyz=1;
 [sys,inter]=g2spinach(gparse('../standard_systems/nitroxide.log'),...
-                           {{'E','E'},{'N','14N'}},[0 0],options);
+                      {'E','N'},[0 0],options);
 sys.magnet=3.5;
 sys.tols.prox_cutoff=4.0;
 
@@ -115,8 +115,8 @@ end
 
 % Prints a normalised matrix element of both superoperators
 function disp_element(label,bra,ket,R_rf,R_sle)
-el_rf=(bra'*R_rf*ket)/(norm(bra)*norm(ket));
-el_sle=(bra'*R_sle*ket)/(norm(bra)*norm(ket));
+el_rf=(bra'*R_rf*ket)/(norm(bra,2)*norm(ket,2));
+el_sle=(bra'*R_sle*ket)/(norm(bra,2)*norm(ket,2));
 fprintf('%-26s Redfield %+.6e%+.6ei  SLE %+.6e%+.6ei\n',...
         label,real(el_rf),imag(el_rf),real(el_sle),imag(el_sle));
 end

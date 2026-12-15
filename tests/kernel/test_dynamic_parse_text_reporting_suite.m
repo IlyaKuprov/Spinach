@@ -23,7 +23,7 @@ result=new_test_result('kernel/dynamic_parse_text_reporting_suite',...
                        'deterministic parsing and silent reporting helpers must preserve documented text and metadata semantics.');
 
 % Build a small spin-system descriptor for parsing helpers
-spin_system=local_parse_spin_system();
+spin_system=parse_spin_system();
 
 % Check isotope and spin-label parsing into single-spin opspecs
 [opspecs,coeffs]=human2opspec(spin_system,'Lz','nuclei');
@@ -76,8 +76,8 @@ result=test_true(result,'polinfo shape output',contains(info_text,'polyadic [2x2
 
 end
 
-
-function spin_system=local_parse_spin_system()
+% Set up the parser and reporting fixture
+function spin_system=parse_spin_system()
 
 % Create quiet system output settings
 spin_system.sys.output='hush';
@@ -94,5 +94,4 @@ spin_system.comp.mults=[2 2 2];
 spin_system.inter.coordinates={[0 0 0],[1 0 0],[0 1 0]};
 
 end
-
 

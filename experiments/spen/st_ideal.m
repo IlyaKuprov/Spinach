@@ -60,7 +60,7 @@ rho=step(spin_system,L,rho,(parameters.delta_big-parameters.delta_sml)/2);
 % Evolve under the second gradient
 rho=evolution(spin_system,L+parameters.g_amp*G{1},[],rho,parameters.delta_sml,1,'final');
 
-% Intensity is the first point in the FID
+% Intensity is the magnitude of the first point in the FID
 inten=abs(parameters.coil'*rho);
 
 end

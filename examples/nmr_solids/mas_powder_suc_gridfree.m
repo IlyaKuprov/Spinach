@@ -1,6 +1,6 @@
 % 13C MAS spectrum of sucrose powder (assuming decoupling of 1H),
 % computed using the grid-free Fokker-Planck MAS formalism. Che-
-% mical shielding tensors, J-couplings and coordinates are esti-
+% mical shielding tensors, J-couplings, and coordinates are esti-
 % mated with DFT. A polyadic representation of the evolution ge-
 % nerator is used, further particulars here:
 %
@@ -15,7 +15,8 @@ function mas_powder_suc_gridfree()
 
 % Spin system properties (PCM DFT calculation)
 [sys,inter]=g2spinach(gparse('../standard_systems/sucrose.log'),...
-                                        {{'C','13C'}},182.1,[]);        
+                      {'C'},182.1,[]);
+
 % Magnet field
 sys.magnet=14.1;
 

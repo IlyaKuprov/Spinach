@@ -55,6 +55,8 @@ zlim([-1.1 +1.1]); hold on;
 
 % Plot the tessera
 for k=1:numel(vorn)
+
+    % Choose a uniform or cell-specific face colour
     if ischar(c)
 
         % Colour by the name
@@ -68,6 +70,7 @@ for k=1:numel(vorn)
               vorn{k}(3,:),c(k),'FaceAlpha',1);
 
     end
+
 end
 
 % Residual cosmetics

@@ -134,6 +134,7 @@ catch
     caught=true;
 end
 
+% Record whether the invalid shape was rejected
 result=test_true(result,'row vector rejection',caught,...
                  'row vectors are not valid Spinach state vectors');
 

@@ -65,7 +65,7 @@ initial=step(spin_system,K0,rho0,-1);
 trajectory=evolution(spin_system,F,[],initial,timestep,nsteps,'trajectory');
 signal=zeros(numel(times),3); signal(:,1)=reference(:,2);
 signal(:,3)=real(evolution(spin_system,F,coil,rho0,timestep,nsteps,...
-                          'observable'))/normalisation;
+                           'observable'))/normalisation;
 
 % Apply endpoint kicks through step and read observables through hdot
 for n=1:numel(times)
@@ -91,5 +91,4 @@ legend('Full FVV','No kicks','Period boundaries','Location','southoutside',...
        'Orientation','horizontal');
 
 end
-
 

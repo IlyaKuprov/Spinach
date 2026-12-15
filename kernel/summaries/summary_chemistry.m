@@ -29,12 +29,16 @@ end
 
 % Report explicit reaction records and their closures
 for n=1:numel(spin_system.chem.reactions)
+
+    % Resolve the reaction rate for printing
     reaction=spin_system.chem.reactions{n};
     if isa(reaction.rate,'function_handle')
         rate_text=func2str(reaction.rate);
     else
         rate_text=num2str(reaction.rate);
     end
+
+    % Report the reaction and its spin correspondence
     report(spin_system,['reaction ' num2str(n) ': [' num2str(reaction.reactants)...
                        '] -> [' num2str(reaction.products) '], rate ' rate_text...
                        ', closure ' reaction.closure]);
@@ -46,6 +50,7 @@ for n=1:numel(spin_system.chem.reactions)
             report(spin_system,'selector: user product superoperator pair');
         end
     end
+
 end
 
 end

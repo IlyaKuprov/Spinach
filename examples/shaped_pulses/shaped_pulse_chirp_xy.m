@@ -54,7 +54,7 @@ K=kinetics(spin_system);
 Lx=operator(spin_system,'Lx','1H');
 Ly=operator(spin_system,'Ly','1H');
 
-% Chirp waveform in amplitude-frequency coordinates
+% Chirp waveform in Cartesian coordinates
 [Cx,Cy,durs]=chirp_pulse(500,0.1,2000,20,'wurst-adaptive');
 
 % Soft pulse

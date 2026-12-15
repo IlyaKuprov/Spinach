@@ -28,6 +28,8 @@ report(spin_system,'============================================================
 report(spin_system,'#    Spin  2S+1                      Matrix                      Tr/3         norm[rank1]  norm[rank2] ');
 report(spin_system,'-------------------------------------------------------------------------------------------------------');
 for n=1:spin_system.comp.nspins
+
+    % Skip spins without a Zeeman matrix
     if ~isempty(spin_system.inter.zeeman.matrix{n})
         
         % Get the isotropic part
@@ -55,6 +57,7 @@ for n=1:spin_system.comp.nspins
         if n<spin_system.comp.nspins, report(spin_system,' '); end
         
     end
+
 end
 report(spin_system,'=======================================================================================================');
 

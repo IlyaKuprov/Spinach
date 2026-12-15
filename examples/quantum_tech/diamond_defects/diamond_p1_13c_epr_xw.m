@@ -7,11 +7,11 @@
 
 function diamond_p1_13c_epr_xw()
 
-% Set P1 model parameters.
+% Set P1 model parameters
 p1_params.orientation='111';
 p1_params.nitrogen='14N';
 
-% Build the spin system.
+% Build the spin system
 [sys,inter]=diamond_p1_13c(p1_params);
 
 % Field sweep
@@ -69,3 +69,4 @@ ktitle('13C-enriched P1 W-band EPR');
 xlim tight; ylim padded; kgrid;
 
 end
+

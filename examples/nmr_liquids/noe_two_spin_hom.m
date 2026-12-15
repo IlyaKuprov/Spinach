@@ -1,4 +1,4 @@
-% Nuclear overhauser effect in a homonuclear two-spin system in
+% Nuclear Overhauser effect in a homonuclear two-spin system in
 % the long correlation time case.
 %
 % Calculation time: seconds
@@ -42,14 +42,14 @@ rho_eq=equilibrium(spin_system,hamiltonian(assume(spin_system,'labframe'),'left'
 
 % Start in a state with one spin inverted
 Lz1=state(spin_system,{'Lz'},{1});
-rho=rho_eq-2*Lz1*(Lz1'*rho_eq)/norm(Lz1)^2;
+rho=rho_eq-2*Lz1*(Lz1'*rho_eq)/norm(Lz1,2)^2;
 
 % Compute the evolution trajectory
 coil=[coil_state(spin_system,{'Lz'},{1})...
       coil_state(spin_system,{'Lz'},{2})];
 answer=evolution(spin_system,1i*R,coil,rho,1e-2,1000,'multichannel');
 
-% Plot the longitudinal magnetization
+% Plot the longitudinal magnetisation
 kfigure(); plot(linspace(0,10,1001),answer);
 kxlabel('time, seconds'); kgrid;
 kylabel('$S_{\rm{Z}}$ expectation value');

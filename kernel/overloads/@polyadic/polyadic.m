@@ -164,4 +164,3 @@ end
 %
 % Times Higher Education Magazine, 26 Oct 2017
 
-

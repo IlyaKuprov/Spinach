@@ -59,21 +59,32 @@ t=min(t,col_dim);
 % Starting matrix
 X=ones(col_dim,t);
 if t>1
+
+    % Draw random sign vectors after the first column
     for col_idx=2:t
         X(:,col_idx)=2*randi([0 1],col_dim,1)-1;
     end
+
+    % Check for parallel starting vectors
     for col_idx=1:t
+
+        % Compare with all other columns
         sign_pool=X(:,[1:(col_idx-1) (col_idx+1):t]);
         ntries=0;
         while any(abs(sign_pool'*X(:,col_idx))==col_dim)
+
+            % Resample a column parallel to another starting vector
             X(:,col_idx)=2*randi([0 1],col_dim,1)-1;
             sign_pool=X(:,[1:(col_idx-1) (col_idx+1):t]);
             ntries=ntries+1;
             if ntries>100
                 break
             end
+
         end
+
     end
+
 end
 X=X/col_dim;
 
@@ -108,23 +119,37 @@ for k=1:(itmax+1)
 
     % Remove redundant sign probes in the real case
     if isreal(A)
+
+        % Stop if the sign probes repeat the previous set
         if all(any(abs(S_old'*S)==row_dim,1))
             n=est_old; return
         end
+
+        % Check for redundant columns in the new block
         if t>1
+
+            % Consider each sign vector in turn
             for col_idx=1:t
+
+                % Compare with the other current and all previous sign vectors
                 sign_pool=[S(:,[1:(col_idx-1) (col_idx+1):t]) S_old];
                 ntries=0;
                 while any(abs(sign_pool'*S(:,col_idx))==row_dim)
+
+                    % Resample a sign vector parallel to one already used
                     S(:,col_idx)=2*randi([0 1],row_dim,1)-1;
                     sign_pool=[S(:,[1:(col_idx-1) (col_idx+1):t]) S_old];
                     ntries=ntries+1;
                     if ntries>100
                         n=est_old; return
                     end
+
                 end
+
             end
+
         end
+
     end
 
     % Adjoint products with the phase matrix

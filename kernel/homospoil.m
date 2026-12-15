@@ -46,17 +46,23 @@ grumble(spin_system,rho,zqc_flag);
 
 % In Hilbert space, only keep the diagonal
 if strcmp(spin_system.bas.formalism,'zeeman-hilb')
+
+    % Keep only the diagonal of the density matrix
     dim=size(rho,1); rhod=diag(rho);
     rho=spdiags(rhod,0,dim,dim); return;
+
 end
 
 % In Zeeman basis of Liouville space, keep the spin-space diagonal of every folded block
 if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+
+    % Identify the spin-space diagonal in every spatial block
     spn_dim=spin_system.bas.offsets(end); spc_dim=numel(rho)/spn_dim;
     problem_dims=size(rho); rho=reshape(rho,[spn_dim spc_dim]);
     hdim=sqrt(spn_dim); offdiag_mask=true(spn_dim,1);
     offdiag_mask(1:(hdim+1):spn_dim)=false;
     rho(offdiag_mask,:)=0; rho=reshape(rho,problem_dims); return;
+
 end
 
 % Store dimension statistics

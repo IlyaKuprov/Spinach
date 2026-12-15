@@ -41,12 +41,12 @@ spin_system=basis(spin_system,bas);
 % Relaxation superoperator
 R=relaxation(spin_system);
 
-% Action on longitudinal magnetization
-Sz=state(spin_system,{'Lz'},{1}); Sz=Sz/norm(Sz);
+% Action on longitudinal magnetisation
+Sz=state(spin_system,{'Lz'},{1}); Sz=Sz/norm(Sz,2);
 report(spin_system,['<Sz|R|Sz> matrix element: ' num2str(Sz'*R*Sz)]);
 
 % Action on a singlet state
-S=singlet(spin_system,1,2); S=S/norm(S);
+S=singlet(spin_system,1,2); S=S/norm(S,2);
 report(spin_system,['<singlet|R|singlet> matrix element: ' num2str(S'*R*S)]);
 
 end

@@ -35,6 +35,8 @@ methods={'IME','dibari'}; angles=[0.3 0.7 0.2];
 
 % Include the uncoupled limit and a sign reversal of the scalar coupling
 for coupling=[100 -100 0]
+
+    % Construct the coupled system and its unit state
     inter.coupling.scalar{1,2}=coupling;
     spin_system=test_spin_system(sys,inter,bas);
     unit=unit_state(spin_system);
@@ -43,6 +45,8 @@ for coupling=[100 -100 0]
     % Test the isotropic call without an orientation argument
     R=relaxation(spin_system); rho_eq=equilibrium(spin_system,H);
     for n=1:numel(methods)
+
+        % Build the thermal reference for the equilibrium prescription
         spin_system.rlx.equilibrium=methods{n};
         if strcmp(methods{n},'IME')
             ref_thermal=thermalize(spin_system,R,[],[],rho_eq,'IME');
@@ -52,6 +56,7 @@ for coupling=[100 -100 0]
         observed=relaxation(spin_system);
         result=test_close(result,['isotropic ' methods{n}],observed,ref_thermal,1e-8,1e-12,...
                           'the isotropic call must also thermalise the total exactly once');
+
     end
     spin_system.rlx.equilibrium='zero';
 
@@ -69,6 +74,8 @@ for coupling=[100 -100 0]
 
     % Preserve each supported spherical-tensor retention policy
     for k=1:numel(keep_modes)
+
+        % Match the retained relaxation terms in both systems
         spin_system.rlx.keep=keep_modes{k};
         reference.rlx.keep=keep_modes{k};
         spin_system.rlx.equilibrium='zero';
@@ -81,6 +88,8 @@ for coupling=[100 -100 0]
 
         % Compare both thermalisation methods to the once-only reference
         for n=1:numel(methods)
+
+            % Compute the thermal state for this equilibrium model
             spin_system.rlx.equilibrium=methods{n};
             if strcmp(methods{n},'IME')
                 ref_thermal=thermalize(spin_system,R,[],[],rho_eq,'IME');
@@ -99,8 +108,11 @@ for coupling=[100 -100 0]
                               'the laboratory-frame thermal equilibrium must be stationary');
             result=test_close(result,['trace ' label],unit'*observed,0*unit',1e-8,0,...
                               'thermalisation must preserve the trace functional');
+
         end
+
     end
+
 end
 
 % Add a spectator cavity with independently specified mode dissipation
@@ -113,12 +125,16 @@ mode_rates=[0 3;2 0;2 3;0 0]; methods={'zero','IME','dibari'};
 
 % Include the zero-coupling limit where SRSK must add nothing
 for coupling=[100 0]
+
+    % Set the coupling for the mode dissipation checks
     inter.coupling.scalar{1,2}=coupling;
     spin_system=test_spin_system(sys,inter,bas);
     unit=unit_state(spin_system);
 
     % Distinguish unital dephasing from non-unital amplitude damping
     for k=1:size(mode_rates,1)
+
+        % Select the damping and dephasing rates independently
         spin_system.inter.modes.damp(3)=mode_rates(k,1);
         spin_system.inter.modes.dephase(3)=mode_rates(k,2);
         mode_diss=rlx_modes(spin_system);
@@ -126,18 +142,26 @@ for coupling=[100 0]
         result=test_close(result,['mode trace ' label],unit'*mode_diss,0*unit',1e-10,0,...
                           'each original-temperature mode dissipator must preserve trace');
         if mode_rates(k,1)>0
-            result=test_true(result,['non-unital ' label],norm(mode_diss*unit)>1,...
+
+            % Verify that damping moves the unit state
+            result=test_true(result,['non-unital ' label],norm(mode_diss*unit,2)>1,...
                              'amplitude damping must not annihilate the identity');
             cold=spin_system; cold.rlx.temperature=0;
             result=test_true(result,['temperature ' label],norm(mode_diss-rlx_modes(cold),'fro')>1,...
                              'the finite-temperature mode bath must retain its thermal occupation');
+
         else
+
+            % Verify that pure dephasing preserves the unit state
             result=test_close(result,['unital ' label],mode_diss*unit,0*unit,1e-10,0,...
                               'pure dephasing and zero dissipation must annihilate the identity');
+
         end
 
         % Compare with spin thermalisation followed by one mode dissipator
         for n=1:numel(methods)
+
+            % Remove mode damping and dephasing from the reference
             spin_system.rlx.equilibrium=methods{n};
             reference=spin_system;
             reference.inter.modes.damp(:)=0;
@@ -159,10 +183,12 @@ for coupling=[100 0]
             reference.rlx.r2_rates={1+rate_trans,1e5,0};
             result=test_close(result,['no SRSK ' tag],observed,relaxation(reference),1e-8,1e-12,...
                               'analytically augmented spin rates must give the same spin-boson generator');
+
         end
+
     end
-end
 
 end
 
+end
 

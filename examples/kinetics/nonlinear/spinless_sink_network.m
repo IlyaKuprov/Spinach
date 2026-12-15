@@ -42,4 +42,3 @@ kxlabel('time, seconds'); kylabel('proton polarisation');
 
 end
 
-

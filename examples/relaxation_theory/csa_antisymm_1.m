@@ -37,7 +37,7 @@ R2Sp=-(Lp'*R*Lp)/(Lp'*Lp);
 
 % Textbook relaxation rates
 [R1Book,R2Book]=rlx_csa(sys.magnet,sys.isotopes{1},...
-                inter.zeeman.matrix{1},inter.tau_c{1});
+                        inter.zeeman.matrix{1},inter.tau_c{1});
 
 % Summary
 disp(['R1 rate, Spinach:  ' num2str(R1Sp)]);

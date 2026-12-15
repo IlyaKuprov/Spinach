@@ -41,7 +41,7 @@ else
     error('incorrect call syntax.');
 end
 
-% Check for infinities
+% Check for dimensions exceeding intmax
 if any(cellfun(@(x)any(x(:)>intmax),varargout))
     error('tensor train dimensions exceed Matlab''s intmax.');
 end

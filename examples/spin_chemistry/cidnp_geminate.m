@@ -10,7 +10,7 @@ function cidnp_geminate()
 
 % System specification
 sys.magnet=14.1;
-sys.isotopes ={'E','E','1H'};
+sys.isotopes={'E','E','1H'};
 inter.zeeman.scalar={2.0023 2.0024 1.0};
 inter.coupling.scalar=cell(3,3);
 inter.coupling.scalar{2,3}=1e7;

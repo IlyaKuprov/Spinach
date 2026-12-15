@@ -71,4 +71,3 @@ result=test_close(result,'oriented equilibrium branch',rho_orient,rho_direct,1e-
 
 end
 
-

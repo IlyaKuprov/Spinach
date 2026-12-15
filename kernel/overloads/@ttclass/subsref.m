@@ -21,10 +21,10 @@
 
 function answer=subsref(ttrain,reference)
 
+% Distinguish field access from matrix indexing
 switch reference(1).type
     
-    % Methods and properties
-    case '.'
+    case '.'  % Methods and properties
         
         % Return the output requested
         switch reference(1).subs 
@@ -38,35 +38,46 @@ switch reference(1).type
             otherwise,        error(['unknown field reference ',reference(1).subs]);
         end
     
-    % Matrix element extraction
-    case '()'
+    case '()'  % Matrix element extraction
         
         % Start with zero
         answer=0;
         
         % Convert indices
         if numel(reference(1).subs)~=2
+
+            % Require both a row and a column
             error('exactly two indices required to evaluate tt(j,k) element');
+
         elseif isscalar(reference(1).subs{1})&&isscalar(reference(1).subs{2})
+
+            % Convert logical indices to numeric subscripts
             siz=sizes(ttrain);
             row_ind=reference(1).subs{1}; col_ind=reference(1).subs{2};
             if islogical(row_ind), row_ind=double(row_ind); end
             if islogical(col_ind), col_ind=double(col_ind); end
+
+            % Resolve the row and column into core indices
             grumble(row_ind,col_ind,siz);
             ind=ttclass_ind2sub(siz(:,1),row_ind);
             jnd=ttclass_ind2sub(siz(:,2),col_ind);
+
         else
+
+            % Reject non-scalar subscripts
             error('advanced indexing is not implemented for tensor trains.');
+
         end
         
         % Multiply up the tensor train
         [ncores,ntrains]=size(ttrain.cores);
         for n=1:ntrains
-            x=ttrain.cores{ncores,n}(:,ind(ncores),jnd(ncores),:);
-            for k=(ncores-1):(-1):1
-                x=ttrain.cores{k,n}(:,ind(k),jnd(k),:)*x;
+            x=1;
+            for k=ncores:-1:1
+                slice=ttrain.cores{k,n}(:,ind(k),jnd(k),:);
+                x=reshape(slice,size(slice,1),size(slice,4))*x;
             end
-            answer=answer+ttrain.coeff(n)*x(1,1);
+            answer=answer+ttrain.coeff(n)*x;
         end
         
     otherwise

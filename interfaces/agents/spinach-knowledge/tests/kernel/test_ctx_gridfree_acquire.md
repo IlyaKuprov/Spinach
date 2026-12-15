@@ -32,6 +32,8 @@ Three checks are then performed:
 2. **Zero-time signal**: `fid(1)` is compared against `fid_zero = parameters.coil'*parameters.rho0` with absolute and relative tolerances of `1e-12`, verifying that SLE-space projection preserves the initial coil overlap.
 3. **Finite FID**: `all(isfinite(fid(:)))` is checked, ensuring short grid-free propagation produces no NaN or Inf values.
 
+- A separate callback checks the preparation and detection vectors in the isotropic spatial block.
+
 ## Inputs and outputs
 
 ```matlab

@@ -47,7 +47,7 @@ spin_system=basis(spin_system,bas);
 % Simulation
 fid=liquid(spin_system,@endor_cw,parameters,'esr');
 
-% Crude apodization
+% Crude apodisation
 fid=apodisation(spin_system,fid-mean(fid),{{'kaiser',20}});
 
 % Fourier transform

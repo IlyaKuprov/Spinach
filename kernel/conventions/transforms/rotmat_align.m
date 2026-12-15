@@ -45,6 +45,8 @@ cos_ang=dot(v_from,v_to);
 
 % Handle parallel and anti-parallel vectors
 if axis_norm<align_tol
+
+    % Distinguish parallel from antiparallel vectors
     if cos_ang>0
 
         % Return identity when no rotation is needed
@@ -62,6 +64,7 @@ if axis_norm<align_tol
         sin_ang=0; cos_ang=-1;
 
     end
+
 else
 
     % Use the axis norm as the sine of the rotation angle

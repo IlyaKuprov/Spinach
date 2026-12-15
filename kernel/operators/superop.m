@@ -45,12 +45,17 @@ active_spins=find(opspec);
 
 % For unit operator use a shortcut
 if isempty(active_spins)
+
+    % Extract the unit operator triplets
     A=unit_oper(spin_system); 
     [rows,cols,vals]=find(A);
     A=[rows cols vals];
+
+    % Account for cancellation or doubling of the two actions
     if strcmp(side,'comm'), A=[1 1 0]; end
     if strcmp(side,'acomm'), A(:,3)=2*A(:,3); end
     return;
+
 end
 
 % Locate the hosting block and translate global spin indices
@@ -116,11 +121,16 @@ end
 
 % Remove cancelling product paths before matching the many-spin basis
 if ismember(side,{'comm','acomm'})
+
+    % Determine the parity of the coupled tensor ranks
     ranks_from=floor(sqrt(from)); ranks_to=floor(sqrt(to));
     rank_oper=sum(floor(sqrt(opspec(active_spins))));
     odd_paths=mod(rank_oper+sum(ranks_from,2)+sum(ranks_to,2),2)==1;
+
+    % Keep odd paths for commutators and even paths for anticommutators
     if strcmp(side,'comm'), keep=odd_paths; else, keep=~odd_paths; end
     from=from(keep,:); to=to(keep,:); coeff=2*coeff(keep);
+
 end
 
 % Lift the basis columns corresponding to the relevant spins
@@ -128,8 +138,11 @@ basis_cols=spin_system.bas.basis{subst}(:,local_spins);
 
 % For commutation superoperators remove commuting paths
 if ismember(side,{'leftofcomm','rightofcomm'})
+
+    % Discard transitions to or from the unit operator on the active spins
     kill_mask=(sum(from,2)==0)|(sum(to,2)==0);
     from(kill_mask,:)=[]; to(kill_mask,:)=[]; coeff(kill_mask,:)=[];
+
 end
 
 % Get the index array going
@@ -170,11 +183,11 @@ for n=1:size(from,1)
         else
         
             % Match full transition targets against cached destination row hashes
-            [does_it_go_anywhere,where_it_goes_if_it_does]=hash_ismember(source_subsp,...
-                spin_system.bas.row_hash{subst}(destin_subsp_idx,:));
-            A{n}=[source_subsp_idx(does_it_go_anywhere)                           ...
-                  destin_subsp_idx(where_it_goes_if_it_does(does_it_go_anywhere)) ...
-                  coeff(n)*ones(nnz(does_it_go_anywhere),1)];
+            [matched,dest_idx]=hash_ismember(source_subsp,...
+                                             spin_system.bas.row_hash{subst}(destin_subsp_idx,:));
+            A{n}=[source_subsp_idx(matched)           ...
+                  destin_subsp_idx(dest_idx(matched)) ...
+                  coeff(n)*ones(nnz(matched),1)];
         
         end
         
@@ -220,5 +233,4 @@ end
 % absolute.
 %
 % Ayn Rand
-
 

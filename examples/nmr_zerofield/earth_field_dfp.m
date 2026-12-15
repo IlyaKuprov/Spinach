@@ -45,7 +45,6 @@ bas.approximation={'none'};
 
 % Relaxation theory
 inter.relaxation={'t1_t2'};
-
 inter.rlx_keep='diagonal';
 inter.equilibrium='zero';
 
@@ -94,6 +93,7 @@ for n=1:numel(R_14N)
                         parameters.sweep,...
                         parameters.zerofill);
     
+    % Stack the normalised spectra
     plot(axis_hz,spectrum-n/3); xlim([2303 2322]);
     kxlabel('Frequency, Hz'); set(gca,'YTick',{}); 
     kgrid; hold on; drawnow;

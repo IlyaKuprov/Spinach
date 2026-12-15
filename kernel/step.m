@@ -1,5 +1,6 @@
 % Propagation step function. Computes the action by a matrix exponential 
-% without compuing that exponential. Supports one-, two-, and three-point
+% without computing that exponential, except for small density matrices.
+% Supports one-, two-, and three-point
 % product quadratures. Syntax:
 %
 %                   rho=step(spin_system,L,rho,time_step)
@@ -96,6 +97,7 @@ end
 expm_times_vec=ismember(spin_system.bas.formalism,{'sphten-liouv',...
                                                    'zeeman-liouv',...
                                                    'zeeman-wavef'});
+
 % expm(A)*rho*expm(-A)
 if ~expm_times_vec
     
@@ -155,10 +157,10 @@ if ~expm_times_vec
             % Warn user if too many substeps are needed
             report(spin_system,['WARNING: ' num2str(nsteps)...
                                 ' substeps required, consider using evolution() here.']);
+
         end
 
-        % Check if we have a matrix or
-        % a cell array of matrices
+        % Check if we have a matrix or a cell array of matrices
         if isnumeric(rho)
 
             % Encapsulate into a cell array
@@ -203,8 +205,7 @@ if ~expm_times_vec
 
     end
 
-% expm(A)*rho
-else
+else  % expm(A)*rho
 
     % Make sure state is full
     if issparse(rho), rho=full(rho); end
@@ -240,6 +241,7 @@ else
         % Warn user if too many substeps are needed
         report(spin_system,['WARNING: ' num2str(nsteps)...
                             ' substeps required, consider using evolution() here.']);
+
     end
 
     % Decide if parallelisation would be beneficial 
@@ -339,6 +341,7 @@ for n=1:nsteps
     % Loop until convergence
     while nnz(abs(next_term)>tol)>0
         
+        % Build the next Taylor term for the chosen quadrature
         if isnumeric(L)
             
             % Centre point piecewise-constant propagator

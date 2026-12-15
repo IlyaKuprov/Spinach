@@ -69,4 +69,3 @@ result=test_close(result,'svd_shrink reconstruction',vec*cov',diag([4 1 0]),1e-1
 
 end
 
-

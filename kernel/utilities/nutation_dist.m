@@ -178,6 +178,8 @@ for candidate=[line_phase -line_phase]
     % Alternate phase estimation and non-negative Tikhonov fitting
     phase=candidate;
     for n=1:4
+
+        % Fit non-negative weights and update the signal phase
         rotated=real(conj(phase)*signal);
         trial_weights=lsqnonneg(lsq_mat,[rotated;zero_pen],options);
         predicted=kernel*trial_weights;
@@ -187,6 +189,7 @@ for candidate=[line_phase -line_phase]
         else
             phase=candidate;
         end
+
     end
 
     % Keep the better of the two phase branches

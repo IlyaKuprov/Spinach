@@ -48,9 +48,10 @@ grumble(group_name);
 
 % Do the necessary
 switch group_name
-    
+
     case 'S2'
 
+        % Permutations of two objects
         group.name='S2 permutation group (Abelian)';
         group.order=2;
         group.nclasses=2;
@@ -64,6 +65,7 @@ switch group_name
                             
     case 'S3'
 
+        % Permutations of three objects
         group.name='S3 permutation group (non-Abelian)';
         group.order=6;
         group.nclasses=3;
@@ -79,6 +81,7 @@ switch group_name
 
     case 'S4'
 
+        % Permutations of four objects
         group.name='S4 permutation group (non-Abelian)';
         group.order=24;
         group.nclasses=5;
@@ -97,7 +100,8 @@ switch group_name
                                 3 -1  0  1 -1];
 
     case 'S4A'
-          
+
+        % Largest Abelian subgroup of S4
         group.name='Largest Abelian subgroup of S4 permutation group';
         group.order=4;
         group.nclasses=4;
@@ -115,6 +119,7 @@ switch group_name
 
     case 'S5'
 
+        % Permutations of five objects
         group.name='S5 permutation group (non-Abelian)';
         group.order=120;
         group.nclasses=7;
@@ -156,6 +161,7 @@ switch group_name
 
     case 'S6'
 
+        % Permutations of six objects
         group.name='S6 permutation group (non-Abelian)';
         group.order=720;
         group.nclasses=11;
@@ -251,6 +257,7 @@ switch group_name
 
     case 'S6A'
 
+        % Largest Abelian subgroup of S6 with real characters
         group.name='Largest real-valued-character Abelian subgroup of S6 permutation group';
         group.order=8;
         group.nclasses=8;
@@ -276,6 +283,7 @@ switch group_name
 
     case 'S8A'
 
+        % Largest Abelian subgroup of S8 with real characters
         group.name='Largest real-valued-character Abelian subgroup of S8 permutation group';
         group.order=16;
         group.nclasses=16;
@@ -316,7 +324,7 @@ switch group_name
                                 1 -1 -1  1 -1  1  1 -1 -1  1  1 -1  1 -1 -1  1];
                                             
     otherwise
-        
+
         % Complain and bomb out
         error(['permutation group ' group_name ' is not available.']);
         

@@ -283,23 +283,14 @@ end
 
         % Highlight the active button
         switch step_name
-
             case 'GHz'
-
                 set(button_ghz,'FontWeight','bold');
-
             case 'MHz'
-
                 set(button_mhz,'FontWeight','bold');
-
             case 'kHz'
-
                 set(button_khz,'FontWeight','bold');
-
             case 'Hz'
-
                 set(button_hz,'FontWeight','bold');
-
         end
 
     end
@@ -312,15 +303,10 @@ end
 
         % Highlight the active button
         switch plot_mode
-
             case 'phase'
-
                 set(button_phase,'FontWeight','bold');
-
             case 'frequency'
-
                 set(button_freq,'FontWeight','bold');
-
         end
 
     end
@@ -375,31 +361,39 @@ end
                     legend_text='unwrapped phase';
                 end
 
+                % Update the displayed phase trace
                 set(plot_line,'XData',time_grid,...
                               'YData',plot_phase);
                 if (~strcmp(shown_mode,'phase'))||...
                    (shown_wrapped~=phase_wrapped)
+
+                    % Refresh the phase axis label and wrapping legend
                     set(ylabel_handle,'String','phase, rad');
                     delete(legend_handle);
                     legend_handle=klegend(axis_handle,plot_line,...
                                           {legend_text},...
                                           'Location','Best');
                     shown_mode='phase'; shown_wrapped=phase_wrapped;
+
                 end
 
             case 'frequency'
 
+                % Evaluate instantaneous frequency at interval midpoints
                 freq_grid=(time_grid(1:(end-1))+time_grid(2:end))/2;
                 inst_frq=diff(pulse_phase)./(2*pi*diff(time_grid));
                 set(plot_line,'XData',freq_grid,...
                               'YData',inst_frq);
                 if ~strcmp(shown_mode,'frequency')
+
+                    % Replace the phase labels with frequency labels
                     set(ylabel_handle,'String','instantaneous frequency, Hz');
                     delete(legend_handle);
                     legend_handle=klegend(axis_handle,plot_line,...
                                           {'instantaneous frequency'},...
                                           'Location','Best');
                     shown_mode='frequency';
+
                 end
 
         end

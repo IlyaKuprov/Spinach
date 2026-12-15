@@ -14,15 +14,15 @@
 
 function options=test_options(varargin)
 
+% Check consistency
+grumble(varargin);
+
 % Set defaults
 options.pattern='';
 options.verbose=false;
 options.stop_on_fail=false;
 
 % Parse name-value pairs
-if mod(numel(varargin),2)~=0
-    error('options must be supplied as name-value pairs.');
-end
 for n=1:2:numel(varargin)
     switch varargin{n}
         case 'pattern'
@@ -59,4 +59,13 @@ for n=1:2:numel(varargin)
             error(['unknown option: ' varargin{n}]);
     end
 end
+
 end
+
+% Consistency enforcement
+function grumble(option_list)
+if mod(numel(option_list),2)~=0
+    error('options must be supplied as name-value pairs.');
+end
+end
+

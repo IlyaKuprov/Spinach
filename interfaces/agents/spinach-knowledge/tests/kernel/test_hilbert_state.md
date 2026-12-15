@@ -17,7 +17,7 @@ Regression test for Hilbert-space state generation. It verifies that `state()` m
   - `bas.formalism = 'zeeman-hilb'`
   - `bas.approximation = 'none'`
   - the system is produced by `test_spin_system(sys, inter, bas)`.
-- Obtains textbook spin-half reference matrices from `pauli(2)`.
+- Defines the textbook spin-half reference matrices independently in the ordered Zeeman basis.
 - Runs three closeness checks with `test_close`, each using absolute and relative tolerances of `1e-15`:
   - `'Lz state'`: `state(spin_system,'Lz',1)` against `S.z`, described as the longitudinal magnetisation density matrix.
   - `'Lx state'`: `state(spin_system,'Lx',1)` against `S.x`, described as the transverse in-phase density matrix.

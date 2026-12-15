@@ -1,3 +1,4 @@
+% Test: kernel/srsk_form | SRSK formalism restriction
 % Tests SRSK formalism restrictions and supported source relaxation. Syntax:
 %
 %                         result=test_srsk_form()
@@ -33,7 +34,11 @@ spin_z=test_spin_system(sys,inter,bas);
 retentions={'labframe','secular','diagonal'};
 equilibria={'zero','IME','dibari'};
 for n=1:numel(retentions)
+
+    % Exercise the equilibrium choices under each retention policy
     for k=1:numel(equilibria)
+
+        % Set the retention and equilibrium policies under test
         spin_z.rlx.keep=retentions{n};
         spin_z.rlx.equilibrium=equilibria{k};
         message='';
@@ -46,7 +51,9 @@ for n=1:numel(retentions)
                          contains(message,'SRSK')&&contains(message,'not implemented')&&...
                          contains(message,'zeeman-liouv'),...
                          'unsupported SRSK must be refused before constructing relaxation terms');
+
     end
+
 end
 
 % Keep the SRSK refusal specific even when extended T1/T2 is requested
@@ -89,5 +96,4 @@ result=test_close(result,'Spherical transverse SRSK',R*rho_p,-r2_add*rho_p,...
                   1e-10,1e-10,'the supported nitrogen source adds the Abragam transverse rate');
 
 end
-
 

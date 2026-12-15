@@ -1,3 +1,4 @@
+% Test: kernel/cce_lunghi_fixtures | CCE Lunghi fixtures
 % Validate externally supplied reduced Lunghi two-proton fixtures. Syntax:
 %
 %                    result=test_cce_lunghi_fixtures()
@@ -46,6 +47,9 @@ for case_id=1:2
     sys.output='hush';
     sys.disable={'hygiene'};
     sys.parallel={'local',1};
+    sys.tols.cce_atol=1e-8;
+    sys.tols.cce_rtol=1e-8;
+    sys.tols.cce_mem=2^28;
     inter.zeeman.matrix=repmat({zeros(3)},1,4);
     inter.coupling.matrix=cell(4);
     ss=create(sys,inter);
@@ -71,18 +75,24 @@ for case_id=1:2
     end
     d=input.center.D_kHz(1);
     e=input.center.D_kHz(2);
-    ss.inter.coupling.matrix{1,1}=2*pi*1000*diag([-d/3+e -d/3-e 2*d/3]);
-    ss.inter.coupling.matrix{1,2}=2*pi*1000*input.center.A_kHz.';
+    ss=cce_test_write(ss,[1 1],2*pi*1000*diag([-d/3+e -d/3-e 2*d/3]));
+    ss=cce_test_write(ss,[1 2],2*pi*1000*input.center.A_kHz.');
 
     % Construct source-convention point dipoles independently of the CCE builder
     for j=1:4
+
+        % Enumerate the distinct pairs involving bath sites
         for k=max(j+1,3):4
+
+            % Construct the dipolar tensor from the pair displacement
             r=xyz(j,:)-xyz(k,:);
-            distance=norm(r);
+            distance=norm(r,2);
             tensor=1.05457172*(eye(3)-3*(r.'*r)/distance^2)/distance^3;
             tensor=gyros{j}*tensor*gyros{k};
-            ss.inter.coupling.matrix{j,k}=1000*tensor.';
+            ss=cce_test_write(ss,[j k],1000*tensor.');
+
         end
+
     end
 
     % Derive the selected observed-spin eigenstates and selective Hahn rotation
@@ -93,16 +103,14 @@ for case_id=1:2
     p.cce.order=2;
     p.orientation=[0 0 0];
     p.cce.interaction_cutoff=Inf;
-    p.cce.graph=struct('mode','complete','score','coupling_norm');
     p.cce.meanfield='none';
-    p.cce.bath_state.mode='mixed_product';
     p.times=input.compute.times_ms(:).'*1e-3;
-    p.cce.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^28);
     p.transition.spins=p.observed;
     p.transition.alpha=eye(observed_dim,1);
     p.transition.beta=circshift(p.transition.alpha,1);
-    model=cce_compile(ss,p,'labframe');
-    [hamiltonian,~]=cce_hamiltonian(model,[],struct());
+    model_p=cce_options(ss,p,@cce_compile,'labframe');
+    model=cce_compile(ss,model_p,'labframe');
+    [hamiltonian,~]=cce_hamiltonian(model,model_p,[],struct());
     states=jsondecode(fileread(fullfile(states_folder,[name '_states.json'])));
     a=states.alpha_real+1i*states.alpha_imag;
     b=states.beta_real+1i*states.beta_imag;
@@ -114,8 +122,8 @@ for case_id=1:2
     result=test_close(result,[name ' observed source Hamiltonian'],...
                       full(hamiltonian)/(2*pi*1000)/matrix_scale,source.Hc/matrix_scale,1e-10,0,...
                       'Explicit kHz to rad/s boundary and observed Hilbert ordering.');
-    residual=max(norm(hamiltonian*a-a*(a'*hamiltonian*a)),...
-                 norm(hamiltonian*b-b*(b'*hamiltonian*b)))/norm(hamiltonian,'fro');
+    residual=max(norm(hamiltonian*a-a*(a'*hamiltonian*a),2),...
+                 norm(hamiltonian*b-b*(b'*hamiltonian*b),2))/norm(hamiltonian,'fro');
     result=test_true(result,[name ' exported eigenstates'],residual<100*eps,...
                      'Explicit source eigenvector phases define initial state and selected-transition axes.');
     p.transition.alpha=a;
@@ -125,7 +133,7 @@ for case_id=1:2
     actual=clexpn(ss,@hahn_echo,p,'labframe');
 
     % Separate the stored source pulse from the unitary Spinach selective pulse
-    [full_hamiltonian,~]=cce_hamiltonian(model,[3 4],struct());
+    [full_hamiltonian,~]=cce_hamiltonian(model,model_p,[3 4],struct());
 
     % Permute bath-first PyCCE ordering into the observed-first native basis
     permutation=reshape(1:4*observed_dim,observed_dim,4).';
@@ -147,6 +155,8 @@ for case_id=1:2
     source=zeros(numel(p.times),1);
     independent=source;
     for k=1:numel(p.times)
+
+        % Propagate both halves of the echo about the source pulse
         free=expm(-1i*full(full_hamiltonian)*p.times(k)/2);
         evolution=free*source_pulse*free;
         density=evolution*initial*evolution';
@@ -156,6 +166,7 @@ for case_id=1:2
         density=evolution*initial*evolution';
         reduced=partial_trace(density,observed_dim);
         independent(k)=2*a'*reduced*b;
+
     end
     reference=expected(:,2)+1i*expected(:,3);
     errors(case_id)=max(abs(source-reference));
@@ -165,6 +176,7 @@ for case_id=1:2
                       'Spinach uses exp(-i pi sigma_x/2), retaining spectator levels.');
     result=test_true(result,[name ' distinct pulse semantics'],norm(source_pulse'*source_pulse-eye(4*observed_dim),'fro')>1,...
                      'Do not equate the source fixture pulse with a full unitary.');
+
 end
 disp(struct('VOTPP_error',errors(1),'Cumnt_error',errors(2)));
 
@@ -180,5 +192,4 @@ for k=1:4
 end
 
 end
-
 

@@ -1,7 +1,7 @@
 % Converts angle-axis rotation parameters to a direction
 % cosine matrix in the active convention, matching the one
 % used by euler2dcm.m function. Angle should be in radians,
-% axis is normalized by the function. Syntax:
+% axis is normalised by the function. Syntax:
 %
 %              dcm=anax2dcm(rot_axis,rot_angle)
 %
@@ -34,7 +34,7 @@ function dcm=anax2dcm(rot_axis,rot_angle)
 % Check consistency
 grumble(rot_axis,rot_angle);
 
-% Normalize the axis
+% Normalise the axis
 rot_axis=rot_axis(:)/norm(rot_axis(:),2);
 
 % Compute the DCM

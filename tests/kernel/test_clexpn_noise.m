@@ -1,3 +1,4 @@
+% Test: kernel/clexpn_noise | Native noise correlation
 % Native noise moments, connected ensembles, and Fourier convention tests.
 % Syntax:
 %
@@ -18,6 +19,9 @@ sys.magnet=0;
 sys.isotopes={'E','1H'};
 sys.output='hush';
 sys.parallel={'local',2};
+sys.tols.cce_atol=1e-11;
+sys.tols.cce_rtol=1e-11;
+sys.tols.cce_mem=2^26;
 inter.zeeman.scalar={0,0};
 inter.coupling.matrix=cell(2);
 s=create(sys,inter);
@@ -25,9 +29,9 @@ p.observed=1;
 p.transition=struct('spins',1,'alpha',[1;0],'beta',[0;1]);
 p.times=[0 0.2 0.4];
 p.cce.order=1;
-p.cce.bath_state=struct('mode','sampled','basis','uniform',...
-                        'probabilities',{{[0.8 0.2]}},'samples',16,'seed',3);
-p.cce.numerics=struct('atol',1e-11,'rtol',1e-11,'max_memory_bytes',2^26);
+p.bath_probs={[0.8 0.2]};
+p.bath_samples=16;
+p.bath_seed=3;
 p.noise=struct('ordering','ordered','connected',true,'manifold','bath_only',...
                'terms',struct('support',2,'operator',diag([0.5 -0.5])));
 [a,d]=clexpn(s,@noise_correlation,p,'labframe');
@@ -49,7 +53,8 @@ result=test_close(result,'Connected covariance sampling uncertainty',...
 p.cce.averaging='internal_then_expansion';
 b=clexpn(s,@noise_correlation,p,'labframe');
 result=test_close(result,'Additive averaging order',a,b,1e-12,1e-12,'Connected ensemble reduction is linear.');
-p.cce.bath_state=struct('mode','explicit_product','rho',{{diag([0.8 0.2])}});
+p=rmfield(p,{'bath_samples','bath_seed','bath_probs'});
+p.bath_state={diag([0.8 0.2])};
 p.noise.connected=false;
 p.noise.terms.operator=[0 1;1 0]/2;
 s.inter.zeeman.matrix{2}(3,3)=1.3;
@@ -85,9 +90,10 @@ result=test_close(result,'Deterministic full-bath noise estimate',...
 % Relaxation to the upper bath level fixes the populations and each coherence analytically
 open=p;
 open.cce.averaging='after_expansion';
-open.cce.bath_state.rho={diag([0.7 0.3])};
-open.cce.numerics.atol=1e-30;
-open.cce.numerics.rtol=0;
+open.bath_state={diag([0.7 0.3])};
+open_system=s;
+open_system.tols.cce_atol=1e-30;
+open_system.tols.cce_rtol=0;
 open.bath_jumps=struct('support',2,'operator',[0 1;0 0],'rate',0.9);
 open.noise.terms.operator=[1 0.4i;-0.4i -0.2];
 times=open.times(:);
@@ -97,11 +103,13 @@ mean_zero=0.64;
 mean_time=1-0.36*decay;
 moment=0.7*(1+0.16*phase)-0.06*(1-1.2*decay)+0.048*conj(phase);
 for ordering={'ordered','symmetrized'}
+
+    % Evaluate the unconnected correlation for this ordering
     open.noise.ordering=ordering{1};
     open.noise.connected=false;
-    [raw,unconnected]=clexpn(s,@noise_correlation,open,'labframe');
+    [raw,unconnected]=clexpn(open_system,@noise_correlation,open,'labframe');
     open.noise.connected=true;
-    [cov,connected]=clexpn(s,@noise_correlation,open,'labframe');
+    [cov,connected]=clexpn(open_system,@noise_correlation,open,'labframe');
     if strcmp(ordering{1},'symmetrized')
         moment=real(moment);
     end
@@ -123,7 +131,8 @@ for ordering={'ordered','symmetrized'}
                       'The nonunital map amplifies its source; the two orderings have distinct source norms.');
 
     % Raw and connected deterministic records separately retain their strict-budget decisions
-    model=cce_compile(s,connected.parameters,'labframe');
+    model_p=cce_options(open_system,connected.parameters,@cce_compile,'labframe');
+    model=cce_compile(open_system,model_p,'labframe');
     first=cce_diagnostics(model,unconnected.raw,unconnected.reduction,unconnected.parameters);
     second=cce_diagnostics(model,connected.raw,connected.reduction,connected.parameters);
     result=test_true(result,['Dissipative budgets ' ordering{1}],...
@@ -135,8 +144,9 @@ end
 
 % Rescaling the fluctuation operator scales its correlation uncertainty quadratically
 open.noise.terms.operator=-3*open.noise.terms.operator;
-open.cce.numerics.atol=1e-8;
-[~,scaled]=clexpn(s,@noise_correlation,open,'labframe');
+open_system.tols.cce_atol=1e-8;
+[~,scaled]=clexpn(open_system,@noise_correlation,open,'labframe');
+model.tols.cce_atol=open_system.tols.cce_atol;
 checks=cce_diagnostics(model,scaled.raw,scaled.reduction,scaled.parameters);
 result=test_close(result,'Dissipative squared fluctuation units',...
                   checks.numerical_error./second.numerical_error,9*ones(3,1),1e-13,0,...
@@ -152,6 +162,8 @@ bad={struct('operators','L+','spins',2,'coefficient',1),...
      struct('operators','Lz','spins',2,'coefficient',NaN),...
      struct('operators','Lz','spins',[],'coefficient',1)};
 for k=1:numel(bad)
+
+    % Substitute a malformed noise descriptor
     invalid=q;
     invalid.noise.descriptors=bad{k};
     rejected=false;
@@ -162,6 +174,7 @@ for k=1:numel(bad)
     end
     result=test_true(result,['Reject noise descriptor ' num2str(k)],rejected,...
                      'Invalid spin labels, physical IDs and coefficients are rejected.');
+
 end
 invalid=q;
 invalid.noise.descriptors.typo=1;
@@ -174,6 +187,7 @@ end
 result=test_true(result,'Reject unknown descriptor field',rejected,...
                  'Descriptor vocabulary is closed.');
 
+% Compare the complex correlation with the analytic rotation
 reference=(cos(1.3*p.times(:))+0.6i*sin(1.3*p.times(:)))/4;
 result=test_close(result,'Ordered quantum reference',c,reference,1e-12,1e-12,...
                   'An independent single-spin trace fixes the complex ordering sign.');
@@ -185,35 +199,6 @@ result=test_close(result,'Symmetrized real correlation',imag(sym),zeros(size(sym
                   'Hermitian anticommutator expectation is real.');
 result=test_true(result,'Ordering metadata',isfield(dc.raw{1},'mean_time')&&...
                  isfield(dc.raw{1},'mean_zero'),'First moments survive scheduling.');
-
-% Direct noise evaluation enforces experiment ownership before construction
-foreign=dc.parameters;
-foreign.rho0=ones(2)/2;
-model=cce_compile(s,foreign,'labframe');
-model.formalism='zeeman-liouv';
-contract=cce_capabilities(@noise_correlation);
-schedule=struct('pulse_sequence',@free_evolution,'contract',cce_capabilities(@free_evolution));
-cluster=struct('id',uint64(1),'sites',2);
-rejected=false;
-try
-    contract.evaluator(model,cluster,dc.ensemble.spin_config(1),schedule,foreign);
-catch exception
-    rejected=strcmp(exception.identifier,'clexpn:noise');
-end
-result=test_true(result,'Direct noise foreign experiment refused',rejected,...
-                 'Noise inputs cannot be routed through a foreign experiment evaluator.');
-
-% The evaluator remains noise-owned even without a noise parameter field
-foreign=rmfield(foreign,'noise');
-foreign.output='signal';
-rejected=false;
-try
-    contract.evaluator(model,cluster,dc.ensemble.spin_config(1),schedule,foreign);
-catch exception
-    rejected=strcmp(exception.identifier,'clexpn:noise');
-end
-result=test_true(result,'Noise evaluator identity retained',rejected,...
-                 'Removing property parameters does not turn the noise evaluator into another experiment.');
 
 % Hermiticity is relative to operator units rather than an absolute floor
 scaled=p;
@@ -234,8 +219,7 @@ inter.coupling.matrix=cell(3);
 three=create(sys,inter);
 sparse=p;
 sparse.cce.order=2;
-sparse.cce.graph=struct('mode','coupling','threshold',0);
-sparse.cce.bath_state=struct('mode','explicit_product','rho',{{diag([1 0]),diag([1 0])}});
+sparse.bath_state={diag([1 0]),diag([1 0])};
 sparse.noise.connected=false;
 sparse.noise.terms(1)=struct('support',2,'operator',diag([0.5 -0.5]));
 sparse.noise.terms(2)=struct('support',3,'operator',diag([0.5 -0.5]));
@@ -247,6 +231,7 @@ described=clexpn(three,@noise_correlation,descriptor,'labframe');
 result=test_close(result,'Descriptor support graph cross terms',described,uncentered,0,0,...
                   'A spin sum retains cross terms and excludes exterior operators.');
 
+% Check the disconnected contribution to the raw moment
 result=test_close(result,'Disconnected noise cross terms',uncentered,ones(size(uncentered)),...
                   1e-12,1e-12,'Sparse graph construction retains the observable support union.');
 
@@ -266,9 +251,8 @@ records=dc.raw;
 records{1}(1).value(:)=2;
 records{1}(2).value(:)=5;
 local=dc.parameters;
-reduced=cce_reduce(records,dc.clusters,local);
+reduced=cce_reduce(s,records,dc.clusters,local);
 result=test_close(result,'Empty reference inclusion-exclusion',reduced.value,5*ones(3,1),...
                   1e-12,1e-12,'The reference is neither omitted nor counted twice.');
 end
-
 

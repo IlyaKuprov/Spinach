@@ -16,7 +16,7 @@
 
 function A=complex(A)
 
-% Inflate element by element
+% Convert each cell entry to complex form
 for n=1:numel(A)
     A{n}=complex(A{n});
 end

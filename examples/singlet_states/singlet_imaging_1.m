@@ -72,68 +72,68 @@ parameters.diff=[3.6e-6 0 0; 0 0 0; 0 0 0];
     % Create a pulse sequence in the imaging context
     function traj=tube_flow(spin_system,parameters,H,R,K,G,F)
         
-        % Compose Liouvillian
-        L=H+F+1i*R+1i*K;
+    % Compose Liouvillian
+    L=H+F+1i*R+1i*K;
         
-        % Get pulse operators
-        Lx=operator(spin_system,'Lx',parameters.spins{1});
-        Ly=operator(spin_system,'Ly',parameters.spins{1});
-        Lx=kron(speye(prod(parameters.npts)),Lx);
-        Ly=kron(speye(prod(parameters.npts)),Ly);
+    % Get pulse operators
+    Lx=operator(spin_system,'Lx',parameters.spins{1});
+    Ly=operator(spin_system,'Ly',parameters.spins{1});
+    Lx=kron(speye(prod(parameters.npts)),Lx);
+    Ly=kron(speye(prod(parameters.npts)),Ly);
 
-        % Pulse phase
-        rf_phi=pi/2;
+    % Pulse phase
+    rf_phi=pi/2;
 
-        % Number of steps in the pulse
-        pulse_nsteps=25;
+    % Number of steps in the pulse
+    pulse_nsteps=25;
 
-        % Overall pulse duration
-        pulse_time=2e-3;
+    % Overall pulse duration
+    pulse_time=2e-3;
 
-        % Pulse frequency
-        pulse_frq=2000;
+    % Pulse frequency
+    pulse_frq=2000;
 
-        % Pulse amplitude table
-        rf_amp_list=2*pi*100*pulse_shape('gaussian',pulse_nsteps);
+    % Pulse amplitude table
+    rf_amp_list=2*pi*100*pulse_shape('gaussian',pulse_nsteps);
 
-        % Pulse block duration table
-        rf_dur_list=(pulse_time/pulse_nsteps)*ones(1,pulse_nsteps);
+    % Pulse block duration table
+    rf_dur_list=(pulse_time/pulse_nsteps)*ones(1,pulse_nsteps);
 
-        % Gradient amplitude
-        grad_amp=6e-3; % T/m
+    % Gradient amplitude
+    grad_amp=6e-3; % T/m
 
-        % Apply a pulse at a specific frequency under Gx
-        rho=shaped_pulse_af(spin_system,L+grad_amp*G{1},Lx,Ly,parameters.rho0,...
-                            pulse_frq*ones(1,pulse_nsteps),rf_amp_list,rf_dur_list,...
-                            rf_phi,2,'expv');
+    % Apply a pulse at a specific frequency under Gx
+    rho=shaped_pulse_af(spin_system,L+grad_amp*G{1},Lx,Ly,parameters.rho0,...
+                        pulse_frq*ones(1,pulse_nsteps),rf_amp_list,rf_dur_list,...
+                        rf_phi,2,'expv');
 
-        % Keep magnetisation
-        rho_magn=rho;
+    % Keep magnetisation
+    rho_magn=rho;
         
-        % M2S parameters
-        J=55; delta_v=6;
-        t=1/(4*sqrt(J^2+delta_v^2));
-        m1=floor(pi*J/(2*delta_v));
-        if mod(m1,2)~=0, m1=m1+1; end
+    % M2S parameters
+    J=55; delta_v=6;
+    t=1/(4*sqrt(J^2+delta_v^2));
+    m1=floor(pi*J/(2*delta_v));
+    if mod(m1,2)~=0, m1=m1+1; end
         
-        % M2S sequence
-        for k=1:m1
-            rho=step(spin_system,H,rho,t);
-            rho=step(spin_system,Lx,rho,pi);
-            rho=step(spin_system,H,rho,t);
-        end
-        rho=step(spin_system,Lx,rho,pi/2);
+    % M2S sequence
+    for k=1:m1
         rho=step(spin_system,H,rho,t);
-        for k=1:m1/2
-            rho=step(spin_system,H,rho,t);
-            rho=step(spin_system,Lx,rho,pi);
-            rho=step(spin_system,H,rho,t);
-        end
-        rho_sing=-step(spin_system,H,rho,t);
+        rho=step(spin_system,Lx,rho,pi);
+        rho=step(spin_system,H,rho,t);
+    end
+    rho=step(spin_system,Lx,rho,pi/2);
+    rho=step(spin_system,H,rho,t);
+    for k=1:m1/2
+        rho=step(spin_system,H,rho,t);
+        rho=step(spin_system,Lx,rho,pi);
+        rho=step(spin_system,H,rho,t);
+    end
+    rho_sing=-step(spin_system,H,rho,t);
         
-        % Free evolution
-        traj{1}=evolution(spin_system,L,[],rho_sing,0.01,100,'trajectory');
-        traj{2}=evolution(spin_system,L,[],rho_magn,0.01,100,'trajectory');
+    % Free evolution
+    traj{1}=evolution(spin_system,L,[],rho_sing,0.01,100,'trajectory');
+    traj{2}=evolution(spin_system,L,[],rho_magn,0.01,100,'trajectory');
         
     end
 
@@ -147,13 +147,20 @@ coil_magn=coil_state(spin_system,'L+','all');
 % Show the movie
 kfigure();
 for n=1:100
+
+    % Reconstruct both tube images at the current time
     tube_sing=fpl2phan(traj{1}(:,n),coil_sing,parameters.npts);
     tube_magn=fpl2phan(traj{2}(:,n),coil_magn,parameters.npts);
+
+    % Show the singlet and transverse magnetisation side by side
     subplot(1,2,1); imagesc(real(tube_sing),25*[-2e-3 6e-3]/2); 
     kcolourbar; ktitle('singlet state'); kxlabel('mm');
     subplot(1,2,2); imagesc(real(tube_magn),25*[-2e-3 6e-3]); 
     kcolourbar; ktitle('transv. magn.'); kxlabel('mm');
+
+    % Advance the animation
     drawnow; pause(0.01);
+
 end
 
 end

@@ -1,3 +1,4 @@
+% Test: kernel/overload_arithmetic_suite | Cheap overload arithmetic
 % Tests cheap overload arithmetic for cell, struct, RCV, and polyadic classes. Syntax:
 %
 %                    result=test_overload_arithmetic_suite()
@@ -151,5 +152,4 @@ result=test_close(result,'polyadic kron matrix',full(kron(polyadic({{P1}}),P2)),
                   'polyadic kron appends matrix cores without opening the product');
 
 end
-
 

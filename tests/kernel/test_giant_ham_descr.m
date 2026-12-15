@@ -1,3 +1,4 @@
+% Test: kernel/giant_ham_descr | Giant spin Hamiltonian descriptor
 % Tests the giant spin Hamiltonian descriptor route. Syntax:
 %
 %                    result=test_giant_ham_descr()
@@ -28,7 +29,6 @@ result=local_case(result,'labframe','strong',[0.41 0.29 0.13]);
 result=local_case(result,'deer-zz','secular',[0.17 0.39 0.51]);
 
 end
-
 
 % Checks one giant spin Hamiltonian assumption
 function result=local_case(result,assumption,strength,euler_angles)
@@ -68,7 +68,6 @@ result=test_close(result,['giant spin Hamiltonian ' strength],H_obs,H_ref,...
                   'descriptor assembly must match direct spherical-tensor assembly');
 
 end
-
 
 % Builds a direct spherical-tensor giant spin Hamiltonian reference
 function H_ref=local_ref(spin_system,euler_angles)
@@ -120,15 +119,16 @@ for n=1:spin_system.comp.nspins
                 % Move to the next term
                 continue
 
+            otherwise
+
+                % Reject an unrecognised interaction strength
+                error('unknown giant spin strength.');
+
         end
 
     end
 
 end
 
-% Match orientation.m Hermitisation
-H_ref=(H_ref+H_ref')/2;
-
 end
-
 

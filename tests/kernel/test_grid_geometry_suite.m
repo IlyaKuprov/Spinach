@@ -1,3 +1,4 @@
+% Test: kernel/grid_geometry_suite | Grid and spherical geometry helpers
 % Tests grid and spherical geometry helpers. Syntax:
 %
 %                    result=test_grid_geometry_suite()
@@ -7,7 +8,7 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks spherical arc and area formulae, Gauss-Legendre exactness,
-% polar-grid structure, spherical quadrature weights, Voronoi solid angles,
+% polar-grid structure, triangular-grid antipodal symmetry, spherical quadrature weights, Voronoi solid angles,
 % grid products, SHREWD weights, and seeded repulsion-grid invariants.
 %
 % ilya.kuprov@weizmann.ac.il
@@ -106,6 +107,8 @@ result=test_close(result,'grid_trian zero alphas',alps,zeros(size(alps)),1e-15,1
                   'triangular grids are two-angle grids with zero alpha angles');
 result=test_close(result,'grid_trian unit vectors',sqrt(sum(xyz.^2,2)),ones(numel(bets),1),1e-14,1e-14,...
                   'triangular grid angles must describe unit vectors');
+result=test_close(result,'grid_trian centroid',mean(xyz,1),zeros(1,3),1e-14,0,...
+                  'antipodal pairs in the full triangular grid have zero mean');
 
 % Check convex hull facets and directed edge list on a tetrahedron
 xyz_tet=[1 1 -1 -1;1 -1 1 -1;1 -1 -1 1];
@@ -174,5 +177,4 @@ result=test_close(result,'repulsion unit vectors',sqrt(sum(xyz.^2,2)),ones(5,1),
                   'repulsion grid angles must describe points on a unit sphere');
 
 end
-
 

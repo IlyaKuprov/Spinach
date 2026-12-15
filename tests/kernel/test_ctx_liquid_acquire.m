@@ -1,3 +1,4 @@
+% Test: kernel/ctx_liquid_acquire | Liquid context acquire path
 % Tests the liquid context against the direct acquire path. Syntax:
 %
 %                    result=test_ctx_liquid_acquire()
@@ -58,5 +59,4 @@ result=test_close(result,'liquid context FID',fid_ctx,fid_ref,1e-12,1e-12,...
                   'liquid() should reproduce direct acquire() for the same offset Liouvillian');
 
 end
-
 

@@ -12,6 +12,7 @@ Checks the following named assertions in the source:
 
 - `C7 contract check`.
 - `C7 numerical check`.
+- The reported fit times must match exactly the samples in the requested inclusive interval, and the confidence limits must bracket the fitted amplitude, time constant, and exponent.
 
 The test uses `new_test_result`, `test_true` and/or `test_close`; numerical tolerances and independent reference calculations are defined in the linked source.
 
@@ -32,7 +33,6 @@ result=test_cce_analysis()
 ## References
 
 - [Source file on GitHub](https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_cce_analysis.m)
-- [Test manifest](https://github.com/IlyaKuprov/Spinach/blob/main/tests/lib/test_manifest.m)
 
 Native parameter structures preserve fitted amplitude, time constant and exponent bitwise. A misspelled analysis option is rejected by the local analysis contract.
 

@@ -1,3 +1,4 @@
+% Test: kernel/cce_analysis | CCE decay diagnostics
 % Declared-window envelope fitting and invalid-data diagnostics. Syntax:
 %
 %                    result=test_cce_analysis()
@@ -5,6 +6,9 @@
 % Outputs:
 %
 %     result - scalar Spinach regression-test result structure
+%
+% The fitted times must match the requested interval, and each pair of
+% confidence bounds must bracket its fitted parameter.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -25,6 +29,18 @@ result=test_close(result,'C7 numerical check',[a.fit.amplitude a.fit.time_consta
                   1e-7,1e-7,'Synthetic stretched exponential parameters.');
 result=test_true(result,'C7 contract check',isequal(a.value,r.value)&&isequal(a.valid,r.valid),'Raw curve and masks retained.');
 result=test_true(result,'C7 contract check',isequal(size(a.fit.confidence_interval),[3 2]),'Declared confidence procedure recorded.');
+
+% Check the time window independently of the synthetic curve
+window=(t>=p.analysis.interval(1))&(t<=p.analysis.interval(2));
+result=test_true(result,'declared fitting window',isequal(a.fit.times,t(window)),...
+                 'only requested samples contribute to the fit');
+
+% Check that the reported bounds bracket each estimated parameter
+estimates=[a.fit.amplitude;a.fit.time_constant;a.fit.beta];
+bounds=a.fit.confidence_interval;
+result=test_true(result,'ordered confidence bounds',...
+                 all(bounds(:,1)<=estimates)&all(estimates<=bounds(:,2)),...
+                 'lower and upper confidence limits bracket the fitted values');
 
 % Confirm fit-off default and refusal to hide an invalid sample
 idle=cce_analyse(r,struct());
@@ -68,9 +84,9 @@ end
 result=test_true(result,'Local analysis contract rejects unknown fields',rejected,...
                  'Standalone analysis retains strict fitting validation.');
 
+% Report the fitted parameters and weighted residual
 fprintf('Fit A %.10g T %.10g beta %.10g; weighted RMS %.3g\n',...
         a.fit.amplitude,a.fit.time_constant,a.fit.beta,a.fit.weighted_rms);
 
 end
-
 

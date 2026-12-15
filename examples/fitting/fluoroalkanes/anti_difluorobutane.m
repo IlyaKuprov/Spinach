@@ -152,7 +152,7 @@ plot(axis_hz,real(sim_spec),'b-'); hold off; xlim([635 690]); kgrid;
 kxlabel('Frequency, Hz'); klegend({'experiment','simulation'}); drawnow;
 
 % Error functional
-err=norm(real(expt_data)-real(sim_spec))^2;
+err=norm(real(expt_data)-real(sim_spec),2)^2;
 
 end
 

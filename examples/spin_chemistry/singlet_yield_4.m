@@ -1,4 +1,4 @@
-% Figure 3 from the paper by Till, Timmel, Brocklehurst and Hore:
+% Figure 3 from the paper by Till, Timmel, Brocklehurst, and Hore:
 %
 %        http://dx.doi.org/10.1016/S0009-2614(98)01158-0
 %

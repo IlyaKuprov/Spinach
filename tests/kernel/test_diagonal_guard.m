@@ -1,3 +1,4 @@
+% Test: kernel/diagonal_guard | Diagonal relaxation retention guard
 % Tests diagonal relaxation retention formalism boundaries. Syntax:
 %
 %                    result=test_diagonal_guard()
@@ -8,6 +9,7 @@
 %
 % Zeeman diagonal retention is not implemented; spherical-tensor diagonal
 % and Zeeman full retention must preserve trace and the specified rates.
+% Longitudinal and transverse spin modes must decay at R1 and R2.
 % A complex coherent state and noncommuting Hamiltonian exercise the full
 % generator rather than relying only on population or eigenstate decay.
 % A shipped GISSMO XML fixture checks pure damping in both Liouville bases
@@ -40,6 +42,14 @@ for n=1:numel(isotopes)
                       'full retention preserves the left-null trace functional');
     result=test_close(result,'Zeeman identity stationarity',R*unit,0*unit,1e-12,1e-12,...
                       'the symmetric Lindblad bath leaves identity stationary');
+
+    % Check Zeeman decay rates on the longitudinal and transverse spin modes
+    rho_z=state(spin_system,'Lz',1);
+    rho_p=state(spin_system,'L+',1);
+    result=test_close(result,'Zeeman longitudinal rate',R*rho_z,-4*rho_z,1e-12,1e-12,...
+                      'full retention preserves the specified R1 rate');
+    result=test_close(result,'Zeeman transverse rate',R*rho_p,-7*rho_p,1e-12,1e-12,...
+                      'full retention preserves the specified R2 rate');
 
     % Preserve the existing labframe default when retention is omitted
     spin_default=spin_system; spin_default.rlx=rmfield(spin_default.rlx,'keep');
@@ -90,6 +100,8 @@ for n=1:numel(isotopes)
     inter_damp.relaxation={'damp'}; inter_damp.damp_rate=5;
     formalisms={'sphten-liouv','zeeman-liouv'};
     for k=1:numel(formalisms)
+
+        % Construct the system in this formalism
         bas.formalism=formalisms{k};
         spin_system=test_spin_system(sys,inter_damp,bas);
         R=relaxation(spin_system); unit=unit_state(spin_system);
@@ -97,7 +109,9 @@ for n=1:numel(isotopes)
         R_ref=clean_up(spin_system,R_ref,spin_system.tols.rlx_zero);
         result=test_close(result,'full-retention damping',R,R_ref,1e-12,1e-12,...
                           'damp-only full retention preserves non-selective decay and the unit state');
+
     end
+
 end
 
 % Import an actual GISSMO subsystem with a one-hertz Lorentzian linewidth
@@ -126,7 +140,7 @@ for n=1:numel(formalisms)
     % Recover the linewidth from the actual transverse decay eigenvalue
     rho_p=state(spin_system,'L+','1H');
     rate=-real(rho_p'*R*rho_p)/(rho_p'*rho_p);
-    result=test_close(result,'GISSMO transverse decay',R*rho_p,-pi*rho_p,round_bound*norm(rho_p),1e-12,...
+    result=test_close(result,'GISSMO transverse decay',R*rho_p,-pi*rho_p,round_bound*norm(rho_p,2),1e-12,...
                       'the transverse signal decays as exp(-pi*FWHM*t)');
     result=test_close(result,'GISSMO linewidth in hertz',rate/pi,1,round_bound/pi,1e-12,...
                       'Lorentzian FWHM is the transverse decay rate divided by pi');
@@ -137,8 +151,8 @@ for n=1:numel(formalisms)
         result=test_close(result,'GISSMO spherical preservation',norm(R-R_diag,'fro'),0,0,0,...
                           'damping is added after retention, so the spherical result must not change');
     end
-end
 
 end
 
+end
 

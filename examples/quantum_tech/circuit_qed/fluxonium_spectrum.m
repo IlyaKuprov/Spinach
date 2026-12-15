@@ -87,8 +87,12 @@ end
 
 % Potential and the two lowest probability densities at 0.4 and 0.5 flux quanta
 for m=1:2
+
+    % Diagonalise the Hamiltonian at the selected flux
     flux=0.3+0.1*m; phi_e=2*pi*flux;
     [H,~,phi_op]=fluxonium(ec,ej,el,phi_e,nlev(2)); [vecs,vals]=eig(H);
+
+    % Evaluate the potential and the two lowest probability densities
     potential=(-ej*cos(phi_grid-phi_e)+(el/2)*phi_grid.^2)/1e9;
     densities=abs(herm'*vecs(:,1:2)).^2; energies=diag(vals)/(2*pi*1e9);
 
@@ -98,14 +102,16 @@ for m=1:2
     if (max(abs(norms-1))>1e-6)||(max(abs(phi_sq-phi_sq_op)./phi_sq_op)>1e-6)
         error('phase space wavefunctions are inconsistent with the oscillator basis.');
     end
+
+    % Overlay the densities on the potential at their respective energies
     subplot(1,3,m+1); plot(phi_grid,potential,'Color',[0.5 0.5 0.5],'LineWidth',1.5);
     hold on; plot(phi_grid,energies(1)+densities(:,1),'LineWidth',1.5);
     plot(phi_grid,energies(2)+densities(:,2),'LineWidth',1.5); xlim([-5 5]); ylim([-5 5]);
     kgrid; kxlabel('$\varphi$, rad'); kylabel('energy/h, GHz');
     ktitle(['$\Phi_{ext}=' num2str(flux) '\Phi_0$']);
     klegend({'potential','$|\psi_0|^2$','$|\psi_1|^2$'},'Location','North');
-end
 
 end
 
+end
 

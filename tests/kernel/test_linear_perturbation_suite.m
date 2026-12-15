@@ -1,3 +1,4 @@
+% Test: kernel/linear_perturbation_suite | Linear algebra and perturbation utilities
 % Tests linear-algebra, angular-momentum, and perturbation utilities. Syntax:
 %
 %                    result=test_linear_perturbation_suite()
@@ -8,7 +9,8 @@
 %
 % The test checks spin-addition projectors, Rayleigh-Schrödinger
 % and Van Vleck perturbation theory, analytical Tikhonov inversion,
-% transfer matrices, and finite-difference Jacobian estimation.
+% transfer matrices, and finite-difference Jacobian estimation. Spin-half
+% singlet symmetry and signed two-level mixing are checked analytically.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -38,6 +40,12 @@ result=test_close(result,'add_spins triplet orthonormality',...
                   projectors{2}'*projectors{2},eye(3),1e-13,1e-13,...
                   'the triplet projector columns are orthonormal');
 
+% Check the antisymmetric singlet in the product basis
+singlet=[0;1;-1;0]/sqrt(2);
+result=test_close(result,'physical singlet projector',projectors{1}*projectors{1}',...
+                  singlet*singlet',1e-13,1e-13,...
+                  'the spin-zero subspace is the antisymmetric combination of unlike spins');
+
 % Check second-order perturbation energy shifts for a two-level system
 base_energy=[0;10];
 pert_strength=0.01;
@@ -51,6 +59,12 @@ result=test_close(result,'rspert vector normalisation',...
                   sum(abs(rs_vectors).^2,1),ones(1,2),1e-14,1e-14,...
                   'RSPT eigenvectors are column-normalised');
 
+% Check the signed eigenvector mixing through second order
+mix=pert_strength/diff(base_energy);
+vec_ref=[1 mix;-mix 1]/sqrt(1+mix^2);
+result=test_close(result,'rspert two-level eigenvectors',rs_vectors,vec_ref,1e-13,1e-13,...
+                  'the excited-state admixture in the ground state has a negative denominator');
+
 % Check Van Vleck perturbation theory on the same two-level system
 [vv_energy,vv_gen]=vvpert(base_energy,pert_mat,2);
 result=test_close(result,'vvpert two-level energy shifts',vv_energy,pert_ref,...
@@ -59,6 +73,10 @@ result=test_close(result,'vvpert two-level energy shifts',vv_energy,pert_ref,...
 result=test_close(result,'vvpert anti-Hermitian generator',vv_gen+vv_gen',zeros(2),...
                   1e-14,1e-14,...
                   'the real Van Vleck generator is antisymmetric for a Hermitian perturbation');
+
+% Check the signed generator of the two-level transformation
+result=test_close(result,'vvpert two-level generator',vv_gen,[0 mix;-mix 0],1e-13,1e-13,...
+                  'the off-diagonal generator is the coupling divided by the signed energy gap');
 
 % Check higher-order Van Vleck perturbation theory against diagonalisation
 base_energy=[-3;-1;2;5];
@@ -85,12 +103,10 @@ tikh_ref=fit_rhs/(1+reg_param);
 result=test_close(result,'tikhoind identity solution',tikh_x,tikh_ref,...
                   1e-14,1e-14,...
                   'identity data and regularisation matrices shrink the right-hand side by 1+lambda');
-result=test_close(result,'tikhoind error signal',tikh_err,norm(tikh_ref-fit_rhs,2)^2,...
-                  1e-14,1e-14,...
-                  'the reported fit error is norm(K*x-y)^2');
-result=test_close(result,'tikhoind regularisation signal',tikh_reg,norm(tikh_ref,2)^2,...
-                  1e-14,1e-14,...
-                  'the reported regularisation signal is norm(D*x)^2');
+result=test_close(result,'tikhoind error signal',...
+                  tikh_err,norm(tikh_ref-fit_rhs,2)^2,1e-14,1e-14,'the reported fit error is norm(K*x-y)^2');
+result=test_close(result,'tikhoind regularisation signal',...
+                  tikh_reg,norm(tikh_ref,2)^2,1e-14,1e-14,'the reported regularisation signal is norm(D*x)^2');
 
 % Check transfer matrix recovery from more vector pairs than dimensions
 amp_inputs=[1 0 1 2;0 1 1 -1];

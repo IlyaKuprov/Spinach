@@ -1,3 +1,4 @@
+% Test: runner/output_cleanup | Runner output and graphics cleanup
 % Tests regression-runner output capture and graphics isolation. Syntax:
 %
 %                         result=test_runner_output()
@@ -23,6 +24,8 @@ figures=findall(groot,'Type','figure');
 result=new_test_result('runner/output_cleanup','Runner output and graphics cleanup',...
                        'test chatter and figures must not leak, and failures must survive capture.');
 for mode=0:2
+
+    % Run each fixture through the output-capturing test runner
     entry=struct('id','fixture','name','Runner fixture',...
                  'function',@()runner_fixture(mode));
     [observed,transcript]=test_execute(entry);
@@ -41,6 +44,7 @@ for mode=0:2
         result=test_true(result,'exception text',contains(observed.error,'fixture exception'),...
                          'the original thrown error is retained');
     end
+
 end
 
 % Verify cleanup also runs when the guarded function itself unwinds
@@ -97,5 +101,4 @@ set(groot,'DefaultFigureVisible','off');
 error('Spinach:GuardFixture','guarded exception');
 
 end
-
 

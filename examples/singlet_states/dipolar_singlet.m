@@ -41,8 +41,8 @@ spin_system=basis(spin_system,bas);
 R=relaxation(spin_system);
 
 % Action on a singlet state
-S=singlet(spin_system,1,2); S=S/norm(S);
-disp(['Norm of R|S>: ' num2str(norm(R*S))]);
+S=singlet(spin_system,1,2); S=S/norm(S,2);
+disp(['Norm of R|S>: ' num2str(norm(R*S,2))]);
 
 end
 

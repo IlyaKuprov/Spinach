@@ -49,7 +49,7 @@ addpath(genpath(fullfile(spinach_root,'kernel')));
 options=test_options(varargin{:});
 
 % Get the manifest
-manifest=test_manifest();
+manifest=discover_tests();
 
 % Apply substring filter
 if ~isempty(options.pattern)
@@ -88,6 +88,7 @@ for n=1:numel(manifest)
     if options.stop_on_fail&&strcmp(result.status,'FAIL')
         break;
     end
+
 end
 
 % Summarise outcomes
@@ -115,5 +116,4 @@ for n=1:2:numel(option_list)
     end
 end
 end
-
 

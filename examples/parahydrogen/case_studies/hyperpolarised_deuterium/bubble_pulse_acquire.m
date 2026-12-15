@@ -23,12 +23,10 @@ inter.zeeman.scalar={4.55 4.55 -13.5 -16.5};
 
 % Experimental J-couplings
 inter.coupling.scalar=cell(4,4);
-inter.coupling.scalar{1,2} = 12.0;
-inter.coupling.scalar{3,4} = 0.24;
+inter.coupling.scalar{1,2}=12.0;
+inter.coupling.scalar{3,4}=0.24;
 
-% NQI tensors from a DFT calculation, rotated from the
-% Gaussian abc principal axis frame into the standard
-% orientation frame used below for the coordinates
+% DFT NQI tensors rotated from Gaussian abc axes to standard orientation
 inter.coupling.matrix{3,3}=1e3*[ 106.7   -6.2   31.9
                                   -6.2  -55.5    3.3
                                   31.9    3.3  -51.2];
@@ -44,15 +42,15 @@ inter.coordinates={[]; []; % None for D2
 % Kinetics
 inter.chem.parts={[1 2],[3 4]};
 inter.chem.reactions={struct('reactants',1,'products',2,...
-                            'matching',[1 3; 2 4],'rate',1),...
+                             'matching',[1 3; 2 4],'rate',1),...
                       struct('reactants',2,'products',1,...
-                            'matching',[3 1; 4 2],'rate',5000)};
+                             'matching',[3 1; 4 2],'rate',5000)};
 inter.chem.concs=[1 0];
 
 % Magnet field
 sys.magnet=7.05;
 
-% Simulation formalsim
+% Simulation formalism
 bas.formalism='sphten-liouv';
 bas.approximation={'none', 'none'};
 

@@ -1,3 +1,4 @@
+% Test: kernel/rotor_assume | Rotor-stack assumptions
 % Tests explicit assumptions throughout rotor-stack construction. Syntax:
 %
 %                    result=test_rotor_assume()
@@ -44,6 +45,8 @@ masframes={'rotor','magnet'};
 
 % Exercise both formalisms and both MAS orientation conventions
 for f=1:numel(formalisms)
+
+    % Build the system and its laboratory-frame reference
     bas.formalism=formalisms{f};
     spin_system=basis(create(sys,inter),bas);
     matched=assume(spin_system,'labframe');
@@ -54,6 +57,8 @@ for f=1:numel(formalisms)
                  norm(carrier(matched,'13C'),'fro');
     frame_tol=1e-14*carrier_norm*sqrt(2*parameters.max_rank+1);
     for m=1:numel(masframes)
+
+        % Select the spinning frame and both nuclear rotating frames
         parameters.masframe=masframes{m};
         parameters.rframes={{'1H',1},{'13C',1}};
 
@@ -101,7 +106,9 @@ for f=1:numel(formalisms)
         result=test_true(result,'noncommuting laboratory stack',...
                          norm(lab{1}*lab{2}-lab{2}*lab{1},'fro')>1,...
                          'different rotor phases must not share a diagonal eigenbasis');
+
     end
+
 end
 
 % Specify a hyperfine-coupled pair with laboratory-frame nuclear dynamics
@@ -119,10 +126,14 @@ assumptions={'nmr','cavity','esr','deer','deer-zz','spin-phonon'};
 
 % Cover every all-spin and electron-only rotating-frame assumption set
 for f=1:numel(formalisms)
+
+    % Prepare a system with a pre-existing laboratory-frame assumption
     bas.formalism=formalisms{f};
     spin_system=basis(create(sys,inter),bas);
     stale=assume(spin_system,'labframe');
     for a=1:numel(assumptions)
+
+        % Compare the requested assumption with an explicit construction
         assumed=assume(spin_system,assumptions{a});
         parameters.rframes={};
         ordinary=rotor_stack(spin_system,parameters,assumptions{a});
@@ -161,13 +172,17 @@ for f=1:numel(formalisms)
                 result=test_true(result,[assumptions{a} ' rotor ' targets{t}],rejected,...
                                  'explicit assumptions must reject fresh and stale inputs alike');
             end
+
         end
+
     end
 
     % Retain nuclear numerical frames under all electron-only rotating sets
     parameters.rframes={{'1H',1}};
     reference=rotor_stack(spin_system,parameters,'esr');
     for a=3:numel(assumptions)
+
+        % Compare fresh and previously assumed rotor stacks
         fresh=rotor_stack(spin_system,parameters,assumptions{a});
         old=rotor_stack(stale,parameters,assumptions{a});
         frame_tol=1e-14*norm(carrier(spin_system,'1H'),'fro')*sqrt(numel(fresh));
@@ -177,6 +192,7 @@ for f=1:numel(formalisms)
         result=test_close(result,[assumptions{a} ' stale nuclear frame'],...
                           cat(3,old{:}),cat(3,reference{:}),frame_tol,1e-12,...
                           'laboratory nuclear spins must remain eligible for transformation');
+
     end
 
     % Verify that the mixed-frame control is complex and noncommuting
@@ -187,6 +203,7 @@ for f=1:numel(formalisms)
     result=test_true(result,'noncommuting mixed-frame stack',...
                      norm(mixed{1}*mixed{2}-mixed{2}*mixed{1},'fro')>1,...
                      'rotor phases must retain noncommuting nuclear dynamics');
+
 end
 
 % Refuse numerical frames on carrier-free solid-effect Hamiltonian components
@@ -194,10 +211,14 @@ inter.coupling.eigs{1,2}=[0 0 0];
 parameters.offset=[0 0];
 components={'se_dnp_h+','se_dnp_h-','se_dnp_h0'};
 for f=1:numel(formalisms)
+
+    % Prepare matched bases with and without prior assumptions
     bas.formalism=formalisms{f};
     spin_system=basis(create(sys,inter),bas);
     stale=assume(spin_system,'labframe');
     for a=1:numel(components)
+
+        % Construct the component-specific reference stack
         assumed=assume(spin_system,components{a});
         parameters.rframes={};
         ordinary=rotor_stack(spin_system,parameters,components{a});
@@ -205,6 +226,8 @@ for f=1:numel(formalisms)
                          all(cellfun(@(H) nnz(H)==0,ordinary)),...
                          'uncoupled solid-effect components contain no Zeeman carrier');
         for isotope={'E','1H'}
+
+            % Check the carrier response for each isotope
             H0=carrier(assumed,isotope{1});
             rejected=false;
             try
@@ -225,8 +248,11 @@ for f=1:numel(formalisms)
                 result=test_true(result,[components{a} ' rotor ' isotope{1}],rejected,...
                                  'fresh and stale inputs must not acquire a false carrier');
             end
+
         end
+
     end
+
 end
 
 % Specify a quadrupolar nucleus alongside an already-rotating spin-half nucleus
@@ -240,6 +266,8 @@ inter.coupling.eigs{2,2}=[-1e5 -2e5 3e5];
 inter.coupling.euler{2,2}=[0.4 0.6 0.8];
 parameters.spins={'1H','14N'};
 for f=1:numel(formalisms)
+
+    % Construct the reference under the selected assumption
     bas.formalism=formalisms{f};
     spin_system=basis(create(sys,inter),bas);
     assumed=assume(spin_system,'qnmr');
@@ -266,8 +294,8 @@ for f=1:numel(formalisms)
     end
     result=test_true(result,'qnmr spin-half rejection',rejected,...
                      'qnmr already removes the spin-half nuclear carrier');
-end
 
 end
 
+end
 

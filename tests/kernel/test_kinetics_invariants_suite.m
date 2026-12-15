@@ -1,3 +1,4 @@
+% Test: kernel/kinetics_invariants_suite | Chemical kinetics invariants
 % Tests deterministic chemical kinetics helpers. Syntax:
 %
 %                    result=test_kinetics_invariants_suite()
@@ -81,5 +82,4 @@ result=test_true(result,'react_gen reordered local columns',...
                  'an empty reaction is valid independently of the local spin-column order');
 
 end
-
 

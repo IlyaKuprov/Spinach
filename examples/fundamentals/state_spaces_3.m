@@ -1,4 +1,4 @@
-% Transverse magnetisation dynamics in a pulse-acquire experiment on
+% Transverse magnetisation dynamics in a CPMG experiment on
 % a fatty acid. This example looks at how the magnetisation drifts
 % around the state space under the influence of strong J-coupling in 
 % the absence of relaxation.

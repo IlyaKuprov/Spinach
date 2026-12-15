@@ -7,7 +7,7 @@
 % solves them with AMEn, and compares the result against dense direct solves
 % and dense residuals. The cases include exact small systems, a dense-reference
 % case of dimension 2000, a zero-enrichment regression, and a nonsymmetric
-% finite-output smoke.
+% finite-output smoke test outside the main contract of amensolve.
 
 function amensolve_test_1()
 
@@ -68,7 +68,7 @@ for n=1:numel(cases)
     end
 
     % Check that the physical dimensions are preserved
-    if any(x_tt.sizes(:,2)~=1) || any(x_tt.sizes(:,1)~=A_tt.sizes(:,2))
+    if any(x_tt.sizes(:,2)~=1)||any(x_tt.sizes(:,1)~=A_tt.sizes(:,2))
         error('amensolve_test_1(%s): output mode sizes do not match the linear system.',...
               case_data.name);
     end
@@ -111,8 +111,7 @@ end
 fprintf('amensolve_test_1: zero_enrichment passed, dim=%d, relerr=%3.3e, relres=%3.3e, maxrank=%d\n',...
         numel(x_zero_dense),err_zero,res_zero,max(x_zero.ranks));
 
-% Nonsymmetric smoke test: this path is not the main contract of amensolve,
-% but it should still return a finite answer on a modest dense-reference case.
+% Check for finite output on a small nonsymmetric dense-reference case
 [A_ns_tt,y_ns_tt,A_ns_dense,y_ns_dense,~,~]=build_nonsym_case([6 6 5],4,4,123);
 x_ns=amensolve(A_ns_tt,y_ns_tt,1e-8,struct('nswp',80,'init_guess_rank',2,'enrichment_rank',2,'rmax',32,'max_full_size',300,'local_iters',120,'verb',0));
 x_ns_full=full(x_ns);
@@ -128,13 +127,14 @@ fprintf('amensolve_test_1: all tests passed.\n');
 
 end
 
+% Build a positive-definite test system and its dense reference
 function [A_tt,y_tt,A_dense,y_dense,x_dense,norm_x]=build_spd_case(dims,nterms_A,nterms_y,diag_shift,seed)
 
 % Reset the random number generator for this case
 rng(seed);
 
 % Build a buffered operator factor B and a buffered exact solution x
-B_terms=build_rectangular_terms(dims,nterms_A);
+B_terms=build_matrix_terms(dims,nterms_A);
 x_terms=build_vector_terms(dims,nterms_y);
 
 % Instantiate tensor trains
@@ -153,13 +153,14 @@ norm_x=norm(x_dense,2);
 
 end
 
+% Build a nonsymmetric test system and its dense reference
 function [A_tt,y_tt,A_dense,y_dense,x_dense,norm_x]=build_nonsym_case(dims,nterms_A,nterms_y,seed)
 
 % Reset the random number generator for this case
 rng(seed);
 
 % Build operator and exact solution factors
-A_terms=build_rectangular_terms(dims,nterms_A);
+A_terms=build_matrix_terms(dims,nterms_A);
 x_terms=build_vector_terms(dims,nterms_y);
 
 % Instantiate tensor trains
@@ -178,7 +179,8 @@ norm_x=norm(x_dense,2);
 
 end
 
-function terms=build_rectangular_terms(dims,nterms)
+% Generate the matrix factors for each Kronecker term
+function terms=build_matrix_terms(dims,nterms)
 
 % Read the number of cores
 ncores=numel(dims);
@@ -188,6 +190,8 @@ terms=cell(ncores,nterms);
 
 % Build all Kronecker factors
 for n=1:nterms
+
+    % Generate one factor per core
     for k=1:ncores
 
         % Random complex matrix with controlled spectral scale
@@ -199,10 +203,12 @@ for n=1:nterms
         terms{k,n}=current_factor;
 
     end
-end
 
 end
 
+end
+
+% Generate the vector factors for each Kronecker term
 function terms=build_vector_terms(dims,nterms)
 
 % Read the number of cores
@@ -213,6 +219,8 @@ terms=cell(ncores,nterms);
 
 % Build all Kronecker factors
 for n=1:nterms
+
+    % Generate one factor per core
     for k=1:ncores
 
         % Random complex vector factor with controlled norm
@@ -221,6 +229,8 @@ for n=1:nterms
         terms{k,n}=current_factor;
 
     end
+
 end
 
 end
+

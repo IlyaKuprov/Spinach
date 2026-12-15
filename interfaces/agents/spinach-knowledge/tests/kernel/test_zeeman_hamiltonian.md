@@ -21,6 +21,8 @@ Regression test for the one-spin Zeeman Hamiltonian. The test verifies Spinach's
 - Computes the reference frequency `nu = ppm2hz(1, sys.magnet, '1H')` and the reference Hamiltonian `H_ref = -2*pi*nu*operator(spin_system, 'Lz', 1)`.
 - Compares `H_obs` and `H_ref` with `test_close(result, 'one-spin Zeeman Hamiltonian', H_obs, H_ref, 1e-6, 1e-12, 'positive ppm gives -omega*Lz in the Spinach NMR rotating-frame convention')`, using absolute tolerance `1e-6` and relative tolerance `1e-12`.
 
+A second comparison uses the tabulated CODATA proton angular magnetogyric ratio and explicit spin-half projections, independently of the Spinach isotope lookup and operator constructor.
+
 ## Inputs and outputs
 
 - **Inputs:** none. The function takes no arguments.

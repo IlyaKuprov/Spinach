@@ -1,19 +1,32 @@
+% Test: manual
 % Tests the custom CUDA sparse product against independent CPU products.
-% Requires a supported GPU and the compiled gateway. Covers real/complex
+% Confirms that the wrapper loads the compiled gateway on a supported GPU.
+% Covers real/complex
 % combinations, rectangular shapes, cancellation, stored zeros, wide sparse
 % hashes, overflowing rows, MATLAB consumers, and input immutability.
+%
+% Syntax:
+%
+%                     test_cuda_sparse()
 %
 % talos@spindynamics.org
 
 function test_cuda_sparse()
 
-% Select the actual production gateway rather than a fallback
+% Unload the gateway so a previous invocation cannot satisfy the dispatch check
+clear cuda_sparse_by_sparse_mex
 assert(exist('cuda_sparse_by_sparse_mex','file')==3);
+
+% Compare the wrapper products with independent integer CPU products
 rng(19);
 shapes=[1 1 1 1;5 7 3 0.4;50 40 60 0.1;300 300 300 0.02;...
         0 5 3 0.5;4 0 6 0.5;5 6 4 0;100 1 80 0.5];
 for s=1:size(shapes,1)
+
+    % Test the operand types at these matrix dimensions
     for k=0:3
+
+        % Generate sparse matrices with integer entries
         A=spfun(@(x) round(8*x),sprand(shapes(s,1),shapes(s,2),shapes(s,4)));
         B=spfun(@(x) round(8*x),sprand(shapes(s,2),shapes(s,3),shapes(s,4)));
         if bitget(k,1), A=A+1i*A; end
@@ -23,8 +36,15 @@ for s=1:size(shapes,1)
         assert(isequal(full(gather(C)),full(A*B)));
         assert(issparse(C)&&isa(C,'gpuArray'));
         assert(isequal(gather(Ag),A)&&isequal(gather(Bg),B));
+
     end
+
 end
+
+% Confirm that the wrapper actually called the compiled gateway
+[~,loaded_mex]=inmem('-completenames');
+assert(any(strcmp(loaded_mex,which('cuda_sparse_by_sparse_mex'))),...
+       'The CUDA sparse wrapper did not load the compiled gateway.');
 
 % Check numerical cancellation and explicit GPU storage zeros
 A=sparse([1 1 2 2],[1 2 1 2],[1 -1 2 -2],2,2);
@@ -46,6 +66,8 @@ assert(isequal(gather(C),A*B));
 
 % Check floating-point accuracy and ordinary MATLAB consumers
 for k=0:3
+
+    % Select real and imaginary parts independently
     A=sprandn(80,100,0.05)*(1+1i*bitget(k,1));
     B=sprandn(100,80,0.05)*(1+1i*bitget(k,2));
     C=cuda_sparse_by_sparse(gpuArray(A),gpuArray(B),0);
@@ -54,11 +76,12 @@ for k=0:3
     assert(isreal(C)==(k==0));
     assert(norm(gather(C')-R','fro')<tol);
     assert(norm(gather(abs(C))-abs(R),'fro')<tol);
-    assert(norm(gather(C*gpuArray.ones(80,1))-R*ones(80,1))<80*tol);
+    assert(norm(gather(C*gpuArray.ones(80,1))-R*ones(80,1),2)<80*tol);
     [row_idx,col_idx,values]=find(C);
     assert(norm(gather(sparse(row_idx,col_idx,values,80,80))-R,'fro')<tol);
     Q=cuda_sparse_by_sparse(C,C,0);
     assert(norm(gather(Q)-R^2,'fro')<2*norm(R,'fro')*tol);
+
 end
 
 % Check rounding and storage policy using the production cleanup utility
@@ -89,5 +112,4 @@ assert(nnz(Q)==0);
 fprintf('CUSTOM_SPARSE_TEST_COMPLETE\n');
 
 end
-
 

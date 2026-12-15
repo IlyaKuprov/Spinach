@@ -99,7 +99,7 @@ B.r2.dd=(1/180)*DsqDD*(4*J(0)+3*J(omegaB)+J(omegaB-omegaA)+...
                        6*J(omegaA)+6*J(omegaB+omegaA));
 B.r2.total=B.r2.csa+B.r2.dd;
 
-% TROSY component relaxation rates
+% TROSY component relaxation rates for spin A
 A.trosy.dd=(1/180)*DsqDD*(4*J(0)+3*J(omegaA)+J(omegaA-omegaB)+...
                           3*J(omegaB)+6*J(omegaA+omegaB));
 A.trosy.csa=(1/45)*DsqZA*(4*J(0)+3*J(omegaA))+(1/15)*DsqZB*J(omegaB);                     
@@ -107,6 +107,7 @@ A.trosy.xc=(1/45)*X_DD_ZA*(4*J(0)+3*J(omegaA));
 A.trosy.total_bro=A.trosy.dd+A.trosy.csa+abs(A.trosy.xc);
 A.trosy.total_nar=A.trosy.dd+A.trosy.csa-abs(A.trosy.xc);
 
+% TROSY component relaxation rates for spin B
 B.trosy.dd=(1/180)*DsqDD*(4*J(0)+3*J(omegaB)+J(omegaB-omegaA)+...
                           3*J(omegaA)+6*J(omegaB+omegaA));
 B.trosy.csa=(1/45)*DsqZB*(4*J(0)+3*J(omegaB))+(1/15)*DsqZA*J(omegaA);                     

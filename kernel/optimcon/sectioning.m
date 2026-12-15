@@ -71,8 +71,11 @@ while true
 
     % Stop when interpolation displacement is numerically unresolved
     if abs((alpha-a.alpha)*(a.gfx'*dir))<eps(max(1,abs(a.fx)))
+
+        % Return the lower endpoint and flag stagnation
         exitflag=-2; alpha=a.alpha;
         fx_1=a.fx; gfx_1=a.gfx; return;
+
     end
 
     % Evaluate objective and gradient at current trial step
@@ -112,8 +115,11 @@ while true
 
     % Terminate when bracket width is numerically unresolved
     if abs((b.alpha-a.alpha)*(a.gfx'*dir))<eps(max(1,abs(a.fx)))
+
+        % Return the lower endpoint and flag stagnation
         alpha=a.alpha; fx_1=a.fx;
         gfx_1=a.gfx; exitflag=-2; return;
+
     end
 
 end

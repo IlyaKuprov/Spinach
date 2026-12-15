@@ -21,15 +21,13 @@ props.symbols(drop_mask)=[];
 props.std_geom(drop_mask,:)=[];
 props.cst(drop_mask)=[];
 
-% Two reaction endpoints with two protons 
-% each, swapped by the reaction
+% Two reaction endpoints with the two protons interchanged
 sys.isotopes{1}='1H';
 sys.isotopes{2}='1H';
 sys.isotopes{3}='1H';
 sys.isotopes{4}='1H';
 
-% Convert shielding tensors into shift using the
-% parametrisation of Huang et al. ACIE 2021
+% Convert shieldings to shifts using the parameters of Huang et al. (ACIE 2021)
 inter.zeeman.matrix{1}=29.25*eye(3)-props.cst{1};
 inter.zeeman.matrix{2}=29.25*eye(3)-props.cst{4};
 inter.zeeman.matrix{3}=29.25*eye(3)-props.cst{4};
@@ -46,9 +44,9 @@ inter.chem.parts={[1 2],[3 4]};
 
 % Directed first-order exchange, Hz
 inter.chem.reactions={struct('reactants',1,'products',2,...
-                            'matching',[1 3; 2 4],'rate',2e3),...
+                             'matching',[1 3; 2 4],'rate',2e3),...
                       struct('reactants',2,'products',1,...
-                            'matching',[3 1; 4 2],'rate',2e3)};
+                             'matching',[3 1; 4 2],'rate',2e3)};
 
 % Initial concentrations (arb. units)
 inter.chem.concs=[1 1];

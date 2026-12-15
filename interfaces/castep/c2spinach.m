@@ -30,9 +30,10 @@
 %
 %   props.k_couplings      - isotropic reduced spin-spin couplings,
 %                            natoms x natoms, in the units used by
-%                            gparse.m (magres K times mu_N^2/h, Hz);
-%                            g2spinach.m converts them into J-coup-
-%                            lings for the isotopes it is given
+%                            gparse.m (magres K times mu_N^2/h, Hz).
+%                            For conversion to J by g2spinach.m,
+%                            supply props.isotopes in atom order;
+%                            this parser does not assign isotopes.
 %
 % Only the tensors that the file contains are returned; the caller
 % should test for their presence with isfield. An atom for which a
@@ -69,14 +70,26 @@ tag_tokens=regexp(magres_log,'^[\[<](/?)([A-Za-z_]\w*)[\]>]$','tokens','once');
 tag_lines=find(~cellfun(@isempty,tag_tokens)); open_line=0;
 block_names={}; block_first=[]; block_last=[];
 for n=tag_lines'
+
+    % Match each tag to the current block
     if isempty(tag_tokens{n}{1})&&(open_line==0)
+
+        % Remember the opening tag
         open_line=n;
+
     elseif (open_line>0)&&strcmp(tag_tokens{n}{2},tag_tokens{open_line}{2})
+
+        % Record the block name and its data range
         block_names{end+1}=tag_tokens{n}{2}; %#ok<AGROW>
         block_first(end+1)=open_line+1; block_last(end+1)=n-1; open_line=0; %#ok<AGROW>
+
     else
+
+        % Reject nested or unmatched tags
         error(['unexpected block tag in line ' num2str(n) ': ' magres_log{n}]);
+
     end
+
 end
 if open_line>0, error(['block [' tag_tokens{open_line}{2} '] is never closed.']); end
 atoms_idx=find(strcmp(block_names,'atoms')); magres_idx=find(strcmp(block_names,'magres'));
@@ -119,11 +132,15 @@ cst=cell(1,natoms); efg=cell(1,natoms);
 site_lines=find(~cellfun(@isempty,regexp(magres_block,'^(ms|efg)\s','once')));
 site_tokens=regexp(magres_block(site_lines),['^(ms|efg)\s+(\S+(?:\s+\S+)?)' ten_pat '$'],'tokens','once');
 for n=1:numel(site_lines)
+
+    % Identify the atom carrying the tensor
     if isempty(site_tokens{n}), error(['malformed tensor record: ' magres_block{site_lines(n)}]); end
     atom_idx=key_atoms(strsplit(site_tokens{n}{2}),atom_keys,glued_keys,1);
     if size(atom_idx,1)~=1
         error(['tensor record does not match exactly one atom: ' magres_block{site_lines(n)}]);
     end
+
+    % Store each tensor once per atom and property
     tensor=reshape(str2double(site_tokens{n}(3:11)),[3 3])';
     if strcmp(site_tokens{n}{1},'ms')
         if ~isempty(cst{atom_idx}), error(['repeated ms record: ' magres_block{site_lines(n)}]); end
@@ -132,6 +149,7 @@ for n=1:numel(site_lines)
         if ~isempty(efg{atom_idx}), error(['repeated efg record: ' magres_block{site_lines(n)}]); end
         efg{atom_idx}=tensor;
     end
+
 end
 if any(~cellfun(@isempty,cst)), props.cst=cst; end
 if any(~cellfun(@isempty,efg)), props.efg=efg; end
@@ -140,22 +158,32 @@ if any(~cellfun(@isempty,efg)), props.efg=efg; end
 isc_lines=find(~cellfun(@isempty,regexp(magres_block,'^isc\s','once')));
 isc_tokens=regexp(magres_block(isc_lines),['^isc\s+(\S+(?:\s+\S+){1,3})' ten_pat '$'],'tokens','once');
 if ~isempty(isc_lines)
+
+    % Accumulate coupling sums and counts for each pair
     k_sum=zeros(natoms,natoms); k_count=zeros(natoms,natoms);
     k_factor=1e19*(5.0507837461e-27)^2/6.62607015e-34;
     for n=1:numel(isc_lines)
+
+        % Resolve the atom pair and omit self-couplings
         if isempty(isc_tokens{n}), error(['malformed isc record: ' magres_block{isc_lines(n)}]); end
         atom_pair=key_atoms(strsplit(isc_tokens{n}{1}),atom_keys,glued_keys,2);
         if size(atom_pair,1)~=1
             error(['isc record does not match exactly one atom pair: ' magres_block{isc_lines(n)}]);
         end
         if atom_pair(1)==atom_pair(2), continue; end
+
+        % Accumulate the isotropic part in both directions
         k_iso=k_factor*sum(str2double(isc_tokens{n}([2 6 10])))/3;
         k_sum(atom_pair(1),atom_pair(2))=k_sum(atom_pair(1),atom_pair(2))+k_iso;
         k_sum(atom_pair(2),atom_pair(1))=k_sum(atom_pair(2),atom_pair(1))+k_iso;
         k_count(atom_pair(1),atom_pair(2))=k_count(atom_pair(1),atom_pair(2))+1;
         k_count(atom_pair(2),atom_pair(1))=k_count(atom_pair(2),atom_pair(1))+1;
+
     end
+
+    % Average repeated records
     props.k_couplings=k_sum./max(k_count,1);
+
 end
 
 end
@@ -166,8 +194,12 @@ splits={1,2,[1 1],[1 2],[2 1],[2 2]};
 splits=splits(cellfun(@(x)(numel(x)==natoms_needed)&&(sum(x)==numel(id_tokens)),splits));
 atoms=zeros(0,natoms_needed);
 for n=1:numel(splits)
+
+    % Try one partition of the identifier tokens
     candidate=zeros(1,natoms_needed); pos=1;
     for k=1:natoms_needed
+
+        % Match a combined key or a separate label and index
         if splits{n}(k)==1
             match=find(strcmp(glued_keys,id_tokens{pos}));
         elseif all(isstrprop(id_tokens{pos+1},'digit'))
@@ -175,10 +207,14 @@ for n=1:numel(splits)
         else
             match=[];
         end
+
+        % Discard ambiguous partitions
         if numel(match)~=1, candidate=[]; break; end
         candidate(k)=match; pos=pos+splits{n}(k);
+
     end
     atoms=[atoms; candidate]; %#ok<AGROW>
+
 end
 end
 

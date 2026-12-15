@@ -1,5 +1,5 @@
 % Cost function for optimal control using the GRAPE algorithm. Returns 
-% fidelity, gradient and hessian for a given waveform, specified in Car-
+% fidelity, gradient, and Hessian for a given waveform, specified in Car-
 % tesian coordinates (x and y channels). Syntax:
 %
 %    [traj_data,fidelity,grad,hess]=grape_xy(waveform,spin_system)
@@ -59,7 +59,7 @@ if nargout==2
     % Preallocate output
     fidelity=zeros(1,npenterms+1);
     
-    % Calculate the objective and its gradient
+    % Calculate the objective
     [traj_data,fidelity(1)]=ensemble(waveform,spin_system);
     
     % Apply all penalties
@@ -111,7 +111,7 @@ elseif nargout==4
     grad=zeros(size(waveform,1),size(waveform,2),npenterms+1);
     hess=zeros(numel(waveform),numel(waveform),npenterms+1);
     
-    % Calculate objective, gradient and Hessian
+    % Calculate objective, gradient, and Hessian
     [traj_data,fidelity(1),grad(:,:,1),hess(:,:,1)]=ensemble(waveform,spin_system);
     
     % Apply all penalties

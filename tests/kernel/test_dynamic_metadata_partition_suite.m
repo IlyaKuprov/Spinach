@@ -1,3 +1,4 @@
+% Test: kernel/dynamic_metadata_partition_suite | Metadata and partition utilities
 % Tests deterministic metadata, hashing, and partition helpers. Syntax:
 %
 %                    result=test_dynamic_metadata_partition_suite()
@@ -7,7 +8,8 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks hashing stability, duplicate-row removal, parallel-state
-% metadata, transfer matrices, graph components, and safe partition exits.
+% metadata against the current pool, transfer matrices, graph components,
+% safe partition exits, and the unit and populated ZTE coordinates.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -27,6 +29,16 @@ result=test_true(result,'poolsize client scalar',...
                  isnumeric(pool_count)&&isscalar(pool_count)&&(pool_count>=0)&&...
                  (mod(pool_count,1)==0),...
                  'poolsize must return a non-negative integer worker count on the client');
+
+% Compare with the actual worker count without opening a pool
+pool=gcp('nocreate');
+if isempty(pool)
+    workers=0;
+else
+    workers=pool.NumWorkers;
+end
+result=test_close(result,'poolsize client workers',pool_count,workers,0,0,...
+                  'count only workers belonging to the current pool');
 result=test_true(result,'isworkernode client',~isworkernode(),...
                  'the validation driver runs on the MATLAB client rather than a parallel worker');
 
@@ -81,6 +93,10 @@ result=test_true(result,'zte enabled reduction',isequal(size(projector),[4 2])&&
                  isequal(projector*projector'*[0;1;0;0],[0;1;0;0]),...
                  'enabled zero-track elimination must retain the populated coordinate and the unit, removing two empty tracks');
 
+% Check that the unpopulated substance unit is the other retained direction
+result=test_close(result,'zte retained unit',projector*projector'*[1;0;0;0],[1;0;0;0],0,0,...
+                  'the substance unit must remain in the orthogonal projection');
+
 % Check that paranoia overrides an explicit zero-track elimination request
 spin_system.sys.enable={'zte','paranoia'};
 [spin_system,~]=tolerances(spin_system,struct());
@@ -90,5 +106,4 @@ result=test_true(result,'zte paranoia override',isequal(projector,1)&&...
                  'paranoid tolerances must leave zero-track elimination disabled');
 
 end
-
 

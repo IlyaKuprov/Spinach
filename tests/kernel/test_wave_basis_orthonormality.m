@@ -1,3 +1,4 @@
+% Test: kernel/wave_basis_orthonormality | Waveform basis orthonormality
 % Tests waveform basis orthonormality. Syntax:
 %
 %                    result=test_wave_basis_orthonormality()
@@ -31,6 +32,7 @@ for n=1:numel(basis_types)
     % Check orthonormality of columns
     result=test_close(result,[basis_types{n} ' Gram matrix'],B'*B,eye(5),1e-12,1e-12,...
                       'orthonormal columns give independent waveform coefficients');
+
 end
 
 end

@@ -1,6 +1,6 @@
 % Field profile of a NOVEL DNP experiment. <I_z> on 1H after a 
 % 0.25 us contact time is calculated as a function of electron 
-% pulse amplitude and offset. Further information in:
+% pulse amplitude (fixed) and variable offset. Further information in:
 %
 %               https://doi.org/10.1063/1.5000528
 %

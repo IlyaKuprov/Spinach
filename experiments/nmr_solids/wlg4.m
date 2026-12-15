@@ -41,6 +41,8 @@
 %          normalised by the Hilbert-space dimension; no rephasing
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=wlg4.m>
 
 function fid=wlg4(spin_system,parameters,H,R,K)
 
@@ -166,5 +168,4 @@ if (~isnumeric(parameters.coil))||...
     error('parameters.coil must be finite and match the Hamiltonian size.');
 end
 end
-
 

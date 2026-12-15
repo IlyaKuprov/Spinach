@@ -1,3 +1,4 @@
+% Test: kernel/giant_cache | Giant-spin cache identity
 % Tests giant-spin cache identity in both insertion orders. Syntax:
 %
 %                    result=test_giant_cache()
@@ -39,9 +40,12 @@ for ordering=1:2
 
     % Obtain uncached references with identical physical inputs
     for n=1:2
+
+        % Generate the reference Hamiltonian without optional features
         reference=systems{n}; reference.sys.enable={};
         [H,Q]=hamiltonian(reference);
         invariants{n}=H; references{n}=H+orientation(Q,angles);
+
     end
 
     % Require a Hermitian complex Hamiltonian with noncommuting giant terms
@@ -84,14 +88,20 @@ for ordering=1:2
     expected=crystal(reference,@cache_generators,parameters,'labframe');
     result=test_close(result,'crystal decomposition',observed,expected,1e-7,1e-12,...
                       'crystal must receive distinct full and Zeeman Hamiltonians');
+
 end
 
 % Preserve ordinary systems in both existing cache-key branches
 for modes_present=0:1
+
+    % Construct a proton system with or without internal modes
     sys.isotopes={'1H'}; inter=struct(); inter.zeeman.scalar={2};
     if modes_present
+
+        % Include a threefold mode and its frequency
         sys.isotopes={'1H','C3'}; inter.zeeman.scalar={2,[]};
         inter.modes.frqs={[],1000}; inter.modes.anharms={[],23};
+
     end
     spin_system=assume(basis(create(sys,inter),bas),'labframe');
     reference=spin_system; reference.sys.enable={};
@@ -100,6 +110,7 @@ for modes_present=0:1
         result=test_close(result,'ordinary cache branch',hamiltonian(spin_system),...
                           expected,1e-7,1e-12,'non-giant cached assembly must be unchanged');
     end
+
 end
 
 end
@@ -129,5 +140,4 @@ if ~isnumeric(R)||~isnumeric(K)||~isnumeric(parameters.hzeeman)||...
     error('all generators must have matching numeric dimensions.');
 end
 end
-
 

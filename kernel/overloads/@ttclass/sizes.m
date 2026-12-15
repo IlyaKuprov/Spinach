@@ -31,13 +31,11 @@ for k=1:ncores
     modesizes(k,2)=size(tt.cores{k,1},3);
 end
 
-end
+end % #NGRUM
 
 % Computer models are no different from fashion models: seductive,
 % unreliable, easily corrupted, and they lead sensible people to
 % make fools of themselves.
 % 
 % Jim Hacker, in "Yes, Prime Minister" (a BBC documentary)
-
-% #NGRUM
 

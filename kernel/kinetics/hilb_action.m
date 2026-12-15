@@ -23,6 +23,8 @@
 % are rejected rather than discarded. Concentrations are never divided out.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=hilb_action.m>
 
 function deriv=hilb_action(spin_system,L,t,rho)
 
@@ -73,5 +75,4 @@ if ~isa(L,'function_handle')&&(~isnumeric(L)||~isequal(size(L),[dim dim])||any(~
     error('Spinach:hilb_action:map','L must be a finite direct-sum Liouville matrix or a function handle.');
 end
 end
-
 

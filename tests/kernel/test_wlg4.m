@@ -63,4 +63,3 @@ result=test_close(result,'windowed LG4 receiver phase',rotated_fid,...
 
 end
 
-

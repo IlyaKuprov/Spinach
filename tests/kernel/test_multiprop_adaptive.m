@@ -1,3 +1,4 @@
+% Test: kernel/multiprop_adaptive | Adaptive repeated propagator application
 % Tests adaptive repeated propagator application. Syntax:
 %
 %                    result=test_multiprop_adaptive()
@@ -133,6 +134,7 @@ catch
     caught=true;
 end
 
+% Record whether the invalid shape was rejected
 result=test_true(result,'row vector rejection',caught,...
                  'row vectors are not valid Spinach state vectors');
 

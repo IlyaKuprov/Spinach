@@ -20,7 +20,7 @@ function answer=nnz(ttrain)
 % Count the non-zeros
 answer=sum(sum(cellfun(@nnz,ttrain.cores)));
 
-end
+end % #NGRUM
 
 % Men have always been and forever would remain silly victims of lies and
 % self-deceit in politics, until they learn to see, behind any moral, re-
@@ -28,6 +28,4 @@ end
 % interests of specific social classes.
 %
 % Vladimir Lenin
-
-% #NGRUM
 

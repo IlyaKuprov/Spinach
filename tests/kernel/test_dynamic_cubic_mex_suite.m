@@ -1,3 +1,4 @@
+% Test: kernel/dynamic_cubic_mex_suite | Cubic polynomial root MEX helper
 % Tests the cubic-polynomial MEX helper used by eigenfields(). Syntax:
 %
 %                    result=test_dynamic_cubic_mex_suite()
@@ -82,6 +83,8 @@ rng_cleanup=onCleanup(@()rng(rng_state));
 rng(1);
 rand_ok=true; rand_err=0;
 for n=1:200
+
+    % Generate distinct roots away from the interval endpoints
     test_roots=sort(0.05+0.90*rand(1,3));
     if min(diff(test_roots))<1e-3
         continue;
@@ -92,12 +95,13 @@ for n=1:200
         break;
     end
     rand_err=max(rand_err,max(abs(obs_roots-test_roots)));
+
 end
 
-
-
+% Check the largest error across the random cubics
 result=test_true(result,'cubic_roots random cubic set',rand_ok&&(rand_err<1e-10),...
                  'well-separated random cubic roots should round-trip through polynomial coefficients');
 clear('rng_cleanup');
 
 end
+

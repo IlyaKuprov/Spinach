@@ -15,7 +15,7 @@ for lvl_num=1:mult
     P=zeros(mult,mult);
     P(mult-lvl_num+1,mult-lvl_num+1)=1;
 
-    % Obtain IST expansion.
+    % Obtain IST expansion
     [states,coeffs]=enlev2ist(mult,lvl_num,'S');
 
     % Reconstruct operator from IST terms
@@ -40,7 +40,7 @@ for lvl_num=1:nlevels
     P=zeros(nlevels,nlevels);
     P(lvl_num,lvl_num)=1;
 
-    % Obtain BM expansion.
+    % Obtain BM expansion
     [states,coeffs]=enlev2bm(nlevels,lvl_num);
 
     % Reconstruct operator from BM terms

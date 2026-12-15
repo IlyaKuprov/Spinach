@@ -112,4 +112,3 @@ end
 %
 % Sabine Hossenfelder, "Lost in Math"
 
-

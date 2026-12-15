@@ -28,6 +28,8 @@
 %    aux    - arithmetic error bounds, compiled segments, and densities
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=refocusing_train.m>
 
 function [answer,aux]=refocusing_train(spin_system,parameters,H,R,K)
 
@@ -46,8 +48,8 @@ if ~isstruct(parameters)||~isscalar(parameters)||~isfield(parameters,'times')||.
    any(~isfinite(parameters.times))||any(parameters.times<0)||any(diff(parameters.times)<0)
     error('refocusing_train:times','Supply finite nonnegative increasing elapsed times.');
 end
-if ~isstruct(spin_system)||~isfield(spin_system,'formalism')||...
-   ~strcmp(spin_system.formalism,'zeeman-hilb')||~isnumeric(H)||...
+if ~isstruct(spin_system)||~isfield(spin_system,'bas')||...
+   ~strcmp(spin_system.bas.formalism,'zeeman-hilb')||~isnumeric(H)||...
    ~isnumeric(R)||~isnumeric(K)||any(R(:))||any(K(:))
     error('refocusing_train:generators',...
           'Ideal trains require generalized closed Hilbert dynamics.');
@@ -89,5 +91,4 @@ if isfield(parameters,'train')
     end
 end
 end
-
 

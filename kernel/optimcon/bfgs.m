@@ -50,8 +50,7 @@ valid=isfinite(dgdx)&isfinite(dgdg)&isfinite(dxdx)&...
 dx_hist=dx_hist(:,valid);
 dg_hist=dg_hist(:,valid);
 
-% Return identity if 
-% all pairs are bad
+% Return identity if all pairs are bad
 if isempty(dx_hist)
     H=eye(numel(g)); return;
 end

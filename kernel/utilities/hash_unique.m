@@ -29,7 +29,7 @@ parfor k=1:size(A,1)
     hash_table(k,:)=md5_hash(full(A(k,:)));
 end
 
-% Redundant row index using a hash table
+% Find the first row index for each distinct hash
 [~,idx]=unique(hash_table,'rows','stable');
 
 % Elimination

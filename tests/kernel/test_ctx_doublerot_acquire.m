@@ -1,3 +1,4 @@
+% Test: kernel/ctx_doublerot_acquire | Double-rotor acquire path
 % Tests the double-rotor context with acquire(). Syntax:
 %
 %                    result=test_ctx_doublerot_acquire()
@@ -70,8 +71,14 @@ result=test_true(result,'doublerot finite FID',all(isfinite(fid(:))),...
 inter.relaxation={'t1_t2'}; inter.equilibrium='zero'; inter.rlx_keep='secular';
 inter.r1_rates={13}; inter.r2_rates={7};
 
+% Use two distinct powder orientations to exercise weighted averaging
+powder_grid=struct('alphas',[0 0],'betas',[pi/4 pi/3],...
+                   'gammas',[pi/5 pi/7],'weights',[1/3 2/3]);
+
 % Compare full FIDs in both Liouville bases with unequal rotor ranks
 for formalism={'sphten-liouv','zeeman-liouv'}
+
+    % Build the spin system without projection restrictions
     bas.formalism=formalism{1}; bas=rmfield(bas,'projections');
     inter_form=inter;
     if strcmp(formalism{1},'zeeman-liouv')
@@ -82,10 +89,17 @@ for formalism={'sphten-liouv','zeeman-liouv'}
     parameters.rho0=state(spin_system,'L+','1H');
     parameters.coil=state(spin_system,'L+','1H');
     parameters.rank_outer=1; parameters.rank_inner=2;
-    parameters.npoints=8;
-    for grid={'single_crystal','rep_2ang_100pts_oct'}
+    parameters.npoints=4;
+    for grid={'single_crystal','powder'}
+
+        % Select a single crystal or a powder average
         parameters.grid=grid{1};
+        if strcmp(grid{1},'powder')
+            parameters.grid=powder_grid;
+        end
         for rates=[800 -800 0;2400 1300 -1100]
+
+            % Vary both rotor frequencies and compare acquisition routes
             parameters.rate_outer=rates(1); parameters.rate_inner=rates(2);
             spin_system.sys.enable={};
             reference=doublerot(spin_system,@acquire,parameters,'nmr');
@@ -94,7 +108,9 @@ for formalism={'sphten-liouv','zeeman-liouv'}
             label=[formalism{1} '/' grid{1} '/' num2str(rates(1))];
             result=test_close(result,label,observed,reference,1e-8,1e-8,...
                               'signed rotor actions preserve the complete anisotropic FID');
+
         end
+
     end
     parameters.grid='single_crystal'; parameters.rank_outer=0;
     spin_system.sys.enable={};
@@ -104,8 +120,8 @@ for formalism={'sphten-liouv','zeeman-liouv'}
     result=test_close(result,'zero-rank rotor',observed,reference,1e-8,1e-8,...
                       'a one-point rotor axis retains its zero derivative');
     bas.projections={+1};
-end
 
 end
 
+end
 

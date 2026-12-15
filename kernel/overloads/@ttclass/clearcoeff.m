@@ -43,6 +43,6 @@ end
 % "Moral outrage is a middle-class luxury."
 %
 % Anonymous philosophy professor
-
+%
 % #NGRUM
 

@@ -139,6 +139,7 @@ Requesting a relaxation theory pulls in its own required fields:
 | `relaxation destination must be specified in inter.equilibrium variable.` | `'zero'`, `'IME'`, or `'dibari'`. |
 | `inter.temperature is required when relaxation has a target.` | Set the temperature in kelvin. |
 | `R1 and R2 rates must be specified with extended T1,T2 relaxation theory.` | Set `inter.r1_rates`, `inter.r2_rates` in Hz. |
+| `inter.r1_rates may only be specified with T1,T2 relaxation theory.` | Add `'t1_t2'` to `inter.relaxation`, or remove the field; the same rule exists for `inter.r2_rates`. |
 
 Physics-guard errors in the same area mean the model is invalid, not that a
 field is missing: `T1,2>>tau_c validity condition violation in Redfield
@@ -231,6 +232,8 @@ spectrum (missing multiplet components, distorted powder lineshapes, phase
 errors). Convergence is established by refinement, never by appearance - see
 the validation procedure below.
 
+Disabling `clean-up` or setting `prop_chop=0` leaves Taylor terms unrounded; `propagator()` then checks numerical nonzeros so that explicitly stored sparse zeros do not prevent termination. This does not enable an approximation tolerance for the unrounded series.
+
 With `prop_cache`, `propagator()` separates cache entries by cleanup, storage-threshold, and GPU policy as well as generator, timestep, and chop tolerance; changing those settings within a pool cannot retrieve an entry built under a different policy.
 
 ## Scaling and memory
@@ -312,6 +315,11 @@ Run every unattended simulation through this pattern:
    reduction, and every `WARNING` default. Most silent wrong-result traps
    above are visible in this narration before the spectrum is ever plotted.
 
+`create` closes every open file on the client and reseeds the random number
+generator from the clock. Open log and result files after `create`, or write
+them at the end of the script; a file identifier obtained earlier is no
+longer valid. Set a reproducibility seed after the last `create` call.
+
 If the script must plot, headless rendering needs
 `set(0,'DefaultFigureVisible','off')`, `opengl('save','software')`, and
 `QT_QPA_PLATFORM=offscreen`; a crash inside figure creation under `-batch` is
@@ -354,3 +362,5 @@ when something breaks, the cause is in the last change.
 
 A simulation is trustworthy when all four hold and every `WARNING` line in the
 log is accounted for. Anything less is a run, not a result.
+
+When a physical Hamiltonian is assembled from rotated tensor terms, remove roundoff skew before passing it to an exact-Hermiticity check such as `rotframe` or `eigenfields`. Do not project individual Fourier harmonics: their adjoints can belong to a different harmonic.

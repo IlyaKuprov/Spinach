@@ -28,7 +28,7 @@ Lj=operator(spin_system,{'Lx','Lx'},{1,2})+...
    operator(spin_system,{'Ly','Ly'},{1,2})+...
    operator(spin_system,{'Lz','Lz'},{1,2});
 
-% omega_j scan from 0 to omega_e
+% omega_j scan from -3*omega_e to 3*omega_e
 omega_e=sys.magnet*spin('E');
 omega_j=linspace(-3*omega_e,3*omega_e,1000);
 

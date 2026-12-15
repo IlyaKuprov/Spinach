@@ -8,10 +8,12 @@
 
 function decoherence_urea()
 
-% Read the spin system (coordinates, chemical shifts,
-% J-couplings and CSAs) from a vacuum DFT calculation
+% Read coordinates, shifts, J-couplings, and CSAs from vacuum DFT
 [sys,inter]=g2spinach(gparse('../standard_systems/urea.log'),...
-                   {{'H','1H'},{'N','15N'}},[30.0 166.0],[]);
+                      {'H','N'},[30.0 166.0],[]);
+
+% Isotope substitution
+[sys,inter]=isoswap(sys,inter,find(strcmp(sys.isotopes,'14N')),'15N');
 
 % Set magnet field to 1.0 Tesla
 sys.magnet=1.0;
@@ -45,8 +47,8 @@ Lz=state(spin_system,'Lz','15N');
 S=singlet(spin_system,1,4);
 
 % See what remains of them under R
-disp(['Norm of R|Lz>: ' num2str(norm(R*Lz)/norm(Lz))]);
-disp(['Norm of R|S>:  ' num2str(norm(R*S)/norm(S))]);
+disp(['Norm of R|Lz>: ' num2str(norm(R*Lz,2)/norm(Lz,2))]);
+disp(['Norm of R|S>:  ' num2str(norm(R*S,2)/norm(S,2))]);
 
 end
 

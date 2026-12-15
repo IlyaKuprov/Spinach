@@ -41,6 +41,8 @@
 %       The indirect sampling interval is 17/9 of a rotor period.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=stmas.m>
 
 function fid=stmas(spin_system,parameters,H,R,K)
 
@@ -173,5 +175,4 @@ if sum(parameters.pulse_dur(1:2))/2>1/abs(parameters.rate)
     error('pulse centres imply a negative first satellite free delay.');
 end
 end
-
 

@@ -1,4 +1,4 @@
-% Performs tensor train multiplication followed by a shrink. Syntax:
+% Performs tensor train multiplication with a final shrink for train-by-train products. Syntax:
 %
 %                           c=mtimes(a,b)
 %
@@ -10,7 +10,7 @@
 %
 % Outputs:
 %
-%      c - a tensor train object
+%      c - a tensor train object or a numeric result
 %
 % d.savostyanov@soton.ac.uk
 % ilya.kuprov@weizmann.ac.il
@@ -65,6 +65,7 @@ elseif isa(a,'ttclass')&&isa(b,'double')&&numel(b)>1
         
         % Accumulate the result
         c=c+a.coeff(na)*reshape(d,[mc,nc]);
+
     end
        
 elseif isa(a,'double')&&isa(b,'ttclass')&&isscalar(a)
@@ -90,6 +91,8 @@ elseif isa(a,'ttclass')&&isa(b,'ttclass')
     
     % Loop over the buffers of the operands
     for nb=1:b_ntrains
+
+        % Pair this right operand with each left operand
         for na=1:a_ntrains
             
             % Loop over the cores
@@ -112,7 +115,7 @@ elseif isa(a,'ttclass')&&isa(b,'ttclass')
             
             % Multiply coefficients
             new_coeff(na,nb)=a.coeff(na)*b.coeff(nb);
-            if a.coeff(na)==0 || b.coeff(nb)==0
+            if a.coeff(na)==0||b.coeff(nb)==0
                 
                 % The summand is exactly zero
                 new_tolerance(na,nb)=0;
@@ -133,6 +136,7 @@ elseif isa(a,'ttclass')&&isa(b,'ttclass')
             end
             
         end
+
     end
     
     % Write the output data structure

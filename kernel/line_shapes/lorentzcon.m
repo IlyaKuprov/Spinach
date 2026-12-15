@@ -50,16 +50,14 @@ if isscalar(offs)||(offs(end)-offs(1)<=sim_tol)
     % Just a Lorentzian curve
     y=(ampl/(pi*gam))./(1+((x-mean(offs))/gam).^2);
 
-% Two distinct vertices
 elseif numel(offs)==2
 
-    % Lorentzian convolution with a boxcar function
+    % Convolve a Lorentzian with a boxcar between the two vertices
     y=(ampl/(pi*(offs(2)-offs(1))))*(atan2(offs(2)-x,gam)-atan2(offs(1)-x,gam));
 
-% Vertices 1 and 2 identical
 elseif (offs(2)-offs(1)<=sim_tol)
     
-    % Update the offsets
+    % Merge coincident vertices 1 and 2
     offs=[mean(offs(1:2)) offs(3)];
     
     % Lorentzian convolution with a right-angle triangle
@@ -67,10 +65,9 @@ elseif (offs(2)-offs(1)<=sim_tol)
       (2*ampl/pi)*((offs(2)-x)/((offs(1)-offs(2))*(offs(1)-offs(2)))).*atan2(offs(2)-x,gam)+...
       ((ampl*gam/pi)/((offs(1)-offs(2))*(offs(1)-offs(2))))*log(((offs(1)-x).^2+gam^2)./((offs(2)-x).^2+gam^2));
     
-% Vertices 2 and 3 identical
 elseif (offs(3)-offs(2)<=sim_tol)
     
-    % Update the offsets
+    % Merge coincident vertices 2 and 3
     offs=[offs(1) mean(offs(2:3))];
     
     % Lorentzian convolution with a right-angle triangle

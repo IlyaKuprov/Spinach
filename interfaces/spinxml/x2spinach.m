@@ -175,12 +175,12 @@ for n=1:numel(xml.children)
                 % Process units
                 inter_units=xml.children(n).attributes(k).value;
                 
-             elseif strcmpi(xml.children(n).attributes(k).name,'label')
+            elseif strcmpi(xml.children(n).attributes(k).name,'label')
                 
                 % Process the label
                 inter_label=xml.children(n).attributes(k).value;
                 
-             elseif strcmpi(xml.children(n).attributes(k).name,'reference')
+            elseif strcmpi(xml.children(n).attributes(k).name,'reference')
                 
                 % Process the reference
                 inter_reference=xml.children(n).attributes(k).value;
@@ -198,7 +198,7 @@ for n=1:numel(xml.children)
                 % Loop over attributes
                 for m=1:numel(xml.children(n).children(k).attributes)
                     
-                    % Get the eigenframe matrix
+                    % Read the tensor components in the supplied frame
                     if strcmpi(xml.children(n).children(k).attributes(m).name,'xx')
                         A(1,1)=str2double(xml.children(n).children(k).attributes(m).value);
                     elseif strcmpi(xml.children(n).children(k).attributes(m).name,'xy')
@@ -316,6 +316,7 @@ for n=1:numel(xml.children)
                 clear('iso','sp','sk');
             
             % Presence of the orientation tag causes DCM to be built
+
             elseif strcmpi(xml.children(n).children(k).name,'orientation')
                 
                 % Process rotation specifications
@@ -479,7 +480,7 @@ for n=1:numel(xml.children)
                     error('hyperfine coupling must connect one electron and one nucleus.');
                 end
 
-                % Make sure coordinates are not specified
+                % Warn when both particles have coordinates
                 if (~isempty(inter.coordinates{inter_spin_a}))&&...
                    (~isempty(inter.coordinates{inter_spin_b}))
                     warning('both particles have coordinates, you might be counting the hyperfine coupling twice.');
@@ -591,7 +592,7 @@ for n=1:numel(xml.children)
             
             case 'dipolar'
                 
-                % Make sure coordinates are not specified
+                % Warn when both particles have coordinates
                 if (~isempty(inter.coordinates{inter_spin_a}))&&...
                    (~isempty(inter.coordinates{inter_spin_b}))
                     warning('both particles have coordinates, you might be counting the dipolar coupling twice.');

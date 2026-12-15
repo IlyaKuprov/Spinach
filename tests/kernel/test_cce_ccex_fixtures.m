@@ -26,6 +26,8 @@ data=jsondecode(fileread(fullfile(fileparts(mfilename('fullpath')),...
                                   'test_cce_ccex_data.json')));
 errors=zeros(1,numel(data));
 for f=1:numel(data)
+
+    % Read the fixture from a cell or structure array
     if iscell(data)
         fixture=data{f};
     else
@@ -36,7 +38,7 @@ for f=1:numel(data)
         xyz=reshape(xyz,1,3);
     end
     nb=size(xyz,1);
-    center=fixture.center(:).';
+    centre=fixture.center(:).';
 
     % Construct the source's full Cartesian point-dipole tensors
     sys.isotopes=[{'14N'} repmat({'13C'},1,nb)];
@@ -44,28 +46,34 @@ for f=1:numel(data)
     sys.output='hush';
     sys.disable={'hygiene'};
     sys.parallel={'local',1};
+    sys.tols.cce_atol=1e-7;
+    sys.tols.cce_rtol=1e-7;
+    sys.tols.cce_mem=2^29;
     inter.zeeman.matrix=repmat({zeros(3)},1,nb+1);
     inter.coupling.matrix=cell(nb+1);
-    inter.coordinates=mat2cell([center;xyz],ones(1,nb+1),3).';
+    inter.coordinates=mat2cell([centre;xyz],ones(1,nb+1),3).';
     spin_system=create(sys,inter);
-    for j=1:nb+1
-        for k=1:nb+1
-            spin_system.inter.coupling.matrix{j,k}=zeros(3);
-        end
-    end
+    spin_system.inter.coupling.matrix=cell(0,3);
     gamma_n=6.728284;
     gamma_e=-17608.597050;
     for j=1:nb
+
+        % Set the nuclear Zeeman term and electron coupling
         spin_system.inter.zeeman.matrix{j+1}(3,3)=-gamma_n*500*1000;
-        r=xyz(j,:)-center;
-        spin_system.inter.coupling.matrix{1,j+1}=dipolar(r,gamma_e,gamma_n);
+        r=xyz(j,:)-centre;
+        spin_system=cce_test_write(spin_system,[1 j+1],dipolar(r,gamma_e,gamma_n));
 
         % Match the external reference's explicit projected observed Sz model
-        spin_system.inter.coupling.matrix{1,j+1}(:,1:2)=0;
+        tensor_value=cce_test_read(spin_system,[1 j+1]);
+        tensor_value(:,1:2)=0;
+        spin_system=cce_test_write(spin_system,[1 j+1],tensor_value);
         for k=j+1:nb
             r=xyz(j,:)-xyz(k,:);
-            spin_system.inter.coupling.matrix{j+1,k+1}=dipolar(r,gamma_n,gamma_n);
+            if norm(r,2)<=fixture.rdip
+                spin_system=cce_test_write(spin_system,[j+1 k+1],dipolar(r,gamma_n,gamma_n));
+            end
         end
+
     end
 
     % Use ms=+1 and ms=0 manifolds and a selective logical pi pulse
@@ -77,13 +85,9 @@ for f=1:numel(data)
     p.transition.beta=[0;1;0];
     p.orientation=[0 0 0];
     p.cce.interaction_cutoff=Inf;
-    p.cce.graph=struct('mode','distance','radius',fixture.rdip,...
-                       'score','coupling_norm');
     p.cce.meanfield='none';
     p.times=fixture.times_ms(:).'/1000;
-    p.cce.bath_state=struct('mode','mixed_product');
     pulse_sequence=@free_evolution;
-    p.cce.numerics=struct('atol',1e-7,'rtol',1e-7,'max_memory_bytes',2^29);
     if fixture.pulses==1
         pulse_sequence=@hahn_echo;
     end
@@ -95,7 +99,11 @@ for f=1:numel(data)
     end
     errors(f)=max(abs(value-reference));
     if isfield(fixture,'raw')
+
+        % Compare individual cluster records when supplied
         for j=1:numel(fixture.raw)
+
+            % Match each raw reference to its cluster sites
             expected=fixture.raw(j);
             sites=sort(expected.sites(:).');
             index=find(arrayfun(@(r)isequal(r.sites,sites),actual.clusters),1)+1;
@@ -110,11 +118,14 @@ for f=1:numel(data)
             result=test_true(result,'CCEX raw subset',...
                              max(abs(record.value-ref))<=max(record.abs_error_bound)+sqrt(2)*0.5e-10,...
                              'Raw singleton and pair traces agree before expansion.');
+
         end
+
     end
     budget=max(actual.reduction.abs_error_bound)+sqrt(2)*0.5e-10;
     result=test_true(result,'CCEX printed curve',errors(f)<=budget,...
                      'Half the last printed unit plus measured propagation/reduction bound.');
+
 end
 metrics.maximum_errors=errors;
 
@@ -127,9 +138,8 @@ end
 function tensor=dipolar(r,g1,g2)
 
 % Convert the source point-dipole tensor into angular frequency
-distance=norm(r);
+distance=norm(r,2);
 tensor=1000*1.054571729*g1*g2*(eye(3)-3*(r.'*r)/distance^2)/distance^3;
 
 end
-
 

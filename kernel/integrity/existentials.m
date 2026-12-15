@@ -20,10 +20,7 @@ if isworkernode, return; end
 % Inform the user
 disp('Running startup checks...');
 
-%##########################################%
-% THINGS WILL BREAK IN TERRIBLE, INSIDIOUS %
-%  WAYS IF YOU COMMENT OUT ANYTHING BELOW  %
-%##########################################%
+% THINGS WILL BREAK IN TERRIBLE, INSIDIOUS WAYS IF YOU COMMENT OUT ANYTHING BELOW
 
 % Global Matlab release
 if isMATLABReleaseOlderThan('R2026b')
@@ -63,6 +60,8 @@ end
 
 % Process the files
 for n=1:numel(top_level)
+
+    % Check the files in this directory tree
     for k=1:numel(mfiles{n})
         
         % Get the full name as per Spinach
@@ -75,6 +74,8 @@ for n=1:numel(top_level)
         if (~isempty(file_name_matlab))&&...
            (~strcmp(file_name_spinach,file_name_matlab))&&...
            (~contains(mfiles{n}(k).folder,'overloads'))
+
+            % Report both paths before stopping
             disp('Function name collision problem.');
             disp('============');
             disp(['File: ' mfiles{n}(k).name]);
@@ -83,10 +84,13 @@ for n=1:numel(top_level)
             disp('============');
             disp('Please remove or rename the external file.');
             error('startup checks not passed');
+
         end
         
         % Check for missing files
         if isempty(file_name_matlab)
+
+            % Identify the file missing from the Matlab path
             disp('Matlab path setup problem.');
             disp('============');
             disp(['File: ' mfiles{n}(k).name]);
@@ -95,9 +99,11 @@ for n=1:numel(top_level)
             disp('============');
             disp('Please make sure the path is correctly set.');
             error('startup checks not passed');
+
         end
         
     end
+
 end
 
 % Windows
@@ -129,6 +135,6 @@ end
 % during the time that others waste.
 %
 % Henry Ford
-
+%
 % #NHEAD #NGRUM
 

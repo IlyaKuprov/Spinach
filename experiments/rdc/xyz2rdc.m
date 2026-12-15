@@ -35,6 +35,7 @@ grumble(spin_a,spin_b,xyz_a,xyz_b,order_spec);
 switch order_spec{2}
 
     % Saupe order matrix
+
     case 'saupe'
 
         % Get the dipole coupling tensor in rad/s
@@ -44,6 +45,7 @@ switch order_spec{2}
         rdc=(2/3)*trace(order_spec{1}*D)/(2*pi);
     
     % For future options
+
     otherwise
 
         % Complain and bomb out

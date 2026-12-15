@@ -1,5 +1,5 @@
 % CPU and GPU matrix arithmetic benchmark. Set the argument to 
-% either 'single' or 'double'. IK's workstation output:
+% either 'single' or 'double' (default). IK's workstation output:
 %
 %  GPU, precision: single
 %   Titan V    PCIe (2017): 12 TFLOPS
@@ -32,8 +32,8 @@ end
 sizes=power(2,20:2:26); N=sqrt(sizes);
 
 % Preallocate timing arrays
-mmTimesCPU=nan(size(sizes));
-mmTimesGPU=nan(size(sizes));
+cpu_times=nan(size(sizes));
+gpu_times=nan(size(sizes));
 
 % Loop over sizes
 for n=1:numel(sizes)
@@ -41,29 +41,29 @@ for n=1:numel(sizes)
     % Run CPU benchmark
     A=rand(N(n),N(n),precision); 
     B=rand(N(n),N(n),precision);
-    mmTimesCPU(n)=timeit(@()A*B);
+    cpu_times(n)=timeit(@()A*B);
     
     % Run GPU benchmark
     if gpuDeviceCount>0
         A=gpuArray(A); B=gpuArray(B);
-        mmTimesGPU(n)=gputimeit(@()A*B);
+        gpu_times(n)=gputimeit(@()A*B);
     end
     
 end
 
-% Convert to GFlops
-mmTFlopsCPU=(2*N.^3-N.^2)./mmTimesCPU/1e12;
-mmTFlopsGPU=(2*N.^3-N.^2)./mmTimesGPU/1e12;
+% Convert to TFLOPS
+cpu_tflops=(2*N.^3-N.^2)./cpu_times/1e12;
+gpu_tflops=(2*N.^3-N.^2)./gpu_times/1e12;
 
 % Get the maxima
-maxTFlopsCPU=max(mmTFlopsCPU);
-maxTFlopsGPU=max(mmTFlopsGPU);
+max_cpu_tflops=max(cpu_tflops);
+max_gpu_tflops=max(gpu_tflops);
 
 % Report to the user
 disp(['Precision: ' precision]);
 fprintf(['Matrix multiplication: ', ...
          '%1.1f TFLOPS (CPU), %1.1f TFLOPS (GPU)\n'], ...
-         maxTFlopsCPU, maxTFlopsGPU)
+         max_cpu_tflops, max_gpu_tflops)
       
 end
 

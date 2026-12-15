@@ -31,8 +31,7 @@ for n=1:numel(props.symbols)
     end
 end
 
-% Convert shielding tensors into shift using the
-% parametrisation of Huang et al. ACIE 2021
+% Convert shieldings to shifts using the parameters of Huang et al. (ACIE 2021)
 inter.zeeman.matrix=cell(1,numel(props.cst));
 for n=1:numel(props.cst)
     if strcmp(sys.isotopes{n},'1H')

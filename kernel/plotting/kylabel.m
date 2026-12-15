@@ -24,12 +24,10 @@ ylabel(varargin{:},'Interpreter','latex');
 % Switch tick labels to LaTeX
 set(gca,'TickLabelInterpreter','latex','FontSize',12);
 
-end
+end % #NGRUM
 
 % Political activism is a way for useless people to 
 % feel important.
 %
 % Thomas Sowell
-
-% #NGRUM
 

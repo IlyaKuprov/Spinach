@@ -48,9 +48,13 @@ end
 
 % Use the same reaction compiler in complete spherical-tensor coordinates
 if ismember(spin_system.bas.formalism,{'zeeman-liouv','zeeman-hilb'})
+
+    % Construct the complete basis and its Zeeman transformation
     bas.formalism='sphten-liouv';
     bas.approximation=repmat({'none'},1,spin_system.bas.nsubst);
     source=basis(spin_system,bas); P=sphten2zeeman(source);
+
+    % Normalise each substance block by its Hilbert space dimension
     for n=1:source.bas.nsubst
         idx=(source.bas.offsets(n)+1):source.bas.offsets(n+1);
         dim=prod(source.comp.mults(source.chem.parts{n}));
@@ -60,41 +64,62 @@ if ismember(spin_system.bas.formalism,{'zeeman-liouv','zeeman-hilb'})
 
     % Express caller-supplied Zeeman product superoperators in the compiler basis
     for n=1:numel(source.chem.reactions)
+
+        % Transform matrix selectors only
         reaction=source.chem.reactions{n};
         if isfield(reaction,'selector')&&~ischar(reaction.selector{1})
+
+            % Locate the reactant block and check the selector dimensions
             subst=reaction.reactants(1);
             idx=(source.bas.offsets(subst)+1):source.bas.offsets(subst+1);
             if ~isequal(size(reaction.selector{1}),[numel(idx) numel(idx)])
                 error('Spinach:kinetics:selectorSize','selector matrices must have the reactant Liouville block dimensions.');
             end
+
+            % Change basis in both selector matrices
             for k=1:2
                 reaction.selector{k}=Q(idx,idx)*reaction.selector{k}*P(idx,idx);
             end
             source.chem.reactions{n}=reaction;
+
         end
+
     end
 
     % Transform fixed maps once and state-dependent maps at each stage state
     K=kinetics(source);
     if isnumeric(K)
+
+        % Transform the fixed generator
         K=P*K*Q;
+
     else
+
+        % Wrap the stage-dependent generator in Zeeman coordinates
         zeeman=spin_system; zeeman.bas.formalism='zeeman-liouv';
         zeeman.bas.nstates=source.bas.nstates; zeeman.bas.offsets=source.bas.offsets;
         K=@(t,eta)zeeman_gen(zeeman,K,P,Q,t,eta);
+
     end
+
+    % Convert the generator action for Hilbert space inputs
     if strcmp(spin_system.bas.formalism,'zeeman-hilb')
         K=@(t,rho)hilb_action(spin_system,K,t,rho);
     end
     return
+
 end
 
 % Compile immutable maps and selector products outside the time-step loop
 reactions=spin_system.chem.reactions; dim=spin_system.bas.offsets(end);
 for n=1:numel(reactions)
+
+    % Compile product maps and initialise reactant losses
     reaction=reactions{n};
     reaction.maps=react_gen(spin_system,reaction);
     reaction.drain=cell(size(reaction.reactants));
+
+    % Drain each reactant block separately
     for k=1:numel(reaction.reactants)
         reactant=reaction.reactants(k);
         block=(spin_system.bas.offsets(reactant)+1):spin_system.bas.offsets(reactant+1);
@@ -107,20 +132,31 @@ for n=1:numel(reactions)
         block=(spin_system.bas.offsets(reactant)+1):spin_system.bas.offsets(reactant+1);
         unit=speye(numel(block)); selector=reaction.selector;
         if ischar(selector{1})
+
+            % Construct left and right spin projectors
             electrons=num2cell(selector{2}); projectors=cell(1,2);
             for k=1:2
+
+                % Form the electron spin scalar product
                 sides={'left','right'};
                 P=operator(spin_system,{'Lz','Lz'},electrons,sides{k});
                 P=P+0.5*operator(spin_system,{'L+','L-'},electrons,sides{k});
                 P=P+0.5*operator(spin_system,{'L-','L+'},electrons,sides{k});
+
+                % Select the singlet or its triplet complement
                 projectors{k}=unit/4-P(block,block);
                 if endsWith(selector{1},'triplet'), projectors{k}=unit-projectors{k}; end
+
             end
+
         else
+
+            % Check the supplied projectors against the reactant block
             projectors=selector;
             if ~isequal(size(projectors{1}),size(unit))
                 error('Spinach:kinetics:selectorSize','selector matrices must have the reactant block dimensions.');
             end
+
         end
 
         % Separate selective loss from the projected arrival source
@@ -134,13 +170,18 @@ for n=1:numel(reactions)
         % Compile projected arrival into the full direct sum once
         reaction.fill=cell(size(reaction.maps));
         for p=1:numel(reaction.maps)
+
+            % Embed the projected product map at its reactant offset
             rows=reaction.maps{p};
             fill=sparse(rows(:,1),rows(:,2)-offset,ones(size(rows,1),1),dim,numel(block));
             [rows,cols,values]=find(fill*projectors{1}*projectors{2});
             reaction.fill{p}=sparse(rows,cols+offset,values,dim,dim);
+
         end
+
     end
     reactions{n}=reaction;
+
 end
 
 % Numeric zero-rate records do not make first-order chemistry nonlinear
@@ -177,18 +218,25 @@ blocks=cell(size(concs,1),1);
 % Evaluate each spatially uniform schedule once at the shared stage time
 rates=zeros(size(reactions));
 for n=1:numel(reactions)
+
+    % Evaluate the rate and check its physical range
     rate=reactions{n}.rate;
     if isa(rate,'function_handle'), rate=rate(t); end
     if ~isnumeric(rate)||~isscalar(rate)||~isreal(rate)||~isfinite(rate)||rate<0
         error('Spinach:kinetics:rateValue','time-dependent rates must return a finite non-negative scalar.');
     end
     rates(n)=rate;
+
 end
 
 % Reuse the stage rates in every voxel
 for v=1:size(concs,1)
+
+    % Start a local reaction generator
     K=sparse(dim,dim);
     for n=1:numel(reactions)
+
+        % Retrieve reactants and the current rate
         reaction=reactions{n}; reactants=reaction.reactants;
         rate=rates(n);
 
@@ -198,13 +246,18 @@ for v=1:size(concs,1)
             coeff=rate*prod(concs(v,reactants(others)));
             K=K-coeff*reaction.drain{k};
         end
+
+        % Locate the reactant unit states
         units=spin_system.bas.offsets(reactants)+1;
         for p=1:numel(reaction.maps)
+
+            % Select the transfer rule for this product
             rows=reaction.maps{p};
             if isfield(reaction,'selector')
 
                 % Trace the projected reactant into each product block
                 K=K+rate*reaction.fill{p};
+
             elseif strcmp(reaction.closure,'product')
 
                 % Gather all but the last factor into a state-dependent matrix
@@ -213,21 +266,31 @@ for v=1:size(concs,1)
                     coeff=coeff.*eta(rows(:,k+1),v);
                 end
                 K=K+sparse(rows(:,1),rows(:,end),coeff,dim,dim);
+
             else
 
                 % Retain internal orders and share the unit among occurrences
                 active=rows(:,2:end)~=units(:)';
                 for k=1:numel(reactants)
+
+                    % Keep rows with no active orders on the other reactants
                     others=[1:k-1 k+1:numel(reactants)];
                     present=~any(active(:,others),2);
                     coeff=rate*prod(concs(v,reactants(others)))*ones(nnz(present),1);
+
+                    % Distribute the unit contribution over all reactant occurrences
                     coeff(~any(active(present,:),2))=coeff(~any(active(present,:),2))/numel(reactants);
                     K=K+sparse(rows(present,1),rows(present,k+1),coeff,dim,dim);
+
                 end
+
             end
+
         end
+
     end
     blocks{v}=K;
+
 end
 
 % Spatial transport is separate from the block-diagonal local chemistry
@@ -277,7 +340,6 @@ end
 % brotherhood and mutual respect possible between men.
 %
 % Ayn Rand, "The Fountainhead"
-
+%
 % #NGRUM
-
 

@@ -19,6 +19,8 @@ B=boson_ortho(bos_nlevels);
 
 % IST test loop
 for n=1:numel(T)
+
+    % Test the action on each irreducible spherical tensor
     for m=1:numel(T)
 
         % Left side product action
@@ -47,11 +49,14 @@ for n=1:numel(T)
         end
 
     end
+
 end
 disp('IST product action table test PASSED.');
 
 % BM test loop
 for n=1:numel(B)
+
+    % Test the action on each bosonic monomial
     for m=1:numel(B)
 
         % Left side product action
@@ -78,9 +83,9 @@ for n=1:numel(B)
         end
 
     end
+
 end
 disp('BM product action table test PASSED.');
 
 end
-
 

@@ -118,4 +118,3 @@ result=test_close(result,'clean_up sparse tolerance',C_obs,sparse([0 1;0 2]),1e-
 
 end
 
-

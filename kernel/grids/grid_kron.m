@@ -14,7 +14,7 @@
 %    angles2 - Euler angles (ZYZ active) of the second grid,
 %              as [alpha beta gamma], radians
 %
-%   weights1 - weights of the second grid
+%   weights2 - weights of the second grid
 %
 % Outputs:
 %

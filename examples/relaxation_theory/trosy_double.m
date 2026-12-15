@@ -9,9 +9,9 @@ function trosy_double()
 % Magnet field
 sys.magnet=14.1;
 
-% Read 3-fluorotyrosine DFT calculation
+% Read 4-fluorophenylalanine DFT calculation
 [~,inter_dft]=g2spinach(gparse('../standard_systems/4_fluoro_phe.out'),...
-              {{'H','1H'},{'C','13C'},{'F','19F'}},[32.07 186.38 192.97]);
+                        {'H','C','F'},[32.07 186.38 192.97]);
                                  
 % Extract coordinates and CSAs
 sys.isotopes={'1H','1H','19F','13C'};
@@ -85,4 +85,3 @@ kxlabel('$^{13}$C chemical shift, ppm');
 
 end
 
-                         

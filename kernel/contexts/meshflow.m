@@ -109,8 +109,11 @@ G=polyadic({{0}});
 
 % Inflate polyadic objects if necessary
 if ~ismember('polyadic',spin_system.sys.enable)
+
+    % Expand all five operators before propagation
     H=inflate(H); R=inflate(R); K=inflate(K);
     G=inflate(G); F=inflate(F);
+
 end
 
 % Build the initial condition out of phantoms

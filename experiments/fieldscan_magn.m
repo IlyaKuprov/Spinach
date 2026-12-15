@@ -1,4 +1,4 @@
-% Z magnetization of the sample as a function of magnetic field in a
+% Z magnetisation of the sample as a function of magnetic field in a
 % finite-speed magnetic field sweep experiment. Syntax:
 %
 %     [fields,z_magn]=fieldscan_magn(spin_system,parameters)
@@ -49,7 +49,7 @@ for n=1:spin_system.comp.nspins
     % Get the rotated g-tensor
     g=R*gtensorof(spin_system,n)*R';
    
-    % Biild elementary operators
+    % Build elementary operators
     Sp=operator(spin_system,{'L+'},{n}); Sm=Sp';
     Sx=(Sp+Sm)/2; Sy=(Sp-Sm)/2i; Sz=-1i*(Sx*Sy-Sy*Sx);
     
@@ -84,8 +84,13 @@ Hc=Hc+orientation(Qc,parameters.orientation);
 
 % Project into the active space
 if isfield(parameters,'nstates')
+
+    % Find the selected eigenstates at the mean field
     [V,~]=eigs(mean(fields)*Hz+Hc,parameters.nstates,'sr');
+
+    % Transform the Hamiltonians, density, and magnetic moment
     Hz=V'*Hz*V; Hc=V'*Hc*V; rho=V'*rho*V; mz=V'*mz*V;
+
 end
 
 % Time stepping

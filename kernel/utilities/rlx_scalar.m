@@ -38,13 +38,13 @@ R=sparse(0);
 
 % Loop over correlation function components
 for n=1:numel(tau_c_array)
-    
+
     % Extract component weight and correlation time
     weight=tau_c_array{n}(1); tau_c=tau_c_array{n}(2);
     
     % Ignore insignificant components
     if (weight~=0)&&(tau_c~=0)
-    
+
         % Set the upper integration limit according to the accuracy goal
         upper_limit=2*tau_c*log(1/spin_system.tols.rlx_integration);
 

@@ -1,4 +1,4 @@
-% RIDME pulse sequence. Idealized hard pulses are used, the pulses only
+% RIDME pulse sequence. Idealised hard pulses are used, the pulses only
 % affect the user-specified electron. Syntax:
 %
 %            answer=ridme(spin_system,parameters,H,R,K)

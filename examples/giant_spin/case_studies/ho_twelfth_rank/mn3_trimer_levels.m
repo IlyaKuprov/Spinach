@@ -28,14 +28,12 @@ sys.parallel={'processes',4};
 sys.isotopes={'E6','E6','E6'};
 inter.zeeman.scalar={2.0 2.0 2.0};
 
-% Isotropic exchange, J=-2.42 cm^-1 in 
-% the H=-2*J*S1*S2 convention of the paper
+% Isotropic exchange, J=-2.42 cm^-1 in the H=-2*J*S1*S2 convention of the paper
 inter.coupling.matrix=cell(3,3);
 inter.coupling.matrix{1,2}=-2*icm2hz(-2.42)*eye(3);
 inter.coupling.matrix{2,3}=-2*icm2hz(-2.42)*eye(3);
 
-% Zero-field splitting, D=0.167 cm^-1 
-% and E=0.040 cm^-1 on every ion
+% Zero-field splitting, D=0.167 cm^-1 and E=0.040 cm^-1 on every ion
 for n=1:3
     inter.coupling.matrix{n,n}=zfs2mat(icm2hz(0.167),icm2hz(0.040),0,0,0);
 end
@@ -67,8 +65,7 @@ for b=1:3
     end
 end
 
-% Levels relative to the field-free ground state, offset
-% by 0.15 cm^-1 per basis to show the overlapping lines
+% Offset levels relative to the zero-field ground state by 0.15 cm^-1 per basis to separate overlapping curves
 kfigure(); hold on; handles=gobjects(1,3);
 colours={[0.8 0.8 0.8],[0 0 0],[1 0 0]};
 for b=1:3

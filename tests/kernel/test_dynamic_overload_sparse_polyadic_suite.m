@@ -104,6 +104,8 @@ result=test_true(result,'rcv direct spy',figures_after>=figures_before+1,...
 
 % Exercise guarded RCV GPU dispatch when a GPU is available
 if local_have_gpu()
+
+    % Transfer the sparse triplets to the GPU and check residency
     gpu_rcv=gpuArray(ra);
     if ~gpu_rcv.isGPU
         error('FAILED: rcv gpuArray did not mark the object as GPU-resident.');
@@ -111,8 +113,12 @@ if local_have_gpu()
     cpu_rcv=gather(gpu_rcv);
     result=test_close(result,'rcv gpuArray gather round-trip',full(cpu_rcv),full(A),1e-15,1e-15,...
                       'rcv GPU upload followed by gather must preserve values');
+
 else
+
+    % Record why the GPU transfer was not exercised
     result.messages{end+1}='SKIP: rcv gpuArray path skipped because no usable GPU is available.';
+
 end
 
 % Build deterministic polyadic operands
@@ -188,6 +194,11 @@ result=test_close(result,'polyadic inflate',inflate(P),p_ref,1e-15,1e-15,...
 % Exercise guarded polyadic GPU dispatch when a GPU is available
 if local_have_gpu()
     gpu_poly=gpuArray(P);
+    for n=1:numel(gpu_poly.cores)
+        result=test_true(result,'polyadic GPU core residency',...
+                         all(cellfun(@isgpuarray,gpu_poly.cores{n})),...
+                         'each numeric Kronecker factor must reside on the GPU');
+    end
     result=test_close(result,'polyadic gpuArray full gather',gather(full(gpu_poly)),...
                       p_ref,1e-15,1e-15,...
                       'polyadic GPU upload followed by full and gather must preserve values');
@@ -229,7 +240,7 @@ result.messages{end+1}='PASS: opium allfinite, isnumeric, ismatrix, and nnz pred
 
 end
 
-
+% Check whether a GPU is available for sparse operations
 function answer=local_have_gpu()
 
 % Default to no GPU
@@ -249,5 +260,4 @@ catch
 end
 
 end
-
 

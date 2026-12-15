@@ -80,13 +80,19 @@ for case_id=1:2
 
     % Construct source-convention point dipoles independently of the CCE builder
     for j=1:4
+
+        % Enumerate the distinct pairs involving bath sites
         for k=max(j+1,3):4
+
+            % Construct the dipolar tensor from the pair displacement
             r=xyz(j,:)-xyz(k,:);
-            distance=norm(r);
+            distance=norm(r,2);
             tensor=1.05457172*(eye(3)-3*(r.'*r)/distance^2)/distance^3;
             tensor=gyros{j}*tensor*gyros{k};
             ss=cce_test_write(ss,[j k],1000*tensor.');
+
         end
+
     end
 
     % Derive the selected observed-spin eigenstates and selective Hahn rotation
@@ -116,8 +122,8 @@ for case_id=1:2
     result=test_close(result,[name ' observed source Hamiltonian'],...
                       full(hamiltonian)/(2*pi*1000)/matrix_scale,source.Hc/matrix_scale,1e-10,0,...
                       'Explicit kHz to rad/s boundary and observed Hilbert ordering.');
-    residual=max(norm(hamiltonian*a-a*(a'*hamiltonian*a)),...
-                 norm(hamiltonian*b-b*(b'*hamiltonian*b)))/norm(hamiltonian,'fro');
+    residual=max(norm(hamiltonian*a-a*(a'*hamiltonian*a),2),...
+                 norm(hamiltonian*b-b*(b'*hamiltonian*b),2))/norm(hamiltonian,'fro');
     result=test_true(result,[name ' exported eigenstates'],residual<100*eps,...
                      'Explicit source eigenvector phases define initial state and selected-transition axes.');
     p.transition.alpha=a;
@@ -149,6 +155,8 @@ for case_id=1:2
     source=zeros(numel(p.times),1);
     independent=source;
     for k=1:numel(p.times)
+
+        % Propagate both halves of the echo about the source pulse
         free=expm(-1i*full(full_hamiltonian)*p.times(k)/2);
         evolution=free*source_pulse*free;
         density=evolution*initial*evolution';
@@ -158,6 +166,7 @@ for case_id=1:2
         density=evolution*initial*evolution';
         reduced=partial_trace(density,observed_dim);
         independent(k)=2*a'*reduced*b;
+
     end
     reference=expected(:,2)+1i*expected(:,3);
     errors(case_id)=max(abs(source-reference));
@@ -167,6 +176,7 @@ for case_id=1:2
                       'Spinach uses exp(-i pi sigma_x/2), retaining spectator levels.');
     result=test_true(result,[name ' distinct pulse semantics'],norm(source_pulse'*source_pulse-eye(4*observed_dim),'fro')>1,...
                      'Do not equate the source fixture pulse with a full unitary.');
+
 end
 disp(struct('VOTPP_error',errors(1),'Cumnt_error',errors(2)));
 
@@ -182,5 +192,4 @@ for k=1:4
 end
 
 end
-
 

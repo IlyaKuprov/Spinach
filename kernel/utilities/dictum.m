@@ -40,8 +40,12 @@ grumble(spin_system,spins,strength);
 
 % Override the selected directed coupling records in both directions
 if numel(spins)==2
+
+    % Find coupling records for the selected pair
     pairs=spin_system.inter.coupling.strength;
     for q=1:size(pairs,1)
+
+        % Match either ordering of the two spin numbers or isotopes
         n=pairs{q,1};
         k=pairs{q,2};
         if isnumeric(spins)
@@ -50,15 +54,17 @@ if numel(spins)==2
             isotopes=spin_system.comp.isotopes([n k]);
             match=isequal(isotopes,spins(:)')||isequal(fliplr(isotopes),spins(:)');
         end
+
+        % Report and replace the matching assumption
         if match
             report(spin_system,sprintf('spins %d, %d: %s changed to %s.',n,k,pairs{q,3},strength));
             pairs{q,3}=strength;
         end
+
     end
     spin_system.inter.coupling.strength=pairs;
 
-% Numerical specification, Zeeman
-elseif isnumeric(spins)&&isscalar(spins)
+elseif isnumeric(spins)&&isscalar(spins)  % Numerical specification, Zeeman
     
     % Report previous assumption
     report(spin_system,['spin ' num2str(spins) ' (' spin_system.comp.isotopes{spins} ...
@@ -70,10 +76,9 @@ elseif isnumeric(spins)&&isscalar(spins)
     % Report the new assumption
     report(spin_system,['changed on user''s request to: ' spin_system.inter.zeeman.strength{spins}]);
     
-% Isotope specification, Zeeman
-elseif iscell(spins)&&isscalar(spins)
+elseif iscell(spins)&&isscalar(spins)  % Isotope specification, Zeeman
     
-    % Loop over spins pairs
+    % Loop over spins of the specified isotope
     for n=find(cellfun(@(x)strcmp(spins,x),spin_system.comp.isotopes))
         
         % Report previous assumption
@@ -132,5 +137,4 @@ end
 % It's too bad that stupidity isn't painful.
 %
 % Anton Szandor LaVey
-
 

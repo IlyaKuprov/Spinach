@@ -41,7 +41,7 @@ The generalised SiC clock, high-spin SiV, and VO(TPP) fixtures compare density a
 
 The single-nucleus, NV, P1, and partitioned-electron-layer fixtures exercise `clexpn` and `hahn_echo`, with analytic, pinned external, or dense references. The electron-layer case compares partitioned against full-order propagation.
 
-The polarised-bath fixture compares sampled against exhaustive averaging and checks the weighted-summation arithmetic bound. The two-observed-centre and dissipative-bath fixtures check dense propagation and density physicality, including negativity for the two centres and positive stock-Liouville arithmetic estimates for the dissipative bath.
+The polarised-bath fixture compares sampled against exhaustive averaging and checks the weighted-summation arithmetic bound. After correcting for the realised occupation imbalance of the four two-proton bath states, the sampled full-order echo must agree with the exhaustive mixed-bath echo within an absolute tolerance of `1e-7`. The two-observed-centre and dissipative-bath fixtures check dense propagation and density physicality, including negativity for the two centres and positive stock-Liouville arithmetic estimates for the dissipative bath.
 
 The noise fixture uses native operator descriptors and captures the analytic cosine reference and original transverse operator. The separate native noise tests compare descriptors and explicit Hermitian matrices before connected ensemble reduction and reject invalid descriptor fields.
 

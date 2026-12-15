@@ -210,4 +210,3 @@ result=test_true(result,'zero MAS rate',rejected,...
 
 end
 
-

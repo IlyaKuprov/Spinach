@@ -53,6 +53,7 @@ klegend({'TROSY, broad','$R_2$ relax. rate','TROSY, narrow'},...
          'Location','Best','FontSize',12);
 ktitle('3-fluoro-Tyr, $^{19}$F TROSY line relaxation rates');
     
+% Plot the carbon relaxation rates
 kfigure();
 plot(lin_freq',[c_bro' r2c' c_nar']); ylim([0 140]);
 kxlabel('Proton Larmor frequency, MHz'); kgrid;
@@ -71,4 +72,3 @@ ktitle('3-fluoro-Tyr, $^{13}$C TROSY rate by mechanism');
 
 end
 
-                         

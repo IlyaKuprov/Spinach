@@ -41,9 +41,15 @@ max_relative=0;
 max_propagator=0;
 comparisons=0;
 for angles={[0 0 0],[0.3 0.7 -0.2]}
+
+    % Rotate the system through the selected orientation
     parameters.orientation=angles{1};
     for assumption={'labframe','nmr','esr','deer','deer-zz'}
+
+        % Compare interaction subsets under these assumptions
         for retention={'','zeeman','couplings'}
+
+            % Select the assumptions and interaction retention rule
             assumptions=assumption{1};
             if ~isempty(retention{1})
                 assumptions={assumption{1},retention{1}};
@@ -64,8 +70,11 @@ for angles={[0 0 0],[0.3 0.7 -0.2]}
                              'Independent dense exponentials obey the requested observable budget.');
             result=test_true(result,[assumption{1} '/' retention{1} ' parity'],...
                              error_norm<=meta.roundoff_bound&&error_norm<=meta.observable_budget,'Stock/direct error must satisfy roundoff and requested budgets.');
+
         end
+
     end
+
 end
 fprintf('CCE Hamiltonian: %d parity cases, max Frobenius=%g, max relative=%g\n',...
         comparisons,max_error,max_relative);
@@ -205,5 +214,4 @@ result=test_true(result,'unsupported direct rejection',...
                  rejected,'Explicit direct must fail closed.');
 
 end
-
 

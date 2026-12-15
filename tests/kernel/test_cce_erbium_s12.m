@@ -1,6 +1,12 @@
 % Test: kernel/cce_erbium_s12 | Er:CaWO4 secular pair reduction
 % Compare both analytical Er:CaWO4 CCE-2 routes to dense, full pair
-% Hahn propagation. Returns the standard Spinach test result record.
+% Hahn propagation. Syntax:
+%
+%                  result=test_cce_erbium_s12()
+%
+% Outputs:
+%
+%     result - standard Spinach test result record
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -27,18 +33,20 @@ zeeman=-gamma_w*0.067*(kron(sz,eye(2))+kron(eye(2),sz));
 reference=ones(size(times));
 pair_ref=ones(size(times));
 for j=1:size(xyz,1)-1
+
+    % Enumerate distinct tungsten pairs
     for k=j+1:size(xyz,1)
 
         % Compute dipolar tensor projections independently of the analytical function
         r=xyz(k,:)-xyz(j,:);
-        u=r.'/norm(r);
-        D=dipolar*(eye(3)-3*(u*u.'))/norm(r)^3;
+        u=r.'/norm(r,2);
+        D=dipolar*(eye(3)-3*(u*u.'))/norm(r,2)^3;
         r=xyz(j,:);
-        u=r.'/norm(r);
-        A=hyperfine*(eye(3)-3*(u*u.'))/norm(r)^3;
+        u=r.'/norm(r,2);
+        A=hyperfine*(eye(3)-3*(u*u.'))/norm(r,2)^3;
         r=xyz(k,:);
-        u=r.'/norm(r);
-        B=hyperfine*(eye(3)-3*(u*u.'))/norm(r)^3;
+        u=r.'/norm(r,2);
+        B=hyperfine*(eye(3)-3*(u*u.'))/norm(r,2)^3;
         coupling=(field_axis.'*A*field_axis)*kron(sz,eye(2))+...
                  (field_axis.'*B*field_axis)*kron(eye(2),sz);
         H=zeeman+(field_axis.'*D*field_axis)*pair_op;
@@ -56,6 +64,7 @@ for j=1:size(xyz,1)-1
         end
 
     end
+
 end
 
 % Compare the analytical product to the explicit propagators
@@ -93,6 +102,8 @@ parameters.cce.backend='analytical_hahn';
 % Exercise both a single pair and the complete three-nucleus pair family
 expected=[pair_ref reference];
 for n=2:3
+
+    % Build an erbium system with the selected number of tungsten sites
     sys.isotopes=[{'E'} repmat({'183W'},1,n)];
     inter.zeeman.scalar=cell(size(sys.isotopes));
     inter.zeeman.scalar{1}=8.38;
@@ -105,14 +116,15 @@ for n=2:3
     result=test_true(result,'Exact singleton and observed-only echoes',...
                      all(details.reduction.by_order(:,:,1:2)==1,'all'),...
                      'The reference and every singleton refocus exactly.');
+
 end
 
 % Opposite explicit hyperfine tensors cancel the native electron dipole
 mixed=inter;
 mixed.coupling.matrix=cell(numel(sys.isotopes),numel(sys.isotopes));
 for k=1:size(xyz,1)
-    r=xyz(k,:); u=r.'/norm(r);
-    mixed.coupling.matrix{1,k+1}=hyperfine*(eye(3)-3*(u*u.'))/(2*pi*norm(r)^3);
+    r=xyz(k,:); u=r.'/norm(r,2);
+    mixed.coupling.matrix{1,k+1}=hyperfine*(eye(3)-3*(u*u.'))/(2*pi*norm(r,2)^3);
 end
 mixed_system=create(sys,mixed);
 cancelled=clexpn(mixed_system,@hahn_echo,parameters,'labframe');
@@ -170,5 +182,4 @@ for k=1:2
 end
 
 end
-
 

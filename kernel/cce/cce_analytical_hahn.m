@@ -21,6 +21,8 @@
 % limit, so the irreducible pair factors are the raw two-spin echoes.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_analytical_hahn.m>
 
 function reduced=cce_analytical_hahn(spin_system,parameters,pulse_sequence,assumptions)
 
@@ -46,11 +48,14 @@ if order==2
     dipolar=scale*spin_system.tols.hbar*gamma^2;
     hf=zeros(size(xyz,1),1);
     if ~isempty(spin_system.inter.coordinates{1})
+
+        % Compute the longitudinal dipolar hyperfine terms
         xyz=xyz-spin_system.inter.coordinates{1};
         dist=vecnorm(xyz,2,2);
         g=spin_system.tols.freeg*spin_system.inter.zeeman.ddscal{1};
         hf=-scale*spin_system.tols.muB*gamma*((axis.'*g*axis)-...
            3*((xyz*g.'*axis).*(xyz*axis))./dist.^2)./dist.^3;
+
     end
 
     % Add the longitudinal part of user-supplied electron-nuclear tensors
@@ -130,5 +135,4 @@ if any(~ismember(fieldnames(p),{'observed','times','orientation','transition','c
     error('clexpn:analyticalHahn','The analytical ideal Hahn evaluator does not support the requested experiment controls.');
 end
 end
-
 

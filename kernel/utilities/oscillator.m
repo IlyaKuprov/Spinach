@@ -10,7 +10,7 @@
 %
 %   parameters.grv_cnst    - gravitational acceleration. m/s^2
 %
-%   parameters.n_points    - number of discretization points
+%   parameters.n_points    - number of discretisation points
 %
 %   parameters.box_size    - oscillator box size, m
 %

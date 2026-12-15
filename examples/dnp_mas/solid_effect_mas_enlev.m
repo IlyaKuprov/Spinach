@@ -43,17 +43,16 @@ parameters.offset=[0 0];
 parameters.max_rank=200;
 
 % Stack generation
-H=rotor_stack(spin_system,parameters,'esr');
+[H,phi_axis]=rotor_stack(spin_system,parameters,'esr');
 
-% Stack diagonalization
+% Stack diagonalisation
 energies=zeros(size(H{1},1),numel(H));
 parfor n=1:numel(H)
     energies(:,n)=sort(real(eig(H{n})));
 end
 
 % Plotting
-phi_axis=linspace(0,2*pi,numel(H)+1)';
-phi_axis(end)=[]; kfigure(); 
+kfigure(); 
 plot(phi_axis,energies','b-'); kgrid;
 axis tight; kxlabel('rotor phase, rad'); 
 kylabel('level energy, rad/s');

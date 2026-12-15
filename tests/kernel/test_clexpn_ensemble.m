@@ -1,5 +1,6 @@
 % Test: kernel/clexpn_ensemble | Native ensemble reduction
 % Native ensemble ordering, elementwise density, and partitioned-cluster tests.
+% The two independent singleton means give the internal weighted product.
 % Syntax:
 %
 %                    result=test_clexpn_ensemble()
@@ -70,12 +71,15 @@ records=da.raw(1:2);
 records{1}(1).weight=0.25;
 records{2}(1).weight=0.75;
 for k=1:numel(records{1})
+
+    % Assign distinct signals to the two ensemble members
     records{1}(k).value(:)=k;
     records{2}(k).value(:)=2*k-1;
     records{1}(k).valid(:)=true;
     records{2}(k).valid(:)=true;
     records{1}(k).abs_error_bound(:)=0;
     records{2}(k).abs_error_bound(:)=0;
+
 end
 local=da.parameters;
 local.cce.averaging='after_expansion';
@@ -84,6 +88,12 @@ local.cce.averaging='internal_then_expansion';
 inside=cce_reduce(s,records,da.clusters,local);
 result=test_true(result,'Unequal configuration weights',any(abs(after.value-inside.value)>0.1),...
                  'A nontrivial two-configuration ensemble distinguishes averaging order.');
+
+% The unit baseline leaves the product of the two weighted singleton means
+expected=(0.25*2+0.75*3)*(0.25*3+0.75*5);
+result=test_close(result,'Internal weighted product',inside.value,...
+                  expected*ones(size(inside.value)),0,8*eps,...
+                  'Each singleton mean uses the weights of its own configurations.');
 
 % Truncated elementwise density keeps unresolved zero-reference masks
 p=rmfield(p,'transition');
@@ -170,9 +180,9 @@ pilot=dp.ensemble.spin_config;
 heldout=pilot;
 heldout.bath_rho{1}=diag([1 0]);
 request.cce.partition=struct('mode','adaptive','max_dimension',4,...
-                            'patches',{{[2 3]}},'patch_atol',1e-10,'patch_rtol',1e-10,...
-                            'pilot_configs',pilot,'heldout_configs',heldout,...
-                            'max_rounds',2,'max_probes',100);
+                             'patches',{{[2 3]}},'patch_atol',1e-10,'patch_rtol',1e-10,...
+                             'pilot_configs',pilot,'heldout_configs',heldout,...
+                             'max_rounds',2,'max_probes',100);
 [adapted,adaptive]=clexpn(coupled,@free_evolution,request,'labframe');
 result=test_true(result,'Native adaptive partition is held-out validated',...
                  adaptive.partition.complete&&...
@@ -183,5 +193,4 @@ result=test_close(result,'Adaptive full-bath group preserves signal',adapted,exa
                   'Adaptive grouping retains the same exact full-bath experiment.');
 
 end
-
 

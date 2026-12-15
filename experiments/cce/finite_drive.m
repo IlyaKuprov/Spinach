@@ -39,6 +39,8 @@
 %    aux    - propagation diagnostics and absolute arithmetic error bounds
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=finite_drive.m>
 
 function [answer,aux]=finite_drive(spin_system,parameters,H,R,K)
 
@@ -88,7 +90,7 @@ if isfield(parameters,'drive')
             axis=double('xyz'==axis);
         end
         if ~isnumeric(axis)||~isreal(axis)||~isequal(size(axis),[1 3])||...
-           any(~isfinite(axis))||abs(norm(axis)-1)>3*eps
+           any(~isfinite(axis))||abs(norm(axis,2)-1)>3*eps
             error('cce_pulse_events:axis','A drive axis is x, y, z, or a unit three-vector.');
         end
         if isfield(drive,'time')&&(~isnumeric(drive.time)||~isreal(drive.time)||...
@@ -147,5 +149,4 @@ if isfield(parameters,'train')
     end
 end
 end
-
 

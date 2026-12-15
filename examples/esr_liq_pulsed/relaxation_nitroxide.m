@@ -14,6 +14,7 @@ options.no_xyz=1;
 % Spin system properties (imported from a DFT calculation)
 [sys,inter]=g2spinach(gparse('../standard_systems/nitroxide.log'),...
                       {'E','N'},[0 0],options);
+
 % Magnet induction
 sys.magnet=3.5;
 
@@ -21,7 +22,7 @@ sys.magnet=3.5;
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
 
-% RElaxation theory
+% Relaxation theory
 inter.relaxation={'redfield'};
 inter.equilibrium='zero';
 inter.rlx_keep='secular';

@@ -35,6 +35,8 @@
 %          floating-point error estimates; connect after ensemble averaging
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=noise_correlation.m>
 
 function [A,aux]=noise_correlation(spin_system,parameters,H,R,K)
 
@@ -55,6 +57,8 @@ for j=1:numel(spin_system.cce.bath_rho)
     density=kron(density,spin_system.cce.bath_rho{j});
 end
 if isfield(noise,'terms')
+
+    % Sum the explicitly specified fluctuation operators
     for term=reshape(noise.terms,1,[])
 
         % Embed each supported physical fluctuation term
@@ -63,7 +67,10 @@ if isfield(noise,'terms')
         end
 
     end
+
 else
+
+    % Construct the fluctuation operator from spin descriptors
     local=spin_system;
     local.bas.formalism='zeeman-hilb';
     for descriptor=reshape(noise.descriptors,1,[])
@@ -76,6 +83,7 @@ else
         end
 
     end
+
 end
 B=B(1:bath_dim,1:bath_dim);
 
@@ -89,23 +97,31 @@ if isfield(local,'bath_jumps')
 end
 [ham,~,~]=cce_generators(system,local,[]);
 if strcmp(noise.manifold,'bath_only')
+
+    % Average the diagonal blocks over the observed spin
     ham=reshape(full(ham),[bath_dim obs_dim bath_dim obs_dim]);
     bath_ham=zeros(bath_dim);
     for n=1:obs_dim
         bath_ham=bath_ham+reshape(ham(:,n,:,n),bath_dim,bath_dim)/obs_dim;
     end
+
 else
+
+    % Select the specified observed-spin manifold
     transition=system.cce.transition;
     if strcmp(noise.manifold,'alpha')
         vector=transition.alpha;
     else
         vector=transition.beta;
     end
+
+    % Project the Hamiltonian and test invariance
     projector=kron(vector,eye(bath_dim));
     bath_ham=projector'*ham*projector;
     if norm(ham*projector-projector*bath_ham,'fro')>dimension*eps*max(1,norm(ham,'fro'))
         error('noise_correlation:manifold','The fixed noise manifold is not invariant.');
     end
+
 end
 
 % Restrict bath-only jump dynamics to the selected observed-spin block
@@ -298,5 +314,4 @@ if ~strcmp(noise.manifold,'bath_only')&&~isfield(system.cce,'transition')
           'A selected noise manifold requires an observed transition.');
 end
 end
-
 

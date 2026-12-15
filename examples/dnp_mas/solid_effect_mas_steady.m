@@ -85,7 +85,7 @@ end
 rho_st=steady(spin_system,P,[],'newton');
 
 % Rotor period trajectory
-nsteps=numel(H); rho=zeros(numel(rho_st),nsteps,'like',1i); rho(:,1)=rho_st;
+rho=zeros(numel(rho_st),nsteps,'like',1i); rho(:,1)=rho_st;
 for n=2:nsteps
     rho(:,n)=step(spin_system,H{n}+2*pi*parameters.mw_pwr*Hmw+...
                                    2*pi*parameters.mw_off*HzE+1i*R,...

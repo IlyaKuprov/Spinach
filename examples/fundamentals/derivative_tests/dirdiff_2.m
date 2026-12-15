@@ -11,7 +11,7 @@ function dirdiff_2()
 % Formalisms to test
 formalisms={'sphten-liouv','zeeman-liouv','zeeman-hilb'};
 
-% Loop over formalisms, this only exercises test system construction: the derivative test below runs on random matrices and is formalism-blind
+% Only test system construction depends on the formalism; the matrices are random
 for n=1:numel(formalisms)
 
     % Get the Spinach object

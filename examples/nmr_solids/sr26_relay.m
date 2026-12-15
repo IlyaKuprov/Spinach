@@ -118,4 +118,3 @@ klegend({'SR26 pair','SR26 relay','S3 pair','S3 relay'});
 
 end
 
-

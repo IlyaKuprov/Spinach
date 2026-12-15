@@ -28,6 +28,8 @@
 %                          estimate, not a rigorous forward error bound
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_eseem.m>
 
 function [E,aux]=cce_eseem(spin_system,parameters,H,R,K)
 
@@ -75,6 +77,8 @@ for n=1:numel(parameters.times)
     swapped=false;
     state_error=0;
     if parameters.times(n)>0
+
+        % Apply the scheduled refocusing pulses
         for j=1:numel(fractions)
 
             % Evolve up to the next ideal inversion
@@ -99,6 +103,7 @@ for n=1:numel(parameters.times)
             previous=fractions(j);
 
         end
+
     end
 
     % Propagate from the final pulse to the detection time
@@ -160,5 +165,4 @@ if ~isfield(spin_system.cce,'transition')
           'An explicit transition is required for ideal refocusing.');
 end
 end
-
 

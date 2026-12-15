@@ -7,11 +7,11 @@
 
 function diamond_gev0_epr_xw()
 
-% Set GeV0 centre model parameters.
+% Set GeV0 centre model parameters
 gev0_params.orientation='111';
 gev0_params.germanium='none';
 
-% Build the spin system.
+% Build the spin system
 [sys,inter]=diamond_gev0(gev0_params);
 
 % Field sweep

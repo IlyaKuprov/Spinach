@@ -68,6 +68,18 @@ With GPU arithmetic enabled, `create` sets the selected GPU's `CachePolicy` to `
 
 When reusing a parallel pool, `create` clears its ValueStore only if none of `op_cache`, `ham_cache`, or `prop_cache` is enabled in `sys.enable`. Enabling any of these options preserves the entire existing store across spin-system construction.
 
+## Client start-up side effects
+
+On the client, and not on parallel workers, `create` closes every open file with `fclose('all')` at the start of the call, and later reseeds the random number generator with `rng('shuffle')`. A file identifier obtained before the call is invalid afterwards: open log and result files after `create`, or accumulate the text in memory and write it at the end. Every call reseeds from the clock, so a script that needs reproducible random numbers must set its seed after the last `create` call.
+
+## Parallel pool ownership
+
+`create` owns the parallel pool on the client. Without `sys.parallel`, the request is a local `processes` pool with `feature('numcores')-1` workers, and at least one. A running pool counts as a Spinach pool when its job storage location is a Spinach job directory in the current scratch directory; any other running pool is deleted with the report `found a non-Spinach parallel pool, destroying...`.
+
+A running Spinach pool is reused as it is: its profile and worker count replace the `sys.parallel` request of the new call, its idle timeout is disabled, and the report reads `a running Spinach parallel pool found:` followed by the profile, the job identifier, and `worker processes`. Otherwise a new pool is started with its job storage in the job directory. The `workers requested` report line is printed before the count is capped at the `NumWorkers` limit of the cluster profile, so the pool that MATLAB starts can be smaller than that line says. Each worker gets `floor(feature('numcores')/nworkers)` computational threads, and at least one; with `'greedy'` enabled every worker may use all cores.
+
+After either route, the `warning` state of the client is replayed on every worker, so a warning switched off on the client before `create` is also off in the pool.
+
 ## MATLAB release maintenance
 
 Use current patched R2026b or later. Pool startup uses MATLAB’s default port settings; no historical Windows port-range workaround is applied.

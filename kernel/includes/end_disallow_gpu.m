@@ -3,6 +3,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 %
+% #NHEAD #NGRUM
 % <https://spindynamics.org/wiki/index.php?title=end_disallow_gpu.m>
 
 % Check that a disallow command had been called
@@ -62,6 +63,4 @@ end
 % Ветер ходу не даёт.
 % Остается нам, ребята,
 % Только двигаться вперёд...
-
-% #NHEAD #NGRUM
 

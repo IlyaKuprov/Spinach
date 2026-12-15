@@ -41,7 +41,7 @@ P=propagator(spin_system,Hx,pi/2);
 
 % Build initial state vector
 rho=rand(size(H,1),1);
-rho(1)=1; rho=rho./norm(rho);
+rho(1)=1; rho=rho./norm(rho,2);
  
 % Determine projection quantum numbers of the basis
 [~,M]=lin2lm(spin_system.bas.basis{1});
@@ -50,23 +50,23 @@ rho(1)=1; rho=rho./norm(rho);
 coherence_orders=sum(M,2);
 
 % Find out which coherence orders are present
-unique_coherence_orders=unique(coherence_orders).';
+orders=unique(coherence_orders).';
 
 % Choose initial state weightings
 weighting=[0,0,0,0,0,1,0];
 
-% Weight coherence orders by the number of states
+% Scale each coherence-order subspace to its prescribed norm
 weight_idx=1;
-for coherence_order=unique_coherence_orders
+for coherence_order=orders
     subspace_mask=(coherence_order==coherence_orders);
-    rho(subspace_mask)=rho(subspace_mask)./norm(rho(subspace_mask))*weighting(weight_idx);
+    rho(subspace_mask)=rho(subspace_mask)./norm(rho(subspace_mask),2)*weighting(weight_idx);
     weight_idx=weight_idx+1;
 end
 
 % Build coherence diagram
 gradient_strengths=20*[1 1];  % G/cm
 sample_length=2.5;            % cm
-gradient_shape_factors=[1 1]; % Rectangular shape function
+shape_factors=[1 1];          % Rectangular shape function
 nsteps=1000; durs=[1 1]*1e-3;
 time_axis=linspace(0,sum(durs),nsteps);
 
@@ -77,10 +77,10 @@ rho_stack=zeros([length(rho) nsteps],'like',1i);
 parfor time_idx=1:nsteps
     durations_temp=durs;
     durations_temp(2)=time_axis(time_idx);  
-    rho_stack(:,time_idx)=grad_sandw(spin_system,H,rho,P,gradient_strengths,sample_length,durations_temp,gradient_shape_factors);
+    rho_stack(:,time_idx)=grad_sandw(spin_system,H,rho,P,gradient_strengths,sample_length,durations_temp,shape_factors);
 end
 
-% Analyze the trajectory
+% Analyse the trajectory
 kfigure();
 trajan(spin_system,rho_stack,'coherence_order');
 set(gca,'yscale','linear');

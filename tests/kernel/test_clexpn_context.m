@@ -1,5 +1,6 @@
 % Test: kernel/clexpn_context | Native cluster context
 % Validate native context dispatch, natural output, and capability rejection.
+% Check the conditioned pair quotient against the empty and singleton traces.
 % Syntax:
 %
 %                       result=test_clexpn_context()
@@ -88,12 +89,15 @@ result=test_true(result,'Projected pump diagnostics retained',...
 
 % Both pulse orderings and coincident pulses have the same Ising modulation
 for fraction=[0 0.25 0.5 0.75 1]
+
+    % Calculate the echo at the chosen pump fraction
     varied=p;
     varied.pump.fraction=fraction;
     observed=clexpn(spin_system,@bath_pumped_hahn,varied,'labframe');
     result=test_close(result,sprintf('Pump fraction %g',fraction),observed,...
                       cos(2*pi*7*p.times(:)*min(fraction,1-fraction)),1e-12,1e-12,...
                       'Endpoint and coincident ideal pulses retain physical ordering.');
+
 end
 
 % A sampled no-field ensemble also allows selected exterior spin rotations
@@ -106,6 +110,7 @@ expected=mean(exp(-1i*2*pi*7*p.times(:)*(1.5-assignment)/2),2);
 result=test_close(result,'Sampled exterior pump ensemble',sampled_signal,expected,1e-12,1e-12,...
                   'Conditioning is absent and completed expansions are averaged.');
 
+% Check rejection of a static mean field
 p.cce.meanfield='static';
 failed=false;
 try
@@ -117,6 +122,8 @@ result=test_true(result,'Static exterior pumping rejected',failed,...
                  'A fixed mean field cannot silently represent a rotated exterior spin.');
 p.cce.meanfield='none';
 for field={'center','halfwidth','fraction','units','allow_empty','sites','species'}
+
+    % Invalidate one pump selector field at a time
     invalid=p;
     switch field{1}
         case 'center'
@@ -133,6 +140,8 @@ for field={'center','halfwidth','fraction','units','allow_empty','sites','specie
             invalid.pump.sites=1;
         case 'species'
             invalid.pump.species={'nonsense'};
+        otherwise
+            error('unknown pump field.');
     end
     failed=false;
     try
@@ -143,6 +152,7 @@ for field={'center','halfwidth','fraction','units','allow_empty','sites','specie
     end
     result=test_true(result,['Pump validates ' field{1}],failed,...
                      'Every physical selector field must be checked before use.');
+
 end
 
 % Interlaced conditioning retains the original configuration rows
@@ -190,6 +200,22 @@ raw=cce_interlace(model,selected,model_clusters,ensemble,@free_evolution,q);
 result=test_true(result,'Recursive conditioned factor',...
                  strcmp(raw.kind,'irreducible')&&isfield(raw,'value'),...
                  'A conditioned cluster returns its irreducible factor.');
+
+% Reconstruct the pair quotient from raw traces on the same conditioning event
+local=q;
+local.cce.interlaced.raw_only=true;
+empty=struct('id',0,'sites',[]);
+baseline=cce_interlace(model,empty,family,ensemble,@free_evolution,local);
+singletons=ones(size(raw.value));
+for k=selected.proper_subsets
+    item=cce_interlace(model,family(k),family,ensemble,@free_evolution,local);
+    singletons=singletons.*item.value;
+end
+expected=raw.value.*baseline.value./singletons;
+result=test_close(result,'Conditioned pair quotient',raw.factor,expected,1e-12,1e-12,...
+                  'the pair increment removes both conditioned singleton contributions');
+
+% Enumerate the complete bath
 q.cce.order=3;
 q.cce.interlaced.condition_sites={2:4};
 model_p.cce.order=q.cce.order;
@@ -202,5 +228,4 @@ result=test_true(result,'Full-bath conditioned factor',...
                  'Every complete-bath configuration is evaluated exactly once.');
 
 end
-
 

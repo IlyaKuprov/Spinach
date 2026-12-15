@@ -1,4 +1,4 @@
-% Cross-polarization experiment between protons and 14N overtone
+% Cross-polarisation experiment between protons and 14N overtone
 % transition in N-acetylvaline under MAS, computed using Fokker-
 % Planck formalism. Valine quadrupolar tensor data comes from:
 %
@@ -92,7 +92,7 @@ parfor nk=1:numel(rf_powers)*numel(spin_rates)
     
     % Sweep width
     localpar.sweep=[localpar.rf_frq-15e3 ...
-        localpar.rf_frq+15e3];
+                    localpar.rf_frq+15e3];
     
     % Simulation
     spectrum=singlerot(spin_system,@overtone_cp,localpar,'qnmr');

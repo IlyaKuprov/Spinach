@@ -103,4 +103,3 @@ result=test_true(result,'min_int_type unsigned uint16',strcmp(min_int_type(256,'
 
 end
 
-

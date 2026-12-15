@@ -1,4 +1,4 @@
-% E-15N cross-polarization experiment in the doubly rotating
+% E-15N cross-polarisation experiment in the doubly rotating
 % frame. Static powder simulation.
 %
 % Calculation time: seconds

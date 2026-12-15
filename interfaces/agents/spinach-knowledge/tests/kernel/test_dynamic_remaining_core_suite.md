@@ -20,7 +20,8 @@ line shapes (including degenerate geometries and narrow widths), relaxation
 kite selection, frozen-state columns, the Sorensen bound, and trajectory
 stitching. Random-walk checks verify finite Euler angles and an identity
 initial orientation. Metadata, reporting, cell packaging, and polyadic
-diagnostics are exercised alongside those numerical contracts. Synthetic
+diagnostics are exercised alongside those numerical contracts. The `polinfo`
+diagram must show the supplied label and the product's `2×2` dimensions. Synthetic
 compiled fixtures use per-substance descriptors and offsets.
 
 The source test retains the exact fixtures and tolerances; this entry records

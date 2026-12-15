@@ -171,4 +171,3 @@ result=test_true(result,'Negative population rejected',rejected,'Physical popula
 
 end
 
-

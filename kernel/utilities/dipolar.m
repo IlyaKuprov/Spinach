@@ -53,6 +53,8 @@ for m=1:numel(spin_system.chem.parts)
 
     % Search the reference cell against each translated cell
     for t=1:size(shifts,1)
+
+        % Translate the cell and retain distinct spins within the cutoff
         images=xyz;
         for d=1:numel(axes)
             images=images+shifts(t,d)*axes{d};
@@ -62,6 +64,7 @@ for m=1:numel(spin_system.chem.parts)
         keep=(from~=to)&(vecnorm(dv,2,2)<spin_system.tols.prox_cutoff);
         keys=[from(keep) to(keep)];
         blocks{m,t}=[reshape(spins(keys),size(keys)) dv(keep,:)];
+
     end
 
 end
@@ -70,10 +73,13 @@ end
 hits=vertcat(blocks{:});
 prox=cell(0,3);
 if ~isempty(hits)
+
+    % Collect the displacement vectors for each spin pair
     hits=sortrows(hits,[2 1]);
     starts=[1;find(any(diff(hits(:,1:2),1,1),2))+1];
     lengths=diff([starts;size(hits,1)+1]);
     prox=[num2cell(hits(starts,1:2)) mat2cell(hits(:,3:5),lengths,3)];
+
 end
 spin_system.inter.proximity=prox;
 rows=cell2mat(prox(:,1));
@@ -86,13 +92,13 @@ report(spin_system,['found ' num2str(numel(rows)/2) ' spin pair(s) with distance
 
 % Loop over interacting atom pairs
 for n=1:numel(rows)
-    
+
     % Accumulate couplings from individual periodic images
     tensors{n,3}=zeros(3);
 
-    % Loop over PBC directions
+    % Loop over retained periodic images
     for k=1:size(prox{n,3},1)
-        
+
         % Get the distance
         distance=norm(prox{n,3}(k,:),2);
         
@@ -145,5 +151,4 @@ end
 % be satisfied with not understanding. 
 %
 % Richard Dawkins
-
 

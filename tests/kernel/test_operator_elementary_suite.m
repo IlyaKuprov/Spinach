@@ -101,4 +101,3 @@ result=test_close(result,'stevens negative-q Hermiticity',S_neg,S_neg',1e-14,1e-
 
 end
 
-

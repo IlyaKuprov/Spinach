@@ -96,14 +96,14 @@ for n=1:4
     % F1 evolution
     rho_stack=evolution(spin_system,H+1i*R+1i*K,[],rho,timestep(1),...
                         parameters.npoints(1)-1,'trajectory');
+
     % Second pulse
     rho_stack=step(spin_system,Op2{n},rho_stack,An2{n});
 
     % Gradient purification
     if parameters.oldschool
 
-        % Mixing time under full evolution generator,
-        % thus including ZQ artefacts and other mess
+        % Mix under the full generator, retaining ZQ and other artefacts
         rho_stack=evolution(spin_system,H+1i*R+1i*K,[],...
                             rho_stack,parameters.tmix,1,'final');
 

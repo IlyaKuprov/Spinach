@@ -5,8 +5,11 @@
 %
 %             [answer,diagnostics]=gcce_drive_small()
 %
-% Returns one row of column-vectorised observed density per time point
-% in answer, and the cluster-expansion diagnostics structure in diagnostics.
+% Outputs:
+%
+%    answer      - one row of column-vectorised observed density per time point
+%
+%    diagnostics - cluster-expansion diagnostics structure
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -45,5 +48,4 @@ parameters.cce.order=1;
 [answer,diagnostics]=clexpn(spin_system,@finite_drive,parameters,'labframe');
 
 end
-
 

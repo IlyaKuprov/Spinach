@@ -112,12 +112,12 @@ min_rate=min([gce_rates; red_rates]);
 max_rate=max([gce_rates; red_rates]);
 kfigure(); hold on;
 plot([min_rate max_rate],...
-    [min_rate max_rate],'b-');
+     [min_rate max_rate],'b-');
 
 % Plot with 95% confidence intervals
 errorbar(gce_rates,red_rates,2*gce_rates_stdm,...
-    'horizontal','LineStyle','none',...
-    'Marker','o','Color','r');
+         'horizontal','LineStyle','none',...
+         'Marker','o','Color','r');
 kxlabel('relaxation rates, mol. dyn.');
 kylabel('relaxation rates, rot. diff.');
 xlim padded; ylim padded; kgrid; box on;

@@ -72,6 +72,7 @@ result=test_true(result,'Scaled zero reference rejection',refused,...
                  'Scaling an operator must not hide a genuinely zero normalization reference.');
 fprintf('scaled observable normalized values %s\n',mat2str(scaled,12));
 
+% Specify the observed spin and the generalised bath
 p.observed=1;
 p.cce.bath_spins=2:5;
 p.cce.approximation='generalized';
@@ -89,6 +90,8 @@ trace_error=0;
 hermiticity=0;
 mineig=1;
 for pure=[false true]
+
+    % Choose mixed or pure states for the bath sites
     states=repmat({eye(2)/2},1,nb);
     if pure
         for j=1:nb
@@ -99,6 +102,7 @@ for pure=[false true]
     p.bath_state=states;
     for hahn=[false true]
 
+        % Select free evolution or a Hahn echo
         pulse_sequence=@free_evolution;
         if hahn
             pulse_sequence=@hahn_echo;
@@ -143,6 +147,8 @@ for pure=[false true]
             pulse=expm(-1i*pi*ops{1,2});
             reference=zeros(numel(p.times),4);
             for k=1:numel(p.times)
+
+                % Construct the dense time propagator with any refocusing pulse
                 t=p.times(k);
                 u=expm(-1i*H*t);
                 if hahn&&t>0
@@ -156,6 +162,7 @@ for pure=[false true]
                     end
                 end
                 reference(k,:)=observed(:).';
+
             end
             discrepancy=max(abs(record.value-reference),[],'all');
             maximum=max(maximum,discrepancy);
@@ -172,6 +179,7 @@ for pure=[false true]
         mineig=min(mineig,min(physical.minimum_eigenvalue));
 
     end
+
 end
 metrics.maximum_raw_error=maximum;
 metrics.trace_error=trace_error;
@@ -207,12 +215,16 @@ cases=0;
 finite=struct('spins',1,'time',0.05,'duration',0.05,...
               'axis','x','amplitude',2,'detuning',0);
 for method={'gcce','megcce'}
+
+    % Choose the bath jumps for this expansion method
     if strcmp(method{1},'gcce')
         q.bath_jumps=struct([]);
     else
         q.bath_jumps=struct('support',1,'operator',diag([1 -1]),'rate',0.7);
     end
     for sequence={@free_evolution,@hahn_echo,@finite_drive}
+
+        % Set up the sequence in the required representation
         pulse_sequence=sequence{1};
         if strcmp(method{1},'megcce')&&~isequal(pulse_sequence,@free_evolution)
             continue;
@@ -229,6 +241,8 @@ for method={'gcce','megcce'}
             q.drive=finite;
         end
         for mode={'mixed_product','interlaced'}
+
+            % Clear the previous sampling choice before setting the next one
             if isfield(q.cce,'interlaced')
                 q.cce=rmfield(q.cce,'interlaced');
                 q=rmfield(q,{'bath_samples','bath_seed'});
@@ -239,10 +253,16 @@ for method={'gcce','megcce'}
                 q.cce.interlaced.max_states=4;
             end
             for order=1:2
+
+                % Set the expansion order and vary the time grid
                 q.cce.order=order;
                 for nt=2:3
+
+                    % Sample the evolution over a fixed time interval
                     q.times=linspace(0,0.5,nt);
                     for normalized=[false true]
+
+                        % Compare both coils with this normalisation
                         q.normalized=normalized;
                         q.coil={eye(2),2*eye(2)};
                         [expected,expected_bound]=column_evaluate(small,pulse_sequence,q);
@@ -257,11 +277,17 @@ for method={'gcce','megcce'}
                             accepted=false;
                             fprintf('Column observable exception %s\n',exception.identifier);
                         end
+
                     end
+
                 end
+
             end
+
         end
+
     end
+
 end
 result=test_true(result,'Column observable cells accepted',accepted,...
                  'Column cells must work for static, driven, master-equation and interlaced calculations.');
@@ -305,6 +331,8 @@ fprintf('R6 column-cell cases %d; accepted %d; value error %.3g; relative bound 
 
 % Unknown and representation-incompatible propagation preferences remain errors
 for preference={'unknown','eig'}
+
+    % Request an unsupported propagation preference
     request=q;
     request.cce.propagator=preference{1};
     unsupported=false;
@@ -315,12 +343,15 @@ for preference={'unknown','eig'}
     end
     result=test_true(result,'Native propagation preference refusal',unsupported,...
                      'A master-equation request must not silently discard its propagation preference.');
+
 end
 
 % A requested direct-segment method must not be ignored in another representation
 request=observe;
 request.cce.propagator='expm';
 for projected=[true false]
+
+    % Prepare the projected or full generator for this case
     restricted=observed_system;
     generator={0,0};
     if ~projected
@@ -335,6 +366,7 @@ for projected=[true false]
     end
     result=test_true(result,'Direct Hahn representation refusal',unsupported,...
                      'Direct segment exponentials require closed generalized Hilbert dynamics.');
+
 end
 
 end
@@ -366,5 +398,4 @@ value=raw.value;
 bound=raw.abs_error_bound;
 
 end
-
 

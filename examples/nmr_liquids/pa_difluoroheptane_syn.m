@@ -1,6 +1,6 @@
 % Pulse-acquire 1H NMR spectrum of syn-3,5-difluoroheptane with a
 % manual basis set specification as a merger of Lie algebras of 
-% the user-specified structral fragments followed by symmetry fac-
+% the user-specified structural fragments followed by symmetry fac-
 % torisation and conservation law screening. See our paper:
 %
 %           https://doi.org/doi/10.1021/acs.joc.4c00670
@@ -89,8 +89,7 @@ bas.sym_spins={{[14 15 16],[21 22 23]}};
 bas.longitudinal={{'19F'}};
 bas.projections={1};
 
-% GPU is useful here
-% sys.enable={'gpu'};
+% sys.enable={'gpu'}; % GPU acceleration is useful here
 
 % Spinach housekeeping 
 spin_system=create(sys,inter); 

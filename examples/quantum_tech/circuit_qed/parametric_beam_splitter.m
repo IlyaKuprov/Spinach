@@ -87,11 +87,16 @@ end
 nper=ceil(1.1*pi/(rate_theory*period)); pops=zeros(3,nper+1,2);
 props={P0 P1};
 for m=1:2
+
+    % Start in the first dressed mode
     psi=zeros(size(H0,1),1); psi(idx)=vecs(:,1);
     pops(:,1,m)=abs(vecs'*psi(idx)).^2;
+
+    % Sample the dressed populations once per period
     for n=1:nper
         psi=props{m}*psi; pops(:,n+1,m)=abs(vecs'*psi(idx)).^2;
     end
+
 end
 
 % Time axis and driven population of dressed mode c

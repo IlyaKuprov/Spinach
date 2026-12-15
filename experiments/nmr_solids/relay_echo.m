@@ -39,6 +39,8 @@
 %    signal             - complex row of echoes in count order
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=relay_echo.m>
 
 function signal=relay_echo(spin_system,parameters,H,R,K)
 
@@ -165,5 +167,4 @@ if ~isfinite(rotations)||...
     error('The repeated block duration must be an integer number of rotor periods.');
 end
 end
-
 

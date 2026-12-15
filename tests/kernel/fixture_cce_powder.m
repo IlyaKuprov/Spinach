@@ -1,6 +1,15 @@
 % Numerical regression fixture for the original three-node deuteron model.
 % Retains the independent dense-reference comparison in test_cce_examples.
 %
+% Syntax:
+%
+%               [answer,diagnostics]=fixture_cce_powder()
+%
+% Outputs:
+%
+%     answer      - quadrature-averaged Hahn echo signal
+%     diagnostics - cluster-expansion diagnostics
+%
 % ilya.kuprov@weizmann.ac.il
 
 function [answer,diagnostics]=fixture_cce_powder()
@@ -49,5 +58,4 @@ parameters.grid=struct('alphas',[0 0 pi/2],'betas',[0 pi/2 pi/2],...
 [answer,diagnostics]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
 
 end
-
 

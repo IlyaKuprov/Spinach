@@ -30,6 +30,8 @@
 % No optical population or nuclear polarisation is prepared here.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_transition.m>
 
 function [transition,meta]=cce_transition(spin_system,parameters,assumptions)
 
@@ -65,6 +67,8 @@ native=~isempty(model)&&isfield(parameters.transition,'ms')&&...
        ~any(isfield(parameters,{'bath_state','bath_samples'}))&&...
        (~isfield(parameters,'bath_jumps')||isempty(parameters.bath_jumps));
 if ~native
+
+    % Build the observed subsystem in the full Zeeman basis
     system=spin_system;
     if isfield(system,'bas')
         system=rmfield(system,'bas');
@@ -84,11 +88,14 @@ if ~native
 
     % Preserve the caller's tensor-product ordering rather than sorting spin IDs
     if numel(ids)>1
+
+        % Restore the requested order of the tensor factors
         [~,order]=ismember(ids,sort(ids));
         indices=reshape(1:dimension,fliplr(spin_system.comp.mults(sort(ids))));
         indices=permute(indices,numel(ids)+1-fliplr(order));
         indices=indices(:);
         H=H(indices,indices);
+
     end
 
 else
@@ -102,6 +109,7 @@ else
     [system,~]=cce_subsystem(model,p,[],config,[]);
     [H,~,~,~]=cce_generators(system,p,[]);
     H=full(H);
+
 end
 
 % Check Hermiticity at the rounding scale of the observed Hamiltonian
@@ -115,6 +123,8 @@ V=V(:,order);
 
 % Resolve product magnetic quantum numbers or energy-ordered eigenstates
 if isfield(selection,'ms')
+
+    % Construct the two product states in the Zeeman basis
     vectors=ones(1,2);
     for n=1:numel(ids)
         columns=zeros(dims(n),2);
@@ -126,7 +136,10 @@ if isfield(selection,'ms')
                  kron(vectors(:,2),columns(:,2))];
     end
     kind='ms';
+
 elseif isfield(selection,'levels')
+
+    % Check for degeneracy and fix the eigenvector phases
     for k=selection.levels
         others=setdiff(1:dimension,k);
         if any(abs(energies(k)-energies(others))<=tolerance)
@@ -140,9 +153,13 @@ elseif isfield(selection,'levels')
         vectors(:,k)=vectors(:,k)*conj(vectors(pivot,k))/abs(vectors(pivot,k));
     end
     kind='levels';
+
 else
+
+    % Use the two supplied state vectors
     vectors=[selection.alpha selection.beta];
     kind='explicit';
+
 end
 
 % Return the ordered states and their physically meaningful energy metadata
@@ -156,7 +173,7 @@ meta.residuals=zeros(1,2);
 meta.nearest_gaps=NaN(1,2);
 meta.eigenvalues=energies.';
 for k=1:2
-    meta.residuals(k)=norm(H*vectors(:,k)-meta.energies(k)*vectors(:,k));
+    meta.residuals(k)=norm(H*vectors(:,k)-meta.energies(k)*vectors(:,k),2);
     if meta.residuals(k)<=tolerance
         gaps=sort(abs(energies-meta.energies(k)));
         meta.nearest_gaps(k)=gaps(2);
@@ -224,5 +241,4 @@ if ~(ischar(assumptions)&&isrow(assumptions)&&~isempty(assumptions))&&...
     error('cce_transition:assumptions','Supply the explicit stock assume arguments.');
 end
 end
-
 

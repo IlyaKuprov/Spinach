@@ -59,27 +59,27 @@ grumble(operators,spins);
 
 % 'Lz','1H' type call returns a sum
 if ischar(operators)&&ischar(spins)
-    
+
     % Parse the specification
     switch spins
-        
+
         case 'all'
-            
+
             % Use all spins in the system
             spin_numbers=1:spin_system.comp.nspins;
             
         case 'electrons'
-            
+
             % Include electrons of any multiplicity
             spin_numbers=find(cellfun(@(x)strncmp(x,'E',1),spin_system.comp.isotopes));
             
         case 'nuclei'
-            
+
             % Include non-electrons
             spin_numbers=find(~cellfun(@(x)strncmp(x,'E',1),spin_system.comp.isotopes));
             
         otherwise
-            
+
             % Count specific spins
             spin_numbers=find(strcmp(spin_system.comp.isotopes,spins));
             
@@ -99,10 +99,9 @@ if ischar(operators)&&ischar(spins)
     % Concatenate descriptor arrays and return the outcome
     opspecs=vertcat(opspecs{:}); coeffs=cell2mat(coeffs); return
 
-% 'Lz',[1 2 4] type call returns a sum
 elseif ischar(operators)&&isnumeric(spins)
-    
-    % Preallocate descriptor arrays
+
+    % Preallocate the sum for an 'Lz',[1 2 4] type call
     coeffs=cell(numel(spins),1); opspecs=cell(numel(spins),1);
     
     % Run recursive calls
@@ -113,10 +112,9 @@ elseif ischar(operators)&&isnumeric(spins)
     % Concatenate descriptor arrays and return the outcome 
     opspecs=vertcat(opspecs{:}); coeffs=cell2mat(coeffs); return
     
-% {'Lz','L+'},{1,4} type call returns an operator
 elseif iscell(operators)&&iscell(spins)
 
-    % Start with an empty opspec and a unit coefficient
+    % Start the product for a {'Lz','L+'},{1,4} type call with unit coefficient
     opspecs=zeros(1,spin_system.comp.nspins); coeffs=1;
     
     % Parse operator type
@@ -131,7 +129,7 @@ elseif iscell(operators)&&iscell(spins)
                 switch operators{n}
 
                     case 'E' 
-                         
+
                         % Unit operator
                         opspecs(:,spins{n})=0;
 
@@ -190,7 +188,7 @@ elseif iscell(operators)&&iscell(spins)
 
                     case 'CTz'
 
-                        % Sy generator for the central transition in the Zeeman basis
+                        % Sz generator for the central transition in the Zeeman basis
                         [ct_states,ct_coeffs]=ct2ist(spin_system.comp.mults(spins{n}),'z');
                         states=kron(ct_states,ones(size(opspecs,1),1));
                         opspecs=kron(ones(numel(ct_states),1),opspecs);
@@ -223,18 +221,17 @@ elseif iscell(operators)&&iscell(spins)
                             end
 
                             % Extract the IST quantum numbers
-                            indices=textscan(operators{n},'T%n,%n'); l=indices{1}; m=indices{2};
+                            indices=textscan(operators{n},'T%n,%n'); tensor_rank=indices{1}; m=indices{2};
 
                             % Validate the IST quantum numbers
-                            if (l<0)||(abs(m)>l)||(mod(l,1)~=0)||(mod(m,1)~=0)||...
-                               (lm2lin(l,m)+1>spin_system.comp.mults(spins{n})^2)
+                            if (tensor_rank<0)||(abs(m)>tensor_rank)||(mod(tensor_rank,1)~=0)||(mod(m,1)~=0)||...
+                               (lm2lin(tensor_rank,m)+1>spin_system.comp.mults(spins{n})^2)
                                 error('invalid irreducible spherical tensor indices.');
                             end
 
                             % Write the specification
-                            opspecs(:,spins{n})=lm2lin(l,m); coeffs=1*coeffs;
+                            opspecs(:,spins{n})=lm2lin(tensor_rank,m); coeffs=1*coeffs;
 
-                        % Specific Zeeman energy level
                         elseif (numel(operators{n})>1)&&strcmp(operators{n}(1:2),'ZL')
 
                             % Validate Zeeman energy level specification
@@ -323,7 +320,7 @@ elseif iscell(operators)&&iscell(spins)
     opspecs=num2cell(opspecs,2);    
     
 else
-    
+
     % Complain and bomb out
     error('invalid operator or state specification.');
     

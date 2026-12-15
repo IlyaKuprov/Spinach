@@ -1,28 +1,38 @@
 % Evaluate CCE state/cluster tasks in deterministic indexed batches. Syntax:
 %
-%     raw=cce_schedule(spin_system,clusters,ensemble,pulse_sequence,parameters)
-%
-% raw is a cell per input spin_config, containing the empty-cluster record
-% followed by cluster records in input order. Tasks execute in ascending
-% configuration/state/cluster ID order; no reduction occurs on workers.
-% Tasks run on the pool that create started from sys.parallel, and in the
-% client when that pool has one worker or the caller is itself a worker.
-% sys.tols.cce_mem bounds resident raw data plus simultaneous per-worker
-% dense storage; the worker count is reduced until that bound is met. The
-% memory preflight includes retained master generators and full physical
-% construction before projection. parameters.cce.checkpoint.file/resume
-% enable atomic restart, written after every batch of one task per worker.
+%   raw=cce_schedule(spin_system,clusters,ensemble,pulse_sequence,parameters)
 %
 % Parameters:
 %
-%   spin_system, clusters, ensemble, pulse_sequence, parameters - prepared
-%   objects and the experiment function handle. Optional
-%   parameters.cce.checkpoint.file/resume.
+%   spin_system                      - compiled spin system; sys.tols.cce_mem
+%                                      limits resident raw data plus
+%                                      simultaneous dense worker storage
+%
+%   clusters                         - cluster records in evaluation order
+%
+%   ensemble                         - input spin configurations and states
+%
+%   pulse_sequence                   - experiment function handle
+%
+%   parameters                       - resolved experiment settings
+%
+%   parameters.cce.checkpoint.file   - optional atomic checkpoint path
+%
+%   parameters.cce.checkpoint.resume - resume from a checkpoint
 %
 % Outputs:
 %
-%   raw - cell per input spin_config, each containing the baseline record then
-%   cluster records in input order.
+%   raw - cell per input spin_config, with the empty-cluster baseline followed
+%         by cluster records in input order
+%
+% Note: Tasks run in ascending configuration, state, and cluster ID order on
+%       the pool started by create from sys.parallel. A single worker or a
+%       caller already on a worker uses the client path. Workers do not reduce
+%       results.
+%
+% Note: Memory estimates include retained master generators and full physical
+%       construction before projection. The worker count is reduced to fit.
+%       Checkpoints are written after each batch of one task per worker.
 %
 % See also cce_checkpoint, cce_evaluate, clexpn.
 %

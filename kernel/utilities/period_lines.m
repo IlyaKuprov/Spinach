@@ -39,6 +39,8 @@
 %       has no products; one ulp per entry gives a Frobenius scale of d eps.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=period_lines.m>
 
 function [frequency,amplitude,sideband]=period_lines(prefix,rate,rho,coil)
 
@@ -130,5 +132,4 @@ if norm(prefix{1}-eye(dim),'fro')>identity_tol
     error('the first matrix in prefix must be the identity.');
 end
 end
-
 

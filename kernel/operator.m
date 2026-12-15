@@ -1,5 +1,6 @@
 % Generates Hilbert space operators or Liouville space superoperators from
-% their human-readable descriptions. Syntax:
+% their human-readable descriptions. A single compiled summation term is
+% constructed on the caller; multiple terms use parallel dispatch. Syntax:
 %
 %        A=operator(spin_system,operators,spins,operator_type,format)
 %
@@ -112,6 +113,8 @@ if iscell(spins), subst=which_subst(spin_system,cell2mat(spins)); end
 
 % Retain spin selection before identity descriptors lose their labels
 if spin_system.bas.nsubst>1
+
+    % Resolve spin labels to global spin indices
     if ischar(spins)
         switch spins
             case 'all'
@@ -126,21 +129,30 @@ if spin_system.bas.nsubst>1
         if isempty(spins), error('no such spins in the system.'); end
     end
     if isnumeric(spins)
+
+        % Collect the individual spin contributions as triplets
         A=cell(numel(spins),1);
         for n=1:numel(spins)
             A{n}=operator(spin_system,{operators},{spins(n)},operator_type,'xyz');
         end
         A=cell2mat(A);
+
+        % Assemble the sparse matrix if requested
         if strcmp(format,'csc')
             matrix_dim=spin_system.bas.offsets(end);
             A=sparse(A(:,1),A(:,2),complex(A(:,3)),matrix_dim,matrix_dim);
         end
         return;
+
     end
+
 end
 
 % Parse the human specification into Spinach notation
 [opspecs,coeffs]=human2opspec(spin_system,operators,spins);
+
+% A single summation term has no independent work to distribute
+nworkers=Inf; if isscalar(opspecs), nworkers=0; end
 
 % Start a cell array
 A=cell(numel(opspecs),1);
@@ -148,11 +160,10 @@ A=cell(numel(opspecs),1);
 % Decide how to proceed
 switch spin_system.bas.formalism
     
-    % Spherical tensor basis
     case 'sphten-liouv'
 
-        % Build summation terms
-        parfor n=1:numel(opspecs)
+        % Build summation terms in the spherical tensor basis
+        parfor (n=1:numel(opspecs),nworkers)
 
             % Get the superoperator
             A{n}=superop(spin_system,opspecs{n},operator_type);
@@ -169,48 +180,29 @@ switch spin_system.bas.formalism
 
         end
                 
-    % Zeeman basis formalisms
     case {'zeeman-wavef',...
           'zeeman-hilb',...
           'zeeman-liouv'}
 
-        % Restrict tensor products to the hosting substance
+        % Restrict Zeeman tensor products to the hosting substance
         mults=spin_system.comp.mults; offset=0;
         if spin_system.bas.nsubst>1
+
+            % Select local multiplicities, basis offset, and operator labels
             spins=spin_system.chem.parts{subst};
             mults=mults(spins); offset=spin_system.bas.offsets(subst);
             for n=1:numel(opspecs), opspecs{n}=opspecs{n}(spins); end
+
         end
         formalism=spin_system.bas.formalism;
         
-        % Build summation terms
-        parfor n=1:numel(opspecs)
-
-            % Start the kron
-            B=sparse(coeffs(n));
-            
-            % Over particles
-            for k=1:numel(opspecs{n})
-
-                % Get state indices
-                [L,M]=lin2lm(opspecs{n}(k));
-
-                % Get irreducible spherical tensors
-                IST=irr_sph_ten(mults(k),L); %#ok<PFBNS>
-
-                % Update the kron
-                B=kron(B,IST{L-M+1});
-
+        % Construct a singleton directly; distribute independent summation terms
+        if isscalar(opspecs)
+            A{1}=zeeman_term(opspecs{1},coeffs(1),mults,formalism,operator_type,offset);
+        else
+            parfor n=1:numel(opspecs)
+                A{n}=zeeman_term(opspecs{n},coeffs(n),mults,formalism,operator_type,offset);
             end
-            
-            % Move to Liouville space if necessary
-            if strcmp(formalism,'zeeman-liouv')
-                B=hilb2liouv(B,operator_type);
-            end
-
-            % Convert sparse array from CSC to XYZ indexing
-            [rows,cols,vals]=find(B); A{n}=[rows+offset cols+offset vals];
-
         end
         
     otherwise
@@ -243,6 +235,36 @@ if ismember('op_cache',spin_system.sys.enable)
     end
 
 end
+
+end
+
+% Construct one coefficient-weighted Zeeman product in XYZ indexing
+function A=zeeman_term(opspec,coefficient,mults,formalism,operator_type,offset)
+
+% Start the kron
+B=sparse(coefficient);
+
+% Over particles
+for k=1:numel(opspec)
+
+    % Get state indices
+    [L,M]=lin2lm(opspec(k));
+
+    % Get irreducible spherical tensors
+    IST=irr_sph_ten(mults(k),L);
+
+    % Update the kron
+    B=kron(B,IST{L-M+1});
+
+end
+
+% Move to Liouville space if necessary
+if strcmp(formalism,'zeeman-liouv')
+    B=hilb2liouv(B,operator_type);
+end
+
+% Convert sparse array from CSC to XYZ indexing
+[rows,cols,vals]=find(B); A=[rows+offset cols+offset vals];
 
 end
 

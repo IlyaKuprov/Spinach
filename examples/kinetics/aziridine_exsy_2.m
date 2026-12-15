@@ -122,6 +122,7 @@ inter.zeeman.matrix{20}= -[2.391e+001  9.055e-002 4.221e-001;  9.055e-002 2.764e
 % Experimental chemical shifts
 inter.zeeman.matrix=shift_iso(inter.zeeman.matrix,1:20,[2.237 1.576 2.970 0.0 1.134 7.250 7.250 7.250 7.320 7.320...
                                                         2.060 2.111 2.843 0.0 0.536 7.250 7.250 7.250 7.320 7.320]);
+
 % Chemical kinetics
 kplus=1.2e3; kminus=1.2e3;
 inter.chem.parts={[1  2  3  4  5  6  7  8  9  10]...

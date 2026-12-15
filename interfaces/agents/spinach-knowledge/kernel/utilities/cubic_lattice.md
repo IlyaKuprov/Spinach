@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Creates a periodic volume-centred cubic lattice with user-supplied parameters, returning Spinach input data structures suitable for periodic-boundary simulations.
+Creates a periodic simple cubic lattice with user-supplied parameters, returning Spinach input data structures suitable for periodic-boundary simulations.
 
 Source: <https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/cubic_lattice.m>
 

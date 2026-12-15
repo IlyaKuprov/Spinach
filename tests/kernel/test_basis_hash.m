@@ -29,6 +29,8 @@ s=test_spin_system(sys,inter,bas); selection=[];
 
 % Compare stored hashes and membership against numeric reference rows
 for n=1:s.bas.nsubst
+
+    % Build reference hashes for each row of the local basis
     descr=s.bas.basis{n}; hashes=s.bas.row_hash{n};
     expected=repmat(' ',size(descr,1),32);
     for k=1:size(descr,1)
@@ -42,6 +44,7 @@ for n=1:s.bas.nsubst
                      'dense queries locate the sparse basis rows in their original order');
     [~,indices]=ismember(descr,reference.bas.basis{n},'rows');
     selection=[selection;reference.bas.offsets(n)+indices]; %#ok<AGROW>
+
 end
 
 % Check missing rows, duplicate references, and empty query/reference arrays
@@ -62,14 +65,20 @@ result=test_true(result,'zero-column rows',all(present)&&all(indices==1),...
 
 % Compare truncated operators with exact full-basis projections
 for side={'left','right','comm','acomm'}
+
+    % Check single-spin and product operators on this side
     for labels={{'Lx'},{'L+','Lz'}}
+
+        % Compare operator construction for the selected spin labels
         spins=num2cell(1:numel(labels{1}));
         observed=operator(s,labels{1},spins,side{1});
         expected=operator(reference,labels{1},spins,side{1});
         result=test_close(result,'projected operator coefficients',...
                           observed,expected(selection,selection),1e-13,1e-13,...
                           'active-label substitution preserves spectator matching and coefficients');
+
     end
+
 end
 
 % Compare exact coils with projected full-basis detection states
@@ -96,5 +105,4 @@ result=test_true(result,'Zeeman conversion lifecycle',...
                  'rebuilding clears spherical hashes and conversion retains empty Zeeman descriptors');
 
 end
-
 

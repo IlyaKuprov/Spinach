@@ -23,45 +23,59 @@ function xml=parsexml(filename)
 % Check consistency
 grumble(filename);
 
-% Use Matlab's native XML engine
-
-% Read the file
+% Read the file using Matlab's native XML engine
 try
-   tree=xmlread(filename,'XMLEngine','maxp');
+    tree=xmlread(filename,'XMLEngine','maxp');
 catch
-   error('Could not read XML file %s.',filename);
+    error('Could not read XML file %s.',filename);
 end
 
 % Parse child nodes
 try
-   xml=parseChildNodes(tree);
+    xml=parseChildNodes(tree);
 catch
-   error('Could not parse XML file %s.',filename);
+    error('Could not parse XML file %s.',filename);
 end
 
 end
 
 % Child node parsing
 function children=parseChildNodes(theNode)
+
+% Initialise the child list
 children=[];
+
+% Collect the children when present
 if isprop(theNode,'Children')&&(~isempty(theNode.Children))
+
+    % Allocate one structure per child
     childNodes=theNode.Children;
     numChildNodes=numel(childNodes);
     allocCell=cell(1,numChildNodes);
     children=struct('name',allocCell,'attributes',allocCell,...
                     'data',allocCell,'children',allocCell);
+
+    % Convert child nodes recursively
     for n=1:numChildNodes
         theChild=childNodes(n);
         children(n)=makeStructFromNode(theChild);
     end
+
 end
 end
 
 % Structure creation
 function nodeStruct=makeStructFromNode(theNode)
+
+% Determine the node name
 if isprop(theNode,'TagName')
+
+    % Use the element tag
     nodeName=char(theNode.TagName);
+
 else
+
+    % Identify other DOM node classes
     switch class(theNode)
         case 'matlab.io.xml.dom.Text'
             nodeName='#text';
@@ -70,7 +84,10 @@ else
         otherwise
             nodeName=class(theNode);
     end
+
 end
+
+% Extract text from non-element nodes
 if isprop(theNode,'TagName')
     nodeData='';
 elseif isprop(theNode,'TextContent')
@@ -78,6 +95,8 @@ elseif isprop(theNode,'TextContent')
 else
     nodeData='';
 end
+
+% Assemble the node and its descendants
 nodeStruct=struct('name',nodeName,...
                   'attributes',parseAttributes(theNode),...
                   'data',nodeData,'children',parseChildNodes(theNode));
@@ -85,17 +104,26 @@ end
 
 % Attribute parsing
 function attributes=parseAttributes(theNode)
+
+% Initialise the attribute list
 attributes=[];
+
+% Collect the attributes when present
 if isprop(theNode,'HasAttributes')&&theNode.HasAttributes
-   theAttributes=theNode.getAttributes;
-   numAttributes=theAttributes.Length;
-   allocCell=cell(1,numAttributes);
-   attributes=struct('name',allocCell,'value',allocCell);
-   for n=1:numAttributes
-      attrib=theAttributes.item(n-1);
-      attributes(n).name=char(attrib.Name);
-      attributes(n).value=char(attrib.Value);
-   end
+
+    % Allocate the attribute structures
+    theAttributes=theNode.getAttributes;
+    numAttributes=theAttributes.Length;
+    allocCell=cell(1,numAttributes);
+    attributes=struct('name',allocCell,'value',allocCell);
+
+    % Copy attribute names and values
+    for n=1:numAttributes
+        attrib=theAttributes.item(n-1);
+        attributes(n).name=char(attrib.Name);
+        attributes(n).value=char(attrib.Value);
+    end
+
 end
 end
 

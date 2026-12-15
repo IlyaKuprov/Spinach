@@ -14,12 +14,12 @@ Regression test for `grid_plot()` under offscreen graphics. It verifies that `gr
 - Computes the spherical Voronoi tessellation once with `voronoisphere(xyz)`.
 - First drawing pass: creates an invisible figure, sets `options.dots=false`, defines `colours=(1:4).'`, and calls `grid_plot(x,y,z,vorn,colours,options)`. It then:
   - Checks with `test_close` that the number of patch objects found by `findobj(fig,'Type','patch')` equals `numel(vorn)` with tolerances `0,0`, on the grounds that a tetrahedral Voronoi grid must render one patch per tessellation cell.
-  - Extracts scalar `CData(1)` from each patch via the local helper `local_patch_colours` and checks with `test_close` that `sort(colour_data)` matches `colours` with tolerances `1e-15,1e-15`, so numeric colour data is passed through cell by cell.
+  - Pairs the scalar face colour with the tetrahedral generator nearest its centroid and compares the sorted pairs with the expected cell-to-colour mapping.
   - Checks with `test_true` that no line objects exist (`findobj(fig,'Type','line')` is empty), confirming `options.dots=false` suppresses centre marker plotting.
 - Second drawing pass: creates another invisible figure and calls `grid_plot(x,y,z)` with tessera, colours, and options omitted. It then:
   - Checks with `test_close` that the generated patch count equals `numel(vorn)` with tolerances `0,0`, i.e. the same cell count is produced when tessera are omitted.
-  - Checks with `test_true` that exactly one line object exists, confirming the default options draw one line object containing centre dots.
-  - Checks with `test_true` that the first axes object has `PlotBoxAspectRatioMode` equal to `'manual'`, confirming square plotting mode.
+  - Checks with `test_true` that exactly one line object exists, and verifies that its coordinates match the four generators, independent of order.
+  - Checks with `test_true` that the first axes object has `PlotBoxAspectRatioMode` equal to `'manual'`, and checks that its three plot-box aspect ratios are equal.
 - Closes each figure after its checks.
 
 ## Inputs and outputs

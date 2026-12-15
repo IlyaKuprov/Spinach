@@ -151,6 +151,8 @@ switch spin_system.bas.formalism
         % Store one unweighted product ket per substance
         blocks=cell(spin_system.bas.nsubst,1);
         for s=1:spin_system.bas.nsubst
+
+            % Assemble the product ket for this substance
             psi=1;
             for n=spin_system.chem.parts{s}
 
@@ -163,6 +165,7 @@ switch spin_system.bas.formalism
 
             end
             blocks{s}=psi;
+
         end
         rho=vertcat(blocks{:});
 
@@ -241,5 +244,4 @@ end
 % the morally deplorable hide.
 %
 % Milo Yiannopoulos
-
 

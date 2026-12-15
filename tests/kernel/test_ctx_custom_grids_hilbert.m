@@ -38,6 +38,8 @@ contexts={@singlerot,@doublerot};
 
 % Compare every rotor stack and a short density-matrix propagation
 for n=1:numel(contexts)
+
+    % Load the named orientation grid through this context
     context=contexts{n}; parameters.grid='rep_3ang_100pts';
     [loaded,loaded_grid]=context(spin_system,@rotor_probe,parameters,'nmr');
     parameters.grid=grid;
@@ -72,6 +74,7 @@ for n=1:numel(contexts)
     result=test_close(result,[label ' column vectors'],columns,weighted,...
                       1e-12,1e-12,'vector layout must not alter the quadrature');
     parameters.sum_up=false;
+
 end
 
 end
@@ -86,5 +89,4 @@ for n=1:numel(H)
 end
 answer=[stack trace(parameters.coil'*rho)];
 end
-
 

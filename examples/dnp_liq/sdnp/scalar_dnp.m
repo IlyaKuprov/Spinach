@@ -76,15 +76,15 @@ parfor n=1:numel(b_vector)
     locsys=sys; locsys.magnet=b_vector(n);
 
     % Run Spinach housekeeping
-    spin_system = create(locsys,inter);
-    spin_system = basis(spin_system,bas);
+    spin_system=create(locsys,inter);
+    spin_system=basis(spin_system,bas);
 
     % Get the relaxation superoperator
     R=relaxation(spin_system);
 
     % Get and normalise the states of interest
-    Nz=state(spin_system,'Lz','13C'); Nz = Nz/norm(Nz,2);
-    Ez=state(spin_system,'Lz','E');   Ez = Ez/norm(Ez,2);
+    Nz=state(spin_system,'Lz','13C'); Nz=Nz/norm(Nz,2);
+    Ez=state(spin_system,'Lz','E');   Ez=Ez/norm(Ez,2);
 
     % Extract the relaxation rates
     R1n(n)=real(Nz'*R*Nz); % nuclear relaxation rate
@@ -93,7 +93,7 @@ parfor n=1:numel(b_vector)
 end
 
 % Compute DNP coupling factor
-sigma_over_R1 = Rx./R1n;
+sigma_over_r1=Rx./R1n;
 
 % Experimental data
 expt_data=[0.34, -0.84; 
@@ -103,14 +103,14 @@ expt_data=[0.34, -0.84;
 
 % Plotting
 kfigure(); hold on;
-plot(b_vector,sigma_over_R1,'b-'); 
+plot(b_vector,sigma_over_r1,'b-');
 plot(expt_data(:,1),expt_data(:,2),'ro');
 set(gca,'XScale','log'); box on;
 kxlabel('Magnetic field / Tesla');
 kylabel('NOE coupling factor Rx/R1n'); 
 kgrid; axis([1e-2 30 -1 0]);
-legend({'simulation','experiment'},...
-       'Location','Best');
+klegend({'simulation','experiment'},...
+        'Location','Best');
 
 end
 

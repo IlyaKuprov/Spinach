@@ -49,12 +49,17 @@ errors(1:2)=[norm(Fa-Fa_exact,'fro'),norm(Fzero-H{2},'fro')];
 
 % Project exact kicks onto every retained harmonic, not selected times
 for n=-1:1
+
+    % Extract the two Fourier coefficients
     ka_coeff=simplify(int(Ka*exp(-1i*n*x),x,0,2*p)/(2*p));
     kv_coeff=simplify(int(Kv*exp(-1i*n*x),x,0,2*p)/(2*p));
+
+    % Evaluate both coefficients and compare with the numerical kicks
     ka_exact=double(subs(ka_coeff,[a b c],values))/omega;
     kv_exact=double(subs(kv_coeff,[a b c],values))/omega;
     errors(2*n+5:2*n+6)=[norm(Ka_num{n+2}-ka_exact,'fro'),...
-                        norm(Kv_num{n+2}-kv_exact,'fro')];
+                         norm(Kv_num{n+2}-kv_exact,'fro')];
+
 end
 
 % Allow 100 ulps for the finite matrix sums and symbolic-to-double conversion
@@ -64,5 +69,4 @@ fprintf('Exact Magnus/Fourier identities passed; numerical error %.3g.\n',...
         max(errors));
 
 end
-
 

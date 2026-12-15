@@ -19,13 +19,13 @@
 %   parameters.kappa          unbalancing factor to unbalance the bipolar 
 %                             gradients in the ratio (1+kappa):(1-kappa)
 %
-%   parameters.g_stab_del     gradient stabilization delay (s)
+%   parameters.g_stab_del     gradient stabilisation delay (s)
 %
 %   parameters.del            diffusion delay, seconds
 % 
 %   parameters.dims           size of the sample (m)
 %
-%   parameters.npts           number of discretization points in the grid
+%   parameters.npts           number of discretisation points in the grid
 %
 %   parameters.diff           spatially uniform diffusion coefficient
 %                             or tensor (m^2/s), finite, with a posi-
@@ -81,7 +81,7 @@ rho=coherence(spin_system,rho,{{parameters.spins{1},-1}});
 rho=evolution(spin_system,L+(1+parameters.kappa)*parameters.g_amp*G{1},...
                           [],rho,parameters.g_dur/2,1,'final');
 
-% Evolve under the first gradient stabilization delay
+% Evolve under the first gradient stabilisation delay
 rho=evolution(spin_system,L,[],rho,parameters.g_stab_del,1,'final');
 
 % Apply the second 180 degree pulse
@@ -94,7 +94,7 @@ rho=coherence(spin_system,rho,{{parameters.spins{1},+1}});
 rho=evolution(spin_system,L-(1-parameters.kappa)*parameters.g_amp*G{1},[],...
                           rho,parameters.g_dur/2,1,'final');
 
-% Evolve under the second gradient stabilization delay
+% Evolve under the second gradient stabilisation delay
 rho=evolution(spin_system,L,[],rho,parameters.g_stab_del,1,'final');
 
 % Apply the third 90 degree pulse
@@ -107,7 +107,7 @@ rho=coherence(spin_system,rho,{{parameters.spins{1},0}});
 rho=evolution(spin_system,L-(2*parameters.kappa)*parameters.g_amp*G{1},[],...
                           rho,parameters.g_dur/2,1,'final');
 
-% Evolve under the second gradient stabilization delay
+% Evolve under the second gradient stabilisation delay
 rho=evolution(spin_system,L,[],rho,parameters.g_stab_del,1,'final');
 
 % Run the diffusion time evolution
@@ -118,7 +118,7 @@ rho=evolution(spin_system,L,[],rho,parameters.del-4*(parameters.g_dur/2)...
 rho=evolution(spin_system,L-(2*parameters.kappa)*parameters.g_amp*G{1},[],...
                           rho,parameters.g_dur/2,1,'final');
 
-% Evolve under the second gradient stabilization delay
+% Evolve under the second gradient stabilisation delay
 rho=evolution(spin_system,L,[],rho,parameters.g_stab_del,1,'final');
 
 % Apply the second 90 degree pulse
@@ -128,7 +128,7 @@ rho=step(spin_system,Ly,rho,pi/2);
 rho=evolution(spin_system,L+(1+parameters.kappa)*parameters.g_amp*G{1},[],...
                           rho,parameters.g_dur/2,1,'final');
 
-% Evolve under the third gradient stabilization delay
+% Evolve under the third gradient stabilisation delay
 rho=evolution(spin_system,L,[],rho,parameters.g_stab_del,1,'final');
 
 % Apply the fifth 180 degree pulse
@@ -138,7 +138,7 @@ rho=step(spin_system,Ly,rho,pi);
 rho=evolution(spin_system,L-(1-parameters.kappa)*parameters.g_amp*G{1},[],...
                           rho,parameters.g_dur/2,1,'final');
 
-% Evolve under the third gradient stabilization delay
+% Evolve under the third gradient stabilisation delay
 rho=evolution(spin_system,L,[],rho,parameters.g_stab_del,1,'final');
 
 % Run the F2 evolution

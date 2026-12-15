@@ -66,10 +66,13 @@ pulseop=parameters.rf_pwr*Lx; Hp=pulseop/2; Hm=pulseop/2;
 spin_system.tols.prop_chop=eps();
 nslices=64; slice_dur=2*pi/(omega*nslices); P_ref=eye(size(H0));
 for n=1:nslices
+
+    % Build the slice propagator from left, middle, and right samples
     HL=H0+exp(+1i*omega*slice_dur*(n-1.0))*Hp+exp(-1i*omega*slice_dur*(n-1.0))*Hm;
     HM=H0+exp(+1i*omega*slice_dur*(n-0.5))*Hp+exp(-1i*omega*slice_dur*(n-0.5))*Hm;
     HR=H0+exp(+1i*omega*slice_dur*(n-0.0))*Hp+exp(-1i*omega*slice_dur*(n-0.0))*Hm;
     P_ref=propagator(spin_system,isergen(HL,HM,HR,slice_dur),slice_dur)*P_ref;
+
 end
 
 % Pre-allocate error array
@@ -109,17 +112,20 @@ for k=1:numel(nslices)
     % Fourth order Lie quadrature
     P4=eye(size(H0));
     parfor n=1:nslices(k)
+
+        % Build the slice propagator from left, middle, and right samples
         HL=H0+exp(+1i*omega*slice_dur*(n-1.0))*Hp+exp(-1i*omega*slice_dur*(n-1.0))*Hm;
         HM=H0+exp(+1i*omega*slice_dur*(n-0.5))*Hp+exp(-1i*omega*slice_dur*(n-0.5))*Hm;
         HR=H0+exp(+1i*omega*slice_dur*(n-0.0))*Hp+exp(-1i*omega*slice_dur*(n-0.0))*Hm;
         P4=propagator(spin_system,isergen(HL,HM,HR,slice_dur),slice_dur)*P4;
+
     end
     error(k,4)=norm(P_ref-P4,1)/norm(P_ref,1);
 
 end
 
 % Plotting
-kfigure(); grid on; plot(nslices',error);
+kfigure(); kgrid; plot(nslices',error);
 set(gca,'YScale','log','XScale','log');
 set(gca,'MinorGridLineStyle','-'); 
 set(gca,'MinorGridColor',0.9*[1 1 1]);

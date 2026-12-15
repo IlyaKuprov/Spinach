@@ -138,16 +138,21 @@ for n=1:parameters.nsteps
 
     % Record the field at the end of the stair, the observables, and the progress
     if mod(n,parameters.nout)==0
+
+        % Sample and validate the field at the end of the step
         nrec=nrec+1; answer.t(nrec)=n*dt; field=parameters.field_prof(n*dt);
         if (~isnumeric(field))||(~isreal(field))||(~isscalar(field))||(~isfinite(field))
             error('parameters.field_prof must return a real finite scalar.');
         end
         answer.field(nrec)=field;
+
+        % Measure each observable and report the first
         for k=1:numel(coils)
             answer.obs(nrec,k)=real(trace(coils{k}'*rho));
         end
         report(spin_system,['stair ' num2str(n) ' of ' num2str(parameters.nsteps) ', field ' ...
                             num2str(field) ' T, observable ' num2str(answer.obs(nrec,1))]);
+
     end
 
 end

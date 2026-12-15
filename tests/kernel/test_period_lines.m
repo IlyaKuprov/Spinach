@@ -88,10 +88,10 @@ parameters.rate=-parameters.rate;
 parameters.tick_rf={};
 
 % Check both a bin-centred tone and an off-bin tone in the same finite window
-for freq=[500 537]
+for f=[500 537]
 
     % Use a signed one-spin frequency with a complex receiver
-    H={2*pi*freq*Z};
+    H={2*pi*f*Z};
 
     % Sample once per period over the finite observation window
     parameters.start_tick=1;
@@ -110,7 +110,7 @@ for freq=[500 537]
     signal=lines(:,2).'*exp(-2i*pi*real(lines(:,1))*time);
 
     % Compare the two finite-window Fourier spectra
-    result=test_close(result,sprintf('finite spectrum at %g Hz',freq),...
+    result=test_close(result,sprintf('finite spectrum at %g Hz',f),...
                       fft(signal.*bell),fft(fid.*bell),1e-11,0,...
                       'Line synthesis and sampling use the same finite observation window.');
 
@@ -140,5 +140,4 @@ result=test_close(result,'degenerate basis invariance',rotated,amp,1e-13,0,...
                   'A unitary change of basis in the degenerate subspace changes no amplitude.');
 
 end
-
 

@@ -37,7 +37,7 @@ if isempty(spin_system), spin_system.sys.output=1; end
 
 % Ignore the call if the system is hushed
 if ~strcmp(spin_system.sys.output,'hush')
-    
+
     % Validate the input
     grumble(spin_system,report_string);
     
@@ -58,11 +58,10 @@ if ~strcmp(spin_system.sys.output,'hush')
 
         % Uninformative entries
         if ismember(call_stack(n).name,not_useful)
-            
+
             % Simply delete
             call_stack(n).name='';
         
-        % Parallelisation rigging entries
         elseif ismember(call_stack(n).name,mdcs)
 
             % Tell the user it's a parallel call

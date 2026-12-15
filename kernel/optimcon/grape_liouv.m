@@ -121,10 +121,9 @@ end
 % Run array preallocations
 switch spin_system.control.integrator
 
-    % Piecewise-constant
     case 'rectangle'
 
-        % Number of time intervals and control operators
+        % Piecewise-constant: count time intervals and control operators
         nsteps=size(waveform,2); nctrls=size(waveform,1);
 
         % Preallocate forward and backward trajectories
@@ -158,10 +157,9 @@ switch spin_system.control.integrator
             P={};
         end
 
-    % Piecewise-linear
     case 'trapezium'
       
-        % Number of time intervals and control operators
+        % Piecewise-linear: count time intervals and control operators
         nsteps=size(waveform,2)-1; nctrls=size(waveform,1);
 
         % Preallocate forward and backward trajectories
@@ -218,10 +216,9 @@ end
 % Run forward and backward propagation
 switch spin_system.control.integrator
 
-    % Piecewise-constant
     case 'rectangle'
 
-        % Preallocate evolution generators
+        % Piecewise-constant: allocate evolution generators
         L_forw=cell(1,nsteps); L_back=cell(1,nsteps);
 
         % Precompute evolution generators
@@ -296,10 +293,9 @@ switch spin_system.control.integrator
              
         end
 
-    % Piecewise-linear
     case 'trapezium'
 
-        % Preallocate evolution generators
+        % Piecewise-linear: allocate evolution generators
         L_forw=cell(1,nsteps); L_back=cell(1,nsteps);
 
         % Precompute evolution generators
@@ -313,10 +309,13 @@ switch spin_system.control.integrator
 
             % Add current controls to the node generators
             for k=1:nctrls
+
+                % Add control terms at both ends of each propagation interval
                 forw_left=forw_left+waveform(k,n)*controls{k};
                 forw_right=forw_right+waveform(k,n+1)*controls{k};
                 back_left=back_left+waveform(k,nsteps+1-n)*controls{k}';
                 back_right=back_right+waveform(k,nsteps+2-n)*controls{k}';
+
             end
 
             % Assemble the product quadrature generator triplets
@@ -367,13 +366,22 @@ overlaps=rho_targ'*fwd_traj(:,2:end); overlap=overlaps(end);
 
 % Trajectory penalty value and costate sources at the nodes
 if pen_on
+
+    % Choose the source according to the state representation
     if strcmp(spin_system.bas.formalism,'zeeman-wavef')
+
+        % Use a quadratic expectation with a state-dependent source
         pen_src=pen_op*fwd_traj(:,2:end); src_idx=1:nsteps;
         pen_val=mean(real(dot(pen_src,fwd_traj(:,2:end)))); pen_src=2*pen_src/nsteps;
+
     else
+
+        % Use a linear overlap with a common source
         pen_val=mean(real(pen_op'*fwd_traj(:,2:end)));
         pen_src=pen_op/nsteps; src_idx=ones(1,nsteps);
+
     end
+
 end
 
 % Run the backward trajectories
@@ -443,10 +451,9 @@ if n_outputs>2
     % Integrator-specific paths
     switch spin_system.control.integrator
 
-        % Piecewise-constant
         case 'rectangle'
 
-            % Over time steps
+            % Piecewise-constant: loop over time steps
             for n=1:nsteps
 
                 % Preallocate local gradient column
@@ -493,10 +500,9 @@ if n_outputs>2
 
             end
 
-        % Piecewise-linear
         case 'trapezium'
 
-            % Pull the control commutators
+            % Piecewise-linear: retrieve the control commutators
             cc_comm_idx=spin_system.control.cc_comm_idx;
             cc_comm=spin_system.control.cc_comm;
 
@@ -531,10 +537,9 @@ if n_outputs>2
 
                     end
                 
-                % Last step is special
                 elseif n==(nsteps+1)
 
-                    % Right pair of drifts
+                    % Right pair of drifts for the last step
                     L={drifts{mod(n-2,ndrifts)+1},...
                        drifts{mod(n-1,ndrifts)+1}};
                     
@@ -556,10 +561,9 @@ if n_outputs>2
 
                     end
 
-                % Middle steps
                 else
 
-                    % Loop over controls
+                    % Loop over controls at interior points
                     for k=1:nctrls
 
                         % Left pair of drifts
@@ -630,6 +634,8 @@ if strcmp(spin_system.control.integrator,'rectangle')&&(n_outputs>3)
 
         % Loop over control pairs
         for k=1:nctrls
+
+            % Pair the current control with every control
             for j=1:nctrls
 
                 % Diagonal elements
@@ -646,7 +652,7 @@ if strcmp(spin_system.control.integrator,'rectangle')&&(n_outputs>3)
                     % Propagate the auxiliary vector
                     aux_vec=step(spin_system,aux_matrix,aux_vec,dt(n));
 
-                    % Only store acton by dP on rho
+                    % Only store action by dP on rho
                     fwd_dP_col{k}=aux_vec((end/3+1):(2*end/3));
 
                     % Only store action by d2P on rho
@@ -665,10 +671,9 @@ if strcmp(spin_system.control.integrator,'rectangle')&&(n_outputs>3)
                     % Only store the action by dP on rho
                     bwd_dP_col{k}=aux_vec(1:(end/2));
 
-                % Off-diagonal elements
                 else
 
-                    % Create the forward auxiliary matrix
+                    % Create the forward auxiliary matrix for a mixed derivative
                     aux_matrix=[L_forw{n}     controls{k}   zero_drift
                                 zero_drift    L_forw{n}     controls{j}
                                 zero_drift    zero_drift    L_forw{n}  ];
@@ -685,6 +690,7 @@ if strcmp(spin_system.control.integrator,'rectangle')&&(n_outputs>3)
                 end
 
             end
+
         end
 
         % Store derivative trajectories
@@ -700,10 +706,9 @@ if strcmp(spin_system.control.integrator,'rectangle')&&(n_outputs>3)
     % Off-diagonal Hessian elements
     switch spin_system.control.method
 
-        % Goodwin's method
         case 'goodwin'
 
-            % Flip the backward derivative trajectory
+            % Reverse the backward derivative trajectory for Goodwin's method
             bwd_dP=fliplr(bwd_dP);
 
             % Loop over timesteps
@@ -770,10 +775,9 @@ if strcmp(spin_system.control.integrator,'rectangle')&&(n_outputs>3)
 
             end
 
-        % Newton method
         case 'newton'
 
-            % Flip the backward trajectory and backward derivatives
+            % Reverse the backward trajectory and derivatives for Newton's method
             bwd_traj=fliplr(bwd_traj); bwd_dP=fliplr(bwd_dP);
 
             % Loop over timesteps
@@ -996,7 +1000,7 @@ if isfield(spin_system.control,'steady')&&spin_system.control.steady
     if spin_system.control.dead_time~=0
         error('dead times are inapplicable to stroboscopic steady states.');
     end
-    if ~isempty(spin_system.control.prefix) || ...
+    if ~isempty(spin_system.control.prefix)||...
        ~isempty(spin_system.control.suffix)
         error('prefixes and suffixes are inapplicable to stroboscopic steady states.');
     end
@@ -1064,5 +1068,4 @@ end
 % likely to be heroic exceptions.
 %
 % Nathaniel Branden
-
 

@@ -64,21 +64,21 @@ else
 end
 
 % Conjugate-transpose test 1
-if norm(P*v-(v'*P')')<1e-14
+if norm(P*v-(v'*P')',2)<1e-14
     disp('Conjugate-transpose test 1 PASSED.');
 else
     error('Conjugate-transpose test 1 FAILED.');
 end
 
 % Conjugate-transpose test 2
-if norm((inflate(P)')*v-inflate(P')*v)<1e-14
+if norm((inflate(P)')*v-inflate(P')*v,2)<1e-14
     disp('Conjugate-transpose test 2 PASSED.');
 else
     error('Conjugate-transpose test 2 FAILED.');
 end
 
 % Size test
-if norm(size(inflate(P))-size(P))<1e-14
+if norm(size(inflate(P))-size(P),2)<1e-14
     disp('Size test PASSED.');
 else
     error('Size test FAILED.');
@@ -110,7 +110,7 @@ spin_system=bootstrap('hush');
 dt=1/norm(M,1);
 v1=step(spin_system,P,v,dt);
 v2=step(spin_system,M,v,dt);
-if norm(v1-v2)<1e-12
+if norm(v1-v2,2)<1e-12
     disp('Step test PASSED.');
 else
     error('Step test FAILED.');

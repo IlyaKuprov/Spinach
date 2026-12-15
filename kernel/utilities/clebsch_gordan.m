@@ -100,23 +100,29 @@ if prefactor_is_nonzero
             % Iterate bounded Luscombe-Luban ratios from the left tail
             left_ratio=zeros(2,count); left=1;
             for k=1:count-1
+
+                % Update the ratio from the left while it remains bounded
                 denom=[centre(k);0];
                 if k>1
                     denom=two_add(denom,two_multiply([lower(k);radial_err(k)],left_ratio(:,k-1)));
                 end
                 if abs(upper(k))>abs(denom(1)), break; end
                 left_ratio(:,k)=two_divide([-upper(k);-radial_err(k+1)],denom); left=k+1;
+
             end
 
             % Iterate bounded Luscombe-Luban ratios from the right tail
             right_ratio=zeros(2,count); right=count;
             for k=count:-1:2
+
+                % Update the ratio from the right while it remains bounded
                 denom=[centre(k);0];
                 if k<count
                     denom=two_add(denom,two_multiply([upper(k);radial_err(k+1)],right_ratio(:,k+1)));
                 end
                 if abs(lower(k))>abs(denom(1)), break; end
                 right_ratio(:,k)=two_divide([-lower(k);-radial_err(k)],denom); right=k-1;
+
             end
 
             % Set the phase without evaluating a potentially underflowing endpoint
@@ -252,5 +258,4 @@ end
 % wide branches of learning.
 %
 % Eugene Wigner, http://dx.doi.org/10.1002/cpa.3160130102
-
 

@@ -9,7 +9,8 @@
 %
 % The test exercises plotting helpers under invisible figures, and checks
 % graphics object creation, axis sizes, returned data arrays, and figure
-% helper side effects without relying on image comparison.
+% helper side effects without relying on image comparison. Complex traces
+% retain both components, and stacked patches end in NaN coordinates.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -30,7 +31,7 @@ cleaner=test_graphics(); %#ok<NASGU>
 spin_system=local_plot_system();
 
 % Exercise house-style figure helpers
-result=local_test_house_style(result);
+result=test_house_style(result);
 
 % Exercise one-dimensional spectral plotting
 result=local_test_plot_1d(result,spin_system);
@@ -42,15 +43,15 @@ result=local_test_plot_2d(result,spin_system);
 result=local_test_plot_3d(result,spin_system);
 
 % Exercise MRI and volume plotting utilities
-result=local_test_misc_plots(result);
+result=test_misc_plots(result);
 
 % Exercise COMSOL mesh and concentration plotting
-result=local_test_comsol_plots(result);
+result=test_comsol_plots(result);
 
 end
 
-
-function result=local_test_house_style(result)
+% Check the figure and axis conventions
+function result=test_house_style(result)
 
 % Create an invisible figure and check default handling
 fig=kfigure('Visible','off');
@@ -92,7 +93,7 @@ close(fig);
 
 end
 
-
+% Check one-dimensional spectral plots
 function result=local_test_plot_1d(result,spin_system)
 
 % Define a deterministic one-dimensional spectrum
@@ -130,11 +131,19 @@ result=test_true(result,'plot_1d complex line count',numel(line_obj)==2,...
                  'complex one-dimensional spectra produce real and imaginary line objects');
 result=test_true(result,'plot_1d complex legend',isscalar(legend_obj),...
                  'complex one-dimensional spectra create a real/imaginary legend');
+
+% Compare the labelled traces with their respective components
+for n=1:numel(line_obj)
+    name=get(line_obj(n),'DisplayName');
+    expected=spectrum*(1+strcmp(name,'imag'));
+    result=test_close(result,['plot_1d ' name ' trace'],get(line_obj(n),'YData')',...
+                      expected,1e-12,1e-12,'each labelled trace retains its component');
+end
 close(fig);
 
 end
 
-
+% Check contour and stacked spectral plots
 function result=local_test_plot_2d(result,spin_system)
 
 % Define a deterministic two-dimensional spectrum
@@ -178,11 +187,18 @@ result=test_true(result,'stack_2d patch count',numel(patch_obj)==size(stack_spec
                  'stack_2d creates one patch line per selected spectral slice');
 result=test_true(result,'stack_2d patch length',numel(patch_x)==size(stack_spectrum,1)+1,...
                  'stack_2d closes each patch line with a trailing NaN point');
+
+% Check the separator in all three coordinates of every patch
+for n=1:numel(patch_obj)
+    result=test_true(result,'stack_2d NaN separator',...
+                     all(isnan([patch_obj(n).XData(end) patch_obj(n).YData(end) patch_obj(n).ZData(end)])),...
+                     'each stacked trace ends in a NaN separator');
+end
 close(fig);
 
 end
 
-
+% Check three-dimensional spectral plots
 function result=local_test_plot_3d(result,spin_system)
 
 % Define a compact deterministic three-dimensional spectrum
@@ -211,8 +227,8 @@ close(fig);
 
 end
 
-
-function result=local_test_misc_plots(result)
+% Check image and volume displays
+function result=test_misc_plots(result)
 
 % Exercise MRI image and k-space plotting branches
 fig=kfigure('Visible','off');
@@ -225,14 +241,14 @@ parameters.dims=[0.02 0.03];
 mri_image=reshape(1:16,[4 4]);
 subplot(1,3,1); mri_2d_plot(mri_image,parameters,'image');
 subplot(1,3,2); mri_2d_plot(mri_image,parameters,'phantom');
-subplot(1,3,3); mri_2d_plot(mri_image+1i*mri_image,parameters,'k-space');
+subplot(1,3,3); mri_2d_plot(mri_image+2i*mri_image,parameters,'k-space');
 image_obj=findobj(fig,'Type','image');
 [result,count_ok]=test_true(result,'mri_2d_plot image objects',numel(image_obj)==3,...
                             'mri_2d_plot creates one image object for each supported plotting branch');
 
 % Inspect the k-space image data only when the object count guard held
 if count_ok
-    result=test_close(result,'mri_2d_plot k-space real data',get(image_obj(1),'CData'),real(mri_image+1i*mri_image),1e-12,1e-12,...
+    result=test_close(result,'mri_2d_plot k-space real data',get(image_obj(1),'CData'),real(mri_image+2i*mri_image),1e-12,1e-12,...
                       'mri_2d_plot displays the real part of complex k-space data');
 end
 close(fig);
@@ -250,8 +266,8 @@ close(fig);
 
 end
 
-
-function result=local_test_comsol_plots(result)
+% Check mesh geometry and concentration displays
+function result=test_comsol_plots(result)
 
 % Build a compact mesh with heterogeneous Voronoi cells
 vertices=[0 0;1 0;0 1;1 0;2 0;2 1;1 1;3 0;3 1;2 1];
@@ -300,35 +316,35 @@ else
 end
 
 % Check cap geometry, connectivity, and per-cell colours
-expected_cap_vertices=[vertices(cells{1},:) ones(3,1);...
-                       vertices(cells{2},:) -0.5*ones(4,1)];
+ref_cap_vertices=[vertices(cells{1},:) ones(3,1);...
+                  vertices(cells{2},:) -0.5*ones(4,1)];
 expected_cap_faces=[1 2 3 1 NaN;4 5 6 7 4];
 result=test_true(result,'conc_plot patch partition',...
                  isscalar(side_patch)&&numel(cap_patches)==2,...
                  'conc_plot creates one side patch and two cap patches');
 result=test_close(result,'conc_plot top vertices',get(top_patch,'Vertices'),...
-                  expected_cap_vertices,1e-12,1e-12,...
+                  ref_cap_vertices,1e-12,1e-12,...
                   'top cap vertices preserve active cell order and concentrations');
 result=test_true(result,'conc_plot cap faces',...
                  isequaln(get(top_patch,'Faces'),expected_cap_faces),...
                  'cap connectivity closes each heterogeneous Voronoi cell');
 result=test_close(result,'conc_plot bottom vertices',get(bottom_patch,'Vertices'),...
-                  [expected_cap_vertices(:,1:2) zeros(7,1)],1e-12,1e-12,...
+                  [ref_cap_vertices(:,1:2) zeros(7,1)],1e-12,1e-12,...
                   'bottom caps reuse the active cell geometry at zero height');
 result=test_close(result,'conc_plot cap colours',get(top_patch,'FaceVertexCData'),...
                   0.5*ones(2,3),1e-12,1e-12,...
                   'neutral colours are retained for each active cap');
 
 % Check side geometry, connectivity, and per-face colours
-expected_side_vertices=[vertices(cells{1},:) ones(3,1);...
-                        vertices(cells{1},:) zeros(3,1);...
-                        vertices(cells{2},:) -0.5*ones(4,1);...
-                        vertices(cells{2},:) zeros(4,1)];
+ref_side_vertices=[vertices(cells{1},:) ones(3,1);...
+                   vertices(cells{1},:) zeros(3,1);...
+                   vertices(cells{2},:) -0.5*ones(4,1);...
+                   vertices(cells{2},:) zeros(4,1)];
 expected_side_faces=[1 2 5 4 1;2 3 6 5 2;3 1 4 6 3;...
                      7 8 12 11 7;8 9 13 12 8;...
                      9 10 14 13 9;10 7 11 14 10];
 result=test_close(result,'conc_plot side vertices',get(side_patch,'Vertices'),...
-                  expected_side_vertices,1e-12,1e-12,...
+                  ref_side_vertices,1e-12,1e-12,...
                   'side vertices retain paired top and bottom cell boundaries');
 result=test_close(result,'conc_plot side faces',get(side_patch,'Faces'),...
                   expected_side_faces,1e-12,1e-12,...
@@ -342,10 +358,13 @@ top_vertices=get(top_patch,'Vertices');
 top_faces=get(top_patch,'Faces');
 cap_areas=zeros(size(top_faces,1),1);
 for n=1:size(top_faces,1)
+
+    % Recover the polygon area without the closing vertex
     face_idx=top_faces(n,isfinite(top_faces(n,:)));
     face_idx=face_idx(1:end-1);
     face_xy=top_vertices(face_idx,1:2);
     cap_areas(n)=polyarea(face_xy(:,1),face_xy(:,2));
+
 end
 expected_areas=[polyarea(vertices(cells{1},1),vertices(cells{1},2));...
                 polyarea(vertices(cells{2},1),vertices(cells{2},2))];
@@ -359,8 +378,7 @@ side_faces=get(side_patch,'Faces');
 side_areas=zeros(size(side_faces,1),1);
 for n=1:size(side_faces,1)
     face_xyz=side_vertices(side_faces(n,1:4),:);
-    side_areas(n)=norm(cross(face_xyz(2,:)-face_xyz(1,:),...
-                             face_xyz(4,:)-face_xyz(1,:)));
+    side_areas(n)=norm(cross(face_xyz(2,:)-face_xyz(1,:),face_xyz(4,:)-face_xyz(1,:)),2);
 end
 exp_wall_area=0;
 for n=1:2
@@ -375,7 +393,7 @@ close(fig);
 
 end
 
-
+% Assemble the spin data required by the plotting routines
 function spin_system=local_plot_system()
 
 % Provide the minimal fields used by plotting utilities
@@ -386,7 +404,7 @@ spin_system.sys.output='hush';
 
 end
 
-
+% Generate a deterministic two-dimensional test spectrum
 function spectrum=local_spectrum_2d(nrows,ncols)
 
 % Build smooth positive and negative peaks without random numbers
@@ -396,5 +414,4 @@ neg_peak=0.75*exp(-10*((row_grid+0.25).^2+(col_grid-0.35).^2));
 spectrum=pos_peak-neg_peak;
 
 end
-
 

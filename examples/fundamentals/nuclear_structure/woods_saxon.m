@@ -2,6 +2,18 @@
 % calculation in the three-dimensional Woods-Saxon potential. Units,
 % when not SI, are femtometres and MeV.
 %
+% Syntax:
+%
+%    woods_saxon()
+%    woods_saxon(mass_number,level_number)
+%
+% Parameters:
+%
+%    mass_number  - nuclear mass number (default 20)
+%
+%    level_number - energy level to plot, counting from the lowest
+%                   eigenvalue (default 5)
+%
 % ilya.kuprov@weizmann.ac.il
 
 function woods_saxon(mass_number,level_number)

@@ -14,6 +14,9 @@
 
 function manifest=list_tests(varargin)
 
+% Check consistency
+grumble(varargin);
+
 % Add the test library to the path
 root_dir=fileparts(mfilename('fullpath'));
 addpath(fullfile(root_dir,'lib'));
@@ -36,4 +39,10 @@ end
 
 end
 
+% Consistency enforcement
+function grumble(option_list)
+if mod(numel(option_list),2)~=0
+    error('options must be supplied as name-value pairs.');
+end
+end
 

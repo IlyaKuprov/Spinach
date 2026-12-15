@@ -7,11 +7,13 @@
 %
 % Parameters:
 %
+%    spin_system           - Spinach data structure in zeeman-hilb formalism
+%
 %    parameters.sum_up     - false, keeping the crystal outputs separate
 %
-%    parameters.rho0       - initial Hilbert-space density matrix
+%    parameters.rho0       - non-empty square initial density matrix
 %
-%    parameters.coil       - Hilbert-space detection matrix
+%    parameters.coil       - detection matrix the same size as rho0
 %
 %    parameters.rate       - non-zero signed rotor rate in Hz
 %
@@ -34,6 +36,8 @@
 %       period_propagators.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=periodic_lines.m>
 
 function lines=periodic_lines(spin_system,parameters,H,R,K)
 
@@ -58,5 +62,4 @@ if (~isfield(parameters,'sum_up'))||(~isequal(parameters.sum_up,false))
     error('parameters.sum_up must be false for separate crystal line lists.');
 end
 end
-
 

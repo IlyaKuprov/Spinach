@@ -8,6 +8,8 @@
 %
 % Parameters:
 %
+%    spin_system           - Spinach data structure in zeeman-hilb formalism
+%
 %    parameters.rate       - non-zero signed rotor rate in Hz
 %
 %    parameters.tick_rf    - empty cell or a cell vector of Hermitian RF
@@ -29,6 +31,8 @@
 %                            from identity to the full period
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=period_propagators.m>
 
 function prefix=period_propagators(spin_system,parameters,H,R,K,prefix_ticks)
 
@@ -127,5 +131,4 @@ if (~isnumeric(prefix_ticks))||(~isreal(prefix_ticks))||...
            'counts from zero to the end of the period.']);
 end
 end
-
 

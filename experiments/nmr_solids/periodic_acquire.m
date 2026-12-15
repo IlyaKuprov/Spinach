@@ -52,6 +52,8 @@
 %       after checking the drift against the Liouvillian tolerance.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=periodic_acquire.m>
 
 function fid=periodic_acquire(spin_system,parameters,H,R,K)
 
@@ -132,5 +134,4 @@ if (~isnumeric(parameters.npoints))||(~isreal(parameters.npoints))||...
     error('parameters.npoints must be a positive integer.');
 end
 end
-
 

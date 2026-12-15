@@ -25,17 +25,17 @@ grumble(A,B);
 % RCV sparse by a scalar
 if isa(A,'rcv')&&isscalar(B)&&isnumeric(B)
 
+    % Scale the stored values of the left factor
     A.val=A.val*B; C=A;
 
-% Scalar by RCV sparse
 elseif isa(B,'rcv')&&isscalar(A)&&isnumeric(A)
 
+    % Scale the stored values of the right factor
     B.val=B.val*A; C=B;
 
-% RCV sparse by RCV sparse
 elseif isa(A,'rcv')&&isa(B,'rcv')
 
-    % Check dimension consistency
+    % Check dimensions for RCV sparse by RCV sparse
     if A.numCols~=B.numRows
         error('inner matrix dimensions must agree.');
     end
@@ -53,10 +53,9 @@ elseif isa(A,'rcv')&&issparse(B)
     % Result is Matlab sparse
     C=sparse(A)*B;
 
-% Matlab sparse by RCV sparse
 elseif issparse(A)&&isa(B,'rcv')
 
-    % Check dimension consistency
+    % Check dimensions for Matlab sparse by RCV sparse
     if size(A,2)~=B.numRows
         error('inner matrix dimensions must agree.');
     end

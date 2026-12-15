@@ -176,6 +176,8 @@ alpha=ones(size(freq_grid));
 beta=zeros(size(freq_grid));
 unit_err=0;
 for slice=1:numel(Cx)
+
+    % Update the spinor coefficients across the offset grid
     rot_rate=sqrt(Cx(slice)^2+Cy(slice)^2+offsets.^2);
     sine_term=sin(rot_rate*durs(slice)/2)./rot_rate;
     sine_term(rot_rate==0)=durs(slice)/2;
@@ -185,6 +187,7 @@ for slice=1:numel(Cx)
     alpha=step_alpha.*alpha-conj(step_beta).*beta;
     beta=step_beta.*old_alpha+conj(step_alpha).*beta;
     unit_err=max(unit_err,max(abs(abs(alpha).^2+abs(beta).^2-1)));
+
 end
 transverse=abs(2*conj(alpha).*beta);
 longitudinal=abs(alpha).^2-abs(beta).^2;

@@ -18,6 +18,6 @@ end
 % in their consequences. 
 %
 % Thomas Theorem
-
+%
 % #NHEAD #NGRUM
 

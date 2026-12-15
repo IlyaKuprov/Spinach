@@ -33,9 +33,12 @@ ncols=size(x,2);
 row_dims=zeros(1,nmats); 
 col_dims=zeros(1,nmats);
 for n=1:nmats
+
+    % Read core dimensions in reverse factor order
     core=Q{nmats-n+1};
     if isstruct(core), dims=core.dims; else, dims=size(core); end
     row_dims(n)=dims(1); col_dims(n)=dims(2);
+
 end
 
 % Dimension map for x
@@ -46,7 +49,7 @@ x=reshape(full(x),x_dims);
 
 % Run the products
 for n=1:nmats
-    
+
     % Shortcut for opium objects
     if isa(Q{nmats-n+1},'opium')&&(Q{nmats-n+1}.coeff~=1)
         x=Q{nmats-n+1}.coeff*x; continue
@@ -54,7 +57,7 @@ for n=1:nmats
     
     % If our dimension is first, do not permute
     if n==1
-        
+
         % Unroll other dimensions
         x=reshape(x,[x_dims(1) prod(x_dims)/x_dims(1)]);
         
@@ -64,9 +67,8 @@ for n=1:nmats
         % Roll other dimensions back up
         x=reshape(full(x),x_dims);
         
-    % Otherwise, permute() is unavoidable
     else
-        
+
         % Bring forward n-th dimension
         dims=1:numel(x_dims); dims(n)=[];
         dims=[n,dims]; x=permute(x,dims); %#ok<AGROW>
@@ -130,5 +132,4 @@ end
 % a man, or kill him.
 %
 % Joseph Stalin
-
 

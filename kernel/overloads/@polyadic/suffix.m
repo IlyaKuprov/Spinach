@@ -50,4 +50,3 @@ end
 %
 % O'Sullivan's First Law
 
-

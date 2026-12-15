@@ -83,4 +83,3 @@ result=test_true(result,'zero segment duration',rejected,...
 
 end
 
-

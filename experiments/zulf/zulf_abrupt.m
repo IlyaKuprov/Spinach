@@ -88,7 +88,7 @@ end
 % Apply the pulse
 rho=step(spin_system,Sy,rho,parameters.flip_angle);
 
-% Compute the digitization parameter
+% Compute the digitisation parameter
 timestep=1/parameters.sweep;
 
 % Run the detection at zero field

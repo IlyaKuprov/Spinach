@@ -37,12 +37,16 @@ end
 
 % Process polyadics recursively
 if isa(A,'polyadic')
+
+    % Clean the left and right factors
     for n=1:numel(A.prefix)
         A.prefix{n}=clean_up(spin_system,A.prefix{n},nonzero_tol);
     end
     for n=1:numel(A.suffix)
         A.suffix{n}=clean_up(spin_system,A.suffix{n},nonzero_tol);
     end
+
+    % Clean explicit cores without evaluating function handles
     for n=1:numel(A.cores)
         for k=1:numel(A.cores{n})
             if ~isa(A.cores{n}{k},'function_handle')
@@ -51,6 +55,7 @@ if isa(A,'polyadic')
         end
     end
     return
+
 end
    
 % Check consistency
@@ -97,5 +102,4 @@ end
 % and taboos.
 %
 % H.L. Mencken
-
 

@@ -1,3 +1,4 @@
+% Test: kernel/finite_difference_suite | Finite-difference and spectral differentiation functions
 % Tests finite-difference and spectral differentiation helpers. Syntax:
 %
 %                    result=test_finite_difference_suite()
@@ -169,5 +170,4 @@ result=test_close(result,'dirdiff commuting derivative',D{2},dP,1e-14,1e-14,...
                   'for commuting A and B, the first derivative is -i*T*B*exp(-i*A*T)');
 
 end
-
 

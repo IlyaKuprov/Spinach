@@ -33,12 +33,15 @@ x=cos((2*(0:n)'+1)*pi/(2*n+2))+(0.27/(n+1))*sin(pi*linspace(-1,1,n+1)'*n/(n+2));
 % Newton-Raphson refinement
 V=zeros(n+1,n+2); prev_x=0;
 while max(abs(x-prev_x))>eps
+
+    % Evaluate the Legendre recurrence and update the roots
     V(:,1)=1; V(:,2)=x;
     for k=2:(n+1)
         V(:,k+1)=((2*k-1)*x.*V(:,k)-(k-1)*V(:,k-1))/k;
     end
     dV=(n+2)*(V(:,n+1)-x.*V(:,n+2))./(1-x.^2);
     prev_x=x; x=x-V(:,n+2)./dV;
+
 end
 
 % Compute the weights

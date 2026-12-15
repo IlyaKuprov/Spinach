@@ -1,3 +1,4 @@
+% Test: kernel/spunicols_mex_suite | Sparse unique-column MEX helper
 % Tests the sparse unique-column MEX helper. Syntax:
 %
 %                    result=test_spunicols_mex_suite()
@@ -62,15 +63,17 @@ rng_cleanup=onCleanup(@()rng(rng_state));
 rng(1729,'twister');
 rand_ok=true;
 for n=1:120
+
+    % Generate a random matrix with duplicate or exceptional columns
     n_rows=randi([1 80]);
     n_cols=randi([1 70]);
     density=10^(-2.7+2.2*rand);
-    A=sprandn(n_rows,n_cols,density);
+    A=full(sprandn(n_rows,n_cols,density));
     if (n_cols>1)&&(mod(n,5)==0)
         A(:,n_cols)=A(:,1);
     end
     if (n_cols>2)&&(mod(n,7)==0)
-        A(:,2)=sparse(n_rows,1);
+        A(:,2)=0;
     end
     if mod(n,11)==0
         A(randi(n_rows),randi(n_cols))=NaN;
@@ -78,11 +81,15 @@ for n=1:120
     if mod(n,13)==0
         A(randi(n_rows),randi(n_cols))=Inf;
     end
+
+    % Compare sparse input with the Matlab reference
+    A=sparse(A);
     A_ref=unique(A.','rows').';
     if ~isequaln(spunicols(A),A_ref)
         rand_ok=false;
         break;
     end
+
 end
 result=test_true(result,'spunicols random sparse set',rand_ok,...
                  'random sparse real double matrices should match Matlab unique-column output exactly');

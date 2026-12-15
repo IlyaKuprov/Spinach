@@ -1,3 +1,4 @@
+% Test: kernel/cwdm_thermalisation | CWDM thermalisation
 % Tests block-local IME recovery and the shared-identity artefact (T5-T7).
 % Syntax:
 %
@@ -21,7 +22,7 @@ function result=test_cwdm_thermalisation()
 % Announce the thermalisation invariants
 fprintf('TESTING: CWDM thermalisation (T5-T7)\n');
 result=new_test_result('kernel/cwdm_thermalisation','CWDM thermalisation',...
-                      'IME preserves local populations and has only local unit-column sources.');
+                       'IME preserves local populations and has only local unit-column sources.');
 
 % Build the prototype without chemical exchange to isolate the IME source
 sys.magnet=14.1; sys.isotopes={'1H','1H','1H','1H'};
@@ -111,6 +112,8 @@ R=thermalize(s,R0,[],[],equilibrium(one),'IME');
 result=test_close(result,'Zeeman IME stationary target',R*target,zeros(4,1),...
                   1e-14,0,'unit-trace targets thermalise concentration-weighted states');
 for concentration=[0 0.3 2]
+
+    % Exercise thermalisation at this concentration
     one.chem.concs=concentration; rejected=false;
     try
         thermalize(s,R0,[],[],equilibrium(one),'IME');
@@ -119,9 +122,9 @@ for concentration=[0 0.3 2]
     end
     result=test_true(result,'Zeeman weighted target rejected',rejected,...
                      'zero and nonunit target traces are rejected without normalisation');
-end
-fprintf('CWDM_ZEEMAN_TARGET stationary=%.16g rejected=%d\n',norm(R*target),rejected);
 
 end
+fprintf('CWDM_ZEEMAN_TARGET stationary=%.16g rejected=%d\n',norm(R*target,2),rejected);
 
+end
 

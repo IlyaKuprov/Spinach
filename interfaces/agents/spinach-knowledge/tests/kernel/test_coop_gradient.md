@@ -20,7 +20,7 @@ Distinct pulse masks are also checked for unit and complex nonunit targets in bo
 - For each fixture, independently propagates both pulses in Hilbert space using `expm` and computes overlaps and squared impurity costs; the expected cooperative objective is `mean(primary,'all')-mean(dirt_cost)`.
 - Calls `grape_coop(phase_pair,local_system)` and checks:
   - Objective value against the independent propagation with tolerance `1e-11`.
-  - That both pulse trajectories are returned (`numel(traj_data)==2` with cell contents).
+  - That both pulse trajectories are returned (`numel(traj_data)==2` with cell contents), with both Hilbert endpoints checked against independent propagation.
   - Phase gradient against centred finite differences at increments `steps=[1e-3 1e-4 1e-5]`, with tolerance `2e-9` plus `2*step_size^2` scaling.
 - Fixture 3 additionally checks:
   - Purely imaginary auxiliary overlaps (`real(overlap)==0 && imag(overlap)~=0`).

@@ -1,3 +1,4 @@
+% Test: kernel/perm_group_suite | Permutation group metadata
 % Tests permutation group database metadata. Syntax:
 %
 %                    result=test_perm_group_suite()
@@ -103,15 +104,21 @@ for n=1:numel(group_names)
 
     % Check every permutation and every product
     for k=1:G.order
+
+        % Check that each element is a permutation and an involution
         element=G.elements(k,:);
         group_perm=group_perm&&isequal(sort(element),identity);
         group_invol=group_invol&&isequal(element(element),identity);
         for m=1:G.order
+
+            % Test closure and commutativity of each pair
             prod_left=G.elements(k,G.elements(m,:));
             prod_right=G.elements(m,G.elements(k,:));
             group_closed=group_closed&&ismember(prod_left,G.elements,'rows');
             group_comm=group_comm&&isequal(prod_left,prod_right);
+
         end
+
     end
 
     % Check permutation-table structure
@@ -138,5 +145,5 @@ for n=1:numel(group_names)
 
 end
 
-
 end
+

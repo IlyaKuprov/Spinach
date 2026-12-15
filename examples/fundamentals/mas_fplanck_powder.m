@@ -2,8 +2,6 @@
 % evolution for a 13C spin with CSA and transverse RF. Both routes
 % use the same weighted Lebedev crystallite grid.
 %
-% Syntax: mas_fplanck_powder()
-%
 % Checks rotor rank, slice count, rotor phase, and powder grid.
 %
 % Calculation time: minutes
@@ -101,16 +99,19 @@ function signal=sliced_powder_signal(spin_system,parameters,...
 
 % Load the common powder grid and configure single-crystal rotor stacks
 powder_grid=load(fullfile(spin_system.sys.root_dir,'kernel','grids',...
-                   parameters.grid),'alphas','betas','gammas','weights');
-parameters.grid='single_crystal';
+                          parameters.grid),'alphas','betas','gammas','weights');
 parameters.masframe='rotor';
 parameters.max_rank=(slice_count-1)/2;
 
 % Average rotor start phases for each weighted crystallite
 signal=0;
 for crystal_idx=1:numel(powder_grid.weights)
+
+    % Average the signal over initial rotor phases
     crystal_signal=0;
     for phase_idx=1:phase_count
+
+        % Set the initial rotor phase
         rotor_phase=2*pi*(phase_idx-1)/phase_count;
 
         % Build the phase-shifted midpoint rotor stack
@@ -125,17 +126,19 @@ for crystal_idx=1:numel(powder_grid.weights)
         for slice_idx=1:slice_count
             rotor_idx=mod(1-slice_idx,slice_count)+1;
             rho=expm(-1i*full(liouv_stack{rotor_idx}+parameters.rf_amp*...
-                                parameters.rf_op)*...
+                                                     parameters.rf_op)*...
                      (parameters.duration/slice_count))*rho;
         end
 
         % Accumulate the rotor-phase signal
         crystal_signal=crystal_signal+parameters.coil'*rho/phase_count;
+
     end
 
     % Apply the crystallite weight
     signal=signal+powder_grid.weights(crystal_idx)*...
                   crystal_signal/parameters.ref_norm;
+
 end
 
 end
@@ -145,7 +148,7 @@ function signal=fp_powder_signal(~,parameters,generator,~,~)
 
 % Add the RF operator at every rotor collocation point
 generator=generator+parameters.rf_amp*kron(speye(parameters.spc_dim),...
-                           parameters.rf_op);
+                                           parameters.rf_op);
 
 % Propagate the uniform rotor-phase state for one period
 rho=expm(-1i*full(generator)*parameters.duration)*parameters.rho0;
@@ -154,5 +157,4 @@ rho=expm(-1i*full(generator)*parameters.duration)*parameters.rho0;
 signal=(parameters.coil'*rho)/parameters.ref_norm;
 
 end
-
 

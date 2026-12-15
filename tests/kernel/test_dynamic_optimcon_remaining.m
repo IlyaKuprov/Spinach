@@ -1,3 +1,4 @@
+% Test: kernel/dynamic_optimcon_remaining | Remaining optimal-control dynamic helpers
 % Tests remaining dynamic optimal-control helper paths. Syntax:
 %
 %              result=test_dynamic_optimcon_remaining()
@@ -29,15 +30,15 @@ result=new_test_result('kernel/dynamic_optimcon_remaining',...
 local_ensure_pool();
 
 % Run independent groups of small checks
-result=local_check_distortions(result);
-result=local_check_quasi_newton(result);
-result=local_check_wave_utils(result);
-result=local_check_grape_family(result);
+result=check_distortions(result);
+result=check_quasi_newton(result);
+result=check_wave_utils(result);
+result=check_grape_family(result);
 
 end
 
-
-function result=local_check_distortions(result)
+% Check waveform distortions and their derivatives
+function result=check_distortions(result)
 
 % Make a non-degenerate two-channel waveform
 waveform=[0.10  0.40 -0.20  1.00;...
@@ -143,8 +144,8 @@ result=test_close(result,'kernelest same align',h_same,h_ref,1e-12,1e-12,...
 
 end
 
-
-function result=local_check_quasi_newton(result)
+% Verify the quasi-Newton updates
+function result=check_quasi_newton(result)
 
 % Check a good one-step BFGS update against a known diagonal Hessian
 H=bfgs_upd([], [1; 0], [-2; 0]);
@@ -195,8 +196,8 @@ result=test_true(result,'hessreg finite',all(isfinite(H_reg),'all'),...
 
 end
 
-
-function result=local_check_wave_utils(result)
+% Test waveform synthesis and conversion
+function result=check_wave_utils(result)
 
 % Check frequency-amplitude-phase-time conversion on an explicit grid
 fapt={[1.00 2.00 pi/4 0.00 1.00],...
@@ -326,11 +327,11 @@ result=test_close(result,'ctrl_trajan frq_controls',freq_plot,freq_ref*ones(size
 
 end
 
-
-function result=local_check_grape_family(result)
+% Compare the GRAPE variants on small control problems
+function result=check_grape_family(result)
 
 % Build a tiny Hilbert-space optimal-control problem
-spin_system=local_hilb_control_system();
+spin_system=hilb_control_system();
 waveform=[4.0  5.0 6.0;...
           1.0 -2.0 3.0];
 
@@ -366,7 +367,7 @@ result=test_close(result,'grape_phase gradient',grad_phase(:,:,1),grad_phase_ref
 
 % Check a zero-iteration fmaxnewton call without running optimisation
 newton_guess=zeros(size(waveform));
-[x_newton,data]=fmaxnewton(spin_system,@local_quadratic_objective,newton_guess);
+[x_newton,data]=fmaxnewton(spin_system,@quadratic_objective,newton_guess);
 result=test_close(result,'fmaxnewton zero iter point',x_newton,newton_guess,0,0,...
                   'fmaxnewton with max_iter zero must return the supplied point');
 result=test_true(result,'fmaxnewton zero iter count',...
@@ -378,8 +379,8 @@ result=test_true(result,'fmaxnewton zero iter count',...
 liouv_wave=[0.7 -0.2; 0.3 0.5];
 [~,fid_liouv,grad_liouv,hess_liouv]=grape_liouv(liouv_system,{drift},controls,...
                                                 liouv_wave,rho_init,rho_targ,'real');
-grad_liouv_ref=local_grape_liouv_grad(liouv_system,drift,controls,...
-                                      liouv_wave,rho_init,rho_targ);
+grad_liouv_ref=grape_liouv_grad(liouv_system,drift,controls,...
+                                liouv_wave,rho_init,rho_targ);
 result=test_true(result,'grape_liouv finite',...
                  all(isfinite([fid_liouv; grad_liouv(:); hess_liouv(:)])),...
                  'grape_liouv must return finite fidelity, gradient, and Hessian values');
@@ -400,7 +401,7 @@ result=test_close(result,'tgrape gradient',grad_tgrape,grad_tgrape_ref,1e-6,1e-6
                   'tgrape duration gradients must match centred finite differences');
 
 % Check cooperative phase wrapper on a tiny spherical-tensor-like fixture
-coop_system=local_sphten_control_system();
+coop_system=sphten_controls();
 phi_pair=[0.2 -0.3; -0.1 0.4];
 [traj_coop,fid_coop,grad_coop]=grape_coop(phi_pair,coop_system); %#ok<ASGLU>
 result=test_true(result,'grape_coop finite',all(isfinite([fid_coop(:); grad_coop(:)])),...
@@ -410,7 +411,7 @@ result=test_true(result,'grape_coop gradient shape',isequal(size(grad_coop),[2 2
 
 end
 
-
+% Provide workers for the parallel calculations
 function local_ensure_pool()
 
 % Start a one-worker process pool if no pool exists
@@ -421,7 +422,7 @@ end
 
 end
 
-
+% Verify the directional derivative of a distortion
 function result=local_check_jacobian(result,label,fun,waveform,J,tol)
 
 % Compare a Jacobian-vector product with centred finite differences
@@ -438,27 +439,32 @@ result=test_close(result,label,jv,jv_ref,tol,tol,...
 
 end
 
-
+% Compute the finite impulse response reference
 function wave_ref=local_firf_ref(waveform,ker)
 
 % Apply truncated complex convolution one XY channel pair at a time
 wave_ref=zeros(size(waveform));
 for n=1:(size(waveform,1)/2)
+
+    % Filter the complex waveform formed from each quadrature pair
     signal=waveform(2*n-1,:)+1i*waveform(2*n,:);
     filtered=conv(signal(:),ker(:));
     filtered=filtered(1:size(waveform,2));
     wave_ref(2*n-1,:)=real(filtered);
     wave_ref(2*n,:)=imag(filtered);
-end
 
 end
 
+end
 
+% Compute the single-pole reference
 function wave_ref=local_spf_ref(waveform,pole)
 
 % Apply the single-pole recurrence explicitly
 wave_ref=zeros(size(waveform));
 for n=1:(size(waveform,1)/2)
+
+    % Compute the filtered quadratures from the complex signal
     signal=waveform(2*n-1,:)+1i*waveform(2*n,:);
     filtered=zeros(size(signal));
     filtered(1)=signal(1);
@@ -467,16 +473,19 @@ for n=1:(size(waveform,1)/2)
     end
     wave_ref(2*n-1,:)=real(filtered);
     wave_ref(2*n,:)=imag(filtered);
-end
 
 end
 
+end
 
+% Compute the single-zero reference
 function wave_ref=local_szf_ref(waveform,zero)
 
 % Apply the single-zero recurrence explicitly
 wave_ref=zeros(size(waveform));
 for n=1:(size(waveform,1)/2)
+
+    % Construct the complex reference signal for this pair
     signal=waveform(2*n-1,:)+1i*waveform(2*n,:);
     filtered=zeros(size(signal));
     filtered(1)=signal(1);
@@ -485,11 +494,12 @@ for n=1:(size(waveform,1)/2)
     end
     wave_ref(2*n-1,:)=real(filtered);
     wave_ref(2*n,:)=imag(filtered);
-end
 
 end
 
+end
 
+% Compute the hyperbolic tangent amplifier response
 function wave_ref=local_amp_tanh_ref(waveform,sat_lvl)
 
 % Apply radial tanh compression while preserving phase
@@ -500,7 +510,7 @@ wave_ref=[amp.*cos(phi); amp.*sin(phi)];
 
 end
 
-
+% Compute the root-sigmoid amplifier response
 function wave_ref=local_amp_root_ref(waveform,sat_lvl,shape)
 
 % Apply radial root-sigmoid compression while preserving phase
@@ -511,12 +521,14 @@ wave_ref=[amp.*cos(phi); amp.*sin(phi)];
 
 end
 
-
+% Synthesise the waveform from its components
 function wave_ref=local_fapt_ref(fapt,time_grid)
 
 % Add all frequency-amplitude-phase-time events explicitly
 wave_ref=zeros(2,numel(time_grid));
 for n=1:numel(fapt)
+
+    % Extract the frequency, amplitude, and phase of this component
     freq=fapt{n}(1);
     ampl=fapt{n}(2);
     phase=fapt{n}(3);
@@ -525,11 +537,12 @@ for n=1:numel(fapt)
     time_mask=(time_grid>=start_time)&(time_grid<=end_time);
     wave_ref(1,:)=wave_ref(1,:)+ampl*cos(2*pi*freq*time_grid+phase).*time_mask;
     wave_ref(2,:)=wave_ref(2,:)+ampl*sin(2*pi*freq*time_grid+phase).*time_mask;
-end
 
 end
 
+end
 
+% Supply the pair of systems for the context test
 function systems=local_context(~,~,~,~)
 
 % Return two simple context systems for drifts()
@@ -541,7 +554,7 @@ systems={{H,R,K},{2*H,R,K,[],V}};
 
 end
 
-
+% Compute the trapezium-rule generator
 function G=local_trap_generator(drifts,controls,dt,c_left,c_right)
 
 % Build the trapezium-product generator explicitly
@@ -555,7 +568,7 @@ G=(G_left+G_right)/2+1i*dt*(G_left*G_right-G_right*G_left)/12;
 
 end
 
-
+% Differentiate the generator at one endpoint
 function D=local_trap_dir(drifts,controls,cc_comm,cc_comm_idx,dt,c_left,c_right,k,side)
 
 % Build a trapezium-product directional derivative explicitly
@@ -574,11 +587,13 @@ switch side
                 D=D+1i*dt*c_left(n)*cc_comm{n,k}/12;
             end
         end
+    otherwise
+        error('unknown trapezium endpoint.');
 end
 
 end
 
-
+% Prepare a system in the requested formalism
 function spin_system=local_spin_system(formalism)
 
 % Build a minimal quiet Spinach object
@@ -595,8 +610,8 @@ spin_system.comp.isotopes={'E'};
 
 end
 
-
-function spin_system=local_hilb_control_system()
+% Prepare the Hilbert-space control problem
+function spin_system=hilb_control_system()
 
 % Build a minimal Hilbert-space one-spin optimal-control system
 spin_system=local_spin_system('zeeman-hilb');
@@ -621,7 +636,7 @@ spin_system=optimcon(spin_system,control);
 
 end
 
-
+% Specify the Liouville-space reference calculation
 function [spin_system,drift,controls,rho_init,rho_targ]=local_liouv_fixture(formalism)
 
 % Build a tiny vector-space optimal-control fixture
@@ -647,8 +662,8 @@ rho_targ=[0.3; 1.0];
 
 end
 
-
-function spin_system=local_sphten_control_system()
+% Prepare the cooperative control problem
+function spin_system=sphten_controls()
 
 % Build a tiny spherical-tensor-like cooperative-control fixture
 spin_system=local_spin_system('sphten-liouv');
@@ -675,7 +690,7 @@ spin_system=optimcon(spin_system,control);
 
 end
 
-
+% Map control coordinates to Cartesian amplitudes
 function x=local_u2x(u)
 
 % Identity curvilinear-to-Cartesian map
@@ -683,7 +698,7 @@ x=u;
 
 end
 
-
+% Return the Jacobian of the identity map
 function J=local_dx_du(~)
 
 % Identity curvilinear-coordinate Jacobian
@@ -691,24 +706,27 @@ J=eye(2);
 
 end
 
-
+% Estimate the phase gradient numerically
 function grad=local_phase_grad(phi_profile,spin_system)
 
 % Compute a centred finite-difference phase gradient
 step_size=eps('double')^(1/3);
 grad=zeros(size(phi_profile));
 for n=1:numel(phi_profile)
+
+    % Perturb one phase sample for central differencing
     phi_plus=phi_profile;
     phi_minus=phi_profile;
     phi_plus(n)=phi_plus(n)+step_size;
     phi_minus(n)=phi_minus(n)-step_size;
     grad(n)=(local_phase_fidelity(phi_plus,spin_system)-...
              local_phase_fidelity(phi_minus,spin_system))/(2*step_size);
-end
 
 end
 
+end
 
+% Evaluate the phase objective
 function fidelity=local_phase_fidelity(phi_profile,spin_system)
 
 % Return the physical fidelity channel from grape_phase
@@ -717,8 +735,8 @@ fidelity=fid(1);
 
 end
 
-
-function [traj_data,fidelity,grad,hess]=local_quadratic_objective(waveform,~)
+% Supply a quadratic function with known derivatives
+function [traj_data,fidelity,grad,hess]=quadratic_objective(waveform,~)
 
 % Evaluate a simple concave quadratic objective with one dummy penalty
 ref_wave=0.1*ones(size(waveform));
@@ -736,54 +754,59 @@ end
 
 end
 
-
-function grad=local_grape_liouv_grad(spin_system,drift,controls,waveform,rho_init,rho_targ)
+% Estimate the Liouville-space GRAPE gradient numerically
+function grad=grape_liouv_grad(spin_system,drift,controls,waveform,rho_init,rho_targ)
 
 % Compute a centred finite-difference Liouville-GRAPE gradient
 step_size=eps('double')^(1/3);
 grad=zeros(size(waveform));
 for n=1:numel(waveform)
+
+    % Perturb one waveform entry for central differencing
     wave_plus=waveform;
     wave_minus=waveform;
     wave_plus(n)=wave_plus(n)+step_size;
     wave_minus(n)=wave_minus(n)-step_size;
-    grad(n)=(local_grape_liouv_fid(spin_system,drift,controls,wave_plus,rho_init,rho_targ)-...
-             local_grape_liouv_fid(spin_system,drift,controls,wave_minus,rho_init,rho_targ))/(2*step_size);
-end
+    grad(n)=(grape_liouv_fid(spin_system,drift,controls,wave_plus,rho_init,rho_targ)-...
+             grape_liouv_fid(spin_system,drift,controls,wave_minus,rho_init,rho_targ))/(2*step_size);
 
 end
 
+end
 
-function fidelity=local_grape_liouv_fid(spin_system,drift,controls,waveform,rho_init,rho_targ)
+% Evaluate the Liouville-space overlap
+function fidelity=grape_liouv_fid(spin_system,drift,controls,waveform,rho_init,rho_targ)
 
 % Return the real-overlap fidelity from grape_liouv
 [~,fidelity]=grape_liouv(spin_system,{drift},controls,waveform,rho_init,rho_targ,'real');
 
 end
 
-
+% Estimate the duration gradient numerically
 function grad=local_tgrape_grad(spin_system,drift,controls,waveform,dt_grid,rho_init,rho_targ)
 
 % Compute a centred finite-difference TGRAPE duration gradient
 step_size=eps('double')^(1/3);
 grad=zeros(size(dt_grid));
 for n=1:numel(dt_grid)
+
+    % Perturb one interval duration for central differencing
     dt_plus=dt_grid;
     dt_minus=dt_grid;
     dt_plus(n)=dt_plus(n)+step_size;
     dt_minus(n)=dt_minus(n)-step_size;
     grad(n)=(local_tgrape_fid(spin_system,drift,controls,waveform,dt_plus,rho_init,rho_targ)-...
              local_tgrape_fid(spin_system,drift,controls,waveform,dt_minus,rho_init,rho_targ))/(2*step_size);
-end
 
 end
 
+end
 
+% Evaluate the objective on the perturbed time grid
 function fidelity=local_tgrape_fid(spin_system,drift,controls,waveform,dt_grid,rho_init,rho_targ)
 
 % Return the TGRAPE fidelity for finite differences
 fidelity=tgrape(spin_system,drift,controls,waveform,dt_grid,1,rho_init,rho_targ);
 
 end
-
 

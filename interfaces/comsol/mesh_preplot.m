@@ -55,6 +55,8 @@ cell_sizes=cellfun(@numel,mesh.vor.cells);
 array_size=sum(cell_sizes)+2*numel(mesh.vor.cells);
 A=nan(array_size,1); B=nan(array_size,1); array_offset=0;
 for n=1:numel(mesh.vor.cells)
+
+    % Close the polygon and leave a gap before the next cell
     cell_idx=mesh.vor.cells{n}; nvert=cell_sizes(n);
     boundary_range=array_offset+(1:(nvert+1));
     A(boundary_range)=[mesh.vor.vertices(cell_idx,1); ...
@@ -62,6 +64,7 @@ for n=1:numel(mesh.vor.cells)
     B(boundary_range)=[mesh.vor.vertices(cell_idx,2); ...
                        mesh.vor.vertices(cell_idx(1),2)];
     array_offset=array_offset+nvert+2;
+
 end
 if isempty(cell_sizes)
     A=[]; B=[];

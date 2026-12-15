@@ -30,20 +30,29 @@ fid=fopen(file_name,'r');
 
 % Concentration readout count
 while true
+
+    % Find the node count in the header
     next_line=fgetl(fid);
     if contains(next_line,'% Nodes:')
+
+        % Read the count and skip to the data
         ncon=textscan(next_line,'%s %s %f');
         ncon=ncon{3}; fgetl(fid); fgetl(fid);
         fgetl(fid); fgetl(fid); break
+
     end
+
 end
 report(spin_system,[num2str(ncon) ' concentration readouts']);
 
 % Read concentrations
 X=nan(ncon,1); Y=nan(ncon,1); C=cell(ncon,1);
 for n=1:ncon
+
+    % Separate coordinates from concentration samples
     VS=textscan(fgetl(fid),'%f'); VS=VS{1};
     X(n)=VS(1); Y(n)=VS(2); C{n}=VS(4:end)'; 
+
 end
 spin_system.mesh.c=cell2mat(C);
 report(spin_system,['for ' num2str(size(spin_system.mesh.c,2)) ' substances']);

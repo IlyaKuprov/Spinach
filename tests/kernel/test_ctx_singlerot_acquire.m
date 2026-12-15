@@ -1,3 +1,4 @@
+% Test: kernel/ctx_singlerot_acquire | Single-rotor acquire path
 % Tests the single-rotor context with acquire(). Syntax:
 %
 %                    result=test_ctx_singlerot_acquire()
@@ -64,5 +65,4 @@ result=test_true(result,'singlerot finite FID',all(isfinite(fid(:))),...
                  'short MAS propagation should not produce NaN or Inf values');
 
 end
-
 

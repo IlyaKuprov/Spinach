@@ -30,9 +30,14 @@ for s=1:spin_system.bas.nsubst
 
     % Print spherical tensor labels unless the table is too large
     if nstates>spin_system.tols.basis_hush
+
+        % Report the threshold for suppressing the table
         report(spin_system,['over ' num2str(spin_system.tols.basis_hush) ...
                             ' states in the basis - printing suppressed.']);
+
     elseif strcmp(spin_system.bas.formalism,'sphten-liouv')
+
+        % Introduce the spherical tensor labels
         report(spin_system,'final basis set summary (L,M quantum numbers in irreducible spherical tensor products).');
 
         % Size columns from local ranks, signed projections, and global indices
@@ -62,8 +67,10 @@ for s=1:spin_system.bas.nsubst
                 current_line(index_width+col_width*(k-1)+(1:length(state_token)))=state_token;
             end
             report(spin_system,current_line);
+
         end
         report(spin_system,' ');
+
     end
 
     % Report the fraction of the full local state space

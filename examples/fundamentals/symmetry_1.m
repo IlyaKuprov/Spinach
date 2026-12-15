@@ -1,4 +1,4 @@
-% Liouvillian symmetrization for a radical pair with four 
+% Liouvillian symmetrisation for a radical pair with four
 % equivalent nuclei under the S4 permutation group.
 %
 % ilya.kuprov@weizmann.ac.il
@@ -9,7 +9,7 @@ function symmetry_1()
 sys.magnet=0;
 
 % Spin system
-sys.isotopes ={'E','E','1H','1H','1H','1H'};
+sys.isotopes={'E','E','1H','1H','1H','1H'};
 
 % Basis set
 bas.formalism='sphten-liouv';
@@ -26,6 +26,7 @@ inter.coupling.scalar=num2cell(mt2hz([0      0   0.295 0.295 0.295 0.295
                                       0.295  0     0     0     0     0
                                       0.295  0     0     0     0     0
                                       0.295  0     0     0     0     0]));
+
 % Spinach housekeeping
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
@@ -36,7 +37,7 @@ spin_system=assume(spin_system,'labframe');
 % Hamiltonian superoperator
 H=hamiltonian(spin_system);
 
-% Symmetry factorization
+% Symmetry factorisation
 S=horzcat(spin_system.bas.sym_fact(1).irr_projectors{:});
 
 % Plotting

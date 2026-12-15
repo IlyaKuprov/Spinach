@@ -121,8 +121,7 @@ if ismember('spectrogram',spin_system.control.plotting)
         phi=atan2(real(st_fft),imag(st_fft)); phi=(phi+pi)/(2*pi); 
         amp=abs(st_fft); amp=amp/max(amp,[],'all');
 
-        % Ignore hue and saturation information for now,
-        % IK could not figure out how to unwrap phases
+        % Ignore hue and saturation for now, IK could not figure out how to unwrap phases
         hsv=cat(3,ones(size(phi)),ones(size(phi)),amp);
 
         % Plot the spectrogram
@@ -173,20 +172,18 @@ average_power=mean(spin_system.control.pwr_levels);
 % Adapt to the integrator type
 switch spin_system.control.integrator
     
-    % Piecewise-constant
     case 'rectangle'
 
-        % Compute maximum nutation angle in degrees
+        % Piecewise-constant: maximum nutation angle in degrees
         max_nut=max(abs(spin_system.control.pulse_dt.*waveform),[],'all');
         max_nut=180*average_power*max_nut/pi;
         
         % An extra point at the end for stairs plot
         waveform=average_power*[waveform waveform(:,end)];
 
-    % Piecewise-linear
     case 'trapezium'
         
-        % Compute maximum nutation angle in degrees
+        % Piecewise-linear: maximum nutation angle in degrees
         medians=(waveform(:,2:end)+...
                  waveform(:,1:(end-1)))/2;
         max_nut=max(abs(spin_system.control.pulse_dt.*medians),[],'all');
@@ -218,16 +215,14 @@ if ismember('xy_controls',spin_system.control.plotting)
     % Adapt to the integrator type
     switch spin_system.control.integrator
         
-        % Piecewise-linear
         case 'trapezium'
 
-            % Conventional linear plot
+            % Linear interpolation between nodes
             p=plot(t_axis',waveform'/(2*pi));
 
-        % Piecewise-constant
         case 'rectangle'
             
-            % Stairs plot
+            % Stairs plot of constant intervals
             p=stairs(t_axis',waveform'/(2*pi));
 
         otherwise
@@ -288,10 +283,10 @@ if ismember('xy_controls',spin_system.control.plotting)
         control_labels{n}=int2str(n);
     end
     
-    % Legend, labels and the grid
+    % Legend, labels, and the grid
     klegend(control_labels,'Location','Best');
     kxlabel(t_axis_label); ktitle('controls');
-    kylabel('ens. average value, Hz'); 
+    kylabel('nominal mean-power value, Hz');
     kgrid; kxtickfix; kytickfix;
 
     % Report maximum nutation angle
@@ -335,16 +330,14 @@ if ismember('phi_controls',spin_system.control.plotting)
     % Adapt to the integrator type
     switch spin_system.control.integrator
         
-        % Piecewise-linear
         case 'trapezium'
 
-            % Conventional linear plot
+            % Linear interpolation between nodes
             p=plot(t_axis',wrapTo2Pi(phi_profile'));
 
-        % Piecewise-constant
         case 'rectangle'
             
-             % Stairs plot
+            % Stairs plot of constant intervals
             p=stairs(t_axis',wrapTo2Pi(phi_profile'));
 
         otherwise
@@ -365,7 +358,7 @@ if ismember('phi_controls',spin_system.control.plotting)
         control_labels{k}=['Ch ' int2str(2*k-1) ',' int2str(2*k)];
     end
     
-    % Legend, labels and the grid
+    % Legend, labels, and the grid
     klegend(control_labels,'Location','Best');
     kxlabel(t_axis_label); ktitle('control phases');
     kylabel('phase, radians'); kgrid; kytickfix;
@@ -391,16 +384,14 @@ if ismember('amp_controls',spin_system.control.plotting)
     % Adapt to the integrator type
     switch spin_system.control.integrator
         
-        % Piecewise-linear
         case 'trapezium'
 
-            % Conventional linear plot
+            % Linear interpolation between nodes
             hold off; p=plot(t_axis',amp_profile'/(2*pi));
 
-        % Piecewise-constant
         case 'rectangle'
             
-            % Stairs plot
+            % Stairs plot of constant intervals
             hold off; p=stairs(t_axis',amp_profile'/(2*pi));
 
         otherwise
@@ -436,10 +427,10 @@ if ismember('amp_controls',spin_system.control.plotting)
         control_labels{k}=['Ch ' int2str(2*k-1) ',' int2str(2*k)];
     end
     
-    % Legend, labels and the grid
+    % Legend, labels, and the grid
     klegend(control_labels,'Location','Best');
     kxlabel(t_axis_label); ktitle('control moduli');
-    kylabel('ens. average value, Hz'); 
+    kylabel('nominal mean-power value, Hz');
     kgrid; kytickfix; 
     
     % Increment plot counter
@@ -512,7 +503,7 @@ if ismember('frq_controls',spin_system.control.plotting)
         control_labels{k}=['Ch ' int2str(2*k-1) ',' int2str(2*k)];
     end
 
-    % Legend, frequency axis label and the grid
+    % Legend, frequency axis label, and the grid
     klegend(control_labels,'Location','Best');
     kxlabel(t_axis_label); ktitle('inst. frequencies');
     kylabel('frequency, Hz'); kgrid; kytickfix; 
@@ -729,12 +720,14 @@ if ismember('robustness',spin_system.control.plotting)
     % Plot fidelity histogram
     h=histogram(fidelities(:),ceil(sqrt(numel(fidelities))),...
                 'normalization','pdf'); h.EdgeColor='none';
-    ktitle('ensemble'); kxlabel('fidelity'); kgrid;
+    ktitle('active ensemble (unweighted)'); kxlabel('fidelity'); kgrid;
     kylabel('prob. density'); kytickfix; 
 
     % Get histogram range + 10% margin
     edge_val=1.1*max(abs(fidelities),[],'all');
-    xlim([-edge_val, +edge_val]); 
+    if edge_val>0
+        xlim([-edge_val, +edge_val]);
+    end
 
     % Report fidelity stats
     text(0.050,0.875,{['$\mu = '    num2str(mean(fidelities),4) '$'],...

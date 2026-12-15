@@ -105,8 +105,7 @@ fid=imaging(spin_system,@epi_3d,parameters);
 % For FOV and k-space extent, G{1} is effectively halved
 parameters.pe_grad_amp=parameters.pe_grad_amp/2;
 
-% Plot k-space representation of the slice,
-% the .^(1/4) improves fringe visibility
+% Plot the slice in k-space using .^(1/4) to make fringes visible
 kfigure(); scale_figure([2.0 1.0]); subplot(1,2,1);
 mri_2d_plot(fid.^(1/4),parameters,'k-space');
 ktitle('$k$-space representation');

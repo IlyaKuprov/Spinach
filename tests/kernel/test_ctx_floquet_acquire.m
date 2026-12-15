@@ -1,3 +1,4 @@
+% Test: kernel/ctx_floquet_acquire | Floquet acquire path
 % Tests the Floquet context with acquire(). Syntax:
 %
 %                    result=test_ctx_floquet_acquire()
@@ -8,7 +9,8 @@
 %
 % The test runs a tiny anisotropic one-spin MAS calculation through
 % floquet() and checks the returned time-domain trace for basic physical
-% and dimensional invariants.
+% and dimensional invariants. A separate sequence samples the
+% isotropic spatial block of the preparation and detection vectors.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -63,6 +65,13 @@ result=test_close(result,'floquet zero-time signal',fid(1),fid_zero,1e-12,1e-12,
 result=test_true(result,'floquet finite FID',all(isfinite(fid(:))),...
                  'short Floquet propagation should not produce NaN or Inf values');
 
-end
+% Sample the isotropic spatial block before propagation
+indices=parameters.max_rank*numel(parameters.rho0)+(1:numel(parameters.rho0));
+probe=@(~,params,~,~,~)[params.rho0(indices); params.coil(indices)];
+observed=floquet(spin_system,probe,parameters,'nmr');
+result=test_close(result,'floquet projected mode',observed,...
+                  [parameters.rho0; parameters.coil],1e-12,1e-12,...
+                  'The isotropic mode must contain the complete initial and detection states.');
 
+end
 

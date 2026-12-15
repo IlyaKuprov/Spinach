@@ -69,9 +69,14 @@ pops_fock=zeros(5,nsteps+1); pops_coh=zeros(5,nsteps+1);
 
 % Propagate and record Fock level populations
 for n=1:(nsteps+1)
+
+    % Record populations for both initial states
     pops_fock(:,n)=real(coils'*rho_fock);
     pops_coh(:,n)=real(coils'*rho_coh);
+
+    % Advance both density matrices by one time step
     rho_fock=P*rho_fock; rho_coh=P*rho_coh;
+
 end
 
 % Mean photon numbers from the populations

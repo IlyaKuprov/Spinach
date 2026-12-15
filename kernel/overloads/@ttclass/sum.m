@@ -30,8 +30,7 @@ tt_sizes=sizes(ttrain);
 % If all dimensions are singleton, return a scalar immediately
 if all(tt_sizes(:)==1), answer=full(ttrain); return; end
 
-% In dim is omitted, choose first non-singleton dimension
-% (this mimics the Matlab behaviour for matices) 
+% Use the first non-singleton dimension by default, as Matlab does
 if nargin==1
     dim=0;
     for k=2:-1:1

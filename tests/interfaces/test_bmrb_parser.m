@@ -1,3 +1,4 @@
+% Test: interfaces/bmrb_parser | BMRB shift parser
 % Tests tagged NMR-STAR chemical shift import and legacy tables. Syntax:
 %
 %                       result=test_bmrb_parser()
@@ -118,6 +119,7 @@ for n=1:numel(invalids)
     end
     result=test_true(result,['invalid table ' num2str(n)],caught,...
                      'malformed chemical shift assignments must be rejected');
+
 end
 
 end
@@ -132,5 +134,4 @@ result=test_true(result,label,isequal(aa_num,nums)&&isequal(aa_typ,types)&&...
                  'all four outputs must match exactly, including their column shapes');
 
 end
-
 

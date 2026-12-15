@@ -31,6 +31,8 @@
 %                            the dwell time is twice parameters.pulse_time
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=pisema_trace.m>
 
 function fid=pisema_trace(spin_system,parameters,H,R,K)
 
@@ -113,5 +115,4 @@ if (~isfield(parameters,'npoints'))||(~isnumeric(parameters.npoints))||...
     error('parameters.npoints must be a positive integer.');
 end
 end
-
 

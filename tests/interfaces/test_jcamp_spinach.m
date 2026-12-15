@@ -1,3 +1,4 @@
+% Test: interfaces/jcamp_spinach | Spinach JCAMP wrappers
 % Tests Spinach-facing JCAMP export of native magnetic resonance results.
 % Syntax:
 %
@@ -34,10 +35,13 @@ result=test_true(result,'observation frequency',contains(text,['##.OBSERVE FREQU
 
 % Use odd and even FFT grids without adding a duplicated edge frequency
 for n=[5 6]
+
+    % Compare the exported frequency grid for odd and even lengths
     spectrum=(1:n)'; text=jcamp_nmr(spin_system,parameters,spectrum,{'frequency'},info);
     expected=100+(-floor(n/2):ceil(n/2)-1)'*800/n;
     result=test_true(result,['FFT grid ' num2str(n)],isequal(read_pairs(text),[expected spectrum]),...
                      'frequency coordinates match the shifted FFT bins and Spinach plotting convention');
+
 end
 
 % Preserve the [F2,F1] shape and both States components of a 2D FID
@@ -166,14 +170,23 @@ function pairs=read_pairs(text)
 % Retain only table rows, excluding headers and comments
 rows=strsplit(text,char([13 10])); pairs=zeros(numel(rows),2); count=0; active=false;
 for n=1:numel(rows)
+
+    % Distinguish record headers from active data rows
     if startsWith(rows{n},'##')
+
+        % Identify numeric data sections by their record labels
         active=startsWith(rows{n},'##XYDATA=')||startsWith(rows{n},'##XYPOINTS=')||...
                startsWith(rows{n},'##DATA TABLE=');
+
     elseif active&&~isempty(rows{n})&&~startsWith(rows{n},'$$')
+
+        % Parse the data row and verify its length
         values=sscanf(strrep(rows{n},',',' '),'%f');
         assert(numel(values)==2,'uncompressed pair row must have two values.');
         count=count+1; pairs(count,:)=values';
+
     end
+
 end
 pairs=pairs(1:count,:);
 
@@ -196,5 +209,4 @@ end
 % Consistency enforcement
 function grumble()
 end
-
 

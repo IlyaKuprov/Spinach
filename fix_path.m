@@ -7,6 +7,12 @@
 %
 %                 fix_path(config_style)
 %
+% Parameters:
+%
+%    config_style - 'noob' (default) or 'reset' to reset the path and
+%                   add Spinach, 'add' to keep the existing path and
+%                   add Spinach, or 'remove' to remove Spinach
+%
 % ilya.kuprov@weizmann.ac.il
 % 
 % <https://spindynamics.org/wiki/index.php?title=fix_path.m>
@@ -55,7 +61,7 @@ switch config_style
         % Status report
         disp('Updating Matlab path...');
 
-        % Keep revious path, add Spinach
+        % Keep previous path, add Spinach
         addpath(genpath(fullfile(spinach_root,'etc')),'-begin');
         addpath(genpath(fullfile(spinach_root,'experiments')),'-begin');
         addpath(genpath(fullfile(spinach_root,'interfaces')),'-begin');
@@ -72,7 +78,7 @@ switch config_style
         % Status report
         disp('Updating Matlab path...');
 
-        % Keep revious path, remove Spinach
+        % Keep previous path, remove Spinach
         rmpath(genpath(fullfile(spinach_root,'etc')));
         rmpath(genpath(fullfile(spinach_root,'experiments')));
         rmpath(genpath(fullfile(spinach_root,'interfaces')));

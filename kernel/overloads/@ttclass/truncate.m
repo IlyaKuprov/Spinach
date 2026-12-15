@@ -37,14 +37,19 @@ eps=eps/sqrt(d);
 
 % SVD cores right-to-left
 for k=d:-1:2
+
+    % Find the retained rank of the unfolded core
     C=reshape(ttout.cores{k,1}, [r(k), sz(k,1)*sz(k,2)*r(k+1)]);
     B=reshape(ttout.cores{k-1,1}, [r(k-1)*sz(k-1,1)*sz(k-1,2), r(k)]);
     [U,S,V]=svd(C,'econ'); S=diag(S);
     rnew=frob_chop(S,eps*norm(S,'fro'));
+
+    % Transfer the retained singular values to the preceding core
     U=U(:,1:rnew); S=S(1:rnew); V=V(:,1:rnew);
     ttout.cores{k,1}=reshape(V', [rnew, sz(k,1), sz(k,2), r(k+1)]);
     ttout.cores{k-1,1}=reshape(B*U*diag(S), [r(k-1), sz(k-1,1), sz(k-1,2), rnew]);
     r(k)=rnew;
+
 end
 
 % Normalise the output

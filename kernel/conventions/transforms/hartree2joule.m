@@ -11,7 +11,7 @@
 % Outputs:
 %
 %     energy  - a numerical array of energies in 
-%               Joules
+%               Joules per mole
 %
 % ilya.kuprov@weizmann.ac.il
 % e.suturina@bath.ac.uk

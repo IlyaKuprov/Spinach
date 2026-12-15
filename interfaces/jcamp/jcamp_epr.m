@@ -39,6 +39,8 @@
 % echo trajectories, non-uniform sampling, or other array layouts.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=jcamp_epr.m>
 
 function text=jcamp_epr(spin_system,parameters,signal,kind,info)
 
@@ -47,18 +49,29 @@ grumble(parameters,signal,kind);
 
 % Use the coordinate arrays returned by swept experiments
 if any(strcmp(kind,{'field','endor'}))
+
+    % Select the sweep axis and its units
     if strcmp(kind,'field')
+
+        % Include the microwave frequency for a field sweep
         axes={parameters.b_axis.'}; units={'TESLA'}; names={'Magnetic field'};
         info.metadata=[{'.MICROWAVE FREQUENCY',parameters.mw_freq}; info.metadata];
+
     else
+
+        % Use the ENDOR radiofrequency axis
         axes={parameters.n_frq.'}; units={'HERTZ'}; names={'RF frequency'};
+
     end
+
+    % Transpose each signal into the export orientation
     if isstruct(signal)
         channels=fieldnames(signal);
         for n=1:numel(channels), signal.(channels{n})=signal.(channels{n}).'; end
     else
         signal=signal.';
     end
+
 else
 
     % Determine the declared acquisition or processing dimensionality
@@ -74,23 +87,35 @@ else
     else
         sizes=size(signal);
     end
+
+    % Expand scalar sweep widths and set the dimension order
     sweep=parameters.sweep;
     if isscalar(sweep), sweep=repmat(sweep,1,nd); end
     order=1:nd;
     if nd==2, order=[2 1]; end
     axes=cell(1,nd); units=cell(1,nd); names=cell(1,nd);
     for n=1:nd
+
+        % Match each axis to its acquisition dimension
         dimension=order(n);
         if strcmp(kind,'time')
+
+            % Sample time in seconds
             axes{n}=(0:sizes(n)-1)'/sweep(dimension); units{n}='SECOND';
+
         else
+
+            % Construct the offset frequency axis in Hz
             offset=parameters.offset;
             if isscalar(offset), offset=repmat(offset,1,nd); end
             axes{n}=ft_axis(offset(dimension),sweep(dimension),sizes(n)).';
             units{n}='HERTZ';
+
         end
         names{n}=['F' num2str(dimension) ' ' kind];
+
     end
+
 end
 
 % Build the internal JCAMP structure and call the final writer
@@ -155,5 +180,4 @@ else
     end
 end
 end
-
 

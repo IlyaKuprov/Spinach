@@ -1,3 +1,4 @@
+% Test: kernel/dnp_fft | Implicit Fourier DNP steady-state scans
 % Tests implicit Fourier steady-state DNP scans. Syntax:
 %
 %                         result=test_dnp_fft()
@@ -22,6 +23,8 @@ bas.approximation={'none'};
 
 % Exercise both Liouville bases, signed offsets, phase counts, and coils
 for formalism={'sphten-liouv','zeeman-liouv'}
+
+    % Build the reference spin system for this formalism
     bas.formalism=formalism{1};
     spin_system=test_spin_system(sys,inter,bas);
     spin_system=assume(spin_system,'labframe');
@@ -32,6 +35,8 @@ for formalism={'sphten-liouv','zeeman-liouv'}
     parameters.coil=[state(spin_system,'Lz','E') state(spin_system,'Lz','1H')];
     parameters.mw_oper=operator(spin_system,'Lx','E');
     for nphases=[1 4 5 8]
+
+        % Set the phase grid and start with optional features disabled
         parameters.nphases=nphases;
         spin_system.sys.enable={}; parameters.method='fp-backs';
         reference=dnp_freq_scan(spin_system,parameters,H,R,K);
@@ -45,6 +50,7 @@ for formalism={'sphten-liouv','zeeman-liouv'}
         unchanged=dnp_freq_scan(spin_system,parameters,H,R,K);
         result=test_close(result,['backslash ' label],unchanged,reference,0,0,...
                           'direct FP solves remain explicit even when polyadics are enabled');
+
     end
 
     % Check the original matrix GMRES against an exact zero-drive limit
@@ -75,8 +81,8 @@ for formalism={'sphten-liouv','zeeman-liouv'}
     spin_system.sys.enable={'polyadic'}; observed=dnp_freq_scan(spin_system,parameters,H,R,K);
     result=test_close(result,'LvN unchanged',observed,reference,0,0,...
                       'the rotating-frame direct solver is unaffected');
-end
 
 end
 
+end
 

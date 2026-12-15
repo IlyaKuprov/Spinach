@@ -1,3 +1,4 @@
+% Test: kernel/dynamic_state_equilibrium_suite | Thermal equilibrium constructors
 % Tests thermal equilibrium state construction paths. Syntax:
 %
 %              result=test_dynamic_state_equilibrium_suite()
@@ -69,5 +70,4 @@ result=test_close(result,'oriented equilibrium branch',rho_orient,rho_direct,1e-
                   'the oriented branch must thermalise H+orientation(Q,euler_angles)');
 
 end
-
 

@@ -11,6 +11,8 @@
 %    This function prints the reaction network and atom transport.
 %
 % i.kuprov@soton.ac.uk
+%
+% <https://spindynamics.org/wiki/index.php?title=summary_kinetics.m>
 
 function summary_kinetics(spin_system)
 
@@ -20,6 +22,8 @@ grumble(spin_system);
 % Report the reaction network and atom transport
 summary_chemistry(spin_system);
 for n=1:numel(spin_system.chem.reactions)
+
+    % Identify source spins absent from the matching table
     reaction=spin_system.chem.reactions{n};
     source_spins=cellfun(@(x)x(:)',spin_system.chem.parts(reaction.reactants),'UniformOutput',false);
     source_spins=[source_spins{:}];
@@ -27,6 +31,7 @@ for n=1:numel(spin_system.chem.reactions)
            mat2str(reaction.matching(:,1)') ', traced spins ' ...
            mat2str(setdiff(source_spins,reaction.matching(:,1))) ...
            ', closure ' reaction.closure]);
+
 end
 
 end

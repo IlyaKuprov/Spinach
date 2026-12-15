@@ -1,4 +1,4 @@
-% Resonator transform test. Sends a square pulse into a simple
+% Resonator transform test. Sends a random pulse into a simple
 % resonator model and plots the time-domain response.
 %
 % ilya.kuprov@weizmann.ac.il

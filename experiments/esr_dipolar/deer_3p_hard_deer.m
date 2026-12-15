@@ -1,4 +1,4 @@
-% Three-pulse DEER pulse sequence. Idealized hard pulses are used,
+% Three-pulse DEER pulse sequence. Idealised hard pulses are used,
 % each pulse only affects its specific electron or transition, de-
 % pending on the pulse operators supplied. Syntax:
 %

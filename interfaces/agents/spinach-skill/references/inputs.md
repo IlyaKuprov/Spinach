@@ -259,6 +259,11 @@ Do not pass the generator as a reaction record. Rates assume unit
 transmission and Eyring activation free energies; electronic scans provide
 only a barrier approximation.
 
+See `examples/relaxation_theory/trosy_ethyl.m` for a nine-site example
+with precomputed rates. Match the same nuclei across sites, not the
+nearest spatial positions. Use `state` for population-weighted preparation
+and `coil_state` for unweighted detection.
+
 ```matlab
 inter.chem.parts={1,2};                        % one spin per species
 inter.chem.concs=[1.0 1.0];

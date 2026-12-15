@@ -14,7 +14,7 @@ sys.magnet=9.4;
 % Isotopes
 sys.isotopes={'79Br'};
 
-% Quardupolar coupling tensor
+% Quadrupolar coupling tensor
 inter.coupling.matrix{1,1}=eeqq2nqi(-92.4e3,-0.79,3/2,[0 0 0]);
 
 % Chemical shift
@@ -56,7 +56,7 @@ time_axis=(0:1:parameters.npoints-1)/parameters.sweep;
 % Loop over angle errors
 for n=1:numel(ma_errors)
     
-    % Tilt the spinnig axis away from the magic angle
+    % Tilt the spinning axis away from the magic angle
     parameters.axis=[sqrt(2/3) 0 sqrt(1/3)]*euler2dcm(0,ma_errors(n),0).';
 
     % Run the MAS simulation

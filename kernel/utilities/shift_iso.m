@@ -36,7 +36,7 @@ grumble(tensors,spin_numbers,new_iso)
 
 % Loop over the tensors
 for n=1:numel(spin_numbers)
-    
+
     % Isolate the anisotropy
     [~,rank1,rank2]=mat2sphten(tensors{spin_numbers(n)});
     

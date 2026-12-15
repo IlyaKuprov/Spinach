@@ -115,7 +115,7 @@ kfigure(); subplot(1,2,1);
 time_axis=linspace(0,250,500)';
 plot(time_axis,real(fid_optim)); 
 kxlabel('time after pulse, $\mu$s');
-grid on; xlim('tight');
+kgrid; xlim('tight');
 
 % The OC echo and the ideal FID
 fid_optim=fid_optim(201:end);
@@ -127,7 +127,7 @@ spec_ideal=real(fftshift(fft(fid_ideal)));
 
 % Plot Fourier transform comparison
 freq_axis=linspace(-1/0.5e-6,1/0.5e-6,300)'/2000;
-subplot(1,2,2); grid on; axis tight; hold on;
+subplot(1,2,2); kgrid; axis tight; hold on;
 plot(freq_axis,[spec_optim/max(spec_optim) ...
                 spec_ideal/max(spec_ideal)]);
 klegend({'half-echo fft','ideal fid fft'});

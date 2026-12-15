@@ -23,16 +23,17 @@ result=new_test_result('kernel/dynamic_spin_edit_suite',...
                        'local spin-system editing helpers must update dependent metadata without touching external state.');
 
 % Build a small but structurally complete spin-system descriptor
-spin_system=local_edit_spin_system();
+spin_system=edit_spin_system();
 
 % Check numeric spin removal updates identities, labels, coordinates, and parts
 trimmed=kill_spin(spin_system,2);
 result=test_true(result,'kill_spin numeric identities',trimmed.comp.nspins==2&&...
                  isequal(trimmed.comp.isotopes,{'1H','13C'})&&isequal(trimmed.comp.labels,{'h','c2'}),...
                  'removing spin two must delete the second isotope and label, and decrement nspins');
-result=test_true(result,'kill_spin numeric dimensions',numel(trimmed.inter.coordinates)==2&&...
-                 isequal(size(trimmed.inter.coupling.matrix),[2 2])&&isequal(size(trimmed.inter.proxmatrix),[2 2]),...
-                 'coordinate, coupling, and proximity arrays must shrink with the spin count');
+result=test_true(result,'kill_spin numeric records',numel(trimmed.inter.coordinates)==2&&...
+                 isequal(trimmed.inter.coupling.matrix,{1,2,3*eye(3)})&&...
+                 isequal(trimmed.inter.proximity,{1,2,[0 1 0]}),...
+                 'coupling and proximity records touching a removed spin disappear; surviving keys are reindexed');
 result=test_true(result,'kill_spin chemical part update',isequal(trimmed.chem.parts,{[1 2]}),...
                  'chemical part indices must be renumbered after a spin is removed');
 result=test_true(result,'kill_spin particle types',isequal(trimmed.comp.types,{'S','S'}),...
@@ -57,7 +58,8 @@ stale.comp.sym_group={'S2'}; stale.comp.sym_spins={[2 3]}; stale.comp.sym_a1g_on
 stale.inter.assumptions='nmr';
 stale.inter.zeeman.strength={'secular','secular','secular'};
 stale.inter.giant.strength={[],[],[]};
-stale.inter.coupling.strength=cell(3,3);
+stale.inter.coupling.matrix=spin_system.inter.coupling.matrix;
+stale.inter.coupling.strength={1,2,'secular';1,3,'strong'};
 stale=kill_spin(stale,2);
 result=test_true(result,'kill_spin stale metadata',isequal(stale.bas.nstates,16)&&...
                  isequal(stale.bas.offsets,[0;16])&&~isfield(stale.comp,'sym_group')&&...
@@ -70,6 +72,8 @@ sys.magnet=0; sys.isotopes={'1H','13C','13C','1H','13C'};
 inter.chem.parts={1:3,4:5}; inter.chem.concs=[1,1];
 bas.formalism='sphten-liouv'; bas.approximation={'none','none'};
 for field={'longitudinal','zero_quantum'}
+
+    % Apply the isotope filter to the basis
     filtered=bas; filtered.(field{1})={{'13C',1},{'13C'}};
     based=test_spin_system(sys,inter,filtered);
     retained=kill_spin(based,2);
@@ -77,6 +81,8 @@ for field={'longitudinal','zero_quantum'}
                      isequal(retained.bas.(field{1}),filtered.(field{1})),...
                      'the isotope filter survives while a matching local spin remains');
     for removed={[2 3],1:3,[2 3 5]}
+
+        % Compare spin removal with the expected filtered basis
         actual=kill_spin(based,removed{1});
         expected=filtered; expected.(field{1}){1}={1};
         if ismember(1,removed{1}), expected.(field{1}){1}={}; end
@@ -89,7 +95,9 @@ for field={'longitudinal','zero_quantum'}
                          isequal(actual.bas.offsets,rebuilt.bas.offsets)&&...
                          strcmp(actual.bas.basis_hash,rebuilt.bas.basis_hash),...
                          'stale isotope filters are dropped locally and the rebuilt basis matches fresh settings');
+
     end
+
 end
 
 % Cap IK depths locally after spin removal and isotopic dilution
@@ -97,7 +105,11 @@ sys.magnet=0; sys.isotopes={'1H','13C','13C','1H','1H','1H'};
 inter=struct(); inter.chem.parts={1:3,4:6}; inter.chem.concs=[1,1];
 inter.coordinates={[0 0 0],[1 0 0],[0 1 0],[10 0 0],[11 0 0],[10 1 0]};
 for approximation={'IK-0','IK-1','IK-2'}
+
+    % Check both proximity and spatial truncation depths
     for field={'prox_level','space_level'}
+
+        % Set the requested depth in the spherical tensor basis
         depths=struct(); depths.formalism='sphten-liouv';
         depths.approximation=repmat(approximation,1,2);
         depths.inter_level={3,2};
@@ -124,12 +136,18 @@ for approximation={'IK-0','IK-1','IK-2'}
                              strcmp(actual.bas.basis_hash,rebuilt.bas.basis_hash),...
                              'depths are capped locally, smaller depths survive, and the basis matches an explicit rebuild');
         end
+
     end
+
 end
 
 % Cap each vector depth by its own surviving particle population
 for approximation={'IK-DNP','IK-SBS'}
+
+    % Exercise both populations for this approximation
     for population=1:2
+
+        % Choose the isotope composition for this population
         sys=struct('magnet',1);
         if strcmp(approximation{1},'IK-DNP')
             sys.isotopes={'E','E','1H','13C'};
@@ -154,11 +172,15 @@ for approximation={'IK-DNP','IK-SBS'}
                          isequal(actual.bas.basis,rebuilt.bas.basis)&&...
                          strcmp(actual.bas.basis_hash,rebuilt.bas.basis_hash),...
                          'each depth uses the same particle-type bound as basis validation');
+
     end
+
 end
 
 % Remove the last required particle class while another substance is untouched
 for approximation={'IK-DNP','IK-SBS'}
+
+    % Construct the two populations for this approximation
     sys=struct('magnet',1);
     if strcmp(approximation{1},'IK-DNP')
         sys.isotopes={'E','E','1H','13C','19F'};
@@ -171,6 +193,8 @@ for approximation={'IK-DNP','IK-SBS'}
     if strcmp(approximation{1},'IK-SBS'), depths.connectivity={'full_tensors',[]}; end
     based=test_spin_system(sys,inter,depths);
     for removed={1:2,3:4}
+
+        % Remove one population and check the remaining depths
         actual=kill_spin(based,removed{1}); expected=depths;
         expected.approximation{1}='IK-0'; expected.inter_level{1}=1;
         if isequal(removed{1},3:4), expected.inter_level{1}=2; end
@@ -186,7 +210,9 @@ for approximation={'IK-DNP','IK-SBS'}
                          'the surviving correlation bound becomes IK-0 and the other substance is unchanged');
         fprintf('CWDM_KILL_LAST_CLASS %s removed=%s approximation=%s depth=%d\n',...
                 approximation{1},mat2str(removed{1}),actual.bas.approximation{1},actual.bas.inter_level{1});
+
     end
+
 end
 
 % Check logical spin removal follows the same path
@@ -202,12 +228,17 @@ spin_counts=cellfun(@(x)x.comp.nspins,subsystems);
 result=test_true(result,'dilute singles',numel(subsystems)==2&&all(carbon_counts==1)&&all(spin_counts==2),...
                  'two labelled 13C spins must produce two two-spin dilute subsystems with one 13C each');
 
+% Verify that both labelled carbon sites occur in the dilute ensemble
+sites=cellfun(@(x)x.comp.labels{2},subsystems,'UniformOutput',false);
+result=test_true(result,'dilute labelled sites',isequal(sort(sites(:)),{'c1';'c2'}),...
+                 'each labelled carbon site must occur in exactly one subsystem');
+
 % Check assumption overrides by numeric and isotope specifications
-assumed=local_assumed_spin_system();
+assumed=assumed_spin_system();
 assumed=dictum(assumed,1,'strong');
 assumed=dictum(assumed,[1 2],'weak');
 result=test_true(result,'dictum numeric overrides',strcmp(assumed.inter.zeeman.strength{1},'strong')&&...
-                 strcmp(assumed.inter.coupling.strength{1,2},'weak'),...
+                 strcmp(assumed.inter.coupling.strength{1,3},'weak'),...
                  'numeric dictum calls must replace Zeeman and coupling strength assumptions in place');
 assumed=dictum(assumed,{'13C'},'secular');
 result=test_true(result,'dictum isotope override',strcmp(assumed.inter.zeeman.strength{2},'secular'),...
@@ -283,7 +314,6 @@ result=test_true(result,'merge_inp missing isotopes',local_merge_fails(sys_parts
 
 end
 
-
 % Check that a merge attempt throws an error
 function failed=local_merge_fails(sys_parts,inter_parts)
 try
@@ -293,8 +323,8 @@ catch
 end
 end
 
-
-function spin_system=local_edit_spin_system()
+% Prepare the spin system for editing
+function spin_system=edit_spin_system()
 
 % Create quiet system output settings
 spin_system.sys.output='hush';
@@ -315,20 +345,20 @@ spin_system.inter.basefrqs=2*pi*[100e6 25e6 25e6];
 spin_system.inter.zeeman.matrix={zeros(3),zeros(3),zeros(3)};
 spin_system.inter.zeeman.ddscal={eye(3),eye(3),eye(3)};
 spin_system.inter.giant.coeff={[],[],[]};
-spin_system.inter.coupling.matrix=cell(3,3);
+spin_system.inter.coupling.matrix={1,2,2*eye(3);1,3,3*eye(3)};
 spin_system.inter.coordinates={[0 0 0],[1 0 0],[0 1 0]};
-spin_system.inter.proxmatrix=zeros(3,3);
+spin_system.inter.proximity={1,2,[1 0 0];1,3,[0 1 0]};
 
 % Define relaxation arrays affected by spin removal
 spin_system.rlx.r1_rates=[];
 spin_system.rlx.r2_rates=[];
 spin_system.rlx.lind_r1_rates=[];
 spin_system.rlx.lind_r2_rates=[];
-spin_system.rlx.srfk_mdepth=[];
-spin_system.rlx.weiz_r1d=[];
-spin_system.rlx.weiz_r2d=[];
+spin_system.rlx.srfk_mdepth=cell(0,3);
+spin_system.rlx.weiz_r1d=cell(0,3);
+spin_system.rlx.weiz_r2d=cell(0,3);
 spin_system.rlx.srsk_sources=[1 3];
-spin_system.rlx.flux_rate=[];
+spin_system.rlx.flux_rate=cell(0,3);
 spin_system.rlx.flux_type='';
 
 % Define chemistry arrays affected by spin removal
@@ -337,18 +367,17 @@ spin_system.chem.reactions={};
 
 end
 
-
-function spin_system=local_assumed_spin_system()
+% Apply assumptions to the spin editing fixture
+function spin_system=assumed_spin_system()
 
 % Start from the edit fixture and add assumption fields
-spin_system=local_edit_spin_system();
+spin_system=edit_spin_system();
 spin_system.inter.zeeman.strength={'secular','secular','secular'};
-spin_system.inter.coupling.strength=cell(3,3);
-spin_system.inter.coupling.strength(:)={'secular'};
+spin_system.inter.coupling.strength={1,2,'secular';1,3,'strong'};
 
 end
 
-
+% Provide separate subsystem inputs for merging
 function [sys_parts,inter_parts]=local_merge_parts()
 
 % Build first subsystem input structures
@@ -396,5 +425,4 @@ inter_parts{2}.chem.reactions={};
 inter_parts{2}.chem.concs=1;
 
 end
-
 

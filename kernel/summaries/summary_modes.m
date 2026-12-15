@@ -28,6 +28,8 @@ report(spin_system,'============================================================
 report(spin_system,'#    Mode  Type      Levels  Freq, Hz      Anharm, Hz    Damping, Hz   Dephasing, Hz     ');
 report(spin_system,'------------------------------------------------------------------------------------------');
 for n=1:spin_system.comp.nspins
+
+    % Restrict the table to cavity, phonon, and transmon modes
     if ismember(spin_system.comp.types{n},{'C','V','T'})
 
         % Translate the type letter into a word
@@ -48,6 +50,7 @@ for n=1:spin_system.comp.nspins
                             pad(num2str(spin_system.inter.modes.dephase(n)/(2*pi),'%+10.4e'),14)]);
 
     end
+
 end
 report(spin_system,'==========================================================================================');
 

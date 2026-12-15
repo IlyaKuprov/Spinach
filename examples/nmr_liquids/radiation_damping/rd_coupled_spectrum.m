@@ -55,10 +55,13 @@ rho=step(spin_system,Ly,rho_eq,theta); rho_free=rho;
 magn=zeros(3,nsteps+1,2);
 magn(:,1,1)=real(coil'*rho)/mz_eq; magn(:,1,2)=magn(:,1,1);
 for n=1:nsteps
+
+    % Propagate with and without coil feedback
     rho=iserstep(spin_system,{G,time(n),'LG4'},rho,dt);
     rho_free=step(spin_system,H,rho_free,dt);
     magn(:,n+1,1)=real(coil'*rho)/mz_eq;
     magn(:,n+1,2)=real(coil'*rho_free)/mz_eq;
+
 end
 
 % One-hertz exponential line broadening and Fourier transform
@@ -71,11 +74,11 @@ frequency=(-nfft/2:nfft/2-1)/(nfft*dt);
 kfigure();
 subplot(1,2,1); plot(frequency,abs(spectrum));
 xlim([-60 60]); set(gca,'XDir','reverse');
-xlabel('frequency, Hz'); ylabel('|spectrum|, a.u.');
+kxlabel('frequency, Hz'); kylabel('|spectrum|, a.u.');
 ylim([0 1.1*max(abs(spectrum),[],'all')]);
-legend('radiation damping','no feedback','Location','best'); kgrid;
+klegend('radiation damping','no feedback','Location','best'); kgrid;
 subplot(1,2,2); plot(time,magn(:,:,1),time,magn(3,:,2),'--');
-xlabel('time, seconds'); ylabel('magnetisation / equilibrium');
+kxlabel('time, seconds'); kylabel('magnetisation / equilibrium');
 legend('m_x','m_y','m_z','m_z, no feedback','Location','best'); kgrid;
 
 end

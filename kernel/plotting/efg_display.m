@@ -6,8 +6,8 @@
 %      1. A unit sphere in a Cartesian space is scaled by 
 %         abs(Axx) in the x direction, abs(Ayy) in the y 
 %         direction and abs(Azz) in the z direction, where
-%         Axx, Ayy, Azz are the eigenvalues of the CST ten-
-%         sor in units of ppm.
+%         Axx, Ayy, Azz are the eigenvalues of the selected
+%         NQI or EFG tensor after any isotropic subtraction.
 %
 %      2. A set of axes is drawn inside the sphere with a 
 %         red axis for a positive eigenvalue, and a blue
@@ -74,19 +74,19 @@ grumble(props,atoms,scaling,conmatrix);
 % Set defaults
 if (~exist('options','var'))||...
    (~isfield(options,'style'))
-   options.style='harmonics';
+    options.style='harmonics';
 end
 if (~exist('options','var'))||...
    (~isfield(options,'kill_iso'))
-   options.kill_iso=false();
+    options.kill_iso=false();
 end
 if (~exist('options','var'))||...
    (~isfield(options,'numbers'))
-   options.numbers=false();
+    options.numbers=false();
 end
 if (~exist('options','var'))||...
    (~isfield(options,'symbols'))
-   options.symbols=true();
+    options.symbols=true();
 end
     
 % Set up graphics
@@ -134,10 +134,9 @@ for n=idx
     % Pick the style
     switch options.style
 
-        % Ellipsoid plots
-        case 'ellipsoids'
+        case 'ellipsoids'  % Ellipsoid plots
 
-            % Diagonalize the tensor
+            % Diagonalise the tensor
             [eigvecs,eigvals]=eig(efg,'vector');
 
             % Make sure the tensor is symmetric
@@ -173,7 +172,7 @@ for n=idx
             vector_b=eigvecs(:,2)*eigvals(2)*scaling;
             vector_c=eigvecs(:,3)*eigvals(3)*scaling;
 
-            % Color eigenvectors
+            % Colour eigenvectors
             col_a='r-'; col_b='r-'; col_c='r-';
             if eigvals(1)<0, col_a='b-'; end
             if eigvals(2)<0, col_b='b-'; end
@@ -190,8 +189,7 @@ for n=idx
                   [props.std_geom(n,2)-vector_c(2) props.std_geom(n,2)+vector_c(2)],...
                   [props.std_geom(n,3)-vector_c(3) props.std_geom(n,3)+vector_c(3)],col_c,'LineWidth',1);
 
-            % Spherical harmonic plots
-        case 'harmonics'
+        case 'harmonics'  % Spherical harmonic plots
 
             % Get IST coefficients
             [rank0,rank1,rank2]=mat2sphten(efg);

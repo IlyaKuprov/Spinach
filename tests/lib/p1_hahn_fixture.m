@@ -1,7 +1,13 @@
 % Projected Hahn echo of the original single-group P1 numerical fixture.
-% Syntax: [answer,diagnostics]=p1_hahn_fixture()
-% Returns the complex column on a 41-point 0 to 200 microsecond grid
-% and the native clexpn audit for the complete electron/14N group.
+% Syntax:
+%
+%             [answer,diagnostics]=p1_hahn_fixture()
+%
+% Outputs:
+%
+%    answer      - complex column on a 41-point grid from 0 to 200 microseconds
+%
+%    diagnostics - native clexpn audit for the complete electron/14N group
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -12,6 +18,9 @@ sys.magnet=0.01;
 sys.isotopes={'E','E','14N'};
 sys.output='hush';
 sys.parallel={'local',1};
+sys.tols.cce_atol=1e-3;
+sys.tols.cce_rtol=1e-3;
+sys.tols.cce_mem=2^28;
 
 % Coordinates in Angstrom, zero electron g, nuclear shifts in ppm
 inter.coordinates={[0 0 0];[35 0 0];[35 0 1]};
@@ -36,10 +45,6 @@ end
 % Coordinates define the toy geometry; all couplings above are explicit
 inter=rmfield(inter,'coordinates');
 
-% Local Hilbert basis for retained clusters
-bas.formalism='zeeman-hilb';
-bas.approximation='none';
-
 % Spinach housekeeping
 spin_system=create(sys,inter);
 
@@ -51,11 +56,6 @@ parameters.transition.ms=[1/2 -1/2];
 parameters.times=linspace(0,200e-6,41);
 parameters.cce.order=1;
 parameters.cce.approximation='projected';
-parameters.cce.graph=struct('mode','complete');
-parameters.cce.bath_state.mode='mixed_product';
-parameters.cce.basis=bas;
-parameters.cce.numerics=struct('atol',1e-3,'rtol',1e-3,...
-                               'max_memory_bytes',2^28);
 
 % Keep the electron and its nitrogen in the same physical group
 parameters.cce.expansion='partition';
@@ -66,5 +66,4 @@ parameters.cce.partition=struct('mode','user','max_dimension',6);
 [answer,diagnostics]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
 
 end
-
 

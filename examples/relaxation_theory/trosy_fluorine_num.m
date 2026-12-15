@@ -10,7 +10,7 @@ function trosy_fluorine_num()
 
 % Read 3-fluorotyrosine DFT calculation
 [~,inter_dft]=g2spinach(gparse('../standard_systems/3_fluoro_tyr.log'),...
-                            {{'C','13C'},{'F','19F'}},[186.38 192.97]);
+                        {'C','F'},[186.38 192.97]);
                                  
 % Extract coordinates and CSAs
 sys.isotopes={'19F','13C'};
@@ -88,6 +88,7 @@ klegend({'${\hat F_ + } - 2{\hat F_ + }{\hat C_{\rm{Z}}}$',...
          '${\hat F_ + } + 2{\hat F_ + }{\hat C_{\rm{Z}}}$'},...
          'Location','Best','FontSize',12);
     
+% Plot the carbon relaxation rates
 kfigure();
 plot(lin_freq',[cleft' r2c' cright']); 
 kxlabel('Proton Larmor frequency, MHz'); kgrid;
@@ -99,4 +100,3 @@ klegend({'${\hat C_ + } - 2{\hat C_ + }{\hat F_{\rm{Z}}}$',...
 
 end
 
-                         

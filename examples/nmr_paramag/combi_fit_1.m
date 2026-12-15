@@ -42,8 +42,8 @@ parameters.p_ambig={[3 4],[7 8 9]};
 kfigure();
 plot(pcs_theo,pcs_expt,'ro'); hold on;
 plot([-60 60],[-60 60],'b-'); hold off;
-xlabel('Theoretical PCS / ppm');
-ylabel('Experimental PCS / ppm');
+kxlabel('Theoretical PCS / ppm');
+kylabel('Experimental PCS / ppm');
 axis tight; kgrid;
 
 end

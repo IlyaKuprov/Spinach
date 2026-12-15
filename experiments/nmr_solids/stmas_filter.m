@@ -23,6 +23,8 @@
 %       its own ordered pair.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=stmas_filter.m>
 
 function P=stmas_filter(spin_system,spin_idx,level_pairs)
 
@@ -73,5 +75,4 @@ if (~isnumeric(level_pairs))||(~ismatrix(level_pairs))||...
           'level_pairs must be an N-by-2 array of valid Zeeman level indices.');
 end
 end
-
 

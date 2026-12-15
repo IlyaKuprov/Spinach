@@ -159,4 +159,3 @@ result=test_true(result,'empty selection',...
 
 end
 
-

@@ -26,7 +26,7 @@ mesh=comsol_import(comsol);
 spin_system=bootstrap();
 spin_system.mesh=mesh;
 
-% Rate constants, mol/(L*s)
+% Rate constants, L/(mol*s)
 k1=2.0;  % towards exo  
 k2=1.0;  % towards endo
 

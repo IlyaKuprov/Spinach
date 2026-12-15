@@ -36,11 +36,11 @@ result=local_test_rotframe(result);
 result=local_test_average(result);
 
 % Check explicit non-zero-angle rotational-basis contraction
-result=local_test_orientation(result);
+result=test_orientation(result);
 
 end
 
-
+% Check the heteronuclear carrier operator
 function result=local_test_carrier(result)
 
 % Build a heteronuclear Liouville-space system with non-zero carriers
@@ -72,7 +72,7 @@ result=test_close(result,'carrier proton frequency',C_comm,C_ref,1e-8,1e-14,...
 
 end
 
-
+% Test frequency offsets
 function result=local_test_frqoffset(result)
 
 % Build the offset test system and start from a zero Hamiltonian
@@ -97,7 +97,7 @@ result=test_close(result,'frequency offset duplicate channels',H_obs,H_ref,1e-12
 
 end
 
-
+% Check the transformation to the rotating frame
 function result=local_test_rotframe(result)
 
 % Build a one-spin Hilbert-space laboratory-frame system
@@ -121,7 +121,7 @@ result=test_close(result,'rotframe zeroth-order perturbation',Hr,H1,1e-10,1e-14,
 
 end
 
-
+% Test the averaging procedure
 function result=local_test_average(result)
 
 % Build a quiet spin system for averaging diagnostics
@@ -144,8 +144,8 @@ end
 
 end
 
-
-function result=local_test_orientation(result)
+% Compare the oriented interaction with its tensor expansion
+function result=test_orientation(result)
 
 % Build a sparse rank-one and rank-two rotational basis by hand
 Q=cell(2,1);
@@ -179,7 +179,7 @@ result=test_close(result,'non-zero Euler orientation',H_obs,H_ref,1e-14,1e-14,..
 
 end
 
-
+% Prepare the heteronuclear spherical tensor basis
 function spin_system=local_sphten_system()
 
 % Build the common heteronuclear spherical-tensor test system
@@ -194,5 +194,4 @@ bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 
 end
-
 

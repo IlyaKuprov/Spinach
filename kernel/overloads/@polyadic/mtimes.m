@@ -21,15 +21,20 @@ if ~isa(A,'polyadic')&&isnumeric(A)&&isscalar(A)
     
     % Multiply smallest cores in the B buffer
     for n=1:numel(B.cores)
+
+        % Locate the smallest explicit factor
         core_sizes=cellfun(@numel,B.cores{n});
         core_sizes(cellfun(@(x)isa(x,'function_handle'),B.cores{n}))=Inf;
         [~,smallest_core]=min(core_sizes);
+
+        % Append a scalar factor if all cores are implicit
         if isinf(core_sizes(smallest_core))
             B.cores{n}{end+1}=A;
             B.core_dims{n}{end+1}=[]; B.core_adj{n}{end+1}=[];
         else
             B.cores{n}{smallest_core}=A*B.cores{n}{smallest_core};
         end
+
     end
     C=simplify(B); return
 
@@ -79,14 +84,19 @@ if ~isa(B,'polyadic')&&isnumeric(B)
 
     % Sum tensor actions using constructor-owned dimensions
     for n=1:numel(A.cores)
+
+        % Attach dimensions to implicit actions
         cores=A.cores{n};
         for k=1:numel(cores)
             if isa(cores{k},'function_handle')
                 cores{k}=struct('action',cores{k},'dims',A.core_dims{n}{k});
             end
         end
+
+        % Accumulate the action of this Kronecker product
         term=kronm(cores,B);
         if n==1, C=term; else, C=C+term; end
+
     end
 
     % Multiply by prefixes
@@ -176,5 +186,4 @@ end
 % immediately, so I can work out who to blame."
 %
 % Preface to a cryptanalysis book
-
 

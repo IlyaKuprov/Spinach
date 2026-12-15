@@ -1,4 +1,4 @@
-% Parallelization test: multi-threaded evaluation of observables in 
+% Parallelisation test: multi-threaded evaluation of observables in
 % Hilbert space time propagation.
 %
 % For further information, see: http://dx.doi.org/10.1063/1.3679656
@@ -58,9 +58,12 @@ rho=operator(spin_system,'Lx','all');
 ncores=[2 4 8 16 32 64 128 256 512 1024];
 ncores=ncores(ncores<=feature('numcores'));
 for n=ncores
+
+    % Restart the pool and time propagation with this worker count
     delete(gcp('nocreate')); parpool(n); pause(10); tic;
     evolution(spin_system,H,rho,rho,1e-3,1000,'observable');
     disp([num2str(n) ' cores, execution time ' num2str(toc) ' seconds']);
+
 end
 
 end

@@ -5,7 +5,8 @@
 % and the CUDA driver library. Windows uses CUDA_PATH/lib/x64 when
 % CUDA_PATH is set; otherwise mexcuda's library search is used.
 % macOS CUDA-unavailable errors are reported after the C++ builds;
-% all other compilation errors propagate.
+% all other compilation errors propagate. On Linux, glibc 2.41+
+% refuses to load MEX binaries that require an executable stack.
 % Syntax:
 %
 %                       compile_mex()
@@ -45,8 +46,7 @@ if isMATLABReleaseOlderThan('R2026b')
     return;
 end
 
-% CUDA driver library search on Windows; non-executable stack on
-% Linux, where glibc 2.41+ refuses to load executable-stack MEX
+% Locate the Windows CUDA driver or request a non-executable Linux stack
 link_args={};
 if ispc&&~isempty(getenv('CUDA_PATH'))
     link_args={['-L' fullfile(getenv('CUDA_PATH'),'lib','x64')]};
@@ -75,5 +75,4 @@ end
 % their equipment.
 %
 % Alan Parsons
-
 

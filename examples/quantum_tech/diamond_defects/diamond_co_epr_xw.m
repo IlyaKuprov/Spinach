@@ -7,11 +7,11 @@
 
 function diamond_co_epr_xw()
 
-% Set Co centre model parameters.
+% Set Co centre model parameters
 co_params.orientation='111';
 co_params.centre='o4';
 
-% Build the spin system.
+% Build the spin system
 [sys,inter]=diamond_co(co_params);
 
 % Field sweep

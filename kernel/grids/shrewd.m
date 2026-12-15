@@ -17,7 +17,7 @@
 %               grid, in radians
 %
 %    max_rank - maximum spherical rank to take into consi-
-%               deration when minimizing residuals
+%               deration when minimising residuals
 %
 %   max_error - maximum residual absolute error per spheri-
 %               cal function
@@ -44,10 +44,10 @@ if all(alphas==0)
 
     % Fill spherical harmonic matrix
     for k=1:numel(alphas)
-        for l=0:max_rank
-            D=wigner(l,alphas(k),betas(k),gammas(k));
-            for m=l:-1:-l
-                H(lm2lin(l,m)+1,k)=D(l+1,l+m+1);
+        for r=0:max_rank
+            D=wigner(r,alphas(k),betas(k),gammas(k));
+            for m=r:-1:-r
+                H(lm2lin(r,m)+1,k)=D(r+1,r+m+1);
             end
         end
     end
@@ -63,11 +63,11 @@ else
 
     % Fill Wigner function matrix
     for k=1:numel(alphas)
-        for l=0:max_rank
-            D=wigner(l,alphas(k),betas(k),gammas(k));
-            for m=l:-1:-l
-                for n=l:-1:-l
-                    H(lmn2lin(l,m,n),k)=D(l+m+1,l+n+1);
+        for r=0:max_rank
+            D=wigner(r,alphas(k),betas(k),gammas(k));
+            for m=r:-1:-r
+                for n=r:-1:-r
+                    H(lmn2lin(r,m,n),k)=D(r+m+1,r+n+1);
                 end
             end
         end

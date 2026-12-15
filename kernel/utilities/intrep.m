@@ -56,19 +56,19 @@ end
 
 % Decide the theory order
 switch order
-    
+
     case 0
-        
+
         % Shortcut for high field
         Hr=H-H0;
         
     case Inf
-        
+
         % Shortcut for infinite order
         Hr=(1i/T)*logm(expm(full(-1i*H*T)));
         
     otherwise
-        
+
         % Get the derivatives
         D=dirdiff(spin_system,H0,H-H0,T,order+1);
         

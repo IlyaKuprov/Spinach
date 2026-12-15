@@ -24,34 +24,34 @@ function A=distrib_dim(A,dim)
 grumble(A,dim);
 
 % Get the size
-size_A=size(A);
+array_size=size(A);
 
 % Set the stage
 spmd
 
     % Codistributor with default partitioning
     defpart=codistributor1d.unsetPartition;
-    CoD=codistributor1d(dim,defpart,size_A);
+    codist=codistributor1d(dim,defpart,array_size);
 
     % Start local parts
-    LocalParts=1;
+    local_parts=1;
 
 end
 
 % Retrieve codistribution index ranges
-CoD=CoD{1}; partLimits=[0 cumsum(CoD.Partition)];
+codist=codist{1}; part_limits=[0 cumsum(codist.Partition)];
 
 % Dimension-agnostic index array
 idx=repmat({':'},1,ndims(A));
 
 % Pull local parts
-for n=1:numel(LocalParts)
-    idx{dim}=partLimits(n)+1:partLimits(n+1);
-    LocalParts{n}=A(idx{:}); %#ok<AGROW>
+for n=1:numel(local_parts)
+    idx{dim}=part_limits(n)+1:part_limits(n+1);
+    local_parts{n}=A(idx{:}); %#ok<AGROW>
 end
 
 % Build a distributed array
-A=distributed(LocalParts,dim);
+A=distributed(local_parts,dim);
 
 end
 

@@ -70,7 +70,7 @@ control.p_weights=[0.1 100];                      % Penalty weight
 control.method='lbfgs';                           % Optimisation method
 control.max_iter=100;                             % Termination condition
 control.phase_cycle=[0  0  0  0  0;
-                     0  0  0  pi pi];             % Phase cycle (only 0, pi supported so far)
+                     0  0  0  pi pi];             % Phase cycle (0 and pi here)
 
 % Plots during optimisation
 control.plotting={'correlation_order','local_each_spin',...

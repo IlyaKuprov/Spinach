@@ -10,16 +10,14 @@ function distortions_figure_3()
 % Set the magnetic field
 sys.magnet=28.18;
 
-% Put 100 non-interacting spins at equal intervals 
-% within the [-100,+100] ppm chemical shift range 
+% Space 100 non-interacting spins evenly from -100 to +100 ppm
 n_spins=100; sys.isotopes=cell(n_spins,1);
 for n=1:n_spins
     sys.isotopes{n}='13C';
 end
 inter.zeeman.scalar=num2cell(linspace(-100,100,n_spins));
 
-% Select a basis set - IK-2 keeps complete basis on each 
-% spin in this case, but ignores multi-spin orders
+% IK-2 retains the full basis for each spin but omits multi-spin orders
 bas.formalism='sphten-liouv';
 bas.approximation={'IK-2'};
 bas.prox_level={1};
@@ -126,7 +124,6 @@ figure(2); subplot(2,2,1);
 plot_1d(spin_system,real(spectrum),parameters);
 kylabel('intensity, a.u.'); ylim([-50 210]);
 klegend('best square pulse'); drawnow;
-
 
 % Apply RLC distortion to GRAPE pulse
 omega=-sys.magnet*spin('13C'); Q=1000;

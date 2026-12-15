@@ -31,11 +31,11 @@
 
 function spin_system=basis(spin_system,bas)
 
+% Check consistency
+grumble(spin_system,bas);
+
 % Show the banner
 banner(spin_system,'basis_banner');
-
-% Check the input
-grumble(spin_system,bas);
 
 % Store per-substance settings and allocate the compiled layout
 spin_system.bas=bas;
@@ -51,6 +51,7 @@ spin_system.bas.sym_fact=repmat(struct('irr_dimensions',[],...
 
 % Construct each substance with local spin columns
 fields=setdiff(fieldnames(bas),{'formalism'});
+spin_map=zeros(spin_system.comp.nspins,1);
 for s=1:nsubst
 
     % Extract this substance's input options
@@ -69,38 +70,46 @@ for s=1:nsubst
 
     % Restrict component and interaction arrays to this substance
     spins=spin_system.chem.parts{s};
+    spin_map(spins)=1:numel(spins);
     local_system=spin_system;
     local_system.comp.nspins=numel(spins);
     local_system.comp.isotopes=spin_system.comp.isotopes(spins);
     local_system.comp.mults=spin_system.comp.mults(spins);
     local_system.comp.types=spin_system.comp.types(spins);
     local_system.chem.parts={1:numel(spins)};
-    local_system.inter.coupling.matrix=spin_system.inter.coupling.matrix(spins,spins);
-    local_system.inter.proxmatrix=spin_system.inter.proxmatrix(spins,spins);
+    local_system.inter.coupling.matrix=pair_subset(spin_system.inter.coupling.matrix,spin_map);
+    local_system.inter.proximity=pair_subset(spin_system.inter.proximity,spin_map);
     local_system.inter.zeeman.matrix=spin_system.inter.zeeman.matrix(spins);
     local_system.inter.giant.coeff=spin_system.inter.giant.coeff(spins);
     if isfield(spin_system.inter,'modes')
-        mode_fields=fieldnames(spin_system.inter.modes);
+
+        % Select the local mode interactions
+        mode_fields={'exchange','kerr','longitudinal','dispersive','coupling_mod','zeeman_mod'};
         for n=1:numel(mode_fields)
-            values=spin_system.inter.modes.(mode_fields{n});
-            if iscell(values)&&isequal(size(values),[spin_system.comp.nspins spin_system.comp.nspins])
-                values=values(spins,spins);
-                if ismember(mode_fields{n},{'coupling_mod','zeeman_mod'})
-                    for k=1:numel(values)
-                        for m=1:numel(values{k})
-                            if isempty(values{k}{m}), continue; end
-                            if strcmp(mode_fields{n},'coupling_mod')
-                                values{k}{m}=values{k}{m}(spins,spins);
-                            else
-                                values{k}{m}=values{k}{m}(spins);
-                            end
+
+            % Map the pair indices into this substance
+            pairs=spin_system.inter.modes.(mode_fields{n});
+            pairs=pair_subset(pairs,spin_map);
+            if ismember(mode_fields{n},{'coupling_mod','zeeman_mod'})
+                for k=1:size(pairs,1)
+                    for m=1:numel(pairs{k,3})
+                        if isempty(pairs{k,3}{m}), continue; end
+                        if strcmp(mode_fields{n},'coupling_mod')
+                            pairs{k,3}{m}=pair_subset(pairs{k,3}{m},spin_map);
+                        else
+                            pairs{k,3}{m}=pairs{k,3}{m}(spins);
                         end
                     end
                 end
-                local_system.inter.modes.(mode_fields{n})=values;
             end
+            local_system.inter.modes.(mode_fields{n})=pairs;
+
         end
+
     end
+
+    % Clear this substance from the old-to-new particle map
+    spin_map(spins)=0;
 
     % Translate global numeric filter labels into local spin indices
     for field={'longitudinal','zero_quantum'}
@@ -130,6 +139,8 @@ for s=1:nsubst
     end
     grumble_local(local_system,local_bas);
     if strcmp(bas.formalism,'sphten-liouv')
+
+        % Construct the local spherical tensor descriptor
         if isempty(spins)
             descriptor=sparse(1,0);
         else
@@ -149,15 +160,21 @@ for s=1:nsubst
         [L,M]=lin2lm(descriptor);
         spin_system.bas.tot_proj{s}=full(sum(M,2));
         spin_system.bas.tot_cord{s}=full(sum(logical(L),2));
+
     else
+
+        % Count Zeeman states or transitions
         spin_system.bas.nstates(s)=prod(local_system.comp.mults);
         if strcmp(bas.formalism,'zeeman-liouv')
             spin_system.bas.nstates(s)=spin_system.bas.nstates(s)^2;
         end
+
     end
 
     % Compile local permutation symmetry with the existing SALC algorithm
     if isfield(local_bas,'sym_group')||isfield(local_bas,'sym_spins')||isfield(local_bas,'sym_a1g_only')
+
+        % Check symmetry support before assigning local basis data
         if nsubst>1&&~strcmp(bas.formalism,'sphten-liouv')&&...
            isfield(local_bas,'sym_group')&&~isempty(local_bas.sym_group)
             error('Spinach:basis:segmentedZeeman',...
@@ -169,12 +186,16 @@ for s=1:nsubst
         % Build the stock Zeeman labels only for the local SALC calculation
         if ~strcmp(bas.formalism,'sphten-liouv')&&...
            isfield(local_bas,'sym_group')&&~isempty(local_bas.sym_group)
+
+            % Enumerate the product states in Zeeman order
             mults=local_system.comp.mults; dim=prod(mults);
             descriptor=zeros(dim,numel(mults));
             for n=1:numel(mults)
                 descriptor(:,n)=kron(ones(prod(mults(1:(n-1))),1),...
                                      kron((1:mults(n))',ones(prod(mults((n+1):end)),1)));
             end
+
+            % Pair bra and ket labels in Liouville space
             if strcmp(bas.formalism,'zeeman-liouv')
                 descriptor=[repmat(descriptor,[dim 1]) kron(descriptor,ones(dim,1))];
             end
@@ -186,18 +207,23 @@ for s=1:nsubst
                 row_hash(k,:)=md5_hash(full(descriptor(k,:)));
             end
             local_system.bas.row_hash={row_hash};
+
         end
 
         % Store the local irreducible projectors without retaining Zeeman labels
         local_system=symmetry(local_system,local_bas);
         spin_system.bas.sym_fact(s)=local_system.bas.sym_fact;
+
     end
+
+    % Supply the identity projector in the absence of symmetry reduction
     if isempty(spin_system.bas.sym_fact(s).irr_dimensions)
         spin_system.bas.sym_fact(s).irr_dimensions=spin_system.bas.nstates(s);
         spin_system.bas.sym_fact(s).irr_projectors={speye(spin_system.bas.nstates(s))};
     end
     report(spin_system,['chemical substance ' int2str(s) ': ' ...
                        int2str(spin_system.bas.nstates(s)) ' states.']);
+
 end
 
 % Prefix sums address the direct-sum blocks and their unit coordinates
@@ -248,56 +274,18 @@ spin_system.bas.basis_hash=md5_hash({spin_system.bas.basis,...
 
 end
 
-% Consistency enforcement
-function grumble(spin_system,bas)
-if ~isstruct(bas)||~isscalar(bas)
-    error('bas must be a scalar structure.');
-end
-if isfield(bas,'basis')&&~iscell(bas.basis)
-    error('Spinach:basis:retiredGlobalBasis',...
-          'the global bas.basis matrix is retired; use bas.basis{n} and bas.offsets from basis().');
-end
-if isfield(bas,'irrep')
-    error('Spinach:basis:retiredIrrep',...
-          'bas.irrep is retired; use bas.sym_fact(n).irr_projectors and irr_dimensions.');
-end
-if ~isfield(bas,'formalism')||~ischar(bas.formalism)||...
-   ~ismember(bas.formalism,{'sphten-liouv','zeeman-hilb','zeeman-liouv','zeeman-wavef'})
-    error('a supported bas.formalism string is required.');
-end
-if strcmp(bas.formalism,'zeeman-wavef')&&~isempty(spin_system.chem.reactions)
-    error('Spinach:basis:wavefunctionChemistry',...
-          'chemical reactions are not supported in zeeman-wavef formalism.');
-end
-fields=setdiff(fieldnames(bas),{'formalism'});
-for n=1:numel(fields)
-    if ~iscell(bas.(fields{n}))||numel(bas.(fields{n}))~=numel(spin_system.chem.parts)
-        error(['bas.' fields{n} ' must be a cell array with one element per chemical substance.']);
-    end
-end
-if isfield(bas,'sym_a1g_only')
-    for n=1:numel(bas.sym_a1g_only)
-        flag=bas.sym_a1g_only{n};
-        if ~(islogical(flag)||isnumeric(flag))||~isscalar(flag)||~ismember(flag,[0 1])
-            error('each bas.sym_a1g_only entry must be a scalar logical flag.');
-        end
-    end
-end
-if sum(cellfun(@numel,spin_system.chem.parts))~=spin_system.comp.nspins
-    error('Spinach:basis:incompletePartition',...
-          'chemical substance parts must include every spin exactly once.');
-end
-if isfield(bas,'space_level')&&isfield(bas,'prox_level')
-    error('specify only one of bas.space_level and bas.prox_level.');
-end
-end
-
 % Build one local spherical-tensor descriptor using subgraph enumeration
 function descriptor=substance_basis(spin_system,bas)
 
 % Find electrons and nuclei
 e_idx=cellfun(@iselectron,spin_system.comp.isotopes);
 n_idx=cellfun(@isnucleus,spin_system.comp.isotopes);
+
+% Get ordered coupling endpoints
+pairs=spin_system.inter.coupling.matrix;
+from=cell2mat(pairs(:,1));
+to=cell2mat(pairs(:,2));
+ns=spin_system.comp.nspins;
 
 % Find bosonic modes
 b_idx=ismember(spin_system.comp.types,{'C','V','T'});
@@ -332,30 +320,16 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
             error('IK-DNP approximation can only handle electrons and nuclei.');
         end
 
-        % Isolate inter-electron interactions
-        ee_couplings=spin_system.inter.coupling.matrix;
-        ee_couplings(:,n_idx)={[]}; 
-        ee_couplings(n_idx,:)={[]};
-
-        % Isolate electron-nuclear interactions
-        en_couplings=spin_system.inter.coupling.matrix;
-        en_couplings(e_idx,e_idx)={[]}; 
-        en_couplings(n_idx,n_idx)={[]};
-        
-        % Isolate inter-nuclear interactions
-        nn_couplings=spin_system.inter.coupling.matrix;
-        nn_couplings(:,e_idx)={[]}; 
-        nn_couplings(e_idx,:)={[]};         
-
-        % Remind the user about the amplitude cut-off
-        report(spin_system,['coupling tensors with norm below ' ...
-                            num2str(spin_system.tols.inter_cutoff) ...
-                            ' Hz will be ignored.']);
-
-        % Generate three types of connectivity graphs (e-e, e-n, n-n)
-        ee_conmatrix=sparse(cellfun(@(x)norm(x,2),ee_couplings)>2*pi*spin_system.tols.inter_cutoff);
-        en_conmatrix=sparse(cellfun(@(x)norm(x,2),en_couplings)>2*pi*spin_system.tols.inter_cutoff);
-        nn_conmatrix=sparse(cellfun(@(x)norm(x,2),nn_couplings)>2*pi*spin_system.tols.inter_cutoff);
+        % Build separate electron-electron, electron-nuclear, and nuclear graphs
+        significant=cellfun(@(x)norm(x,2),pairs(:,3))>2*pi*spin_system.tols.inter_cutoff;
+        graph=sparse(from,to,significant,ns,ns);
+        ee_conmatrix=graph;
+        ee_conmatrix(n_idx,:)=0;
+        ee_conmatrix(:,n_idx)=0;
+        nn_conmatrix=graph;
+        nn_conmatrix(e_idx,:)=0;
+        nn_conmatrix(:,e_idx)=0;
+        en_conmatrix=graph-ee_conmatrix-nn_conmatrix;
 
         % Make sure each spin is connected to itself
         ee_conmatrix=ee_conmatrix|speye(size(ee_conmatrix));
@@ -371,6 +345,8 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
 
     % Coupling tensor norm for the connectivity analysis
     if ismember(spin_system.bas.approximation,{'IK-1','IK-2','IK-SBS'})
+
+        % Select the requested coupling measure
         switch bas.connectivity
 
             case 'scalar_couplings'
@@ -381,7 +357,7 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
                 % Norm of the isotropic part of an interaction tensor
                 tensor_norm=@(x)abs(trace(x)/3);
 
-            case 'full_tensors'
+            otherwise
 
                 % Update the user
                 report(spin_system,'full coupling tensors will be used to build the coupling graph.');
@@ -390,29 +366,31 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
                 tensor_norm=@(x)norm(x,2);
 
         end
+
     end
 
     % Run connectivity analysis for IK-1,2 basis sets
     if ismember(spin_system.bas.approximation,{'IK-1','IK-2'})
 
         % Build the spin-spin coupling graph connectivity matrix
-        inter_norm=cellfun(tensor_norm,spin_system.inter.coupling.matrix);
-        spin_system.inter.conmatrix=sparse(inter_norm>2*pi*spin_system.tols.inter_cutoff);
+        inter_norm=cellfun(tensor_norm,pairs(:,3));
+        spin_system.inter.conmatrix=sparse(from,to,inter_norm>2*pi*spin_system.tols.inter_cutoff,ns,ns);
 
         % Make sure each spin is connected and proximate to itself
         spin_system.inter.conmatrix=spin_system.inter.conmatrix|speye(size(spin_system.inter.conmatrix));
-        spin_system.inter.proxmatrix=spin_system.inter.proxmatrix|speye(size(spin_system.inter.proxmatrix));
+        prox=spin_system.inter.proximity;
+        proxmatrix=sparse(cell2mat(prox(:,1)),cell2mat(prox(:,2)),true,ns,ns)|speye(ns);
 
         % Make sure connectivity and proximity are reciprocal
         spin_system.inter.conmatrix=spin_system.inter.conmatrix|transpose(spin_system.inter.conmatrix);
-        spin_system.inter.proxmatrix=spin_system.inter.proxmatrix|transpose(spin_system.inter.proxmatrix);
+        proxmatrix=proxmatrix|transpose(proxmatrix);
 
         % Issue a report to the user
         report(spin_system,['connectivity matrix density ' num2str(100*nnz(spin_system.inter.conmatrix)/numel(spin_system.inter.conmatrix)) '%']);
-        report(spin_system,['proximity matrix density ' num2str(100*nnz(spin_system.inter.proxmatrix)/numel(spin_system.inter.proxmatrix)) '%']);
+        report(spin_system,['proximity matrix density ' num2str(100*nnz(proxmatrix)/numel(proxmatrix)) '%']);
 
         % Determine the number of independent subsystems
-        n_subsystems=max(scomponents(spin_system.inter.conmatrix|spin_system.inter.proxmatrix));
+        n_subsystems=max(scomponents(spin_system.inter.conmatrix|proxmatrix));
 
         % Print a notice to the user
         if n_subsystems>1
@@ -430,8 +408,8 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
         end
 
         % Build the spin-spin coupling graph connectivity matrix
-        inter_norm=cellfun(tensor_norm,spin_system.inter.coupling.matrix);
-        spin_system.inter.conmatrix=sparse(inter_norm>2*pi*spin_system.tols.inter_cutoff);
+        inter_norm=cellfun(tensor_norm,pairs(:,3));
+        spin_system.inter.conmatrix=sparse(from,to,inter_norm>2*pi*spin_system.tols.inter_cutoff,ns,ns);
 
         % Bosonic mode connectivity
         if isfield(spin_system.inter,'modes')
@@ -439,57 +417,47 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
             % Pairwise bosonic interaction fields list
             chan_flds={'exchange','dispersive','kerr','longitudinal'};
 
-            % Largest pairwise coupling norm between modes and between modes and spins
-            mode_norm=zeros(spin_system.comp.nspins);
+            % Connect retained scalar interactions above the basis cut-off
+            mode_conmat=sparse(spin_system.comp.nspins,spin_system.comp.nspins);
             for n=1:numel(chan_flds)
-                mode_norm=max(mode_norm,cellfun(@(x)norm(x,2),spin_system.inter.modes.(chan_flds{n})));
+                pairs=spin_system.inter.modes.(chan_flds{n});
+                pairs=pairs(abs(cell2mat(pairs(:,3)))>2*pi*spin_system.tols.inter_cutoff,:);
+                mode_conmat=mode_conmat|sparse(cell2mat(pairs(:,1)),cell2mat(pairs(:,2)),true,...
+                                              spin_system.comp.nspins,spin_system.comp.nspins);
             end
 
-            % Build the mode connectivity matrix
-            mode_conmat=mode_norm>2*pi*spin_system.tols.inter_cutoff;
+            % Link every modulated spin block to its pair of modes
+            mod_flds={'coupling_mod','zeeman_mod'};
+            for f=1:numel(mod_flds)
 
-            % Over coupling tensor derivatives with respect to mode coordinates
-            [m1,m2]=find(~cellfun(@isempty,spin_system.inter.modes.coupling_mod));
-            for n=1:numel(m1)
+                % Get mode pairs for this modulation channel
+                pairs=spin_system.inter.modes.(mod_flds{f});
+                for n=1:size(pairs,1)
 
-                % Over derivative orders
-                derivs=spin_system.inter.modes.coupling_mod{m1(n),m2(n)};
-                for m=1:numel(derivs)
+                    % Read the derivatives for this pair of modes
+                    [m1,m2,derivs]=pairs{n,:};
+                    for m=1:numel(derivs)
 
-                    % Skip empty derivative orders
-                    if isempty(derivs{m}), continue; end
+                        % Skip absent derivatives
+                        if isempty(derivs{m}), continue; end
 
-                    % Spin pairs whose coupling derivative is above the cut-off
-                    [p,q]=find(cellfun(tensor_norm,derivs{m})>2*pi*spin_system.tols.inter_cutoff);
+                        % Select spin targets above the basis cut-off
+                        if f==1
+                            blocks=derivs{m};
+                            keep=cellfun(tensor_norm,blocks(:,3))>2*pi*spin_system.tols.inter_cutoff;
+                            targets=cell2mat(blocks(keep,1:2));
+                        else
+                            keep=cellfun(@(x)norm(x,2),derivs{m})>2*pi*spin_system.tols.inter_cutoff;
+                            targets=find(keep)';
+                        end
+                        if isempty(targets), continue; end
 
-                    % Connect the modes and the spin pair
-                    for k=1:numel(p)
-                        particles=[m1(n) m2(n) p(k) q(k)];
-                        mode_conmat(particles,particles)=true;
-                    end
+                        % A common derivative connects all incident particles
+                        particles=[repmat([m1 m2],size(targets,1),1) targets];
+                        labels=repmat((1:size(targets,1))',1,size(particles,2));
+                        incident=sparse(particles(:),labels(:),1,spin_system.comp.nspins,size(targets,1));
+                        mode_conmat=mode_conmat|(incident*incident');
 
-                end
-
-            end
-
-            % Over effective field derivatives with respect to mode coordinates
-            [m1,m2]=find(~cellfun(@isempty,spin_system.inter.modes.zeeman_mod));
-            for n=1:numel(m1)
-
-                % Over derivative orders
-                derivs=spin_system.inter.modes.zeeman_mod{m1(n),m2(n)};
-                for m=1:numel(derivs)
-
-                    % Skip empty derivative orders
-                    if isempty(derivs{m}), continue; end
-
-                    % Spins whose field derivative is above the cut-off
-                    p=find(cellfun(@(x)norm(x,2),derivs{m})>2*pi*spin_system.tols.inter_cutoff);
-
-                    % Connect the modes and the spin
-                    for k=1:numel(p)
-                        particles=[m1(n) m2(n) p(k)];
-                        mode_conmat(particles,particles)=true;
                     end
 
                 end
@@ -497,7 +465,7 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
             end
 
             % Merge spin and bosonic mode connectivity matrices
-            spin_system.inter.conmatrix=spin_system.inter.conmatrix|sparse(mode_conmat);
+            spin_system.inter.conmatrix=spin_system.inter.conmatrix|mode_conmat;
 
             % Update the user
             report(spin_system,'bosonic mode couplings above the cut-off added to the coupling graph.');
@@ -542,7 +510,11 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
 
     % Apply longitudinal filters
     if isfield(bas,'longitudinal')
+
+        % Process each substance separately
         for s=1:nsubst
+
+            % Resolve each longitudinal selection
             for k=1:numel(bas.longitudinal{s})
 
                 % Find the specified spins within the current substance
@@ -566,7 +538,9 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
                 end
 
             end
+
         end
+
     end
 
     % Compute subspace dimensions for individual spins
@@ -623,7 +597,7 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
             report(spin_system,['    ' num2str(size(coupling_subgraphs,1)) ' subgraphs generated from coupling data.']);
 
             % Run proximity analysis
-            proximity_subgraphs=dfpt(spin_system.inter.proxmatrix(spins_in_subst,spins_in_subst),prox_level);
+            proximity_subgraphs=dfpt(proxmatrix(spins_in_subst,spins_in_subst),prox_level);
             report(spin_system,['    ' num2str(size(proximity_subgraphs,1)) ' subgraphs generated from proximity data.']);
 
         case 'IK-2'
@@ -636,7 +610,7 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
             report(spin_system,['    ' num2str(size(coupling_subgraphs,1)) ' subgraphs generated from coupling data.']);
 
             % Run proximity analysis
-            proximity_subgraphs=dfpt(spin_system.inter.proxmatrix(spins_in_subst,spins_in_subst),prox_level);
+            proximity_subgraphs=dfpt(proxmatrix(spins_in_subst,spins_in_subst),prox_level);
             report(spin_system,['    ' num2str(size(proximity_subgraphs,1)) ' subgraphs generated from proximity data.']);
 
         case 'IK-DNP'
@@ -727,7 +701,11 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
     % Resolve zero-quantum filter spins for each substance
     zq_spins=false(nsubst,spin_system.comp.nspins);
     if isfield(bas,'zero_quantum')
+
+        % Process each substance separately
         for s=1:nsubst
+
+            % Resolve each zero-quantum selection
             for k=1:numel(bas.zero_quantum{s})
 
                 % Find the specified spins within the current substance
@@ -748,10 +726,14 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
                 zq_spins(s,spins_in_question)=true();
 
             end
+
+            % Report the selected spins
             if any(zq_spins(s,:))
                 report(spin_system,['keeping only the zero-quantum states on spins ' num2str(find(zq_spins(s,:))) '...']);
             end
+
         end
+
     end
 
     % Balance the subgraph list
@@ -791,9 +773,12 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
 
         % Apply coherence order filter, always keeping the unit state
         if isfield(bas,'projections')&&(~isempty(bas.projections{1}))
+
+            % Select states by total coherence order
             [~,M]=lin2lm(local_basis_spec);
             state_mask=ismember(sum(M,2),bas.projections{1});
             state_mask(1)=true(); local_basis_spec=local_basis_spec(state_mask,:);
+
         end
 
         % Apply zero-quantum filter over the specified spins of the substance
@@ -891,7 +876,6 @@ elseif ~ismember(bas.formalism,{'zeeman-hilb','zeeman-liouv',...
 end
 
 if strcmp(bas.formalism,'zeeman-hilb')
-
     if ~isfield(bas,'approximation')
         error('approximation level must be specified in bas.approximation for zeeman-hilb formalism.');
     elseif ~ischar(bas.approximation)
@@ -899,11 +883,9 @@ if strcmp(bas.formalism,'zeeman-hilb')
     elseif ~ismember(bas.approximation,{'none'})
         error('bas.approximation should be set to ''none'' in zeeman-hilb formalism.');
     end
-
 end
 
 if strcmp(bas.formalism,'zeeman-liouv')
-
     if ~isfield(bas,'approximation')
         error('approximation level must be specified in bas.approximation for zeeman-liouv formalism.');
     elseif ~ischar(bas.approximation)
@@ -911,11 +893,11 @@ if strcmp(bas.formalism,'zeeman-liouv')
     elseif ~ismember(bas.approximation,{'none'})
         error('bas.approximation should be set to ''none'' in zeeman-liouv formalism.');
     end
-
 end
 
 if strcmp(bas.formalism,'sphten-liouv')
 
+    % Check the spherical tensor approximation
     if ~isfield(bas,'approximation')
         error('approximation level must be specified in bas.approximation for sphten-liouv formalism.');
     elseif ~ischar(bas.approximation)
@@ -950,13 +932,19 @@ if strcmp(bas.formalism,'sphten-liouv')
         end
     end
     if strcmp(bas.approximation,'IK-DNP')
+
+        % Check the three DNP correlation orders
         if (~isnumeric(bas.inter_level))||(numel(bas.inter_level)~=3)||...
            any(mod(bas.inter_level,1)~=0,'all')||any(bas.inter_level<1,'all')
             error('bas.inter_level must be a vector with three positive integers.');
         end
+
+        % Count electrons, nuclei, and all spins
         n_electrons=nnz(cellfun(@iselectron,spin_system.comp.isotopes));
         n_nuclei=nnz(cellfun(@isnucleus,spin_system.comp.isotopes));
         n_spins=numel(spin_system.comp.isotopes);
+
+        % Bound each order by the corresponding spin count
         if bas.inter_level(1)>n_electrons
             error('bas.inter_level(1) cannot exceed the number of electrons in the system.');
         end
@@ -966,14 +954,22 @@ if strcmp(bas.formalism,'sphten-liouv')
         if bas.inter_level(3)>n_nuclei
             error('bas.inter_level(3) cannot exceed the number of nuclei in the system.');
         end
+
     end
+
     if strcmp(bas.approximation,'IK-SBS')
+
+        % Check the three spin-boson correlation orders
         if (~isnumeric(bas.inter_level))||(numel(bas.inter_level)~=3)||...
            any(mod(bas.inter_level,1)~=0,'all')||any(bas.inter_level<1,'all')
             error('bas.inter_level must be a vector with three positive integers.');
         end
+
+        % Count bosonic modes and spins
         mode_mask=ismember(spin_system.comp.types,{'C','V','T'});
         n_modes=nnz(mode_mask); n_spins=nnz((~mode_mask)&(spin_system.comp.mults>1));
+
+        % Bound each order by the corresponding particle count
         if bas.inter_level(1)>n_modes
             error('bas.inter_level(1) cannot exceed the number of bosonic modes in the system.');
         end
@@ -983,6 +979,7 @@ if strcmp(bas.formalism,'sphten-liouv')
         if bas.inter_level(3)>n_spins
             error('bas.inter_level(3) cannot exceed the number of spins in the system.');
         end
+
     end
 
     if ismember(bas.approximation,{'IK-1','IK-2'})&&(~isfield(bas,'prox_level'))
@@ -1109,6 +1106,50 @@ end
 
 end
 
+% Consistency enforcement
+function grumble(spin_system,bas)
+if ~isstruct(bas)||~isscalar(bas)
+    error('bas must be a scalar structure.');
+end
+if isfield(bas,'basis')&&~iscell(bas.basis)
+    error('Spinach:basis:retiredGlobalBasis',...
+          'the global bas.basis matrix is retired; use bas.basis{n} and bas.offsets from basis().');
+end
+if isfield(bas,'irrep')
+    error('Spinach:basis:retiredIrrep',...
+          'bas.irrep is retired; use bas.sym_fact(n).irr_projectors and irr_dimensions.');
+end
+if ~isfield(bas,'formalism')||~ischar(bas.formalism)||...
+   ~ismember(bas.formalism,{'sphten-liouv','zeeman-hilb','zeeman-liouv','zeeman-wavef'})
+    error('a supported bas.formalism string is required.');
+end
+if strcmp(bas.formalism,'zeeman-wavef')&&~isempty(spin_system.chem.reactions)
+    error('Spinach:basis:wavefunctionChemistry',...
+          'chemical reactions are not supported in zeeman-wavef formalism.');
+end
+fields=setdiff(fieldnames(bas),{'formalism'});
+for n=1:numel(fields)
+    if ~iscell(bas.(fields{n}))||numel(bas.(fields{n}))~=numel(spin_system.chem.parts)
+        error(['bas.' fields{n} ' must be a cell array with one element per chemical substance.']);
+    end
+end
+if isfield(bas,'sym_a1g_only')
+    for n=1:numel(bas.sym_a1g_only)
+        flag=bas.sym_a1g_only{n};
+        if ~(islogical(flag)||isnumeric(flag))||~isscalar(flag)||~ismember(flag,[0 1])
+            error('each bas.sym_a1g_only entry must be a scalar logical flag.');
+        end
+    end
+end
+if sum(cellfun(@numel,spin_system.chem.parts))~=spin_system.comp.nspins
+    error('Spinach:basis:incompletePartition',...
+          'chemical substance parts must include every spin exactly once.');
+end
+if isfield(bas,'space_level')&&isfield(bas,'prox_level')
+    error('specify only one of bas.space_level and bas.prox_level.');
+end
+end
+
 % In 1969, Robert Rathbun Wilson, the US physicist who headed Fermilab, the world's
 % highest-energy particle accelerator laboratory, addressed the Congressional Joint
 % Committee on Atomic Energy. Rhode Island Senator John Pastore asked Wilson to spell
@@ -1118,5 +1159,4 @@ end
 % make it worth defending".
 %
 % http://www.theregister.co.uk/2009/02/09/woudhuysen_energise_1/
-
 

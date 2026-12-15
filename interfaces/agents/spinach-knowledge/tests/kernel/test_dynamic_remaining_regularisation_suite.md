@@ -17,7 +17,7 @@ Three checks are performed:
    - `err_tikh` equals 1, the residual error at `x=1` being `(1-2)^2`;
    - `reg_tikh` equals 1, the regularisation signal at `x=1` being `x^2`.
 
-3. **L1 sparsity targeting on an identity sensing matrix.** With `A=eye(3)` and `y=[2;0;0]`, the test calls `[x_l1,err_l1,reg_l1]=tikhol1n(A,y,1)` and asserts via `test_true` that `nnz(abs(x_l1)>1e-8)==1 && x_l1(1)>0` (identity data with one non-zero target should keep only the populated component) and that `err_l1` and `reg_l1` are finite with `err_l1>=0` and `reg_l1>0` (finite non-negative error and positive L1 regularisation metrics).
+3. **L1 sparsity targeting on an identity sensing matrix.** With `A=eye(3)` and `y=[2;0;0]`, the test calls `[x_l1,err_l1,reg_l1]=tikhol1n(A,y,1)` and asserts via `test_true` that `nnz(abs(x_l1)>1e-8)==1 && x_l1(1)>0` (identity data with one non-zero target should keep only the populated component) and that `err_l1` and `reg_l1` are finite with `err_l1>=0` and `reg_l1>0` (finite non-negative error and positive L1 regularisation metrics). The reported L1 penalty must equal the sum of absolute solution components.
 
 ## Inputs and outputs
 

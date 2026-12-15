@@ -118,7 +118,7 @@ rho_stack_sin_m=step(spin_system,Cy,rho_stack_sin_m,pi/2);
 rho_stack_cos=rho_stack_cos_p-rho_stack_cos_m;
 rho_stack_sin=rho_stack_sin_p-rho_stack_sin_m;
 
-% Decouple protons
+% Decouple the F1 isotope
 [L,rho_stack_cos]=decouple(spin_system,L,rho_stack_cos,parameters.spins(1));
 [L,rho_stack_sin]=decouple(spin_system,L,rho_stack_sin,parameters.spins(1));
 

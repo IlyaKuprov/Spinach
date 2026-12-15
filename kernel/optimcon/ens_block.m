@@ -18,10 +18,10 @@
 %   control      - live client-side control structure
 %
 %   block        - index of the case block, into the cell array
-%                  spin_system.control.worker_cases
+%                  control.worker_cases (active rows in the packed catalogue)
 %
-%   waveform     - control coefficients for each control opera-
-%                  tor, [ncontrols x nsteps], rad/s
+%   waveform     - normalised input control coefficients,
+%                  [ncontrols x nsteps]
 %
 %   n_outputs    - number of outputs requested from ensemble.m,
 %                  2 for the fidelity, 3 for the gradient, 4 for
@@ -32,16 +32,16 @@
 %   traj         - cell array of trajectory structures, one per
 %                  case of the block in block order; when the
 %                  control.traj_opts contains 'average', one
-%                  structure holding the sum over the block, or
+%                  structure holding the weighted sum, or
 %                  an empty cell for an empty block
 %
 %   fid          - [1 x n_block] array of case fidelities
 %
-%   grad         - sum of the case gradients over the block, a
+%   grad         - weighted sum of block case gradients, a
 %                  [ncontrols*nsteps x 1] column, empty unless
 %                  n_outputs>2
 %
-%   hess         - sum of the case Hessians over the block, a
+%   hess         - weighted sum of block case Hessians, a
 %                  [(ncontrols*nsteps)^2 x 1] column, empty un-
 %                  less n_outputs>3
 %
@@ -77,7 +77,7 @@ switch spin_system.bas.formalism
 end
 
 % Cases of this block, waveform dimensions, and offset ensemble size
-my_cases=frozen.worker_cases{block}; n_mine=numel(my_cases); catalog=control.catalog;
+my_cases=control.worker_cases{block}; n_mine=numel(my_cases); catalog=control.catalog;
 ncont=size(waveform,1); nsteps=size(waveform,2); off_ens_sizes=cellfun(@numel,control.offsets);
 
 % Preallocate block outputs, derivative buffers only when requested
@@ -100,10 +100,15 @@ for m=1:n_mine
     % Phase cycle: a rotation of each control channel and phases on the states
     R=eye(ncont);
     if ~isempty(control.phase_cycle)
+
+        % Apply the boundary phases to the states
         phi=control.phase_cycle(n_phi,:);
         rho_init=exp(1i*phi(1))*rho_init; rho_targ=exp(1i*phi(end))*rho_targ;
+
+        % Rotate each quadrature pair by its channel phase
         R=kron(diag(cos(phi(2:end-1))),eye(2))+kron(diag(sin(phi(2:end-1))),[0 -1; 1 0]);
         local_waveform=R*local_waveform;
+
     end
 
     % Add offset terms, first channel index fastest (user specifies offsets in Hz)
@@ -130,12 +135,17 @@ for m=1:n_mine
 
     % Skip physical derivatives only where no unfrozen input can reach
     if (n_outputs>2)&&any(freeze(:))
+
+        % Propagate the free coordinates through the distortion Jacobian
         free_map=kron(speye(nsteps),sparse(R));
         free_map=free_map(:,~freeze(:));
         influence=J*free_map; terms=sum(J~=0,2);
+
+        % Ignore sensitivities below the round-off bound
         roundoff=(2*eps*terms)./(1-2*eps*terms);
         spin_system.control.freeze=reshape(~any(abs(influence)>...
                 roundoff.*(abs(J)*abs(free_map)),2),ncont,nsteps);
+
     end
 
     % Fidelity, trajectory, and derivatives
@@ -146,13 +156,13 @@ for m=1:n_mine
     % Gradient through the Jacobian, the phase cycle, and the power level
     if n_outputs>2
         grad_n=R'*reshape(J'*outputs{3}(:),ncont,nsteps);
-        grad=grad+power_lvl*grad_n(:);
+        grad=grad+control.ens_weights(n)*(power_lvl*grad_n(:));
     end
 
     % Hessian through the phase cycle and the power level
     if n_outputs>3
         K=kron(speye(nsteps),sparse(R')); hess_n=K*outputs{4}*K';
-        hess=hess+power_lvl^2*hess_n(:);
+        hess=hess+control.ens_weights(n)*(power_lvl^2*hess_n(:));
     end
 
 end
@@ -160,15 +170,18 @@ end
 % Freeze input derivatives after all physical-coordinate transformations
 if n_outputs>2, grad(freeze(:))=0; end
 if n_outputs>3
+
+    % Zero the rows and columns of frozen coordinates
     hess=reshape(hess,ncont*nsteps,ncont*nsteps);
     hess(freeze(:),:)=0; hess(:,freeze(:))=0; hess=hess(:);
+
 end
 
 % Collapse a non-empty block into one trajectory sum when only the average is needed
 if ismember('average',control.traj_opts)&&(n_mine>0)
-    traj_sum=traj{1}.forward;
+    traj_sum=control.ens_weights(my_cases(1))*traj{1}.forward;
     for m=2:n_mine
-        traj_sum=traj_sum+traj{m}.forward;
+        traj_sum=traj_sum+control.ens_weights(my_cases(m))*traj{m}.forward;
     end
     traj={struct('forward',{traj_sum})};
 end
@@ -177,17 +190,17 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,drifts,control,block,waveform,n_outputs)
-if (~isfield(spin_system,'control'))||(~isfield(spin_system.control,'worker_cases'))
+if (~isfield(spin_system,'control'))||(~isfield(spin_system.control,'operators'))
     error('spin_system must be the frozen problem published by optimcon().');
 end
-if (~isstruct(control))||(~isfield(control,'catalog'))
+if (~isstruct(control))||(~all(isfield(control,{'catalog','worker_cases','ens_weights'})))
     error('control must be the live control structure from ensemble().');
 end
 if (~isnumeric(block))||(~isscalar(block))||(mod(block,1)~=0)||...
-   (block<1)||(block>numel(spin_system.control.worker_cases))
+   (block<1)||(block>numel(control.worker_cases))
     error('block must be a positive integer not exceeding the number of case blocks.');
 end
-needed=unique(control.catalog(spin_system.control.worker_cases{block},2));
+needed=unique(control.catalog(control.worker_cases{block},2));
 if (~iscell(drifts))||(numel(drifts)<max([needed; 0]))||...
    (~all(cellfun(@(d)iscell(d)&&(~isempty(d))&&isequal(size(d{1}),size(spin_system.control.operators{1})),drifts(needed))))
     error('drifts must hold, at every index used by the cases of this block, a cell array of generators of the same size as the control operators.');

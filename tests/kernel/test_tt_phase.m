@@ -24,12 +24,16 @@ max_error=0; reduced_cases=0;
 
 % Exercise independent complex cores and ranks across two sweep lengths
 for ncores=2:3
+
+    % Generate complex tensor cores for each product term
     cores=cell(ncores,3);
     for k=1:numel(cores)
         core=randn(2)+1i*randn(2);
         cores{k}=core/norm(core,'fro');
     end
     for nranks=1:3
+
+        % Select the weights for the requested tensor rank
         if nranks==1
             weights=1;
         elseif nranks==2
@@ -43,7 +47,11 @@ for ncores=2:3
         exact=pack(ttclass(weights,cores(:,1:nranks),zeros(1,nranks)));
         reference=full(P);
         for scale=[0.2 7]
+
+            % Check shrinkage at each complex phase
             for phase=phases
+
+                % Compare the rounded tensor with the scaled reference
                 Q=(scale*phase)*P;
                 rounded=shrink(Q);
                 expected=(scale*phase)*reference;
@@ -67,9 +75,13 @@ for ncores=2:3
                 assert(all(exact_round.ranks==exact.ranks));
                 result=test_close(result,['zero tolerance: ' label],full(exact_round),...
                                   expected,roundoff,0,'zero tolerance permits only numerical roundoff');
+
             end
+
         end
+
     end
+
 end
 
 % Preserve the public compressor zero-coefficient escape at both tolerances
@@ -95,5 +107,4 @@ fprintf('TT_PHASE max_error=%.15g reduced_cases=%d spin_error=%.15g\n',...
         max_error,reduced_cases,norm(observed-expected,'fro'));
 
 end
-
 

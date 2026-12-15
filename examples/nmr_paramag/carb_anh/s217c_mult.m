@@ -1,4 +1,4 @@
-% Multipolar fit for the S217C dataset mutant dataset for human carbonic anhydrase
+% Multipolar fit for the S217C mutant dataset for human carbonic anhydrase
 % II. The system and the method are described in:
 %
 %                   http://dx.doi.org/10.1039/c6sc03736d
@@ -30,7 +30,7 @@ kxlabel('Experimental PCS, ppm'); kylabel('Predicted PCS, ppm');
 xlim([min([expt_pcs; pred_pcs]) max([expt_pcs; pred_pcs])]);
 ylim([min([expt_pcs; pred_pcs]) max([expt_pcs; pred_pcs])]);
 
-% Report and save the parameters
+% Report the parameters
 disp('Susceptibility tensor:'); disp(chi);
 disp('Magnetic multipole centre location:'); disp(mxyz);
 

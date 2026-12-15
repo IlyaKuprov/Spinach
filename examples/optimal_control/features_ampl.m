@@ -3,7 +3,7 @@
 % the phase is optimised using LBFGS GRAPE algorithm with a penal-
 % ty on the second derivative norm to encourage smoothness.
 %
-% In a set of 100 equspaced signals, the central 60 spins are set
+% In a set of 100 equispaced signals, the central 60 spins are set
 % up for maximum excitation; there are no constraints on the dyna-
 % mics of the 20 spins on either side of the interval.
 %
@@ -17,14 +17,12 @@ function features_ampl()
 % Set the magnetic field
 sys.magnet=14.1;
 
-% 100 non-interacting spins at equal intervals 
-% within the plus/minus 160 ppm range
+% Space 100 non-interacting spins evenly from -160 to +160 ppm
 n_spins=100; sys.isotopes=cell(n_spins,1);
 for n=1:n_spins, sys.isotopes{n}='13C'; end
 inter.zeeman.scalar=num2cell(linspace(-160,160,n_spins));
 
-% Select a basis set - IK-2 keeps complete basis on each 
-% spin in this case, but ignores multi-spin orders
+% IK-2 retains the full basis for each spin but omits multi-spin orders
 bas.formalism='sphten-liouv';
 bas.approximation={'IK-2'};
 bas.prox_level={1};

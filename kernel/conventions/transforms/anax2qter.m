@@ -24,7 +24,7 @@ function q=anax2qter(rot_axis,rot_angle)
 % Check consistency
 grumble(rot_axis,rot_angle);
 
-% Normalize the axis vector
+% Normalise the axis vector
 rot_axis=rot_axis/norm(rot_axis,2);
 
 % Compute the quaternion

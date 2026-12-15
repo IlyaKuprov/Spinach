@@ -30,6 +30,8 @@ raw_errors=zeros(1,numel(fixtures));
 final_errors=raw_errors;
 bounds=raw_errors;
 for f=1:numel(fixtures)
+
+    % Read the bath dimensions for this PyCCE case
     fixture=fixtures(f);
     nb=numel(fixture.bath.N);
 
@@ -39,6 +41,9 @@ for f=1:numel(fixtures)
     sys.output='hush';
     sys.disable={'hygiene'};
     sys.parallel={'local',1};
+    sys.tols.cce_atol=1e-5;
+    sys.tols.cce_rtol=1e-5;
+    sys.tols.cce_mem=2^29;
     inter.zeeman.matrix=repmat({zeros(3)},1,nb+1);
     inter.coupling.matrix=cell(nb+1);
     spin_system=create(sys,inter);
@@ -48,27 +53,38 @@ for f=1:numel(fixtures)
     spin_system.inter.zeeman.matrix{1}(3,:)=-fixture.central.gyro*field*1000;
     D=fixture.central.D;
     E=fixture.central.E;
-    spin_system.inter.coupling.matrix{1,1}=2*pi*1000*diag([-D/3+E -D/3-E 2*D/3]);
+    spin_system=cce_test_write(spin_system,[1 1],2*pi*1000*diag([-D/3+E -D/3-E 2*D/3]));
     gyros=zeros(1,nb);
     for j=1:nb
+
+        % Recover the isotope parameters for each bath site
         type=fixture.bath.types.(matlab.lang.makeValidName(fixture.bath.N{j}));
         gyros(j)=type.gyro;
         spin_system.inter.zeeman.matrix{j+1}(3,:)=-type.gyro*field*1000;
-        spin_system.inter.coupling.matrix{1,j+1}=2*pi*1000*squeeze(fixture.bath.A(j,:,:)).';
+        spin_system=cce_test_write(spin_system,[1 j+1],2*pi*1000*squeeze(fixture.bath.A(j,:,:)).');
 
         % Conventional reference CCE explicitly retains only observed Sz coupling
         if strcmp(fixture.compute.method,'cce')
-            spin_system.inter.coupling.matrix{1,j+1}(:,1:2)=0;
+            tensor_value=cce_test_read(spin_system,[1 j+1]);
+            tensor_value(:,1:2)=0;
+            spin_system=cce_test_write(spin_system,[1 j+1],tensor_value);
         end
-        spin_system.inter.coupling.matrix{j+1,j+1}=2*pi*1000*squeeze(fixture.bath.Q(j,:,:)).';
+        spin_system=cce_test_write(spin_system,[j+1 j+1],2*pi*1000*squeeze(fixture.bath.Q(j,:,:)).');
+
     end
     for j=1:nb
+
+        % Enumerate distinct pairs of bath spins
         for k=j+1:nb
+
+            % Construct the dipolar coupling in the fixture units
             r=fixture.bath.xyz(j,:)-fixture.bath.xyz(k,:);
-            distance=norm(r);
+            distance=norm(r,2);
             tensor=1000*1.05457172*gyros(j)*gyros(k)*(eye(3)-3*(r.'*r)/distance^2)/distance^3;
-            spin_system.inter.coupling.matrix{j+1,k+1}=tensor.';
+            spin_system=cce_test_write(spin_system,[j+1 k+1],tensor.');
+
         end
+
     end
 
     % Resolve the exact observed-state and selective logical-pulse convention
@@ -85,11 +101,8 @@ for f=1:numel(fixtures)
     p.cce.order=2;
     p.orientation=[0 0 0];
     p.cce.interaction_cutoff=Inf;
-    p.cce.graph=struct('mode','complete','score','coupling_norm');
     p.cce.meanfield='none';
-    p.cce.bath_state=struct('mode','mixed_product');
     p.times=fixture.times_ms(:).'/1000;
-    p.cce.numerics=struct('atol',1e-5,'rtol',1e-5,'max_memory_bytes',2^29);
     a=fixture.alpha_real+1i*fixture.alpha_imag;
     b=fixture.beta_real+1i*fixture.beta_imag;
     p.rho0=(a+b)*(a+b)'/2;
@@ -101,6 +114,8 @@ for f=1:numel(fixtures)
 
     % Compare the raw traces, not only the final absolute echo envelope
     for j=1:numel(fixture.raw)
+
+        % Match the reference cluster by its sorted site list
         expected=fixture.raw(j);
         sites=sort(expected.sites(:).');
         index=find(arrayfun(@(r)isequal(r.sites,sites),actual.clusters),1)+1;
@@ -115,6 +130,7 @@ for f=1:numel(fixtures)
         bounds(f)=max(bounds(f),bound);
         result=test_true(result,'PyCCE raw subset',discrepancy<=2*bound,...
                          'Two eigensolvers plus exact decimal input serialization bounds.');
+
     end
 
     % Preserve external signal-column labels and the documented phase convention
@@ -128,6 +144,8 @@ for f=1:numel(fixtures)
     records=actual.raw{1};
     records(1).value(:)=1;
     for j=1:numel(fixture.raw)
+
+        % Identify the raw cluster for this reference signal
         expected=fixture.raw(j);
         sites=sort(expected.sites(:).');
         index=find(arrayfun(@(r)isequal(r.sites,sites),actual.clusters),1)+1;
@@ -135,19 +153,20 @@ for f=1:numel(fixtures)
             index=1;
         end
         records(index).value=expected.real+1i*convention*expected.imag;
+
     end
     for j=1:numel(records)
         records(j).abs_error_bound(:)=0;
     end
-    reduction=struct('method',fixture.compute.method,'order',p.cce.order,...
-                     'numerics',p.cce.numerics);
+    reduction=struct('method',fixture.compute.method,'order',p.cce.order);
     reduction.quantity='signal';
     reduction.times=p.times;
-    reduced=cce_reduce(records,actual.clusters,reduction);
+    reduced=cce_reduce(spin_system,records,actual.clusters,reduction);
     operations=numel(records)^2*numel(p.times);
     rounding=operations*eps/(1-operations*eps);
     result=test_close(result,'PyCCE reduction only',reduced.value,reference,...
                       rounding,rounding,'Same raw traces, independently compiled subset powers.');
+
 end
 metrics.raw_errors=raw_errors;
 metrics.final_errors=final_errors;
@@ -157,5 +176,4 @@ metrics.maximum_raw_bounds=bounds;
 disp(metrics);
 
 end
-
 

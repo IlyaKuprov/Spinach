@@ -1,4 +1,4 @@
-% Normalized Gaussian function in magnetic resonance 
+% Normalised Gaussian function in magnetic resonance
 % notation. Syntax:
 %
 %                 y=gaussfun(x,fwhm)

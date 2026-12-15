@@ -1,5 +1,5 @@
 % 13C{1H} HOESY spectrum of camphor with natural content of 13C isotope. 
-% Coordinates, shielding anisotropies and J-couplings computed with DFT.
+% Coordinates, shielding anisotropies, and J-couplings computed with DFT.
 %
 % Calculation time: minutes
 %
@@ -11,7 +11,7 @@ function hoesy_camphor()
 % Spin system properties (vacuum DFT calculation)
 options.min_j=3.0; options.no_xyz=0;
 [sys,inter]=g2spinach(gparse('../standard_systems/camphor.log'),...
-            {{'H','1H'},{'C','13C'}},[31.5 189.2],options); 
+                      {'H','C'},[31.5 189.2],options);
          
 % Magnet field
 sys.magnet=14.1;

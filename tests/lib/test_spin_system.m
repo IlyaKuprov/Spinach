@@ -18,6 +18,9 @@
 
 function spin_system=test_spin_system(sys,inter,bas)
 
+% Check consistency
+grumble(sys,inter,bas);
+
 % Apply quiet settings used by regression tests
 sys.output='hush';
 if isfield(sys,'disable')
@@ -33,3 +36,17 @@ spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
 end
+
+% Consistency enforcement
+function grumble(sys,inter,bas)
+if ~isstruct(sys)
+    error('sys must be a structure.');
+end
+if ~isstruct(inter)
+    error('inter must be a structure.');
+end
+if ~isstruct(bas)
+    error('bas must be a structure.');
+end
+end
+

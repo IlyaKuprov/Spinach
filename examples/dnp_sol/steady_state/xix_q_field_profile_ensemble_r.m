@@ -72,8 +72,8 @@ for n=1:numel(r)
     parameters.addshift=-13e6;
     parameters.el_offs=offsets;
 
-     % Calculate shot spacing
-    parameters.shot_spacing=204e-6 - 2*parameters.nloops*parameters.pulse_dur;
+    % Calculate shot spacing
+    parameters.shot_spacing=204e-6-2*parameters.nloops*parameters.pulse_dur;
 
     % Run the steady state simulation
     dnp(:,n)=powder(spin_system,@xixdnp_steady,parameters,'esr');

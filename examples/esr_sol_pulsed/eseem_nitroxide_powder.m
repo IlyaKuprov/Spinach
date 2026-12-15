@@ -48,7 +48,7 @@ parameters.grid='rep_2ang_400pts_sph';
 % Simulation
 fid=powder(spin_system,@eseem,parameters,'esr');
 
-% Run apodization
+% Run apodisation
 fid=apodisation(spin_system,mean(fid)-fid,{{'exp',5}});
 
 % Run Fourier transform

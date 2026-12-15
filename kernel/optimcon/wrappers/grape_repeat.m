@@ -29,6 +29,8 @@
 %       mask; independent freezes cannot generally be tied across repeats.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=grape_repeat.m>
 
 function [traj_data,fidelity,grad,hess]=grape_repeat(waveform,spin_system)
 
@@ -48,7 +50,7 @@ switch nargout
         [traj_data,fidelity]=grape_xy(expanded,spin_system);
     case 3
         [traj_data,fidelity,grad]=grape_xy(expanded,spin_system);
-    case 4
+    otherwise
         [traj_data,fidelity,grad,hess]=grape_xy(expanded,spin_system);
 end
 
@@ -100,5 +102,4 @@ if ~isempty(spin_system.control.basis)||~isempty(spin_system.control.freeze)
     error('tied repetition requires explicit samples without a freeze mask.');
 end
 end
-
 

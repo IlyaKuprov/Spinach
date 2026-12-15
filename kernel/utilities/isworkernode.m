@@ -20,9 +20,9 @@
 
 function answer=isworkernode()
 
-    % Undocumented function, c'est la vie
-    answer=parallel.internal.pool.isPoolWorker();
-    
+% Undocumented function, c'est la vie
+answer=parallel.internal.pool.isPoolWorker();
+
 end
 
 % In the beginning the Universe was created. This has 

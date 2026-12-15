@@ -60,4 +60,3 @@ result=test_close(result,'liquid context FID',fid_ctx,fid_ref,1e-12,1e-12,...
 
 end
 
-

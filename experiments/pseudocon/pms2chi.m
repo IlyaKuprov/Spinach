@@ -10,7 +10,7 @@
 %        hfcs   - cell array of 3x3 hyperfine coupling tensors
 %                 in Gauss
 %
-%      shifts   - vector of the observed pseudocontact shifts,
+%      shifts   - vector of the observed paramagnetic shifts,
 %                 excluding the diamagnetic contribution, ppm
 %
 %    isotopes   - cell array of character strings specifying
@@ -41,7 +41,7 @@ function [chi,err]=pms2chi(hfcs,shifts,isotopes)
 % Check consistency
 grumble(hfcs,shifts,isotopes);
 
-% Set minimizer parameters
+% Set minimiser parameters
 options=optimoptions('fminunc','Algorithm','quasi-newton','Display','iter',...
                      'GradObj','off','HessUpdate','bfgs','MaxIter',100,...
                      'MaxFunEvals',Inf,'UseParallel',true);

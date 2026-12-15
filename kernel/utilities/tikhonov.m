@@ -61,13 +61,13 @@ if isempty(H), H=2*real(KtK+lambda*DtD); end
 
     % Tikhonov regularised error signal
     function [tikh,grad]=lsq_err(x,y)
-        
-        % Composite Tikhonov error signal
-        tikh=norm(K*x-y,2)^2+lambda*norm(D*x,2)^2;
 
-        % Gradient only computed if requested
-        if nargout>1, grad=2*real(KtK*x-K'*y+lambda*(DtD*x)); end
-       
+    % Composite Tikhonov error signal
+    tikh=norm(K*x-y,2)^2+lambda*norm(D*x,2)^2;
+
+    % Gradient only computed if requested
+    if nargout>1, grad=2*real(KtK*x-K'*y+lambda*(DtD*x)); end
+
     end
 
 % Optimisation options and bounds

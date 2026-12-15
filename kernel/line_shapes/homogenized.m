@@ -25,6 +25,8 @@
 % feedback. See https://doi.org/10.1126/science.272.5258.92.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=homogenized.m>
 
 function [fid,sq]=homogenized(t1,t2,solute,solvent,linewidth,ramp,aperture,...
                               distance,tau_d,beta,echo)
@@ -76,5 +78,4 @@ if any([aperture distance tau_d]<=0)||...
     error('lengths and dipolar time must be positive; echo time and linewidth must be nonnegative.');
 end
 end
-
 

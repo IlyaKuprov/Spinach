@@ -3,8 +3,11 @@
 %
 %             [answer,diagnostics]=cce_sip_small()
 %
-% Returns the normalised complex signal column in answer and the calculation
-% diagnostics structure in diagnostics, with one entry per time point.
+% Outputs:
+%
+%    answer      - normalised complex signal column
+%
+%    diagnostics - calculation diagnostics structure with one entry per time point
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -31,7 +34,7 @@ for n=2:3
 
     % Hydrogenic envelope and six-valley interference, illustrative scale
     position=inter.coordinates{n};
-    contact=2e5*exp(-2*norm(position)/radius)*...
+    contact=2e5*exp(-2*norm(position,2)/radius)*...
             (sum(cos(valley_wavevector*position))/3)^2;
 
     % Retain observed Sz only for the explicitly projected donor model
@@ -59,5 +62,4 @@ spin_system=create(sys,inter);
 [answer,diagnostics]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
 
 end
-
 

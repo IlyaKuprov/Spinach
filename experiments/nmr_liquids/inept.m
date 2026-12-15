@@ -60,7 +60,7 @@ Cy=operator(spin_system,'Ly',parameters.spins{1});
 Hx=operator(spin_system,'Lx',parameters.spins{2});
 Hy=operator(spin_system,'Ly',parameters.spins{2});
 
-% 90x pulse on H
+% 90x pulse on the second isotope
 rho=step(spin_system,Hx,rho,pi/2);
 
 % tau evolution
@@ -72,10 +72,10 @@ rho=step(spin_system,Cy+Hy,rho,pi);
 % Second tau evolution
 rho=evolution(spin_system,L,[],rho,tau,1,'final');
 
-% 90x pulse on C
+% 90x pulse on the first isotope
 rho=step(spin_system,Cx,rho,pi/2);
 
-% Split phase 90y pulses on H
+% Split phase 90y pulses on the second isotope
 rho_pos=step(spin_system,Hy,rho,+pi/2);
 rho_neg=step(spin_system,Hy,rho,-pi/2);
 

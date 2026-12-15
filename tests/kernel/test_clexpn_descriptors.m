@@ -58,11 +58,14 @@ indices=reshape(1:24,fliplr([2 3 2 2]));
 indices=permute(indices,[3 1 4 2]);
 indices=indices(:);
 for n=1:numel(labels)
+
+    % Compare the cluster operator with its full-system counterpart
     A=cce_operator(cluster,labels{n},2);
     reference=operator(stock,labels{n},2);
     reference=reference(indices,indices);
     result=test_close(result,['Stock descriptor ' labels{n}],A,reference,1e-14,1e-14,...
-                  'The canonical physical representation must agree with the independent reference.');
+                      'The canonical physical representation must agree with the independent reference.');
+
 end
 rho=cce_state(cluster,{'Lx','Lz'},{3,2});
 reference=state(stock,{'Lx','Lz'},{3,2});
@@ -132,5 +135,4 @@ result=test_true(result,'Unsupported descriptor rejected',rejected,...
                  'Unsupported spin-operator labels cannot silently change meaning.');
 
 end
-
 

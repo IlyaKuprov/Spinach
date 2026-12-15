@@ -18,7 +18,7 @@
 %                     for JEOL, negative for Varian and Bruker
 %                     due to different rotation directions.
 %
-%         .axis     - spinning axis, given as a normalized
+%         .axis     - spinning axis, given as a normalised
 %                     3-element vector
 %
 %         .spins    - a cell array giving the spins that 
@@ -180,7 +180,7 @@ end
 % Rotation operator
 if isfield(parameters,'rate')&&abs(parameters.rate)>0
 
-    % Normalize axis vector
+    % Normalise axis vector
     spinning_axis=parameters.axis/norm(parameters.axis,2);
     
     % Report to the user
@@ -275,32 +275,22 @@ function grumble(spin_system,pulse_sequence,parameters,assumptions)
 if isfield(parameters,'rframes')
     error('numerical rotating frame transformation is not supported by SLE formalism.');
 end
-
-% Spherical grid
 if isfield(parameters,'grid')
     error('spherical integration is a part of the SLE formalism, this parameter is unnecessary.');
 end
-
-% Formalism 
 if ~ismember(spin_system.bas.formalism,{'zeeman-liouv','sphten-liouv'})
     error('this function is only available in Liouville space.');
 end 
-
-% Rotor rank
 if ~isfield(parameters,'max_rank')
     error('parameters.max_rank subfield must be present.');
 elseif (~isnumeric(parameters.max_rank))||(~isreal(parameters.max_rank))||...
        (mod(parameters.max_rank,1)~=0)||(parameters.max_rank<0)
     error('parameters.max_rank must be a positive real integer.');
 end
-
-% Spinning rate
 if isfield(parameters,'rate')&&((~isnumeric(parameters.rate))||(~isreal(parameters.rate))||...
                                 (~isscalar(parameters.rate))||(~isfinite(parameters.rate)))
     error('parameters.rate must be a finite real number.');
 end
-
-% Spinning axis
 if isfield(parameters,'axis')&&((~isnumeric(parameters.axis))||(~isreal(parameters.axis))||...
                                 (~isrow(parameters.axis))||(numel(parameters.axis)~=3)||...
                                 (~all(isfinite(parameters.axis)))||(norm(parameters.axis,2)==0))
@@ -308,8 +298,6 @@ if isfield(parameters,'axis')&&((~isnumeric(parameters.axis))||(~isreal(paramete
 elseif isfield(parameters,'rate')&&(abs(parameters.rate)>0)&&(~isfield(parameters,'axis'))
     error('a non-zero parameters.rate requires parameters.axis to be specified.');
 end
-
-% Check rotational correlation time
 if isfield(parameters,'tau_c')
     if (~isreal(parameters.tau_c))||(~isnumeric(parameters.tau_c))
         error('parameters.tau_c must have real elements.');
@@ -328,7 +316,6 @@ if isfield(parameters,'tau_c')
         end
     end
 end
-
 if isfield(parameters,'add_terms')
     if ~iscell(parameters.add_terms)
         error('parameters.add_terms must be a cell array of two-element cell arrays.');
@@ -352,18 +339,12 @@ if isfield(parameters,'add_terms')
         end
     end
 end
-
-% Pulse sequence
 if ~isa(pulse_sequence,'function_handle')
     error('pulse_sequence argument must be a function handle.');
 end
-
-% Assumptions
 if ~ischar(assumptions)
     error('assumptions argument must be a character string.');
 end
-
-% Active spins
 if ~isfield(parameters,'spins')
     error('working spins must be specified in parameters.spins field.');
 elseif isempty(parameters.spins)
@@ -375,8 +356,6 @@ elseif ~all(cellfun(@ischar,parameters.spins))
 elseif any(~ismember(parameters.spins,spin_system.comp.isotopes))
     error('parameters.spins refers to a spin that is not present in the system.');
 end
-
-% Offsets
 if isempty(parameters.offset)
     error('parameters.offset variable cannot be empty.');
 elseif ~isnumeric(parameters.offset)
@@ -386,14 +365,12 @@ elseif ~isfield(parameters,'spins')
 elseif numel(parameters.offset)~=numel(parameters.spins)
     error('parameters.offset variable must have the same number of elements as parameters.spins.');
 end
-
 if (~iscell(parameters.needs))||any(~cellfun(@ischar,parameters.needs(:)))
     error('parameters.needs must be a cell array of character strings.');
 end
 if any(~ismember(parameters.needs(:),{'iso_eq'}))
     error('parameters.needs may only contain ''iso_eq'' in this context.');
 end
-
 end
 
 % No god and no religion can survive ridicule. No political church, 

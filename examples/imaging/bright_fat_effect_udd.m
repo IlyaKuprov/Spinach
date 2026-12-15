@@ -65,8 +65,8 @@ parameters.deriv={'period',3};
 parameters.rlx_ph={}; parameters.rlx_op={};
 
 % Initial and detection state phantoms
-load('../../etc/phantoms/bright_fat_left.mat','left');  
-load('../../etc/phantoms/bright_fat_right.mat','right'); 
+load(fullfile('..','..','etc','phantoms','bright_fat_left.mat'),'left');
+load(fullfile('..','..','etc','phantoms','bright_fat_right.mat'),'right');
 parameters.rho0_ph={1-left,1-right};
 parameters.rho0_st={state(spin_system,'Lz',[1 2 3]),...
                     state(spin_system,'Lz',[4 5 6])};

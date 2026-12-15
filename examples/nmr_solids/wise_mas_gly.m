@@ -30,7 +30,7 @@ bas.inter_level={3};
 % Ignore interactions below 200 Hz
 sys.tols.inter_cutoff=200;
 
-% Use GPU arithmetic
+% Enable ZTE and greedy algorithms
 sys.enable={'zte','greedy'}; % 'gpu'
 
 % Spinach housekeeping

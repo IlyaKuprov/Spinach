@@ -47,9 +47,7 @@ for n=1:2
     steps=ceil(12*duration/pitch^2);
     density=mode(:);
     for k=1:steps
-
         density=density+(duration/steps)*(rate*density);
-
     end
     errors(n)=norm(density-exp(-1)*mode(:))/norm(mode(:));
     result=test_close(result,'mass balance',sum(density),sum(mode(:)),1e-11,0,...
@@ -72,5 +70,4 @@ result=test_true(result,'sphere refinement',errors(2)<errors(1)&&errors(2)<0.04,
                  sprintf('relative mode errors: %.4g, %.4g',errors));
 
 end
-
 

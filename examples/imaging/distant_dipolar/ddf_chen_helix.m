@@ -79,6 +79,7 @@ for n=1:numel(result.tips)
     parameters.needs={'ddf'};
     for k=1:size(directions,1)
 
+        % Fit the unwrapped phase of the normalised echo
         parameters.direction=directions(k,:);
         signal=imaging(spin_system,@crazed_ddf,parameters);
         result.echo(:,n,k)=signal./reference;
@@ -101,5 +102,4 @@ disp(table(result.tips',result.omega(:,1),result.omega(:,2),...
            'VariableNames',{'tip_deg','axial_rad_s','magic_rad_s'}));
 
 end
-
 

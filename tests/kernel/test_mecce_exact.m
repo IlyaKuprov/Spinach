@@ -64,6 +64,8 @@ pulse=kron(eye(2),kron(expm(-1i*pi*spin.x),eye(2)));
 initial=kron(q.rho0,eye(4)/4);
 pulse_error=0;
 for k=1:numel(q.times)
+
+    % Construct the exact pulsed evolution at this time
     t=q.times(k);
     U=expm(-1i*H*0.6*t)*pulse*expm(-1i*H*0.4*t);
     if t==0
@@ -80,6 +82,7 @@ for k=1:numel(q.times)
                       reshape(opened_pulse(k,:),2,2),reduced,2e-11,2e-11,...
                       'An independent Kronecker pulse embeds the bath generator at physical site two.');
     pulse_error=max(pulse_error,norm(reshape(opened_pulse(k,:),2,2)-reduced,'fro'));
+
 end
 fprintf('Selective ME pulse dense discrepancy %.3g.\n',pulse_error);
 
@@ -212,6 +215,8 @@ pulse_sequence=@hahn_echo;
 echo=clexpn(s,pulse_sequence,p,'labframe');
 pulse=kron(-2i*x,eye(4));
 for k=2:numel(p.times)
+
+    % Apply the pulse between equal intervals of free evolution
     half=expm(G*p.times(k)/2);
     density=reshape(half*rho(:),8,8);
     density=pulse*density*pulse';
@@ -224,6 +229,7 @@ for k=2:numel(p.times)
     end
     result=test_close(result,'Dissipative Hahn reference',reshape(echo(k,:),2,2),reduced,...
                       2e-11,2e-11,'Independent dense Liouville evolution on both sides of the pulse.');
+
 end
 
 % Bound retained master-equation time records independently of Hilbert size
@@ -251,6 +257,8 @@ result=test_true(result,'Direct master output memory preflight',refused,...
 
 % Refuse retained jump caches that exceed a direct evaluator memory budget
 for method={'mecce','megcce'}
+
+    % Set up a first-order expansion with one bath spin
     budget=parameters();
     budget.cce.bath_spins=2;
     budget.cce.order=1;
@@ -286,6 +294,7 @@ for method={'mecce','megcce'}
                      'The growing embedded jump cache must fit alongside Liouvillian construction.');
     fprintf('%s direct jump cache %.0f bytes; cap %.0f; refused %d.\n',...
             method{1},payload,model.tols.cce_mem,refused);
+
 end
 
 % Compare supplied spin configurations in an independent diagonal Ising fixture
@@ -324,22 +333,28 @@ config_schedule=@free_evolution;
 % Check every generalised observable and its explicitly bound initial reference
 maximum=0;
 for method={'gcce','megcce'}
+
+    % Select the generalised expansion and its representation
     config_parameters.cce.approximation='generalized';
     config_system.bas.formalism='zeeman-hilb';
     if strcmp(method{1},'megcce')
         config_system.bas.formalism='zeeman-liouv';
     end
     for quantity={'density','signal','observable'}
+
+        % Specify the output and the corresponding detection operator
         config_parameters.output=quantity{1};
         config_parameters.coil=diag([1 2]);
         if ~strcmp(config_parameters.output,'observable')
             config_parameters=rmfield(config_parameters,'coil');
         end
-        for normalized=[false true]
-            if strcmp(config_parameters.output,'density')&&normalized
+        for normalised=[false true]
+
+            % Exclude normalised densities from the scalar signal checks
+            if strcmp(config_parameters.output,'density')&&normalised
                 continue;
             end
-            config_parameters.normalized=normalized;
+            config_parameters.normalized=normalised;
             observe=config_parameters;
             observe.rho0=config_initial;
             config_model_p=cce_options(config_system,observe,@cce_compile,'labframe');
@@ -353,12 +368,12 @@ for method={'gcce','megcce'}
                     config_expected(k,:)=config_density(:).';
                 elseif strcmp(config_parameters.output,'signal')
                     config_expected(k)=config_parameters.transition.alpha'*config_density*config_parameters.transition.beta;
-                    if normalized
+                    if normalised
                         config_expected(k)=config_expected(k)/(config_parameters.transition.alpha'*config_initial*config_parameters.transition.beta);
                     end
                 else
                     config_expected(k)=trace(config_parameters.coil'*config_density);
-                    if normalized
+                    if normalised
                         config_expected(k)=config_expected(k)/trace(config_parameters.coil'*config_initial);
                     end
                 end
@@ -368,18 +383,21 @@ for method={'gcce','megcce'}
             config_rebound=config_model_p;
             config_rebound.rho0=config_initial;
             config_matched=cce_evaluate(config_model,config_cluster,config_state,config_schedule,config_rebound);
-            result=test_close(result,[method{1} ' spin_config bound ' config_parameters.output ' ' num2str(normalized)],...
+            result=test_close(result,[method{1} ' spin_config bound ' config_parameters.output ' ' num2str(normalised)],...
                               config_raw.abs_error_bound,config_matched.abs_error_bound,0,0,...
                               'The normalization error bound must use the same supplied initial reference.');
 
             % Compare the propagated values with the independent phase solution
             difference=norm(config_raw.value-config_expected,'fro');
             maximum=max(maximum,difference);
-            label=sprintf('%s spin_config %s normalized %d',method{1},config_parameters.output,normalized);
+            label=sprintf('%s spin_config %s normalized %d',method{1},config_parameters.output,normalised);
             result=test_close(result,label,config_raw.value,config_expected,2e-12,2e-12,...
                               'Supplied observed and bath densities determine evolution and normalization.');
+
         end
+
     end
+
 end
 fprintf('R13 generalized spin_config maximum %.17g\n',maximum);
 
@@ -387,6 +405,8 @@ fprintf('R13 generalized spin_config maximum %.17g\n',maximum);
 config_rejected=0;
 attempted=0;
 for method={'cce','gcce','mecce','megcce','noise'}
+
+    % Remove detection options before testing the configuration
     config_trial=config_parameters;
     config_trial=rmfield(config_trial,{'coil','normalized'});
     config_trial.output='signal';
@@ -409,6 +429,8 @@ for method={'cce','gcce','mecce','megcce','noise'}
     config_model=cce_compile(config_system,config_model_p,'labframe');
     config_schedule=config_sequence;
     for field={'initial_rho','projection','reference'}
+
+        % Supply a conflicting state specification and check rejection
         config_supplied=config_state;
         config_supplied.(field{1})=eye(2)/2;
         caught=false;
@@ -421,7 +443,9 @@ for method={'cce','gcce','mecce','megcce','noise'}
         config_rejected=config_rejected+caught;
         result=test_true(result,[method{1} ' rejects spin_config ' field{1}],caught,...
                          'Unsupported state, projection and reference overrides must not be silently discarded.');
+
     end
+
 end
 fprintf('R13 unsupported spin_config rejections %d/%d\n',config_rejected,attempted);
 
@@ -448,6 +472,8 @@ config_parameters=rmfield(config_parameters,{'coil','normalized'});
 config_parameters.output='signal';
 config_parameters.rho0=config_initial;
 for method={'cce','mecce'}
+
+    % Select the projected expansion and its representation
     config_parameters.cce.approximation='projected';
     config_system.bas.formalism='zeeman-hilb';
     if strcmp(method{1},'mecce')
@@ -469,6 +495,7 @@ for method={'cce','mecce'}
     config_raw=cce_evaluate(config_model,config_cluster,config_state,config_schedule,config_model_p);
     result=test_close(result,[method{1} ' supplied projection'],config_raw.value,exp(-2i*config_parameters.times(:)),...
                       2e-12,2e-12,'Swapped user manifold vectors reverse the projected phase.');
+
 end
 
 % Refuse a split correlated jump and accept its complete ordered support
@@ -672,5 +699,4 @@ p.transition=struct('spins',1,'alpha',[1;0],'beta',[0;1]);
 p.cce=struct('bath_spins',[2 3],'approximation','projected','expansion','standard',...
              'order',2,'interaction_cutoff',Inf,'meanfield','none');
 end
-
 

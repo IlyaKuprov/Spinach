@@ -14,6 +14,8 @@
 %
 % ilya.kuprov@weizmann.ac.il
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=nearby_points.m>
 
 function [from,to]=nearby_points(xyz,images,r0)
 
@@ -68,5 +70,4 @@ if (~isnumeric(r0))||(~isreal(r0))||(~isscalar(r0))||(r0<=0)
     error('cutoff must be a positive real scalar.');
 end
 end
-
 

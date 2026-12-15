@@ -55,6 +55,7 @@ moment=[0;0;1];
 expected=zeros(3,1);
 for n=1:3
 
+    % Combine RF and gradient offsets in the rotating frame
     external=[real(parameters.rf(n));imag(parameters.rf(n));-gamma*coord*parameters.gradient(n,3)];
     rhs=@(~,m)cross(external+[0;0;dipolar*m(3)],m);
     [~,trajectory]=ode45(rhs,[0 parameters.duration(n)],moment,...
@@ -102,5 +103,4 @@ result=test_close(result,'raw refocused phase cycle',shots,repmat(expected,2,1),
                   'at zero gradient the four raw shots cancel in the DQ channel');
 
 end
-
 

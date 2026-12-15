@@ -1,5 +1,5 @@
 % Test: kernel/clexpn_options | Native CCE inputs and bath construction
-% Deterministic lattice, occupancy, geometry, and frame tests.
+% Deterministic lattice, occupancy, geometry, and frame tests. Syntax:
 %
 %                         result=test_clexpn_options()
 %
@@ -89,6 +89,7 @@ result=test_true(result,'Zero local Hz tensors at zero field accepted',...
                  all(cellfun(@(tensor) norm(tensor,'fro')==0,ss.inter.zeeman.matrix)),...
                  'The zero-field refusal is limited to nonzero tensors.');
 
+% Report the tensor conversion error and restore the request
 fprintf('Local Hz roundtrip max rad/s error %.3g.\n',tensor_error);
 q=saved_q;
 
@@ -99,12 +100,16 @@ shell.selection=struct('centres_A',[0 0 0],'inner_A',0.5,'outer_A',1.5);
 selected=[];
 accepted=false;
 try
+
+    % Select bath sites in the specified radial shell
     [~,~,selected_bath]=spin_bath(struct('magnet',shell.magnetic),struct(),rmfield(shell,'magnetic'));
     selected=selected_bath.ids;
     accepted=true;
+
 catch
 
     % Convert a validator rejection into a named regression failure
+
 end
 result=test_true(result,'Documented shell centres accepted',accepted,...
                  'selection.centres_A must be accepted by the shell validator.');
@@ -220,6 +225,8 @@ q=struct('mode','random','isotopes',{{'1H'}},'magnetic',1,'bounds_A',[0 0 0;1 1 
          'count',3,'dimension',3,'seed',17,'max_attempts',100);
 q.configurations=struct('isotopes',{{'1H','','13C'},{'','1H','1H'}},'weight',{0.3,0.7});
 for density_mode=[false true]
+
+    % Test the count and density forms of the bath request
     trial=q;
     if density_mode
         trial=rmfield(trial,'count');
@@ -248,6 +255,7 @@ for density_mode=[false true]
     end
     result=test_true(result,sprintf('Random joint singleton refused density=%d',density_mode),rejected,...
                      'Malformed joint assignments must fail validation rather than logical-mask indexing.');
+
 end
 
 % Preserve original candidate IDs when random sites are geometrically excluded
@@ -280,6 +288,7 @@ result=test_true(result,'Random site-resolved occupancy count',accepted,...
                  'Random per-site independent probabilities have one row per candidate, just like joint configurations.');
 fprintf('R5587 count and density each produce three candidates; retained joint IDs [1 3] and [3].\n');
 
+% Report the lattice error and surface density
 fprintf('CCE bath: lattice error %.3g; density %.16g m^-2; all geometric checks complete.\n',...
         max(abs(expected-a.candidate_coordinates_A),[],'all'),surface_density);
 
@@ -452,5 +461,4 @@ result=test_true(result,'Unused mean-field radius refused',rejected,...
                  'A physical cutoff must not be silently ignored.');
 
 end
-
 

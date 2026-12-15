@@ -28,6 +28,8 @@
 % See also cce_compile, cce_generators.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_project.m>
 
 function manifolds=cce_project(spin_system,parameters)
 
@@ -65,13 +67,15 @@ for name={'alpha','beta'}
     % Diagnose overlap and the actual observed-state eigen-residual
     overlaps=abs(eigenvectors'*state).^2;
     [manifold.state_overlap,selected]=max(overlaps);
-    manifold.eigen_residual=norm(H_obs*state-manifold.energy*state);
+    manifold.eigen_residual=norm(H_obs*state-manifold.energy*state,2);
     manifold.minimum_gap=min(abs(eigenvalues((1:numel(eigenvalues))~=selected)-...
                                eigenvalues(selected)));
     susceptibility=zeros(numel(operators),numel(operators));
 
     % Sum virtual observed transitions only when their denominators are resolved
     if enabled
+
+        % Check the overlap and spectral isolation of the selected state
         tolerance=parameters.cce.second_order;
         if manifold.state_overlap<1-tolerance.overlap_tolerance
             error('transition.%s is not an isolated observed eigenstate within overlap_tolerance.',name{1});
@@ -80,6 +84,8 @@ for name={'alpha','beta'}
             error('transition.%s has a near-degenerate second-order denominator.',name{1});
         end
         for n=1:numel(eigenvalues)
+
+            % Accumulate the contribution from each other eigenstate
             if n==selected
                 continue;
             end
@@ -89,7 +95,9 @@ for name={'alpha','beta'}
             end
             susceptibility=susceptibility+...
                 (matrix_elements*matrix_elements')/(eigenvalues(selected)-eigenvalues(n));
+
         end
+
     end
 
     % Store manifold-specific first- and second-order coefficients
@@ -115,7 +123,7 @@ for name={'alpha','beta'}
     if ~isa(state,'double')||~isequal(size(state),[dimension 1])||any(~isfinite(state))
         error('transition.%s must be a finite double column of observed dimension.',name{1});
     end
-    if abs(norm(state)-1)>dimension*eps
+    if abs(norm(state,2)-1)>dimension*eps
         error('transition.%s must have unit norm.',name{1});
     end
 end
@@ -150,5 +158,4 @@ if isfield(parameters.cce,'second_order')
     end
 end
 end
-
 

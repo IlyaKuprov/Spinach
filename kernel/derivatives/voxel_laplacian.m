@@ -15,6 +15,8 @@
 %       masked-out sites have zero rows and columns
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=voxel_laplacian.m>
 
 function D=voxel_laplacian(mask,spacing,boundary)
 
@@ -29,9 +31,7 @@ for n=1:3
 
     % A singleton axis has no flux
     if size(mask,n)==1
-
         continue
-
     end
 
     % Pair neighbouring cells across each face, including the periodic seam
@@ -72,5 +72,4 @@ if ~ischar(boundary)||~ismember(boundary,{'reflecting','periodic'})
     error('boundary must be reflecting or periodic.');
 end
 end
-
 

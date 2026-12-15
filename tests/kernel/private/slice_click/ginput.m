@@ -1,4 +1,14 @@
-% Supply one click in digitisation points and interrupt the next request.
+% Supply one click in digitisation points and interrupt the next request Syntax:
+%
+%                        [x,y]=ginput(n)
+%
+% Parameters:
+%
+%     n - requested click count, ignored by this test double
+%
+% Outputs:
+%
+%     x,y - column and row of the simulated click
 
 function [x,y]=ginput(~)
 
@@ -14,5 +24,4 @@ x=3;
 y=2;
 
 end
-
 

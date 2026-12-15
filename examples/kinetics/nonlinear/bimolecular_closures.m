@@ -27,17 +27,24 @@ closures={'additive','product'}; signal=zeros(2,numel(time_grid));
 
 % Compare the two nonlinear closures with independently stepped references
 for n=1:2
+
+    % Initialise the kinetics and signal for this closure
     spin_system.chem.reactions{1}.closure=closures{n};
     K=kinetics(spin_system); rho=rho0;
     signal(n,1)=real(coil'*rho);
+
+    % Propagate the state on the fixed time grid
     for k=2:numel(time_grid)
         rho=step(spin_system,{@(t,y)1i*K(t,y),time_grid(k-1),'RKMK4'},rho,dt);
         signal(n,k)=real(coil'*rho);
     end
+
+    % Compare the final state with the adaptive ode45 solution
     [~,reference]=ode45(@(t,y)K(t,y)*y,[time_grid(1) time_grid(end)],...
                         full(rho0),odeset('RelTol',1e-12,'AbsTol',1e-14));
     fprintf('%s closure: endpoint error against ode45 %.6g\n',...
-            closures{n},norm(rho-reference(end,:)'));
+            closures{n},norm(rho-reference(end,:)',2));
+
 end
 
 % Product two-spin order is absent only in the additive closure
@@ -46,5 +53,4 @@ kxlabel('time, seconds'); kylabel('product two-spin order');
 klegend(closures);
 
 end
-
 

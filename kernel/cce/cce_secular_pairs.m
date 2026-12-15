@@ -22,6 +22,8 @@
 %     echo       - column of dimensionless normalised echo amplitudes
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_secular_pairs.m>
 
 function echo=cce_secular_pairs(xyz,field_axis,hyperfine,dipolar,times,abs_tol)
 
@@ -48,7 +50,7 @@ if any(all(xyz==0,2))||size(unique(xyz,'rows'),1)~=size(xyz,1)
     error('xyz must contain distinct sites away from the central spin.');
 end
 if ~isnumeric(field_axis)||~isreal(field_axis)||~isequal(size(field_axis),[3 1])||...
-   ~(abs(norm(field_axis)-1)<=4*eps)
+   ~(abs(norm(field_axis,2)-1)<=4*eps)
     error('field_axis must be a real three-element unit column vector.');
 end
 if ~isnumeric(hyperfine)||~isreal(hyperfine)||~isscalar(hyperfine)||~isfinite(hyperfine)
@@ -65,5 +67,4 @@ if ~isnumeric(abs_tol)||~isreal(abs_tol)||~isscalar(abs_tol)||~isfinite(abs_tol)
     error('abs_tol must be a finite non-negative real scalar.');
 end
 end
-
 

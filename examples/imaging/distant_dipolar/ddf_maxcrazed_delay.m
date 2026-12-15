@@ -23,4 +23,3 @@ result.ratios=transpose(reshape(sum(result.peaks(2:3,:,:),1)./...
 
 end
 
-

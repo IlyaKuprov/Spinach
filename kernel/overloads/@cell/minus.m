@@ -38,7 +38,7 @@ elseif iscell(A)&&isnumeric(B)
     
 elseif isnumeric(A)&&iscell(B)
     
-    % Subtract from each cell
+    % Subtract each cell entry from A
     for n=1:numel(B)
         B{n}=A-B{n};
     end

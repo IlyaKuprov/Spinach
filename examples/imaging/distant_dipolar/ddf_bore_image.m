@@ -36,16 +36,13 @@ function [kspace,img,profile,psf,signal]=ddf_bore_image(npts,steps)
 if (~isa(npts,'double'))||(~isequal(size(npts),[1 3]))||(~isreal(npts))||...
    (any(~isfinite(npts(:))))||(any(npts(:)~=fix(npts(:))))||(any(npts(:)<=0))
     error('npts must be a 1-by-3 double row of positive integers.');
-
 end
 
 % Voxelise the cylinder with an empty bore at X=2 mm
 spacing=[8 8 10]*1e-3./npts;
 axes_m=cell(1,3);
 for n=1:3
-
     axes_m{n}=((1:npts(n))-(npts(n)+1)/2)*spacing(n);
-
 end
 [x,y,z]=ndgrid(axes_m{:});
 mask=(x.^2+y.^2<0.004^2)&((x-0.002).^2+y.^2>0.001^2);
@@ -98,10 +95,12 @@ psf=mean(exp(2i*pi*(-256:256)'*(-32:31)/(8*64)),2);
 % Display the absolute projection on the common single-pulse scale
 if nargout==0
 
+    % Compare the two grating orientations side by side
     kfigure();
     titles={'Axial grating','Oblique grating'};
     for n=1:2
 
+        % Show the magnitude image in millimetres
         subplot(1,2,n);
         imagesc((-32:31)*12/64,(-32:31)*12/64,abs(img(:,:,n)).');
         axis xy equal tight;
@@ -115,5 +114,4 @@ if nargout==0
 end
 
 end
-
 

@@ -30,13 +30,11 @@ end
 % Revert the train direction
 tt.cores=tt.cores(ncores:-1:1,:);
 
-end
+end % #NGRUM
 
 % Asking for efficiency and adaptability in the same program is 
 % like asking for a beautiful and modest wife... we'll probably
 % have to settle for one or the other.
 %
 % Gerald M. Weinberg, "The psychology of computer programming"
-
-% #NGRUM
 

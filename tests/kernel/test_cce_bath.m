@@ -84,6 +84,7 @@ result=test_true(result,'Zero local Hz tensors at zero field accepted',...
                  all(cellfun(@(tensor) norm(tensor,'fro')==0,ss.inter.zeeman.matrix)),...
                  'The zero-field refusal is limited to nonzero tensors.');
 
+% Report the local tensor conversion error
 fprintf('Local Hz roundtrip max rad/s error %.3g.\n',tensor_error);
 q=saved_q;
 
@@ -94,12 +95,16 @@ shell.selection=struct('centres_A',[0 0 0],'inner_A',0.5,'outer_A',1.5);
 selected=[];
 accepted=false;
 try
+
+    % Collect the sites selected by the documented shell
     [~,~,selected_bath]=spin_bath(struct('magnet',shell.magnetic),struct(),rmfield(shell,'magnetic'));
     selected=selected_bath.ids;
     accepted=true;
+
 catch
 
     % Convert a validator rejection into a named regression failure
+
 end
 result=test_true(result,'Documented shell centres accepted',accepted,...
                  'selection.centres_A must be accepted by the shell validator.');
@@ -223,6 +228,8 @@ q=struct('mode','random','isotopes',{{'1H'}},'magnetic',1,'bounds_A',[0 0 0;1 1 
          'count',3,'dimension',3,'seed',17,'max_attempts',100);
 q.configurations=struct('isotopes',{{'1H','','13C'},{'','1H','1H'}},'weight',{0.3,0.7});
 for density_mode=[false true]
+
+    % Compare count and density specifications
     trial=q;
     if density_mode
         trial=rmfield(trial,'count');
@@ -251,6 +258,7 @@ for density_mode=[false true]
     end
     result=test_true(result,sprintf('Random joint singleton refused density=%d',density_mode),rejected,...
                      'Malformed joint assignments must fail validation rather than logical-mask indexing.');
+
 end
 
 % Preserve original candidate IDs when random sites are geometrically excluded
@@ -283,6 +291,7 @@ result=test_true(result,'Random site-resolved occupancy count',accepted,...
                  'Random per-site independent probabilities have one row per candidate, just like joint configurations.');
 fprintf('R5587 count and density each produce three candidates; retained joint IDs [1 3] and [3].\n');
 
+% Report the lattice error and surface density
 fprintf('CCE bath: lattice error %.3g; density %.16g m^-2; all geometric checks complete.\n',max(abs(expected-a.candidate_coordinates_A),[],'all'),surface_density);
 
 % Preserve absent and explicit Zeeman inputs when appending a tensor-bearing bath
@@ -295,6 +304,8 @@ base=struct('coordinates',{{[0 0 0],[0 0 20]}});
 spec=struct('mode','explicit','isotopes',{{'1H'}},'coordinates_A',[0 0 40],...
             'tensors_Hz',diag([100 200 300]));
 for variant=1:5
+
+    % Vary the native Zeeman declaration before adding spins
     input=base;
     if variant==2
         input.zeeman=struct();
@@ -317,6 +328,7 @@ for variant=1:5
                           appended.inter.zeeman.matrix{k},original.inter.zeeman.matrix{k},0,4*eps,...
                           'Introducing a new table preserves existing magnet-frequency or explicit Zeeman tensors.');
     end
+
 end
 
 % Tensor-free appended electrons retain standalone frequencies and dipolar scales
@@ -325,6 +337,8 @@ spec=struct('mode','explicit','isotopes',{{'E','13C'}},...
 [isolated,isolated_inter]=spin_bath(rmfield(native,'isotopes'),struct(),spec);
 standalone=create(isolated,isolated_inter);
 for variant=1:7
+
+    % Compare the original and appended Zeeman tensors
     input=base;
     switch variant
         case 2
@@ -340,6 +354,7 @@ for variant=1:7
             input.zeeman.units='Hz';
         case 7
             input.suscept=struct('chi',{{}},'xyz',{{}});
+        otherwise
     end
     original=create(native,input);
     [augmented,output]=spin_bath(native,input,spec);
@@ -355,6 +370,7 @@ for variant=1:7
                           appended.inter.zeeman.ddscal{k+2},standalone.inter.zeeman.ddscal{k},0,4*eps,...
                           'Electron magnetic-moment scaling must also retain its standalone value.');
     end
+
 end
 
 % An explicitly supplied zero electron tensor is not replaced by a fallback
@@ -380,6 +396,8 @@ input.giant.euler={{[0 0 0],[0.2 0.4 0.7]};{}};
 original=create(native,input);
 spec=struct('mode','explicit','isotopes',{{'1H'}});
 for n=[1 3]
+
+    % Check the appended spins at different bath sizes
     spec.coordinates_A=[zeros(n,2) (1:n)'*20+20];
     [augmented,output]=spin_bath(native,input,spec);
     result=test_true(result,sprintf('Native giant-spin tables after %d additions',n),...
@@ -390,8 +408,8 @@ for n=[1 3]
     result=test_true(result,sprintf('Compiled giant-spin terms after %d additions',n),...
                      isequal(appended.inter.giant.coeff,[original.inter.giant.coeff;cell(n,1)]),...
                      'The rotated centre interaction is unchanged and the added nuclei have no giant terms.');
-end
 
 end
 
+end
 

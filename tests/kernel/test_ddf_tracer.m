@@ -41,11 +41,9 @@ parameters.rho0_ph={ones(parameters.npts),ones(parameters.npts)};
 parameters.rho_ref=coil_state(s,'Lz','all');
 ref=zeros(1,2);
 for q=1:2
-
     z=coil_state(s,'Lz',q);
     ref(q)=real(z'*z);
     parameters.rho0_st{q}=z+coil_state(s,'Lx',q);
-
 end
 parameters.field='periodic';
 parameters.demag_factor=0;
@@ -60,10 +58,12 @@ parameters.acquire=true(2,1);
 mu0=1.25663706127e-6;
 for sample={passive,s}
 
+    % Read the source strengths for this preparation
     density=sample{1}.inter.magnetisation;
     carbon=density(2);
     for q=1:2
 
+        % Compare each isotope with its predicted precession
         parameters.coil_st={coil_state(s,'L+',q)};
         fid=imaging(sample{1},@ddf_sequence,parameters);
         rate=s.inter.gammas(q)*mu0*(sum(density)+density(q)/2)/3;
@@ -86,6 +86,7 @@ parameters.duration(2)=1;
 parameters.diff=diffusivity;
 for q=1:2
 
+    % Check the lattice decay rate for this isotope
     parameters.coil_st={coil_state(s,'L+',q)};
     fid=imaging(s,@ddf_sequence,parameters);
     rate=diffusivity(q)*(2*sin(pi/(2*parameters.npts(1)))/spacing(1))^2;
@@ -144,5 +145,4 @@ result=test_close(result,'retained source density',reduced.inter.magnetisation,0
                   'removing the proton retains the carbon value');
 
 end
-
 

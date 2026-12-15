@@ -47,6 +47,7 @@ parameters.rlx_op={};
 % Rotate the slab and receiver together from transverse to axial encoding
 for axis_id=[1 3]
 
+    % Extend the slab along the encoding axis
     parameters.npts=[10 10 10];
     parameters.npts(axis_id)=60;
     spacing=2e-6;
@@ -84,5 +85,4 @@ for axis_id=[1 3]
 end
 
 end
-
 

@@ -83,7 +83,7 @@
 %  This function returns whatever the pulse sequence returns.
 %
 % Note: the direct product order is Z(x)Y(x)X(x)Spin, this cor-
-%       responds to a column-wise vectorization of a 3D array
+%       responds to a column-wise vectorisation of a 3D array
 %       with dimensions ordered as [X Y Z].
 %
 % State-dependent reaction records require a custom pulse sequence using
@@ -139,6 +139,7 @@ for n=1:numel(parameters.rlx_ph)
     polyadic_cores{n}{2}=parameters.rlx_op{n};
 end
 
+% Assemble the relaxation operator from the phantom cores
 R=polyadic(polyadic_cores);
 
 % Decide the initial state
@@ -189,16 +190,17 @@ F=v2fplanck(spin_system,parameters);
 
 % Inflate polyadic objects
 if ~ismember('polyadic',spin_system.sys.enable)
+
+    % Convert the operators to explicit complex matrices
     H=complex(inflate(H)); R=complex(inflate(R)); 
     K=complex(inflate(K)); G=complex(inflate(G)); 
     F=complex(inflate(F));
+
 end
 
 % Assemble the state-dependent Zeeman term once per requested DDF experiment
 if isfield(parameters,'needs')&&ismember('ddf',parameters.needs)
-
     H=ddf_hamiltonian(spin_system,parameters,H);
-
 end
 
 % Call the pulse sequence
@@ -256,5 +258,4 @@ end
 % asked me what they were discussing. I said, "religion".
 %
 % IK's email to Fred Mentink-Vigier, 2014
-
 

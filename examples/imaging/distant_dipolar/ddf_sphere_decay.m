@@ -17,7 +17,17 @@
 function [trace,mode_error]=ddf_sphere_decay(count,radius)
 
 % Check consistency
-grumble(count,radius);
+if (~isa(count,'double'))||(~isscalar(count))||(~isreal(count))||(~isfinite(count))||(count<=0)||...
+   (count~=fix(count))
+    error('count must be a real finite positive integer-valued double scalar.');
+end
+if (~isa(radius,'double'))||(~isscalar(radius))||(~isreal(radius))||(~isfinite(radius))||...
+   (radius<=0)||(radius>=0.5)
+    error('radius must be a real double scalar strictly between zero and 0.5.');
+end
+if mod(count,2)~=0
+    error('count must be even to sample the sphere centre.');
+end
 
 % Keep only nodes of the unit box that can intersect the sphere
 axis_vals=(-ceil(count*radius):ceil(count*radius))/count;
@@ -39,14 +49,10 @@ times=(0:200)'*step;
 trace=[times zeros(size(times)) 0.1*exp(-(1e-3*(root/radius)^2+1/5)*times)];
 trace(1,2)=0.1;
 for n=2:numel(times)
-
     for k=1:substeps
-
         density=density+(step/substeps)*(rate*density);
-
     end
     trace(n,2)=(mode'*density)/(mode'*mode);
-
 end
 
 % Compare the complete local magnetisation, not its radial projection alone
@@ -55,6 +61,7 @@ mode_error=norm(density-trace(end,3)*mode)/norm(trace(end,3)*mode);
 % Compare the projected amplitudes when running the example interactively
 if nargout==0
 
+    % Plot the numerical and continuum mode amplitudes
     kfigure();
     plot(times,trace(:,2:3));
     kxlabel('time, s');
@@ -64,20 +71,4 @@ if nargout==0
 end
 
 end
-
-% Consistency enforcement
-function grumble(count,radius)
-if (~isa(count,'double'))||(~isscalar(count))||(~isreal(count))||(~isfinite(count))||(count<=0)||...
-   (count~=fix(count))
-    error('count must be a real finite positive integer-valued double scalar.');
-end
-if (~isa(radius,'double'))||(~isscalar(radius))||(~isreal(radius))||(~isfinite(radius))||...
-   (radius<=0)||(radius>=0.5)
-    error('radius must be a real double scalar strictly between zero and 0.5.');
-end
-if mod(count,2)~=0
-    error('count must be even to sample the sphere centre.');
-end
-end
-
 

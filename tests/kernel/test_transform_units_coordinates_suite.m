@@ -103,4 +103,3 @@ result=test_close(result,'xyz2sph azimuths',phi,[0;pi/2;0],1e-15,1e-15,...
 
 end
 
-

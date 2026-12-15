@@ -89,6 +89,8 @@ winfuns=winfuns(act_dims); rel_dims=rel_dims(act_dims);
 
 % Factors of 2
 if fp_half
+
+    % Halve the first point along each selected dimension
     for dim=rel_dims
 
         % Index first points along each dimension
@@ -102,6 +104,7 @@ if fp_half
                             ', all first points divided by 2']);
 
     end
+
 end
 
 % Window functions
@@ -115,47 +118,56 @@ for n=1:numel(rel_dims)
 
         case 'none'
 
+            % Leave the signal unchanged
             wf=ones(npts,1);
 
         case 'crisp'
 
+            % Use the eighth power of a cosine
             x=linspace(0,pi/2,npts);
             wf=cos(x(:)).^8;
 
         case 'exp'
 
+            % Exponential decay
             x=linspace(0,1,npts);
             k=winfuns{n}{2};
             wf=exp(-k*x(:));
 
         case 'gauss'
 
+            % Gaussian decay
             x=linspace(0,1,npts);
             k=winfuns{n}{2};
             wf=exp(-k*(x(:).^2));
 
         case 'cos'
 
+            % Cosine taper
             x=linspace(0,pi/2,npts);
             wf=cos(x(:));
 
         case 'sin'
 
+            % Sine bell
             x=linspace(0,pi,npts);
             wf=sin(x(:));
 
         case 'sqcos'
 
+            % Squared cosine taper
             x=linspace(0,pi/2,npts);
             wf=cos(x(:)).^2;
 
         case 'sqsin'
 
+            % Squared sine bell
             x=linspace(0,pi,npts);
             wf=sin(x(:)).^2;
 
         case 'kaiser'
 
+            % Kaiser window
             k=winfuns{n}{2};
             wf=kaiser(npts,k);
 
@@ -170,8 +182,7 @@ for n=1:numel(rel_dims)
 
         case 'bad-z2'
 
-            % Well burn my papers and call me a teaching fellow: 
-            % turns out we need this too, you sloppy muppets
+            % Well burn my papers and call me a teaching fellow: turns out we need this too, you sloppy muppets
             x=linspace(0,1,npts); x=transpose(x(2:end));
             x=sqrt(x*winfuns{n}{2}); wf=zeros(size(x));
 

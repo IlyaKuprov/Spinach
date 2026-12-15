@@ -26,12 +26,15 @@
 % See also cce_schedule.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_checkpoint.m>
 
 function state=cce_checkpoint(filename,action,state)
 
 % Validate the operation before touching persistent data
 grumble(filename,action,state);
 
+% Read and validate an existing checkpoint when requested
 if strcmp(action,'read')
 
     % Validate stored data and compare all run identities and task IDs
@@ -94,17 +97,23 @@ end
 % Write and verify a closed temporary file before a single atomic rename
 temporary=[tempname(folder) '.mat'];
 try
+
+    % Verify the saved state before the atomic rename
     save(temporary,'state','-v7');
     cce_checkpoint(temporary,'read',state);
     [ok,message]=movefile(temporary,filename,'f');
     if ~ok
         error('cce_checkpoint:write','%s',message);
     end
+
 catch exception
+
+    % Remove any partial file before propagating the failure
     if isfile(temporary)
         delete(temporary);
     end
     rethrow(exception);
+
 end
 
 end
@@ -142,5 +151,4 @@ if ~all(isfield(state,fields))||~isequal(state.version,1)||...
     error('cce_checkpoint:schema','Invalid versioned checkpoint ledger.');
 end
 end
-
 

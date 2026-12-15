@@ -104,4 +104,3 @@ end
 %
 % Russian proverb
 
-

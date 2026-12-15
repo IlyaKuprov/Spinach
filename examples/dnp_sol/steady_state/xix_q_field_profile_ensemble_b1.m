@@ -67,8 +67,8 @@ parameters.phase=pi;                     % Second pulse inverted phase
 parameters.addshift=-13e6;
 parameters.el_offs=linspace(-100e6,100e6,201);
 
- % Calculate shot spacing
- parameters.shot_spacing=204e-6 - 2*parameters.nloops*parameters.pulse_dur;
+% Calculate shot spacing
+parameters.shot_spacing=204e-6-2*parameters.nloops*parameters.pulse_dur;
 
 % Preallocate equilibrium DNP value array
 dnp=zeros([numel(parameters.el_offs) numel(b1)],'like',1i);

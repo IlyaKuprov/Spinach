@@ -58,10 +58,9 @@ contact_curve(1)=hdot(parameters.coil,parameters.rho0);
 % Adapt to the formalism
 switch spin_system.bas.formalism
 
-    % Hilbert space
     case 'zeeman-hilb'
 
-        % Precompute TOP DNP loop propagator
+        % Precompute the Hilbert-space TOP DNP loop propagator
         P=propagator(spin_system,L,parameters.delay_dur)*...
           propagator(spin_system,L_pulse,parameters.pulse_dur);
 
@@ -74,10 +73,9 @@ switch spin_system.bas.formalism
 
         end
 
-    % Liouville space
     case {'zeeman-liouv','sphten-liouv'}
 
-        % Run TOP DNP sequence
+        % Run TOP DNP sequence in Liouville space
         rho=parameters.rho0;
         for k=1:parameters.nloops
 

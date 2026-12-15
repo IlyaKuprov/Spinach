@@ -10,7 +10,10 @@ requirement without exception: check the complete diff against `AGENTS.md`
 rule by rule before delivering, and correct every departure. Preserve unrelated
 changes and compiled MEX files. For source-style auditing, `exorcise('offline')`
 skips network checks; `exorcise('online')` also checks documentation URLs
-through native MATLAB HTTP requests.
+through native MATLAB HTTP requests. A second argument with a file path
+restricts either mode to that file. Do not run `exorcise` on `examples/` or
+`tests/`, even by explicit path. Apply the house style and run `checkcode`
+in both trees.
 Use a separate branch/worktree when the current checkout belongs to another
 task. Do not submit scientific or personal data that were not authorised for
 publication.

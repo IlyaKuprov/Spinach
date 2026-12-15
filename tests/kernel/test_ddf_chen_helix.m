@@ -1,5 +1,5 @@
 % Test: kernel/ddf_chen_helix | Chen transverse helix
-% Signed phase-sensitive tests of the Chen transverse-helix limit.
+% Signed phase-sensitive tests of the Chen transverse-helix limit. Syntax:
 %
 %                     result=test_ddf_chen_helix()
 %
@@ -33,5 +33,4 @@ result=test_close(result,'offset sign',data.offset_omega,-2*pi,...
                   1e-7,0,'positive Spinach offset rotates L+ detection negatively');
 
 end
-
 

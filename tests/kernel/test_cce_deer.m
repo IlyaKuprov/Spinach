@@ -133,6 +133,8 @@ projected.output='signal';
 projected.transition=struct('spins',1,'alpha',[1;0],'beta',[0;1]);
 projected.rho0=[1 -1i;1i 1]/2;
 for method={'cce','mecce','noise'}
+
+    % Prepare the projected model or its noise counterpart
     projected.cce.approximation='projected';
     sequence=@free_evolution;
     system=transverse;
@@ -140,11 +142,14 @@ for method={'cce','mecce','noise'}
         system.bas.formalism='zeeman-liouv';
     end
     if strcmp(method{1},'noise')
+
+        % Configure the generalised correlation calculation
         projected.cce.approximation='generalized';
         projected.output='correlation';
         projected.noise=struct('terms',struct('support',2,'operator',diag([1 -1])/2),...
                                'connected',true,'ordering','ordered','manifold','alpha');
         sequence=@noise_correlation;
+
     end
     rejected=false;
     try
@@ -157,6 +162,8 @@ for method={'cce','mecce','noise'}
 
     % Exercise the same invariant-subspace guard through interlaced recursion
     if ~strcmp(method{1},'noise')
+
+        % Prepare a reproducible sampled bath
         ip=projected;
         ip.bath_samples=1;
         ip.bath_seed=19;
@@ -170,7 +177,9 @@ for method={'cce','mecce','noise'}
         end
         result=test_true(result,['Interlaced transition rejection: ' method{1}],rejected,...
                          'Conditioning must not bypass the actual-Hamiltonian invariance check.');
+
     end
+
 end
 
 % Preserve explicitly allowed empty selections through every native experiment
@@ -179,6 +188,8 @@ q.pump.center=100;
 q.pump.halfwidth=1;
 q.pump.allow_empty=true;
 for method={'cce','gcce','mecce','megcce','noise'}
+
+    % Set the output and approximation for this expansion
     q.cce.approximation='generalized';
     q.output='signal';
     q.normalized=true;
@@ -213,6 +224,7 @@ for method={'cce','gcce','mecce','megcce','noise'}
                      'An explicitly allowed empty selection is a no-op in every method.');
     result=test_close(result,['Empty DEER no-pulse value: ' method{1}],difference,0,...
                       1e-12,1e-12,'Removing an empty pulse must preserve the no-pulse result.');
+
 end
 
 % Reject obsolete controls at native option, compilation, and context boundaries
@@ -334,6 +346,8 @@ r.cce.meanfield_radius=Inf;
 r.times=[0 0.01];
 r.cce.order=2;
 for method={'cce','mecce','megcce'}
+
+    % Select the appropriate cluster approximation
     r.cce.approximation='projected';
     if strcmp(method{1},'megcce')
         r.cce.approximation='generalized';
@@ -375,6 +389,7 @@ for method={'cce','mecce','megcce'}
                           'An explicit infinite radius must equal the unbounded static-field default.');
 
     end
+
 end
 
 % Use a polarised exterior bath so dropping its fields is not innocuous
@@ -407,8 +422,9 @@ for method={'cce','gcce','mecce','megcce'}
 
     % Distinguish missing observed and exterior sites from irrelevant included sites
     for missing=[model_p.observed 3]
+
+        % Remove the coordinates of one required site
         partial=model;
-        partial_p=model_p;
         partial.inter.coordinates={[0 0 0];[1 0 0];[3 0 0]};
         partial.inter.coordinates{missing}=[];
         rejected=false;
@@ -420,9 +436,9 @@ for method={'cce','gcce','mecce','megcce'}
         end
         result=test_true(result,sprintf('Finite radius missing site %d %s',missing,method{1}),...
                          rejected,'Each observed and exterior site needs finite coordinates.');
+
     end
     spatial=model;
-    spatial_p=model_p;
     spatial.inter.coordinates={[0 0 0];[];[3 0 0]};
     accepted=true;
     try
@@ -498,7 +514,11 @@ spatial=ss;
 spatial.inter.coordinates={[0 0 0],[1 0 0],[3 0 0]};
 names={'named','deer','finite','bath'};
 for method={'cce','gcce','mecce','megcce'}
+
+    % Exercise each available control with complete coordinates
     for control=1:numel(names)
+
+        % Select controls supported by the current method
         if control>=3&&~strcmp(method{1},'gcce')
             continue;
         end
@@ -567,7 +587,9 @@ for method={'cce','gcce','mecce','megcce'}
         end
         result=test_true(result,['Finite-radius propagation geometry ' label],rejected,...
                          'Deferring the configuration-dependent check must preserve the physical prerequisite.');
+
     end
+
 end
 
 % A finite radius excludes an actual polarised exterior coupling
@@ -601,6 +623,8 @@ result=test_close(result,'Exterior inversion changes the subsequent mean field',
 
 % Invalid scalar radii cannot silently disable or empty a mean field
 for radius={NaN,-1,-Inf,[1 2],1i,'2'}
+
+    % Check rejection of an invalid mean-field radius
     base.cce.meanfield_radius=radius{1};
     rejected=false;
     try
@@ -618,8 +642,10 @@ for radius={NaN,-1,-Inf,[1 2],1i,'2'}
     end
     result=test_true(result,'Invalid pre-spin_config radius declaration',rejected,...
                      'Deferring geometry must not accept an invalid cutoff during compilation.');
+
 end
 
+% Report the selected sites at the exact boundaries
 fprintf('DEER exact-boundary cases passed: selected sites [3 4], [3 6], and empty.\n');
 
 end
@@ -676,5 +702,4 @@ end
 [answer,details]=clexpn(spin_system,sequence,parameters,'labframe');
 
 end
-
 

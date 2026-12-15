@@ -44,4 +44,3 @@ result=test_true(result,'hetero/homo ratio more than doubles',...
 
 end
 
-

@@ -51,6 +51,8 @@ spin_map(keep)=1:numel(keep);
 
 % Retain input settings rather than patching compiled basis data
 if isfield(spin_system,'bas')
+
+    % Copy the settings needed to rebuild the basis
     fields={'formalism','approximation','inter_level','prox_level',...
             'space_level','connectivity','manual','projections',...
             'longitudinal','zero_quantum'};
@@ -61,6 +63,8 @@ if isfield(spin_system,'bas')
 
     % Reindex retained filter labels and remove empty isotope selections
     for n=1:numel(spin_system.chem.parts)
+
+        % Restrict the manual basis and filter labels to surviving particles
         local_keep=retained(spin_system.chem.parts{n});
         if isfield(bas,'manual')
             bas.manual{n}=bas.manual{n}(:,local_keep);
@@ -83,10 +87,13 @@ if isfield(spin_system,'bas')
 
         % A substance losing its last spin retains only its unit coordinate
         if ~any(local_keep)
+
+            % Clear depth and connectivity settings for the empty substance
             bas.approximation{n}='none';
             for field={'inter_level','prox_level','space_level','connectivity'}
                 if isfield(bas,field{1}), bas.(field{1}){n}=[]; end
             end
+
         else
 
             % Cap scalar depths by the surviving local particle count
@@ -99,15 +106,21 @@ if isfield(spin_system,'bas')
             % Bound vector depths by the same populations used in basis validation
             spins=spin_system.chem.parts{n}(local_keep);
             if strcmp(bas.approximation{n},'IK-DNP')
+
+                % Limit electron and nuclear orders separately
                 isotopes=spin_system.comp.isotopes(spins);
                 bas.inter_level{n}(1)=min(bas.inter_level{n}(1),nnz(cellfun(@iselectron,isotopes)));
                 bas.inter_level{n}(3)=min(bas.inter_level{n}(3),nnz(cellfun(@isnucleus,isotopes)));
+
             elseif strcmp(bas.approximation{n},'IK-SBS')
+
+                % Limit mode, combined, and spin orders
                 modes=ismember(spin_system.comp.types(spins),{'C','V','T'});
                 nspins=nnz(~modes&(spin_system.comp.mults(spins)>1));
                 bas.inter_level{n}(1)=min(bas.inter_level{n}(1),nnz(modes));
                 bas.inter_level{n}(2)=min(bas.inter_level{n}(2),nnz(modes)+nspins);
                 bas.inter_level{n}(3)=min(bas.inter_level{n}(3),nspins);
+
             end
 
             % Retain the surviving class depth without a two-class graph requirement
@@ -117,8 +130,11 @@ if isfield(spin_system,'bas')
                 bas.inter_level{n}=max(1,max(bas.inter_level{n}([1 3])));
                 if isfield(bas,'connectivity'), bas.connectivity{n}=[]; end
             end
+
         end
+
     end
+
 end
 
 % Inform the user
@@ -146,9 +162,7 @@ spin_system.inter.gammas(hit_list)=[];
 
 % Remove the same sites from the distant dipolar source densities
 if isfield(spin_system.inter,'magnetisation')
-
     spin_system.inter.magnetisation(hit_list)=[];
-
 end
 
 % Update base frequencies
@@ -185,6 +199,8 @@ if isfield(spin_system.inter,'modes')
     fields={'exchange','kerr','longitudinal','dispersive',...
             'coupling_mod','zeeman_mod'};
     for n=1:numel(fields)
+
+        % Select and remap the surviving mode pairs
         pairs=pair_subset(spin_system.inter.modes.(fields{n}),spin_map);
 
         % Reindex spin leaves inside retained modulation derivative orders
@@ -201,6 +217,7 @@ if isfield(spin_system.inter,'modes')
             end
         end
         spin_system.inter.modes.(fields{n})=pairs;
+
     end
 
     % Discard inapplicable mode data and stale mode assumptions
@@ -209,6 +226,7 @@ if isfield(spin_system.inter,'modes')
     elseif isfield(spin_system.inter.modes,'strength')
         spin_system.inter.modes=rmfield(spin_system.inter.modes,'strength');
     end
+
 end
 
 % Update relaxation parameters
@@ -245,6 +263,8 @@ end
 
 % Rebuild the reaction atom maps in the surviving global spin index
 for n=1:numel(spin_system.chem.reactions)
+
+    % Remap reaction partners to surviving particle indices
     reaction=spin_system.chem.reactions{n};
     matching=reshape(spin_map(reaction.matching),size(reaction.matching));
     reaction.matching=matching(all(matching>0,2),:);
@@ -252,6 +272,7 @@ for n=1:numel(spin_system.chem.reactions)
         reaction.selector{2}(:)=spin_map(reaction.selector{2});
     end
     spin_system.chem.reactions{n}=reaction;
+
 end
 
 % If any basis set information is found, destroy it
@@ -333,5 +354,4 @@ end
 % a bath house.
 %
 % David Hilbert, about Emmy Noether, in 1915.
-
 

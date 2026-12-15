@@ -22,6 +22,8 @@
 % See https://doi.org/10.1063/1.4721637 for the underlying physics.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=ddf_field.m>
 
 function field=ddf_field(magn,direction,demag_factor)
 
@@ -47,7 +49,7 @@ if (~isfloat(magn))||(~isreal(magn))||(~ismatrix(magn))||...
 end
 if (~isfloat(direction))||(~isreal(direction))||(~isvector(direction))||...
    (numel(direction)~=3)||any(~isfinite(direction))||...
-   (abs(norm(direction)-1)>3*eps(class(direction)))
+   (abs(norm(direction,2)-1)>3*eps(class(direction)))
     error('direction must be a finite real unit three-vector.');
 end
 if (~isfloat(demag_factor))||(~isreal(demag_factor))||(~isscalar(demag_factor))||...
@@ -55,5 +57,4 @@ if (~isfloat(demag_factor))||(~isreal(demag_factor))||(~isscalar(demag_factor))|
     error('demag_factor must be a real scalar between zero and one.');
 end
 end
-
 

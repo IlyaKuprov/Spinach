@@ -44,7 +44,7 @@ rho=permute(rho,[2 3 4 1 5]);
 
 % Check X dimension
 if spc_dim(1)>1
-    
+
     % Few points are not good
     if spc_dim(1)<10
         error('you must increase point count in X dimension.');
@@ -53,7 +53,7 @@ if spc_dim(1)>1
     % Run Fourier transform
     rho_kx=fftshift(fft(rho,[],1),1);
     
-    % Pull X dimension forward
+    % Keep X as the leading dimension
     rho_kx=permute(rho_kx,[1 2 3 4 5]);
     rho_kx=reshape(rho_kx,[size(rho_kx,1) ...
                            numel(rho_kx)/size(rho_kx,1)]);
@@ -68,7 +68,7 @@ end
 
 % Check Y dimension
 if spc_dim(2)>1
-    
+
     % Few points are not good
     if spc_dim(2)<10
         error('you must increase point count in Y dimension.');
@@ -90,9 +90,9 @@ if spc_dim(2)>1
     
 end
 
-% Check X dimension
+% Check Z dimension
 if spc_dim(3)>1
-    
+
     % Few points are not good
     if spc_dim(3)<10
         error('you must increase point count in Z dimension.');
@@ -101,7 +101,7 @@ if spc_dim(3)>1
     % Run Fourier transform
     rho_kz=fftshift(fft(rho,[],3),3);
     
-    % Pull X dimension forward
+    % Pull Z dimension forward
     rho_kz=permute(rho_kz,[3 2 1 4 5]);
     rho_kz=reshape(rho_kz,[size(rho_kz,1) ...
                            numel(rho_kz)/size(rho_kz,1)]);

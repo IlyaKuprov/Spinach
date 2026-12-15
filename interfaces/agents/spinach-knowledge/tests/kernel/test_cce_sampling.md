@@ -12,6 +12,7 @@ Checks the following named assertions in the source:
 
 - `Exhaustive weighted samples equal exact product mixture`.
 - `Average of products differs from product of averages`.
+- For the same two equally weighted draws, `cce_reduce` must reproduce the analytic product of singleton means for internal averaging and the mean of singleton products for external averaging.
 - `Clock-transition static eigenstate exterior matches exact retained bath`.
 - `Omitting sampled exterior field changes clock-transition dynamics`.
 - `Observed-spin gap has zero first-order longitudinal sensitivity`.

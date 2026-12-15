@@ -2,7 +2,10 @@
 %
 %   [selection_grid,selection]=epr_orisel_grid(spin_system,parameters)
 %
-% parameters uses the inputs of epr_orisel_transitions(), plus:
+% Parameters:
+%
+%   spin_system - spin system for the transition calculation
+%   parameters  - inputs of epr_orisel_transitions(), plus:
 %
 %   selection_transition - electron-mS row indices or 'all' (default)
 %   grid_cutoff          - fraction of integrated weight to discard,
@@ -36,6 +39,8 @@
 %
 % ilya.kuprov@weizmann.ac.il
 % alexey.bogdanov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=epr_orisel_grid.m>
 
 function [selection_grid,selection]=epr_orisel_grid(spin_system,parameters)
 
@@ -46,10 +51,15 @@ grumble(spin_system,parameters);
 
 % Obtain the raw selection weights
 if isfield(parameters,'selection_weights')
+
+    % Use the supplied grid and raw excitation weights
     orisel_grid=spin_system;
     selected_weights=parameters.selection_weights;
     selection.selected_weights=selected_weights;
+
 else
+
+    % Calculate the transition weights and select their rows
     [orisel_grid,data]=epr_orisel_transitions(spin_system,parameters);
     sel_idx=parameters.selection_transition;
     if isempty(sel_idx)||isequal(sel_idx,'all')
@@ -58,6 +68,8 @@ else
     if any(sel_idx>size(data.selection_weights,1))
         error('selection transition indices are out of range.');
     end
+
+    % Sum the selected rows and retain the transition diagnostics
     selected_weights=sum(data.selection_weights(sel_idx,:),1);
     selection=data;
     selection.grid=orisel_grid;
@@ -65,6 +77,7 @@ else
     selection.weights=data.selection_weights;
     selection.selected_weights=selected_weights;
     selection.transition_indices=sel_idx;
+
 end
 
 % Form a non-negative quadrature measure
@@ -81,10 +94,14 @@ weights=weights/sum(weights);
 [weights,idx]=sort(weights,'descend');
 n=nnz(weights);
 if parameters.grid_cutoff>0
+
     % Enforce the exact unit endpoint despite cumulative roundoff
     cumulative=cumsum(weights(1:n)); cumulative(end)=1;
     n=find(cumulative>=1-parameters.grid_cutoff,1);
+
 end
+
+% Assemble and normalise the retained quadrature grid
 idx=idx(1:n); weights=weights(1:n);
 selection_grid.alphas=orisel_grid.alphas(idx);
 selection_grid.betas=orisel_grid.betas(idx);
@@ -136,5 +153,4 @@ if isfield(parameters,'selection_weights')
     end
 end
 end
-
 

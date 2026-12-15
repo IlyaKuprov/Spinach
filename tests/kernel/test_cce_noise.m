@@ -78,6 +78,8 @@ end
 result=test_true(result,'Direct noise output memory preflight',refused,...
                  'The covariance and first-moment arrays must fit the declared byte budget.');
 for ordering={'ordered','symmetrized'}
+
+    % Select the moment ordering for the observed state
     q=state_parameters;
     q.rho0=observed_state;
     q.noise.ordering=ordering{1};
@@ -85,6 +87,8 @@ for ordering={'ordered','symmetrized'}
     raw=cce_evaluate(model,cluster,spin_config,schedule,q);
     supplied_reference=zeros(numel(p.times),1);
     for k=1:numel(p.times)
+
+        % Compute the two time orderings in the Heisenberg picture
         U=expm(-1i*H*p.times(k));
         b_time=U'*B*U;
         greater=trace(b_time*B*rho);
@@ -95,9 +99,11 @@ for ordering={'ordered','symmetrized'}
             moment=(greater+lesser)/2;
         end
         supplied_reference(k)=moment-trace(b_time*rho)*trace(B*rho);
+
     end
     result=test_close(result,['Noise supplied spin_config ' ordering{1}],raw.value,supplied_reference,...
                       2e-12,2e-12,'Noise uses the spin_config bath state and its connected reference moments.');
+
 end
 
 % Check factorisation into independent connected single-spin correlations
@@ -138,6 +144,8 @@ assignments=vertcat(ensemble.spin_config.assignment);
 means=1.5-assignments(:,1);
 expected=0.25-(ensemble.weights(:).'*means)^2;
 for mode={'after_expansion','internal_then_expansion'}
+
+    % Compare the two averaging conventions
     q.cce.averaging=mode{1};
     [sampled,diagnostics]=clexpn(s,@noise_correlation,q,'labframe');
     if strcmp(q.cce.averaging,'internal_then_expansion')
@@ -148,6 +156,7 @@ for mode={'after_expansion','internal_then_expansion'}
     result=test_close(result,['Sampled connected noise ' mode{1}],sampled,...
                       repmat(expected,numel(q.times),1),1e-12,1e-12,...
                       'The mixed-state covariance includes the variance of sampled projected means.');
+
 end
 
 % Compare time-dependent ordered and symmetrised covariances with a dense mixture
@@ -155,10 +164,14 @@ s.inter.zeeman.matrix{2}=zeros(3);
 s.inter.zeeman.matrix{2}(3,1)=1.3;
 rho=diag([mean(assignments(:,1)==1) mean(assignments(:,1)==2)]);
 for ordering={'ordered','symmetrized'}
+
+    % Evaluate the sampled dynamics for this ordering
     q.noise.ordering=ordering{1};
     sampled_dynamic=clexpn(s,@noise_correlation,q,'labframe');
     reference=zeros(size(sampled_dynamic));
     for k=1:numel(q.times)
+
+        % Construct the reference moment under transverse rotation
         U=expm(-1i*1.3*x*q.times(k));
         bt=U'*z*U;
         moment=trace(bt*z*rho);
@@ -166,14 +179,17 @@ for ordering={'ordered','symmetrized'}
             moment=trace((bt*z+z*bt)*rho)/2;
         end
         reference(k)=moment-trace(bt*rho)*trace(z*rho);
+
     end
     result=test_close(result,['Sampled dynamic covariance ' ordering{1}],sampled_dynamic,...
                       reference,1e-12,1e-12,'Time-dependent means must be averaged before connected subtraction.');
     fprintf('Dynamic %s covariance discrepancy %.3g.\n',ordering{1},max(abs(sampled_dynamic-reference)));
+
 end
 fprintf('R1236 sampled covariance %.16g; empirical variance %.16g.\n',...
         real(sampled(1)),expected);
 
+% Report the expansion and ordering errors
 fprintf('Noise full-order error %.3g; quantum ordering error %.3g\n',...
         exact_error,max(abs(ordered-reference)));
 
@@ -213,12 +229,17 @@ rho=kron(diag([1 0]),diag([1 0]));
 reference=zeros(numel(p.times),1);
 connected=reference;
 for k=1:numel(p.times)
+
+    % Evaluate the ordered moment by direct propagation
     U=expm(-1i*H*p.times(k));
     b_time=U'*B*U;
     reference(k)=trace(b_time*B*rho);
     connected(k)=reference(k)-trace(b_time*rho)*trace(B*rho);
+
 end
 for ordering={'ordered','symmetrized'}
+
+    % Compare the raw correlation with the ordered reference
     p.noise.ordering=ordering{1};
     p.noise.connected=false;
     actual=clexpn(s,@noise_correlation,p,'labframe');
@@ -230,6 +251,7 @@ for ordering={'ordered','symmetrized'}
                       reference,1e-12,0,'Disconnected time-dependent means survive additive reduction.');
     result=test_close(result,['sparse connected ' ordering{1}],covariance,...
                       connected,1e-12,0,'Connected reduction still removes the disconnected moments.');
+
 end
 
 % Preserve cross-site covariance of the actual finite sampled mixture
@@ -252,14 +274,16 @@ for k=1:numel(p.times)
     reference(k)=trace(b_time*B*rho)-trace(b_time*rho)*trace(B*rho);
 end
 for averaging={'after_expansion','internal_then_expansion'}
+
+    % Test the chosen order of averaging and expansion
     p.cce.averaging=averaging{1};
     actual=clexpn(s,@noise_correlation,p,'labframe');
     result=test_close(result,['sampled sparse covariance ' averaging{1}],...
                       actual,reference,1e-12,0,...
                       'The finite sampled mixture retains disconnected cross-site covariance.');
     fprintf('R7 sampled covariance discrepancy %.17g\n',max(abs(actual-reference)));
-end
 
 end
 
+end
 

@@ -93,6 +93,7 @@ klegend({'${\hat Se_ + } - 2{\hat Se_ + }{\hat C_{\rm{Z}}}$',...
          '${\hat Se_ + } + 2{\hat Se_ + }{\hat C_{\rm{Z}}}$'},...
          'Location','Best','FontSize',12);
     
+% Plot the carbon relaxation rates
 kfigure();
 plot(lin_freq',[cleft' r2c' cright']); 
 kxlabel('Proton Larmor frequency, MHz'); kgrid;
@@ -104,4 +105,3 @@ klegend({'${\hat C_ + } - 2{\hat C_ + }{\hat Se_{\rm{Z}}}$',...
 
 end
 
-                         

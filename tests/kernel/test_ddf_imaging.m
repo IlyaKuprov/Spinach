@@ -42,6 +42,7 @@ time=(0:parameters.npoints-1)'/parameters.sweep;
 parameters.flip_angles=[pi/3 0];
 for shape=[1/3 0 1]
 
+    % Compare the signed precession with the uniform solution
     parameters.demag_factor=shape;
     signal=imaging(s,@crazed_ddf,parameters)/gain;
     rate=10*cos(pi/3)*(3*shape-1)/2;
@@ -73,11 +74,13 @@ area=2*pi/(spin('1H')*parameters.dims);
 parameters.flip_angles=[pi/2 pi/2];
 for zcos=[1 0 sqrt(1/3)]
 
+    % Set the angular factor for the grating and uniform modes
     parameters.direction=[sqrt(1-zcos^2) 0 zcos];
     parameters.demag_factor=zcos^2;
     arg=10*(3*zcos^2-1)*time/2;
     for n=1:3
 
+        % Compare each encoded echo with its Bessel amplitude
         parameters.gradient_areas=area*[1 n];
         target=-(1i)^n*(besselj(n-1,arg)+besselj(n+1,arg))/2;
         signal=imaging(s,@crazed_ddf,parameters)/gain;
@@ -193,6 +196,7 @@ rot=zeros(16,16,3);
 H=zeros(4);
 for k=1:3
 
+    % Accumulate the coupling and collective rotation generators
     first=kron(pauli{k},eye(2));
     second=kron(eye(2),pauli{k});
     total=first+second;
@@ -211,10 +215,12 @@ rho(:,halfwidth+1)=mom(:,3);
 orders=diag(total)-diag(total).';
 for k=1:2
 
+    % Apply the pulse and calculate the signed gradient pitch
     rho=expm(parameters.flip_angles(k)*rot(:,:,1))*rho;
     pitch=round(parameters.gradient_areas(k)*spin('1H')*parameters.dims/(2*pi));
     for n=1:16
 
+        % Translate each coherence within the retained Fourier band
         shift=orders(n)*pitch;
         keep=abs(modes-shift)<=halfwidth;
         rho(n,keep)=rho(n,find(keep)-shift);
@@ -240,15 +246,12 @@ fid=traj(:,16*halfwidth+(1:16))*conj(coil)/norm(mom(:,3))^2;
         density=reshape(vec,16,[]);
         change=linear*density-density.*decay;
         for a=1:3
-
             coeff=field_scale(a)*weight.*(mom(:,a)'*density);
             change=change+conv2(rot(:,:,a)*density,coeff,'same');
-
         end
         slope=change(:);
 
     end
 
 end
-
 

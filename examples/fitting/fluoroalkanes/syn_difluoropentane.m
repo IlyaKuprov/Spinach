@@ -1,4 +1,4 @@
-% Fitting of 1H NMR spectrum of syn-2,4-difluoropentane with
+% Fitting of 1H and 19F NMR spectra of syn-2,4-difluoropentane with
 % respect to J-couplings. See our paper for further details:
 %
 %        https://doi.org/doi/10.1021/acs.joc.4c00670
@@ -186,9 +186,9 @@ set(gca,'XDir','reverse'); kxlabel('chemical shift, ppm'); kgrid;
 klegend({'experiment','simulation'}); disp(params); drawnow;
 
 % Error functional
-err=norm(spec_expt_f-spec_theo_f)^2+...
-    norm(spec_expt_ha-spec_theo_ha)^2+...
-    norm(spec_expt_hb-spec_theo_hb)^2;
+err=norm(spec_expt_f-spec_theo_f,2)^2+...
+    norm(spec_expt_ha-spec_theo_ha,2)^2+...
+    norm(spec_expt_hb-spec_theo_hb,2)^2;
 
 end
 

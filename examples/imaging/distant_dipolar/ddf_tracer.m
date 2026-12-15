@@ -58,14 +58,13 @@ for carbon=[0 0.03]
     % Calibrate to the prepared longitudinal order in each substance
     parameters.rho_ref=coil_state(spin_system,'Lz','all');
     for q=1:2
-
         parameters.rho0_st{q}=coil_state(spin_system,'Lz',q)+coil_state(spin_system,'Lx',q);
-
     end
 
     % Detect each nucleus at fixed phase on the same sample
     for q=1:2
 
+        % Overlay the measured phase for this isotope
         parameters.coil_st={coil_state(spin_system,'L+',q)};
         fid=imaging(spin_system,@ddf_sequence,parameters);
         subplot(1,2,q);
@@ -81,12 +80,9 @@ end
 
 % Identify the two material preparations
 for q=1:2
-
     subplot(1,2,q);
     klegend({'passive carbon','active carbon'});
-
 end
 
 end
-
 

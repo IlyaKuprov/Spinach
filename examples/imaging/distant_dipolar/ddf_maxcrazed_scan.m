@@ -13,7 +13,6 @@ function result=ddf_maxcrazed_scan(npts,max_step,delay,recovery)
 if ~isa(npts,'double')||~isreal(npts)||~isequal(size(npts),[1 3])||...
    any(~isfinite(npts))||any(npts<1)||any(mod(npts,1))
     error('npts must contain three positive integer voxel counts.');
-
 end
 
 % Pair each inter-lobe delay with its specified recovery interval
@@ -106,11 +105,9 @@ for n=1:3
 
     % Scan the delay while retaining the same material and basis
     for k=1:numel(delay)
-
         parameters.delay=delay(k);
         parameters.recovery=recovery(k);
         result.fid(:,:,n,k)=imaging(spin_system,@maxcrazed,parameters);
-
     end
 
 end
@@ -139,5 +136,4 @@ result.f1_peaks=f1_peaks;
 result.f2_peaks=f2_peaks;
 
 end
-
 

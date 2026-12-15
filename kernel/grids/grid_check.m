@@ -11,6 +11,8 @@
 %                without normalisation or a positivity constraint.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=grid_check.m>
 
 function grid_check(sph_grid)
 
@@ -39,5 +41,4 @@ for n=1:numel(fields)
     end
 end
 end
-
 

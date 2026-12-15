@@ -35,15 +35,15 @@ dz=(z(:)-z(:).')*spacing(3);
 direct=eye(prod(npts))/3;
 for a=1:numel(nodes)
 
+    % Sample the second transverse coordinate
     for b=1:numel(nodes)
 
+        % Sum the two axial faces at fixed transverse displacement
         radial=(dx-nodes(a)*spacing(1)).^2+(dy-nodes(b)*spacing(2)).^2;
         for c=[-1 1]
-
             axial=dz-c*spacing(3)/2;
             direct=direct+c*weights(a)*weights(b)*prod(spacing(1:2))*...
                           axial./(4*pi*(radial+axial.^2).^(3/2));
-
         end
 
     end
@@ -69,10 +69,8 @@ result=test_close(result,'vacuum padding',reshape(inner,[],3)/mu0,target,1e-11,0
 seed=magn;
 reference=magn;
 for n=1:20
-
     seed=seed+0.005*cross(seed,ddf_cartesian(seed,npts,symbol)/mu0,2);
     reference=reference+0.005*cross(reference,(direct*reference).*[-0.5 -0.5 1],2);
-
 end
 signal=seed(:,1)-1i*seed(:,2);
 oracle=reference(:,1)-1i*reference(:,2);
@@ -80,5 +78,4 @@ result=test_close(result,'complex voxel signal',signal,oracle,1e-11,0,...
                   'the quadrature field produces the same nonlinear torque history');
 
 end
-
 

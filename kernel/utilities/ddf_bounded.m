@@ -16,6 +16,8 @@
 % self-cell includes the Lorentz spherical cavity correction (+1/3).
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=ddf_bounded.m>
 
 function symbol=ddf_bounded(npts,spacing)
 
@@ -25,9 +27,7 @@ grumble(npts,spacing);
 % Embed all source-target offsets without periodic copies
 offsets=cell(1,3);
 for n=1:3
-
     offsets{n}=[0:(npts(n)-1) (1-npts(n)):-1]*spacing(n);
-
 end
 [x,y,z]=ndgrid(offsets{:});
 
@@ -35,10 +35,13 @@ end
 weights=zeros(size(x));
 for a=[-1 1]
 
+    % Select the two Y edges at this X offset
     for b=[-1 1]
 
+        % Sum the opposite Z faces
         for c=[-1 1]
 
+            % Accumulate the signed solid angle at this corner
             dx=x+a*spacing(1)/2;
             dy=y+b*spacing(2)/2;
             dz=z+c*spacing(3)/2;
@@ -68,5 +71,4 @@ if (~isa(spacing,'double'))||(~isequal(size(spacing),[1 3]))||(~isreal(spacing))
     error('spacing must be a real finite positive double 1-by-3 array.');
 end
 end
-
 

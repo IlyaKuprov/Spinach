@@ -26,8 +26,7 @@ inter.coordinates={[0.000 0.000 0.000];
                    [0.000 0.000 3.500]};
 
 % Get electron-nuclear distance
-r_en=norm(inter.coordinates{2}-...
-          inter.coordinates{1},2);
+r_en=norm(inter.coordinates{2}-inter.coordinates{1},2);
 
 % Relaxation rates, distance and ori. dep. R1n
 inter.relaxation={'t1_t2'};
@@ -57,14 +56,11 @@ Ey=operator(spin_system,'Ly','E');
 % Get electron offset operator
 Ez=operator(spin_system,'Lz','E');
 
-% Initial state will be ignored by StStSt, 
-% but set to thermodynamic equilibrium for 
-% when the option is off
+% Thermal equilibrium initial state (ignored when StStSt is enabled)
 H=hamiltonian(assume(spin_system,'labframe'),'left');
 rho_init=equilibrium(spin_system,H);
 
-% Target state is nuclear magnetisation, 
-% relative to the thermal equilibrium
+% Target nuclear magnetisation relative to thermal equilibrium
 rho_targ=coil_state(spin_system,'Lz','1H');
 thermal=real(rho_targ'*rho_init);
 rho_targ=rho_targ/thermal;

@@ -9,8 +9,8 @@
 %     npoints - number of points in the resulting spherical grid
 %
 %       ndims - hypersphere dimension: 2 returns a single-angle 
-%               (beta) grid, 3 returns a two-angle grid (alpha,
-%               beta), 4 returns a three-angle (alpha,beta,gam-
+%               (beta) grid, 3 returns a two-angle grid (beta,
+%               gamma), 4 returns a three-angle (alpha,beta,gam-
 %               ma) spherical grid
 %
 %       niter - number of repulsion interations (simple clipped
@@ -99,10 +99,13 @@ switch ndims
         
         % Display the grid
         if nargout==0
+
+            % Display the optimised points on the sphere
             kfigure(); plot3(cos(gammas).*sin(betas),...
                             sin(gammas).*sin(betas),...
                             cos(betas),'r.');
             axis square; axis tight; kgrid; box on;
+
         end
     
     case 4

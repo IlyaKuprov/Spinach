@@ -3,7 +3,7 @@
 %
 %                 fid=imaging(spin_system,@ddf_sequence,parameters)
 %
-% Parameters (in addition to ordinary numeric 3D imaging inputs):
+% Parameters: in addition to ordinary numeric 3D imaging inputs
 %
 %   needs      - {'ddf'} for feedback, {} for the linear control
 %   frames, rho_ref, field - imaging inputs to ddf_hamiltonian()
@@ -23,6 +23,8 @@
 % finite segment; split the waveform wherever any control changes.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=ddf_sequence.m>
 
 function fid=ddf_sequence(spin_system,parameters,H,R,K,G,F)
 
@@ -33,25 +35,19 @@ grumble(spin_system,parameters,H,R,K,G,F);
 nspins=spin_system.comp.nspins;
 rf_ops=cell(nspins,2);
 for q=1:nspins
-
     rf_ops{q,1}=operator(spin_system,'Lx',q);
     rf_ops{q,2}=operator(spin_system,'Ly',q);
-
 end
 
 % Convert endpoint-to-endpoint context ramps into cell-centred ramps
 for a=1:3
-
     G{a}=G{a}*((parameters.npts(a)-1)/parameters.npts(a));
-
 end
 
 % Assemble the common drift and initialise the receiver
 fixed=F+1i*R+1i*K;
 if ~isa(H,'function_handle')
-
     fixed=fixed+H;
-
 end
 rho=parameters.rho0;
 fid=zeros(nnz(parameters.acquire),1);
@@ -64,31 +60,29 @@ for n=1:numel(parameters.duration)
     % Combine site-selective RF and three simultaneous gradient axes
     segment=fixed;
     for a=1:3
-
         segment=segment+parameters.gradient(n,a)*G{a};
-
     end
     for q=1:nspins
-
         pulse=real(parameters.rf(n,q))*rf_ops{q,1}+imag(parameters.rf(n,q))*rf_ops{q,2};
         segment=segment+kron(speye(parameters.spc_dim),pulse);
-
     end
 
     % Evaluate the field at the internal stages of each nonlinear step
     if parameters.duration(n)>0
 
+        % Choose the propagator for this finite interval
         if isa(H,'function_handle')
 
+            % Recompute the nonlinear generator at each LG4 stage
             generator=@(t,stage)segment+H(t,stage);
             dt=parameters.duration(n)/parameters.steps(n);
             for k=1:parameters.steps(n)
-
                 rho=step(spin_system,{generator,time+(k-1)*dt,'LG4'},rho,dt);
-
             end
+
         else
 
+            % Propagate the constant linear generator in one step
             rho=step(spin_system,segment,rho,parameters.duration(n));
 
         end
@@ -98,10 +92,8 @@ for n=1:numel(parameters.duration)
 
     % Sample only the declared receiver without changing its phase
     if parameters.acquire(n)
-
         sample=sample+1;
         fid(sample)=parameters.coil'*rho;
-
     end
 
 end
@@ -161,5 +153,4 @@ if (~islogical(parameters.acquire))||(~isequal(size(parameters.acquire),[count 1
     error('parameters.acquire must be a logical column with one entry per segment.');
 end
 end
-
 

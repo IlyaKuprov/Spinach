@@ -1,5 +1,5 @@
 % Test: kernel/cce_reduction | CCE deterministic reduction
-% Complex CCE algebra, gather ordering, and additive polynomial tests.
+% Complex CCE algebra, gather ordering, and additive polynomial tests. Syntax:
 %
 %                     result=test_cce_reduction()
 %
@@ -126,6 +126,8 @@ raw(1).value=2+0.3*time;
 linear=[0.2 0.4 0.6 0.8];
 quadratic=reshape(1:16,4,4)/100;
 for k=1:numel(clusters)
+
+    % Evaluate the polynomial on the cluster sites
     sites=clusters(k).groups;
     value=2+0.3*time+sum(linear(sites))*time;
     for a=sites
@@ -135,6 +137,7 @@ for k=1:numel(clusters)
     end
     raw(k+1).cluster_id=clusters(k).id;
     raw(k+1).value=value;
+
 end
 additive=cce_reduce(model,raw,clusters,parameters);
 result=test_close(result,'Additive polynomial full order',additive.value,raw(end).value,3e-13,3e-13,...
@@ -151,5 +154,4 @@ result=test_true(result,'observed-spin-only exact zero',all(observed.valid,'all'
                  'a direct baseline requires no artificial multiplicative normalisation');
 
 end
-
 

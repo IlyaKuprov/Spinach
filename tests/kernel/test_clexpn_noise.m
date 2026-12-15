@@ -103,6 +103,8 @@ mean_zero=0.64;
 mean_time=1-0.36*decay;
 moment=0.7*(1+0.16*phase)-0.06*(1-1.2*decay)+0.048*conj(phase);
 for ordering={'ordered','symmetrized'}
+
+    % Evaluate the unconnected correlation for this ordering
     open.noise.ordering=ordering{1};
     open.noise.connected=false;
     [raw,unconnected]=clexpn(open_system,@noise_correlation,open,'labframe');
@@ -160,6 +162,8 @@ bad={struct('operators','L+','spins',2,'coefficient',1),...
      struct('operators','Lz','spins',2,'coefficient',NaN),...
      struct('operators','Lz','spins',[],'coefficient',1)};
 for k=1:numel(bad)
+
+    % Substitute a malformed noise descriptor
     invalid=q;
     invalid.noise.descriptors=bad{k};
     rejected=false;
@@ -170,6 +174,7 @@ for k=1:numel(bad)
     end
     result=test_true(result,['Reject noise descriptor ' num2str(k)],rejected,...
                      'Invalid spin labels, physical IDs and coefficients are rejected.');
+
 end
 invalid=q;
 invalid.noise.descriptors.typo=1;
@@ -182,6 +187,7 @@ end
 result=test_true(result,'Reject unknown descriptor field',rejected,...
                  'Descriptor vocabulary is closed.');
 
+% Compare the complex correlation with the analytic rotation
 reference=(cos(1.3*p.times(:))+0.6i*sin(1.3*p.times(:)))/4;
 result=test_close(result,'Ordered quantum reference',c,reference,1e-12,1e-12,...
                   'An independent single-spin trace fixes the complex ordering sign.');
@@ -225,6 +231,7 @@ described=clexpn(three,@noise_correlation,descriptor,'labframe');
 result=test_close(result,'Descriptor support graph cross terms',described,uncentered,0,0,...
                   'A spin sum retains cross terms and excludes exterior operators.');
 
+% Check the disconnected contribution to the raw moment
 result=test_close(result,'Disconnected noise cross terms',uncentered,ones(size(uncentered)),...
                   1e-12,1e-12,'Sparse graph construction retains the observable support union.');
 
@@ -248,5 +255,4 @@ reduced=cce_reduce(s,records,dc.clusters,local);
 result=test_close(result,'Empty reference inclusion-exclusion',reduced.value,5*ones(3,1),...
                   1e-12,1e-12,'The reference is neither omitted nor counted twice.');
 end
-
 

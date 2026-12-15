@@ -4,8 +4,11 @@
 %
 %             [answer,diagnostics]=pcce_patch_fixture()
 %
-% Returns the normalised complex signal column in answer and the calculation
-% diagnostics structure in diagnostics, with one entry per time point.
+% Outputs:
+%
+%    answer      - normalised complex signal column
+%
+%    diagnostics - calculation diagnostics structure with one entry per time point
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -64,5 +67,4 @@ parameters.cce.partition=struct('mode','user','max_dimension',4);
 [answer,diagnostics]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
 
 end
-
 

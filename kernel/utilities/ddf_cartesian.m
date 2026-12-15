@@ -13,6 +13,8 @@
 %    field  - prod(npts)-by-3 secular rotating-frame field in tesla
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=ddf_cartesian.m>
 
 function field=ddf_cartesian(magn,npts,symbol)
 
@@ -24,6 +26,7 @@ fft_size=size(symbol,1:3);
 field=zeros(size(magn));
 for n=1:3
 
+    % Convolve on the embedding grid and retain the sample
     source=reshape(magn(:,n),npts);
     density=fftn(source,fft_size);
     local=ifftn(symbol.*density,'symmetric');
@@ -56,5 +59,4 @@ if (~isa(symbol,'double'))||(~isreal(symbol))||(any(~isfinite(symbol(:))))||(iss
     error('symbol must be a real finite full non-empty double array.');
 end
 end
-
 

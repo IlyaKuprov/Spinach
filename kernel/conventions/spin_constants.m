@@ -7,6 +7,8 @@
 % and muB (J/T). After construction these values live in spin_system.tols.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=spin_constants.m>
 
 function constants=spin_constants()
 
@@ -18,5 +20,4 @@ constants.mu0=1.25663706127e-6; % N A^{-2}, CODATA 2022
 constants.muB=9.2740100657e-24; % J T^-1, CODATA 2022
 
 end
-
 

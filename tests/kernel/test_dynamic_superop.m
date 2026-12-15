@@ -64,7 +64,11 @@ result=test_true(result,'superop product sparsity',nnz(A_comm)>0&&nnz(A_comm)<ma
 
 % Exercise every two-spin tensor product including the unit descriptor
 for n=0:3
+
+    % Pair this tensor index with each second index
     for k=0:3
+
+        % Convert the multiplication superoperators to sparse matrices
         A_left=local_xyz_to_sparse(superop(spin_system,[n k],'left'),matrix_dim);
         A_right=local_xyz_to_sparse(superop(spin_system,[n k],'right'),matrix_dim);
         A_comm=local_xyz_to_sparse(superop(spin_system,[n k],'comm'),matrix_dim);
@@ -73,17 +77,18 @@ for n=0:3
                           'total odd rank parity must reproduce the full product commutator');
         result=test_close(result,'exhaustive product anticommutator',A_acomm,A_left+A_right,1e-15,1e-15,...
                           'total even rank parity must reproduce the full product anticommutator');
+
     end
-end
 
 end
 
+end
 
+% Convert index and value triples into a sparse matrix
 function A=local_xyz_to_sparse(xyz,matrix_dim)
 
 % Convert Spinach XYZ sparse triples into Matlab sparse storage
 A=sparse(xyz(:,1),xyz(:,2),complex(xyz(:,3)),matrix_dim,matrix_dim);
 
 end
-
 

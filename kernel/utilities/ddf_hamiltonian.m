@@ -23,6 +23,8 @@
 % within its source frame. Detection weights do not enter this calculation.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=ddf_hamiltonian.m>
 
 function H=ddf_hamiltonian(spin_system,parameters,H0)
 
@@ -36,7 +38,7 @@ ops=cell(nsites,3);
 probes=cell(nsites,1);
 scale=zeros(1,nsites);
 gamma=spin_system.inter.gammas;
-probe_norm=zeros(1,nsites);
+probe_size=zeros(1,nsites);
 spn_dim=spin_system.bas.offsets(end);
 longitudinal=sparse(spn_dim,spn_dim);
 for q=1:nsites
@@ -44,23 +46,21 @@ for q=1:nsites
     % All spins in one rotating frame have the same gyromagnetic ratio
     cols=cell(1,3);
     for a=1:3
-
         ops{q,a}=operator(spin_system,labels{a},q);
         cols{a}=coil_state(spin_system,labels{a},q);
-
     end
     probes{q}=[cols{:}];
-    probe_norm(q)=norm(probes{q},'fro');
+    probe_size(q)=norm(probes{q},'fro');
     longitudinal=longitudinal-gamma(q)*ops{q,3};
 
     % Calibrate the moment density independently of the receiver
     if spin_system.inter.magnetisation(q)~=0
 
+        % Scale the longitudinal reference to the site density
         ref=cols{3}'*parameters.rho_ref;
         if (~isfinite(ref))||(real(ref)==0)||...
            (abs(imag(ref))>spin_system.tols.liouv_zero*abs(real(ref)))
             error('each active source needs a real nonzero longitudinal reference.');
-
         end
         scale(q)=spin_system.inter.magnetisation(q)/real(ref);
 
@@ -79,23 +79,26 @@ else
 
     % Prepare the spatial kernel once for this acquisition grid
     switch parameters.field
+
         case 'grating'
+
+            % Use the grating direction and uniform mode separately
             direction=parameters.direction;
             demag_factor=parameters.demag_factor;
             field=@(m)ddf_field(m,direction,demag_factor);
-        case {'periodic','isolated'}
+
+        otherwise
+
+            % Build the periodic or isolated Cartesian convolution
             npts=parameters.npts;
             spacing=parameters.dims./npts;
             if strcmp(parameters.field,'periodic')
-
                 symbol=ddf_periodic(npts,spacing,parameters.demag_factor);
-
             else
-
                 symbol=ddf_bounded(npts,spacing);
-
             end
             field=@(m)ddf_cartesian(m,npts,symbol);
+
     end
 
 end
@@ -107,7 +110,7 @@ H=@hamiltonian_at;
 
         % Split spin-fast storage into local spin states
         states=reshape(rho,spn_dim,nvox);
-        state_norm=vecnorm(states).';
+        state_size=vecnorm(states,2).';
         L=H0;
         for frame=unique(frames(scale~=0))
 
@@ -115,12 +118,11 @@ H=@hamiltonian_at;
             magn=zeros(nvox,3);
             for b=find((frames==frame)&(scale~=0))
 
+                % Project onto Cartesian probes and reject complex moments
                 moments=transpose(probes{b}'*states);
-                bound=probe_norm(b)*state_norm;
+                bound=probe_size(b)*state_size;
                 if any(abs(imag(moments))>spin_system.tols.liouv_zero*bound,'all')
-
                     error('non-real Cartesian magnetisation in a source site.');
-
                 end
                 magn=magn+scale(b)*real(moments);
 
@@ -129,7 +131,6 @@ H=@hamiltonian_at;
             if (~isfloat(local))||(~isreal(local))||(~isequal(size(local),[nvox 3]))||...
                any(~isfinite(local),'all')
                 error('field must return three real finite components per voxel.');
-
             end
 
             % The longitudinal component shifts every target in every frame
@@ -137,13 +138,9 @@ H=@hamiltonian_at;
 
             % Only co-rotating targets experience the transverse components
             for t=find(frames==frame)
-
                 for c=1:2
-
                     L=L+kron(spdiags(-gamma(t)*local(:,c),0,nvox,nvox),ops{t,c});
-
                 end
-
             end
 
         end
@@ -183,5 +180,4 @@ if ~isa(H0,'double')||~isequal(size(H0),[dim dim])
     error('the static imaging Hamiltonian must be a numeric double matrix on this spin-space grid.');
 end
 end
-
 

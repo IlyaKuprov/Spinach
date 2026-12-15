@@ -19,6 +19,8 @@
 % Output: Mx-i*My (A/m) at each voxel after each shot, in input order.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=crazed_bloch.m>
 
 function signal=crazed_bloch(spin_system,parameters)
 
@@ -47,16 +49,15 @@ for n=1:size(parameters.positions,2)
         % Prepare the exact gradient half-step or free evolution
         phase=1;
         if k<=2
-
             magn(:,2:3)=[-magn(:,3) magn(:,2)];
             phase=exp(-1i*gamma*parameters.gradient_areas(k)*parameters.positions(:,n)/(2*parameters.steps(k)));
-
         end
         dt=parameters.duration(k)/parameters.steps(k);
 
         % Split the exact rotation around the midpoint Bloch step
         for j=1:parameters.steps(k)
 
+            % Bracket the Bloch update with equal gradient rotations
             transverse=(magn(:,1)+1i*magn(:,2)).*phase;
             magn(:,1:2)=[real(transverse) imag(transverse)];
             magn=magn+dt*rhs(magn+(dt/2)*rhs(magn));
@@ -104,5 +105,4 @@ if ~isnumeric(parameters.steps)||~isreal(parameters.steps)||~isequal(size(parame
     error('steps must contain three positive integer substep counts.');
 end
 end
-
 

@@ -18,7 +18,7 @@ result=new_test_result('kernel/clexpn_orientation','Native CCE quadrature',...
 sys.magnet=0.01;
 sys.isotopes={'E','2H','2H'};
 sys.output='hush';
-sys.parallel={'processes',1};
+sys.parallel={'processes',2};
 inter.zeeman.scalar={0,0,0};
 inter.coupling.matrix=cell(3);
 inter.coupling.matrix{1,2}=diag([1e5 1e5 4e5]);
@@ -26,10 +26,18 @@ inter.coupling.matrix{1,3}=diag([2e4 2e4 8e4]);
 inter.coupling.matrix{2,2}=diag([-1 -1 2])*2e5;
 sys.tols.cce_atol=1e-6;
 sys.tols.cce_rtol=1e-6;
-if poolsize()>1
-    delete(gcp('nocreate'));
+
+% Construct the system on two workers, keeping a pool of that size
+pool=gcp('nocreate');
+if isempty(pool)||(pool.NumWorkers~=2)
+    delete(pool);
+    spin_system=create(sys,inter);
+    pool=gcp('nocreate');
+else
+    spin_system=fetchOutputs(parfeval(pool,@create,1,sys,inter));
 end
-spin_system=create(sys,inter);
+
+% Compute the expansion-first reference serially on one worker
 p.observed=1;
 p.transition=struct('spins',1,'ms',[0.5 -0.5]);
 p.preparation='transverse';
@@ -37,7 +45,8 @@ p.times=[0 13e-6 41e-6];
 p.cce=struct('bath_spins',2:3,'order',1,'approximation','generalized');
 grid=struct('alphas',[0 0],'betas',[0 pi/2],'gammas',[0 0],'weights',[1 3]);
 p.grid=grid;
-[after,diagnostics]=clexpn(spin_system,@hahn_echo,p,'labframe');
+future=parfeval(pool,@clexpn,2,spin_system,@hahn_echo,p,'labframe');
+[after,diagnostics]=fetchOutputs(future);
 result=test_true(result,'Normalised quadrature',isequal(diagnostics.grid.weights,[0.25;0.75]),...
                  'Relative weights sum to one in the physical average.');
 
@@ -53,6 +62,8 @@ result=test_close(result,'Reference weighted signal',after,reference*[0.25;0.75]
 % Expansion-first averaging equals independently completed orientations
 expected=zeros(size(after));
 for n=1:2
+
+    % Evaluate the grid point as a single orientation
     local=rmfield(p,'grid');
     local.orientation=[grid.alphas(n) grid.betas(n) grid.gammas(n)];
     [current,evidence]=clexpn(spin_system,@hahn_echo,local,'labframe');
@@ -66,6 +77,7 @@ for n=1:2
                      isequal(diagnostics.orientations{n}.reduction.valid,evidence.reduction.valid),...
                      'Validity masks are retained before quadrature reduction.');
     expected=expected+grid.weights(n)/sum(grid.weights)*current;
+
 end
 result=test_close(result,'Expansion before powder average',after,expected,0,0,...
                   'Every orientation has its own dynamics and cluster expansion.');
@@ -75,6 +87,8 @@ resolved=p;
 resolved.sum_up=false;
 resolved.grid=struct('alphas',[0 0 0],'betas',[pi/2 1 0],'gammas',[0 0 0],'weights',[3 0 1]);
 for mode={'after_expansion','internal_then_expansion'}
+
+    % Resolve the signals for this averaging convention
     resolved.cce.averaging=mode{1};
     [signals,data]=clexpn(spin_system,@hahn_echo,resolved,'labframe');
     result=test_true(result,'Unsummed orientation metadata',isequal(size(signals),[2 1])&&...
@@ -83,6 +97,7 @@ for mode={'after_expansion','internal_then_expansion'}
                      'Only positive nodes remain, in input order, with original indices.');
     result=test_close(result,'Unsummed orientation amplitudes',cat(2,signals{:}),...
                       reference(:,[2 1]),2e-12,0,'Each returned echo has unit quadrature weight.');
+
 end
 
 % A failing orientation invalidates only its affected times and expansion orders
@@ -103,11 +118,7 @@ result=test_close(result,'Weighted orientation bounds',diagnostics.reduction.by_
                   'Absolute uncertainty is averaged conservatively at each expansion order.');
 
 % Cluster parallelism preserves each complete orientation and uses the existing pool
-delete(gcp('nocreate'));
-parallel_sys=sys;
-parallel_sys.parallel={'processes',2};
-parallel_system=create(parallel_sys,inter);
-[parallel_answer,parallel_data]=clexpn(parallel_system,@hahn_echo,p,'labframe');
+[parallel_answer,parallel_data]=clexpn(spin_system,@hahn_echo,p,'labframe');
 result=test_close(result,'Parallel orientation signal',parallel_answer,after,0,0,...
                   'Serial and cluster-parallel composition have identical gather order.');
 result=test_close(result,'Parallel orientation error',parallel_data.reduction.abs_error_bound,...
@@ -119,14 +130,13 @@ result=test_true(result,'Parallel orientation masks',...
                  'Per-orientation amplitudes and final masks are bitwise identical.');
 
 % Calling the composition on a worker must not request another pool
-pool=gcp('nocreate');
-future=parfeval(pool,@clexpn,2,parallel_system,@hahn_echo,p,'labframe');
+future=parfeval(pool,@clexpn,2,spin_system,@hahn_echo,p,'labframe');
 [worker_answer,worker_data]=fetchOutputs(future);
 result=test_close(result,'Outer-worker orientation signal',worker_answer,after,0,0,...
                   'An outer worker executes nested cluster calculations serially.');
 result=test_true(result,'Nested-worker suppression',...
                  isequal(worker_data.reduction.valid,diagnostics.reduction.valid)&&...
-                 gcp('nocreate').NumWorkers==2,...
+                 isequal(pool,gcp('nocreate'))&&pool.NumWorkers==2,...
                  'Only the already existing outer pool owns workers.');
 
 % Rotating an anisotropic Zeeman tensor changes the physical pump selection
@@ -138,6 +148,8 @@ pumped.pump=struct('sites',2,'center',1000,'halfwidth',100,...
 [~,pump_data]=clexpn(selected_system,@bath_pumped_hahn,pumped,'labframe');
 selected=cell(1,2);
 for n=1:2
+
+    % Reconstruct the pump selection for this orientation
     resolved=pump_data.orientations{n}.parameters;
     model_p=cce_options(selected_system,resolved,@cce_compile,'labframe');
     model=cce_compile(selected_system,model_p,'labframe');
@@ -147,6 +159,7 @@ for n=1:2
     expected=clexpn(selected_system,@bath_pumped_hahn,resolved,'labframe');
     result=test_close(result,'Orientation-selected pump response',pump_data.values{n},expected,0,0,...
                       'The composed response equals the separately rotated physical experiment.');
+
 end
 result=test_true(result,'Orientation-dependent pump selection',...
                  isequal(selected{1},2)&&isempty(selected{2}),...
@@ -258,10 +271,14 @@ request.bath_samples=1;
 probe_grid=grid;
 probe_grid.betas=[0 0];
 for mode={'sampled','interlaced'}
+
+    % Set the sampling scheme for the orientation average
     if strcmp(mode{1},'interlaced')
         request.cce.interlaced=interlaced;
     end
     for averaging={'after_expansion','internal_then_expansion'}
+
+        % Skip the incompatible averaging and sampling combination
         if strcmp(mode{1},'interlaced')&&strcmp(averaging{1},'internal_then_expansion')
             continue;
         end
@@ -277,7 +294,9 @@ for mode={'sampled','interlaced'}
                          isequal(saved_rng,rng)&&isequal(saved_request,request)&&...
                          isequal(single_draw.orientations{1}.ensemble,single_draw.orientations{2}.ensemble),...
                          'The request and global RNG are unchanged; orientations reuse the same spin draws.');
+
     end
+
 end
 
 % A complete bath still counts independent spin draws rather than quadrature nodes
@@ -285,6 +304,8 @@ request.cce=rmfield(request.cce,'interlaced');
 request.cce.order=2;
 request.cce.averaging='internal_then_expansion';
 for count=[1 4]
+
+    % Vary the number of bath samples on the probe grid
     request.bath_samples=count;
     request.grid=probe_grid;
     [~,complete]=clexpn(spin_system,@hahn_echo,request,'labframe');
@@ -306,6 +327,7 @@ for count=[1 4]
     end
     result=test_true(result,'Orientation value diagnostics remain cells',iscell(complete.values),...
                      'Uncertainty work does not replace the orientation-resolved signals.');
+
 end
 
 % Complete interlacing preserves per-order reason shapes during diagnostic merging
@@ -326,6 +348,8 @@ request.cce.order=1;
 checkpoint=[tempname '.mat'];
 request.cce.checkpoint=struct('file',checkpoint,'resume',false);
 for resume=[false true]
+
+    % Exercise both checkpoint creation and resumption
     request.cce.checkpoint.resume=resume;
     request.grid=grid;
     refused=false;
@@ -336,6 +360,7 @@ for resume=[false true]
     end
     result=test_true(result,'Multi-orientation checkpoint preflight',refused&&~isfile(checkpoint),...
                      'Both write and resume requests fail before creating the first ledger.');
+
 end
 request.cce.checkpoint.resume=false;
 request.grid.weights=[1 0];
@@ -381,5 +406,4 @@ for n=1:numel(invalid)
 end
 
 end
-
 

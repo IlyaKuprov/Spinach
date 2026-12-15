@@ -3,7 +3,7 @@
 %
 %                fid=imaging(spin_system,@maxcrazed,parameters)
 %
-% Parameters (in addition to the ddf_sequence sample specification):
+% Parameters: in addition to the ddf_sequence sample specification
 %
 %    npoints       - [indirect direct] acquisition counts
 %    sweep         - [indirect direct] sweep widths in Hz
@@ -20,6 +20,8 @@
 % the equal-duration X-CRAZED control.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=maxcrazed.m>
 
 function fid=maxcrazed(spin_system,parameters,H,R,K,G,F)
 
@@ -85,5 +87,4 @@ for value={parameters.delay,parameters.recovery}
     end
 end
 end
-
 

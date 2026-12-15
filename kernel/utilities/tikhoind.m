@@ -15,7 +15,7 @@
 %
 % Outputs:
 %
-%    x      - a real vector, a minimum of 
+%    x      - a possibly complex vector, a minimum of
 %             norm(K*x-y,2)^2+lambda*norm(D*x,2)^2
 %
 %    err    - error signal norm(K*x-y,2)^2

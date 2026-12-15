@@ -3,7 +3,7 @@
 %
 %               shots=imaging(spin_system,@crazed_echo,parameters)
 %
-% Parameters (in addition to the ddf_sequence sample specification):
+% Parameters: in addition to the ddf_sequence sample specification
 %
 %   echo_times - column of echo build-up times (s)
 %   t1         - first evolution time (s)
@@ -16,6 +16,8 @@
 % (X, Y, -X, -Y). Combine the four complete shots with [1 -1 1 -1]/4.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=crazed_echo.m>
 
 function shots=crazed_echo(spin_system,parameters,H,R,K,G,F)
 
@@ -45,10 +47,8 @@ for n=1:numel(parameters.echo_times)
 
     % Advance the first pulse phase by a quarter turn per transient
     for k=1:4
-
         parameters.rf(1,:)=exp(1i*pi*(k-1)/2)*pi/(2*pulse);
         shots(n,k)=ddf_sequence(spin_system,parameters,H,R,K,G,F);
-
     end
 
 end
@@ -76,5 +76,4 @@ if (parameters.t1<parameters.grad_dur+parameters.pulse_dur)||...
     error('RF pulses and gradient lobes do not fit into the specified delays.');
 end
 end
-
 

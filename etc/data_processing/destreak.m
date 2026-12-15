@@ -14,8 +14,8 @@
 %    spectrum - a 2D or a 3D array, or a cell 
 %               array, or a structure thereof
 %
-% The function works by subtracting the kronecker propduct of edge
-% lines from the spectrum matrix.
+% The function subtracts replicated edge lines successively from the 2D
+% spectrum, or replicated edge planes from the 3D spectrum.
 %
 % ilya.kuprov@weizmann.ac.il
 %

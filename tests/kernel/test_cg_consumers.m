@@ -53,6 +53,8 @@ result=test_close(result,'rotation commutator',full(Lx*Ly-Ly*Lx),full(1i*Lz),...
 % Evaluate normalised basis functions at non-axial Euler angles
 angles=[0.31 0.73 -0.48;-0.62 1.17 0.29];
 for p=1:size(angles,1)
+
+    % Build the rotation matrices for this orientation
     values=zeros(1,size(space_basis,1));
     rotations=cell(1,5);
     for r=0:4
@@ -76,6 +78,7 @@ for p=1:size(angles,1)
             end
         end
     end
+
 end
 
 % Check the point-density limit with off-diagonal susceptibility
@@ -99,5 +102,4 @@ result=test_close(result,'PCS distributed p sources',actual,expected,1e-11,1e-12
                   'non-axial multipoles reproduce the weighted p-source PCS');
 
 end
-
 

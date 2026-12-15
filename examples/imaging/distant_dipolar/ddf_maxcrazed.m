@@ -40,4 +40,3 @@ disp([result.measured_ratio;result.predicted_ratio;...
 
 end
 
-

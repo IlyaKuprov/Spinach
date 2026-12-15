@@ -3,7 +3,7 @@
 %
 %              fid=imaging(spin_system,@crazed_ddf,parameters)
 %
-% Parameters (in addition to the ordinary imaging parameters):
+% Parameters: in addition to the ordinary imaging parameters
 %
 %   spins          - one isotope label in a cell; all spins must match
 %   needs          - {'ddf'} for nonlinear acquisition, {} for the linear control
@@ -33,6 +33,8 @@
 % separately: nonlinear mixing can generate unresolved spatial harmonics.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=crazed_ddf.m>
 
 function fid=crazed_ddf(spin_system,parameters,H,R,K,~,F)
 
@@ -48,9 +50,7 @@ Lz=operator(spin_system,'Lz',isotope);
 gamma=spin_system.inter.gammas(1);
 turns=gamma*parameters.gradient_areas*parameters.dims/(2*pi);
 if any(abs(turns-round(turns))>8*eps(max(1,abs(turns))))
-
     error('each gradient area must encode whole pitches over the sample.');
-
 end
 
 % Construct the bare Zeeman ramp on the periodic cell centres
@@ -62,22 +62,16 @@ pulse=kron(speye(npts),Lx);
 % Apply the instantaneous X pulses and their signed gradient kicks
 rho=parameters.rho0;
 for n=1:2
-
     rho=step(spin_system,pulse,rho,parameters.flip_angles(n));
     rho=step(spin_system,gradient,rho,parameters.gradient_areas(n));
-
 end
 
 % Acquire the fixed receiver at the end of preparation
 fixed=F+1i*R+1i*K;
 if isa(H,'function_handle')
-
     generator=@(t,stage)fixed+H(t,stage);
-
 else
-
     fixed=fixed+H;
-
 end
 fid=zeros(parameters.npoints,1);
 fid(1)=parameters.coil'*rho;
@@ -88,17 +82,12 @@ for n=2:parameters.npoints
 
     % Evolve either the linear control or the self-consistent state
     if ~isa(H,'function_handle')
-
         rho=step(spin_system,fixed,rho,1/parameters.sweep);
     else
-
         for k=1:parameters.ddf_steps
-
             time=((n-2)*parameters.ddf_steps+k-1)*dt;
             rho=step(spin_system,{generator,time,'LG4'},rho,dt);
-
         end
-
     end
 
     % Detect without a state-dependent receiver phase
@@ -168,5 +157,4 @@ if (~isnumeric(parameters.ddf_steps))||(~isscalar(parameters.ddf_steps))||...
     error('parameters.ddf_steps must be a positive integer.');
 end
 end
-
 

@@ -243,4 +243,3 @@ result=test_close(result,'uncoupled direct transfer',uncoupled,...
 
 end
 
-

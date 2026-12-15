@@ -42,6 +42,8 @@
 %                           ZF variants return one echo row.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=tedor.m>
 
 function signal=tedor(spin_system,parameters,H,R,K)
 
@@ -234,5 +236,4 @@ if parameters.rf<abs(parameters.rate)
     error('parameters.rf must be at least abs(parameters.rate).');
 end
 end
-
 

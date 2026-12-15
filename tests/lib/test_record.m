@@ -44,4 +44,3 @@ if (~isempty(record))&&((~isstruct(record))||(~isscalar(record)))
 end
 end
 
-

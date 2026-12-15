@@ -1,5 +1,5 @@
 % Cost function for optimal control using the GRAPE algorithm. Returns
-% fidelity, gradient and Hessian for a given waveform, specified in po-
+% fidelity, gradient, and Hessian for a given waveform, specified in po-
 % lar coordinates. Only the phase channel gradient is returned, the am-
 % plitude profile is taken as a given. Syntax:
 %
@@ -59,10 +59,9 @@ if nargout==2
     % Call Cartesian GRAPE
     [traj_data,fidelity]=grape_xy(waveform_xy,spin_system);
 
-% Fidelity and gradient
 elseif nargout==3
 
-    % Call Cartesian GRAPE
+    % Call Cartesian GRAPE for fidelity and gradient
     [traj_data,fidelity,grad_xy]=grape_xy(waveform_xy,spin_system);
 
     % Preallocate the answer
@@ -82,10 +81,9 @@ elseif nargout==3
 
     end
 
-% Fidelity, gradient and Hessian
 elseif nargout==4
 
-    % Call Cartesian ensemble GRAPE
+    % Call Cartesian ensemble GRAPE for fidelity, gradient, and Hessian
     [traj_data,fidelity,grad_xy,hess_xy]=grape_xy(waveform_xy,spin_system);
 
     % Preallocate the answer
@@ -114,6 +112,8 @@ elseif nargout==4
 
     % Loop over phase tracks
     for n=1:size(phi_profile,1)
+
+        % Pair the row channel with each column channel
         for k=1:size(phi_profile,1)
 
             % Row-side waveform
@@ -138,8 +138,8 @@ elseif nargout==4
                 Dyx=hess_block(1+end/2:end,1:end/2); Dyy=hess_block(1+end/2:end,1+end/2:end);
 
                 % Translate second derivatives
-                Dpp=(row_y'*col_y).*Dxx +(row_x'*col_x).*Dyy...
-                   -(row_x'*col_y).*Dyx -(row_y'*col_x).*Dxy;
+                Dpp=(row_y'*col_y).*Dxx+(row_x'*col_x).*Dyy...
+                   -(row_x'*col_y).*Dyx-(row_y'*col_x).*Dxy;
                 if n==k
                     Dpp=Dpp-diag(row_x.*Dx)-diag(row_y.*Dy);
                 end

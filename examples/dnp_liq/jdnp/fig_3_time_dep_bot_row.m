@@ -39,8 +39,8 @@ for n=1:numel(field_grid)
     parameters.mw_off=2*pi*(f_trityl-f_free);      
     
     % Set the exchange coupling
-    electron_zeeman_tensor=g2freq(inter.zeeman.matrix{2},sys.magnet);
-    electron_zeeman_iso=mean(diag(electron_zeeman_tensor));
+    electron_zeeman=g2freq(inter.zeeman.matrix{2},sys.magnet);
+    electron_zeeman_iso=mean(diag(electron_zeeman));
     proton_zeeman_iso=sys.magnet*spin('1H')/(2*pi);
     inter.coupling.scalar{2,3}=electron_zeeman_iso+proton_zeeman_iso;
         

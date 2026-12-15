@@ -38,6 +38,8 @@
 % positivity preservation, or a relaxation-theory approximation.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=floquet_magnus.m>
 
 function [F,K]=floquet_magnus(H,omega,order,t0,theory)
 
@@ -56,8 +58,13 @@ for power=0:order
 
     % The zeroth coefficient is the supplied time-dependent generator
     if power==0
+
+        % Start with the input harmonics
         rhs=harmonics;
+
     else
+
+        % Accumulate higher-order commutators from zero
         rhs=zero;
 
         % Single commutators carry the first Bernoulli coefficient
@@ -66,16 +73,23 @@ for power=0:order
             rhs{n}=rhs{n}+(1i/2)*term{n};
         end
         for a=1:power
+
+            % Couple this kick order to the effective generator
             constant=zero; constant{centre}=eff_terms{power-a+1};
             term=fourier_comm(kick_terms(a,:),constant);
             for n=1:ncoeff
                 rhs{n}=rhs{n}+(1i/2)*term{n};
             end
+
         end
 
         % Double commutators carry B_2/2! and the opposite F sign
         for a=1:power-1
+
+            % Split the remaining order between the inner kick and generator
             for b=1:power-a
+
+                % Form the inner commutator before applying the outer kick
                 constant=zero; constant{centre}=-eff_terms{power-a-b+1};
                 if a+b==power
                     for n=1:ncoeff
@@ -87,7 +101,9 @@ for power=0:order
                 for n=1:ncoeff
                     rhs{n}=rhs{n}-term{n}/12;
                 end
+
             end
+
         end
 
     end
@@ -171,5 +187,4 @@ if ~ischar(theory)||~isrow(theory)||...
     error('theory must be ''aht'' or ''van_vleck''.');
 end
 end
-
 

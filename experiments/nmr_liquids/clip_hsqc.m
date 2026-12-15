@@ -119,6 +119,7 @@ coil_stack_px=step(spin_system,-Lx_F1,coil_stack_px,-3*pi/2)...
              -step(spin_system,+Lx_F1,coil_stack_px,-3*pi/2);
 coil_stack_mx=step(spin_system,+Lx_F1,coil_stack_mx,-3*pi/2)...
              -step(spin_system,-Lx_F1,coil_stack_mx,-3*pi/2);
+
 % Pulses
 coil_stack_px=step(spin_system,+Lx_F2,coil_stack_px,-pi/2);
 coil_stack_mx=step(spin_system,+Lx_F2,coil_stack_mx,-pi/2);

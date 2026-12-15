@@ -1,5 +1,5 @@
 % All possible states of a spin-1 pair, classified by the total spin 
-% into singlet, triplet, and quartet. Syntax:
+% into singlet, triplet, and quintet. Syntax:
 %
 %     [S,T,Q,Tc,Qc]=deut_pair(spin_system,spin_a,spin_b,options)
 %
@@ -55,8 +55,7 @@ if ~exist('options','var'), options.dephasing=0; end
 % Check consistency
 grumble(spin_system,spin_a,spin_b,options);
 
-% Build component vectors in Hilbert space as per Eq 1
-% in https://doi.org/10.1016/S0009-2614(98)00784-2
+% Hilbert space vectors, Eq. 1 of https://doi.org/10.1016/S0009-2614(98)00784-2
 alp=[1; 0; 0]; bet=[0; 1; 0]; gam=[0; 0; 1];
 S0=(1/sqrt(3))*(kron(alp,gam)-kron(bet,bet)+kron(gam,alp));
 Tp=(1/sqrt(2))*(kron(alp,bet)-kron(bet,alp));
@@ -72,6 +71,8 @@ Qmm=kron(gam,gam);
 S=0; T={0,0,0}; Q={0,0,0,0,0}; Tc={0,0,0,0};
 Qc={0,0,0,0,0,0,0,0}; IST=irr_sph_ten(3);
 for n=1:numel(IST)
+
+    % Pair each tensor on the first spin with every tensor on the second
     for k=1:numel(IST)
 
         % Get spherical tensor indices
@@ -123,23 +124,31 @@ for n=1:numel(IST)
 
         % Quintet state populations
         if nargout>2
+
+            % Accumulate the five quintet populations
             Q{1}=Q{1}+trace(Qpp'*tss'*Qpp)*rho;
             Q{2}=Q{2}+trace(Qp' *tss'*Qp )*rho;
             Q{3}=Q{3}+trace(Q0' *tss'*Q0 )*rho;
             Q{4}=Q{4}+trace(Qm' *tss'*Qm )*rho;
             Q{5}=Q{5}+trace(Qmm'*tss'*Qmm)*rho;
+
         end
 
         % Triplet state coherences
         if nargout>3
+
+            % Accumulate both directions of each single-quantum triplet coherence
             Tc{1}=Tc{1}+trace(T0'*tss'*Tm)*rho;
             Tc{2}=Tc{2}+trace(Tp'*tss'*T0)*rho;
             Tc{3}=Tc{3}+trace(Tm'*tss'*T0)*rho;
             Tc{4}=Tc{4}+trace(T0'*tss'*Tp)*rho;
+
         end
 
         % Quintet state coherences
         if nargout>4
+
+            % Accumulate both directions of each single-quantum quintet coherence
             Qc{1}=Qc{1}+trace(Qm'*tss'*Qmm)*rho;
             Qc{2}=Qc{2}+trace(Q0'*tss'*Qm)*rho;
             Qc{3}=Qc{3}+trace(Qp'*tss'*Q0)*rho;
@@ -148,6 +157,7 @@ for n=1:numel(IST)
             Qc{6}=Qc{6}+trace(Qm'*tss'*Q0)*rho;
             Qc{7}=Qc{7}+trace(Q0'*tss'*Qp)*rho;
             Qc{8}=Qc{8}+trace(Qp'*tss'*Qpp)*rho;
+
         end
    
     end

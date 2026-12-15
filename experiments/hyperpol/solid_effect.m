@@ -25,9 +25,9 @@
 %
 %        parameters.calc_type   - set to 'time_dependence' to get the 
 %                                 time dependence of the longitudinal
-%                                 magnetization and to 'steady_state'
+%                                 magnetisation and to 'steady_state'
 %                                 to get the asymptotic longitudinal
-%                                 magnetization.
+%                                 magnetisation.
 %
 %        parameters.time_step   - if 'time_dependence' is set in the
 %                                 calc_type parameter, sets the time
@@ -118,7 +118,7 @@ switch parameters.calc_type
     
     case 'time_dependence'
         
-        % Get thermalized relaxation superoperator
+        % Get thermalised relaxation superoperator
         spin_system.rlx.equilibrium='IME';
         R=relaxation(spin_system,[0 0 0]);
         
@@ -128,7 +128,7 @@ switch parameters.calc_type
                      
     case 'steady_state'
         
-        % Get unthermalized relaxation superoperator
+        % Get unthermalised relaxation superoperator
         spin_system.rlx.equilibrium='zero'; R=relaxation(spin_system,[0 0 0]);
         
         % Remove unit state singularity
@@ -139,7 +139,7 @@ switch parameters.calc_type
                      
     case 'trajectory' 
      
-        % Get thermalized relaxation superoperator
+        % Get thermalised relaxation superoperator
         spin_system.rlx.equilibrium='IME'; R=relaxation(spin_system);
         
         % Run the simulation

@@ -14,6 +14,7 @@
 % 3772062842.904 and 1578380905.8960001 rad/s (nominally 14.1 and 5.9 T),
 % independently of isotope-data revisions. CT-COSY targets use exact initial
 % and detection states; their amplitude is one quarter of the shortcut result.
+% A complex reference sample retains the receiver phase at 1e-10 tolerance.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -31,15 +32,15 @@ result=new_test_result('examples/dynamic_examples_smoke',...
 cleaner=test_graphics(); %#ok<NASGU>
 
 % Run and plot a compact one-dimensional acquisition path
-result=local_test_acquire_1d(result);
+result=test_acquire_1d(result);
 
 % Run and plot a compact two-dimensional CT-COSY path
-result=local_test_ct_cosy_2d(result);
+result=test_ct_cosy_2d(result);
 
 end
 
-
-function result=local_test_acquire_1d(result)
+% Test one-dimensional acquisition on resonance
+function result=test_acquire_1d(result)
 
 % Build a zero-offset one-spin Liouville-space system
 sys.magnet=3772062842.904/spin('1H');
@@ -85,8 +86,8 @@ close(fig);
 
 end
 
-
-function result=local_test_ct_cosy_2d(result)
+% Test the two-dimensional constant-time COSY sequence
+function result=test_ct_cosy_2d(result)
 
 % Build the two-spin system used in the CT-COSY plotting example
 sys.isotopes={'1H','1H'};
@@ -116,6 +117,8 @@ result=test_true(result,'CT-COSY FID size',isequal(size(fid),parameters.npoints)
                  'the compact CT-COSY pathway returns the requested time-domain matrix');
 result=test_true(result,'CT-COSY spectrum size',isequal(size(spectrum),parameters.zerofill),...
                  'the compact CT-COSY pathway returns the requested zero-filled spectrum');
+result=test_close(result,'CT-COSY receiver phase',fid(29),-6.868420762695671e-17+0.2498688401473868i,1e-10,1e-10,...
+                  'the complex reference sample fixes the CT-COSY receiver phase');
 result=test_close(result,'CT-COSY FID norm',norm(fid(:),2),5.6305493030431162e+00/4,1e-10,1e-10,...
                   'the compact CT-COSY time-domain matrix is deterministic');
 result=test_close(result,'CT-COSY spectrum norm',norm(spectrum(:),2),9.0088788848689859e+01/4,1e-10,1e-10,...
@@ -140,5 +143,4 @@ result=test_true(result,'CT-COSY contour object',isscalar(contour_obj),...
 close(fig);
 
 end
-
 

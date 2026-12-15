@@ -21,10 +21,13 @@ grumble(obj);
 
 % Upload to GPU
 if ~obj.isGPU
+
+    % Transfer all three arrays and update the location flag
     obj.row=gpuArray(obj.row);
     obj.col=gpuArray(obj.col);
     obj.val=gpuArray(obj.val);
     obj.isGPU=true;
+
 end
 
 end

@@ -11,15 +11,27 @@ function p=ctranspose(p)
 
 % Conjugate-transpose every core
 for n=1:numel(p.cores)
+
+    % Visit the factors of this product
     for k=1:numel(p.cores{n})
+
+        % Distinguish implicit and explicit cores
         if isa(p.cores{n}{k},'function_handle')
+
+            % Exchange the action and its adjoint and reverse dimensions
             action=p.cores{n}{k};
             p.cores{n}{k}=p.core_adj{n}{k}; p.core_adj{n}{k}=action;
             p.core_dims{n}{k}=fliplr(p.core_dims{n}{k});
+
         else
+
+            % Take the conjugate transpose of the explicit core
             p.cores{n}{k}=ctranspose(p.cores{n}{k});
+
         end
+
     end
+
 end
 
 % Process prefix and suffix
@@ -44,5 +56,4 @@ end
 % Nikolai Gorshkov, USSR Deputy Minister 
 % for Radioelectronics Industry, 1980
 % #NHEAD #NGRUM
-
 

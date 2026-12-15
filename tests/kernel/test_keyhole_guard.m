@@ -42,26 +42,40 @@ Q=[1/sqrt(2) 0 1/sqrt(2) 0;...
 
 % Exercise the density-operator and wavefunction formalisms
 for form_idx=1:numel(formalisms)
+
+    % Set up the control problem in the selected formalism
     spin_system.bas.formalism=formalisms{form_idx};
     control=struct();
     control.isotopes={'1H'}; control.channels=[1;1];
     if form_idx==3
+
+        % Use Hilbert-space operators and density matrices
         controls={spin_ops.x,spin_ops.y}; drift=0.7*spin_ops.z;
         source=rho_init; target=rho_targ;
         keyhole=@(rho)diag(diag(rho));
+
     elseif form_idx==4
+
+        % Use normalised initial and target wavefunctions
         controls={spin_ops.x,spin_ops.y}; drift=0.7*spin_ops.z;
         source=[2;1]/sqrt(5); target=[1;-1i]/sqrt(2); P=diag([1 0]);
         keyhole=@(rho)P*rho; control.fidelity='square';
+
     else
+
+        % Represent the dynamics by commutator superoperators
         controls={hilb2liouv(spin_ops.x,'comm'),hilb2liouv(spin_ops.y,'comm')};
         drift=0.7*hilb2liouv(spin_ops.z,'comm');
         source=rho_init(:); target=rho_targ(:); P=diag([1 0 0 1]);
         if form_idx==2
+
+            % Transform the generators and states to the alternative basis
             controls={Q'*controls{1}*Q,Q'*controls{2}*Q};
             drift=Q'*drift*Q; source=Q'*source; target=Q'*target; P=Q'*P*Q;
+
         end
         keyhole=@(rho)P*rho;
+
     end
 
     % Supply the complete minimal control problem
@@ -73,6 +87,8 @@ for form_idx=1:numel(formalisms)
 
     % Check first-order projection derivatives and every exact-Hessian boundary
     for method_idx=1:numel(methods)
+
+        % Install the keyholes for the selected optimisation method
         control.method=methods{method_idx};
         control.keyholes={keyhole,keyhole,[]};
         label=[formalisms{form_idx} ' ' methods{method_idx}];
@@ -108,6 +124,7 @@ for form_idx=1:numel(formalisms)
 
             % Keep empty schedules available for both exact-Hessian methods
             control.method=methods{method_idx}; control.keyholes=cell(1,3);
+
         end
 
         % Preserve the requested method and compute supported derivatives
@@ -140,6 +157,7 @@ for form_idx=1:numel(formalisms)
                              contains(error_text,'keyhole Hessians')&&...
                              contains(error_text,'not implemented'),...
                              'direct requests must not expose incorrect keyhole Hessians');
+
         end
         if method_idx>2
             [~,~,gradient,hessian]=grape_xy(waveform,local_system);
@@ -152,6 +170,8 @@ for form_idx=1:numel(formalisms)
         step_size=eps('double')^(1/3); grad_ref=zeros(size(waveform));
         hess_ref=zeros(numel(waveform),numel(waveform));
         for n=1:numel(waveform)
+
+            % Perturb one waveform entry in both directions
             plus=waveform; minus=waveform;
             plus(n)=plus(n)+step_size; minus(n)=minus(n)-step_size;
             [~,fp,gp]=grape_xy(plus,local_system);
@@ -159,6 +179,7 @@ for form_idx=1:numel(formalisms)
             grad_ref(n)=(fp(1)-fm(1))/(2*step_size);
             gp=gp(:,:,1); gm=gm(:,:,1);
             hess_ref(:,n)=(gp(:)-gm(:))/(2*step_size);
+
         end
         result=test_close(result,[label ' gradient'],gradient,grad_ref,1e-9,0,...
                           'first-order projected and supported Hessian paths retain their gradients');
@@ -166,10 +187,13 @@ for form_idx=1:numel(formalisms)
             result=test_close(result,[label ' Hessian'],hessian(:,:,1),hess_ref,1e-9,0,...
                               'empty vector schedules and projected Hilbert Hessians remain valid');
         end
+
     end
 
     % Refuse dissipative Newton keyholes without relying on unitary dynamics
     if form_idx<3
+
+        % Exercise Newton optimisation with a dissipative drift
         control.method='newton'; control.keyholes={keyhole,keyhole,[]};
         control.drifts={{drift-1i*0.3*(eye(4)-P)}};
         error_text='';
@@ -182,9 +206,10 @@ for form_idx=1:numel(formalisms)
                          contains(error_text,'keyholes with Newton/Goodwin Hessians')&&...
                          contains(error_text,'not implemented'),...
                          'dissipative Newton keyholes are also explicitly unsupported');
+
     end
-end
 
 end
 
+end
 

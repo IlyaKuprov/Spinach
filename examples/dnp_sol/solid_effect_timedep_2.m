@@ -1,5 +1,5 @@
 % A simulation of solid effect DNP for a tilted linear chain of protons
-% positioned at distances of 4+n^2 Angstrom with n=2:6 and the electron 
+% positioned at distances of 4+n^2 Angstrom with n=2:7 and the electron
 % located at the origin. Weizmann DNP relaxation model is used with se-
 % cond order Krylov-Bogolyubov average Hamiltonian theory and state 
 % space restriction to five-spin orders.
@@ -38,10 +38,13 @@ inter.weiz_r2n=1e3;
 inter.weiz_r1d=zeros(7,7);
 inter.weiz_r2d=zeros(7,7);
 for n=2:6
+
+    % Set symmetric dipolar relaxation rates for neighbouring protons
     inter.weiz_r1d(n,n+1)=0.1;
     inter.weiz_r1d(n+1,n)=0.1;
     inter.weiz_r2d(n,n+1)=0.1;
     inter.weiz_r2d(n+1,n)=0.1;
+
 end
 inter.temperature=4.2;
 inter.equilibrium='IME';

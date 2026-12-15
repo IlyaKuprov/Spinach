@@ -85,4 +85,3 @@ end
 %
 % Hans-Hermann Hoppe
 
-

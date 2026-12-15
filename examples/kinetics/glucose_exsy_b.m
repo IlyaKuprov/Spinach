@@ -85,7 +85,7 @@ inter.tau_c={0.9601e-9 ... % Alpha, inside
 inter.r1_rates={0 0 0 0 0 0 0 0};
 inter.r2_rates=num2cell(34.0359*ones(1,8));
 
-% Do not draw colorbars
+% Do not draw colour bars
 sys.disable={'colorbar'};
 
 % Enable zero track elimination

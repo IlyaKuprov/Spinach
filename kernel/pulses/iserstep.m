@@ -196,18 +196,26 @@ function rho_b=RKMK(order_or_name,spin_system,L,t,rho_a,dt,varargin)
 
 % Process built-in method names
 if ischar(order_or_name)||isstring(order_or_name)
+
+    % Read the tableau and order of the named scheme
     method_name=char(order_or_name);
     [A,b,c,q]=rk_tableau(method_name);
     q_dexp=q-1;
+
 else
+
+    % Take the order directly and leave the tableau for the caller
     q=order_or_name;
     A=[]; b=[]; c=[];
     q_dexp=q-1;
+
 end
 
 % Process optional arguments
 k=1;
 while k<=numel(varargin)
+
+    % Read a tableau or truncation parameter
     key=varargin{k};
     val=varargin{k+1};
     switch lower(key)
@@ -223,6 +231,7 @@ while k<=numel(varargin)
             error('RKMK:BadOption','unknown option "%s".',key);
     end
     k=k+2;
+
 end
 
 % Check tableau presence
@@ -515,5 +524,4 @@ end
 % they didn't look capable of doing either.
 %
 % Ronald Reagan
-
 

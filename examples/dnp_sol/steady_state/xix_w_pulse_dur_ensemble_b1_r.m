@@ -93,10 +93,10 @@ for n=1:numel(r)
             localpar.pulse_dur=pulse_durs(m);
 
             % Loop count: contact time / pulse duration per block
-    		localpar.nloops=round(360e-9/(2*pulse_durs(m)));
+            localpar.nloops=round(360e-9/(2*pulse_durs(m)));
 
             % Shot spacing: repetition time - contact time
-    		localpar.shot_spacing=167e-6 - 360e-9;
+            localpar.shot_spacing=167e-6-360e-9;
     
             % Run the steady state simulation
             dnp(:,m,n,k)=powder(spin_system,@xixdnp_steady,localpar,'esr');

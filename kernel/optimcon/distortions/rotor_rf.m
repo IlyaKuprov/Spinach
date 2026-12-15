@@ -19,6 +19,8 @@
 %            in column-major order
 %
 % Talos <talos@spindynamics.org>
+%
+% <https://spindynamics.org/wiki/index.php?title=rotor_rf.m>
 
 function [w,J]=rotor_rf(w,gain)
 
@@ -59,5 +61,4 @@ if ~isfloat(gain)||~isequal(2*size(gain,1),size(w,1))||...
     error('gain must contain one finite complex gain per quadrature pair and tick.');
 end
 end
-
 

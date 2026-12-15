@@ -33,7 +33,11 @@ smells={};
 
 % Process the files
 for n=1:numel(top_level)
+
+    % Scan the files in this tree
     for k=1:numel(mfiles{n})
+
+        % Skip files excluded from the hash table
         if ~ismember(mfiles{n}(k).name,exceptions)
             
             % Read the file
@@ -46,7 +50,9 @@ for n=1:numel(top_level)
             smells{end+1}=md5_hash([mfiles{n}(k).name md5_hash(content)]); %#ok<AGROW>
             
         end
+
     end
+
 end
 
 % Overwrite the file
@@ -63,6 +69,6 @@ end
 % recognition in case of success.
 %
 % Ernest Shackleton's advertisement in The Times
-
+%
 % #NHEAD #NGRUM
 

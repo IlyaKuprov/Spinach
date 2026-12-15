@@ -36,40 +36,65 @@ end
 
 % Report the approximation
 if strcmp(spin_system.bas.formalism,'sphten-liouv')
+
+    % Select the appropriate correlation limits
     switch spin_system.bas.approximation
+
         case 'IK-0'
+
+            % Report the order limit within each substance
             report(spin_system,['IK-0 approximation - all correlations of all spins up to order ' int2str(spin_system.bas.inter_level)...
                                 ' within each chemical substance.']);
+
         case 'IK-1'
+
+            % Report coupling and proximity cut-offs
             report(spin_system,['IK-1 approximation - spin correlations up to order ' int2str(spin_system.bas.inter_level)...
                                 ' between directly coupled spins.']);
             report(spin_system,['IK-1 approximation - spin correlations up to order ' int2str(spin_system.bas.prox_level)...
                                 ' between all spins within ' num2str(spin_system.tols.prox_cutoff) ' Angstrom of each other.']);
             report(spin_system,['IK-1 approximation - coupling graph from ' strrep(spin_system.bas.connectivity,'_',' ') ...
                                 ', tensors with 2-norm below ' num2str(spin_system.tols.inter_cutoff) ' Hz dropped.']);
+
         case 'IK-2'
+
+            % Report nearest neighbours and the proximity cut-off
             report(spin_system, 'IK-2 approximation - spin correlations involving all nearest neighbours of each spin on the coupling graph.');
             report(spin_system,['IK-2 approximation - spin correlations up to order ' int2str(spin_system.bas.prox_level)...
                                 ' between all spins within ' num2str(spin_system.tols.prox_cutoff) ' Angstrom of each other.']);
             report(spin_system,['IK-2 approximation - coupling graph from ' strrep(spin_system.bas.connectivity,'_',' ') ...
                                 ', tensors with 2-norm below ' num2str(spin_system.tols.inter_cutoff) ' Hz dropped.']);
+
         case 'IK-DNP'
+
+            % Distinguish electron, nuclear, and mixed correlations
             report(spin_system,['IK-DNP approximation | Max inter-electron correlation level:   ' int2str(spin_system.bas.inter_level(1))]);
             report(spin_system,['IK-DNP approximation | max electron-nuclear correlation level: ' int2str(spin_system.bas.inter_level(2))]);
             report(spin_system,['IK-DNP approximation | max inter-nuclear correlation level:    ' int2str(spin_system.bas.inter_level(3))]);
             report(spin_system, 'IK-DNP approximation | with nearest neighbours on the coupling graph.');
             report(spin_system,['IK-DNP approximation | tensors with 2-norm below ' num2str(spin_system.tols.inter_cutoff) ' Hz dropped.']);
+
         case 'IK-SBS'
+
+            % Distinguish boson, spin, and mixed correlations
             report(spin_system,['IK-SBS approximation | max boson-boson correlation level: ' int2str(spin_system.bas.inter_level(1))]);
             report(spin_system,['IK-SBS approximation | max spin-boson correlation level:  ' int2str(spin_system.bas.inter_level(2))]);
             report(spin_system,['IK-SBS approximation | max spin-spin correlation level:   ' int2str(spin_system.bas.inter_level(3))]);
             report(spin_system,['IK-SBS approximation | coupling graph from ' strrep(spin_system.bas.connectivity,'_',' ') ...
                                 ', tensors with 2-norm below ' num2str(spin_system.tols.inter_cutoff) ' Hz dropped.']);
+
         case 'none'
+
+            % Announce the complete basis
             report(spin_system, 'starting with complete basis set on all spins...');
+
         otherwise
+
+            % Reject an unknown basis approximation
             error('unrecognized approximation level - see the basis set preparation manual.');
+
     end
+
 end
 
 end

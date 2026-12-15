@@ -57,9 +57,9 @@ result=test_close(result,'kq2lin base zero table',I,S_ref-1,0,0,...
 
 % Build a complete low-rank L,M domain in documented order
 L=[]; M=[];
-for l=0:5
-    for m=l:-1:-l
-        L(end+1)=l; %#ok<AGROW>
+for k=0:5
+    for m=k:-1:-k
+        L(end+1)=k; %#ok<AGROW>
         M(end+1)=m; %#ok<AGROW>
     end
 end
@@ -76,10 +76,10 @@ result=test_close(result,'lm2lin lin2lm M inverse',M_obs,M,0,0,...
 
 % Build a complete low-rank L,M,N Wigner-function domain in documented order
 L=[]; M=[]; N=[];
-for l=0:3
-    for m=l:-1:-l
-        for n=l:-1:-l
-            L(end+1)=l; %#ok<AGROW>
+for k=0:3
+    for m=k:-1:-k
+        for n=k:-1:-k
+            L(end+1)=k; %#ok<AGROW>
             M(end+1)=m; %#ok<AGROW>
             N(end+1)=n; %#ok<AGROW>
         end
@@ -99,5 +99,4 @@ result=test_close(result,'lmn2lin lin2lmn N inverse',N_obs,N,0,0,...
                   'every Wigner right projection must survive an L,M,N indexing round-trip');
 
 end
-
 

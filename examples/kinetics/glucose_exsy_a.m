@@ -115,7 +115,7 @@ inter.tau_c={4.137e-9 ...  % Alpha, inside
              4.137e-9 ...  % Beta,  inside
              0.951e-9};    % Beta,  outside
 
-% Do not draw colorbars
+% Do not draw colour bars
 sys.disable={'colorbar'};
 
 % Enable zero track elimination

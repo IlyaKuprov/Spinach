@@ -19,7 +19,10 @@ grumble(identifier);
 
 % Print the banner
 switch identifier
+
     case 'version_banner'
+
+        % Display the distribution and version information
         report(spin_system,' ');
         report(spin_system,'============================================');
         report(spin_system,'=                                          =');
@@ -35,7 +38,10 @@ switch identifier
         report(spin_system,'=                                          =');
         report(spin_system,'============================================');
         report(spin_system,' ');
+
     case 'spin_system_banner'
+
+        % Introduce the spin system specification
         report(spin_system,' ');
         report(spin_system,'============================================');
         report(spin_system,'=                                          =');
@@ -43,7 +49,10 @@ switch identifier
         report(spin_system,'=                                          =');
         report(spin_system,'============================================');
         report(spin_system,' ');
+
     case 'basis_banner'
+
+        % Introduce basis set construction
         report(spin_system,' ');
         report(spin_system,'============================================');
         report(spin_system,'=                                          =');
@@ -51,7 +60,10 @@ switch identifier
         report(spin_system,'=                                          =');
         report(spin_system,'============================================');
         report(spin_system,' ');
+
     case 'sequence_banner'
+
+        % Introduce the pulse sequence
         report(spin_system,' ');
         report(spin_system,'============================================');
         report(spin_system,'=                                          =');
@@ -59,7 +71,10 @@ switch identifier
         report(spin_system,'=                                          =');
         report(spin_system,'============================================');
         report(spin_system,' ');
+
     case 'optimcon'
+
+        % Introduce optimal control setup
         report(spin_system,' ');
         report(spin_system,'============================================');
         report(spin_system,'=                                          =');
@@ -67,7 +82,10 @@ switch identifier
         report(spin_system,'=                                          =');
         report(spin_system,'============================================');
         report(spin_system,' ');
+
     case 'optimisation'
+
+        % Introduce the optimisation run
         report(spin_system,' ');
         report(spin_system,'============================================');
         report(spin_system,'=                                          =');
@@ -75,8 +93,12 @@ switch identifier
         report(spin_system,'=                                          =');
         report(spin_system,'============================================');
         report(spin_system,' ');
+
     otherwise
+
+        % Reject an unknown banner
         error('unknown banner.');
+
 end
 
 end

@@ -58,7 +58,6 @@ variants={...
     struct('name','BADCOP2','rf_hz',4.87e3,'cb_inv_ppm',[28 35],'cb_prs',true),...
     struct('name','BADCOP3','rf_hz',7.22e3,'cb_inv_ppm',[10 45],'cb_prs',true)};
 
-
 % Get the figure going
 kfigure; scale_figure([1.0 1.5]);
 letters={'B','C','D'};
@@ -212,5 +211,4 @@ for k=1:numel(variants)
 end
 
 end
-
 

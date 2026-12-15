@@ -39,12 +39,12 @@ spin_system=basis(spin_system,bas);
 R=relaxation(spin_system);
 Lz=state(spin_system,'Lz','1H');
 Lp=state(spin_system,'L+','1H');
-R1Sp=-(Lz'*R*Lz)/(Lz'*Lz);
-R2Sp=-(Lp'*R*Lp)/(Lp'*Lp);
+r1_sp=-(Lz'*R*Lz)/(Lz'*Lz);
+r2_sp=-(Lp'*R*Lp)/(Lp'*Lp);
       
 % Summary
-disp(['R1 rate, Spinach: ' num2str(R1Sp)]);
-disp(['R2 rate, Spinach: ' num2str(R2Sp)]);
+disp(['R1 rate, Spinach: ' num2str(r1_sp)]);
+disp(['R2 rate, Spinach: ' num2str(r2_sp)]);
 
 end
 

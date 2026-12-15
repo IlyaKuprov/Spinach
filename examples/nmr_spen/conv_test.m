@@ -1,7 +1,7 @@
 % Convergence and accuracy test of the spatial dynamics during a pulse
 % field gradientspin (PFG) echo sequence. The accuracy spatial diffusi-
 % on is tested with respect to the grid size and the finite difference
-% stancil size. The PFG spin echo pulse sequence is simulated, and then
+% stencil size. The PFG spin echo pulse sequence is simulated, and then
 % the diffusion coefficient extracted back by fitting the Stejskal-Tan-
 % ner equation.
 %
@@ -154,22 +154,32 @@ klegend({'3-point finite difference','5-point finite difference',...
 kfigure(); scale_figure([2.0 1.5]);
 grids_to_plot=3:10;
 for s=1:numel(stencil_sizes)
+
+    % Compare normalised intensities across grids
     subplot(2,3,s); hold on;
     for k=grids_to_plot
         plot(grad_amps,sig_ints{k,s});
     end
     box on; kgrid; xlim tight;
+
 end
+
+% Reference attenuation for the error plots
 ideal_curve=exp(-(grad_amps*spin(parameters.spins{1})*delta_sml).^2*...
                  (delta_big-delta_sml/3)*18e-10);
 for s=1:numel(stencil_sizes)
+
+    % Plot absolute deviations from the ideal curve across grids
     subplot(2,3,3+s); hold on;
     for k=grids_to_plot
         plot(grad_amps,abs(sig_ints{k,s}-ideal_curve));
         ylim([1e-3 1]); set(gca,'yscale','log');
     end
     box on; kgrid; xlim tight;
+
 end
+
+% Label the intensity and error panels
 subplot(2,3,1); ktitle('3-point finite difference'); kylabel('normalised intensity');
 subplot(2,3,2); ktitle('5-point finite difference'); kylabel('normalised intensity');
 subplot(2,3,3); ktitle('7-point finite difference'); kylabel('normalised intensity');

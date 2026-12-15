@@ -125,4 +125,3 @@ fprintf('SORDOR seed and refined gate fidelity: %.10g %.10g\n',...
 
 end
 
-

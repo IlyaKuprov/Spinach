@@ -127,24 +127,34 @@ alpha=fliplr(alpha_poly(1:npts));
 % Remove one Cayley-Klein rotation at a time
 rf_angles=zeros(1,npts);
 for slice=npts:-1:1
+
+    % Recover the rotation from the terminal polynomial coefficients
     if abs(alpha(slice))<=eps(norm(alpha,inf))
         error('the inverse SLR recursion encountered a singular alpha coefficient.');
     end
     ratio=beta(slice)/alpha(slice);
     cos_half=1/hypot(1,abs(ratio));
     sin_half=conj(cos_half*ratio);
+
+    % Convert the half-angle parameters into a complex RF angle
     sin_size=abs(sin_half);
     if sin_size==0
         rf_angles(slice)=0;
     else
         rf_angles(slice)=2*atan2(sin_size,cos_half)*sin_half/sin_size;
     end
+
+    % Step back to the preceding slice
     if slice>1
+
+        % Undo the rotation and reduce both polynomial degrees
         prev_alpha=cos_half*alpha+sin_half*beta;
         prev_beta=-conj(sin_half)*alpha+cos_half*beta;
         alpha=prev_alpha(2:slice);
         beta=prev_beta(1:(slice-1));
+
     end
+
 end
 
 % Convert per-slice rotations into Spinach control amplitudes

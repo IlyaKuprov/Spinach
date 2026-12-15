@@ -81,7 +81,7 @@ for m=1:numel(pulse_durs)
     parameters.nloops=round(360e-9/(2*pulse_durs(m)));
 
     % Shot spacing: repetition time - contact time
-    parameters.shot_spacing=167e-6 - 360e-9;
+    parameters.shot_spacing=167e-6-360e-9;
 
     % Run the steady state simulation
     dnp(:,m)=powder(spin_system,@xixdnp_steady,parameters,'esr');

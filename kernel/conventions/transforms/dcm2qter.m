@@ -36,31 +36,47 @@ piv=[1+dcm(1,1)+dcm(2,2)+dcm(3,3);
 % Convert using the best-conditioned pivot
 [~,best]=max(piv);
 switch best
+
     case 1
+
+        % Start with the scalar component
         q.u=sqrt(piv(1))/2;
         q.i=(dcm(3,2)-dcm(2,3))/(4*q.u);
         q.j=(dcm(1,3)-dcm(3,1))/(4*q.u);
         q.k=(dcm(2,1)-dcm(1,2))/(4*q.u);
+
     case 2
+
+        % Start with the x component
         q.i=sqrt(piv(2))/2;
         q.u=(dcm(3,2)-dcm(2,3))/(4*q.i);
         q.j=(dcm(1,2)+dcm(2,1))/(4*q.i);
         q.k=(dcm(1,3)+dcm(3,1))/(4*q.i);
+
     case 3
+
+        % Start with the y component
         q.j=sqrt(piv(3))/2;
         q.u=(dcm(1,3)-dcm(3,1))/(4*q.j);
         q.i=(dcm(1,2)+dcm(2,1))/(4*q.j);
         q.k=(dcm(2,3)+dcm(3,2))/(4*q.j);
+
     case 4
+
+        % Start with the z component
         q.k=sqrt(piv(4))/2;
         q.u=(dcm(2,1)-dcm(1,2))/(4*q.k);
         q.i=(dcm(1,3)+dcm(3,1))/(4*q.k);
         q.j=(dcm(2,3)+dcm(3,2))/(4*q.k);
+
 end
 
 % Resolve the double cover towards a non-negative scalar part
 if q.u<0
+
+    % Reverse all four signs to keep the scalar component positive
     q.u=-q.u; q.i=-q.i; q.j=-q.j; q.k=-q.k;
+
 end
 
 % Normalise the quaternion

@@ -2,6 +2,20 @@
 %
 %    [spin_system,Sx,Sy,Sz,Lx,Ly,H]=dirdiff_test_system(formalism)
 %
+% Parameters:
+%
+%    formalism - 'sphten-liouv', 'zeeman-liouv', or 'zeeman-hilb'
+%
+% Outputs:
+%
+%    spin_system - Spinach data structure with the requested basis
+%
+%    Sx, Sy, Sz  - normalised 13C magnetisation states
+%
+%    Lx, Ly      - transverse 13C control operators
+%
+%    H           - NMR drift Hamiltonian in rad/s
+%
 % ilya.kuprov@weizmann.ac.il
 
 function [spin_system,Sx,Sy,Sz,Lx,Ly,H]=dirdiff_test_system(formalism)
@@ -28,8 +42,7 @@ end
 sys.magnet=28.18;
 sys.output='hush';
 
-% Put non-interacting spins at equal intervals
-% within the [-100,+100] ppm chemical shift range
+% Space non-interacting spins uniformly over the [-100,+100] ppm shift range
 sys.isotopes=cell(n_spins,1);
 for n=1:n_spins
     sys.isotopes{n}='13C';
@@ -78,3 +91,4 @@ if (~ischar(formalism))||(~ismember(formalism,{'sphten-liouv','zeeman-liouv','ze
     error('formalism must be ''sphten-liouv'', ''zeeman-liouv'', or ''zeeman-hilb''.');
 end
 end
+

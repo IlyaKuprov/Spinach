@@ -24,13 +24,11 @@ zlabel(varargin{:},'Interpreter','latex');
 % Switch tick labels to LaTeX
 set(gca,'TickLabelInterpreter','latex','FontSize',12);
 
-end
+end % #NGRUM
 
 % In an age of crybabies and professional victims,
 % Rupert stood out like a saint in hell.
 %
 % Taki Theodoracopulos, 
 % about Rupert Hambro
-
-% #NGRUM
 

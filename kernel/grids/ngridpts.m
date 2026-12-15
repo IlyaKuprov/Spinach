@@ -1,6 +1,6 @@
 % Estimates the minimum number of spatial grid points necessary to
 % have a valid treatment of gradient driven experiments with expli-
-% cit digitization of spatial dimensions. Syntax:
+% cit digitisation of spatial dimensions. Syntax:
 %
 %            n=ngridpts(grad_amps,grad_durs,isotope,...
 %                       max_coh_order,sample_size);

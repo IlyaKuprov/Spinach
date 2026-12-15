@@ -25,6 +25,8 @@
 %            targets, absolute/fractional placements, and pulse parameters
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_pulse_events.m>
 
 function events=cce_pulse_events(parameters)
 
@@ -47,8 +49,12 @@ events=repmat(struct('type','','target',[],'placement','','at',[],'duration',[],
 
 % Expand the declared finite waveform without altering its sample values
 if isfield(parameters,'drive')
+
+    % Enumerate the samples of all finite drives
     index=0;
     for n=1:numel(parameters.drive)
+
+        % Resolve the starting time or fraction of this drive
         drive=parameters.drive(n);
         start=0;
         placement='absolute';
@@ -60,6 +66,8 @@ if isfield(parameters,'drive')
             placement='fraction';
         end
         for k=1:numel(drive.amplitude)
+
+            % Make one finite pulse event per amplitude sample
             if isfield(drive,'time')&&numel(drive.time)>1
                 start=drive.time(k);
             end
@@ -70,8 +78,11 @@ if isfield(parameters,'drive')
                                  'amplitude',drive.amplitude(k),'detuning',drive.detuning,...
                                  'operator',[],'angle',[]);
             start=start+drive.duration(k);
+
         end
+
     end
+
 end
 
 % Resolve literal XY8 phases and Uhrig fractions inside the experiment
@@ -80,6 +91,8 @@ if isfield(parameters,'refocusing')
     pulses=parameters.refocusing;
 end
 if isfield(parameters,'train')
+
+    % Generate phases and positions for the requested pulse train
     train=parameters.train;
     pulses=cell(1,train.count);
     if strcmp(train.name,'xy8')
@@ -93,10 +106,13 @@ if isfield(parameters,'train')
         pulses{k}=struct('spins',train.spins,'axis',phases(k),...
                          'angle',pi,'fraction',fractions(k));
     end
+
 end
 
 % Retain input order for coincident ideal pulses
 for k=1:numel(pulses)
+
+    % Resolve the placement and properties of each pulse
     pulse=pulses{k};
     placement='absolute';
     if isfield(pulse,'fraction')
@@ -116,6 +132,7 @@ for k=1:numel(pulses)
     events(finite_count+k)=struct('type','ideal','target',pulse.spins,...
                                  'placement',placement,'at',at,'duration',[],'axis',axis,...
                                  'amplitude',[],'detuning',[],'operator',operator,'angle',angle);
+
 end
 
 end
@@ -153,7 +170,7 @@ if isfield(parameters,'drive')
             axis=double('xyz'==axis);
         end
         if ~isnumeric(axis)||~isreal(axis)||~isequal(size(axis),[1 3])||...
-           any(~isfinite(axis))||abs(norm(axis)-1)>3*eps
+           any(~isfinite(axis))||abs(norm(axis,2)-1)>3*eps
             error('cce_pulse_events:axis','A drive axis is x, y, z, or a unit three-vector.');
         end
         if isfield(drive,'time')&&(~isnumeric(drive.time)||~isreal(drive.time)||...
@@ -196,5 +213,4 @@ if isfield(parameters,'train')
     end
 end
 end
-
 

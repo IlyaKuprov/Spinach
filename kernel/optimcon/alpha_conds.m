@@ -62,8 +62,7 @@ elseif test_type==2
 
 elseif test_type==3
 
-    % Positive derivative in 
-    % descent direction
+    % Positive derivative in descent direction
     test=(gfx_1'*dir>0);
 
 end

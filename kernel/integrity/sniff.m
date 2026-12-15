@@ -49,7 +49,11 @@ comm_line_count=0;
 
 % Process the files
 for n=1:numel(top_level)
+
+    % Scan the files in this tree
     for k=1:numel(mfiles{n})
+
+        % Check only files covered by the hash table
         if ~ismember(mfiles{n}(k).name,exceptions)
             
             % Read the file
@@ -86,7 +90,9 @@ for n=1:numel(top_level)
             end
             
         end
+
     end
+
 end
 
 % Give an all-clear if appropriate

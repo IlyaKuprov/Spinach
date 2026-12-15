@@ -39,8 +39,12 @@ methods={'expv-pwc','expv-pwl','expm-pwc','expm-pwl','evol-pwc','evol-pwl'};
 
 % Exercise both small-matrix and commutator-series Hilbert state paths
 for cutoff=[100 0]
+
+    % Select the small-matrix threshold for this set of pulses
     spin_system.tols.small_matrix=cutoff;
     for fixture=1:3
+
+        % Compare each integrator with the corresponding direct propagation
         for n=1:numel(methods)
 
             % Select noncommuting, constant, or zero-duration pulses
@@ -59,6 +63,8 @@ for cutoff=[100 0]
             % Build the ordered reference and all trajectory points
             ref_prop=eye(2); ref_traj=cell(1,4); ref_traj{1}=rho;
             for k=1:numel(slice_durs)
+
+                % Build the slice Hamiltonian and account for linear interpolation
                 H=drift+amp_x(k)*ops.x+amp_y(k)*ops.y;
                 if strcmp(methods{n}(6:8),'pwl')
                     right=drift+amp_x(k+1)*ops.x+amp_y(k+1)*ops.y;
@@ -66,6 +72,7 @@ for cutoff=[100 0]
                 end
                 ref_prop=expm(-1i*H*slice_durs(k))*ref_prop;
                 ref_traj{k+1}=ref_prop*rho*ref_prop';
+
             end
 
             % Request the state, trajectory, and reusable propagator
@@ -107,12 +114,17 @@ for cutoff=[100 0]
                               'the propagator is reusable on a different initial density');
             result=test_close(result,[label ' independent'],P,Q,0,0,...
                               'the propagator does not depend on the initial density');
+
         end
+
     end
+
 end
 
 % Preserve the one-sided formalisms across all methods and quadratures
 for formalism={'zeeman-wavef','zeeman-liouv'}
+
+    % Construct the controls in the requested representation
     bas.formalism=formalism{1};
     spin_system=test_spin_system(sys,inter,bas);
     controls={operator(spin_system,'Lx',1),operator(spin_system,'Ly',1)};
@@ -133,7 +145,9 @@ for formalism={'zeeman-wavef','zeeman-liouv'}
                           'one-sided formalisms retain their effective propagator');
         result=test_close(result,[label ' reuse'],P*initial,observed,1e-8,1e-8,...
                           'one-sided formalisms retain state-vector reuse');
+
     end
+
 end
 
 % Report unavailable GPU coverage without suppressing production errors
@@ -163,6 +177,8 @@ spin_system.tols.small_matrix=100;
 rho_small=eye(2)/2+0.3*ops.z+0.2*ops.y;
 drift_small=2*pi*(35*ops.z+17*eye(2));
 for use_gpu=0:double(gpu_ok)
+
+    % Select CPU or GPU propagation
     if use_gpu
         spin_system.sys.enable={'gpu'};
     else
@@ -197,6 +213,8 @@ for use_gpu=0:double(gpu_ok)
             end
             ref_prop=eye(2); ref_traj=cell(1,3); ref_traj{1}=initial;
             for k=1:numel(slice_durs)
+
+                % Form the reduced slice Hamiltonian and its interpolated endpoint
                 H=drift_small+amp_x(k)*ops.x+amp_y(k)*ops.y;
                 if strcmp(methods{n}(6:8),'pwl')
                     right=drift_small+amp_x(k+1)*ops.x+amp_y(k+1)*ops.y;
@@ -204,6 +222,7 @@ for use_gpu=0:double(gpu_ok)
                 end
                 ref_prop=expm(-1i*H*slice_durs(k))*ref_prop;
                 ref_traj{k+1}=kron(speye(256),ref_prop*rho_small*ref_prop')/256;
+
             end
             ref_prop=kron(speye(256),ref_prop);
 
@@ -238,10 +257,12 @@ for use_gpu=0:double(gpu_ok)
                                    {amp_x,amp_y},slice_durs,initial,methods{n});
             result=test_close(result,[label ' output count'],one_out,observed,1e-12,1e-12,...
                               'one-output and three-output calls retain the same state algorithm');
+
         end
+
     end
-end
 
 end
 
+end
 

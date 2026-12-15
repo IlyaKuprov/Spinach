@@ -18,8 +18,8 @@
 
 function M=full(M)
     
-    % Make a scaled unit matrix
-    M=M.coeff*eye(M.dim);
+% Make a scaled unit matrix
+M=M.coeff*eye(M.dim);
 
 end
 
@@ -33,6 +33,6 @@ end
 % make a really committed, full-time liberal.
 %
 % Alan Alexander Milne, Winnie-the-Pooh
-
+%
 % #NGRUM
 

@@ -85,13 +85,19 @@ if ~any(~quoted&(startsWith(lower(tokens),'data_')|...
 
         % If not empty, read
         if ~isempty(data_line)
+
+            % Parse a legacy eight-column record
             parsed_string=textscan(data_line,'%f %f %s %s %s %f %f %f','delimiter',' ','MultipleDelimsAsOne',1);
             if all(~cellfun(@isempty,parsed_string))
+
+                % Store the residue, atom name, and shift
                 aa_num(end+1)=parsed_string{2};    %#ok<AGROW>
                 aa_typ{end+1}=parsed_string{3}{1}; %#ok<AGROW>
                 pdb_id{end+1}=parsed_string{4}{1}; %#ok<AGROW>
                 chemsh(end+1)=parsed_string{6};    %#ok<AGROW>
+
             end
+
         end
 
     end
@@ -140,17 +146,26 @@ for n=find(~quoted&strcmpi(lower_tokens,'loop_'))
 
     % Resolve modern and legacy chemical shift tag names
     if any(startsWith(tags,'_atom_chem_shift.'))
+
+        % Use NMR-STAR 3.x tags
         num_tags={'_atom_chem_shift.auth_seq_id',...
                   '_atom_chem_shift.seq_id','_atom_chem_shift.comp_index_id'};
         type_tag='_atom_chem_shift.comp_id';
         atom_tag='_atom_chem_shift.atom_id'; shift_tag='_atom_chem_shift.val';
+
     elseif any(strcmp(tags,'_atom_shift_assign_id'))||...
            all(ismember({'_residue_seq_code','_chem_shift_value'},tags))
+
+        % Use legacy assignment tags
         num_tags={'_residue_author_seq_code','_residue_seq_code'};
         type_tag='_residue_label'; atom_tag='_atom_name';
         shift_tag='_chem_shift_value';
+
     else
+
+        % Skip loops unrelated to shift assignments
         continue
+
     end
 
     % Check the assignment table before interpreting its values
@@ -208,5 +223,4 @@ end
 % If it's not true, it's well invented.
 %
 % Dante
-
 

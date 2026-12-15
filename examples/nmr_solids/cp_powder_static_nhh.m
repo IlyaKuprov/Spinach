@@ -34,7 +34,7 @@ bas.formalism='sphten-liouv';
 bas.approximation={'IK-0'};
 bas.inter_level={4};
 
-% This needs a GPU
+% Enable greedy processing; GPU arithmetic is optional
 sys.enable={'greedy'}; % 'gpu'
 
 % Spinach housekeeping

@@ -48,7 +48,7 @@ end
 % Parse ORCA cube and pad the density with zeros to avoid PBC effects 
 pad_size=2; [density,ext]=ocparse('cu_porph_sd120.spindens.3d',pad_size);
 
-% Compute extentens for original density without padding
+% Compute extents for original density without padding
 zoom_vol=[pad_size/(2*pad_size+1) (pad_size+1)/(2*pad_size+1)...
           pad_size/(2*pad_size+1) (pad_size+1)/(2*pad_size+1)...
           pad_size/(2*pad_size+1) (pad_size+1)/(2*pad_size+1)];

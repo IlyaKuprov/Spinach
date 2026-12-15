@@ -26,7 +26,7 @@
 %            the spatial coordinate
 %
 % Note: the function integrates over sample coordinates - subsequent gra-
-%       dient pulses would not refocus the magnetization that it has de-
+%       dient pulses would not refocus the magnetisation that it has de-
 %       focused. To simulate a gradient sandwich, use grad_sandw.m func-
 %       tion. More information on the subject is available in Luke's pa-
 %       per (http://dx.doi.org/10.1016/j.jmr.2014.01.011).

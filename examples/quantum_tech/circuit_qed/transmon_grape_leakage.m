@@ -90,10 +90,15 @@ for v=1:4
     % Fidelity and leakage population at every node by direct propagation
     rho=rho_init;
     for n=1:24
+
+        % Construct the slice propagator
         slice_ham=H+pwr_level*(pulse(1,n)*ops{1}+pulse(2,n)*ops{2});
         P=propagator(spin_system,slice_ham,pulse_dt(n));
+
+        % Advance the state and record the fidelity and leakage
         rho=P*rho*P'; fid_traj(v,n)=real(trace(rho_targ'*rho));
         leak_traj(v,n)=real(trace(leak_proj'*rho));
+
     end
 
     % Report the outcome

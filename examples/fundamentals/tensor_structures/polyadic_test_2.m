@@ -29,7 +29,7 @@ p_pref=prefix(left,p);
 p_pref=suffix(p_pref,right);
 ref_pref=left*ref*right;
 assert_small(norm(full(p_pref)-full(ref_pref),1),1e-12);
-assert_small(norm(size(p_pref)-size(ref_pref)),1e-12);
+assert_small(norm(size(p_pref)-size(ref_pref),2),1e-12);
 assert(isequal(isempty(p_pref),isempty(ref_pref)));
 disp('Prefix/suffix/size/isempty test PASSED.');
 
@@ -101,10 +101,10 @@ end
 
 end
 
+% Enforce the numerical tolerance
 function assert_small(value,threshold)
 if value>=threshold
     error('numeric tolerance test failed.');
 end
 end
-
 

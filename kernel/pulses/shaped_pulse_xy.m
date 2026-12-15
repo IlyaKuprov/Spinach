@@ -76,8 +76,7 @@ if nargout>1
     % Preallocate as a cell array
     traj=cell(1,numel(slice_durs)+1);
 
-    % First element is
-    % initial condition
+    % Store the initial condition in the first element
     traj{1}=rho;
 
 end
@@ -87,19 +86,23 @@ if nargout>2, P=speye(size(drift)); end
 
 % Move appropriate things to GPU
 if ismember('gpu',spin_system.sys.enable)
+
+    % Transfer the drift and control generators
     drift=gpuArray(drift);
     for n=1:numel(controls)
         controls{n}=gpuArray(controls{n});
     end
+
+    % Transfer the state and any requested propagator
     rho=gpuArray(rho);
     if nargout>2, P=gpuArray(P); end
+
 end
 
 % Decide propagation method
 switch method(1:4)
             
-    % Krylov method
-    case 'expv'
+    case 'expv'  % Krylov method
 
         % Loop over pulse slices
         for n=1:numel(slice_durs)
@@ -107,8 +110,7 @@ switch method(1:4)
             % Decide the quadrature
             switch method(6:8)
 
-                % Piecewise-constant
-                case 'pwc'
+                case 'pwc'  % Piecewise-constant
 
                     % Grab the drift
                     slice_oper=drift;
@@ -131,8 +133,7 @@ switch method(1:4)
                         P=clean_up(spin_system,P,spin_system.tols.prop_chop);
                     end
 
-                % 2nd order Lie
-                case 'pwl'
+                case 'pwl'  % 2nd order Lie
 
                     % Grab left and right edge drifts
                     slice_oper_l=drift; slice_oper_r=drift;
@@ -181,8 +182,7 @@ switch method(1:4)
 
         end
 
-    % Matrix exponentiation
-    case 'expm'
+    case 'expm'  % Matrix exponentiation
                 
         % Loop over pulse slices
         for n=1:numel(slice_durs)
@@ -190,8 +190,7 @@ switch method(1:4)
             % Decide the quadrature
             switch method(6:8)
 
-                % Piecewise-constant
-                case 'pwc'
+                case 'pwc'  % Piecewise-constant
 
                     % Grab the drift
                     slice_oper=drift;
@@ -267,8 +266,7 @@ switch method(1:4)
 
         end
 
-    % Spinach evolution() call
-    case 'evol'
+    case 'evol'  % Spinach evolution() call
                 
         % Loop over pulse slices
         for n=1:numel(slice_durs)
@@ -276,8 +274,7 @@ switch method(1:4)
             % Decide the quadrature
             switch method(6:8)
 
-                % Piecewise-constant
-                case 'pwc'
+                case 'pwc'  % Piecewise-constant
 
                     % Grab the drift
                     slice_oper=drift;

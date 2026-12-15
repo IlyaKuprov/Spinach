@@ -15,14 +15,14 @@
 %
 % Outputs:
 %
-%     mxyz     - optimized paramagnetic centre coordinates as [x y z],
+%     mxyz     - optimised paramagnetic centre coordinates as [x y z],
 %                in Angstroms.
 %
-%     chi      - optimized magnetic susceptibility tensor in cubic
+%     chi      - optimised magnetic susceptibility tensor in cubic
 %                Angstroms.
 %
 %     pred_pcs - predicted pseudocontact shift at each nucleus with
-%                the optimized mxyz and chi, ppm.
+%                the optimised mxyz and chi, ppm.
 %
 %     s_mxyz   - standard deviations of paramagnetic centre 
 %                coordinates as [x y z], in Angstroms.
@@ -69,7 +69,7 @@ pred_pcs=ppcs(nxyz,p(1:3),p(4:8));
 % Compute the Jacobian at the optimal point
 jac=jacobianest(vec_res,p);
 
-% Get the Studentized residual
+% Estimate the residual standard deviation
 sdr=sqrt(sum_res_sq(p)/(numel(expt_pcs)-8));
 
 % Get the standard deviations

@@ -39,6 +39,8 @@
 %    aux    - propagation diagnostics and absolute arithmetic error bounds
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=finite_drive.m>
 
 function [answer,aux]=finite_drive(spin_system,parameters,H,R,K)
 
@@ -57,7 +59,7 @@ if ~isstruct(parameters)||~isscalar(parameters)||~isfield(parameters,'times')||.
    any(~isfinite(parameters.times))||any(parameters.times<0)||any(diff(parameters.times)<0)
     error('finite_drive:times','Supply finite nonnegative increasing elapsed times.');
 end
-if ~isstruct(spin_system)||~isfield(spin_system,'model')||...
+if ~isstruct(spin_system)||~isfield(spin_system,'cce')||...
    ~isstruct(parameters)||~isscalar(parameters)||~isfield(parameters,'drive')
     error('finite_drive:input','Supply a retained subsystem and drive parameters.');
 end
@@ -88,7 +90,7 @@ if isfield(parameters,'drive')
             axis=double('xyz'==axis);
         end
         if ~isnumeric(axis)||~isreal(axis)||~isequal(size(axis),[1 3])||...
-           any(~isfinite(axis))||abs(norm(axis)-1)>3*eps
+           any(~isfinite(axis))||abs(norm(axis,2)-1)>3*eps
             error('cce_pulse_events:axis','A drive axis is x, y, z, or a unit three-vector.');
         end
         if isfield(drive,'time')&&(~isnumeric(drive.time)||~isreal(drive.time)||...
@@ -110,7 +112,7 @@ end
 for k=1:numel(parameters.drive)
     ids=parameters.drive(k).spins;
     if ~isnumeric(ids)||~isreal(ids)||~isrow(ids)||isempty(ids)||...
-       numel(unique(ids))~=numel(ids)||any(~ismember(ids,spin_system.model.observed_ids))
+       numel(unique(ids))~=numel(ids)||any(~ismember(ids,parameters.observed))
         error('finite_drive:spins',...
               'Finite drives address unique observed-spin identifiers.');
     end
@@ -147,5 +149,4 @@ if isfield(parameters,'train')
     end
 end
 end
-
 

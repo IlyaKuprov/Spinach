@@ -97,6 +97,8 @@ end
 % Accumulate the Galerkin product from bounded normalised column slices
 correction=projected; uncertain=(projected~=0);
 for n=1:width:size(data,2)
+
+    % Scale a block of columns without forming a second full matrix
     columns=n:min(n+width-1,size(data,2)); part=data(:,columns);
     scaled=pow2(real(part),-exponent);
     if ~isreal(part), scaled=complex(scaled,pow2(imag(part),-exponent)); end
@@ -110,6 +112,7 @@ for n=1:width:size(data,2)
     [projected,residual]=two_sum(projected,checked_product(left_basis*scaled,right(columns,:)));
     [correction,roundoff]=two_sum(correction,residual);
     uncertain=uncertain|(roundoff~=0);
+
 end
 
 % Restore compensated sums before interpreting zero projected coordinates
@@ -160,17 +163,26 @@ function minimum=component_min(data)
 % Preserve stored sparse traversal without copying dense matrix components
 minimum=Inf;
 if issparse(data)
+
+    % Inspect only stored nonzero components
     parts=nonzeros(real(data));
     if ~isempty(parts), minimum=min(abs(parts)); end
     parts=nonzeros(imag(data));
     if ~isempty(parts), minimum=min(minimum,min(abs(parts))); end
+
 else
+
+    % Limit dense working storage to one column
     for k=1:size(data,2)
+
+        % Compare nonzero real and imaginary components
         parts=real(data(:,k)); parts=parts(parts~=0);
         if ~isempty(parts), minimum=min(minimum,min(abs(parts))); end
         parts=imag(data(:,k)); parts=parts(parts~=0);
         if ~isempty(parts), minimum=min(minimum,min(abs(parts))); end
+
     end
+
 end
 
 end
@@ -202,5 +214,4 @@ if ~isa(coil,'double')||~isequal(size(coil),[size(basis,1) 1])||any(isnan(coil),
     error('coil must be a finite double n-by-1 column.');
 end
 end
-
 

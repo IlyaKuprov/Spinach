@@ -1,6 +1,6 @@
 % Powder magic angle spinning spectrum of a single quadrupolar
 % deuterium nucleus using Fokker-Planck theory. Perturbative cor-
-% rections to the rotationg frame transformation are not applied.
+% rections to the rotating frame transformation are not applied.
 %
 % Calculation time: seconds
 %

@@ -6,7 +6,7 @@
 %
 % Relaxation is included as extended T1/T2 theory.
 %
-% The analytical calculation is done for isotropic parts of the
+% No analytical calculation is performed for isotropic parts of the
 % electron g-factors.
 %
 % Calculation time: seconds.
@@ -37,7 +37,6 @@ bas.approximation={'none'};
 
 % Disable trajectory level SSR algorithms
 sys.disable={'trajlevel'};
-               
 
 % Spinach housekeeping
 spin_system=create(sys,inter);
@@ -56,9 +55,9 @@ parameters.grid='rep_2ang_800pts_sph';
 answer=powder(spin_system,@ridme,parameters,'esr');
 
 % Phase cycle processing
-answer.ridme_trace.real=answer.pxpxpx.real+answer.pypypx.real+ ...
+answer.ridme_trace.real=answer.pxpxpx.real+answer.pypypx.real+...
                         answer.mxmxpx.real+answer.mymypx.real;
-answer.ridme_trace.imag=answer.pxpxpx.imag+answer.pypypx.imag+ ...
+answer.ridme_trace.imag=answer.pxpxpx.imag+answer.pypypx.imag+...
                         answer.mxmxpx.imag+answer.mymypx.imag;
 
 % Axis ticks and figure frame

@@ -1,3 +1,4 @@
+% Test: kernel/lowlevel_utilities_suite | Low-level utility functions
 % Tests cheap deterministic low-level utility functions. Syntax:
 %
 %                    result=test_lowlevel_utilities_suite()
@@ -101,5 +102,4 @@ result=test_true(result,'min_int_type unsigned uint16',strcmp(min_int_type(256,'
                  '256 requires unsigned 16-bit storage');
 
 end
-
 

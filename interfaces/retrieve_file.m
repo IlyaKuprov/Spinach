@@ -42,35 +42,23 @@ end
 
 % Consistency enforcement
 function grumble(file_url,file_name,dest_dir)
-
-% Check URL string type
 if (~ischar(file_url))&&(~(isstring(file_url)&&isscalar(file_url)))
     error('file_url must be a character string.');
 end
-
-% Check file name string type
 if (~ischar(file_name))&&(~(isstring(file_name)&&isscalar(file_name)))
     error('file_name must be a character string.');
 end
-
-% Check destination string type
 if (~ischar(dest_dir))&&(~(isstring(dest_dir)&&isscalar(dest_dir)))
     error('dest_dir must be a character string.');
 end
-
-% Check URL scheme
 file_url=char(file_url);
 if ~strncmp(file_url,'https://',8)
     error('file_url must begin with https://');
 end
-
-% Check file name content
 file_name=char(file_name);
 if isempty(file_name)
     error('file_name must be a non-empty string.');
 end
-
-% Check destination content
 dest_dir=char(dest_dir);
 if isempty(dest_dir)
     error('dest_dir must be a non-empty string.');

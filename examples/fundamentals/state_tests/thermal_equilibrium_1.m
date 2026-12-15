@@ -24,15 +24,20 @@ eq_mags_textbook=zeros(4,1,'like',1i);
 % Get numerical equilibrium magnetisation
 formalisms={'zeeman-hilb','zeeman-liouv','sphten-liouv'};
 for n=1:numel(formalisms)
+
+    % Compute the equilibrium state in this formalism
     bas.formalism=formalisms{n};
     bas.approximation={'none'};
     spin_system=create(sys,inter);
     spin_system=basis(spin_system,bas);
     rho=equilibrium(spin_system);
+
+    % Measure the longitudinal magnetisation of each spin
     eq_mags_spinach(1,n)=trace(state(spin_system,'Lz','E8')'*rho);
     eq_mags_spinach(2,n)=trace(state(spin_system,'Lz','1H')'*rho);
     eq_mags_spinach(3,n)=trace(state(spin_system,'Lz','14N')'*rho);
     eq_mags_spinach(4,n)=trace(state(spin_system,'Lz','15N')'*rho);
+
 end
 
 % Get analytical equilibrium magnetisations

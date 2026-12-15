@@ -1,8 +1,12 @@
-% Regression for restored point-to-point flux diagnostics. Syntax:
+% Test: kernel/cwdm_flux_report | Point-to-point flux reporting
+% Tests directed flux diagnostics and the zero chemical generator in the
+% absence of chemical reactions. Syntax:
 %
 %                result=test_kinetics_flux_report()
 %
-% Outputs: result - flux reporting and unchanged-generator checks
+% Outputs:
+%
+%     result - flux reporting and unchanged-generator checks
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -31,6 +35,12 @@ for n=1:numel(flux_types)
     assert(isempty(explicit),'kinetics must not print summary reports.');
     assert(isequal(ordinary,reported),'kinetics generator changed.');
     text=creation;
+
+    % Magnetisation transfer belongs to relaxation, not to chemical kinetics
+    assert(isequal(size(ordinary),[16 16])&&(nnz(ordinary)==0),...
+           'flux must not contribute to the chemical generator.');
+
+    % Check the directed creation-time flux report
     assert(isscalar(strfind(text,'point-to-point flux rates:')),...
            'expected one point-to-point flux table.');
     assert(contains(text,[flux_types{n} ' magnetisation flux']),...
@@ -43,17 +53,27 @@ for n=1:numel(flux_types)
 
 end
 
-% Absent and all-zero flux retain the original quiet report behavior
+% Absent and all-zero flux retain the original quiet report behaviour
 for n=1:2
+
+    % Distinguish an omitted flux model from a zero rate matrix
     if n==1
+
+        % Leave all flux parameters unspecified
         no_flux=struct();
+
     else
-        no_flux.flux_rate=zeros(2);
+
+        % Request flux relaxation with no transfer
+        no_flux.flux_rate=zeros(numel(sys.isotopes),numel(sys.isotopes));
         no_flux.flux_type='intramolecular';
         no_flux.relaxation={'flux'};
         no_flux.rlx_keep='labframe';
         no_flux.equilibrium='zero';
+
     end
+
+    % Check that creation is silent and the generator is unchanged
     creation=evalc('spin_system=create(sys,no_flux);');
     assert(~contains(creation,'point-to-point flux rates:'));
     spin_system=basis(spin_system,bas);
@@ -62,10 +82,11 @@ for n=1:2
     assert(isempty(explicit),'no-flux report behavior changed.');
     assert(isequal(ordinary,reported),'no-flux generator changed.');
     fprintf('FLUX_REPORT_NO_FLUX case=%d quiet=1 generator_unchanged=1\n',n);
+
 end
 
+% Report completion of the flux checks
 disp('TEST_KINETICS_FLUX_REPORT_SUCCESS');
 
 end
-
 

@@ -18,14 +18,14 @@ Fit an explicitly declared decay envelope without an automatic T1 claim.
 
 - Preserves input values/masks and returns status not_requested when fitting is not enabled.
 - Fits A*exp(-(t/T)^beta) in a user-declared interval; exponential fixes beta=1, stretched_exponential fits it. No offset is inferred.
-- Uses the selected real or magnitude envelope and explicit inverse-variance weights; optional confidence is `none` or `linearized` at the requested level. Invalid data are diagnosed rather than silently fitted.
+- Uses the selected real or magnitude envelope and explicit inverse-variance weights; the required confidence mode is `none` or `linearized`, with an explicit confidence level. Invalid data are diagnosed rather than silently fitted.
 
 ## Inputs and outputs
 
 **Inputs**
 
 - `result` — times, value, and valid.
-- `parameters.analysis` — fit (default false); when enabled: observable column, envelope, model, interval in seconds, positive weights, confidence, and confidence_level.
+- `parameters.analysis` — optional; if supplied, it must contain a scalar logical `fit`. Omitting `analysis` or setting `fit=false` skips fitting. When `fit=true`, supply: observable column, envelope, model, interval in seconds, positive weights, confidence, and confidence_level.
 
 **Outputs**
 

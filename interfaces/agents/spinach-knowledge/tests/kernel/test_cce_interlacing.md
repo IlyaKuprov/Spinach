@@ -17,6 +17,7 @@ Checks the following named assertions in the source:
 - `Enumeration work exceeding the declared budget is refused`.
 - `Included-supercluster family generates the same K automatically`.
 - `Full-order W12 equals exact mixed bath`.
+- The recursive denominator must equal the separately evaluated empty-cluster average conditioned on the same explicit K.
 
 The test uses `new_test_result`, `test_true` and/or `test_close`; numerical tolerances and independent reference calculations are defined in the linked source.
 
@@ -37,12 +38,11 @@ result=test_cce_interlacing()
 ## References
 
 - [Source file on GitHub](https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_cce_interlacing.m)
-- [Test manifest](https://github.com/IlyaKuprov/Spinach/blob/main/tests/lib/test_manifest.m)
 
 Public optional-field contracts are explicit in reused fixtures: irrelevant method, event, geometry, and legacy numerical options are removed rather than passed silently.
 
 Reference-spin_config tests preserve a non-default observed density and reject a bath density inconsistent with the reference basis assignment, before enumeration can overwrite it.
 
-Native calls use clexpn with free_evolution or hahn_echo and the registered evaluator for direct conditional averages. Observed preparation belongs to experiment rho0, while sampled bath configurations own bath_rho and assignment. All original physical checks remain: conditioning unions and weights, memory refusal, reference consistency, worst residuals, shared denominators, full-bath bypass, Lindblad damping, driven responses, and convergence diagnostics. The former wrapper-schema check now checks numeric time-by-channel answers and separate diagnostic fields. The sampled-state memory check uses order zero so graph workspace does not pre-empt the intended configuration-count check.
+Native calls use clexpn with free_evolution or hahn_echo and cce_evaluate for direct conditional averages. Observed preparation belongs to experiment rho0, while sampled bath configurations own bath_rho and assignment. All original physical checks remain: conditioning unions and weights, memory refusal, reference consistency, worst residuals, shared denominators, full-bath bypass, Lindblad damping, driven responses, and convergence diagnostics. The former wrapper-schema check now checks numeric time-by-channel answers and separate diagnostic fields. The sampled-state memory check uses order zero so graph workspace does not pre-empt the intended configuration-count check.
 
 Finite-control invocations use finite_drive with native physical descriptors, not a raw sequence field. Independent references retain their physical inputs and assertions; unused raw-event declarations are not part of the reference construction.

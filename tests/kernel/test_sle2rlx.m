@@ -1,3 +1,4 @@
+% Test: kernel/sle2rlx | SLE back-projection onto spin space
 % Tests the Markovian back-projection of stochastic Liouville equation
 % generators onto the spin Liouville space. Syntax:
 %
@@ -14,6 +15,7 @@
 % pic chemical shift, with the gridfree() SLE generator as the input.
 %
 % talos@spindynamics.org
+
 function result=test_sle2rlx()
 
 % Announce the test target

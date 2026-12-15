@@ -1,3 +1,4 @@
+% Test: interfaces/jcamp_export | JCAMP NMR/EPR exporter
 % Tests faithful NMR/EPR JCAMP export and refusal of ambiguous inputs.
 % Syntax:
 %
@@ -41,8 +42,11 @@ block.metadata=block.metadata(1:2,:);
 % JCAMP 5.01 permits magnitude and power labels without recomputing samples
 transformed=block; transformed.y=[1;2;3;4;5]; valid=true;
 for units={'MAGNITUDE','POWER'}
+
+    % Check the exported ordinate units after transformation
     transformed.yunits=units{1}; data.blocks={transformed}; text=jcamp_export(data);
     valid=valid&&contains(text,['##YUNITS=' units{1}])&&isequal(read_pairs(text),[transformed.x transformed.y]);
+
 end
 result=test_true(result,'NMR transformed units',valid,...
                  'magnitude and power ordinate units retain the already transformed caller samples');
@@ -248,14 +252,23 @@ function pairs=read_pairs(text)
 % Only numerical rows inside a data table contribute samples
 rows=strsplit(text,char([13 10])); pairs=zeros(numel(rows),2); count=0; active=false;
 for n=1:numel(rows)
+
+    % Distinguish record headers from active data rows
     if startsWith(rows{n},'##')
+
+        % Identify numeric data sections by their record labels
         active=startsWith(rows{n},'##XYDATA=')||startsWith(rows{n},'##XYPOINTS=')||...
                startsWith(rows{n},'##DATA TABLE=');
+
     elseif active&&~isempty(rows{n})&&~startsWith(rows{n},'$$')
+
+        % Parse the data row and verify its length
         values=sscanf(strrep(rows{n},',',' '),'%f');
         assert(numel(values)==2,'uncompressed pair row must have two values.');
         count=count+1; pairs(count,:)=values';
+
     end
+
 end
 pairs=pairs(1:count,:);
 
@@ -264,5 +277,4 @@ end
 % Consistency enforcement
 function grumble()
 end
-
 

@@ -1,3 +1,4 @@
+% Test: kernel/spsortrows_mex_suite | Sparse sortrows MEX helper
 % Tests the sparse sortrows MEX helper. Syntax:
 %
 %                    result=test_spsortrows_mex_suite()
@@ -56,12 +57,14 @@ rng_cleanup=onCleanup(@()rng(rng_state));
 rng(1729,'twister');
 rand_ok=true;
 for n=1:80
+
+    % Generate a random matrix and introduce exceptional entries
     n_rows=randi([1 60]);
     n_cols=randi([1 40]);
     density=10^(-2.5+2*rand);
-    A=sprandn(n_rows,n_cols,density);
+    A=full(sprandn(n_rows,n_cols,density));
     if mod(n,7)==0
-        A(:,1)=sparse(n_rows,1);
+        A(:,1)=0;
     end
     if mod(n,11)==0
         A(randi(n_rows),randi(n_cols))=NaN;
@@ -69,16 +72,19 @@ for n=1:80
     if mod(n,13)==0
         A(randi(n_rows),randi(n_cols))=Inf;
     end
+
+    % Compare sparse input with the Matlab reference
+    A=sparse(A);
     [~,idx_ref]=sortrows(A);
     if ~isequal(spsortrows(A),idx_ref)
         rand_ok=false;
         break;
     end
+
 end
 result=test_true(result,'spsortrows random sparse set',rand_ok,...
                  'random sparse real double matrices should match Matlab sortrows exactly');
 clear('rng_cleanup');
 
 end
-
 

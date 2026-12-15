@@ -1,6 +1,6 @@
 % Field profile of a BEAM DNP experiment. <I_z> after a fixed 
 % contact time is calculated as a function of electron pulse
-% amplitude and offset. Further information in:
+% amplitude (fixed) and variable offset. Further information in:
 %
 %            https://doi.org/10.1126/sciadv.abq0536
 %

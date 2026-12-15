@@ -23,8 +23,7 @@ sys.isotopes={'E','1H','1H','1H','1H','1H'};
 g_phenyl=2.0024;
 inter.zeeman.scalar={g_phenyl 0 0 0 0 0};
 
-% Isotropic proton hyperfine couplings, converted from milliTesla
-% using the phenyl radical g-factor
+% Convert isotropic proton couplings from mT using the phenyl g-factor
 inter.coupling.scalar=cell(6,6);
 inter.coupling.scalar{2,1}=mt2hz(1.74,g_phenyl);
 inter.coupling.scalar{3,1}=mt2hz(1.74,g_phenyl);

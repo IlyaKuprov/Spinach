@@ -1,3 +1,4 @@
+% Test: kernel/dynamic_remaining_regularisation_suite | Remaining regularisation utilities
 % Tests remaining regularisation and inverse-problem utilities. Syntax:
 %
 %                    result=test_dynamic_remaining_regularisation_suite()
@@ -58,7 +59,8 @@ result=test_true(result,'tikhol1n sparse support',nnz(abs(x_l1)>1e-8)==1&&x_l1(1
 result=test_true(result,'tikhol1n finite metrics',isfinite(err_l1)&&isfinite(reg_l1)&&...
                  err_l1>=0&&reg_l1>0,...
                  'tikhol1n() must return finite non-negative error and positive L1 regularisation metrics');
+result=test_close(result,'tikhol1n solution norm',reg_l1,sum(abs(x_l1)),0,1e-14,...
+                  'the reported L1 penalty is the sum of absolute solution components');
 
 end
-
 

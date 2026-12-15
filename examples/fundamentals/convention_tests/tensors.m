@@ -33,12 +33,18 @@ end
 
 % Subtract the matrices and check the norm
 if norm(lin_comb_b-lin_comb_a,1)<1e-6
+
+    % Report agreement
     disp('Test passed.');
+
 else
+
+    % Display both matrices on failure
     disp('Test FAILED.');
     disp(full(lin_comb_a));
     disp(full(lin_comb_b));
     error('tensor conversion test FAILED.');
+
 end
 
 end

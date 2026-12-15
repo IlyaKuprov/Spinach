@@ -19,7 +19,7 @@
 %                        nomial ranks in the case of legendre func-
 %                        tion basis set.
 %
-%       n_points       - number of discretization points.
+%       n_points       - number of discretisation points.
 %
 % Outputs:
 %
@@ -74,7 +74,7 @@ switch basis_type
         
 end
 
-% Orthogonalize the array
+% Orthogonalise the array
 basis_waves=orth(basis_waves');
 
 % Check outgoing dimension

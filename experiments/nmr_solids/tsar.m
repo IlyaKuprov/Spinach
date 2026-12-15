@@ -40,6 +40,8 @@
 %             with proton RF in rows and heavy-spin RF in columns
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=tsar.m>
 
 function signal=tsar(spin_system,parameters,H,~,~)
 
@@ -163,5 +165,4 @@ for k=1:numel(mat_fields)
     end
 end
 end
-
 

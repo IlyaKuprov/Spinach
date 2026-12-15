@@ -1,3 +1,4 @@
+% Test: kernel/gcce_exact | gCCE exact validation
 % Independent full-Hilbert gCCE validation with transverse exchange. Syntax:
 %
 %                         result=test_gcce_exact()
@@ -23,6 +24,9 @@ sys.disable={'hygiene'};
 sys.parallel={'local',1};
 inter.zeeman.matrix=repmat({zeros(3)},1,nb+1);
 inter.coupling.matrix=cell(nb+1);
+sys.tols.cce_atol=1e-8;
+sys.tols.cce_rtol=1e-8;
+sys.tols.cce_mem=2^29;
 spin_system=create(sys,inter);
 fields=[31 17 23 29 37];
 tensors=cell(nb+1);
@@ -30,7 +34,7 @@ for j=1:nb+1
     spin_system.inter.zeeman.matrix{j}(3,3)=fields(j);
     for k=j+1:nb+1
         tensors{j,k}=[7 2 -3;-1 11 4;3 -2 13]/(j+k);
-        spin_system.inter.coupling.matrix{j,k}=tensors{j,k}.';
+        spin_system=cce_test_write(spin_system,[j k],tensors{j,k}.');
     end
 end
 
@@ -39,10 +43,10 @@ rho0=diag([1 0]);
 q=struct('observed',1,'times',0,'output','observable',...
          'rho0',rho0,'normalized',true,...
          'coil',{{diag([1 0]),1e-20*diag([1 0]),1e20*diag([1 0])}});
-q.cce=struct('bath_spins',[],'order',0,'approximation','generalized',...
-             'numerics',struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^29));
-model=cce_compile(spin_system,q,'labframe');
-observed_system=cce_subsystem(model,[],struct(),[]);
+q.cce=struct('bath_spins',[],'order',0,'approximation','generalized');
+model_p=cce_options(spin_system,q,@cce_compile,'labframe');
+model=cce_compile(spin_system,model_p,'labframe');
+observed_system=cce_subsystem(model,model_p,[],struct(),[]);
 scaled=NaN(1,3);
 accepted=true;
 try
@@ -68,6 +72,7 @@ result=test_true(result,'Scaled zero reference rejection',refused,...
                  'Scaling an operator must not hide a genuinely zero normalization reference.');
 fprintf('scaled observable normalized values %s\n',mat2str(scaled,12));
 
+% Specify the observed spin and the generalised bath
 p.observed=1;
 p.cce.bath_spins=2:5;
 p.cce.approximation='generalized';
@@ -78,15 +83,15 @@ v=[sqrt(0.3);1i*sqrt(0.7)];
 p.rho0=v*v';
 p.orientation=[0 0 0];
 p.cce.interaction_cutoff=Inf;
-p.cce.graph=struct('mode','complete','score','coupling_norm');
 p.cce.meanfield='none';
 p.times=linspace(0,0.07,8);
-p.cce.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^29);
 maximum=0;
 trace_error=0;
 hermiticity=0;
 mineig=1;
 for pure=[false true]
+
+    % Choose mixed or pure states for the bath sites
     states=repmat({eye(2)/2},1,nb);
     if pure
         for j=1:nb
@@ -94,9 +99,10 @@ for pure=[false true]
             states{j}=v*v';
         end
     end
-    p.cce.bath_state=struct('mode','explicit_product','rho',{states});
+    p.bath_state=states;
     for hahn=[false true]
 
+        % Select free evolution or a Hahn echo
         pulse_sequence=@free_evolution;
         if hahn
             pulse_sequence=@hahn_echo;
@@ -141,6 +147,8 @@ for pure=[false true]
             pulse=expm(-1i*pi*ops{1,2});
             reference=zeros(numel(p.times),4);
             for k=1:numel(p.times)
+
+                % Construct the dense time propagator with any refocusing pulse
                 t=p.times(k);
                 u=expm(-1i*H*t);
                 if hahn&&t>0
@@ -154,6 +162,7 @@ for pure=[false true]
                     end
                 end
                 reference(k,:)=observed(:).';
+
             end
             discrepancy=max(abs(record.value-reference),[],'all');
             maximum=max(maximum,discrepancy);
@@ -164,13 +173,13 @@ for pure=[false true]
         end
         reduced=diagnostics.reduction;
         reduced.density=reshape(reduced.value.',2,2,[]);
-        physical=cce_diagnostics(struct('observed_dimension',2),diagnostics.raw,reduced,...
-                                 struct('times',p.times,'numerics',p.cce.numerics));
+        physical=cce_diagnostics(spin_system,diagnostics.raw,reduced,p);
         trace_error=max(trace_error,max(physical.trace_error));
         hermiticity=max(hermiticity,max(physical.hermiticity_error));
         mineig=min(mineig,min(physical.minimum_eigenvalue));
 
     end
+
 end
 metrics.maximum_raw_error=maximum;
 metrics.trace_error=trace_error;
@@ -197,7 +206,7 @@ q.transition=struct('spins',1,'alpha',[1;0],'beta',[0;1]);
 q.output='observable';
 q.rho0=diag([1 0]);
 q.coil={eye(2),2*eye(2)};
-q.cce.bath_state=struct('mode','mixed_product');
+q=rmfield(q,'bath_state');
 q.bath_jumps=struct('support',1,'operator',diag([1 -1]),'rate',0.7);
 accepted=true;
 value_error=0;
@@ -206,46 +215,54 @@ cases=0;
 finite=struct('spins',1,'time',0.05,'duration',0.05,...
               'axis','x','amplitude',2,'detuning',0);
 for method={'gcce','megcce'}
-    q.cce.basis=struct('formalism','zeeman-hilb');
+
+    % Choose the bath jumps for this expansion method
     if strcmp(method{1},'gcce')
         q.bath_jumps=struct([]);
     else
         q.bath_jumps=struct('support',1,'operator',diag([1 -1]),'rate',0.7);
-        q.cce.basis.formalism='zeeman-liouv';
     end
     for sequence={@free_evolution,@hahn_echo,@finite_drive}
+
+        % Set up the sequence in the required representation
         pulse_sequence=sequence{1};
         if strcmp(method{1},'megcce')&&~isequal(pulse_sequence,@free_evolution)
             continue;
         end
-        if isfield(q.cce.numerics,'propagator')
-            q.cce.numerics=rmfield(q.cce.numerics,'propagator');
+        if isfield(q.cce,'propagator')
+            q.cce=rmfield(q.cce,'propagator');
         end
         if isfield(q,'drive')
             q=rmfield(q,'drive');
         end
         if isequal(pulse_sequence,@hahn_echo)
-            q.cce.numerics.propagator='expm';
+            q.cce.propagator='expm';
         elseif isequal(pulse_sequence,@finite_drive)
             q.drive=finite;
         end
         for mode={'mixed_product','interlaced'}
-            q.cce.bath_state=struct('mode',mode{1});
+
+            % Clear the previous sampling choice before setting the next one
             if isfield(q.cce,'interlaced')
                 q.cce=rmfield(q.cce,'interlaced');
+                q=rmfield(q,{'bath_samples','bath_seed'});
             end
             if strcmp(mode{1},'interlaced')
-                q.cce.bath_state.samples=1;
-                q.cce.bath_state.seed=31;
-                q.cce.bath_state.probabilities='uniform';
-                q.cce.bath_state.basis='uniform';
+                q.bath_samples=1;
+                q.bath_seed=31;
                 q.cce.interlaced.max_states=4;
             end
             for order=1:2
+
+                % Set the expansion order and vary the time grid
                 q.cce.order=order;
                 for nt=2:3
+
+                    % Sample the evolution over a fixed time interval
                     q.times=linspace(0,0.5,nt);
                     for normalized=[false true]
+
+                        % Compare both coils with this normalisation
                         q.normalized=normalized;
                         q.coil={eye(2),2*eye(2)};
                         [expected,expected_bound]=column_evaluate(small,pulse_sequence,q);
@@ -260,11 +277,17 @@ for method={'gcce','megcce'}
                             accepted=false;
                             fprintf('Column observable exception %s\n',exception.identifier);
                         end
+
                     end
+
                 end
+
             end
+
         end
+
     end
+
 end
 result=test_true(result,'Column observable cells accepted',accepted,...
                  'Column cells must work for static, driven, master-equation and interlaced calculations.');
@@ -308,8 +331,10 @@ fprintf('R6 column-cell cases %d; accepted %d; value error %.3g; relative bound 
 
 % Unknown and representation-incompatible propagation preferences remain errors
 for preference={'unknown','eig'}
+
+    % Request an unsupported propagation preference
     request=q;
-    request.cce.numerics.propagator=preference{1};
+    request.cce.propagator=preference{1};
     unsupported=false;
     try
         clexpn(small,@free_evolution,request,'labframe');
@@ -318,16 +343,19 @@ for preference={'unknown','eig'}
     end
     result=test_true(result,'Native propagation preference refusal',unsupported,...
                      'A master-equation request must not silently discard its propagation preference.');
+
 end
 
 % A requested direct-segment method must not be ignored in another representation
 request=observe;
-request.cce.numerics.propagator='expm';
+request.cce.propagator='expm';
 for projected=[true false]
+
+    % Prepare the projected or full generator for this case
     restricted=observed_system;
-    generator=struct('left',0,'right',0);
+    generator={0,0};
     if ~projected
-        restricted.formalism='zeeman-liouv';
+        restricted.bas.formalism='zeeman-liouv';
         generator=zeros(4);
     end
     unsupported=false;
@@ -338,6 +366,7 @@ for projected=[true false]
     end
     result=test_true(result,'Direct Hahn representation refusal',unsupported,...
                      'Direct segment exponentials require closed generalized Hilbert dynamics.');
+
 end
 
 end
@@ -347,28 +376,26 @@ function [value,bound]=column_evaluate(spin_system,pulse_sequence,parameters)
 
 % The context owns configuration draws and the ordinary observable reduction
 request=parameters;
-if strcmp(parameters.cce.bath_state.mode,'interlaced')
+if isfield(parameters.cce,'interlaced')
     request.cce.order=0;
 end
 [value,diagnostics]=clexpn(spin_system,pulse_sequence,request,'labframe');
 bound=diagnostics.reduction.abs_error_bound;
-if ~strcmp(parameters.cce.bath_state.mode,'interlaced')
+if ~isfield(parameters.cce,'interlaced')
     return;
 end
 
 % Evaluate the same raw conditional average using the registered callback
-[parameters,~]=cce_options(spin_system,parameters,pulse_sequence,'labframe');
-model=cce_compile(spin_system,parameters,'labframe');
-model.formalism=parameters.cce.basis.formalism;
-model.clusters=diagnostics.clusters;
-schedule=struct('pulse_sequence',pulse_sequence,'contract',diagnostics.contract);
+parameters=cce_options(spin_system,parameters,pulse_sequence,'labframe');
+model_p=cce_options(spin_system,parameters,@cce_compile,'labframe');
+model=cce_compile(spin_system,model_p,'labframe');
+model_clusters=diagnostics.clusters;
 parameters.cce.interlaced.raw_only=true;
 parameters.cce.interlaced.reference_state=1;
 cluster=struct('id',uint64(1),'sites',parameters.cce.bath_spins(1:parameters.cce.order));
-raw=cce_interlace(model,cluster,diagnostics.ensemble,schedule,parameters,diagnostics.contract.evaluator);
+raw=cce_interlace(model,cluster,model_clusters,diagnostics.ensemble,pulse_sequence,parameters);
 value=raw.value;
 bound=raw.abs_error_bound;
 
 end
-
 

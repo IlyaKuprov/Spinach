@@ -1,5 +1,7 @@
 % Parameters of the 2e1n system used for the simulations reported
 % in https://doi.org/10.1039/d1cp04186j
+% Returns the system (sys), interactions (inter), basis (bas),
+% and reference g-factors (parameters) for the JDNP examples.
 %
 % mariagrazia.concilio@sjtu.edu.cn
 % ilya.kuprov@weizmann.ac.il
@@ -48,3 +50,4 @@ parameters.g_ref=2.00231930436256;
 parameters.g_trityl=mean(diag(inter.zeeman.matrix{2}));
 
 end
+

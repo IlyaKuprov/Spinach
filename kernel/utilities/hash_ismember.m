@@ -22,6 +22,8 @@
 % are not checked; column counts cannot be checked from hashes alone.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=hash_ismember.m>
 
 function [present,indices]=hash_ismember(A,hash_b)
 
@@ -48,5 +50,4 @@ if (~ischar(hash_b))||(~ismatrix(hash_b))||(size(hash_b,2)~=32)
     error('hash_b must be an N-by-32 character array of reference row hashes.');
 end
 end
-
 

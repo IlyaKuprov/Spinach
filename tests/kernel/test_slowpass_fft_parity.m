@@ -1,3 +1,4 @@
+% Test: kernel/slowpass_fft_parity | Slowpass FFT amplitude parity
 % Tests slowpass amplitude normalisation against time-domain FFT. Syntax:
 %
 %                    result=test_slowpass_fft_parity()
@@ -73,7 +74,7 @@ catch err
     single_rejected=contains(err.message,'integer greater than one');
 end
 
-
+% Record rejection of the single-point spectrum
 result=test_true(result,'slowpass single-point grumbler',single_rejected,...
                  'single-point slowpass spectra cannot be normalised to the unnormalised FFT convention');
 

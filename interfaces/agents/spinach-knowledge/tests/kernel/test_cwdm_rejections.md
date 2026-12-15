@@ -1,10 +1,12 @@
 # tests/kernel/test_cwdm_rejections.m
 
-Checks T3: a scalar coupling between substances raises
+Checks T3: at zero cutoff an exactly cancelled cross-substance tensor is absent, while a nonzero scalar coupling between substances raises
 `Spinach:create:crossSubstanceCoupling`; product operators and states spanning
 substances raise `Spinach:which_subst:crossSubstance`, including an explicit
 identity factor. Both identifiers and messages are asserted. An out-of-range
 local symmetry index is rejected with the local spin-label error message.
+
+An assembled intrasubstance tensor exactly at a positive cutoff is retained.
 
 Both Hilbert and Liouville segmented Zeeman systems must raise the named `segmentedZeeman` error from `correlation`, `decouple`, and `homospoil`, as well as from `basis` when permutation symmetry is requested.
 
@@ -25,3 +27,5 @@ Exactly zero spinful Hamiltonian blocks in both positions retain the local unit 
 Cross-substance Hamiltonian entries in either direction, supplied through `I` or the oriented `Q`, must raise `Spinach:equilibrium:crossSubstanceHamiltonian`.
 
 Cross-substance generator entries in either direction must raise `Spinach:reduce:crossSubstanceGenerator` through both `reduce` and `evolution`. With numerical clean-up disabled, supported block-diagonal evolution is compared with the full matrix exponential at absolute and relative whole-vector tolerances of `1e-12`.
+
+A cancelled cross-species tensor has no directed record, whereas an assembled tensor exactly at the positive final threshold survives.

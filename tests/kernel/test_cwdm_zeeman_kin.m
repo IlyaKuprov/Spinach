@@ -1,3 +1,4 @@
+% Test: kernel/cwdm_zeeman_kin | CWDM Zeeman chemistry T17-T18
 % Tests dense Zeeman chemistry and Hilbert matrix actions (T17 and T18).
 % Syntax:
 %
@@ -37,7 +38,7 @@ result=test_close(result,'product closure with permutation',deriv,expected,1e-12
 concs=chem_concs(z,deriv); balance=[concs(1)+concs(3);concs(2)+concs(3)];
 result=test_close(result,'product atom equivalents',balance,zeros(2,1),1e-12,0,...
                   'each reactant atom is transported into the product');
-fprintf('CWDM_ZEEMAN_PRODUCT error=%.16g atom_balance=%.16g\n',norm(deriv-expected),norm(balance));
+fprintf('CWDM_ZEEMAN_PRODUCT error=%.16g atom_balance=%.16g\n',norm(deriv-expected,2),norm(balance,2));
 
 % Evaluate concentrations from the propagated state rather than initial inputs
 result=test_close(result,'Zeeman trace extraction',chem_concs(z,eta),[0.4 0.6 0 0],1e-14,0,...
@@ -58,7 +59,7 @@ for n=1:10
 end
 result=test_close(result,'Zeeman nonlinear integration',final,reference(end,:).',1e-10,0,...
                   'RKMK4 agrees with the independent Hilbert product-state ODE');
-fprintf('CWDM_ZEEMAN_RKMK error=%.16g\n',norm(final-reference(end,:).'));
+fprintf('CWDM_ZEEMAN_RKMK error=%.16g\n',norm(final-reference(end,:).',2));
 
 % Compare additive arrival with the tensor-product expansion without cross orders
 z.chem.reactions{1}.closure='additive'; K=kinetics(z);
@@ -75,6 +76,8 @@ result=test_close(result,'time-dependent dense map',K(0.3,eta)*eta,1.3*expected,
 % Reject every Hilbert mass-action closure by its complete documented message
 bas.formalism='zeeman-hilb'; h=test_spin_system(sys,inter,bas);
 for closure={'additive','product'}
+
+    % Check how the Hilbert representation handles this closure
     h.chem.reactions{1}.closure=closure{1}; rejected=false;
     try
         kinetics(h);
@@ -84,6 +87,7 @@ for closure={'additive','product'}
     end
     result=test_true(result,['T18 Hilbert ' closure{1}],rejected,...
                      'matrix-valued mass-action propagation is rejected rather than approximated');
+
 end
 
 % Test partial trace and unpolarised spin arrival with unequal dimensions
@@ -93,6 +97,8 @@ singlet=[0;1;-1;0]/sqrt(2); rho_c=0.2*(singlet*singlet');
 expected_a=2*0.2*eye(2)/2-3*rho_a;
 expected_c=-2*rho_c+3*kron(rho_a,eye(2)/2);
 for formalism={'zeeman-liouv','zeeman-hilb'}
+
+    % Build the reaction model in the selected formalism
     bas.formalism=formalism{1}; s=test_spin_system(sys,inter,bas); K=kinetics(s);
     if strcmp(formalism{1},'zeeman-liouv')
         rho=hilb2liouv({rho_a,rho_b,rho_c,0},'statevec');
@@ -103,6 +109,7 @@ for formalism={'zeeman-liouv','zeeman-hilb'}
     end
     result=test_close(result,['unequal transport ' formalism{1}],deriv,expected,1e-12,0,...
                       'unmatched source spins are traced out and unmatched product spins arrive unpolarised');
+
 end
 
 % Evolve first-order Hilbert exchange with an independent matrix-exponential reference
@@ -146,7 +153,7 @@ result=test_close(result,'Hilbert IME action',deriv,expected,1e-12,0,...
                   'matrix IME implements R times the deviation from concentration-weighted equilibrium');
 result=test_close(result,'Hilbert IME trace',chem_concs(h,deriv),[0 0],1e-12,0,...
                   'relaxation does not change concentrations');
-fprintf('CWDM_HILBERT_IME stationary=%.16g trace=%.16g\n',norm(stationary,'fro'),norm(chem_concs(h,deriv)));
+fprintf('CWDM_HILBERT_IME stationary=%.16g trace=%.16g\n',norm(stationary,'fro'),norm(chem_concs(h,deriv),2));
 
 % Reject matrix coherences between species rather than silently projecting them out
 bad=rho; bad(1,3)=1;
@@ -177,8 +184,12 @@ inter.chem.reactions={struct('reactants',1,'products',2,'matching',zeros(0,2),..
 P=singlet*singlet'; density=eye(4)/4;
 expected=blkdiag(-7*(P*density+density*P)/2,7*trace(P*density*P));
 for formalism={'zeeman-liouv','zeeman-hilb'}
+
+    % Prepare the Zeeman basis for the selector checks
     bas.formalism=formalism{1}; s=test_spin_system(sys,inter,bas);
     for user_selector=[false true]
+
+        % Choose an explicit selector or the default reaction model
         if user_selector
             s.chem.reactions{1}.selector={hilb2liouv(P,'left'),hilb2liouv(P,'right')};
         end
@@ -191,7 +202,9 @@ for formalism={'zeeman-liouv','zeeman-hilb'}
         end
         result=test_close(result,[formalism{1} ' selector ' num2str(user_selector)],deriv,reference,1e-12,0,...
                           'Haberkorn loss feeds the traced singlet population to the spin-free product');
+
     end
+
 end
 fprintf('CWDM_T18_COMPLETE failures=%d\n',numel(result.failures));
 end
@@ -208,5 +221,4 @@ dot_c=7*kron(rho_b,rho_a);
 deriv=[dot_a(:);dot_b(:);dot_c(:);0];
 
 end
-
 

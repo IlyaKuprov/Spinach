@@ -57,6 +57,8 @@ end
 
 % Compare against the tolerance where the comparison is possible
 if isempty(detail)
+
+    % Compute the two-norm error and the combined tolerance
     error_norm=norm(observed_vec-reference_vec,2);
     ref_norm=max([1 norm(reference_vec,2)]);
     limit=abs_tol+rel_tol*ref_norm;
@@ -68,6 +70,7 @@ if isempty(detail)
         detail=[label ', error=' num2str(error_norm,'%.3e') ...
                 ', limit=' num2str(limit,'%.3e') ' -- ' why];
     end
+
 end
 
 % Record the outcome of the check
@@ -110,5 +113,4 @@ if (~ischar(why))||isempty(why)||(~isrow(why))
     error('why must be a non-empty character string.');
 end
 end
-
 

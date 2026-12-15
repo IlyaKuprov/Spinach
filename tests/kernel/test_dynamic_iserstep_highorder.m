@@ -1,3 +1,4 @@
+% Test: kernel/dynamic_iserstep_highorder | Nonlinear high-order iserstep branches
 % Tests nonlinear high-order iserstep branches. Syntax:
 %
 %               result=test_dynamic_iserstep_highorder()
@@ -68,6 +69,7 @@ for n=1:numel(methods)
                       'unitary Hamiltonian propagation preserves the density-matrix trace');
     result=test_close(result,['iserstep Hermiticity ' methods{n}],rho_obs,rho_obs',1e-12,1e-12,...
                       'unitary Hamiltonian propagation preserves Hermiticity');
+
 end
 
 % Check the constant-generator limit against exact density conjugation
@@ -183,5 +185,4 @@ bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 
 end
-
 

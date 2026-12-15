@@ -11,6 +11,7 @@ Partial ledger resume, identity rejection, and write integrity.
 Checks the following named assertions in the source:
 
 - `partial raw restart`.
+- `Completed record reused on partial restart`: a distinguishable conservative error bound survives completion of a missing task.
 - `partial reduced restart`.
 - `completed bitmap`.
 - `time identity`.
@@ -43,7 +44,6 @@ result=test_cce_checkpoint()
 ## References
 
 - [Source file on GitHub](https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_cce_checkpoint.m)
-- [Test manifest](https://github.com/IlyaKuprov/Spinach/blob/main/tests/lib/test_manifest.m)
 
 ## Native experiment coverage
 

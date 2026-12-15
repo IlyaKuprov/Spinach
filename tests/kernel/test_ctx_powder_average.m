@@ -1,3 +1,4 @@
+% Test: kernel/ctx_powder_average | Powder weighted sum path
 % Tests powder averaging against explicit weighted summation. Syntax:
 %
 %                    result=test_ctx_powder_average()
@@ -61,5 +62,4 @@ result=test_close(result,'weighted powder sum',fid_avg,fid_ref,1e-12,1e-12,...
                   'the powder average must equal the explicit grid-weighted sum of all orientations');
 
 end
-
 

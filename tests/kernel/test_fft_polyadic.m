@@ -1,3 +1,4 @@
+% Test: kernel/fft_polyadic | Matrix-free Fourier core actions
 % Compare function handle polyadic cores with explicit matrices.
 % Syntax:
 %
@@ -18,6 +19,8 @@ result=new_test_result('kernel/fft_polyadic','FFT polyadic cores',...
 % Exercise odd and even grids, including the zero Nyquist convention
 spin_system.sys.enable={};
 for npoints=[1 2 3 8 9]
+
+    % Compare explicit and FFT differentiation at this grid size
     [~,explicit]=fourdif(spin_system,npoints,1);
     core=fft_core(npoints);
     block=reshape(sin(1:(3*npoints)),npoints,3)+...
@@ -37,6 +40,7 @@ for npoints=[1 2 3 8 9]
     result=test_true(result,['size ' num2str(npoints)],...
                      isequal(size(implicit),[2*npoints 2*npoints]),...
                      'handle cores report their dimensions');
+
 end
 
 % A general complex rectangular handle tests dimensions and adjoints
@@ -88,7 +92,6 @@ result=test_close(result,'scalar suffix',suffix(small,2*1i)*ones(3,1),...
                   2*1i*matrix*ones(3,1),1e-12,1e-12,'scalar suffix uses buffered arithmetic');
 result=test_close(result,'nested flattening',simplify(polyadic({{eye(2),small}}))*rhs,...
                   kron(eye(2),matrix)*rhs,1e-12,1e-12,'flattened metadata tracks the cores');
-
 
 % Scalar affixes must preserve dimensions, even after zero scaling
 result=test_true(result,'scalar prefix size',isequal(size(prefix(2*1i,small)),[2 3]),...
@@ -235,5 +238,4 @@ catch exception
 end
 result=test_true(result,label,rejected,'the operation must reject the invalid input or request');
 end
-
 

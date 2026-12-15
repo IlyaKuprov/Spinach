@@ -17,7 +17,7 @@
 %             direction requested
 %
 %    lognrm - if this output is present, all buffered trains 
-%             are also normalized, and natural logs of their
+%             are also normalised, and natural logs of their
 %             norms returned in the vector lognrm. Use this
 %             option if the tensor norm is likely to exceed
 %             realmax()=1.7977e+308.
@@ -44,8 +44,7 @@ end
 % Decide the direction
 switch direct
     
-    % Left-to-right direction
-    case +1
+    case +1  % Left-to-right direction
         
         % Loop over buffered trains
         for n=1:N
@@ -53,7 +52,7 @@ switch direct
             % Get the ranks of the current train
             r=rnk(:,n);
             
-            % TT-othogonalise left-to-right
+            % TT-orthogonalise left-to-right
             for k=1:d-1
                 
                 % Shape cores into matrices
@@ -98,8 +97,7 @@ switch direct
             
         end
         
-    % Right-to-left direction
-    case -1
+    case -1  % Right-to-left direction
         
         % Loop over buffered trains
         for n=1:N
@@ -107,7 +105,7 @@ switch direct
             % Get the ranks of the current train
             r=rnk(:,n);
             
-            % TT-othogonalise right-to-left
+            % TT-orthogonalise right-to-left
             for k=d:-1:2
                 
                 % Shape cores into matrices

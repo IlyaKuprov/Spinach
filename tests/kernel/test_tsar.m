@@ -88,4 +88,3 @@ result=test_true(result,'fractional tick count',rejected,...
 
 end
 
-

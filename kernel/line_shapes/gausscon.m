@@ -47,10 +47,9 @@ if isscalar(offs)||(offs(3)-offs(1)<=sim_tol)
     % Just a Gaussian curve
     y=ampl*gaussfun(x-mean(offs),fwhm);
 
-% Vertices 1 and 2 identical
 elseif (offs(2)-offs(1)<=sim_tol)
 
-    % Update the offsets
+    % Merge coincident vertices 1 and 2
     offs=[mean(offs(1:2)) offs(3)];
 
     % Compute Gaussian values at the triangle limits
@@ -65,10 +64,9 @@ elseif (offs(2)-offs(1)<=sim_tol)
     y=2*ampl*((offs(2)-x).*prob_int+sigma^2*(gauss_b-gauss_a))/...
       ((offs(2)-offs(1))^2);
 
-% Vertices 2 and 3 identical
 elseif (offs(3)-offs(2)<=sim_tol)
 
-    % Update the offsets
+    % Merge coincident vertices 2 and 3
     offs=[offs(1) mean(offs(2:3))];
 
     % Compute Gaussian values at the triangle limits

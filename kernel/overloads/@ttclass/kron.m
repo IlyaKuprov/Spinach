@@ -13,7 +13,7 @@
 % WARNING: the result is not the same as the flat matrix Kronecker pro-
 %          duct (it is a row and column permutation away from it), but
 %          the resulting order of elements is consistent with the out-
-%          put of the tensor train vectorization (ttclass/vec) operati-
+%          put of the tensor train vectorisation (ttclass/vec) operati-
 %          on output.
 %
 % d.savostyanov@soton.ac.uk
@@ -42,21 +42,30 @@ new_cores=cell(a_ncores,1);
 
 % Kron the cores
 for nc=1:a_ncores
+
+    % Flatten the cores before taking the Kronecker product
     core_of_a=reshape(a.cores{nc,1},[a_ranks(nc,1)*a_sizes(nc,1),a_sizes(nc,2)*a_ranks(nc+1,1)]);
     core_of_b=reshape(b.cores{nc,1},[b_ranks(nc,1)*b_sizes(nc,1),b_sizes(nc,2)*b_ranks(nc+1,1)]);
     core_of_c=reshape(kron(core_of_b,core_of_a),[a_ranks(nc,1),a_sizes(nc,1),b_ranks(nc,1),b_sizes(nc,1),a_sizes(nc,2),a_ranks(nc+1,1),b_sizes(nc,2),b_ranks(nc+1,1)]);
+
+    % Group the paired ranks and physical indices
     new_cores{nc,1}=reshape(permute(core_of_c,[1 3 4 2 7 5 6 8]),[a_ranks(nc,1)*b_ranks(nc,1),b_sizes(nc,1)*a_sizes(nc,1),b_sizes(nc,2)*a_sizes(nc,2),a_ranks(nc+1,1)*b_ranks(nc+1,1)]);
+
 end
 
 % Write the output data structure
 c=ttclass; c.coeff=b.coeff*a.coeff;
 c.cores=reshape(new_cores,[a_ncores,1]);
-if a.coeff==0 || b.coeff==0
+if a.coeff==0||b.coeff==0
+
     % The result is exactly zero
     c.tolerance=0;
+
 else
+
     % The relative tolerances sum up
     c.tolerance=abs(a.coeff)*b.tolerance+abs(b.coeff)*a.tolerance;
+
 end
 
 end

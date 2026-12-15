@@ -21,8 +21,7 @@ spin_system=basis(spin_system,bas);
 % Ortho-deuterium states from Spinach
 [S,T,Q]=deut_pair(spin_system,1,2);
 
-% Component vectors in Hilbert space as per Eq 1
-% in https://doi.org/10.1016/S0009-2614(98)00784-2
+% Hilbert-space vectors: Eq. 1 in https://doi.org/10.1016/S0009-2614(98)00784-2
 alp=[1; 0; 0]; bet=[0; 1; 0]; gam=[0; 0; 1];
 S0=(1/sqrt(3))*(kron(alp,gam)-kron(bet,bet)+kron(gam,alp));
 Tp=(1/sqrt(2))*(kron(alp,bet)-kron(bet,alp));
@@ -55,7 +54,7 @@ if (norm(Q{1}-Qpp*Qpp',1)>1e-6)||...
     error('State construction test FAILED.');
 end
 
-% Move to Liouville space
+% Use Hilbert space for the completeness test
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
 

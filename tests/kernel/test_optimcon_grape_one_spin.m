@@ -1,3 +1,4 @@
+% Test: optimcon/grape_one_spin | One-spin optimal-control setup and GRAPE gradient
 % Tests one-spin optimal-control setup and Hilbert-space GRAPE. Syntax:
 %
 %                    result=test_optimcon_grape_one_spin()
@@ -69,7 +70,8 @@ spin_default=optimcon(local_spin_system(),control_default);
 result=test_true(result,'optimcon distortion default method',...
                  strcmp(spin_default.control.method,'lbfgs'),...
                  'missing control.method must default before distortion processing');
-result=test_true(result,'optimcon distortion supplied',numel(spin_default.control.distortion)==1,...
+result=test_true(result,'optimcon distortion supplied',...
+                 isequal(spin_default.control.distortion,control_default.distortion),...
                  'a supplied distortion function must be stored after default method processing');
 
 % Check that exact-Hessian methods remain incompatible with distortions
@@ -108,6 +110,8 @@ result=test_close(result,'grape_hilb fidelity',fidelity,fid_ref,1e-13,1e-13,...
 step_size=eps('double')^(1/3);
 grad_ref=zeros(size(waveform));
 for n=1:numel(waveform)
+
+    % Estimate the derivative by a symmetric waveform perturbation
     wf_plus=waveform;
     wf_minus=waveform;
     wf_plus(n)=wf_plus(n)+step_size;
@@ -117,6 +121,7 @@ for n=1:numel(waveform)
     [~,fid_minus]=grape_hilb(spin_system,{drift},control.operators,...
                              wf_minus,S.x,S.z,'real');
     grad_ref(n)=(fid_plus-fid_minus)/(2*step_size);
+
 end
 
 % Check the analytic GRAPE gradient against finite differences
@@ -129,7 +134,7 @@ result=test_true(result,'grape_hilb trajectory suppression',isempty(traj_data.fo
 
 end
 
-
+% Prepare the spin system for the one-spin control test
 function spin_system=local_spin_system()
 
 % Build a minimal quiet Spinach object for Hilbert-space helpers

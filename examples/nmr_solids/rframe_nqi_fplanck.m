@@ -1,4 +1,4 @@
-% Powder magic angle spinning spectrum (rotor-synchronized detection)
+% Powder magic angle spinning spectrum (rotor-synchronised detection)
 % of a single quadrupolar 14N nucleus using 1D Fokker-Planck equation
 % and a spherical grid. The calculation accounts for the second-order
 % quadrupolar shift and lineshape by applying numerical second order

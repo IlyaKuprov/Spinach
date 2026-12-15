@@ -23,9 +23,9 @@ answer=varargin;
 
 end
 
+% #NGRUM
+
 % He who dares not offend cannot be honest.
 %
 % Thomas Paine
-
-% #NGRUM
 

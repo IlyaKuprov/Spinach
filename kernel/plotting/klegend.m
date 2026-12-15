@@ -26,7 +26,7 @@ leg_obj=legend(varargin{:},'Interpreter','latex',...
 set(leg_obj.BoxFace,'ColorType','truecoloralpha',...
                     'ColorData',uint8([200 200 200 64]'));
 
-end
+end % #NGRUM
 
 % It was awesome - my first tabloid story. If you're going to
 % have a tabloid story written about you, it might as well be
@@ -35,6 +35,4 @@ end
 % Christina Ricci, about newspapers 
 % reporting her romance with Johnny 
 % Depp
-
-% #NGRUM
 

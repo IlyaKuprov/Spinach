@@ -25,7 +25,7 @@
 %   Fx, Fy, Fz         - derivative matrices, SI units
 % 
 % Note: the direct product order is Z(x)Y(x)X(x)Spin, this cor-
-%       responds to a column-wise vectorization of a 3D array
+%       responds to a column-wise vectorisation of a 3D array
 %       with dimensions ordered as [X Y Z].
 %
 % Note: polyadic objects are returned. Fourier derivatives with
@@ -61,20 +61,26 @@ switch parameters.deriv{1}
             Dz=fdmat(parameters.npts(3),parameters.deriv{2},1)/(parameters.dims(3)/parameters.npts(3));
         end
 
-   case 'fourier'
+    case 'fourier'
 
         % Fourier derivatives
         if isscalar(parameters.npts)
             [~,Dx]=fourdif(spin_system,parameters.npts(1),1); Dx=(2*pi/parameters.dims(1))*Dx;
         end
         if numel(parameters.npts)==2
+
+            % Scale both Fourier derivatives to the physical grid
             [~,Dx]=fourdif(spin_system,parameters.npts(1),1); Dx=(2*pi/parameters.dims(1))*Dx;
             [~,Dy]=fourdif(spin_system,parameters.npts(2),1); Dy=(2*pi/parameters.dims(2))*Dy;
+
         end
         if numel(parameters.npts)==3
+
+            % Scale all three Fourier derivatives to the physical grid
             [~,Dx]=fourdif(spin_system,parameters.npts(1),1); Dx=(2*pi/parameters.dims(1))*Dx;
             [~,Dy]=fourdif(spin_system,parameters.npts(2),1); Dy=(2*pi/parameters.dims(2))*Dy;
             [~,Dz]=fourdif(spin_system,parameters.npts(3),1); Dz=(2*pi/parameters.dims(3))*Dz;
+
         end
 
     otherwise
@@ -101,7 +107,7 @@ end
 
 % Inflate derivative operators
 if ~ismember('polyadic',spin_system.sys.enable)
-   Fx=inflate(Fx); Fy=inflate(Fy); Fz=inflate(Fz);
+    Fx=inflate(Fx); Fy=inflate(Fy); Fz=inflate(Fz);
 end
 
 end
@@ -163,5 +169,4 @@ end
 % blowing forlornly in the direction indicated.
 %
 % Viktor Shenderovich
-
 

@@ -48,7 +48,6 @@ fminsearch(@(x)errfun(A35,A33,A31,A29,S35,S33,S31,S29,x),guess,options);
 
 end
 
-
 % Least squares error function
 function err=errfun(A35,A33,A31,A29,S35,S33,S31,S29,params)
 
@@ -63,19 +62,19 @@ sys.enable={'zte'};
 % sys.enable={'zte','gpu'};
 
 % Data dimensions
-sfO1 = 157.7815; nrpointsb = 4096;
-swppm = A35(nrpointsb)-A35(1);
-swhz = swppm * sfO1;
+sf_mhz=157.7815; nrpointsb=4096;
+swppm=A35(nrpointsb)-A35(1);
+swhz=swppm*sf_mhz;
 
 % Absorb parameters
-CSiso=params(1);
-CSaniso=-params(2);
-CSeta=params(3);
-CSAeul_a=(pi/180)*params(4);
-CSAeul_b=(pi/180)*params(5);
-CSAeul_c=(pi/180)*params(6);
-Qcc=params(7)*1.0e6;
-Qeta=params(8);
+cs_iso=params(1);
+cs_aniso=-params(2);
+cs_eta=params(3);
+csa_eul_a=(pi/180)*params(4);
+csa_eul_b=(pi/180)*params(5);
+csa_eul_c=(pi/180)*params(6);
+qcc=params(7)*1.0e6;
+qeta=params(8);
 lw=13000.0;
 
 % Spin system
@@ -85,14 +84,14 @@ sys.isotopes={'51V'};
 sys.magnet=14.1;
 
 % Chemical shifts
-CSAa=CSiso-0.5*CSaniso*(CSeta+1.0);
-CSAb=CSiso+0.5*CSaniso*(CSeta-1.0);
-CSAc=CSiso+CSaniso;
-inter.zeeman.eigs={[CSAa CSAb CSAc]+456.818}; 
-inter.zeeman.euler={[CSAeul_a CSAeul_b CSAeul_c]};
+csa_a=cs_iso-0.5*cs_aniso*(cs_eta+1.0);
+csa_b=cs_iso+0.5*cs_aniso*(cs_eta-1.0);
+csa_c=cs_iso+cs_aniso;
+inter.zeeman.eigs={[csa_a csa_b csa_c]+456.818};
+inter.zeeman.euler={[csa_eul_a csa_eul_b csa_eul_c]};
 
 % Quadrupolar couplings
-inter.coupling.matrix{1,1}=eeqq2nqi(Qcc,Qeta,3.5,[0 0 0]);
+inter.coupling.matrix{1,1}=eeqq2nqi(qcc,qeta,3.5,[0 0 0]);
 
 % Basis set
 bas.formalism='sphten-liouv';
@@ -161,10 +160,10 @@ hold on; plot(A29,real(sim_specd)); axis tight;
 kgrid; kxlabel('chemical shift, ppm'); hold off; drawnow();
 
 % Error functional
-err=norm(real(S35)-real(sim_speca))^2+...
-    norm(real(S33)-real(sim_specb))^2+...
-    norm(real(S31)-real(sim_specc))^2+...
-    norm(real(S29)-real(sim_specd))^2;
+err=norm(real(S35)-real(sim_speca),2)^2+...
+    norm(real(S33)-real(sim_specb),2)^2+...
+    norm(real(S31)-real(sim_specc),2)^2+...
+    norm(real(S29)-real(sim_specd),2)^2;
 
 end
 

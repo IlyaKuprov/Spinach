@@ -55,7 +55,7 @@ E{1}=diag(H1); V{1}=Q.*H1;
     
 % Higher orders
 for k=2:order
-    
+
     % Expensive
     R=H1*V{k-1};
     

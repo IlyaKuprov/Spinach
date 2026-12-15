@@ -53,6 +53,8 @@
 %                           requested count order
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=respdor.m>
 
 function curve=respdor(spin_system,parameters,H,R,K)
 
@@ -221,5 +223,4 @@ if parameters.sat_time<0.5/parameters.echo_rf||...
     error('parameters.sat_time must be between the pi-pulse length and two rotor periods.');
 end
 end
-
 

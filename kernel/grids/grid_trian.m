@@ -35,6 +35,7 @@ function [alps,bets,gams,whts,vorn]=grid_trian(type,n)
 % Check consistency
 grumble(type,n);
 
+% Select the triangulation scheme
 switch type
     
     case 'asg'
@@ -121,14 +122,20 @@ switch type
         bets_a=[]; bets_b=[]; bets_c=[];
         gams_a=[]; gams_b=[]; gams_c=[];
         for k=0:n
+
+            % Sweep the points in this row of the triangular grid
             for j=0:k % Typo in Stoll's Eq 4.25
+
+                % Append the polar and azimuthal angles for all three octants
                 bets_a=[bets_a; (pi/2)*(k/n)];           %#ok<AGROW>
                 gams_a=[gams_a; (pi/2)*(j/k)];           %#ok<AGROW>
                 bets_b=[bets_b; (pi/2)*((n-j)/n)];       %#ok<AGROW>
                 gams_b=[gams_b; (pi/2)*((k-j)/(n-j))];   %#ok<AGROW>
                 bets_c=[bets_c; (pi/2)*((n-k+j)/n)];     %#ok<AGROW>
                 gams_c=[gams_c; (pi/2)*((n-k)/(n-k+j))]; %#ok<AGROW> 
+
             end
+
         end
         
         % Averaging process from Stefan Stoll's thesis

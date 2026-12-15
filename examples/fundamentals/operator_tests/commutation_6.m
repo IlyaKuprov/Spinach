@@ -63,12 +63,14 @@ disp('CT commutation test PASSED.');
 
 % Test central transition IST expansions
 for mult=[4 6 8]
+
+    % Test each central transition operator
     for type={'x','y','z','+','-'}
 
         % Build central transition operator
         C=centrans(mult,type{1});
 
-        % Obtain IST expansion.
+        % Obtain IST expansion
         [states,coeffs]=ct2ist(mult,type{1});
         T=irr_sph_ten(mult);
 
@@ -84,6 +86,7 @@ for mult=[4 6 8]
         end
 
     end
+
 end
 disp('CT IST expansion test PASSED.');
 

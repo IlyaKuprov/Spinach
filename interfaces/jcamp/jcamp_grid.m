@@ -29,6 +29,8 @@
 % This is the shared array-to-page translation used by the wrappers.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=jcamp_grid.m>
 
 function blocks=jcamp_grid(axes,signal,units,names,block)
 
@@ -46,15 +48,22 @@ blocks=cell(1,numel(signals));
 
 % Translate each array into a trace or coordinate-labelled pages
 for n=1:numel(signals)
+
+    % Label the block with its signal component
     current=block; values=signals{n};
     if ~isempty(channels{n})
         current.title=[block.title '/' channels{n}];
         current.metadata=[current.metadata; {'$SPINACH COMPONENT',channels{n}}];
     end
+
+    % Choose trace or page storage
     if isscalar(axes)
+
+        % Store the abscissa and signal as a single trace
         current.x=axes{1}; current.y=values;
         current.xunits=units{1}; current.yunits='ARBITRARY UNITS';
         current.xname=names{1}; current.yname='Signal';
+
     else
 
         % Declare physical coordinates and ordinate components
@@ -78,23 +87,33 @@ for n=1:numel(signals)
         pages=repmat(struct('x',[],'y',[],'xvar',symbols{1},...
                             'yvar','','coordinates',{{}}),1,npages*numel(depend));
         for k=1:npages
+
+            % Decode the column index into physical coordinates
             coordinates=cell(numel(axes)-1,2); remainder=k-1;
             for m=2:numel(axes)
                 index=mod(remainder,lengths(m))+1;
                 remainder=floor(remainder/lengths(m));
                 coordinates(m-1,:)={symbols{m},axes{m}(index)};
             end
+
+            % Write one page per dependent variable
             for m=1:numel(depend)
+
+                % Pair the trace with the coordinates of this column
                 page=(k-1)*numel(depend)+m;
                 pages(page).x=axes{1};
                 pages(page).y=components{m}((k-1)*lengths(1)+(1:lengths(1))).';
                 pages(page).yvar=depend{m};
                 pages(page).coordinates=coordinates;
+
             end
+
         end
         current.pages=pages;
+
     end
     blocks{n}=current;
+
 end
 
 end
@@ -146,5 +165,4 @@ for n=1:numel(signals)
     end
 end
 end
-
 

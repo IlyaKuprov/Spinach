@@ -11,7 +11,7 @@
 function xix_q_con_time_ensemble_r_T2n()
 
 % Nuclear T2 times, seconds
-T2n=[2000e-6 200e-6 20e-6 2e-6 0.2e-6];
+t2n=[2000e-6 200e-6 20e-6 2e-6 0.2e-6];
 
 % Get the figure started
 kfigure(); hold on; kgrid;
@@ -20,8 +20,8 @@ kylabel('$\langle I_Z \rangle _{\infty}$');
 xlim tight; ylim([0 14e-4]);
 
 % Plot the curves
-for n=1:numel(T2n)
-    xix_contact_curve_ensemble_r(T2n(n));
+for n=1:numel(t2n)
+    xix_contact_curve_r(t2n(n));
 end
 
 % Add the legend and save the plot
@@ -33,7 +33,7 @@ savefig(gcf,'xix_q_con_time_ensemble_r_T2n.fig');
 end
 
 % Simulation for a specific T2n
-function xix_contact_curve_ensemble_r(T2n)
+function xix_contact_curve_r(t2n)
 
 % Q-band magnet
 sys.magnet=1.2142;
@@ -74,13 +74,12 @@ for n=1:numel(r)
     inter.coordinates={[0.000 0.000 0.000];
                        [0.000 0.000 r(n) ]};
        
-    % Relaxation rates, distance and orientation 
-    % dependence provided using a function handle
+    % Function handle for distance- and orientation-dependent R1n
     inter.relaxation={'t1_t2'};
     r1n_rate=@(alp,bet,gam)r1n_dnp(sys.magnet,inter.temperature,...
                                    2.00230,1e-3,52,r(n),bet);
     inter.r1_rates={1e3 r1n_rate};
-    inter.r2_rates={200e3 1/T2n};
+    inter.r2_rates={200e3 1/t2n};
     inter.rlx_keep='diagonal';
     inter.equilibrium='dibari';
     
@@ -111,7 +110,7 @@ for n=1:numel(r)
 
         % Update the shot spacing
         pulses_dur=2*localpar.nloops*localpar.pulse_dur;
-        localpar.shot_spacing=153e-6 - pulses_dur;
+        localpar.shot_spacing=153e-6-pulses_dur;
 
         % Run the steady state simulation
         dnp(m,n)=powder(spin_system,@xixdnp_steady,localpar,'esr');

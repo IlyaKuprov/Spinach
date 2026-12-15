@@ -34,7 +34,7 @@ inter.temperature=298;
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
 
-% This needs a GPU
+% Enable greedy processing; GPU arithmetic is optional
 sys.enable={'greedy'}; % 'gpu'
 
 % Spinach housekeeping

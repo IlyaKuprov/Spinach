@@ -89,6 +89,7 @@ inter.coupling.scalar{13,16}=12.1+params(29);
 inter.coupling.scalar{14,15}=3.7+params(30);
 inter.coupling.scalar{14,16}=25+params(31);             % Beta,  outside
 
+% Fluorine coordinates
 inter.coordinates={[-0.0551   -1.2087   -1.6523];
                    [-0.8604   -2.3200   -0.0624];
                    [-2.4464   -0.1125   -0.9776];
@@ -128,16 +129,16 @@ for n=1:numel(source)
 
     % Preserve corresponding fluorines between the exchanging pools
     inter.chem.reactions{n}=struct('reactants',source(n),...
-        'products',target(n),'rate',rates(target(n),source(n)),...
-        'matching',[inter.chem.parts{source(n)}' inter.chem.parts{target(n)}']);
+                                   'products',target(n),'rate',rates(target(n),source(n)),...
+                                   'matching',[inter.chem.parts{source(n)}' inter.chem.parts{target(n)}']);
 
 end
 
 % Equilibrium concentrations with alpha-beta imbalance
 inter.chem.concs=equilibrate(rates,[6-params(32);
-                                               0; 
-                                               4+params(32); 
-                                               0]);
+                                    0;
+                                    4+params(32);
+                                    0]);
               
 % Basis set
 bas.formalism='sphten-liouv';

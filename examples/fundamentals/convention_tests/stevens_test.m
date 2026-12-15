@@ -47,7 +47,7 @@ diffs=[norm(O_6_p6_Spinach-O_6_p6_Stevens,1) norm(O_6_p5_Spinach-O_6_p5_Stevens,
        norm(O_6_m1_Spinach-O_6_m1_Stevens,1) norm(O_6_m2_Spinach-O_6_m2_Stevens,1) ...
        norm(O_6_m3_Spinach-O_6_m3_Stevens,1) norm(O_6_m4_Spinach-O_6_m4_Stevens,1) ...
        norm(O_6_m5_Spinach-O_6_m5_Stevens,1) norm(O_6_m6_Spinach-O_6_m6_Stevens,1)];
-if norm(diffs)>1e-4, error('Stevens operator test FAILED.'); end
+if norm(diffs,2)>1e-4, error('Stevens operator test FAILED.'); end
 
 % Spinach results, rank 4
 O_4_p4_Spinach=stevens(mult,4,+4);
@@ -78,7 +78,7 @@ diffs=[norm(O_4_p4_Spinach-O_4_p4_Stevens,1) norm(O_4_p3_Spinach-O_4_p3_Stevens,
        norm(O_4_0_Spinach-O_4_0_Stevens,1) ...
        norm(O_4_m1_Spinach-O_4_m1_Stevens,1) norm(O_4_m2_Spinach-O_4_m2_Stevens,1) ...
        norm(O_4_m3_Spinach-O_4_m3_Stevens,1) norm(O_4_m4_Spinach-O_4_m4_Stevens,1)];
-if norm(diffs)>1e-7, error('Stevens operator test FAILED.'); end
+if norm(diffs,2)>1e-7, error('Stevens operator test FAILED.'); end
 
 % Spinach results, rank 2
 O_2_p2_Spinach=stevens(mult,2,+2);
@@ -99,7 +99,7 @@ O_2_m2_Stevens=(1/2i)*(S.p^2-S.m^2);
 diffs=[norm(O_2_p2_Spinach-O_2_p2_Stevens,1) norm(O_2_p1_Spinach-O_2_p1_Stevens,1) ...
        norm(O_2_0_Spinach-O_2_0_Stevens,1) ...
        norm(O_2_m1_Spinach-O_2_m1_Stevens,1) norm(O_2_m2_Spinach-O_2_m2_Stevens,1)];
-if norm(diffs)>1e-12, error('Stevens operator test FAILED.'); end
+if norm(diffs,2)>1e-12, error('Stevens operator test FAILED.'); end
 
 % IST formulae, rank 2
 T=irr_sph_ten(mult,2);
@@ -114,7 +114,7 @@ O_2_m2_IST=1i*(T2m2-T2p2);
 diffs=[norm(O_2_p2_Spinach-O_2_p2_IST,1) norm(O_2_p1_Spinach-O_2_p1_IST,1) ...
        norm(O_2_0_Spinach-O_2_0_IST,1) ...
        norm(O_2_m1_Spinach-O_2_m1_IST,1) norm(O_2_m2_Spinach-O_2_m2_IST,1)];
-if norm(diffs)>1e-10, error('Stevens operator test FAILED.'); end
+if norm(diffs,2)>1e-10, error('Stevens operator test FAILED.'); end
 
 % Report that the test is passed
 disp('Stevens operator test PASSED.');

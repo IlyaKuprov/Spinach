@@ -82,7 +82,7 @@ parameters12=parameters;
 parameters12.orientation=[0, pi/2-elev, phi];
 Hz=Iz+orientation(Qz,parameters12.orientation); 
 Hc=Ic+orientation(Qc,parameters12.orientation); 
-eigenset12=eigenfields(spin_system,parameters12,Hz,Hc,Hmw);
+eigenset12=eigenfields(spin_system,parameters12,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
 eigenset12.xyz=[r12(1); r12(2); r12(3)];
 
 % Second subdivision midpoint eigenset
@@ -91,7 +91,7 @@ parameters23=parameters;
 parameters23.orientation=[0, pi/2-elev, phi];
 Hz=Iz+orientation(Qz,parameters23.orientation); 
 Hc=Ic+orientation(Qc,parameters23.orientation); 
-eigenset23=eigenfields(spin_system,parameters23,Hz,Hc,Hmw);
+eigenset23=eigenfields(spin_system,parameters23,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
 eigenset23.xyz=[r23(1); r23(2); r23(3)];
 
 % Third subdivision midpoint eigenset
@@ -100,7 +100,7 @@ parameters31=parameters;
 parameters31.orientation=[0, pi/2-elev, phi];
 Hz=Iz+orientation(Qz,parameters31.orientation); 
 Hc=Ic+orientation(Qc,parameters31.orientation); 
-eigenset31=eigenfields(spin_system,parameters31,Hz,Hc,Hmw);
+eigenset31=eigenfields(spin_system,parameters31,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
 eigenset31.xyz=[r31(1); r31(2); r31(3)];
 
 % Eigensets for the vertices (three each) of the four subdivision traingles
@@ -180,8 +180,7 @@ if (size(triangle(1).ti,2)>=2)&&...
                       triangle(2).ti(:,1:2); ...
                       triangle(3).ti(:,1:2)],'rows','stable');
 
-    % Match same-pair roots by
-    % nearest field continuation
+    % Match same-pair roots by nearest field continuation
     for p=1:size(pair_list,1)
 
         % Get candidate roots for this level pair
@@ -426,7 +425,6 @@ if (~isnumeric(Hmw))||(~ismatrix(Hmw))||...
    ((~isequal(size(Hmw),size(Ic)))&&(~isequal(size(Hmw),[size(Ic,1) 1])))
     error('Hmw must be a matrix matching Ic and Iz or a column vector of matching dimension.');
 end
-
 end
 
 % "How many divisions?"

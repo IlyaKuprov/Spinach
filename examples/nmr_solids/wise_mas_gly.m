@@ -8,7 +8,7 @@ function wise_mas_gly()
 
 % Spin system properties (PCM DFT calculation)
 [sys,inter]=g2spinach(gparse('../../examples/standard_systems/glycine.log'),...
-                      {{'H','1H'},{'C','13C'}},[31.8 182.1],[]);
+                      {'H','C'},[31.8 182.1],[]);
 
 % 400 MHz spectrometer
 sys.magnet=9.4;
@@ -30,7 +30,7 @@ bas.inter_level={3};
 % Ignore interactions below 200 Hz
 sys.tols.inter_cutoff=200;
 
-% Use GPU arithmetic
+% Enable ZTE and greedy algorithms
 sys.enable={'zte','greedy'}; % 'gpu'
 
 % Spinach housekeeping

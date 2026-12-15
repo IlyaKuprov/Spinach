@@ -21,10 +21,13 @@ grumble(A);
 
 % Gather to CPU
 if A.isGPU
+
+    % Transfer all three arrays and update the location flag
     A.row=gather(A.row);
     A.col=gather(A.col);
     A.val=gather(A.val);
     A.isGPU=false;
+
 end
 
 end

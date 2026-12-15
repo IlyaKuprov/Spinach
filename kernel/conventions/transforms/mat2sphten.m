@@ -26,11 +26,11 @@
 %   rank0      - a single number giving the coefficient of T(0,0) in
 %                the spherical tensor expansion.
 %
-%   rank1      - a row vector with three numbers giving the coeffici-
+%   rank1      - a column vector with three numbers giving the coeffici-
 %                ents of T(1,1), T(1,0) and T(1,-1) in the spherical
 %                tensor expansion.
 %
-%   rank2      - a row vector with five numbers giving the coeffici-
+%   rank2      - a column vector with five numbers giving the coeffici-
 %                ents of T(2,2), T(2,1), T(2,0), T(2,-1) and T(2,-2)
 %                in the spherical tensor expansion.
 %

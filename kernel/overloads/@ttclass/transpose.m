@@ -27,12 +27,10 @@ for n=1:ntrains
     end
 end
 
-end
+end % #NGRUM
 
 % "Public welfare" is the welfare of those who do not earn
 % it; those who do, are entitled to no welfare.
 %
 % Ayn Rand, "Atlas Shrugged"
-
-% #NGRUM
 

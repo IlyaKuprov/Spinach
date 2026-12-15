@@ -39,8 +39,7 @@ sys.tols.prop_chop=1e-12;
 % Algorithmic options
 sys.disable={'hygiene'};
 
-% Relaxation rates, distance and orientation
-% dependence provided using a function handle
+% Use a function handle for distance- and orientation-dependent R1n
 inter.relaxation={'t1_t2'};
 r1n_rate=@(alp,bet,gam)r1n_dnp(sys.magnet,inter.temperature,...
                                2.00230,1e-3,26,r_en,bet);

@@ -16,7 +16,7 @@
 %     phi      - a column vector of polar
 %                phi angles, radians
 %
-%     rmax     - a coluim vector of radii
+%     r        - a column vector of radii
 %
 %     L        - sparse Laplacian operator
 %                acting on functions defined
@@ -70,7 +70,7 @@ if nargout>2
         L(tri(n,2),tri(n,3))=1/norm([x(tri(n,2))-x(tri(n,3)) y(tri(n,2))-y(tri(n,3))],2)^2;
     end
 
-    % Do the miscellaneous cosmetics
+    % Symmetrise, set the diagonal, normalise, and store sparsely
     L=L+transpose(L); L=L-diag(sum(L,1)); L=-L/norm(L,2); L=sparse(L);
 
 end

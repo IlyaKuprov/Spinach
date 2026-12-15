@@ -5,6 +5,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 %
+% #NHEAD #NGRUM
 % <https://spindynamics.org/wiki/index.php?title=autoexec.m>
 
 % Kill the pointless GPU deprecation warning
@@ -52,10 +53,7 @@ if ~isfield(sys,'parallel')
 
 end
 
-% This relocates the scratch folder
-% sys.scratch='/somewhere/it/can/write'
-
-% ------------------------------------------------------------
+% To relocate the scratch folder, set sys.scratch='/somewhere/it/can/write'
 
 % This question often produced vague answers with some candida-
 % tes invoking exchange energy as if they were summoning Volde-
@@ -66,6 +64,4 @@ end
 %
 % Examiners' Report 2017,
 % Oxford Chemistry
-
-% #NHEAD #NGRUM
 

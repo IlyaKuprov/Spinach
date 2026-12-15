@@ -37,6 +37,8 @@ result=test_true(result,'duplicate indices rejected',rejected,...
 % Unique indices and logical masks retain their original semantics
 sys.isotopes={'1H'}; reference=assume(basis(create(sys,inter),bas),'labframe');
 for hit_list={2,[false true]}
+
+    % Compare the surviving spin for each selection format
     observed=assume(basis(kill_spin(spin_system,hit_list{1}),bas),'labframe');
     result=test_true(result,'retained particle records',...
                      isequal(observed.comp.isotopes,reference.comp.isotopes)&&...
@@ -48,8 +50,8 @@ for hit_list={2,[false true]}
     result=test_close(result,'retained Hamiltonian',...
                       hamiltonian(observed),hamiltonian(reference),...
                       100*eps(),100*eps(),'Removing a spectator preserves the one-spin Hamiltonian.');
-end
 
 end
 
+end
 

@@ -43,6 +43,8 @@
 % Use jcamp_grid and jcamp_export for non-standard NMR sampling/layouts.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=jcamp_nmr.m>
 
 function text=jcamp_nmr(spin_system,parameters,signal,domains,info)
 
@@ -163,5 +165,4 @@ for n=1:numel(signals)
     end
 end
 end
-
 

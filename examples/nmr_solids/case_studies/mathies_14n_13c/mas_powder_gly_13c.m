@@ -61,8 +61,9 @@ fields=[4.7 9.4 14.1];
 % Get a figure going
 kfigure(); hold on;
 
+% Simulate the spectrum at each field
 for m=1:numel(fields)
-					
+
     % Magnet field
     sys.magnet=fields(m);    
     

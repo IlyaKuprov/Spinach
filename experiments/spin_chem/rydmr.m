@@ -44,7 +44,7 @@ S=singlet(spin_system,reaction.selector{2}(1),reaction.selector{2}(2));
 % Compose Liouvillian
 L=H+1i*R+1i*K;
                   
-% Normalize the singlet
+% Normalise the singlet
 S=S/norm(S,2);
 
 % Move to GPU if needed

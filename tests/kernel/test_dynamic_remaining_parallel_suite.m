@@ -8,7 +8,7 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks distributed-array reconstruction, zero stochastic
-% Redfield integration, and Fokker-Planck overwinding diagnostics.
+% Redfield integration, and Fokker-Planck overwinding diagnostics against the centred DC spectrum of a uniform field.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -41,7 +41,7 @@ else
 end
 
 % Check numerical Redfield integration gives zero relaxation for zero stochastic Hamiltonians
-spin_system=local_liouvillian_system(1);
+spin_system=liouvillian_system(1);
 H0=sparse(1,1,1e-3,1,1);
 H1=repmat({sparse(1,1)},2001,1);
 [R,dR]=ngce(spin_system,H0,H1,1,10,0);
@@ -58,10 +58,20 @@ figures_after=numel(findall(0,'Type','figure'));
 result=test_true(result,'overwound one-dimensional diagnostic',figures_after>=figures_before+1,...
                  'a resolved one-dimensional Fokker-Planck state should produce one diagnostic spectrum');
 
+% A uniform spatial state puts all Fourier weight into the centred DC bin
+lines=findobj(gcf,'Type','line');
+[result,line_ok]=test_true(result,'overwound spectrum line',isscalar(lines),...
+                           'the one-dimensional diagnostic should contain one spectrum');
+if line_ok
+    result=test_close(result,'overwound centred DC spectrum',lines.YData(:),...
+                      [zeros(5,1);10;zeros(4,1)],1e-14,1e-14,...
+                      'the uniform ten-point state has only the central Fourier component');
 end
 
+end
 
-function spin_system=local_liouvillian_system(dim)
+% Construct a Liouville-space fixture of the requested dimension
+function spin_system=liouvillian_system(dim)
 
 % Create a quiet spherical-tensor Liouville descriptor
 spin_system.sys.output='hush';
@@ -79,7 +89,7 @@ spin_system.tols.small_matrix=10;
 
 end
 
-
+% Provide workers for the parallel calculations
 function local_ensure_pool()
 
 % Start a one-worker process pool for compact parallel utilities
@@ -89,5 +99,4 @@ if isempty(current_pool)
 end
 
 end
-
 

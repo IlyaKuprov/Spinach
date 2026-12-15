@@ -20,7 +20,7 @@
 %
 % <https://spindynamics.org/wiki/index.php?title=xyz2sph.m>
 
-function [r,theta,phi] = xyz2sph(x,y,z)
+function [r,theta,phi]=xyz2sph(x,y,z)
 
 % Check consistency
 grumble(x,y,z);

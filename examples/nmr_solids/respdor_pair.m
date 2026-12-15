@@ -99,4 +99,3 @@ kylabel('$\Delta S/S_0$'); klegend({'R-RESPDOR','S-RESPDOR'}); kgrid;
 
 end
 
-

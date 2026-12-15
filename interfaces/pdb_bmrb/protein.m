@@ -91,10 +91,13 @@ function [sys,inter,aux]=protein(pdb_file,bmrb_file,options)
 
 % Set defaults
 if ~exist('options','var')
+
+    % Keep the first model with all atoms and no deuteration
     options.select='all';
     options.pdb_mol=1;
     options.noshift='keep';
     options.deuterate={};
+
 end
 if ~isfield(options,'deuterate')
     options.deuterate={}; 
@@ -144,10 +147,13 @@ for n=1:numel(pdb_atom_id)
     
     % Make sure amino acid types match
     if ~all(strcmp(pdb_aa_typ{n},bmrb_aa_typ(select_mask)))
+
+        % Report both residue assignments before stopping
         disp(['Amino acid residue ' num2str(n)]);
         disp(['PDB file says  ' pdb_aa_typ{n}]);
         disp('BMRB file says:'); disp(bmrb_aa_typ(select_mask));
         error('Amino acid type mismatch between PDB and BMRB files.');
+
     end
     
     % Ugly heuristics (sorry!) to match PDB and BMRB data
@@ -425,18 +431,22 @@ if isfield(options,'csa_file')
         % Read three complete finite rows without transposition
         csa_mat{n}=zeros(3);
         for k=1:3
+
+            % Validate the row before storing it
             tokens=strsplit(char(strtrim(csa_lines(4*n+2+k))));
             values=str2double(tokens);
             if (numel(values)~=3)||(~isreal(values))||(~all(isfinite(values)))
                 error('CSA tensor rows must contain three finite real numbers.');
             end
             csa_mat{n}(k,:)=values;
+
         end
 
         % Allow only the trace residual from four-decimal rounding
         if abs(trace(csa_mat{n}))>1.5e-4+3*eps(max(abs(diag(csa_mat{n}))))
             error('CSA tensors must be traceless within four-decimal rounding.');
         end
+
     end
 
     % Reject ambiguous serial numbers rather than merging atoms
@@ -449,6 +459,8 @@ if isfield(options,'csa_file')
 
     % Match serials and labels after selection and missing-shift deletion
     for n=find(subset)'
+
+        % Verify the CSA record against the retained atom
         atom=find(csa_ser==pdb_ser(n));
         if isempty(atom)
             error(['CSA tensor missing for retained PDB atom ' num2str(pdb_ser(n)) '.']);
@@ -459,16 +471,21 @@ if isfield(options,'csa_file')
             error(['CSA labels do not match PDB atom ' num2str(pdb_ser(n)) '.']);
         end
         CSAs{n}=csa_mat{atom};
+
     end
 
     % Override only amide N/H tensors that the existing estimator supplies
     if isfield(options,'nh_csa')
+
+        % Replace the imported tensors at estimated sites only
         warning('protein:nh_csa_override',...
                 'options.nh_csa overrides imported amide N/H anisotropy; isotropic shifts are unchanged.');
         guessed_csa=guess_csa_pro(pdb_aa_num,pdb_atom_id,pdb_coords,options);
         override=ismember(pdb_atom_id,{'N','H'})&(~cellfun(@isempty,guessed_csa));
         CSAs(override)=guessed_csa(override);
+
     end
+
 end
 
 % Deuterate specified protons
@@ -482,6 +499,8 @@ if ~isempty(options.deuterate)
 
         % Convert specified protons into deuterons
         for n=1:numel(isotopes)
+
+            % Check both the isotope and the PDB identifier
             if strcmp(isotopes{n},'1H')&&...
                ismember(pdb_atom_id{n},options.deuterate)
 
@@ -502,9 +521,11 @@ if ~isempty(options.deuterate)
                 pdb_atom_id{n}(1)='D';
 
             end
+
         end
 
     % Non-methyl deuteration option
+
     elseif ischar(options.deuterate)&&...
            strcmp(options.deuterate,'non-Me')
 
@@ -512,7 +533,7 @@ if ~isempty(options.deuterate)
         for n=1:numel(isotopes)
             
             % Find methyl protons
-            this_be_methyl_proton=...
+            is_methyl_proton=...
             (strcmp(pdb_aa_typ{n},'ALA')&&ismember(pdb_atom_id{n},{'HB1','HB2','HB3'}))||...
             (strcmp(pdb_aa_typ{n},'ILE')&&ismember(pdb_atom_id{n},{'HD11','HD12','HD13','HG21','HG22','HG23'}))||...
             (strcmp(pdb_aa_typ{n},'LEU')&&ismember(pdb_atom_id{n},{'HD11','HD12','HD13','HD21','HD22','HD23'}))||...
@@ -521,7 +542,7 @@ if ~isempty(options.deuterate)
             (strcmp(pdb_aa_typ{n},'VAL')&&ismember(pdb_atom_id{n},{'HG11','HG12','HG13','HG21','HG22','HG23'}));
 
             % Deuterate all other protons
-            if strcmp(pdb_atom_id{n}(1),'H')&&(~this_be_methyl_proton)
+            if strcmp(pdb_atom_id{n}(1),'H')&&(~is_methyl_proton)
 
                 % Assign the isotope
                 isotopes{n}='2H';
@@ -540,6 +561,7 @@ if ~isempty(options.deuterate)
                 pdb_atom_id{n}(1)='D';
 
             end
+
         end
 
     else
@@ -628,5 +650,4 @@ end
 % it, the bigger reward you got.
 %
 % Ayn Rand, "Atlas Shrugged"
-
 

@@ -26,21 +26,25 @@ switch pulse_name
     
     case 'gaussian'
         
+        % Sample a Gaussian over four standard deviations
         time_grid=linspace(-2,2,npoints);
         waveform=normpdf(time_grid)/sqrt(2);
         
     case 'sinc5'
         
+        % Include five sinc zero crossings on each side
         time_grid=linspace(-5,5,npoints);
         waveform=pi*sinc(time_grid);
         
     case 'sinc3'
         
+        % Include three sinc zero crossings on each side
         time_grid=linspace(-3,3,npoints);
         waveform=pi*sinc(time_grid);
         
     case 'rectangular'
         
+        % Use constant unit amplitude
         waveform=ones(1,npoints);
         
     otherwise

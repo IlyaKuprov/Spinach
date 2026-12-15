@@ -16,6 +16,8 @@
 % This is a string conversion, not an isotope-table lookup.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=isot2elem.m>
 
 function elements=isot2elem(isotopes)
 
@@ -34,5 +36,4 @@ if (~iscell(isotopes))||...
     error('isotopes must be a cell array of character row vectors.');
 end
 end
-
 

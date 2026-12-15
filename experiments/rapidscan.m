@@ -65,7 +65,7 @@ waveform=linspace(parameters.sweep(1),...
                   parameters.sweep(2),parameters.nsteps);
 b_axis=waveform+spin_system.inter.magnet;
 
-% Normalize the Zeeman Hamiltonian
+% Normalise the Zeeman Hamiltonian
 Hz=Hz/spin_system.inter.magnet;
 
 % Preallocate the answer

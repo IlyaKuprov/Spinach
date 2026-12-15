@@ -6,7 +6,7 @@
 %           http://dx.doi.org/10.1016/j.jmr.2010.12.004
 %
 % with the difference that the numerical quadrature method proposed
-% there has been superceded by the much faster auxiliary matrix me-
+% there has been superseded by the much faster auxiliary matrix me-
 % thod described in:
 %
 %                http://dx.doi.org/10.1063/1.4928978
@@ -23,6 +23,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 %
+% #NHEAD
 % <https://spindynamics.org/wiki/index.php?title=redfield_integral_async.m>
 
 % Async job counter
@@ -101,14 +102,23 @@ for n=1:numel(Q)
                                                                weights{s}(j),job_number,upper_limit); %#ok<SAGROW>
                                                                
                                     end
+
                                 end
+
                             end
+
                         end             
+
                     end                 % Everything that needs to be said has        
+
                 end                     % already been said. But, since no one        
+
             end                         % was listening, everything must be        
+
         end                             % said again. - Andre Gide
+
     end
+
 end
     
 % Intermediate clean-up
@@ -189,6 +199,4 @@ end
 % so you can avoid working 40 hours for someone else.
 %
 % Ramona Arnett
-
-% #NHEAD
 

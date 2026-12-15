@@ -2,7 +2,7 @@
 % quality is defined as the norm of the residual of spherical harmon-
 % ics or Wigner functions integrated using the grid provided. Syntax:
 %
-%  grid_profile=grid_test(alphas,betas,gammas,weights,max_rank,sfun)
+%  grid_profile=grid_test(alphas,betas,gammas,weights,ranks,sfun)
 %
 % Parameters:
 %
@@ -69,9 +69,12 @@ end
     
 % Do the plotting
 if nargout==0
+
+    % Plot the rank dependence of the grid profile
     kfigure(); plot(ranks,grid_profile);
     kxlabel('spherical rank'); kgrid;
     kylabel('integration residual');
+
 end
 
 end

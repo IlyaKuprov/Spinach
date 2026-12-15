@@ -26,8 +26,7 @@ props.cst(drop_mask)=[];
 sys.isotopes{1}='1H';
 sys.isotopes{2}='1H';
 
-% Convert shielding tensors into shift using the
-% parametrisation of Huang et al. ACIE 2021
+% Convert shieldings to shifts using the parameters of Huang et al. (ACIE 2021)
 inter.zeeman.matrix{1}=29.25*eye(3)-props.cst{1};
 inter.zeeman.matrix{2}=29.25*eye(3)-props.cst{4};
 
@@ -72,7 +71,7 @@ kfigure(); hold on;
 % Loop over tau_c
 for m=1:numel(tau_c)
     
-    % Coorelation time and rank
+    % Correlation time and rank
     parameters.tau_c=tau_c(m);
     parameters.max_rank=max_rank(m);
     

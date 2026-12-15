@@ -19,21 +19,28 @@ norm_diffs=zeros(6,3,'like',1i);
 % Compute norm differences
 formalisms={'zeeman-hilb','zeeman-liouv','sphten-liouv'};
 for n=1:numel(formalisms)
+
+    % Build the basis for this formalism
     bas.formalism=formalisms{n};
     bas.approximation={'none'};
     spin_system=basis(spin_system,bas);
+
+    % Cartesian states for uranium and hydrogen
     Ux=state(spin_system,'Lx','235U');
     Uy=state(spin_system,'Ly','235U');
     Uz=state(spin_system,'Lz','235U');
     Hx=state(spin_system,'Lx','1H');
     Hy=state(spin_system,'Ly','1H');
     Hz=state(spin_system,'Lz','1H');
-    norm_diffs(1,n)=norm(full(Ux))-norm(full(Uy));
-    norm_diffs(2,n)=norm(full(Uy))-norm(full(Uz));
-    norm_diffs(3,n)=norm(full(Uz))-norm(full(Ux));
-    norm_diffs(4,n)=norm(full(Hx))-norm(full(Hy));
-    norm_diffs(5,n)=norm(full(Hy))-norm(full(Hz));
-    norm_diffs(6,n)=norm(full(Hz))-norm(full(Hx));
+
+    % Compare Cartesian 2-norms within each isotope
+    norm_diffs(1,n)=norm(full(Ux),2)-norm(full(Uy),2);
+    norm_diffs(2,n)=norm(full(Uy),2)-norm(full(Uz),2);
+    norm_diffs(3,n)=norm(full(Uz),2)-norm(full(Ux),2);
+    norm_diffs(4,n)=norm(full(Hx),2)-norm(full(Hy),2);
+    norm_diffs(5,n)=norm(full(Hy),2)-norm(full(Hz),2);
+    norm_diffs(6,n)=norm(full(Hz),2)-norm(full(Hx),2);
+
 end
 
 % Display the answers

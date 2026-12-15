@@ -15,8 +15,8 @@ set(gca,'YScale','log'); legend_txt={};
 for n=[100 200 400 800 1600 3200 6400 12800]
     
     % Load the grid
-    load(['../../../kernel/grids/rep_2ang_' num2str(n) 'pts_sph.mat'],...
-          'alphas','betas','gammas','weights');
+    load(fullfile('..','..','..','kernel','grids',['rep_2ang_' num2str(n) 'pts_sph.mat']),...
+         'alphas','betas','gammas','weights');
       
     % Evaluate the grid 
     grid_profile=grid_test(alphas,betas,gammas,weights,0:80,'Y_lm');
@@ -41,8 +41,8 @@ set(gca,'YScale','log'); legend_txt={};
 for n=[100 200 400 800 1600 3200 6400 12800]
     
     % Load the grid
-    load(['../../../kernel/grids/rep_3ang_' num2str(n) 'pts.mat'],...
-          'alphas','betas','gammas','weights');
+    load(fullfile('..','..','..','kernel','grids',['rep_3ang_' num2str(n) 'pts.mat']),...
+         'alphas','betas','gammas','weights');
       
     % Evaluate the grid 
     grid_profile=grid_test(alphas,betas,gammas,weights,0:30,'D_lmn');
@@ -67,8 +67,8 @@ set(gca,'YScale','log'); legend_txt={};
 for n=[5 17 29 41 53]
     
     % Load the grid
-    load(['../../../kernel/grids/leb_2ang_rank_' num2str(n) '.mat'],...
-          'alphas','betas','gammas','weights');
+    load(fullfile('..','..','..','kernel','grids',['leb_2ang_rank_' num2str(n) '.mat']),...
+         'alphas','betas','gammas','weights');
       
     % Set even ranks
     ranks=2:2:100;

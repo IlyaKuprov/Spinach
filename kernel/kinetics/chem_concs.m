@@ -18,6 +18,8 @@
 % No concentration division, clipping, or renormalisation is performed.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=chem_concs.m>
 
 function concs=chem_concs(spin_system,eta)
 
@@ -70,5 +72,4 @@ elseif ~isnumeric(eta)||~iscolumn(eta)||isempty(eta)||...
     error('Spinach:chem_concs:state','eta must be a finite column with an integer number of spin blocks.');
 end
 end
-
 

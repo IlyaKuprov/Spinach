@@ -5,8 +5,10 @@
 %
 %            [answer,diagnostics]=mecce_density_case()
 %
-% Returns one row of column-vectorised observed density per time point
-% in answer, and the cluster-expansion diagnostics structure in diagnostics.
+% Outputs:
+%
+%     answer      - one row of column-vectorised observed density per time point
+%     diagnostics - cluster-expansion diagnostics structure
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -38,5 +40,4 @@ spin_system=create(sys,inter);
 [answer,diagnostics]=clexpn(spin_system,@free_evolution,parameters,'labframe');
 
 end
-
 

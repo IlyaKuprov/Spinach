@@ -170,4 +170,3 @@ klegend('SLE simulation','empirical law','Location','Best'); box on;
 
 end
 
-

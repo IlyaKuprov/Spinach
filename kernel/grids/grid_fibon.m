@@ -38,6 +38,7 @@ function [alps,bets,gams,whts,vorn]=grid_fibon(type,parm)
 % Check consistency
 grumble(type,parm);
 
+% Select the grid construction
 switch type
     
     case 'fib'

@@ -34,21 +34,21 @@ n=length(grid_points); w=zeros(max_order+1,n);
 w1=1; w4=grid_points(1)-target_point; w(1,1)=1;
 
 % Extend the table by one grid point at a time
-for i=2:n
+for k=2:n
 
     % Set the order limit and initialise the point differences
-    mn=min(i,max_order+1); w2=1; w5=w4; w4=grid_points(i)-target_point;
+    mn=min(k,max_order+1); w2=1; w5=w4; w4=grid_points(k)-target_point;
 
     % Update weights for the preceding grid points
-    for j=1:(i-1)
+    for j=1:(k-1)
 
         % Accumulate the product of grid point differences
-        w3=grid_points(i)-grid_points(j); w2=w2*w3;
+        w3=grid_points(k)-grid_points(j); w2=w2*w3;
 
         % Fill the new column before updating the last preceding column
-        if j==(i-1)
-            w(2:mn,i)=w1*((1:(mn-1))'.*w(1:(mn-1),i-1)-w5*w(2:mn,i-1))/w2;
-            w(1,i)=-w1*w5*w(1,i-1)/w2;
+        if j==(k-1)
+            w(2:mn,k)=w1*((1:(mn-1))'.*w(1:(mn-1),k-1)-w5*w(2:mn,k-1))/w2;
+            w(1,k)=-w1*w5*w(1,k-1)/w2;
         end
 
         % Update the current column

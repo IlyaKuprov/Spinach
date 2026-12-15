@@ -40,6 +40,8 @@
 % omitted in this approximation; active jumps with split support are refused.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_options.m>
 
 function parameters=cce_options(spin_system,parameters,pulse_sequence,assumptions)
 
@@ -484,5 +486,4 @@ if ~isfield(p,'transition')&&strcmp(c.approximation,'projected')
     error('cce_options:transition','Projected evolution requires an explicit transition selector.');
 end
 end
-
 

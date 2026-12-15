@@ -89,4 +89,3 @@ result=test_close(result,'positive gamma ratio',cell2mat(inter.coupling.matrix(p
 
 end
 
-

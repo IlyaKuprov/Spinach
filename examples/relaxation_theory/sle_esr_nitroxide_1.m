@@ -11,6 +11,7 @@ function sle_esr_nitroxide_1()
 options.no_xyz=1;
 [sys,inter]=g2spinach(gparse('../standard_systems/nitroxide.log'),...
                       {'E','N'},[0 0],options);
+
 % Magnet induction
 sys.magnet=3.5;
 

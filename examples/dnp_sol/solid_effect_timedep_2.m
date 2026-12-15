@@ -38,10 +38,13 @@ inter.weiz_r2n=1e3;
 inter.weiz_r1d=zeros(7,7);
 inter.weiz_r2d=zeros(7,7);
 for n=2:6
+
+    % Set symmetric dipolar relaxation rates for neighbouring protons
     inter.weiz_r1d(n,n+1)=0.1;
     inter.weiz_r1d(n+1,n)=0.1;
     inter.weiz_r2d(n,n+1)=0.1;
     inter.weiz_r2d(n+1,n)=0.1;
+
 end
 inter.temperature=4.2;
 inter.equilibrium='IME';

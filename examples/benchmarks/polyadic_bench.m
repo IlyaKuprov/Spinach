@@ -85,8 +85,7 @@ for n=1:n_stats
         
 end
 
-%% Print statistics
-
+% Print statistics
 disp(['Average polyadic, full: ' num2str(mean(runtimes_full_poly)), ...
       ', stdev: ' num2str(std(runtimes_full_poly)/sqrt(n_stats))]);
 disp(['Average standard, full: ' num2str(mean(runtimes_full_flat)), ...

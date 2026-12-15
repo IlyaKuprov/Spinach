@@ -1,5 +1,5 @@
 % Magic angle spinning DNP simulation, returning the rotor period 
-% averaged steady state magnetization. This function takes a lot 
+% averaged steady state magnetisation. This function takes a lot
 % of inspiration from the code donated by Fred Mentink, please ci-
 % te Fred's papers if you are using it. Syntax:
 %
@@ -13,7 +13,7 @@
 % 
 %     parameters.axis      -  spinning axis direction vector.
 %
-%     parameters.max_rank  -  rotor discretization grid rank
+%     parameters.max_rank  -  rotor discretisation grid rank
 %
 %     parameters.mw_pwr    -  microwave power, rad/s
 %

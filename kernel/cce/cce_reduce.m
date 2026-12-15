@@ -53,6 +53,8 @@
 % Reference: https://doi.org/10.1103/PhysRevB.78.085315
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_reduce.m>
 
 function reduced=cce_reduce(spin_system,raw,clusters,parameters)
 
@@ -820,5 +822,4 @@ if isfield(parameters,'zero_policy')&&~ismember(parameters.zero_policy,{'mask','
     error('cce_reduce:policy','zero_policy must be mask or error.');
 end
 end
-
 

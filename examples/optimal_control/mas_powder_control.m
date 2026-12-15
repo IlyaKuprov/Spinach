@@ -45,7 +45,7 @@ control.rho_init={rho_init};
 % Target state - Ly
 rho_targ=state(spin_system,'Ly','87Rb');
 rho_targ=kron(space_part,rho_targ);
-rho_targ=rho_targ/norm(rho_targ);
+rho_targ=rho_targ/norm(rho_targ,2);
 control.rho_targ={rho_targ};
 
 % Control operators

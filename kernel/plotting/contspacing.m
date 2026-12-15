@@ -50,18 +50,18 @@ function [all_conts,pos_conts,neg_conts]=...
 % Check consistency
 grumble(smax,smin,delta,k,signs,ncont);
 
-% Compute positive contour levels
+% Compute positive contour levels, empty if absent or not requested
 if (smax>0)&&(strcmp(signs,'positive')||strcmp(signs,'both'))
     pos_conts=(delta(2)-delta(1))*smax*linspace(0,1,ncont).^k+smax*delta(1);
 else
-    pos_conts=[]; % Empty if absent or not requested
+    pos_conts=[];
 end
 
-% Compute negative contour levels
+% Compute negative contour levels, empty if absent or not requested
 if (smin<0)&&(strcmp(signs,'negative')||strcmp(signs,'both'))
     neg_conts=(delta(4)-delta(3))*smin*linspace(0,1,ncont).^k+smin*delta(3);
 else
-    neg_conts=[]; % Empty if absent or not requested
+    neg_conts=[];
 end
 
 % Merge contour level arrays

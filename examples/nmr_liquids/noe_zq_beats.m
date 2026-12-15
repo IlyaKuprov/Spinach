@@ -14,6 +14,7 @@ inter.zeeman.scalar={0.0 0.01};           % ppm
 inter.coupling.scalar={0.0 3.0; 0.0 0.0}; % Hz
 inter.coordinates={[0.00 0.00 0.00]; 
                    [0.00 0.00 2.00]};     % Angstrom
+
 % Magnet field
 sys.magnet=14.1;
 
@@ -46,13 +47,13 @@ rho_eq=equilibrium(spin_system,hamiltonian(assume(spin_system,'labframe'),'left'
 
 % Start in a state with one spin inverted
 Lz1=state(spin_system,{'Lz'},{1});
-rho=rho_eq-2*Lz1*(Lz1'*rho_eq)/norm(Lz1)^2;
+rho=rho_eq-2*Lz1*(Lz1'*rho_eq)/norm(Lz1,2)^2;
 
 % Compute the evolution trajectory
 coil=[coil_state(spin_system,{'Lz'},{1}) coil_state(spin_system,{'Lz'},{2})];
 answer=evolution(spin_system,L,coil,rho,1e-2,1000,'multichannel');
 
-% Plot the longitudinal magnetization
+% Plot the longitudinal magnetisation
 kfigure(); 
 plot(linspace(0,10,1001),real(answer));
 kxlabel('time, seconds'); kgrid;

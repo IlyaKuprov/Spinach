@@ -100,7 +100,7 @@ while ~converged
                 thr_lower=thr;
 
             else
-                
+
                 % Need fewer zeroes
                 thr_upper=thr;
 

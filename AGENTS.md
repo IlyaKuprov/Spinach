@@ -307,7 +307,7 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 ### Review before delivery
 
-- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. For every changed MATLAB file, run the house-style checker `exorcise('offline',file_name)`, MATLAB `checkcode`, and the validation required by the repository and change; style compliance does not prove numerical correctness.
+- **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. Run MATLAB `checkcode` and the applicable validation on every changed MATLAB file. Also run `exorcise('offline',file_name)` on each changed MATLAB file outside `examples/` and `tests/`. Both trees are out of scope for `exorcise`, including single-file checks; the house style still applies to both. Style compliance does not prove numerical correctness.
 
 - **Run the tests that matter.** Run the registered tests that exercise the code you changed, with `run_tests('pattern',...)`, and report which ran and how many passed. Add a regression test when you fix a bug or add functionality that no registered test reaches. Run the full suite only when the user asks.
 

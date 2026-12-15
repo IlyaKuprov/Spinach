@@ -69,9 +69,12 @@ end
     
 % Do the plotting
 if nargout==0
+
+    % Plot the rank dependence of the grid profile
     kfigure(); plot(ranks,grid_profile);
     kxlabel('spherical rank'); kgrid;
     kylabel('integration residual');
+
 end
 
 end

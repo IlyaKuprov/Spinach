@@ -64,4 +64,3 @@ result=test_close(result,'tikhol1n solution norm',reg_l1,sum(abs(x_l1)),0,1e-14,
 
 end
 
-

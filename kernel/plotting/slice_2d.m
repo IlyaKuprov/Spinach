@@ -66,13 +66,13 @@ grumble(spin_system,spectrum,parameters,ncont,delta,k,ncol,m,signs);
 
 % Accommodate homonuclear 2D sequences
 if isscalar(parameters.spins)
-    parameters.spins= [parameters.spins  parameters.spins]; 
+    parameters.spins=[parameters.spins  parameters.spins];
 end
 if isscalar(parameters.offset)
     parameters.offset=[parameters.offset parameters.offset];
 end
 if isscalar(parameters.sweep)
-    parameters.sweep= [parameters.sweep  parameters.sweep];
+    parameters.sweep=[parameters.sweep  parameters.sweep];
 end
 if isscalar(parameters.zerofill)
     parameters.zerofill=[parameters.zerofill parameters.zerofill];

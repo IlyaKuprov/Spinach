@@ -29,6 +29,8 @@
 % See also cce_diagnostics.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_analyse.m>
 
 function analysis=cce_analyse(result,parameters)
 
@@ -100,26 +102,42 @@ fit=struct('amplitude',exp(q(1)),'time_constant',exp(q(2))*time_scale,...
 
 % Compute optional local Gaussian confidence intervals in positive coordinates
 if strcmp(a.confidence,'linearized')
+
+    % Form the fit derivatives in logarithmic coordinates
     power=(x/exp(q(2))).^beta;
     jac=[fitted fitted.*beta.*power];
     if np==3
+
+        % Include the exponent derivative with its limit at zero
         logarithm=zeros(size(x));
         nonzero=x>0;
         logarithm(nonzero)=log(x(nonzero)/exp(q(2)));
         jac(:,3)=-fitted.*power.*beta.*logarithm;
+
     end
+
+    % Check the information matrix before inversion
     information=jac'*(w.*jac);
     if rcond(information)<=eps
+
+        % Record the loss of identifiability
         analysis.warnings{end+1}='Rank-deficient confidence Jacobian.';
+
     else
+
+        % Estimate the covariance and normal quantiles
         variance=sum(w.*residual.^2)/(numel(t)-np);
         covariance=variance*(information\eye(np));
         z=sqrt(2)*erfinv(a.confidence_level);
         radius=z*sqrt(max(0,diag(covariance)));
+
+        % Transform the bounds back to physical units
         intervals=exp([q-radius q+radius]);
         intervals(2,:)=intervals(2,:)*time_scale;
         fit.confidence_interval=intervals;
+
     end
+
 end
 
 % Preserve the selected observable and fit assumptions with an explicit status
@@ -188,5 +206,4 @@ if ~all(isfield(a,{'observable','envelope','model','interval','weights',...
     error('Fitting requires explicit valid observable, envelope, model, window, weights and confidence.');
 end
 end
-
 

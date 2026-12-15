@@ -94,8 +94,8 @@ kfigure(); plot(grad_amps,inten,'ro'); hold on;
 % Plot fitting data
 g_axis=linspace(min(grad_amps),max(grad_amps),100);
 plot(g_axis,F(x,g_axis),'b-'); axis tight; kgrid;
-xlabel('gradient amplitude, T/m'); 
-legend({'simulation','fitting'});
+kxlabel('gradient amplitude, T/m');
+klegend({'simulation','fitting'});
 
 % Report the parameters
 disp(['Fitted D:       ' num2str(x(2)*1e-10)]);

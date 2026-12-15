@@ -99,10 +99,13 @@ switch ndims
         
         % Display the grid
         if nargout==0
+
+            % Display the optimised points on the sphere
             kfigure(); plot3(cos(gammas).*sin(betas),...
                             sin(gammas).*sin(betas),...
                             cos(betas),'r.');
             axis square; axis tight; kgrid; box on;
+
         end
     
     case 4

@@ -53,14 +53,19 @@ end
 % Check core dimensions
 core_dims=zeros(numel(p.cores),2);
 for n=1:numel(p.cores)
+
+    % Read the dimensions of explicit cores where not supplied
     dims=p.core_dims{n};
     for k=1:numel(dims)
         if isempty(dims{k}), dims{k}=size(p.cores{n}{k}); end
     end
+
+    % Multiply row and column counts across the product
     nrows=cellfun(@(x)x(1),dims);
     ncols=cellfun(@(x)x(2),dims);
     core_dims(n,1)=prod(nrows(:));
     core_dims(n,2)=prod(ncols(:));
+
 end
 if (~all(core_dims(:,1)==core_dims(1,1)))||...
    (~all(core_dims(:,2)==core_dims(1,2)))
@@ -106,5 +111,4 @@ end
 %
 % A notice on a couple of empty 
 % kennels in a street in Moscow.
-
 

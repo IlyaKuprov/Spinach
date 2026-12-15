@@ -119,8 +119,11 @@ fid=zeros([parameters.npoints parameters.nloops],'like',1i);
 
 % Upload to GPU
 if ismember('gpu',spin_system.sys.enable)
+
+    % Transfer the generators, state, and signal array
     L=gpuArray(L); G{1}=gpuArray(G{1});
     rho=gpuArray(rho); fid=gpuArray(fid);
+
 end
 
 % Build evolution generators

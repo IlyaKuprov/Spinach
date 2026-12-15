@@ -89,8 +89,7 @@ bas.sym_spins={{[14 15 16],[21 22 23]}};
 bas.longitudinal={{'19F'}};
 bas.projections={1};
 
-% GPU is useful here
-% sys.enable={'gpu'};
+% GPU is useful here: sys.enable={'gpu'};
 
 % Spinach housekeeping 
 spin_system=create(sys,inter); 

@@ -108,7 +108,7 @@ ktdata=imaging(spin_system,@ufmq,parameters);
 figure(2); subplot(1,2,1);
 imagesc(real(ktdata));
 xlabel('t_{2} dimension points'); 
-ylabel('k-space points');
+kylabel('k-space points');
 
 % Fourier transform in the conventional dimension
 kwdata_sim=fftshift(fft(ktdata,[],2),2);

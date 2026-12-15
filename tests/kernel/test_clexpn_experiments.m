@@ -55,6 +55,8 @@ for j=1:numel(sequences)
         u=eye(4);
         previous=0;
         if p.times(n)>0
+
+            % Apply all pulse intervals at positive evolution times
             for fraction=fractions{j}
 
                 % Apply the next free interval and physical rotation
@@ -62,6 +64,7 @@ for j=1:numel(sequences)
                 previous=fraction;
 
             end
+
         end
         u=expm(-1i*H*(1-previous)*p.times(n))*u;
         expected(n)=trace(coil'*u*rho0*u')/reference;
@@ -106,7 +109,7 @@ for sequence={@cpmg_echo,@cce_eseem}
                               proj_sys.cce.projection_leakage,0,0,0,...
                               'The comparison fixture has no observed-spin population transfer.');
             result=test_close(result,sprintf('Projected phase %s %d %s',...
-                              func2str(sequence{1}),count,formalism{1}),...
+                                             func2str(sequence{1}),count,formalism{1}),...
                               actual,expected,3e-13,3e-13,...
                               'Physical coherence, complex receiver, and zero-time behaviour match full-space evolution.');
 
@@ -146,11 +149,14 @@ for sites={[],2}
                 result=test_close(result,'Hahn physical fixed receiver',actual,expected,...
                                   3e-13,3e-13,'Complex preparation and detector match full-space evolution.');
                 if isequal(sequence{1},@hahn_echo)&&strcmp(formalism{1},'zeeman-hilb')
+
+                    % Exercise the Hahn echo without a cached Hamiltonian norm
                     plain=proj_sys;
                     plain.cce=rmfield(plain.cce,'hamiltonian_norm');
                     fallback=hahn_echo(plain,q,hp,rp,kp);
                     result=test_close(result,'Hahn non-spectral fixed receiver',fallback,expected,...
                                       3e-13,3e-13,'The interval fallback detects the same physical coherence.');
+
                 end
 
             end
@@ -395,7 +401,7 @@ for n=1:numel(invalid)
         rejected=true;
     end
     result=test_true(result,['Named finite-drive validation ' field{1}],rejected,...
-                      'Every declarative drive field is validated.');
+                     'Every declarative drive field is validated.');
 
 end
 bad=q;
@@ -424,7 +430,7 @@ catch
     rejected=true;
 end
 result=test_true(result,'Named finite-drive event ownership',rejected,...
-                  'A competing event array is rejected.');
+                 'A competing event array is rejected.');
 
 % Mixed finite and ideal controls retain their explicit representation limit
 bad=q;
@@ -469,8 +475,13 @@ for events={struct('type','finite'),struct('type','ideal'),struct([]),[]}
     rejected.sequence=events{1};
     failed=false;
     try
+
+        % Request an unsupported free-evolution sequence
         clexpn(system,@free_evolution,rejected,'labframe');
+
     catch err
+
+        % Check that the sequence validator raised the error
         failed=strcmp(err.identifier,'cce_options:sequence');
 
     end
@@ -564,12 +575,12 @@ result=test_close(result,'Native coherent error bounds',aux.abs_error_bound,...
 result=test_close(result,'Measured spectral residual',aux.eigen_residual,residual,...
                   0,0,'Use the original Hamiltonian arithmetic, not a complex zero-copy.');
 result=test_true(result,'Exact-reference validity is separate from budget',...
-                   all(d.reduction.valid,'all')&&any(d.reduction.abs_error_bound>...
+                 all(d.reduction.valid,'all')&&any(d.reduction.abs_error_bound>...
                    system.tols.cce_atol+system.tols.cce_rtol*abs(d.reduction.value),'all'),...
-                   'A finite complete-bath density remains valid above the requested budget.');
+                 'A finite complete-bath density remains valid above the requested budget.');
 result=test_true(result,'Lower-order masks retain propagated errors',...
-                   any(~d.reduction.by_order_valid(:,:,1),'all'),...
-                   'The lower-order numerical budget still masks unresolved elements.');
+                 any(~d.reduction.by_order_valid(:,:,1),'all'),...
+                 'The lower-order numerical budget still masks unresolved elements.');
 
 % Projected spectral products retain arbitrary preparation and receiver scaling
 sys=struct('magnet',0.03,'isotopes',{{'E','1H'}},...
@@ -588,7 +599,7 @@ p.normalized=false;
 [~,diagnostics]=clexpn(system,@hahn_echo,p,'labframe');
 model_p=cce_options(system,diagnostics.parameters,@cce_compile,'labframe');
 model=cce_compile(system,model_p,'labframe');
-config=rmfield(diagnostics.ensemble.spin_config,'assignment');
+                 config=rmfield(diagnostics.ensemble.spin_config,'assignment');
 [cluster,~]=cce_subsystem(model,model_p,2,config,[]);
 p=diagnostics.parameters;
 [H,R,K,cluster]=cce_generators(cluster,p,[]);
@@ -702,6 +713,8 @@ for sequence={@cpmg_echo,@cce_eseem,@hahn_echo,@bath_pumped_hahn}
                 end
                 pulse_cost=0;
                 if hahn||pumped
+
+                    % Count the matrix products in the echo propagator
                     dim=retained.cce.dimension;
                     products=1+pumped;
                     if iscell(H)
@@ -709,6 +722,7 @@ for sequence={@cpmg_echo,@cce_eseem,@hahn_echo,@bath_pumped_hahn}
                         products=pumped;
                     end
                     pulse_cost=products*16*dim^3*eps;
+
                 end
                 expected=(scale*(intervals+q.times(2)*frequency)+pulse_cost)*norm(rho,'fro')*weights;
                 label=sprintf('%s %s %s normalised=%d',func2str(sequence{1}),...
@@ -761,7 +775,7 @@ for approximation={'projected','generalized'}
     end
     half=exp(-q.bath_jumps.rate/2)/2;
     before=initial/sqrt(2);
-    during=initial*norm([1-half half]);
+    during=initial*norm([1-half half],2);
     propagation=64*eps*dim^2*(1+q.bath_jumps.rate);
     expected=sqrt(dim)*sqrt(2)*norm(detector,'fro')*...
              (propagation*(before+during)+products*16*dim^3*eps*during);
@@ -781,5 +795,4 @@ result=test_close(result,'Interval Hahn partial-trace estimate',...
                   'The two free intervals and the observed inversion contribute before partial tracing.');
 
 end
-
 

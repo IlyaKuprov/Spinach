@@ -28,8 +28,7 @@ inter.coordinates={[0.000 0.000 0.000];
                    [0.000 0.000 3.500]};
 
 % Get electron-nuclear distance
-r_en=norm(inter.coordinates{2}-...
-          inter.coordinates{1},2);
+r_en=norm(inter.coordinates{2}-inter.coordinates{1},2);
 
 % Relaxation rates, distance and ori. dep. R1n
 inter.relaxation={'t1_t2'};

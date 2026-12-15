@@ -56,6 +56,7 @@ model_clusters=details.clusters;
 ensemble=details.ensemble;
 schedule=@free_evolution;
 
+% Select the free evolution sequence
 pulse_sequence=@free_evolution;
 
 % Refuse count-scaled storage before constructing conditioning assignments
@@ -168,23 +169,30 @@ empty_cluster=struct('id',uint64(0),'sites',[]);
 baseline_ok=true;
 baseline_error=Inf;
 try
+
+    % Compare the empty family with its direct reference
     empty_model=model;
-    empty_model_p=model_p;
     empty_model_clusters=model_clusters([]);
     baseline=cce_interlace(empty_model,empty_cluster,empty_model_clusters,ensemble,schedule,q);
     reference=ensemble.spin_config(1);
     reference.bath_rho={diag([1 0]),diag([1 0]),diag([1 0])};
     direct=cce_evaluate(model,empty_cluster,reference,schedule,q);
-    baseline_error=norm(baseline.value-direct.value);
+    baseline_error=norm(baseline.value-direct.value,2);
+
 catch exception
+
+    % Record the empty-family failure
     baseline_ok=false;
     fprintf('empty interlaced baseline exception %s\n',exception.identifier);
+
 end
 result=test_true(result,'Empty-family interlaced baseline',baseline_ok,...
                  'An empty family still has a well-defined baseline at the reference assignment.');
 result=test_close(result,'Empty-family baseline parity',baseline_error,0,1e-12,1e-12,...
                   'No conditioning sites means exactly the unconditioned reference baseline.');
 for method={'cce','gcce','mecce','megcce'}
+
+    % Set the zeroth-order approximation and normalisation
     q.cce.order=0;
     q.cce.approximation='projected';
     q.normalized=true;
@@ -211,6 +219,7 @@ for method={'cce','gcce','mecce','megcce'}
     end
     result=test_true(result,['Order-zero interlaced ' method{1} ' driver'],driver_ok,...
                      'Every interlaced evaluator must retain its baseline with no clusters.');
+
 end
 fprintf('empty interlaced baseline error %.3g\n',baseline_error);
 
@@ -228,8 +237,14 @@ mass=0;
 duplicated=zeros(size(raw.value));
 occurrence_mass=0;
 for a=1:2
+
+    % Enumerate the second bath spin
     for b=1:2
+
+        % Enumerate the third bath spin
         for c=1:2
+
+            % Count the occurrences of the conditioning event
             multiplicity=(c==1)+(b==1);
             if multiplicity==0
                 continue;
@@ -238,22 +253,28 @@ for a=1:2
             assignment=[a b c];
             weight=1;
             for j=1:3
+
+                % Construct each bath projector in the assigned basis state
                 rho=zeros(2);
                 rho(assignment(j),assignment(j))=1;
                 spin_config.bath_rho{j}=rho;
                 weight=weight*p.bath_probs{j}(assignment(j));
+
             end
             item=cce_evaluate(model,cluster,spin_config,schedule,p);
             value=value+weight*item.value;
             mass=mass+weight;
             duplicated=duplicated+multiplicity*weight*item.value;
             occurrence_mass=occurrence_mass+multiplicity*weight;
+
         end
+
     end
+
 end
 value=value/mass;
 duplicated=duplicated/occurrence_mass;
-difference=norm(value-duplicated);
+difference=norm(value-duplicated,2);
 result=test_close(result,'Projected raw average agrees with independent full-state enumeration',raw.value,value,1e-12,0,'Projected raw average agrees with independent full-state enumeration');
 result=test_true(result,'Duplicate-occurrence weighting gives a detectably different answer',difference>1e-4,'Duplicate-occurrence weighting gives a detectably different answer');
 
@@ -263,7 +284,6 @@ probe.cce.interlaced.raw_only=true;
 probe.cce.interlaced.condition_sites={[2 3 4]};
 probe.bath_basis={eye(2),[0 1;1 0],eye(2)};
 probe_model=model;
-probe_model_p=model_p;
 probe_model.cce.zeeman{2}(3,:)=[0.731 0.473 0.122];
 sample=probe;
 sample.cce.interlaced.raw_only=false;
@@ -273,6 +293,8 @@ measured=cce_interlace(probe_model,cluster,[],probe_ensemble,schedule,probe);
 residual=0;
 orthogonality=0;
 for k=1:size(measured.assignments,1)
+
+    % Reconstruct the bath state for this assignment
     spin_config=probe_ensemble.spin_config(1);
     for j=1:3
         vector=probe.bath_basis{j}(:,measured.assignments(k,j));
@@ -281,6 +303,7 @@ for k=1:size(measured.assignments,1)
     item=cce_evaluate(probe_model,cluster,spin_config,schedule,probe);
     residual=max(residual,max(item.eigen_residual));
     orthogonality=max(orthogonality,max(item.orthogonality_residual));
+
 end
 result=test_close(result,'Interlaced worst residual retained',max(measured.eigen_residual),residual,...
                   0,0,'Ensemble diagnostics must not report only the first assignment residual.');
@@ -416,6 +439,8 @@ q=rmfield(q,'bath_probs');
 q.cce.interlaced=struct('max_states',4);
 q.bath_jumps=struct('support',1,'operator',diag([1 -1]),'rate',0.7);
 for method={'mecce','megcce'}
+
+    % Set the master-equation approximation and normalisation
     q.cce.approximation='projected';
     q.normalized=true;
     if strcmp(method{1},'megcce')
@@ -426,6 +451,8 @@ for method={'mecce','megcce'}
         q=rmfield(q,'rho0');
     end
     for order=1:2
+
+        % Construct a reference without bath sampling or interlacing
         q.cce.order=order;
         reference=rmfield(q,{'bath_samples','bath_seed'});
         reference.cce=rmfield(reference.cce,'interlaced');
@@ -449,11 +476,14 @@ for method={'mecce','megcce'}
                           scale*exp(-1.4*q.times(:)),2e-11,2e-11,...
                           'A observed longitudinal jump damps signal at twice its supplied rate.');
         fprintf('R5575 %s order %d error %.3g.\n',method{1},order,difference_me);
+
     end
+
 end
 
+% Report the enumeration error, weighting difference, and mass
 fprintf('interlacing configurations %d; raw enumeration error %.3g; duplicate-weight difference %.6g; mass %.6g\n',...
-        size(raw.assignments,1),norm(raw.value-value),difference,mass);
+        size(raw.assignments,1),norm(raw.value-value,2),difference,mass);
 
 % Preserve driven raw schemas through both truncated and full-bath interlacing
 sys.isotopes={'1H','1H','1H'};
@@ -478,6 +508,8 @@ driven_error=0;
 finite=struct('spins',1,'time',0.05,'duration',0.05,...
               'axis','x','amplitude',2,'detuning',0);
 for sequence={@hahn_echo,@finite_drive}
+
+    % Prepare the chosen pulse sequence for the order comparison
     pulse_sequence=sequence{1};
     if isequal(pulse_sequence,@finite_drive)
         q.drive=finite;
@@ -486,6 +518,8 @@ for sequence={@hahn_echo,@finite_drive}
         q.cce.propagator='expm';
     end
     for order=1:2
+
+        % Construct a reference without bath sampling or interlacing
         q.cce.order=order;
         reference=rmfield(q,{'bath_samples','bath_seed'});
         reference.cce=rmfield(reference.cce,'interlaced');
@@ -499,7 +533,9 @@ for sequence={@hahn_echo,@finite_drive}
             driven_ok=false;
             fprintf('Driven interlacing exception %s\n',exception.identifier);
         end
+
     end
+
 end
 result=test_true(result,'Driven interlaced raw schemas',driven_ok,...
                  'Named and finite controls must not require a static-only residual field.');
@@ -508,5 +544,4 @@ result=test_close(result,'Driven interlaced mixed-state equivalence',driven_erro
 fprintf('R6 driven interlacing accepted %d; maximum error %.3g\n',driven_ok,driven_error);
 
 end
-
 

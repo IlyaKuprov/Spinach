@@ -27,6 +27,8 @@ L=L-0.2i*speye(200); reference=expm(full(-1i*L*dt));
 
 % Test both ways of disabling term chopping with sparse and dense input
 for policy=1:2
+
+    % Configure propagator chopping and the feature policy
     spin_system.sys.disable={'hygiene'}; spin_system.tols.prop_chop=1e-10;
     if policy==1
         spin_system.sys.disable={'hygiene','clean-up'};
@@ -34,12 +36,16 @@ for policy=1:2
         spin_system.tols.prop_chop=0;
     end
     for representation=1:2
+
+        % Test the same generator in sparse and full storage
         generator=L;
         if representation==2, generator=full(generator); end
         P=propagator(spin_system,generator,dt);
         result=test_close(result,'unrounded exponential',P,reference,1e-12,1e-12,...
                           'nonnormal dissipative propagation must terminate and agree with expm');
+
     end
+
 end
 
 % Check zero, negative, and imaginary timesteps without chopping
@@ -71,5 +77,4 @@ result=test_close(result,'unrounded cached hit',Q,P,0,0,...
                   'a repeated cache hit must reproduce the terminating miss');
 
 end
-
 

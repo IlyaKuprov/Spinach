@@ -1,6 +1,15 @@
 % Finite four-spin gCCE density fixture for the full-Hilbert reference.
 % Returns the normalised vectorised observed densities and CCE diagnostics.
 %
+% Syntax:
+%
+%               [answer,diagnostics]=fixture_cce_two()
+%
+% Outputs:
+%
+%     answer      - normalised vectorised observed densities
+%     diagnostics - cluster-expansion diagnostics
+%
 % ilya.kuprov@weizmann.ac.il
 
 function [answer,diagnostics]=fixture_cce_two()
@@ -35,5 +44,4 @@ spin_system=create(sys,inter);
 [answer,diagnostics]=clexpn(spin_system,@free_evolution,parameters,'labframe');
 
 end
-
 

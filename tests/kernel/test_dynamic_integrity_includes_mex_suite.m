@@ -36,32 +36,32 @@ result=local_test_gpu_guard(result,fullfile(includes_dir,'start_disallow_gpu.m')
                             fullfile(includes_dir,'end_disallow_gpu.m'));
 
 % Start a temporary pool for the pool-dependent include paths
-pool_created=local_start_pool_if_needed();
+pool_created=ensure_pool();
 pool_cleanup=onCleanup(@()local_delete_pool(pool_created));
 
 % Exercise Redfield include paths
-result=local_test_redfield_serial(result,fullfile(includes_dir,'redfield_integral_serial.m'));
-result=local_test_redfield_async(result,fullfile(includes_dir,'redfield_integral_async.m'));
-result=local_test_direct_include_dispatch(result);
+result=test_redfield_serial(result,fullfile(includes_dir,'redfield_integral_serial.m'));
+result=test_redfield_async(result,fullfile(includes_dir,'redfield_integral_async.m'));
+result=test_direct_includes(result);
 
 % Exercise integrity utilities using read-only and temporary fixtures
-result=local_test_existentials(result,fullfile(integrity_dir,'existentials.m'));
-result=local_test_exorcise_patrol(result,fullfile(integrity_dir,'exorcise.m'),...
-                                  fullfile(integrity_dir,'patrol.m'));
-result=local_test_rearm_sniff_fixture(result,fullfile(integrity_dir,'rearm.m'),...
-                                      fullfile(integrity_dir,'sniff.m'));
-result=local_test_real_sniff(result,integrity_dir);
-result=local_test_smack_static(result,fullfile(integrity_dir,'smack.m'));
+result=test_existentials(result,fullfile(integrity_dir,'existentials.m'));
+result=test_integrity_tools(result,fullfile(integrity_dir,'exorcise.m'),...
+                            fullfile(integrity_dir,'patrol.m'));
+result=test_rearm_sniff(result,fullfile(integrity_dir,'rearm.m'),...
+                        fullfile(integrity_dir,'sniff.m'));
+result=test_real_sniff(result,integrity_dir);
+result=inspect_smack(result,fullfile(integrity_dir,'smack.m'));
 
 % Exercise MEX compiler helper without building in the real tree
-result=local_test_compile_mex(result,fullfile(mex_dir,'compile_mex.m'));
+result=test_compile_mex(result,fullfile(mex_dir,'compile_mex.m'));
 
 % Release the temporary pool before returning from the test
 clear('pool_cleanup');
 
 end
 
-
+% Check the startup settings without retaining their effects
 function result=local_test_autoexec(result,autoexec_file)
 
 % Preserve environment and graphics defaults touched by autoexec
@@ -70,8 +70,8 @@ old_position=get(groot,'defaultFigurePosition');
 old_style=get(groot,'defaultFigureWindowStyle');
 old_menu=get(groot,'defaultFigureMenuBar');
 old_toolbar=get(groot,'defaultFigureToolbar');
-cleanup_obj=onCleanup(@()local_restore_autoexec(old_computer,old_position,...
-                                                old_style,old_menu,old_toolbar));
+cleanup_obj=onCleanup(@()restore_autoexec(old_computer,old_position,...
+                                          old_style,old_menu,old_toolbar));
 
 % Check that user parallel settings are not overwritten
 sys=struct();
@@ -85,11 +85,11 @@ result=test_true(result,'autoexec preserves user parallel setting',...
 
 end
 
-
+% Verify GPU state across paired include calls
 function result=local_test_gpu_guard(result,start_file,end_file)
 
 % Check GPU removal and restoration around the include pair
-spin_system=local_quiet_spin_system();
+spin_system=quiet_spin_system();
 spin_system.sys.enable={'gpu','mex'};
 run(start_file);
 result=test_true(result,'start_disallow_gpu removes gpu',...
@@ -103,7 +103,7 @@ result=test_true(result,'end_disallow_gpu restores gpu',...
 
 % Check the no-GPU branch leaves the enable list unchanged
 clear('user_wanted_gpu');
-spin_system=local_quiet_spin_system();
+spin_system=quiet_spin_system();
 spin_system.sys.enable={'mex'};
 run(start_file);
 run(end_file);
@@ -120,11 +120,11 @@ result=test_true(result,'end_disallow_gpu requires start',...
 
 end
 
-
-function result=local_test_redfield_serial(result,serial_file)
+% Check the serial Redfield integral
+function result=test_redfield_serial(result,serial_file)
 
 % Build a one-dimensional Redfield fixture, on-shell kernel at zero shift
-[spin_system,Q,L0,R,expected]=local_redfield_fixture(); %#ok<ASGLU>
+[spin_system,Q,L0,R,expected]=redfield_fixture(); %#ok<ASGLU>
 rlx_onshell=true; rlx_shift=0; %#ok<NASGU>
 run(serial_file);
 result=test_close(result,'serial Redfield include integral',R,expected,1e-10,1e-10,...
@@ -135,11 +135,11 @@ result=test_true(result,'serial Redfield clears large inputs',...
 
 end
 
-
-function result=local_test_redfield_async(result,async_file)
+% Check the asynchronous Redfield integral
+function result=test_redfield_async(result,async_file)
 
 % Build a one-dimensional Redfield fixture, on-shell kernel at zero shift
-[spin_system,Q,L0,R,expected]=local_redfield_fixture(); %#ok<ASGLU>
+[spin_system,Q,L0,R,expected]=redfield_fixture(); %#ok<ASGLU>
 rlx_onshell=true; rlx_shift=0; %#ok<NASGU>
 run(async_file);
 result=test_close(result,'async Redfield include integral',R,expected,1e-10,1e-10,...
@@ -150,8 +150,8 @@ result=test_true(result,'async Redfield clears futures and store',...
 
 end
 
-
-function result=local_test_direct_include_dispatch(result)
+% Test the include files through their normal dispatch path
+function result=test_direct_includes(result)
 
 % Preserve host and graphics defaults touched by direct include calls
 old_computer=getenv('COMPUTERNAME');
@@ -159,8 +159,8 @@ old_position=get(groot,'defaultFigurePosition');
 old_style=get(groot,'defaultFigureWindowStyle');
 old_menu=get(groot,'defaultFigureMenuBar');
 old_toolbar=get(groot,'defaultFigureToolbar');
-cleanup_obj=onCleanup(@()local_restore_autoexec(old_computer,old_position,...
-                                                old_style,old_menu,old_toolbar));
+cleanup_obj=onCleanup(@()restore_autoexec(old_computer,old_position,...
+                                          old_style,old_menu,old_toolbar));
 
 % Execute autoexec by script name in a harmless unknown-host case
 sys=struct();
@@ -170,7 +170,7 @@ result=test_true(result,'autoexec direct script dispatch',~isfield(sys,'parallel
                  'direct autoexec script dispatch must leave unknown hosts unchanged');
 
 % Execute the GPU guard pair by script name
-spin_system=local_quiet_spin_system();
+spin_system=quiet_spin_system();
 spin_system.sys.enable={'gpu','mex'};
 start_disallow_gpu;
 gpu_removed=user_wanted_gpu&&(~ismember('gpu',spin_system.sys.enable));
@@ -180,14 +180,14 @@ result=test_true(result,'gpu guard direct script dispatch',...
                  'direct GPU guard script dispatch must remove, and then restore, the gpu flag');
 
 % Execute the serial Redfield include by script name
-[spin_system,Q,L0,R,expected]=local_redfield_fixture(); %#ok<ASGLU>
+[spin_system,Q,L0,R,expected]=redfield_fixture(); %#ok<ASGLU>
 rlx_onshell=true; rlx_shift=0; %#ok<NASGU>
 redfield_integral_serial;
 result=test_close(result,'serial Redfield direct script dispatch',R,expected,1e-10,1e-10,...
                   'direct serial Redfield include dispatch must reproduce the analytical integral');
 
 % Execute the asynchronous Redfield include by script name
-[spin_system,Q,L0,R,expected]=local_redfield_fixture(); %#ok<ASGLU>
+[spin_system,Q,L0,R,expected]=redfield_fixture(); %#ok<ASGLU>
 rlx_onshell=true; rlx_shift=0; %#ok<NASGU>
 redfield_integral_async;
 result=test_close(result,'async Redfield direct script dispatch',R,expected,1e-10,1e-10,...
@@ -195,8 +195,8 @@ result=test_close(result,'async Redfield direct script dispatch',R,expected,1e-1
 
 end
 
-
-function result=local_test_existentials(result,existentials_file)
+% Exercise the startup checks
+function result=test_existentials(result,existentials_file)
 
 % Keep a direct reference to the expected production file
 result=test_true(result,'existentials canonical path',...
@@ -211,8 +211,8 @@ result=test_true(result,'existentials read-only smoke',...
 
 end
 
-
-function result=local_test_exorcise_patrol(result,exorcise_file,patrol_file)
+% Check the integrity tools on controlled inputs
+function result=test_integrity_tools(result,exorcise_file,patrol_file)
 
 % Check exorcise input validation without scanning or touching the Wiki
 result=test_true(result,'exorcise canonical path',strcmp(which('exorcise'),exorcise_file),...
@@ -247,8 +247,8 @@ result=test_true(result,'patrol continuous-loop source guard',...
 
 end
 
-
-function result=local_test_rearm_sniff_fixture(result,rearm_file,sniff_file)
+% Test database generation and change detection in isolation
+function result=test_rearm_sniff(result,rearm_file,sniff_file)
 
 % Create a synthetic Spinach-like tree under a temporary directory
 scratch=tempname(tempdir);
@@ -259,7 +259,7 @@ mkdir(fullfile(scratch,'experiments'));
 mkdir(fullfile(scratch,'etc'));
 copyfile(rearm_file,fullfile(integrity_dir,'rearm.m'));
 copyfile(sniff_file,fullfile(integrity_dir,'sniff.m'));
-local_write_dummy_function(fullfile(scratch,'kernel','dummy_integrity_subject.m'));
+write_dummy_function(fullfile(scratch,'kernel','dummy_integrity_subject.m'));
 placeholder=0;
 save(fullfile(integrity_dir,'smells.mat'),'placeholder');
 
@@ -292,8 +292,8 @@ clear('rearm','sniff');
 
 end
 
-
-function result=local_test_real_sniff(result,integrity_dir)
+% Check the installed integrity database without modifying it
+function result=test_real_sniff(result,integrity_dir)
 
 % Run the production sniffer read-only from the directory containing smells.mat
 old_dir=pwd;
@@ -305,8 +305,8 @@ result=test_true(result,'sniff production read-only smoke',~isempty(sniff_text),
 
 end
 
-
-function result=local_test_smack_static(result,smack_file)
+% Inspect the maintenance commands without executing them
+function result=inspect_smack(result,smack_file)
 
 % Inspect smack instead of executing its intentionally destructive owner path
 smack_handle=@smack; %#ok<NASGU>
@@ -321,7 +321,7 @@ result=test_true(result,'smack destructive-path inventory',...
 
 end
 
-
+% Invoke the production startup checks in a local workspace
 function local_call_existentials()
 
 % Call the production startup checker directly for output capture
@@ -329,7 +329,7 @@ existentials();
 
 end
 
-
+% Rebuild the test database in a local workspace
 function local_call_rearm()
 
 % Call the temporary sniffer database rebuilder directly for output capture
@@ -337,8 +337,8 @@ rearm();
 
 end
 
-
-function result=local_test_compile_mex(result,compile_file)
+% Check compiler dispatch and diagnostics without building binaries
+function result=test_compile_mex(result,compile_file)
 
 % Create a scratch tree so the compiler helper cannot touch shipped MEX files
 scratch=tempname(tempdir);
@@ -356,26 +356,32 @@ copyfile(compile_file,fullfile(scratch,'etc','mex','compile_mex.m'));
 % Install path-local compiler stubs that record all build calls
 compilers={'mex','mexcuda'};
 for n=1:numel(compilers)
+
+    % Write a temporary compiler that records the call
     fid=fopen(fullfile(scratch,'etc','mex','private',[compilers{n} '.m']),'w');
     fprintf(fid,'function %s(varargin)\n',compilers{n});
     fprintf(fid,'record_file=fullfile(fileparts(fileparts(mfilename(''fullpath''))),''mex_calls.mat'');\n');
-    fprintf(fid,'if exist(record_file,''file'')\n');
-    fprintf(fid,'    loaded=load(record_file,''mex_calls'');\n');
+    fprintf(fid,['if exist(record_file,''file'')' newline]);
+    fprintf(fid,['    loaded=load(record_file,''mex_calls'');' newline]);
     fprintf(fid,'    mex_calls=loaded.mex_calls;\n');
     fprintf(fid,'else\n');
     fprintf(fid,'    mex_calls={};\n');
     fprintf(fid,'end\n');
     fprintf(fid,'mex_calls{end+1}=varargin;\n');
-    fprintf(fid,'save(record_file,''mex_calls'');\n');
+    fprintf(fid,['save(record_file,''mex_calls'');' newline]);
     if n==2
+
+        % Make the CUDA compiler fixture reproduce the selected failure
         fprintf(fid,'error_file=fullfile(fileparts(record_file),''cuda_error.mat'');\n');
-        fprintf(fid,'if exist(error_file,''file'')\n');
-        fprintf(fid,'    loaded=load(error_file,''identifier'');\n');
+        fprintf(fid,['if exist(error_file,''file'')' newline]);
+        fprintf(fid,['    loaded=load(error_file,''identifier'');' newline]);
         fprintf(fid,'    error(loaded.identifier,''Compiler fixture failure'');\n');
         fprintf(fid,'end\n');
+
     end
     fprintf(fid,'end\n\n');
     fclose(fid);
+
 end
 
 % Drive the Linux compiler route independently of the fixture host
@@ -395,7 +401,7 @@ warning_state=warning('query','MATLAB:dispatcher:nameConflict');
 warning('off','MATLAB:dispatcher:nameConflict');
 warning_cleaner=onCleanup(@()warning(warning_state));
 addpath(fullfile(scratch,'etc','mex'),'-begin');
-clear('compile_mex','mex','mexcuda','ispc','ismac','isMATLABReleaseOlderThan');
+clear('compile_mex',compilers{:},'ispc','ismac','isMATLABReleaseOlderThan');
 
 % Exercise the rewritten compiler helper through the stub
 compile_mex();
@@ -448,6 +454,8 @@ cuda_path=getenv('CUDA_PATH');
 env_cleaner=onCleanup(@()setenv('CUDA_PATH',cuda_path));
 routes={'Windows','macOS','older MATLAB','Windows bundled toolchain'};
 for n=1:numel(routes)
+
+    % Set the toolkit path for this compilation route
     setenv('CUDA_PATH',fullfile(scratch,'CUDA Toolkit'));
     if n==4
         setenv('CUDA_PATH','');
@@ -477,6 +485,7 @@ for n=1:numel(routes)
                                    find(strcmp(cuda_args,'-lcuda'),1))),...
                          'Windows uses CUDA_PATH/lib/x64 before -lcuda when set; other routes retain compiler library search');
     end
+
 end
 clear('env_cleaner');
 
@@ -485,6 +494,8 @@ error_ids={'parallel:gpu:device:MacOSGPUNotSupported',...
            'Spinach:test:cudaCompileFailure',...
            'parallel:gpu:device:MacOSGPUNotSupported'};
 for n=1:numel(error_ids)
+
+    % Exercise the error on each simulated platform
     for k=1:numel(platforms)
         fid=fopen(fullfile(scratch,'etc','mex','private',[platforms{k} '.m']),'w');
         fprintf(fid,'function flag=%s()\nflag=%d;\nend\n',platforms{k},(k==1)==(n==3));
@@ -506,8 +517,9 @@ for n=1:numel(error_ids)
                      (((n==1)&&isempty(caught_id)&&contains(output,'CUDA'))||...
                       ((n~=1)&&strcmp(caught_id,identifier))),...
                      'only the macOS CUDA-unavailable error is reported; other compiler failures propagate');
+
 end
-clear('compile_mex','mex','mexcuda','ispc','ismac','isMATLABReleaseOlderThan','warning_cleaner');
+clear('compile_mex',compilers{:},'ispc','ismac','isMATLABReleaseOlderThan','warning_cleaner');
 
 % Inspect the production source for platform flags and output confinement
 compile_src=fileread(compile_file);
@@ -541,8 +553,8 @@ result=test_true(result,'compile_mex no OpenMP rigging',no_openmp,...
 
 end
 
-
-function spin_system=local_quiet_spin_system()
+% Prepare a quiet system for the include tests
+function spin_system=quiet_spin_system()
 
 % Build the minimal Spinach object needed by include scripts
 spin_system.sys.output='hush';
@@ -552,11 +564,11 @@ spin_system.sys.scratch=tempdir;
 
 end
 
-
-function [spin_system,Q,L0,R,expected]=local_redfield_fixture()
+% Construct a Redfield integral with a known value
+function [spin_system,Q,L0,R,expected]=redfield_fixture()
 
 % Build the minimal Spinach object needed by Redfield includes
-spin_system=local_quiet_spin_system();
+spin_system=quiet_spin_system();
 spin_system.tols.rlx_integration=1e-6;
 spin_system.tols.rlx_zero=1e-14;
 spin_system.tols.prop_chop=1e-14;
@@ -583,8 +595,8 @@ expected=-weight*(1-exp(-upper_limit));
 
 end
 
-
-function created_pool=local_start_pool_if_needed()
+% Reuse the existing pool when possible
+function created_pool=ensure_pool()
 
 % Start a one-worker process pool only when the caller has none
 pool=gcp('nocreate');
@@ -595,7 +607,7 @@ end
 
 end
 
-
+% Release only the pool owned by this test
 function local_delete_pool(created_pool)
 
 % Delete only the pool created by this draft test
@@ -608,8 +620,8 @@ end
 
 end
 
-
-function local_restore_autoexec(old_computer,old_position,old_style,old_menu,old_toolbar)
+% Undo the startup changes to the environment and graphics
+function restore_autoexec(old_computer,old_position,old_style,old_menu,old_toolbar)
 
 % Restore environment and graphics defaults touched by autoexec
 setenv('COMPUTERNAME',old_computer);
@@ -620,8 +632,8 @@ set(groot,'defaultFigureToolbar',old_toolbar);
 
 end
 
-
-function local_write_dummy_function(file_name)
+% Populate the temporary source tree for the integrity checks
+function write_dummy_function(file_name)
 
 % Write a tiny function into the temporary integrity tree
 fid=fopen(file_name,'w');
@@ -632,7 +644,7 @@ fclose(fid);
 
 end
 
-
+% Leave the temporary tree before removing it
 function local_restore_remove(old_path,old_dir,path_name)
 
 % Restore path and directory before removing the scratch tree
@@ -645,7 +657,7 @@ end
 
 end
 
-
+% Capture a diagnostic for comparison
 function err_text=local_error_text(fun_handle)
 
 % Return an error message without allowing expected failures to escape
@@ -657,5 +669,4 @@ catch err
 end
 
 end
-
 

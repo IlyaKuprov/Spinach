@@ -36,6 +36,8 @@
 %   cache       - updated single-entry subsystem cache and hit counters
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_subsystem.m>
 
 function [spin_system,cache]=cce_subsystem(spin_system,parameters,sites,configuration,cache)
 
@@ -116,8 +118,12 @@ spin_system.cce.configuration.expectations=expectations;
 spin_system.cce.configuration.exterior_ids=[];
 spin_system.cce.configuration.exterior_expectations=zeros(0,3);
 if strcmp(parameters.cce.meanfield,'static')
+
+    % Restrict the exterior spins to the requested mean-field radius
     if isfield(parameters.cce,'meanfield_radius')&&...
        isfinite(parameters.cce.meanfield_radius)&&~isempty(exterior_ids)
+
+        % Find the nearest distance for each exterior spin
         distance=inf(1,numel(exterior_ids));
         for id=parameters.observed
             delta=vertcat(spin_system.inter.coordinates{exterior_ids})-spin_system.inter.coordinates{id};
@@ -126,9 +132,11 @@ if strcmp(parameters.cce.meanfield,'static')
         keep=distance<=parameters.cce.meanfield_radius;
         exterior_ids=exterior_ids(keep);
         exterior_values=exterior_values(keep,:);
+
     end
     spin_system.cce.configuration.exterior_ids=exterior_ids;
     spin_system.cce.configuration.exterior_expectations=exterior_values;
+
 end
 
 % Cache only this explicit immutable view; generator caches belong downstream
@@ -225,5 +233,4 @@ if strcmp(parameters.cce.meanfield,'static')&&...
     end
 end
 end
-
 

@@ -250,6 +250,8 @@ if isfield(control,'operators')
 
         % Commutator calculation
         for n=1:spin_system.control.ncontrols
+
+            % Pair this operator with each control operator
             for m=1:spin_system.control.ncontrols
 
                 % Commutator itself (usually very sparse, not a pain to store)
@@ -261,6 +263,7 @@ if isfield(control,'operators')
                 spin_system.control.cc_comm_idx(n,m)=(comm_norm<spin_system.tols.liouv_zero);
 
             end
+
         end
 
         % Inform the user
@@ -287,16 +290,19 @@ if isfield(control,'rho_init')
     % In-depth checking
     for n=1:numel(control.rho_init)
 
+        % Check the initial state in the selected formalism
         switch spin_system.bas.formalism
 
             case {'sphten-liouv','zeeman-liouv'}
 
+                % Require a Liouville space column vector
                 if (~isnumeric(control.rho_init{n}))||(~iscolumn(control.rho_init{n}))
                     error('control.rho_init must be a cell array of column vectors.');
                 end
 
             case 'zeeman-hilb'
 
+                % Require a square density matrix
                 if (~isnumeric(control.rho_init{n}))||(size(control.rho_init{n},1)~=...
                                                        size(control.rho_init{n},2))
                     error('control.rho_init must be a cell array of square matrices.');
@@ -304,12 +310,14 @@ if isfield(control,'rho_init')
 
             case 'zeeman-wavef'
 
+                % Require a wavefunction column
                 if (~isnumeric(control.rho_init{n}))||(size(control.rho_init{n},2)~=1)
                     error('control.rho_init must be a cell array of column vectors.');
                 end
 
             otherwise
 
+                % Reject unknown formalisms
                 error('unrecognised formalism specification.');
 
         end
@@ -342,16 +350,19 @@ if isfield(control,'rho_targ')
     % In-depth checking
     for n=1:numel(control.rho_targ)
 
+        % Check the target state in the selected formalism
         switch spin_system.bas.formalism
 
             case {'sphten-liouv','zeeman-liouv'}
 
+                % Require a Liouville space column vector
                 if (~isnumeric(control.rho_targ{n}))||(~iscolumn(control.rho_targ{n}))
                     error('control.rho_targ must be a cell array of column vectors.');
                 end
 
             case 'zeeman-hilb'
 
+                % Require a square density matrix
                 if (~isnumeric(control.rho_targ{n}))||(size(control.rho_targ{n},1)~=...
                                                        size(control.rho_targ{n},2))
                     error('control.rho_targ must be a cell array of square matrices.');
@@ -359,12 +370,14 @@ if isfield(control,'rho_targ')
 
             case 'zeeman-wavef'
 
+                % Require a wavefunction column
                 if (~isnumeric(control.rho_targ{n}))||(size(control.rho_targ{n},2)~=1)
                     error('control.rho_targ must be a cell array of column vectors.');
                 end
 
             otherwise
 
+                % Reject unknown formalisms
                 error('unrecognised formalism specification.');
 
         end
@@ -395,7 +408,7 @@ end
 if isfield(control,'steady')
 
     % Input validation
-    if ~islogical(control.steady) || ~isscalar(control.steady)
+    if ~islogical(control.steady)||~isscalar(control.steady)
         error('control.steady must be true() or false()');
     end
     if control.steady&&(~strcmp(spin_system.bas.formalism,'sphten-liouv'))
@@ -732,16 +745,14 @@ if isfield(control,'pulse_dt')
     % Specify the number of values
     switch spin_system.control.integrator
         
-        % Piecewise-constant
         case 'rectangle'
             
-            % Each step is defined by one generator
+            % Piecewise-constant: use one generator per step
             spin_system.control.pulse_ntpts=spin_system.control.pulse_nsteps;
         
-        % Piecewise-linear
         case 'trapezium'
 
-            % Each step is defined by left and right generators
+            % Piecewise-linear: use left and right generators per step
             spin_system.control.pulse_ntpts=spin_system.control.pulse_nsteps+1;
 
         otherwise
@@ -770,12 +781,16 @@ if isfield(control,'drifts')
         error('control.drifts must be a cell array (over the ensemble) of cell arrays (over time) of matrices.');
     end
     for n=1:numel(control.drifts)
+
+        % Check the container and type of each drift sequence
         if ~iscell(control.drifts{n})
             error('control.drifts must be a cell array (over ensemble) of cell arrays (over time) of matrices.');
         end
         if ~all(cellfun(@ismatrix,control.drifts{n}(:)))
             error('control.drifts must be a cell array (over ensemble) of cell arrays (over time) of matrices.');
         end
+
+        % Check time sampling and operator dimensions
         if (numel(control.drifts{n})~=1)&&(numel(control.drifts{n})~=spin_system.control.pulse_ntpts)
             error(['need either 1 or ' int2str(spin_system.control.pulse_ntpts) ...
                    ' elements in control.drift{' int2str(n) ...
@@ -785,6 +800,7 @@ if isfield(control,'drifts')
                         control.drifts{n}(:)))
             error('drift generators must have the same dimension as the control operators.');
         end
+
     end
     if ~all(cellfun(@numel,control.drifts(:))==numel(control.drifts{1}))
         error('all time-dependent drifts must have the same number of time slices.');
@@ -1060,20 +1076,28 @@ if isfield(control,'keyholes')
                int2str(spin_system.control.pulse_ntpts) ' elements.']);
     end
     for n=1:numel(control.keyholes)
+
+        % Allow only empty slots or function handles
         if (~isempty(control.keyholes{n}))&&(~isa(control.keyholes{n},'function_handle'))
             error('non-empty elements of control.keyholes must be function handles.');
         end
         if isa(control.keyholes{n},'function_handle')
+
+            % Generate two test states for the keyhole
             a=randn(size(spin_system.control.rho_init{1}));
             b=randn(size(spin_system.control.rho_init{1}));
             keyhole=control.keyholes{n};
+
+            % Test idempotence and additivity
             if norm(keyhole(a)-keyhole(keyhole(a)),2)/norm(a,2)>1e-6
                 error('keyhole functions must be idempotent.');
             end
             if norm(keyhole(a)+keyhole(b)-keyhole(a+b),2)/norm(a+b,2)>1e-6
                 error('keyhole functions must be linear.');
             end
+
         end
+
     end
     
     % Absorb keyhole schedule
@@ -1691,15 +1715,24 @@ spin_system.control.invariants=parallel.pool.Constant(common);
 
 % Publish the drift generators, each worker getting only its block's
 if nworkers>0
+
+    % Allocate one drift selection per worker
     drift_slices=Composite(nworkers);
     for w=1:nworkers
+
+        % Keep only the drifts required by this worker
         needed=unique(spin_system.control.catalog(spin_system.control.worker_cases{w},2));
         slice=cell(size(spin_system.control.drifts)); slice(needed)=spin_system.control.drifts(needed);
         drift_slices{w}=slice;
+
     end
     spin_system.control.drift_slices=parallel.pool.Constant(drift_slices);
+
 else
+
+    % Use all drifts in serial execution
     spin_system.control.drift_slices=parallel.pool.Constant(spin_system.control.drifts);
+
 end
 
 % Keep heavy invariants off the per-evaluation communication path

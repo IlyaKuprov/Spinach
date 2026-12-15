@@ -1,5 +1,5 @@
 % CLIP-HSQC spectrum of sucrose with natural content of 13C isotope. 
-% Coordinates, shielding anisotropies and J-couplings computed with
+% Coordinates, shielding anisotropies, and J-couplings computed with
 % DFT, isotropic chemical shifts taken from experimental data.
 %
 % Calculation time: minutes

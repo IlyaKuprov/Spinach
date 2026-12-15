@@ -1,7 +1,7 @@
 % Test: kernel/gridfree_potential | Orienting potential in gridfree
 % Tests the orienting potential branch of the SLE context. Syntax:
 %
-%                  result=test_gridfree_potential()
+%                  result=test_gridfree_pot()
 %
 % Outputs:
 %
@@ -15,9 +15,9 @@
 %
 % Alexey Bogdanov
 %
-% <https://spindynamics.org/wiki/index.php?title=test_gridfree_potential.m>
+% <https://spindynamics.org/wiki/index.php?title=test_gridfree_pot.m>
 
-function result=test_gridfree_potential()
+function result=test_gridfree_pot()
 
 % Announce the test target
 fprintf('TESTING: Orienting potential in gridfree\n');

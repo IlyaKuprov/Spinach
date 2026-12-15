@@ -67,7 +67,11 @@ else
 
     % Populate product tables
     for k=1:nlevels^2
+
+        % Loop over the input basis states
         for m=1:nlevels^2
+
+            % Project both multiplication orders onto the output state
             for n=1:nlevels^2
 
                 % Left product action
@@ -81,10 +85,13 @@ else
                                                          (B{n}/norms(n)));
 
             end
+
         end
+
     end
 
-    try % Try to save a cache record, but do not insist
+    % Try to save a cache record, but do not insist
+    try
         save(table_file,'product_table_left',...
                         'product_table_right','-v7.3'); drawnow;
     catch

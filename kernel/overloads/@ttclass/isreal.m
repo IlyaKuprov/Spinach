@@ -46,6 +46,6 @@ end
 % of individual ignorance.
 %
 % H.L. Mencken
-
+%
 % #NGRUM
 

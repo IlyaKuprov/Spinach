@@ -33,6 +33,8 @@ sph_grid=load(fullfile(spin_system.sys.root_dir,'kernel','grids',grid_name));
 % Reject row and mixed orientation layouts at the experiment boundary
 labels={'row grid rejection','row beta rejection','row gamma rejection'};
 for n=1:3
+
+    % Vary the shapes of the orientation arrays
     parameters.grid=sph_grid;
     if n~=3, parameters.grid.betas=sph_grid.betas.'; end
     if n~=2, parameters.grid.gammas=sph_grid.gammas.'; end
@@ -49,6 +51,7 @@ for n=1:3
     end
     result=test_true(result,labels{n},rejected,...
                      'fieldsweep requires column beta and gamma vectors without reshaping them');
+
 end
 
 % Compare identical initial grids without recursive refinement
@@ -75,14 +78,13 @@ result=test_close(result,'adaptive spectrum',refined_struct,refined_named,...
                   1e-12,1e-12,'explicit grids retain adaptive spherical-triangle subdivision');
 result=test_close(result,'adaptive field axis',structpar.b_axis,namedpar.b_axis,...
                   0,0,'adaptive subdivision preserves the common field axis');
-result=test_true(result,'nonzero anisotropic spectrum',norm(refined_named)>0,...
+result=test_true(result,'nonzero anisotropic spectrum',norm(refined_named,2)>0,...
                  'the rhombic electron produces a nonzero field-swept signal');
 result=test_true(result,'adaptive subdivision used',...
-                 norm(refined_named-coarse_named)>sqrt(eps)*norm(refined_named),...
+                 norm(refined_named-coarse_named,2)>sqrt(eps)*norm(refined_named,2),...
                  'tightening the recursion criterion changes the integrated spectrum beyond roundoff');
 fprintf('FIELDSWEEP_ADAPTIVE_DELTA %.17g NAMED_STRUCT_ERROR %.17g\n',...
-        norm(refined_named-coarse_named),norm(refined_struct-refined_named));
+        norm(refined_named-coarse_named,2),norm(refined_struct-refined_named,2));
 
 end
-
 

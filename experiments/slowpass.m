@@ -4,7 +4,7 @@
 %    linear     - the Fourier transform of the Liouville - von Neumann
 %                 equation, giving the linear response to the initial
 %                 state. The biggest advantage over the fid+fft style
-%                 detection is easy parallelization and the possibi-
+%                 detection is easy parallelisation and the possibi-
 %                 lity of getting spectrum values at specific frequ-
 %                 encies without recalculating the entire free in-
 %                 duction decay.
@@ -55,7 +55,7 @@
 %
 % Note: in linear mode, relaxation must be present in the system
 %       dynamics, or the matrix inversion operation would fail to
-%       converge. The relaxation matrix R must *not* be thermalized.
+%       converge. The relaxation matrix R must *not* be thermalised.
 %
 % Note: in linear mode, Liouville-space identity components are ex-
 %       cluded only when the identity sector is decoupled from spin
@@ -68,7 +68,7 @@
 %       original resolvent.
 %
 % Note: in saturated mode, the relaxation matrix R must be therma-
-%       lized, the formalism must be sphten-liouv, and the basis
+%       lised, the formalism must be sphten-liouv, and the basis
 %       must retain populations and both transverse coherence or-
 %       ders of the irradiated spins. Substance concentrations
 %       must be conserved; in gridfree context, the equilibrium
@@ -108,8 +108,11 @@ if ~strcmp(spin_system.bas.formalism,'zeeman-wavef')
     % Get normalised unit states, one per substance
     U=cell(1,spin_system.bas.nsubst);
     for n=1:spin_system.bas.nsubst
+
+        % Isolate the contribution of this substance
         unit_system=spin_system; unit_system.chem.concs(:)=0;
         unit_system.chem.concs(n)=1; U{n}=unit_state(unit_system);
+
     end
     U=[U{:}];
 
@@ -117,6 +120,7 @@ if ~strcmp(spin_system.bas.formalism,'zeeman-wavef')
     if isfield(parameters,'spc_dim')
         U=kron(speye(parameters.spc_dim),U);
     end
+
 end
 
 % Sweep the frequency of the whole system in linear mode
@@ -338,5 +342,4 @@ end
 %  one must always see for oneself."
 %
 % Ayn Rand, "Atlas Shrugged"
-
 

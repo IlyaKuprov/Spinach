@@ -65,7 +65,7 @@ rho=step(spin_system,Sy,rho,pi/2);
 % Acquire on the nuclei
 fid=evolution(spin_system,L,coil,rho,timestep,parameters.npoints-1,'observable');
 
-% Frequency symmetrization
+% Frequency symmetrisation
 fid=real(fid);
 
 end
@@ -97,5 +97,4 @@ end
 % not to trust, but to know.
 %
 % Ayn Rand, "Atlas Shrugged"
-
 

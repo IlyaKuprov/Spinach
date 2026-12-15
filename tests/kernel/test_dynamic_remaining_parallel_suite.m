@@ -41,7 +41,7 @@ else
 end
 
 % Check numerical Redfield integration gives zero relaxation for zero stochastic Hamiltonians
-spin_system=local_liouvillian_system(1);
+spin_system=liouvillian_system(1);
 H0=sparse(1,1,1e-3,1,1);
 H1=repmat({sparse(1,1)},2001,1);
 [R,dR]=ngce(spin_system,H0,H1,1,10,0);
@@ -70,8 +70,8 @@ end
 
 end
 
-
-function spin_system=local_liouvillian_system(dim)
+% Construct a Liouville-space fixture of the requested dimension
+function spin_system=liouvillian_system(dim)
 
 % Create a quiet spherical-tensor Liouville descriptor
 spin_system.sys.output='hush';
@@ -89,7 +89,7 @@ spin_system.tols.small_matrix=10;
 
 end
 
-
+% Provide workers for the parallel calculations
 function local_ensure_pool()
 
 % Start a one-worker process pool for compact parallel utilities
@@ -99,5 +99,4 @@ if isempty(current_pool)
 end
 
 end
-
 

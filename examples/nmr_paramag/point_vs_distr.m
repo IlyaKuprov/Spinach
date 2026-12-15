@@ -22,7 +22,7 @@ c=bounding_cube_size*(rand(4,3))-bounding_cube_size/2;
 % Gaussian standard deviations
 sigma=0.5; % Angstrom
 
-% number of points in each dimension of the 3D grid
+% Number of points in each dimension of the 3D grid
 npoints=64;
 
 % Grid extents
@@ -35,7 +35,7 @@ ext=[-a a -a a -a a];
                linspace(-a,a,npoints),...
                linspace(-a,a,npoints));
 
-% Get the normalized density
+% Get the normalised density
 rho=1/(sqrt(2*pi)*sigma)^3*(exp(-((X-c(1,1)).^2+(Y-c(1,2)).^2+(Z-c(1,3)).^2)/(2*sigma^2))+...
                             exp(-((X-c(2,1)).^2+(Y-c(2,2)).^2+(Z-c(2,3)).^2)/(2*sigma^2))+...
                             exp(-((X-c(3,1)).^2+(Y-c(3,2)).^2+(Z-c(3,3)).^2)/(2*sigma^2))+...
@@ -101,10 +101,10 @@ disp(' ');
 disp('Susceptibility tensor (cubic Angstrom):');  disp(chi_m);
 disp('Standard deviation (cubic Angstrom):   ');  disp(s_chi_m);
 
-% % Plot the diagnostics
+% Plot the diagnostics
 kfigure();   plot(sqrt(x.^2+y.^2+z.^2),theo_pcs_p-expt_pcs,'bo');
 hold('on'); plot(sqrt(x.^2+y.^2+z.^2),theo_pcs_m-expt_pcs,'ro'); kgrid;
-kxlabel('Distance from the origin, Angstrom'); kylabel('PCS fitting error (ppm)')
+kxlabel('Distance from the origin, Angstrom'); kylabel('PCS fitting error (ppm)');
 klegend('point model','delocalised model','Location','Best'); hold('off');
 
 % Compare fitted multipole moments with the original ones

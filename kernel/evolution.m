@@ -108,7 +108,7 @@
 %
 % Calculation of final states and observables in Hilbert space is parallel-
 % ized and tested all the way to 128-core (16 nodes, 8 cores each) configu-
-% rations. Parallelization of the trajectory calculation does not appear to
+% rations. Parallelisation of the trajectory calculation does not appear to
 % yield any benefits due to large amount of inter-thread communication. See
 % http://dx.doi.org/10.1063/1.3679656 for further information.
 %
@@ -349,7 +349,7 @@ switch spin_system.bas.formalism
                     % Inform the user
                     report(spin_system,['evolving subspace ' num2str(sub) ' of ' num2str(nsubs) '...']);
                     
-                     % Grab local copies
+                    % Grab local copies
                     L_loc=L_sub{sub}; rho_loc=rho_sub{sub}; proj_loc=projectors{sub};
                     L_loc=clean_up(spin_system,L_loc,spin_system.tols.liouv_zero);
                     rho_loc=clean_up(spin_system,rho_loc,spin_system.tols.zte_tol);
@@ -787,10 +787,9 @@ switch spin_system.bas.formalism
                                 
                             end
                         
-                        % If inside a parallel loop, avoid spmd
                         elseif isworkernode
                             
-                            % Compute the exponential propagator
+                            % Compute the worker propagator without spmd
                             P=propagator(spin_system,L,timestep);
                             
                             % Preallocate the answer
@@ -810,10 +809,9 @@ switch spin_system.bas.formalism
                                 
                             end
                             
-                        % Otherwise use Kuprov-Edwards parallel split
                         else
                             
-                            % Preallocate the answer
+                            % Preallocate for the Kuprov-Edwards parallel split
                             answer=zeros([(nsteps+1) 1],'like',1i);
                             
                             % Report to the user
@@ -844,7 +842,7 @@ switch spin_system.bas.formalism
                                 % Parallel processing
                                 spmd
                                 
-                                    % Localize the problem and save memory
+                                    % Localise the problem and save memory
                                     rho_local=getLocalPart(rho_sub); rho_sub=[]; %#ok<NASGU>
                                     cov_local=getLocalPart(cov_sub); cov_sub=[]; %#ok<NASGU>
                                     fid_local=zeros([(nsteps+1) 1],'like',1i);
@@ -999,5 +997,4 @@ end
 % independence.
 %
 % Ayn Rand, "The Fountainhead"
-
 

@@ -5,8 +5,11 @@
 %
 %             [answer,diagnostics]=cce_noise_small()
 %
-% Returns the correlation column in answer, in squared spin-operator units,
-% and the calculation diagnostics, including the spectrum, in diagnostics.
+% Outputs:
+%
+%    answer      - correlation column in squared spin-operator units
+%
+%    diagnostics - calculation diagnostics, including the spectrum
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -47,5 +50,4 @@ parameters.spectrum=struct('frequency_grid',...
 [answer,diagnostics]=clexpn(spin_system,@noise_correlation,parameters,'labframe');
 
 end
-
 

@@ -89,4 +89,3 @@ result=test_close(result,'xyz2sph azimuth',phi,[0 pi/2 0],1e-14,1e-14,...
 
 end
 
-

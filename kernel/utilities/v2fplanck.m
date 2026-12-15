@@ -45,7 +45,7 @@
 %   F - spatial dynamics generator
 %
 % Note: the direct product order is Z(x)Y(x)X(x)Spin, this cor-
-%       responds to a column-wise vectorization of a 3D array
+%       responds to a column-wise vectorisation of a 3D array
 %       with dimensions ordered as [X Y Z].
 %
 % Note: Fourier/polyadic output is action-only and cannot be
@@ -73,12 +73,12 @@ if ~isfield(parameters,'u'), parameters.u=0; end
 
 % Flow in X direction
 if isscalar(parameters.u)
-    
+
     % Uniform flow on X
     F=parameters.u*Fx;
     
 else
-    
+
     % Non-uniform flow on X
     F=spdiags(Fx*parameters.u(:),0,nvoxels,nvoxels)+...
       spdiags(parameters.u(:),0,nvoxels,nvoxels)*Fx;
@@ -87,15 +87,15 @@ end
 
 % Uniform X diffusion
 if isfield(parameters,'diff')
-    
+
     % Diffusion type
     if isscalar(parameters.diff)
-    
+
         % Add isotropic diffusion on X
         F=F-1i*parameters.diff*Fx*Fx;
         
     else
-        
+
         % Add anisotropic diffusion on X
         F=F-1i*parameters.diff(1,1)*Fx*Fx;
         
@@ -105,7 +105,7 @@ end
 
 % Non-uniform X diffusion
 if isfield(parameters,'dxx')
-    
+
     % Add non-uniform diffusion on X
     F=F-1i*Fx*spdiags(parameters.dxx(:),0,nvoxels,nvoxels)*Fx;
     
@@ -113,18 +113,18 @@ end
 
 % When sample has Y dimension
 if numel(parameters.npts)>1
-    
+
     % Default is no flow on Y
     if ~isfield(parameters,'v'), parameters.v=0; end
 
     % Flow in Y direction
     if isscalar(parameters.v)
-        
+
         % Add uniform flow on Y
         F=F+parameters.v*Fy;
         
     else
-        
+
         % Add non-uniform flow on Y
         F=F+spdiags(Fy*parameters.v(:),0,nvoxels,nvoxels)+...
             spdiags(parameters.v(:),0,nvoxels,nvoxels)*Fy;
@@ -133,15 +133,15 @@ if numel(parameters.npts)>1
     
     % Uniform diffusion in XY
     if isfield(parameters,'diff')
-        
+
         % Diffusion type
         if isscalar(parameters.diff)
-    
+
             % Add isotropic diffusion on Y
             F=F-1i*parameters.diff*Fy*Fy;
             
         else
-            
+
             % Update anisotropic diffusion to XY
             F=F-1i*parameters.diff(1,2)*Fx*Fy;
             F=F-1i*parameters.diff(2,1)*Fy*Fx;
@@ -153,7 +153,7 @@ if numel(parameters.npts)>1
     
     % Non-uniform diffusion in XY 
     if all(isfield(parameters,{'dxx','dxy','dyx','dyy'}))
-    
+
         % Update non-uniform diffusion to XY
         F=F-1i*(Fx*spdiags(parameters.dxy(:),0,nvoxels,nvoxels)*Fy+...
                 Fy*spdiags(parameters.dyx(:),0,nvoxels,nvoxels)*Fx+...
@@ -165,18 +165,18 @@ end
 
 % When sample has Z dimension
 if numel(parameters.npts)>2
-    
+
     % Default is no flow on Z
     if ~isfield(parameters,'w'), parameters.w=0; end
 
     % Flow in Z direction
     if isscalar(parameters.w)
-        
+
         % Add uniform flow on Z
         F=F+parameters.w*Fz;
         
     else
-        
+
         % Add non-uniform flow on Z
         F=F+spdiags(Fz*parameters.w(:),0,nvoxels,nvoxels)+...
             spdiags(parameters.w(:),0,nvoxels,nvoxels)*Fz;
@@ -185,15 +185,15 @@ if numel(parameters.npts)>2
     
     % Uniform diffusion in XYZ
     if isfield(parameters,'diff')
-        
+
         % Diffusion type
         if isscalar(parameters.diff)
-    
+
             % Add isotropic diffusion on Z
             F=F-1i*parameters.diff*Fz*Fz;
             
         else
-            
+
             % Update anisotropic diffusion to XYZ
             F=F-1i*parameters.diff(1,3)*Fx*Fz;
             F=F-1i*parameters.diff(2,3)*Fy*Fz;
@@ -209,7 +209,7 @@ if numel(parameters.npts)>2
     if all(isfield(parameters,{'dxx','dxy','dxz',...
                                'dyx','dyy','dyz',...
                                'dzx','dzy','dzz'}))
-    
+
         % Update non-uniform diffusion to XYZ
         F=F-1i*(Fx*spdiags(parameters.dxz(:),0,nvoxels,nvoxels)*Fz+...
                 Fy*spdiags(parameters.dyz(:),0,nvoxels,nvoxels)*Fz+...

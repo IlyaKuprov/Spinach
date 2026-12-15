@@ -19,7 +19,7 @@
 %                         for JEOL, negative for Varian and Bruker
 %                         due to different rotation directions.
 %
-%   parameters.axis     - spinning axis, given as a normalized
+%   parameters.axis     - spinning axis, given as a normalised
 %                         3-element vector; this is the direction
 %                         around which the rotor is turning
 %
@@ -188,10 +188,9 @@ parameters.spc_dim=spc_dim; parameters.spn_dim=spn_dim;
 % Formalism-dependent stage
 switch spin_system.bas.formalism
 
-    % Liouville space
     case {'sphten-liouv','zeeman-liouv'}
 
-        % Report the composite dimension of the Fokker-Planck problem
+        % Liouville space: report the composite dimension of the Fokker-Planck problem
         report(spin_system,['Fokker-Planck problem dimension:  ' num2str(spc_dim*spn_dim)]);
 
         % Make the rotor turning generator
@@ -228,10 +227,9 @@ switch spin_system.bas.formalism
             parameters.coil=kron(space_part,parameters.coil);
         end
 
-    % Hilbert space
     case {'zeeman-hilb','zeeman-wavef'}
 
-        % Get rotor phases and avoid parfor bug
+        % Hilbert space: get rotor phases and avoid parfor bug
         rotor_phases=fourdif(spin_system,spc_dim,1); M=[];
 
     otherwise
@@ -266,12 +264,18 @@ end
 
 % Parfor rigging
 if ~isworkernode
+
+    % Collect orientation progress on the client
     DQ=parallel.pool.DataQueue;
     afterEach(DQ,@(~)parfor_progr);
     orients_done=0; last_toc=0;
     tic; do_diag=true;
+
 else
+
+    % Disable progress reporting inside a worker
     do_diag=false; DQ=[];
+
 end
 
 % Parfor progress updater
@@ -338,10 +342,9 @@ parfor (q=1:n_orients,nworkers) %#ok<*PFBNS>
     % Formalism-dependent stage
     switch spin_system.bas.formalism
 
-        % Liouville space
         case {'sphten-liouv','zeeman-liouv'}
 
-            % Assemble the Fokker-Planck evolution generator
+            % Liouville space: assemble the Fokker-Planck evolution generator
             G=clean_up(spin_system,blkdiag(H{:})+1i*M,spin_system.tols.liouv_zero);
 
             % Upload the polyadic once on this worker and reuse its GPU factors
@@ -350,10 +353,9 @@ parfor (q=1:n_orients,nworkers) %#ok<*PFBNS>
             % Run the pulse sequence
             ans_array{q}=pulse_sequence(spin_system,parameters,G,R,K);
 
-        % Hilbert space
         case {'zeeman-hilb','zeeman-wavef'}
 
-            % Run the pulse sequence with a Hamiltonian stack
+            % Hilbert space: run the pulse sequence with a Hamiltonian stack
             ans_array{q}=pulse_sequence(spin_system,parameters,H,R,K);
 
         otherwise
@@ -429,15 +431,12 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,pulse_sequence,parameters,assumptions)
-
 if (~iscell(parameters.needs))||any(~cellfun(@ischar,parameters.needs(:)))
     error('parameters.needs must be a cell array of character strings.');
 end
 if any(~ismember(parameters.needs(:),{'iso_eq'}))
     error('parameters.needs may only contain ''iso_eq'' in this context.');
 end
-
-% Option combination restrictions
 if isfield(parameters,'rho0')&&isfield(parameters,'needs')&&...
    ismember('iso_eq',parameters.needs)
     error('thermal equilibrium request conflicts with user-specified initial condition.');
@@ -446,31 +445,23 @@ if strcmp(spin_system.bas.formalism,'zeeman-wavef')&&isfield(parameters,'needs')
    ismember('iso_eq',parameters.needs)
     error('thermal equilibrium state cannot be represented by a wavefunction.');
 end
-
-% Rotor rank
 if ~isfield(parameters,'max_rank')
     error('parameters.max_rank subfield must be present.');
 elseif (~isnumeric(parameters.max_rank))||(~isreal(parameters.max_rank))||...
        (mod(parameters.max_rank,1)~=0)||(parameters.max_rank<0)
     error('parameters.max_rank must be a positive real integer.');
 end
-
-% Spinning rate
 if ~isfield(parameters,'rate')
     error('parameters.rate subfield must be present.');
 elseif (~isnumeric(parameters.rate))||(~isreal(parameters.rate))
     error('parameters.rate must be a real number.');
 end
-
-% Spinning axis
 if ~isfield(parameters,'axis')
     error('parameters.axis subfield must be present.');
 elseif (~isnumeric(parameters.axis))||(~isreal(parameters.axis))||...
        (~isrow(parameters.axis))||(numel(parameters.axis)~=3)
     error('parameters.axis must be a row vector of three real numbers.');
 end
-
-% Spherical grid
 if ~isfield(parameters,'grid')
     error('spherical averaging grid must be specified in parameters.grid variable.');
 elseif isempty(parameters.grid)
@@ -480,18 +471,12 @@ elseif isstruct(parameters.grid)
 elseif ~ischar(parameters.grid)
     error('parameters.grid variable must be a character string or a spherical grid structure.');
 end
-
-% Pulse sequence
 if ~isa(pulse_sequence,'function_handle')
     error('pulse_sequence argument must be a function handle.');
 end
-
-% Assumptions
 if ~ischar(assumptions)
     error('assumptions argument must be a character string.');
 end
-
-% Active spins
 if ~isfield(parameters,'spins')
     error('working spins must be specified in parameters.spins field.');
 elseif isempty(parameters.spins)
@@ -503,8 +488,6 @@ elseif ~all(cellfun(@ischar,parameters.spins))
 elseif any(~ismember(parameters.spins,spin_system.comp.isotopes))
     error('parameters.spins refers to a spin that is not present in the system.');
 end
-
-% Offsets
 if isempty(parameters.offset)
     error('parameters.offset variable cannot be empty.');
 elseif ~isnumeric(parameters.offset)
@@ -514,8 +497,6 @@ elseif ~isfield(parameters,'spins')
 elseif numel(parameters.offset)~=numel(parameters.spins)
     error('parameters.offset variable must have the same number of elements as parameters.spins.');
 end
-
-% Rotating frame transformations
 if ~isfield(parameters,'rframes')
     error('parameters.rframes variable must be specified.');
 elseif ~iscell(parameters.rframes)
@@ -538,7 +519,6 @@ for n=1:numel(parameters.rframes)
         error('the second part of each element of parameters.rframes must be a number.');
     end
 end
-        
 end
 
 % There are no set working hours, your contract requires you to work such
@@ -551,5 +531,4 @@ end
 % told that this is not correct and asked to amend it.
 % 
 % IK's contract at Southampton University, 2014
-
 

@@ -61,31 +61,38 @@ magn=zeros(3,nsteps+1,numel(widths));
 
 % Gaussian ensembles with the same equilibrium magnetisation
 for k=1:numel(widths)
+
+    % Set the isochromat weights for this linewidth
     if widths(k)==0
         weights=double(offsets==0);
     else
         weights=exp(-4*log(2)*(offsets/widths(k)).^2);
     end
     weights=weights/sum(weights);
+
+    % Construct the shared feedback field
     detect=kron(weights,coil');
     G=@(t,rho)H+rate*(real(detect(2,:)*rho)*Cx-...
-                            real(detect(1,:)*rho)*Cy)/mz_eq;
+                      real(detect(1,:)*rho)*Cy)/mz_eq;
+
+    % Propagate the ensemble and record its magnetisation
     rho=repmat(rho0,niso,1);
     magn(:,1,k)=real(detect*rho)/mz_eq;
     for n=1:nsteps
         rho=iserstep(spin_system,{G,time(n),'LG4'},rho,dt);
         magn(:,n+1,k)=real(detect*rho)/mz_eq;
     end
+
 end
 
 % Dephasing weakens the shared radiation damping field
 kfigure();
 subplot(1,2,1); plot(time,squeeze(magn(3,:,:)));
-xlabel('time, seconds'); ylabel('m_z / equilibrium');
-legend('0 Hz','10 Hz','30 Hz','80 Hz','Location','best'); kgrid;
+kxlabel('time, seconds'); ylabel('m_z / equilibrium');
+klegend('0 Hz','10 Hz','30 Hz','80 Hz','Location','best'); kgrid;
 subplot(1,2,2); plot(time,squeeze(hypot(magn(1,:,:),magn(2,:,:))));
-xlabel('time, seconds'); ylabel('m_{perp} / equilibrium');
-legend('0 Hz','10 Hz','30 Hz','80 Hz','Location','best'); kgrid;
+kxlabel('time, seconds'); ylabel('m_{perp} / equilibrium');
+klegend('0 Hz','10 Hz','30 Hz','80 Hz','Location','best'); kgrid;
 
 end
 

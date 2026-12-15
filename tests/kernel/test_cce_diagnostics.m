@@ -56,6 +56,8 @@ result=test_true(result,'physical density accepted',physical_checks.acceptable&&
 
 % Audit common result fields across standard, partition, ME, and noise manifolds
 for method={'cce','gcce','mecce','megcce','noise'}
+
+    % Configure the expansion and signal normalisation
     q=p;
     q.output='signal';
     q.normalized=ismember(method{1},{'cce','mecce'});
@@ -78,6 +80,8 @@ for method={'cce','gcce','mecce','megcce','noise'}
                        'terms',struct('support',2,'operator',diag([1 -1])/2));
     end
     for expansion={'standard','partition'}
+
+        % Compare diagnostics for standard and partitioned expansions
         q.cce.expansion=expansion{1};
         q.cce.groups={2,3};
         q.cce.partition=struct('mode','user','max_dimension',4);
@@ -95,7 +99,9 @@ for method={'cce','gcce','mecce','megcce','noise'}
         result=test_true(result,['Final reasons: ' method{1} ' ' expansion{1}],...
                          isequal(checked_info.reduction.by_order_reason(:,:,end),checked_info.reduction.reason),...
                          'A full-bath bypass must update the final prefix reason codes too.');
+
     end
+
 end
 
 % Retain all sampled prefix means rather than the first sampled trajectory
@@ -105,11 +111,14 @@ q.bath_seed=193;
 [sampled,sampled_info]=clexpn(spin_system,@free_evolution,q,'labframe');
 prefixes=zeros(size(sampled_info.reduction.by_order));
 for k=1:numel(sampled_info.raw)
+
+    % Recompute each sampled reduction with unit weights
     records=sampled_info.raw{k};
     [records.weight]=deal(1);
     reduced=cce_reduce(model,{records},sampled_info.clusters,sampled_info.parameters);
     reduced.by_order(:,:,end)=sampled_info.raw{k}(end).value;
     prefixes=prefixes+sampled_info.ensemble.weights(k)*reduced.by_order;
+
 end
 result=test_close(result,'Sampled by-order means',sampled_info.reduction.by_order,prefixes,1e-12,1e-12,...
                   'Each displayed prefix must use the same sample averaging as the final result.');
@@ -177,5 +186,4 @@ fprintf('CCE density error %.3g; trace %.3g; Hermiticity %.3g; minimum eigenvalu
         max(physical_checks.hermiticity_error),min(physical_checks.minimum_eigenvalue));
 
 end
-
 

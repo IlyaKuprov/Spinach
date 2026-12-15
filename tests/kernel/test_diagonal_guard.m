@@ -100,6 +100,8 @@ for n=1:numel(isotopes)
     inter_damp.relaxation={'damp'}; inter_damp.damp_rate=5;
     formalisms={'sphten-liouv','zeeman-liouv'};
     for k=1:numel(formalisms)
+
+        % Construct the system in this formalism
         bas.formalism=formalisms{k};
         spin_system=test_spin_system(sys,inter_damp,bas);
         R=relaxation(spin_system); unit=unit_state(spin_system);
@@ -107,7 +109,9 @@ for n=1:numel(isotopes)
         R_ref=clean_up(spin_system,R_ref,spin_system.tols.rlx_zero);
         result=test_close(result,'full-retention damping',R,R_ref,1e-12,1e-12,...
                           'damp-only full retention preserves non-selective decay and the unit state');
+
     end
+
 end
 
 % Import an actual GISSMO subsystem with a one-hertz Lorentzian linewidth
@@ -136,7 +140,7 @@ for n=1:numel(formalisms)
     % Recover the linewidth from the actual transverse decay eigenvalue
     rho_p=state(spin_system,'L+','1H');
     rate=-real(rho_p'*R*rho_p)/(rho_p'*rho_p);
-    result=test_close(result,'GISSMO transverse decay',R*rho_p,-pi*rho_p,round_bound*norm(rho_p),1e-12,...
+    result=test_close(result,'GISSMO transverse decay',R*rho_p,-pi*rho_p,round_bound*norm(rho_p,2),1e-12,...
                       'the transverse signal decays as exp(-pi*FWHM*t)');
     result=test_close(result,'GISSMO linewidth in hertz',rate/pi,1,round_bound/pi,1e-12,...
                       'Lorentzian FWHM is the transverse decay rate divided by pi');
@@ -147,8 +151,8 @@ for n=1:numel(formalisms)
         result=test_close(result,'GISSMO spherical preservation',norm(R-R_diag,'fro'),0,0,0,...
                           'damping is added after retention, so the spherical result must not change');
     end
-end
 
 end
 
+end
 

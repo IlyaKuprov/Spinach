@@ -47,8 +47,9 @@ plot(sizes',means(:,1),'ro');
 plot(sizes',means(:,2),'bo');
 xlim([100 600]); box on; kgrid;
 set(gca,'xscale','log'); set(gca,'yscale','log');
-xlabel('number of points in each dimension');
-ylabel('3D FFT calculation time, seconds');
-legend({'CPU','GPU'},'Location','Best');
+kxlabel('number of points in each dimension');
+kylabel('3D FFT calculation time, seconds');
+klegend({'CPU','GPU'},'Location','Best');
 
 end
+

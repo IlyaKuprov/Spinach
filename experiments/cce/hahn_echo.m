@@ -57,6 +57,8 @@
 % remains time-by-detector, or column-vectorised observed density by time.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=hahn_echo.m>
 
 function [E,aux]=hahn_echo(spin_system,parameters,H,R,K)
 
@@ -899,7 +901,7 @@ if isfield(parameters,'refocusing')
             axis=double('xyz'==axis);
         end
         if ~isnumeric(axis)||~isreal(axis)||~isequal(size(axis),[1 3])||...
-           any(~isfinite(axis))||abs(norm(axis)-1)>3*eps||...
+           any(~isfinite(axis))||abs(norm(axis,2)-1)>3*eps||...
            ~isnumeric(pulse.angle)||~isreal(pulse.angle)||~isscalar(pulse.angle)||~isfinite(pulse.angle)
             error('hahn_echo:refocusing','Supply a unit Cartesian axis and finite real rotation angle.');
         end
@@ -937,5 +939,4 @@ if isfield(parameters,'refocusing')&&strcmp(parameters.cce.meanfield,'static')&&
     end
 end
 end
-
 

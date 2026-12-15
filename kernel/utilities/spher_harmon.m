@@ -26,7 +26,7 @@ function Y=spher_harmon(l,m,theta,phi)
 % Check consistency
 grumble(l,m,theta,phi);
 
-% Get Schmidt-normalized Legendres
+% Get Schmidt-normalised Legendres
 S=legendre(l,cos(theta),'sch');
 S=reshape(S,[l+1 numel(theta)]);
 S=squeeze(S(abs(m)+1,:));

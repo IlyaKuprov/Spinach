@@ -10,8 +10,7 @@
 
 function decoherence_diacetylene()
 
-% Read the spin system (coordinates, chemical shifts,
-% J-couplings and CSAs) from a vacuum DFT calculation
+% Read coordinates, shifts, J-couplings, and CSAs from vacuum DFT
 [sys,inter]=g2spinach(gparse('../standard_systems/diacetylene.log'),...
                       {'H','C'},[31.8 182.4],[]);
 
@@ -43,14 +42,12 @@ spin_system=basis(spin_system,bas);
 R=relaxation(spin_system);
 disp(' '); format('long');
 
-% List twenty smallest magnitude eigenvalues of the relaxation
-% superoperator (diagonal preconditioning is used)
+% List the 20 smallest relaxation eigenvalues using diagonal preconditioning
 disp('20 smallest eigenvalues of the relaxation superoperator:');
 disp(eigs(R-speye(size(R)),20,'SM')+1);
 
-% Compute the self-relaxation rate of the singlet state between the two
-% centre carbons (spins 1 and 2 in this case)
-S=singlet(spin_system,1,2); S=S/norm(S);
+% Compute the self-relaxation rate of the central carbon singlet (spins 1 and 2)
+S=singlet(spin_system,1,2); S=S/norm(S,2);
 disp('Self-relaxation rate of the two-carbon singlet:');
 disp(S'*R*S);
 

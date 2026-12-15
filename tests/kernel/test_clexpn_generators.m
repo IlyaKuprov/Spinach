@@ -37,7 +37,7 @@ model_p=cce_options(spin_system,p,@cce_compile,{'labframe'});
 model=cce_compile(spin_system,model_p,{'labframe'});
 [cluster,~]=cce_subsystem(model,model_p,[3 2],struct(),[]);
 [H,R,K,aux,cache]=cce_generators(cluster,p,[]);
-result=test_close(result,'Hilbert relaxation zero',norm(R)+norm(K),0,0,0,...
+result=test_close(result,'Hilbert relaxation zero',norm(R,2)+norm(K,2),0,0,0,...
                   'A coherent Hilbert generator has no dissipative contribution.');
 [H2,~,~,~,cache]=cce_generators(aux,p,cache);
 result=test_close(result,'Exact generator cache',H2,H,0,0,...
@@ -173,7 +173,7 @@ reversed=branches([2 1 3]);
 reversed{3}=swap*conj(branches{3})*swap;
 reversed_state=cce_evolution(cluster,reversed,detector,block,time,1,'final');
 expected=reshape(conj(cce_evolution(cluster,branches,detector,...
-                    reshape(reshape(block,db,db)',db^2,1),time,1,'final')),db,db).';
+                                    reshape(reshape(block,db,db)',db^2,1),time,1,'final')),db,db).';
 result=test_close(result,'Projected dissipator branch reversal',reversed_state,expected(:),2e-12,2e-13,...
                   'A coherence-adjoint transformation reverses both conditional branches.');
 
@@ -259,11 +259,14 @@ gap_config=struct('configuration_id',1,'state_id',1,'weight',1);
 gap_H=cell(1,2);
 gap_backends={'direct','stock'};
 for n=1:2
+
+    % Compare the gap calculation across generator backends
     gap_q=gap_p;
     gap_q.cce.backend=gap_backends{n};
     gap_q=cce_options(gap_system,gap_q,@free_evolution,'labframe');
     gap_cluster=cce_subsystem(cce_compile(gap_system,gap_q,'labframe'),gap_q,3,gap_config,[]);
     gap_H{n}=full(cce_generators(gap_cluster,gap_q,[]));
+
 end
 result=test_close(result,'Stock generator with a gap in physical IDs',gap_H{2},gap_H{1},...
                   1e-12*norm(gap_H{1},'fro'),1e-12,...
@@ -283,5 +286,4 @@ catch
 end
 
 end
-
 

@@ -20,7 +20,7 @@ function result=test_cwdm_filters()
 % Announce the algebraic target
 fprintf('TESTING: CWDM per-substance basis filters (T4)\n');
 result=new_test_result('kernel/cwdm_filters','CWDM basis filters',...
-                      'Local basis settings cannot change another substance.');
+                       'Local basis settings cannot change another substance.');
 
 % Omitted interactions retain the one-argument create contract
 sys=struct('magnet',0,'isotopes',{{'1H'}},'output','hush',...
@@ -63,6 +63,8 @@ settings={struct('projections',{{0,[],[]}}),...
           struct('sym_group',{{{'S2'},{},{}}},'sym_spins',{{{[1 2]},{},{}}},...
                  'sym_a1g_only',{{true,true,true}})};
 for n=1:numel(settings)
+
+    % Apply the current filter settings to the basis specification
     options=bas; fields=fieldnames(settings{n});
     for k=1:numel(fields)
         options.(fields{k})=settings{n}.(fields{k});
@@ -89,6 +91,7 @@ for n=1:numel(settings)
     result=test_true(result,['unit rows ' int2str(n)],...
                      all(cellfun(@(x)nnz(x(1,:))==0,actual.bas.basis)),...
                      'filters retain the unit as the first row of every block');
+
 end
 
 % Derive a proximity alias independently for heterogeneous substances
@@ -139,6 +142,8 @@ result=test_true(result,'IK-DNP vector',...
 bad={struct('approximation','none'),struct('approximation',{{'none'}}),...
      struct('approximation',{{'none','none'}},'manual',{{false(1,6),false(0,3)}})};
 for n=1:numel(bad)
+
+    % Check rejection of an invalid spherical tensor basis
     options=bad{n}; options.formalism='sphten-liouv'; rejected=false;
     try
         basis(reference,options);
@@ -148,6 +153,7 @@ for n=1:numel(bad)
     end
     result=test_true(result,['input rejection ' int2str(n)],rejected,...
                      'each setting has exactly one local entry per substance');
+
 end
 
 % Confirm that membership participates in the descriptor cache identity
@@ -161,6 +167,8 @@ result=test_true(result,'membership hash',...
 % Single-substance Zeeman symmetry retains its stock SALC dimensions
 sys=struct('magnet',0,'isotopes',{{'1H','1H'}}); inter=struct();
 for formalism={'zeeman-hilb','zeeman-wavef','zeeman-liouv'}
+
+    % Request the symmetry restriction in this formalism
     options=struct('formalism',formalism{1},'approximation',{{'none'}},...
                    'sym_group',{{{'S2'}}},'sym_spins',{{{[1 2]}}});
     actual=test_spin_system(sys,inter,options);
@@ -178,8 +186,8 @@ for formalism={'zeeman-hilb','zeeman-wavef','zeeman-liouv'}
                      'the SALC projector columns are orthonormal');
     result=test_true(result,['Zeeman labels ' formalism{1}],isempty(actual.bas.basis{1}),...
                      'temporary permutation labels do not change the compiled descriptor contract');
-end
 
 end
 
+end
 

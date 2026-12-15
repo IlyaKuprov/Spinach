@@ -69,6 +69,7 @@ parfor n=1:numel(subsystems)
     % Fourier transform
     spectrum=spectrum+fftshift(fft2(fid,parameters.zerofill(2),...
                                         parameters.zerofill(1)));
+
 end
 
 % Plotting

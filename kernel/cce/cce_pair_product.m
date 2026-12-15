@@ -22,6 +22,8 @@
 % H_±=[-(Dzz-2*J)*sigma_x ± delta_A*sigma_z]/4, up to identity.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_pair_product.m>
 
 function [echo,omitted]=cce_pair_product(xyz,axis,hf,dipolar,exchange,times,atol,bytes)
 
@@ -38,6 +40,8 @@ log_echo=zeros(1,numel(times));
 omitted=0;
 has_exchange=nnz(exchange)>0;
 for n=1:(n_spins-1)
+
+    % Process the remaining partners in memory-limited blocks
     for k=(n+1):block:n_spins
 
         % Compute only this row block of pair interactions
@@ -69,6 +73,7 @@ for n=1:(n_spins-1)
         end
 
     end
+
 end
 echo=exp(log_echo).';
 
@@ -82,7 +87,7 @@ if ~isnumeric(xyz)||~isreal(xyz)||~ismatrix(xyz)||size(xyz,2)~=3||...
     error('xyz must be an N-by-3 real array of finite distinct sites.');
 end
 if ~isnumeric(axis)||~isreal(axis)||~isequal(size(axis),[3 1])||...
-   ~(abs(norm(axis)-1)<=4*eps)
+   ~(abs(norm(axis,2)-1)<=4*eps)
     error('axis must be a three-element real unit column vector.');
 end
 if ~isnumeric(hf)||~isreal(hf)||~isequal(size(hf),[n_spins 1])||any(~isfinite(hf))
@@ -108,5 +113,4 @@ if bytes<32*(4+numel(times))
     error('cce_pair_product:memory','The memory budget cannot hold one pair trace.');
 end
 end
-
 

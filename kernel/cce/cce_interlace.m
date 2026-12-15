@@ -34,6 +34,8 @@
 % Reference: https://doi.org/10.1103/PhysRevB.86.035452
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_interlace.m>
 
 function raw=cce_interlace(spin_system,cluster,clusters,ensemble,pulse_sequence,parameters)
 
@@ -338,5 +340,4 @@ for j=1:numel(parameters.cce.bath_spins)
     end
 end
 end
-
 

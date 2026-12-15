@@ -175,17 +175,24 @@ soln_box=(X>(parameters.box_cent(1)-parameters.box_size(1)/2))&...
      
 % Confine the solution to the relevant layer
 if isfield(parameters,'confine')
+
+    % Initialise the exclusion and inclusion masks
     disp('Building the variational volume...');
     reject_region=false(size(soln_box));
     accept_region=false(size(soln_box));
-    parfor m=1:size(parameters.xyz_all,1)
-        distance=sqrt((X-parameters.xyz_all(m,1)).^2+...
-                      (Y-parameters.xyz_all(m,2)).^2+...
-                      (Z-parameters.xyz_all(m,3)).^2); %#ok<PFBNS>
+
+    % Accumulate the two distance masks over all atoms
+    parfor j=1:size(parameters.xyz_all,1)
+        distance=sqrt((X-parameters.xyz_all(j,1)).^2+...
+                      (Y-parameters.xyz_all(j,2)).^2+...
+                      (Z-parameters.xyz_all(j,3)).^2); %#ok<PFBNS>
         reject_region=reject_region|(distance<parameters.confine(1));
         accept_region=accept_region|(distance<parameters.confine(2));
     end
+
+    % Keep the shell inside the solution box
     soln_box=soln_box&(~reject_region)&accept_region;
+
 end
 
 % Pre-compute atom connectivity matrix
@@ -285,10 +292,16 @@ end
 
 % Move operators to the GPU
 if parameters.gpu
+
+    % Transfer the operators and measured shifts
     S=gpuArray(S); P=gpuArray(P); L=gpuArray(L);
     expt_pcs=gpuArray(parameters.expt_pcs);
+
 else
+
+    % Keep the measured shifts on the CPU
     expt_pcs=parameters.expt_pcs;
+
 end
               
     % Objective function
@@ -322,15 +335,23 @@ end
         
         % Compute contrast functional
         if parameters.sharpen>0
+
+            % Reject a vanishing density before scaling
             if ~any(den)
                 error('density is identically zero, the contrast functional is undefined.');
             end
+
+            % Evaluate the penalty relative to half the peak density
             pivot=max(abs(den))/2; pden=den/pivot;
             reg_a=contrast_scaling*parameters.sharpen*...
                   sum((pden.^2).*exp(-pden.^2));
             err=err+reg_a; clear('pden');
+
         else
+
+            % Omit the contrast penalty
             reg_a=0;
+
         end
         
         % Compute Tikhonov functional
@@ -343,7 +364,7 @@ end
         end
         
         % Compute error gradient
-        if nargout > 1
+        if nargout>1
             
             % Fourier transform the density variation
             fftn_dx=fftn(reshape(P.'*(theo_pcs-expt_pcs),[npoints npoints npoints]));
@@ -353,14 +374,21 @@ end
             
             % Add contrast gradient, including the pivot dependence on the density (shared by tied maxima)
             if parameters.sharpen>0
+
+                % Check that the density defines a non-zero pivot
                 if ~any(den)
                     error('density is identically zero, the contrast functional is undefined.');
                 end
+
+                % Differentiate the contrast at fixed pivot
                 pivot=max(abs(den))/2; pden=den/pivot; tied=find(abs(den)==2*pivot);
                 grad_cont=2*contrast_scaling*parameters.sharpen*...
                             exp(-pden.^2).*pden.*(1-pden.^2)/pivot;
+
+                % Share the pivot correction between tied maxima
                 grad_cont(tied)=grad_cont(tied)-sign(den(tied))*(pden.'*grad_cont)/(2*numel(tied));
                 grad_err=grad_err+grad_cont; clear('grad_cont','pden');
+
             end
             
             % Add Tikhonov gradient
@@ -377,16 +405,19 @@ end
                         
         end
         
-        % Compute the normalization integral
+        % Compute the normalisation integral
         normint=(1/probdens_scaling)*(ranges(2)-ranges(1))*...
                                      (ranges(4)-ranges(3))*...
                                      (ranges(6)-ranges(5))*sum(den)/npoints^3;
                  
         % Return the outputs to the CPU
         if parameters.gpu
+
+            % Gather the density, shifts, and penalty terms
             err=gather(err); normint=gather(normint); den=gather(den);
             theo_pcs=gather(theo_pcs); expt_pcs=gather(expt_pcs);
             reg_a=gather(reg_a); reg_b=gather(reg_b); err_ls=gather(err_ls);
+
         end
         
         % Get box corners
@@ -409,7 +440,10 @@ end
                   [a(6) a(5) a(5) a(6) a(6) a(6) a(5) a(5) a(5) a(5) a(5) a(6) a(6) a(5) a(6) a(6)],'r-');
         end
         if ismember('molecule',parameters.plot)
+
+            % Overlay the molecular structure
             set(groot,'CurrentFigure',1); hold on; molplot(parameters.xyz_all,conmatrix); kgrid; hold off;
+
         end
         if ismember('tightzoom',parameters.plot)
             axis([min([parameters.xyz_all(:,1); a(1)]) max([parameters.xyz_all(:,1); a(2)])...
@@ -417,8 +451,12 @@ end
                   min([parameters.xyz_all(:,3); a(5)]) max([parameters.xyz_all(:,3); a(6)])]);
         end
         if ismember('diagnostics',parameters.plot)
+
+            % Compare calculated shifts with experiment
             set(groot,'CurrentFigure',2); clf; hold on; plot(expt_pcs,theo_pcs,'ro');
             plot([min(expt_pcs) max(expt_pcs)],[min(expt_pcs) max(expt_pcs)],'b-');
+
+            % Display the density integral and penalty terms
             annotation('textbox',[0.15 0.7 0.2 0.2],...
                        'String',{['Density integral: '  num2str(normint)],...
                                  ['Least sq. penalty: ' num2str(err_ls)],...
@@ -426,6 +464,7 @@ end
                                  ['Tikhonov penalty: '  num2str(reg_b)],...
                                  ['Total penalty: '     num2str(err)]},'FitBoxToText','on');
             kxlabel('Experimental PCS, ppm'); kylabel('Predicted PCS, ppm'); kgrid; box on;
+
         end
         drawnow();
               
@@ -460,18 +499,25 @@ end
             
             % Add contrast Hessian, including the pivot dependence on the density (shared by tied maxima)
             if parameters.sharpen>0
+
+                % Check that the density defines a non-zero pivot
                 if ~any(den_x)
                     error('density is identically zero, the contrast functional is undefined.');
                 end
+
+                % Apply the fixed-pivot Hessian to the trial vector
                 pivot=max(abs(den_x))/2; pden_x=den_x/pivot; tied=find(abs(den_x)==2*pivot); m=numel(tied);
                 hess_cont=2*contrast_scaling*parameters.sharpen*(1/pivot^2)*...
                             exp(-pden_x.^2).*(1-5*pden_x.^2+2*pden_x.^4).*den_v;
+
+                % Include the pivot variation at all tied maxima
                 C=contrast_scaling*parameters.sharpen; s=sign(den_x(tied)); a=(s.'*den_v(tied))/(2*m);
                 fp=2*exp(-pden_x.^2).*pden_x.*(1-pden_x.^2); fpp=2*exp(-pden_x.^2).*(1-5*pden_x.^2+2*pden_x.^4);
                 grad_x=C*fp/pivot; grad_x(tied)=grad_x(tied)-s*(pden_x.'*grad_x)/(2*m);
                 hess_cont=hess_cont-(a/pivot)*(C*fpp.*pden_x/pivot+grad_x);
                 hess_cont(tied)=hess_cont(tied)-s*C*sum((fpp.*pden_x+fp).*(den_v-pden_x*a))/(2*m*pivot^2);
                 y(:,n)=y(:,n)+hess_cont;
+
             end
             
             % Add Tikhonov Hessian
@@ -514,7 +560,7 @@ switch parameters.equation
         
 end
                  
-% Run the error minimization
+% Run the error minimisation
 answer=fmincon(@myobj,guess,[],[],[],[],lower_bound,upper_bound,[],options);
 
 % Embed the active region

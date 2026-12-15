@@ -79,8 +79,13 @@ frame_111=[-1/sqrt(2) -1/sqrt(6) 1/sqrt(3);...
             1/sqrt(2) -1/sqrt(6) 1/sqrt(3);...
             0          2/sqrt(6)  1/sqrt(3)];
 nuclei={}; zfs=[];
+
+% Select the nickel centre
 switch centre
+
     case 'w8'
+
+        % Set the W8 electron and nickel isotope
         electron='E4';
         gmat=eye(3)*2.032;
         nickel=parameters.nickel;
@@ -89,6 +94,8 @@ switch centre
         elseif ~strcmp(nickel,'none')
             nuclei{end+1}=struct('iso',nickel);
         end
+
+        % Add the requested nearest-neighbour carbons
         if parameters.n_13c>0
 
             % Nearest-neighbour bond directions of the Td centre
@@ -104,8 +111,12 @@ switch centre
                 hfc_mat=rot_mat*diag([0.340 0.340 1.339]*hz_per_mt)*rot_mat';
                 nuclei{nuc_idx+n}=struct('iso','13C','A',hfc_mat);
             end
+
         end
+
     case {'ne1','ne2','ne3','ne5','ne8'}
+
+        % Set the electron spin for NE centres with nitrogen neighbours
         electron='E';
 
         % Get tabulated NE centre parameters
@@ -125,6 +136,8 @@ switch centre
             case 'ne8'
                 gvals=[2.0439 2.1722 2.0476]; alpha=27.5;
                 avalues=[1.14 0.78 0.75;1.14 0.78 0.75;1.14 0.78 0.75;1.14 0.78 0.75];
+            otherwise
+                error('unknown nickel centre.');
         end
 
         % Build the Nadolinny table frame
@@ -135,15 +148,23 @@ switch centre
         zaxis=cross(xaxis,yaxis);
         frame=diamond_frame_xyz(xaxis,yaxis,zaxis);
         gmat=((frame)*diag(gvals)*(frame)');
+
+        % Rotate the nitrogen hyperfine tensors
         nuclei=cell(1,size(avalues,1));
         for n=1:size(avalues,1)
             nuclei{n}=struct('iso','14N','A',((frame)*diag(avalues(n,:)*hz_per_mt)*(frame)'));
         end
+
     case 'ne4'
+
+        % Use the trigonal frame for NE4
         electron='E';
         frame=frame_111;
         gmat=((frame)*diag([2.0988 2.0988 2.0227])*(frame)');
+
     case {'ab1','ab2','ab3','ab4'}
+
+        % Set the electron spin for AB1 to AB4
         electron='E';
 
         % Get tabulated AB centre parameters
@@ -156,20 +177,34 @@ switch centre
                 frame=diamond_frame_xyz([1 0 0],[0 1 1],[0 -1 1]); gvals=[2.1105 2.0663 2.0181];
             case 'ab4'
                 frame=diamond_frame_xyz([1 0 0],[0 1 1],[0 -1 1]); gvals=[2.0220 2.0094 2.0084];
+            otherwise
+                error('unknown nickel centre.');
         end
+
+        % Rotate the g-tensor into the crystal frame
         gmat=((frame)*diag(gvals)*(frame)');
+
     case 'ab5'
+
+        % Set the AB5 g-tensor and zero-field splitting
         electron='E3';
         frame=frame_111;
         gmat=((frame)*diag([2.022 2.022 2.037])*(frame)');
         zfs=frame*zfs2mat(1.132*hz_per_t,0,0,0,0)*frame';
+
     case {'nol1','nirim5'}
+
+        % Set the NOL1 and NIRIM5 g-tensor and zero-field splitting
         electron='E3';
         frame=frame_111;
         gmat=((frame)*diag([2.002 2.002 2.0235])*(frame)');
         zfs=frame*zfs2mat(-6.10*hz_per_t,0,0,0,0)*frame';
+
     otherwise
+
+        % Reject unknown nickel centres
         error('unknown nickel centre.');
+
 end
 
 % Build the Spinach structures

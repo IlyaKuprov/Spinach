@@ -507,6 +507,7 @@ if ismember('SRSK',spin_system.rlx.theories)
             end
             
         end 
+
     end
     
     % Clone the spin system structure
@@ -765,7 +766,7 @@ switch spin_system.rlx.equilibrium
         % Inform the user
         report(spin_system,'thermalisation method: DiBari-Levitt');
         
-        % Use DiBari-Levitt thermalization
+        % Use DiBari-Levitt thermalisation
         if exist('euler_angles','var')
             
             % Get the left side Hamiltonian product superoperator
@@ -937,5 +938,4 @@ end
 % it at all.
 %
 % Friedrich Nietzsche
-
 

@@ -66,11 +66,18 @@ disp(['off-shell NZ vs Redfield, whole superoperator: ' ...
 % Off-shell difference is first order in omega*tau_c
 tau_grid=[2.5e-12 5e-12 10e-12 20e-12]; rel_diff=zeros(1,4);
 for n=1:4
+
+    % Redfield relaxation at the current correlation time
     inter_a=inter_rf; inter_a.tau_c={tau_grid(n)};
     R_a=full(relaxation(basis(create(sys,inter_a),bas)));
+
+    % Off-shell NZ relaxation at the same correlation time
     inter_b=inter_off; inter_b.tau_c={tau_grid(n)};
     R_b=full(relaxation(basis(create(sys,inter_b),bas)));
+
+    % Relative difference in the matrix one-norm
     rel_diff(n)=norm(R_b-R_a,1)/norm(R_a,1);
+
 end
 disp('off-shell NZ vs Redfield difference against tau_c:');
 disp([tau_grid; rel_diff]);
@@ -78,9 +85,12 @@ disp([tau_grid; rel_diff]);
 % Lifetime shift suppresses relaxation rates
 shift_grid=[0 1e9 1e10 1e11]; max_rates=zeros(1,4);
 for n=1:4
+
+    % Off-shell NZ relaxation at the current lifetime shift
     inter_c=inter_off; inter_c.nz_shift=shift_grid(n);
     R_c=full(relaxation(basis(create(sys,inter_c),bas)));
     max_rates(n)=max(abs(diag(R_c)));
+
 end
 disp('largest relaxation rate against the lifetime shift, Hz:');
 disp([shift_grid; max_rates]);

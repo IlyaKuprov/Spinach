@@ -4,7 +4,7 @@
 % range of pulse powers emulating B1 inhomogeneity and a range
 % of offsets to account for imperfect transmitter placement.
 %
-% The waveform is optimized with LBFGS-GRAPE algorithm with po-
+% The waveform is optimised with LBFGS-GRAPE algorithm with po-
 % int-by-point variation and a penalty on the pulse amplitude.
 %
 %         http://dx.doi.org/10.1016/j.jmr.2011.07.023

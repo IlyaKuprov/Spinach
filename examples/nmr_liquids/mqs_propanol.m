@@ -88,7 +88,7 @@ for n=1:numel(tau_max)
     spectrum=fftshift(fft2(fid,parameters.zerofill(2),...
                                parameters.zerofill(1)));
                         
-    % Get subplots for differnt tau values         
+    % Get subplots for different tau values
     subplot(1,3,n); 
     plot_2d(spin_system,abs(spectrum),parameters,20,...
             [0.02 0.2 0.02 0.2],2,256,6,'both'); 

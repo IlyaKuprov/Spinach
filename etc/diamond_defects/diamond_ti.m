@@ -50,19 +50,31 @@ electron='E'; nuclei={};
 
 % Select centre-specific magnetic parameters
 switch centre
+
     case 'n3'
+
+        % N3 principal values and frame angles
         gvals=[2.0022 2.0025 2.0020];
         An=[0.11 0.15 0.11];
         Ati=[0.28 0.40 0.28];
         g_alpha=32; A_alpha=26;
+
     case 'ok1'
+
+        % OK1 principal values and frame angles
         gvals=[2.0031 2.0019 2.0025];
         An=[0.55 0.77 0.54];
         Ati=[0.06 0.06 0.06];
         g_alpha=40; A_alpha=20;
+
     otherwise
+
+        % Reject unknown titanium centres
         error('unknown titanium centre.');
+
 end
+
+% Construct the principal frames and rotate the g-tensor
 gframe=diamond_frame_alpha(g_alpha);
 aframe=diamond_frame_alpha(A_alpha);
 gmat=((gframe)*diag(gvals)*(gframe)');

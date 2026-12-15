@@ -64,7 +64,9 @@ LyC=operator(spin_system,'Ly','13C');
 
 % Generate a distribution in J-couplings
 J=linspace(13,16,11); D=cell(numel(J),1);
-for m=1:numel(D) % Build drift Hamiltonians
+
+% Build drift Hamiltonians
+for m=1:numel(D)
     spin_system.inter.coupling.matrix(1,:)={1,2,2*pi*J(m)*eye(3)};
     D{m}{1}=hamiltonian(assume(spin_system,'nmr'));
 end
@@ -107,5 +109,4 @@ report(spin_system,['TT->SS: Re[<target|rho(T)>] = ' num2str(fidelity_a)]);
 report(spin_system,['TS->ST: Re[<target|rho(T)>] = ' num2str(fidelity_b)]);
 
 end
-
 

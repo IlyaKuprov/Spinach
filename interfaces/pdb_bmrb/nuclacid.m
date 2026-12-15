@@ -182,16 +182,28 @@ end
 % Deuterate the atoms from the list supplied
 disp(' '); disp('############# SUMMARY OF ISOTOPE REASSIGNMENTS ###############');
 for n=1:numel(sys.labels)
+
+    % Select atoms by residue and atom identifier
     if ismember([pdb_res_typ{n} ':' pdb_atom_id{n}],options.deut_list)
+
+        % Check the isotope before substitution
         if ~strcmp(sys.isotopes{n},'1H')
+
+            % Reject non-protons
             error('the particle you are trying to deuterate is not a proton.');
+
         else
+
+            % Substitute deuterium and rescale both coupling indices
             sys.isotopes{n}='2H';
             disp(['Isotope type for ' sys.labels{n} ' changed to deuterium, J-coupling guess modified accordingly.']);
             inter.coupling.scalar(n,:)=inter.coupling.scalar(n,:)*(spin('2H')/spin('1H'));
             inter.coupling.scalar(:,n)=inter.coupling.scalar(:,n)*(spin('2H')/spin('1H'));
+
         end
+
     end
+
 end
 
 end

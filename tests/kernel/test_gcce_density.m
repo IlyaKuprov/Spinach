@@ -46,10 +46,13 @@ trace_error=zeros(numel(p.times),1);
 hermiticity_error=trace_error;
 minimum_eigenvalue=trace_error;
 for k=1:numel(p.times)
+
+    % Measure the trace and Hermiticity errors at each time
     rho=density(:,:,k);
     trace_error(k)=abs(trace(rho)-1);
     hermiticity_error(k)=norm(rho-rho','fro');
     minimum_eigenvalue(k)=min(eig((rho+rho')/2));
+
 end
 result=test_true(result,'full-order bypass finite',all(actual_diagnostics.reduction.valid,'all'),...
                  'Exact reduced density does not require a baseline division.');
@@ -144,7 +147,7 @@ after=rng;
 result=test_true(result,'global RNG unchanged',isequal(before,after),...
                  'Sampling owns counter-based Threefry substreams.');
 result=test_true(result,'fixed probability state',all(cellfun(@(rho)isequal(rho,diag([1 0])),...
-                     [ensemble.ensemble.spin_config.bath_rho])),...
+                                                              [ensemble.ensemble.spin_config.bath_rho])),...
                  'Probability-one states are not resampled into forbidden levels.');
 result=test_true(result,'reproducible assignments',isequal(ensemble.ensemble.spin_config,again.ensemble.spin_config),...
                  'Explicit state IDs determine the stream independently of workers.');
@@ -192,6 +195,7 @@ result=test_true(result,'sample errors finite',all(isfinite(after_diagnostics.re
 
 % Distinguish selective selected two-level transition pulses from full spin-one rotations
 
+% Replace bath sampling with a transition-selected echo
 echo=rmfield(sample,{'bath_samples','bath_seed','bath_probs'});
 echo.transition=struct('spins',1,'alpha',[1;0],'beta',[0;1]);
 [observed,echo_diagnostics]=clexpn(spin_system,@hahn_echo,echo,'labframe');
@@ -203,6 +207,8 @@ initial=kron(echo.rho0,eye(2)/2);
 pulse=kron(-1i*[0 1;1 0],eye(2));
 reference=zeros(size(observed));
 for k=1:numel(echo.times)
+
+    % Propagate through the two halves of the echo
     U=expm(-1i*H*echo.times(k)/2);
     if echo.times(k)>0
         U=U*pulse*U;
@@ -215,6 +221,7 @@ for k=1:numel(echo.times)
         end
     end
     reference(k,:)=reduced(:).';
+
 end
 result=test_close(result,'explicit pulse timestamps',observed,reference,1e-12,1e-12,...
                   'Independent propagation places the pulse at half the total elapsed time.');
@@ -225,6 +232,7 @@ result=test_true(result,'spin-one selective distinction',...
                  norm(expm(-1i*pi*sx)-expm(-1i*pi*(a*b'+b*a')/2),'fro')>1,...
                  'A full physical spin-one pi rotation is not a selective transition pulse.');
 
+% Collect the largest density matrix errors
 metrics.trace_error=max(trace_error);
 metrics.hermiticity_error=max(hermiticity_error);
 metrics.minimum_eigenvalue=min(minimum_eigenvalue);
@@ -234,5 +242,4 @@ metrics.masked_elements=nnz(~ratio_reduced.valid);
 disp(metrics);
 
 end
-
 

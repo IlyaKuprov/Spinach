@@ -56,7 +56,7 @@ Z=parameters.hzeeman; H=H-Z;
 S=singlet(spin_system,parameters.electrons(1),...
                       parameters.electrons(2));
 
-% Localize input arrays
+% Localise input arrays
 rates=parameters.rates; fields=parameters.fields;
 
 % Preallocate result arrays
@@ -90,7 +90,7 @@ switch spin_system.bas.formalism
         
     case {'zeeman-hilb'}
         
-        % Normalize the singlet
+        % Normalise the singlet
         S=S/norm(S,'fro');
         
         % Get the unit operator

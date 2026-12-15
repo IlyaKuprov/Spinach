@@ -48,12 +48,15 @@ result=test_true(result,'second order off by default',...
 % Compare manifold Hamiltonians against explicit full-Hilbert projections
 [H,meta]=cce_hamiltonian(model,model_p,2,struct());
 for name={'alpha','beta'}
+
+    % Embed the chosen manifold and project the full operator
     manifold=manifolds.(name{1});
     embedding=kron(manifold.vector,eye(2));
     projected=embedding'*H*embedding;
     reference=manifold.energy*eye(2)+coupling*manifold.expectations(1)*[0 1;1 0]/2;
     result=test_close(result,[name{1} ' projected projection'],...
                       projected,reference,meta.roundoff_bound,0,'Independent dense product-space projection.');
+
 end
 
 % Enable an observed-gap expansion and compare against the exact coupled spectrum
@@ -187,7 +190,7 @@ for backend={'direct','stock'}
     % Check the complex response before the plotted real part or magnitude
     p.cce.backend=backend{1};
     [actual,details]=clexpn(system,@hahn_echo,p,'labframe');
-    bound=norm(details.raw{1}(2).abs_error_bound)+numel(reference)*eps;
+    bound=norm(details.raw{1}(2).abs_error_bound,2)+numel(reference)*eps;
     result=test_close(result,['conditional Hahn ' backend{1}],actual,reference,bound,0,...
                       'The isolated register phase cancels but both bath terms remain.');
 
@@ -205,5 +208,4 @@ result=test_true(result,'conditional Hahn rejects off-centre refocusing',rejecte
                  'The approximation is restricted to the ideal midpoint pulse.');
 
 end
-
 

@@ -45,8 +45,8 @@ for k=1:2
     plus=points(2,:)-guess;
     minus=points(3,:)-guess;
     assert(nnz(plus)==max(1,round(0.2*nnz(~control.freeze))));
-    assert(norm(plus+minus,Inf)<2*eps);
-    assert(abs(norm(plus)-control.hades_sigma)<20*eps);
+    assert(norm(plus+minus,inf)<2*eps);
+    assert(abs(norm(plus,2)-control.hades_sigma)<20*eps);
     supports(k,:)=(plus~=0);
     assert(diff(sort(abs(plus(plus~=0))))>2*eps,'probe components have equal magnitudes.');
 
@@ -56,6 +56,7 @@ assert(~isequal(supports(1,:),supports(2,:)),'seeded probes used identical suppo
     % Count calls and retain every coordinate including the nonzero pins
     function [traj,fid]=objective(point,~)
 
+        % Retain the complete waveform for each evaluation
         calls=calls+1;
         points(calls,:)=point;
         traj=point;
@@ -64,5 +65,4 @@ assert(~isequal(supports(1,:),supports(2,:)),'seeded probes used identical suppo
     end
 
 end
-
 

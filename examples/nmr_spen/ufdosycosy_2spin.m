@@ -78,7 +78,7 @@ parameters.dscale=1e-10;  % diffusion coefficient scale
 parameters.fovmin=-0.0041;
 parameters.fovmax=+0.0041;
 
-% Window multiplication and apodization 
+% Window multiplication and apodisation
 parameters.apodize='hamming';
 parameters.window='sine';
 

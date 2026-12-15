@@ -127,8 +127,8 @@ hold on; plot(axis_theo_c,spec_theo_c,'b-'); hold off; xlim tight;
 kgrid; kxlabel('Chemical shift, Hz'); drawnow;
 
 % Error functional
-err=norm(spec_expt_h-spec_theo_h)^2+...
-    norm(spec_expt_c-spec_theo_c)^2;
+err=norm(spec_expt_h-spec_theo_h,2)^2+...
+    norm(spec_expt_c-spec_theo_c,2)^2;
 
 end
 

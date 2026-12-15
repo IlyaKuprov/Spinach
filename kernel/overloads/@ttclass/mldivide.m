@@ -21,6 +21,7 @@
 
 function x=mldivide(A,y)
 
+% Solve the system in tensor train format
 if isa(A,'ttclass')&&isa(y,'ttclass')
     
     % Shrink the operands

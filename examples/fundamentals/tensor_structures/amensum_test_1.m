@@ -101,6 +101,7 @@ fprintf('amensum_test_1: all tests passed.\n');
 
 end
 
+% Build the tensor train and its dense reference sum
 function [x_obj,dense_sum,norm_sum]=build_case(dims,nterms,seed)
 
 % Reset the random number generator for this case

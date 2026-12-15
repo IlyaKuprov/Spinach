@@ -76,7 +76,7 @@
 %  This function returns whatever the pulse sequence returns.
 %
 % Note: the direct product order is Z(x)Y(x)X(x)Spin, this cor-
-%       responds to a column-wise vectorization of a 3D array
+%       responds to a column-wise vectorisation of a 3D array
 %       with dimensions ordered as [X Y Z].
 %
 % State-dependent reaction records require a custom pulse sequence using
@@ -132,6 +132,7 @@ for n=1:numel(parameters.rlx_ph)
     polyadic_cores{n}{2}=parameters.rlx_op{n};
 end
 
+% Assemble the relaxation operator from the phantom cores
 R=polyadic(polyadic_cores);
 
 % Decide the initial state
@@ -182,9 +183,12 @@ F=v2fplanck(spin_system,parameters);
 
 % Inflate polyadic objects
 if ~ismember('polyadic',spin_system.sys.enable)
+
+    % Convert the operators to explicit complex matrices
     H=complex(inflate(H)); R=complex(inflate(R)); 
     K=complex(inflate(K)); G=complex(inflate(G)); 
     F=complex(inflate(F));
+
 end
 
 % Call the pulse sequence
@@ -194,8 +198,6 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,parameters)
-
-% Enforce relaxation phantom specification
 if (~isfield(parameters,'rlx_ph'))||(~isfield(parameters,'rlx_op'))
     error('relaxation phantom must be provided in parameters.rlx_ph and parameters.rlx_op');
 end
@@ -205,11 +207,7 @@ end
 if numel(parameters.rlx_ph)~=numel(parameters.rlx_op)
     error('parameters.rlx_ph and parameters.rlx_op must have the same number of elements.');
 end
-
-% Second dimension has one element if the sample is one-dimensional
 if isscalar(parameters.npts), parameters.npts=[parameters.npts 1]; end
-
-% If initial state is not provided, enforce building blocks
 if ~isfield(parameters,'rho0')
     if (~isfield(parameters,'rho0_ph'))||(~isfield(parameters,'rho0_st'))
         error('initial state phantom must be provided in parameters.rho0_ph and parameters.rho0_st');
@@ -236,8 +234,6 @@ if ~isfield(parameters,'rho0')
         end
     end
 end
-
-% If coil state is not provided, enforce building blocks
 if ~isfield(parameters,'coil')
     if (~isfield(parameters,'coil_ph'))||(~isfield(parameters,'coil_st'))
         error('detection state phantom must be provided in parameters.coil_ph and parameters.coil_st');
@@ -264,26 +260,19 @@ if ~isfield(parameters,'coil')
         end
     end
 end
-
-% Enforce phantom digitisation consistency
 for n=1:numel(parameters.rlx_ph)
     if ~all(size(parameters.rlx_ph{n})==parameters.npts)
         error('the size of all relaxation phantoms must match parameters.npts');
     end
 end
-
-% Make sure pixel counts are integers
 if isfield(parameters,'image_size')&&(~all(mod(parameters.image_size,2)))
     error('all elements of parameters.image_size must be odd integers.');
 end
-
-% Enforce no irrep mathematics
 if any(arrayfun(@(x)numel(x.irr_projectors)~=1||...
                    ~isequal(x.irr_projectors{1},speye(size(x.irr_projectors{1},1))),...
                    spin_system.bas.sym_fact))
     error('symmetry treatment is not supported in imaging simulations.');
 end
-
 end
 
 % You have my sympathies with rotations theory - this is one of the 
@@ -296,5 +285,4 @@ end
 % asked me what they were discussing. I said, "religion".
 %
 % IK's email to Fred Mentink-Vigier, 2014
-
 

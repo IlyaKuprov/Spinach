@@ -1,4 +1,4 @@
-% HMBC of cyprinol with natrual abundance of 13C isotope.
+% HMBC of cyprinol with natural abundance of 13C isotope.
 %
 % Calculation time: seconds
 %

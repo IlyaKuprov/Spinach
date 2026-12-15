@@ -14,7 +14,7 @@ sys.magnet=14.1;
 sys.isotopes={'1H','1H','1H'};
 inter.zeeman.scalar={1.0,2.0,3.0};
 
-% Randomly rotated set of coordinates
+% Set of coordinates rotated through fixed angles
 R=euler2dcm([pi/3 pi/4 pi/5]);
 inter.coordinates={[-0.2230    0.7893   -0.5721]*R
                    [-0.6752   -0.3561    0.6460]*R

@@ -102,7 +102,11 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')
     % Stretch each state-like parameter within each substance
     fields={'rho0','coil','screen'};
     for n=1:numel(fields)
+
+        % Process only state fields present in the parameters
         if isfield(parameters,fields{n})
+
+            % Convert the supplied states one substance at a time
             states=parameters.(fields{n});
             blocks=cell(spin_system.bas.nsubst,1);
             for k=1:spin_system.bas.nsubst
@@ -111,7 +115,9 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')
                 blocks{k}=reshape(states(idx,cols),dims(k)^2,[]);
             end
             parameters.(fields{n})=vertcat(blocks{:});
+
         end
+
     end
 
     % Convert operator-like parameters within each substance
@@ -144,6 +150,8 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')
 
         % Loop over ordered pairs of Hilbert space irreps
         for n=1:n_irreps
+
+            % Pair the current irrep with each partner
             for k=1:n_irreps
 
                 % Build the irrep pair projector and dimension
@@ -161,6 +169,7 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')
                 end
 
             end
+
         end
 
         % Write the Liouville space irreps
@@ -176,6 +185,8 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')
 
     % Project the unit state out of the relaxation superoperator
     if ~isempty(R)
+
+        % Assemble the vectorised identity for each substance
         units=cell(spin_system.bas.nsubst,1);
         for n=1:spin_system.bas.nsubst
             unit=speye(dims(n)); units{n}=unit(:)/sqrt(dims(n));
@@ -183,6 +194,7 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')
         U=blkdiag(units{:});
         R=R-U*(U'*R)-(R*U)*U'+U*(U'*R*U)*U';
         report(spin_system,'unit state exempted from the projected relaxation superoperator.');
+
     end
 
 end

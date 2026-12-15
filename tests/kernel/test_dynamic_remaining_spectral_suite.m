@@ -181,7 +181,7 @@ spin_system.comp.isotopes={'1H','1H'};
 spin_system.chem.parts={[1 2]};
 spin_system.inter.zeeman.matrix={zeros(3);zeros(3)};
 spin_system.inter.giant.coeff=cell(2,1);
-spin_system.inter.coupling.matrix=cell(2,2);
+spin_system.inter.coupling.matrix=cell(0,3);
 spin_system.bas.basis={[0 0;1 0;0 1;1 1]};
 bas.sym_group={'S2'};
 bas.sym_spins={[1 2]};
@@ -200,9 +200,7 @@ result=test_close(result,'symmetry irrep dimension',spin_system.bas.sym_fact.irr
 
 end
 
-
-
-
+% Create a proton system at the requested field
 function spin_system=local_created_system(formalism,magnet)
 
 % Build a quiet one-proton Spinach object in the requested formalism
@@ -218,7 +216,7 @@ spin_system=test_spin_system(sys,inter,bas);
 
 end
 
-
+% Supply a minimal descriptor for spectral calculations
 function spin_system=local_minimal_system(formalism,dim)
 
 % Create a quiet minimal descriptor for matrix-only helper calls
@@ -239,7 +237,7 @@ spin_system.tols.small_matrix=10;
 
 end
 
-
+% Construct the rank-one rotational basis components
 function Q=local_tiny_rank_one(dim)
 
 % Create a rank-one rotational-basis cell that evaluates to a tiny zero surrogate
@@ -249,7 +247,7 @@ Q{1}{2,2}=sparse(1,1,realmin,dim,dim);
 
 end
 
-
+% Provide workers for the parallel calculations
 function local_ensure_pool()
 
 % Start a one-worker process pool for compact parfor utilities
@@ -259,5 +257,4 @@ if isempty(current_pool)
 end
 
 end
-
 

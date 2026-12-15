@@ -6,7 +6,7 @@
 %           http://dx.doi.org/10.1016/j.jmr.2010.12.004
 %
 % with the difference that the numerical quadrature method propo-
-% sed there has been superceded by the much faster auxiliary mat-
+% sed there has been superseded by the much faster auxiliary mat-
 % rix method described in:
 %
 %                http://dx.doi.org/10.1063/1.4928978
@@ -23,6 +23,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 %
+% #NHEAD #NGRUM
 % <https://spindynamics.org/wiki/index.php?title=redfield_integral_serial.m>
 
 % Sum over spherical ranks
@@ -91,14 +92,23 @@ for n=1:numel(Q)
                                         R=R+R_int;
                                             
                                     end
+
                                 end
+
                             end
+
                         end
+
                     end
+
                 end
+
             end
+
         end
+
     end
+
 end
     
 % Deallocate variables
@@ -111,6 +121,4 @@ report(spin_system,'relaxation integral evaluation done.');
 % you would know how to answer.
 %
 % Maxim Gorky
-
-% #NHEAD #NGRUM
 

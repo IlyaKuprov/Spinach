@@ -18,7 +18,7 @@ It then performs the following checks, each appended to the result with explanat
 - **Correlation functions**: builds a Redfield-ready system with `sys_r.disable={'hygiene','asyredf'}`, `inter_r.relaxation={'redfield'}`, `tau_c={1e-9}`, `rlx_keep='labframe'`, `rlx_dfs='ignore'`. Calls `corrfun(spin_r,2,3,2,3,2)` and verifies the isotropic rank-two Wigner autocorrelation weight is `1/5`, the rate is `-1e9` (i.e. `-1/tau_c`), and the species state count is 3.
 - **Axial rotational diffusion**: sets `spin_r.rlx.tau_c={[2e-9 5e-9]}` and verifies the diagonal weight remains `1/5` and the rate matches `-(6*D_eq+(2-2+1)^2*(D_ax-D_eq))` with `D_ax=1/(6*2e-9)` and `D_eq=1/(6*5e-9)` (rate tolerance 1e-6).
 - **Rhombic rotational diffusion**: sets `spin_r.rlx.tau_c={[1e-9 2e-9 3e-9]}`, calls `corrfun(spin_r,2,3,3,3,3)`, and verifies the five analytical rank-two rates `-( [4*Dxx+Dyy+Dzz, Dxx+4*Dyy+Dzz, Dxx+Dyy+4*Dzz, 2*Dxx+2*Dyy+2*Dzz-2*delta, 2*Dxx+2*Dyy+2*Dzz+2*delta] )` where `Dxx=1/(6e-9)`, `Dyy=1/(12e-9)`, `Dzz=1/(18e-9)` and `delta=sqrt(Dxx^2+Dyy^2+Dzz^2-Dxx*Dyy-Dxx*Dzz-Dyy*Dzz)` (rate tolerance 1e-6).
-- **Serial Redfield include**: sets `inter_r.zeeman.matrix={diag([1 2 -3])}` for an anisotropic one-spin system, calls `relaxation`, and verifies the resulting matrix is nonzero and preserves the thermodynamic unit state (tolerances 1e-12).
+- **Serial Redfield include**: sets `inter_r.zeeman.matrix={diag([1 2 -3])}` for an anisotropic one-spin system, calls `relaxation`, and verifies the resulting matrix is nonzero and preserves the thermodynamic unit state (tolerances 1e-12). The real trace must be negative: the non-unit one-spin sector exhibits net damping, not growth.
 
 ## Inputs and outputs
 

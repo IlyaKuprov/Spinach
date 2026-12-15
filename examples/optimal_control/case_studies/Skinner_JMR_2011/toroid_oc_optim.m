@@ -17,7 +17,7 @@
 % DOI: 10.1016/j.jmr.2011.01.026, Eqs. (1),(3),(4).
 % This is a new Spinach optimisation under the published probe
 % geometry, not the article's original optimised waveform.
-%
+
 function [result,fig]=toroid_oc_optim()
 
 % Magnetic field and isotope
@@ -111,5 +111,4 @@ klegend({'Spinach OC','hard benchmark'},'Location','southwest');
 ylim([0 1]);
 
 end
-
 

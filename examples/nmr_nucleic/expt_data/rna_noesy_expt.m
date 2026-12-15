@@ -19,7 +19,7 @@ parameters.spins={'1H','1H'};
 parameters.axis_units='ppm';
 
 % Load data
-load('rna_noesy_expt.mat','spec_expt')
+load('rna_noesy_expt.mat','spec_expt');
 
 % Plotting
 spin_system.sys.disable={}; spin_system.sys.output=1; 

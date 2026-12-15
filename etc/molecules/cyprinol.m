@@ -122,6 +122,7 @@ CH_J{23,H23a}=150; CH_J{23,H23b}=150; CH_J{24,H24a}=150; CH_J{24,H24b}=150;
 CH_J{25,H25}=150;  CH_J{26,H26a}=150; CH_J{26,H26b}=150; CH_J{27,H27a}=150;
 CH_J{27,H27b}=150;
 
+% Carbon-proton J-couplings estimated at 40 Hz
 CH_J{1,H2}=40;     CH_J{2,H1a}=40;    CH_J{2,H1b}=40;    CH_J{2,H3}=40;
 CH_J{3,H2}=40;     CH_J{3,H4a}=40;    CH_J{3,H4b}=40;    CH_J{4,H3}=40;
 CH_J{4,H5}=40;     CH_J{5,H4a}=40;    CH_J{5,H4b}=40;    CH_J{5,H6a}=40;
@@ -142,6 +143,7 @@ CH_J{23,H24b}=40;  CH_J{24,H23a}=40;  CH_J{24,H23b}=40;  CH_J{24,H25}=40;
 CH_J{25,H24a}=40;  CH_J{25,H24b}=40;  CH_J{25,H26a}=40;  CH_J{25,H26b}=40;
 CH_J{25,H27a}=40;  CH_J{25,H27b}=40;  CH_J{26,H25}=40;   CH_J{27,H25}=40;
 
+% Carbon-proton J-couplings estimated at 2 Hz
 CH_J{1,H3}=2;      CH_J{1,H5}=2;      CH_J{1,H9}=2;      CH_J{1,H19a}=2;
 CH_J{1,H19b}=2;    CH_J{1,H19c}=2;    CH_J{3,H5}=2;      CH_J{3,H1a}=2;
 CH_J{3,H1b}=2;     CH_J{5,H1a}=2;     CH_J{5,H1b}=2;     CH_J{5,H3}=2;

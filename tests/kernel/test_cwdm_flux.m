@@ -20,12 +20,12 @@ function result=test_cwdm_flux()
 % Compile a spin replacement event between a molecule and its pool
 fprintf('TESTING: CWDM intermolecular exchange expansion\n');
 result=new_test_result('kernel/cwdm_flux','CWDM intermolecular flux',...
-                      'Replacement reactions transfer magnetisation and destroy departing-spin correlations.');
+                       'Replacement reactions transfer magnetisation and destroy departing-spin correlations.');
 sys.magnet=1; sys.isotopes={'1H','1H','1H'};
 sys.output='hush'; sys.disable={'hygiene'}; sys.parallel={'local',1};
 inter.chem.parts={1:2,3}; inter.chem.concs=[1 1];
 inter.chem.reactions={struct('reactants',[1 2],'products',[1 2],...
-                            'matching',[1 3;2 2;3 1],'rate',2)};
+                             'matching',[1 3;2 2;3 1],'rate',2)};
 bas.formalism='sphten-liouv'; bas.approximation={'none','none'};
 s=basis(create(sys,inter),bas); generator=kinetics(s);
 eta=unit_state(s); K=generator(0,eta);
@@ -64,14 +64,14 @@ result=test_close(result,'total exchanged magnetisation',...
                   'replacement moves, but does not destroy, the exchanged single-spin magnetisation');
 
 % Original point-to-point flux syntax remains a distinct additive R contribution
-result=magnetisation_flux_checks(result);
+result=magnetisation_flux(result);
 result=flux_consumer_checks(result);
 result=inactive_flux_checks(result);
 
 end
 
 % Check the historical point-to-point model independently of reaction records
-function result=magnetisation_flux_checks(result)
+function result=magnetisation_flux(result)
 
 % Retain the original one-substance spin space and non-zero diagonal bath rates
 sys.magnet=14.1; sys.isotopes={'1H','1H','1H'};
@@ -83,20 +83,23 @@ inter.flux_type='intermolecular';
 bas.formalism='sphten-liouv'; bas.approximation={'none'};
 s=test_spin_system(sys,inter,bas);
 
-% Spin removal retains the original flux matrix indexing contract
+% Spin removal drops records incident on the deleted spin
 reduced=kill_spin(s,3);
-result=test_close(result,'flux indices after spin removal',...
-                  reduced.rlx.flux_rate,inter.flux_rate(1:2,1:2),0,0,...
-                  'removed spins lose their incoming and outgoing flux entries');
+expected={1 1 11; 2 1 2000; 1 2 500; 2 2 13};
+result=test_true(result,'flux indices after spin removal',...
+                 isequal(reduced.rlx.flux_rate,expected),...
+                 'removed spins lose their incoming and outgoing flux entries');
 
+% Assert direction and order independently of the generator
+expected=[expected; {3 2 30; 2 3 70; 3 3 17}];
 result=test_true(result,'original flux inputs retained',...
-                 isequal(s.rlx.flux_rate,inter.flux_rate)&&...
+                 isequal(s.rlx.flux_rate,expected)&&...
                  strcmp(s.rlx.flux_type,inter.flux_type),...
-                 'point-to-point rates retain their original matrix orientation');
+                 'point-to-point records retain matrix orientation and column-major order');
 for type={'intermolecular','intramolecular'}
     s.rlx.flux_type=type{1};
     result=test_close(result,[type{1} ' full flux generator'],...
-                      relaxation(s),original_flux(s),0,0,...
+                      relaxation(s),original_flux(s,inter.flux_rate),0,0,...
                       'single-spin gains, losses, correlations, and diagonal rates match the original generator');
 end
 result=test_close(result,'flux not duplicated in kinetics',kinetics(s),...
@@ -108,13 +111,17 @@ multi=inter; multi.chem.parts={[1 3],2}; multi.chem.concs=[1 1];
 local=bas; local.approximation={'none','none'};
 m=test_spin_system(sys,multi,local);
 result=test_close(result,'flux across local descriptor blocks',...
-                  relaxation(m),original_flux(m),0,0,...
+                  relaxation(m),original_flux(m,inter.flux_rate),0,0,...
                   'global spin labels are translated to local descriptor columns and offsets');
 
 % Relaxation retention and thermalisation must not act on the flux generator
 s.rlx.flux_type='intermolecular';
 for keep={'diagonal','secular','labframe'}
+
+    % Compare the equilibrium treatments for this retention policy
     for destination={'zero','IME','dibari'}
+
+        % Combine phenomenological relaxation and flux
         work=s; work.rlx.theories={'t1_t2','flux'};
         work.rlx.r1_rates={1,2,3}; work.rlx.r2_rates={4,5,6};
         work.rlx.keep=keep{1}; work.rlx.equilibrium=destination{1};
@@ -122,28 +129,32 @@ for keep={'diagonal','secular','labframe'}
         if strcmp(destination{1},'dibari')
             work.sys.disable=[work.sys.disable {'high_temp'}];
         end
-        bare=work; bare.rlx.flux_rate=[]; bare.rlx.flux_type='';
+        bare=work; bare.rlx.flux_rate=cell(0,3); bare.rlx.flux_type='';
         result=test_close(result,['flux after ' keep{1} ' ' destination{1}],...
-                          relaxation(work)-relaxation(bare),original_flux(work),1e-12,1e-12,...
+                          relaxation(work)-relaxation(bare),original_flux(work,inter.flux_rate),1e-12,1e-12,...
                           'flux is added after relaxation processing, as the old separate K was');
+
     end
+
 end
 work.tols.rlx_zero=1e5;
 result=test_close(result,'flux bypasses relaxation zero threshold',...
-                  relaxation(work),original_flux(work),0,0,...
+                  relaxation(work),original_flux(work,inter.flux_rate),0,0,...
                   'relaxation-specific numerical thresholds must not erase historical flux');
 
 % Original no-flux defaults and paired-field validation remain unchanged
 bare=rmfield(inter,{'flux_rate','flux_type'}); bare.relaxation={};
 bare=test_spin_system(sys,bare,bas);
 result=test_true(result,'original no-flux defaults',...
-                 isempty(bare.rlx.flux_rate)&&isempty(bare.rlx.flux_type),...
+                 isequal(bare.rlx.flux_rate,cell(0,3))&&isempty(bare.rlx.flux_type),...
                  'absent flux inputs produce the original empty defaults');
 invalid={struct('flux_rate',zeros(3)),struct('flux_type','intermolecular'),...
          struct('flux_rate',zeros(2),'flux_type','intermolecular'),...
          struct('flux_rate',1i*eye(3),'flux_type','intermolecular'),...
          struct('flux_rate',zeros(3),'flux_type','unknown')};
 for n=1:numel(invalid)
+
+    % Substitute the invalid flux specification
     bad=rmfield(inter,{'flux_rate','flux_type'}); rejected=false;
     fields=fieldnames(invalid{n});
     for k=1:numel(fields), bad.(fields{k})=invalid{n}.(fields{k}); end
@@ -154,6 +165,7 @@ for n=1:numel(invalid)
     end
     result=test_true(result,['original flux input validation ' num2str(n)],rejected,...
                      'the paired fields, real square spin-sized matrix, and flux type are required');
+
 end
 
 % Unlike tensor ranks cannot be transferred by the original basis matching
@@ -171,7 +183,7 @@ result=test_true(result,'original tensor-label compatibility',rejected,...
 end
 
 % Historical row-mask definition, evaluated on the current direct-sum row labels
-function F=original_flux(s)
+function F=original_flux(s,flux_rate)
 
 % Embed local descriptors only in this small independent regression reference
 b=zeros(s.bas.offsets(end),s.comp.nspins);
@@ -180,28 +192,35 @@ for n=1:numel(s.chem.parts)
     b(rows,s.chem.parts{n})=s.bas.basis{n};
 end
 orders=sum(logical(b),2); F=sparse(size(b,1),size(b,1));
-[from,to,rates]=find(s.rlx.flux_rate);
+[from,to,rates]=find(flux_rate);
 for n=1:numel(rates)
+
+    % Separate single-spin and higher-order terms for this rate
     for order=1:2
+
+        % Select source and destination states of the chosen order
         mask=(orders==1);
         if order==2, mask=(orders>1); end
         source=mask&(b(:,from(n))~=0);
         destin=mask&(b(:,to(n))~=0);
         if (order==1)||strcmp(s.rlx.flux_type,'intramolecular')
+
+            % Exclude stationary terms from both transfer masks
             stationary=source&destin;
             source=xor(source,stationary); destin=xor(destin,stationary);
             if ~isequal(b(source,from(n)),b(destin,to(n)))
                 error('reference tensor labels do not match.');
             end
             F=F+rates(n)*sparse(find(destin),find(source),ones(nnz(source),1),size(F,1),size(F,2));
+
         end
         F=F-rates(n)*spdiags(double(source),0,size(F,1),size(F,2));
+
     end
-end
 
 end
 
-
+end
 
 % Flux must remain compatible with recursive relaxation, assembly, and propagation
 function result=flux_consumer_checks(result)
@@ -215,20 +234,24 @@ inter.r1_rates={1,2,1e5}; inter.r2_rates={3,4,1e5};
 inter.rlx_keep='labframe'; inter.equilibrium='zero'; inter.temperature=298;
 inter.flux_rate=[11 5 0;7 13 0;0 0 0];
 
+% Construct the intermolecular flux model
 inter.flux_type='intermolecular';
 bas.formalism='sphten-liouv'; bas.approximation={'none'};
 s=test_spin_system(sys,inter,bas);
 flux=s; flux.rlx.theories={'flux'}; F=relaxation(flux);
 for destination={'zero','IME','dibari'}
+
+    % Select the equilibrium prescription
     work=s; work.rlx.equilibrium=destination{1};
     if strcmp(destination{1},'dibari')
         work.sys.disable=[work.sys.disable {'high_temp'}];
     end
-    bare=work; bare.rlx.flux_rate=[]; bare.rlx.flux_type='';
+    bare=work; bare.rlx.flux_rate=cell(0,3); bare.rlx.flux_type='';
     bath=relaxation(bare);
     result=test_close(result,['SRSK once-only flux ' destination{1}],...
                       relaxation(work)-bath,F,100*eps(norm(bath,'fro')),0,...
                       'recursive SRSK rates exclude flux until after outer thermalisation');
+
 end
 
 % Reject constituent sizes even when the merged dimensions would match
@@ -255,6 +278,8 @@ result=test_true(result,'merged common flux type',...
                  strcmp(merged.flux_type,'intermolecular')&&numel(merged_sys.isotopes)==4,...
                  'matching flux types are accepted without converting to reactions');
 for kind=1:3
+
+    % Corrupt one component of the flux specification
     bad=b; field='flux_type';
     if kind==1, bad.flux_type='intramolecular'; end
     if kind==2, bad=rmfield(bad,'flux_type'); end
@@ -269,6 +294,7 @@ for kind=1:3
     end
     result=test_true(result,['incompatible flux merge ' num2str(kind)],rejected,...
                      'mismatched or missing flux fields retain their specific native merge rejection');
+
 end
 
 % Cross-substance transfer invalidates independent-substance symmetry projectors
@@ -286,7 +312,7 @@ result=test_close(result,'reduced cross-substance flux propagation',current,...
                   'trajectory reduction retains source and destination in one coupled space');
 
 % The unrelated cross-substance prohibition remains when no coupling is specified
-bare=s; bare.rlx.flux_rate=[]; bare.rlx.flux_type=''; rejected=false;
+bare=s; bare.rlx.flux_rate=cell(0,3); bare.rlx.flux_type=''; rejected=false;
 try
     reduce(bare,1i*F,rho);
 catch err
@@ -296,8 +322,6 @@ result=test_true(result,'uncoupled substance guard retained',rejected,...
                  'only declared reactions or flux permit cross-substance generator blocks');
 
 end
-
-
 
 % Only actual transfer entries activate the flux consumer and reduction coupling
 function result=inactive_flux_checks(result)
@@ -320,6 +344,8 @@ end
 bas.formalism='sphten-liouv'; inter.flux_rate=[0 3;7 0];
 s=test_spin_system(sys,inter,bas);
 for mode={'intermoleculr',''}
+
+    % Check rejection of an unsupported flux mode
     s.rlx.flux_type=mode{1}; rejected=false;
     try
         relaxation(s);
@@ -328,13 +354,14 @@ for mode={'intermoleculr',''}
     end
     result=test_true(result,['invalid caller-selected flux model ' mode{1}],rejected,...
                      'the original physical dispatch rejects unsupported active-flux models');
+
 end
 
 % Zero rate matrices retain the same symmetry projectors as absent flux
 inter.chem.parts={1,2}; inter.chem.concs=[1 1]; inter.flux_rate=zeros(2);
 bas.approximation={'none','none'}; sys.disable={'pt'};
 s=test_spin_system(sys,inter,bas); bare=s;
-bare.rlx.flux_rate=[]; bare.rlx.flux_type='';
+bare.rlx.flux_rate=cell(0,3); bare.rlx.flux_type='';
 rho=state(s,'Lz','1H'); dim=s.bas.offsets(end);
 L=1i*spdiags((1:dim)',0,dim,dim);
 result=test_true(result,'inactive flux preserves symmetry projectors',...
@@ -362,6 +389,8 @@ result=test_true(result,'multidimensional flux rejected',rejected,...
 
 % Reject non-finite rates
 for rate=[NaN Inf -Inf]
+
+    % Introduce a non-finite transfer rate
     invalid=inter; invalid.flux_rate(1,2)=rate; rejected=false;
     try
         create(sys,invalid);
@@ -370,8 +399,8 @@ for rate=[NaN Inf -Inf]
     end
     result=test_true(result,['non-finite flux rate ' num2str(rate)],rejected,...
                      'every supplied point-to-point rate must be finite');
-end
 
 end
 
+end
 

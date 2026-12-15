@@ -8,7 +8,7 @@
 %
 % Parameters:
 %
-%        npts    - number of discretization points in
+%        npts    - number of discretisation points in
 %                  the waveform
 %
 %    duration    - pulse duration, seconds

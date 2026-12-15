@@ -80,6 +80,10 @@ calculation, never from plausibility.
 
 ## Optimal-control case studies
 
+The `Lindale_arXiv_2026` case study compares HADES with LBFGS-GRAPE on an alanine methyl group under MAS. Each example is one self-contained file without arguments, and the original coil and powder tables are bundled with them. `alanine_timing()` measures the cost of the three ensembles; `alanine_64p_cs()` ends with the chemical shift response map of its HADES pulse.
+
+The model in those examples shows how to enter interaction tables from another package: `euler_inv` converts passive Euler angles to active ones, `anas2mat` builds shift tensors from anisotropy and asymmetry, and axial dipolar tensors go in through `inter.coupling.eigs` and `inter.coupling.euler`. Drift Hamiltonians for a spinning sample come from `rotor_orient(Q,rotor_axis,euler_angles,rotor_phases)`, the spinning counterpart of `orientation`: it returns the anisotropic part for one crystallite at any list of rotor phases (crystallite orientation in the rotor frame, then the turn around the rotor axis, then the tilt of the axis into the laboratory frame, as in the `'rotor'` frame of `rotor_stack`), and the isotropic part is added by the caller. Unlike `orientation`, it does not symmetrise its output, because the solid effect components `se_dnp_h+` and `se_dnp_h-` are not Hermitian; `rotor_stack` and `mas_drifts` both call it. The phases may be slice midpoints for piecewise-constant pulses or slice edges for two-node integrators, with any initial rotor phase. A package that tilts its rotor by minus the polar angle around laboratory Y is matched, for secular Hamiltonians, by adding π to the rotor phase.
+
 For deposited BEBOP/BIBOP and universal-rotation waveforms with offset–RF maps, use `examples/optimal_control/case_studies/Kobzar_JMR_2004/bebop_bibop_profiles.m` and `examples/optimal_control/case_studies/Kobzar_JMR_2012/ur180_profiles.m`. For a physical inverse-radius RF distribution, use `examples/optimal_control/case_studies/Skinner_JMR_2011/toroid_oc_optim.m` with its numerically simulated rectangular-pulse benchmark in the same folder. The retained `Tosner_JMR_2009` scripts are illustrative variants, not numerical reproductions.
 
 ## Liquid-state NMR, one dimension
@@ -234,6 +238,17 @@ nitrogen-14 overtone detection is `nmr_overtone/mas_glycine_1.m`.
 
 ## EPR, field-swept and CW
 
+For fixed-field orientation selection, use `epr_orisel_grid` and inspect
+`examples/esr_sol_swept/qband_orisel_demo.m`. Its microwave frequency is
+34 GHz and its three fields are 1.2097, 1.2112, and 1.2162 T.
+`bandwidth_EPR` is the Gaussian intensity-profile FWHM in Hz, with unit
+area (profile units Hz^-1); it is not a pulse-amplitude bandwidth. `epr_orisel_transitions`
+returns unnormalised transition-weighted responses; `epr_orisel_grid`
+applies quadrature weights once and returns a unit-sum selected grid
+for `powder`. `plot_orisel` displays distinct full-sphere directions
+with visible axes. Row selection is a high-field electron-mS labelling
+approximation, not exact state tracking in strongly mixed systems.
+
 `esr_sol_swept/fieldsweep_nitroxide.m` is the canonical CW powder calculation.
 It uses no context: `fieldsweep` is its own driver, works in `zeeman-hilb`, and
 `sys.magnet` must be `1` because the real field is in `parameters.window`.
@@ -256,6 +271,19 @@ multiplied by `1e6` to convert MHz to Hz; millitesla values can pass through
 `esr_liq_pulsed/pulse_acquire_methyl.m`, using `liquid` with `'esr'`
 assumptions and a common line width. Slow tumbling needs the stochastic
 Liouville equation: `relaxation_theory/sle_esr_nitroxide_1.m`.
+
+For microwave saturation in tumbling nitroxides, use `gridfree` with
+`@slowpass` and `parameters.mode='saturated'`. The three
+`esr_sol_swept/sle_esr_sat_*.m` examples use `chemshifts` on the compiled
+spin system to centre the field axis at the isotropic resonance. Use
+thermalised relaxation, sphten-liouv, and a basis retaining longitudinal
+and both transverse orders. `parameters.irr_powers` is one non-negative
+nutation frequency in Hz, not microwave power in watts. The output is an
+unscaled complex stationary expectation; `rho0` is ignored. Neither the
+linear mode's FFT scaling nor its zero-equilibrium relaxation convention
+carries over. This solver supports spin-only and uniform-equilibrium
+gridfree inputs, not general MOMD orienting potentials or population-changing
+chemistry.
 
 ## EPR, pulsed: ESEEM, HYSCORE, ENDOR
 
@@ -443,6 +471,14 @@ EXSY, and `relayed_hyperpol.m` relays polarisation through reactions.
 `equilibrate(rates,concs)` still solves a separate classical linear network;
 its matrix is not an input field for `create`.
 
+For finite continuous-wave saturation, use `liquid` with `@sat_transfer`.
+In `kinetics/cest_methyladenosine.m` two carbon reporters share the same
+four-state reaction graph, and the signals are referenced to zero duration.
+In `kinetics/dest_protofibrils.m` only the free monomer is prepared and
+detected; use zero RF at the same duration as the reference. Keep the
+rates and measured shifts in the physical model, and the irradiation
+offsets, RF strengths, duration, and detector in the experiment.
+
 For spin replacement rather than whole-species conversion, use an additive
 `A+B -> A+B` record matching the departing spin to the pool and the pool spin
 back to the molecule. `tests/kernel/test_cwdm_flux.m` checks transfer,
@@ -489,12 +525,14 @@ experiments are `nmr_spen/ufcosy_2spin.m` and `ufdosy_1spin.m`.
 
 ## Optimal control
 
+For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
+
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,
 normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise
 with `fmaxnewton`.
 
-For cooperative phase control, the `control.freeze` mask matches the two stacked pulse phase profiles: each pulse freezes only its own rows, in both primary and impurity gradients; the objective is unchanged. An empty mask freezes nothing. `grape_coop` retains the requested primary fidelity and uses real-overlap auxiliary derivatives for its squared-impurity penalty, including with nonunit targets. Zero real auxiliary overlaps and zero impurity gradients are valid engine outputs. `fmaxnewton` checks only the initial assembled gradient on unfrozen coordinates for all four methods, but `grape_coop` provides no Hessian and supports only `lbfgs` and `rbfgs` optimisation; do not reject individual auxiliary contributions. The initial gradient norm must be at least `1e-6`, regardless of the objective value. Objective-only calls with `max_iter=0` do not apply the initial-gradient check.
+For cooperative phase control, the `control.freeze` mask matches the two stacked pulse phase profiles: each pulse freezes only its own rows, in both primary and impurity gradients; the objective is unchanged. An empty mask freezes nothing. `grape_coop` retains the requested primary fidelity and uses real-overlap auxiliary derivatives for its squared-impurity penalty, including with nonunit targets. Zero real auxiliary overlaps and zero impurity gradients are valid engine outputs. `fmaxnewton` checks only the initial assembled gradient on unfrozen coordinates for its four derivative methods, but `grape_coop` provides no Hessian and supports only uniform-weight `lbfgs` and `rbfgs` optimisation; do not reject individual auxiliary contributions. The initial gradient norm must be at least `1e-6`, regardless of the objective value. Objective-only calls with `max_iter=0` do not apply the initial-gradient check.
 
 ```matlab
 rho_init=state(spin_system,{'Lz'},{<spin>}); rho_init=rho_init/norm(full(rho_init),2);
@@ -512,6 +550,10 @@ control.method='lbfgs';    control.max_iter=<iterations>;
 spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
+
+For a minutes-scale HADES demonstration, run `examples/optimal_control/features_hades.m`: it trains a four-slice excitation at one RF level per batch, monitors the offset/RF corners, and reports the returned pulse on the full weighted grid.
+
+For value-only HADES, use the **same** `fmaxnewton(spin_system,@grape_xy,guess)` entry with `control.method='hades'` and, for positive iteration counts, explicit `hades_length`, `hades_sigma`, and `hades_step`. The last two are in optimiser coordinates: e.g. a probe of norm 250 Hz at a single nominal 100 kHz power is `hades_sigma=250/100000`, not 250 and not a per-sample displacement. The paper's 15 iterations per draw are a problem choice, not a default. Omitting the maps gives one full, uniform group distributed across the available workers; group labels select training batches, not workers. A simple offset-batched example uses `control.hades_groups=@(c)c(:,4)` and `control.hades_check=@(c)c(:,4)==centre`. Supply nonuniform quadrature by `control.ens_weights=@(c)powder_weights(c(:,2))` with a **column** of powder weights. Use joint index predicates for phase-locked axes. The maps see the post-budget catalogue; zero weights disable cases. Setup publishes the whole distortion table, whereas each evaluation sends only the rows needed by the active cases. Compare fixed-set monitor lines between iterations and the full-ensemble score at the returned pulse, not scores on different training sets. The optimiser does not project waveforms onto a hard power bound.
 
 The state normalisation is not cosmetic: the fidelity functional assumes unit
 norm. `optimcon` distributes the drift generators over the workers of the pool
@@ -563,12 +605,11 @@ capability probe finds that operation unavailable. Such a skip is not a pass.
 
 Optimal control of a quadrupolar nucleus under MAS in Hilbert space is the
 `case_studies/Smelko_ChemRxiv_2026` folder (27Al 3QMAS and 5QMAS excitation,
-conversion, and central-transition selective pulses). `mqmas_drifts.m` builds
+conversion, and central-transition selective pulses). `mas_drifts.m` builds
 the rotor-phase-resolved drift Hamiltonians: a `zeeman-hilb` system with
 `labframe` assumptions, `hamiltonian` and `carrier`, all three Euler angles
-of a two-angle grid (the azimuth sits in `gammas`; the grid must have uniform
-weights, such as the `rep_2ang_*` grids, because the optimal control ensemble
-is averaged without quadrature weights), the rotor rotation in the first
+of a two-angle grid (the azimuth sits in `gammas`; this drift builder requires uniform
+weights, such as the `rep_2ang_*` grids, and does not return quadrature weights), the rotor rotation in the first
 angle, and `rotframe` to second order at every rotor phase tick; each
 ensemble member is one grid orientation at one initial rotor phase and goes
 into `control.drifts` as a cell array with one Hamiltonian per pulse slice, so

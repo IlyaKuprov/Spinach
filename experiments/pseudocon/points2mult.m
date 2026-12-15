@@ -48,13 +48,13 @@ xyz=xyz-kron(mxyz,ones(size(xyz,1),1));
 
 % Compute the coefficients
 for n=1:numel(L)
-    l=L(n);
-    for m=0:l
+    ell=L(n);
+    for m=0:ell
         if m==0
-            Ilm{n}(l+1)=sum(rho.*r.^l.*spher_harmon(l,0,theta,phi));           %#ok<AGROW>
+            Ilm{n}(ell+1)=sum(rho.*r.^ell.*spher_harmon(ell,0,theta,phi));           %#ok<AGROW>
         else
-            Ilm{n}( m+l+1)=+real(sum(rho.*r.^l.*spher_harmon(l,m,theta,phi))); %#ok<AGROW>
-            Ilm{n}(-m+l+1)=-imag(sum(rho.*r.^l.*spher_harmon(l,m,theta,phi))); %#ok<AGROW>
+            Ilm{n}( m+ell+1)=+real(sum(rho.*r.^ell.*spher_harmon(ell,m,theta,phi))); %#ok<AGROW>
+            Ilm{n}(-m+ell+1)=-imag(sum(rho.*r.^ell.*spher_harmon(ell,m,theta,phi))); %#ok<AGROW>
         end
     end
 end

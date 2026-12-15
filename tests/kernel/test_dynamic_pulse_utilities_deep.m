@@ -10,6 +10,8 @@
 % The test checks gradient-pulse dynamics, heterodyne filtering, RLC
 % response transforms, Bruker pulse-file writing, finite-RF R-sequence
 % compilation, waveform basis variants, and pulse-shape variants.
+% The settled resonant gain is unity to within one percent, allowing
+% for interpolation on the 32-sample carrier grid.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -77,6 +79,13 @@ result=test_close(result,'restrans pwl_tsc samples',X_tsc+1i*Y_tsc,X_pwl+1i*Y_pw
 result=test_close(result,'restrans pwl_tsc timestep',dt_tsc,dt_pwl,1e-15,1e-15,...
                   'time-shift compensation leaves the returned waveform time step unchanged');
 
+% Measure the settled response to an on-resonance unit drive
+drive=ones(128,1);
+[x_flat,y_flat]=restrans(drive,0*drive,dt_user,omega,Q,'pwc',2);
+middle=round(numel(x_flat)/2);
+result=test_close(result,'restrans resonant gain',[x_flat(middle);y_flat(middle)],...
+                  [1;0],1e-2,0,'the resonant transfer function is -1i before demodulation');
+
 % Write a temporary Bruker pulse file and inspect stable JCAMP fields
 file_name=[tempname(fileparts(mfilename('fullpath'))) '.txt'];
 cleanup=onCleanup(@()local_delete(file_name));
@@ -123,6 +132,7 @@ for n=1:numel(basis_types)
                       'supported waveform basis variants return orthonormal columns');
     result=test_true(result,[basis_types{n} ' deep dimensions'],isequal(size(basis_waves),[17 3]),...
                      'basis matrices must have one row per time point and one column per function');
+
 end
 
 % Check all supported pulse-shape variants against explicit formulae
@@ -216,5 +226,4 @@ if exist(file_name,'file')==2
 end
 
 end
-
 

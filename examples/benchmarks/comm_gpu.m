@@ -6,6 +6,8 @@
 % Titan V    (2017, TCC mode): send 10.3, gather 2.6, bw GPU 568,  bw CPU 64
 % Tesla A100 (2021, PCI-E):    send 10.4, gather 2.6, bw GPU 1291, bw CPU 64
 %
+% Pass the GPU index n or omit it to benchmark all available GPUs.
+%
 % ilya.kuprov@weizmann.ac.il
 
 function comm_gpu(n)
@@ -66,10 +68,10 @@ send_bandwidth=(sizes./send_times)/1e9;
 max_send_bandwidth=max(send_bandwidth);
 gather_bandwidth=(sizes./gather_times)/1e9;
 max_gather_bandwidth=max(gather_bandwidth);
-memory_bandwidth_gpu=2*(sizes./memory_times_gpu)/1e9;
-max_bwgpu=max(memory_bandwidth_gpu);
-memory_bandwidth_host=2*(sizes./memory_times_host)/1e9;
-max_bwhost=max(memory_bandwidth_host);
+gpu_bandwidth=2*(sizes./memory_times_gpu)/1e9;
+max_bwgpu=max(gpu_bandwidth);
+host_bandwidth=2*(sizes./memory_times_host)/1e9;
+max_bwhost=max(host_bandwidth);
 
 % Report to console
 disp(['Peak send bandwidth:       ' num2str(max_send_bandwidth) ' GB/s']);
@@ -78,7 +80,7 @@ disp(['Peak RW bandwidth on GPU:  ' num2str(max_bwgpu) ' GB/s']);
 disp(['Peak RW bandwidth on host: ' num2str(max_bwhost) ' GB/s']);
 
 % Do the plotting
-figure('Name',namestring,'NumberTitle','off'); 
+kfigure('Name',namestring,'NumberTitle','off');
 subplot(1,2,1); hold on; kgrid; box on;
 plot(sizes,send_bandwidth,'bo',...
      sizes,gather_bandwidth,'ro');
@@ -86,8 +88,8 @@ klegend({'To GPU','From GPU'},'Location','Best');
 set(gca,'XScale','log'); kxlabel('Array size (bytes)');
 kylabel('Transfer bandwidth (GB/s)');
 subplot(1,2,2); hold on; kgrid; box on;
-plot(sizes,memory_bandwidth_gpu,'bo',...
-     sizes,memory_bandwidth_host,'ro');
+plot(sizes,gpu_bandwidth,'bo',...
+     sizes,host_bandwidth,'ro');
 klegend('On GPU','On Host','Location','Best');
 set(gca,'XScale','log','YScale','log'); 
 kxlabel('Array size (bytes)'); kylabel('Bandwidth (GB/s)'); 

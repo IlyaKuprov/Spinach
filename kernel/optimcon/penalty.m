@@ -59,7 +59,7 @@
 %                  [X1 Y1 Z1 X2 Y2 Z2 ... Xn Yn Zn]
 %
 % where X,Y,Z are different control channels and the index enumerates
-% the time discretization points. Gradient dimensions and element or-
+% the time discretisation points. Gradient dimensions and element or-
 % der are the same as the input waveform dimensions and element order.
 % 
 % ilya.kuprov@weizmann.ac.il
@@ -97,7 +97,7 @@ switch type
             pen_grad=2*wf;
             pen_grad=pen_grad/size(wf,2);
         end
-        
+
         % Compute the Hessian
         if nargout>2
             pen_hess=2*speye(numel(wf));
@@ -147,7 +147,7 @@ switch type
                      2*(fh_actual-fh_wanted);
             pen_grad=pen_grad/size(wf,2);
         end
-        
+
         % Compute the Hessian
         if nargout>2
             pen_hess=2*ch_map+2*fh_map;
@@ -178,33 +178,46 @@ switch type
 
         % Compute the gradient
         if nargout>1
+
+            % Differentiate with respect to amplitude and phase
             pen_dr=2*(ch_actual-ch_wanted);
             pen_dr=pen_dr/size(wf,2);
             pen_dp=zeros(size(amp));
+
+            % Transform each channel gradient to Cartesian coordinates
             for n=1:size(wf,1)/2
                 [~,~,pen_grad(2*n-1,:),pen_grad(2*n,:)]=...
                     polar2cartesian(amp_safe(n,:),phi(n,:),pen_dr(n,:),pen_dp(n,:));
             end
+
         end
-        
+
         % Compute the Hessian
         if nargout>2
+
+            % Initialise the zero phase derivatives
             pen_dp=zeros(size(amp));
             pen_drp=zeros(size(wf,2));
             pen_dpr=zeros(size(wf,2));
             pen_dpp=zeros(size(wf,2));
             for n=1:size(wf,1)/2
+
+                % Transform the radial curvature to Cartesian coordinates
                 pen_drr=diag(2*ch_map(n,:)/size(wf,2));
                 [~,~,~,~,Dxx,Dxy,Dyx,Dyy]=...
                     polar2cartesian(amp_safe(n,:),phi(n,:),pen_dr(n,:),pen_dp(n,:),...
                                     pen_drr,pen_drp,pen_dpr,pen_dpp);
+
+                % Place each quadrature block in waveform order
                 x_idx=2*n-1:size(wf,1):numel(wf);
                 y_idx=2*n:size(wf,1):numel(wf);
                 pen_hess(x_idx,x_idx)=Dxx;
                 pen_hess(x_idx,y_idx)=Dxy;
                 pen_hess(y_idx,x_idx)=Dyx;
                 pen_hess(y_idx,y_idx)=Dyy;
+
             end
+
         end
        
     otherwise

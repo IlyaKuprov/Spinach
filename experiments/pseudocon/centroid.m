@@ -29,7 +29,7 @@ grumble(probden,ranges);
                linspace(ranges(3),ranges(4),size(probden,2)),...
                linspace(ranges(5),ranges(6),size(probden,3)));
 
-% Get the normalization
+% Get the normalisation
 n=trapz(trapz(trapz(probden)));
 
 % Get centroid coordinates

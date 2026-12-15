@@ -21,16 +21,11 @@ function C=times(A,B)
 % Check consistency
 grumble(A,B);
 
-% RCV sparse by a scalar
+% Scale an RCV matrix by a scalar on either side
 if isa(A,'rcv')
-
     A.val=A.val*B; C=A;
-
-% Scalar by RCV sparse
 else
-
     B.val=B.val*A; C=B;
-
 end
 
 end

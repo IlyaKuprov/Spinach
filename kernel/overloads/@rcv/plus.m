@@ -28,16 +28,14 @@ if isa(A,'rcv')&&(~isa(B,'rcv'))&&isscalar(B)&&isnumeric(B)
     % Explain the refusal to add a scalar to an RCV object
     error('adding a scalar makes a matrix non-sparse; inflate manually first.');
 
-% Add a scalar to an RCV sparse matrix
 elseif isa(B,'rcv')&&(~isa(A,'rcv'))&&isscalar(A)&&isnumeric(A)
     
-    % Explain the refusal to add a scalar to an RCV object
+    % Reject scalar addition because it destroys sparsity
     error('adding a scalar makes a matrix non-sparse; inflate manually first.');
 
-% Add two RCV sparse matrices
 elseif isa(A,'rcv')&&isa(B,'rcv')
 
-    % Check for dimension match
+    % Check dimensions before adding the two RCV matrices
     if A.numRows~=B.numRows||A.numCols~=B.numCols
         error('matrix sizes must match.');
     end
@@ -53,10 +51,9 @@ elseif isa(A,'rcv')&&isa(B,'rcv')
     A.col=[A.col; B.col];
     A.val=[A.val; B.val]; C=A;
 
-% RCV sparse + Matlab sparse
 elseif isa(A,'rcv')&&issparse(B)
 
-    % Check for dimension match
+    % Check dimensions before converting the Matlab sparse matrix
     if A.numRows~=size(B,1)||A.numCols~=size(B,2)
         error('matrix sizes must match.');
     end

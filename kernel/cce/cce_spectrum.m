@@ -33,6 +33,8 @@
 % See also noise_correlation.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_spectrum.m>
 
 function spectrum=cce_spectrum(times,correlation,parameters)
 
@@ -76,6 +78,8 @@ spectrum=struct('omega',omega,'frequency_hz',omega/(2*pi),'value',values,...
 
 % Return the filter transform separately from any noise-model approximation
 if isfield(s,'modulation')
+
+    % Integrate the modulation to obtain the filter power
     w=quadrature(original_times,s.weights);
     filter=zeros(numel(omega),1);
     for k=1:numel(omega)
@@ -83,6 +87,7 @@ if isfield(s,'modulation')
     end
     spectrum.filter=filter;
     spectrum.filter_units='seconds^2';
+
 end
 
 end
@@ -152,7 +157,7 @@ if strcmp(s.sidedness,'one-sided')
         error('One-sided folding requires nonnegative frequencies and a real even correlation.');
     end
     if strcmp(s.time_domain,'full')&&...
-       (norm(times(:)+flipud(times(:)))>100*eps*max(abs(times))||...
+       (norm(times(:)+flipud(times(:)),2)>100*eps*max(abs(times))||...
         any(max(abs(scaled-flipud(scaled)),[],1)>100*eps))
         error('Full-time one-sided input must have symmetric times and an even correlation.');
     end
@@ -162,5 +167,4 @@ if isfield(s,'modulation')&&(~isnumeric(s.modulation)||~isreal(s.modulation)||..
     error('modulation must be a finite real vector on the original time mesh.');
 end
 end
-
 

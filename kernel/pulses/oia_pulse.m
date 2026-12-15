@@ -153,4 +153,3 @@ end
 % Alberto Tannus and Michael Garwood,
 % J. Magn. Reson. A 120, 133 (1996)
 
-

@@ -42,7 +42,7 @@ theta=170*pi/180; rate=40;
 dt=5e-4; nsteps=600; time=(0:nsteps)*dt;
 rho=step(spin_system,Ly,rho_eq,theta);
 G=@(t,rho)rate*(real(coil(:,2)'*rho)*Lx-...
-                        real(coil(:,1)'*rho)*Ly)/mz_eq;
+                real(coil(:,1)'*rho)*Ly)/mz_eq;
 
 % Fourth-order Lie-group product quadrature
 magn=zeros(3,nsteps+1); magn(:,1)=real(coil'*rho)/mz_eq;
@@ -60,12 +60,12 @@ fprintf('Maximum closed-form deviation: %g\n',max(abs(magn-exact),[],'all'));
 % Normalised magnetisation traces
 kfigure();
 subplot(1,2,1); plot(time,magn);
-xlabel('time, seconds'); ylabel('magnetisation / equilibrium');
+kxlabel('time, seconds'); kylabel('magnetisation / equilibrium');
 legend('m_x','m_y','m_z','Location','best'); kgrid;
 subplot(1,2,2);
 plot(time,magn(3,:),time,hypot(magn(1,:),magn(2,:)),...
      time,exact(3,:),'--',time,exact(1,:),'--');
-xlabel('time, seconds'); ylabel('magnetisation / equilibrium');
+kxlabel('time, seconds'); kylabel('magnetisation / equilibrium');
 legend('m_z','m_{perp}','tanh','sech','Location','best'); kgrid;
 
 end

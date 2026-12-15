@@ -32,6 +32,8 @@
 % after a CUDA major-version change; the Linux binary uses CUDA 13.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cuda_sparse_by_sparse.m>
 
 function C=cuda_sparse_by_sparse(A,B,tol)
 
@@ -88,5 +90,4 @@ if ~isa(tol,'double')||isa(tol,'gpuArray')||~isreal(tol)||...
     error('tol must be a finite non-negative real double scalar.');
 end
 end
-
 

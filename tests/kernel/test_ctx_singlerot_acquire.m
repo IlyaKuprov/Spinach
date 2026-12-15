@@ -66,4 +66,3 @@ result=test_true(result,'singlerot finite FID',all(isfinite(fid(:))),...
 
 end
 
-

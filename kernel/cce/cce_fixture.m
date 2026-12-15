@@ -26,6 +26,8 @@
 % https://doi.org/10.1002/adts.202100254.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_fixture.m>
 
 function [sys,inter,fixture]=cce_fixture(name,revision)
 
@@ -67,15 +69,18 @@ xyz=[ 5.3499999999999996 1.78               3.5699999999999998;...
      -5.3499999999999996 5.3499999999999996 3.5699999999999998;...
      -7.1299999999999999 3.5699999999999998 5.3499999999999996];
 for j=1:4
+
+    % Visit each distinct pair once
     for k=j+1:4
 
         % Independent source-unit conversion; displacement is in Angstrom
         r=(xyz(k,:)-xyz(j,:))*1e-10;
-        u=r/norm(r);
-        angular=1e-7*1.054571817e-34*(6.7282853242747445*1e7)^2/norm(r)^3;
+        u=r/norm(r,2);
+        angular=1e-7*1.054571817e-34*(6.7282853242747445*1e7)^2/norm(r,2)^3;
         inter.coupling.matrix{j+1,k+1}=angular*(eye(3)-3*(u.'*u))/(2*pi);
 
     end
+
 end
 
 % Retain the original literal grid and inspectable source metadata
@@ -110,5 +115,4 @@ if ~ischar(revision)||~isrow(revision)||~strcmp(revision,'6f7282b6')
     error('cce_fixture:revision','The nv_four_c13 input revision is 6f7282b6.');
 end
 end
-
 

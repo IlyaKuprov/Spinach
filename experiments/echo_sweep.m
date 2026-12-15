@@ -135,6 +135,7 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
             for n=1:nsteps
                 rho=step(spin_system,L0,rho,parameters.tau/nsteps);
             end
+
         end
 
         % Second pulse and refocused coherence
@@ -146,6 +147,7 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
             rho=step(spin_system,L0,rho,parameters.timestep);
             echo(k)=echo(k)+coil'*rho;
         end
+
     end
 
     % Echo integral has units of signal times seconds
@@ -155,8 +157,8 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     if isa(echo,'gpuArray')
         echo=gather(echo);
     end
-
     return
+
 end
 
 % Carrier offsets across the sweep
@@ -248,7 +250,6 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,parameters,H,R,K)
-
 if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     if (~isnumeric(H))||(~isnumeric(R))||(~isnumeric(K))||...
        (~ismatrix(H))||(~isequal(size(H),size(R),size(K)))||...
@@ -257,7 +258,6 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
        (~allfinite(K))
         error('H, R, and K must be finite, square, equal-sized matrices.');
     end
-
     required={'spc_dim','spins','rho0','coil','pulse_dur','pulse_frq',...
               'tau','echo_win','timestep','sweep','npoints'};
     for n=1:numel(required)
@@ -265,8 +265,11 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
             error('parameters.%s is required for echo_sweep.',required{n});
         end
     end
-    validateattributes(parameters.spc_dim,{'numeric'},...
-                       {'scalar','real','finite','integer','positive'});
+    if (~isnumeric(parameters.spc_dim))||(~isreal(parameters.spc_dim))||...
+       (~isscalar(parameters.spc_dim))||(~isfinite(parameters.spc_dim))||...
+       (parameters.spc_dim~=fix(parameters.spc_dim))||(parameters.spc_dim<=0)
+        error('parameters.spc_dim must be a positive integer.');
+    end
     if (~iscell(parameters.spins))||(numel(parameters.spins)~=1)||...
        (~ischar(parameters.spins{1}))||isempty(parameters.spins{1})
         error('parameters.spins must contain one pulsed isotope.');
@@ -282,17 +285,25 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
         end
     end
     for name={'pulse_dur','pulse_frq','echo_win','timestep','sweep'}
-        validateattributes(parameters.(name{1}),{'numeric'},...
-                           {'scalar','real','finite','positive'});
+        if (~isnumeric(parameters.(name{1})))||(~isreal(parameters.(name{1})))||...
+           (~isscalar(parameters.(name{1})))||(~isfinite(parameters.(name{1})))||...
+           (parameters.(name{1})<=0)
+            error('parameters.%s must be a finite positive real scalar.',name{1});
+        end
     end
-    validateattributes(parameters.tau,{'numeric'},...
-                       {'scalar','real','finite','nonnegative'});
-    validateattributes(parameters.npoints,{'numeric'},...
-                       {'scalar','real','finite','integer','>',2});
+    if (~isnumeric(parameters.tau))||(~isreal(parameters.tau))||...
+       (~isscalar(parameters.tau))||(~isfinite(parameters.tau))||...
+       (parameters.tau<0)
+        error('parameters.tau must be a finite non-negative real scalar.');
+    end
+    if (~isnumeric(parameters.npoints))||(~isreal(parameters.npoints))||...
+       (~isscalar(parameters.npoints))||(~isfinite(parameters.npoints))||...
+       (parameters.npoints~=fix(parameters.npoints))||(parameters.npoints<=2)
+        error('parameters.npoints must be an integer greater than 2.');
+    end
     if round(parameters.echo_win/parameters.timestep)<1
         error('parameters.echo_win must contain at least one time sample.');
     end
-
     return
 end
 if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')
@@ -419,5 +430,4 @@ if (~isnumeric(parameters.npoints))||(~isreal(parameters.npoints))||...
     error('parameters.npoints must be a real integer greater than 2.');
 end
 end
-
 

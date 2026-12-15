@@ -21,6 +21,8 @@ ax=gca();
 
 % Remove any previous Spinach box overlay
 if isappdata(ax,'SpinachKBox')
+
+    % Detach the old listeners and delete the associated graphics
     state=getappdata(ax,'SpinachKBox'); rmappdata(ax,'SpinachKBox');
     if isfield(state,'listeners')
         cellfun(@delete,state.listeners(cellfun(@isvalid,state.listeners)));
@@ -31,6 +33,7 @@ if isappdata(ax,'SpinachKBox')
     if isfield(state,'box_axes')&&ishandle(state.box_axes)
         delete(state.box_axes);
     end
+
 end
 
 % Delete orphaned overlay axes from the rejected implementation
@@ -89,14 +92,20 @@ is3d=(abs(get(ax,'View')*[0;1]-90)>sqrt(eps))||...
      any(arrayfun(@(h)isprop(h,'ZData')&&~isempty(get(h,'ZData')),allchild(ax)));
 x=[]; y=[]; z=[];
 if is3d
+
+    % Trace the twelve edges of the cuboid
     for q=yl, for r=zl, [x,y,z]=local_seg(x,y,z,[xl(1) q r],[xl(2) q r]); end, end
     for q=xl, for r=zl, [x,y,z]=local_seg(x,y,z,[q yl(1) r],[q yl(2) r]); end, end
     for q=xl, for r=yl, [x,y,z]=local_seg(x,y,z,[q r zl(1)],[q r zl(2)]); end, end
+
 else
+
+    % Trace the four sides of the rectangle
     [x,y,z]=local_seg(x,y,z,[xl(1) yl(1) 0],[xl(2) yl(1) 0]);
     [x,y,z]=local_seg(x,y,z,[xl(2) yl(1) 0],[xl(2) yl(2) 0]);
     [x,y,z]=local_seg(x,y,z,[xl(2) yl(2) 0],[xl(1) yl(2) 0]);
     [x,y,z]=local_seg(x,y,z,[xl(1) yl(2) 0],[xl(1) yl(1) 0]);
+
 end
 if is3d
     set(state.box_line,'XData',x,'YData',y,'ZData',z,...

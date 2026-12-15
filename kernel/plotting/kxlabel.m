@@ -24,11 +24,9 @@ xlabel(varargin{:},'Interpreter','latex');
 % Switch tick labels to LaTeX
 set(gca,'TickLabelInterpreter','latex','FontSize',12);
 
-end
+end % #NGRUM
 
 % МОСКВА, 14 мая 2021 - РИА Новости: Полиция задержала жителя
 % подмосковных Химок, бросившего телевизор в Вечный огонь, он
 % был в состоянии наркотического опьянения.
-
-% #NGRUM
 

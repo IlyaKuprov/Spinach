@@ -76,10 +76,13 @@ else
 
     % Loop over blocks
     for n=1:nargin
+
+        % Shift the nonzero entries to their global block positions
         [rows{n},cols{n},vals{n}]=find(varargin{n});
         rows{n}=rows{n}(:)+row_offsets(n);
         cols{n}=cols{n}(:)+col_offsets(n);
         vals{n}=vals{n}(:);
+
     end
 
     % Assemble the matrix

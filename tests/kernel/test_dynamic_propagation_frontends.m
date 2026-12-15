@@ -23,7 +23,7 @@ result=new_test_result('kernel/dynamic_propagation_frontends',...
                        'propagation front ends must match direct finite-dimensional references.');
 
 % Check scaled Taylor propagator and step() branches
-result=local_test_propagator_step(result);
+result=test_propagator_step(result);
 
 % Check evolution() output modes against explicit propagator products
 result=local_test_evolution(result);
@@ -36,11 +36,11 @@ result=local_test_reduce(result);
 
 end
 
-
-function result=local_test_propagator_step(result)
+% Compare explicit propagators and single steps
+function result=test_propagator_step(result)
 
 % Build a one-spin Liouville-space system and force Taylor propagation
-spin_system=local_liouville_system();
+spin_system=liouville_system();
 spin_system.tols.small_matrix=2;
 L=operator(spin_system,'Lz','1H');
 rho=state(spin_system,'Lx','1H')+0.25*state(spin_system,'Ly','1H');
@@ -90,11 +90,11 @@ result=test_close(result,'step Hilbert commutator branch',rho_obs,rho_ref,1e-12,
 
 end
 
-
+% Check evolution in the supported representations
 function result=local_test_evolution(result)
 
 % Build a one-spin Liouville-space system with trajectory reduction disabled
-spin_system=local_liouville_system();
+spin_system=liouville_system();
 spin_system.sys.disable=unique([spin_system.sys.disable {'trajlevel'}]);
 L=operator(spin_system,'Lz','1H');
 rho=state(spin_system,'Lx','1H')+0.25*state(spin_system,'Ly','1H');
@@ -143,11 +143,11 @@ result=test_close(result,'evolution total output',total_obs,total_ref,1e-12,1e-1
 
 end
 
-
+% Test Krylov propagation
 function result=local_test_krylov(result)
 
 % Build a one-spin Liouville-space system for direct Krylov propagation
-spin_system=local_liouville_system();
+spin_system=liouville_system();
 L=operator(spin_system,'Lz','1H');
 rho=state(spin_system,'Lx','1H')+0.25*state(spin_system,'Ly','1H');
 coil_x=state(spin_system,'Lx','1H');
@@ -184,11 +184,11 @@ result=test_close(result,'krylov refocus output',rho_obs,rho_ref,1e-12,1e-12,...
 
 end
 
-
+% Check state space reduction
 function result=local_test_reduce(result)
 
 % Build a one-spin Liouville-space system for projector checks
-spin_system=local_liouville_system();
+spin_system=liouville_system();
 L=operator(spin_system,'Lz','1H');
 rho=state(spin_system,'Lx','1H');
 projectors=reduce(spin_system,L,rho);
@@ -217,8 +217,8 @@ result=test_true(result,'reduce trajlevel disable branch',isscalar(projectors)&&
 
 end
 
-
-function spin_system=local_liouville_system()
+% Prepare the one-spin Liouville space
+function spin_system=liouville_system()
 
 % Build the common one-spin spherical-tensor Liouville-space system
 sys.magnet=14.1;
@@ -231,7 +231,7 @@ spin_system=assume(spin_system,'nmr');
 
 end
 
-
+% Prepare the one-spin Hilbert space
 function spin_system=local_hilbert_system()
 
 % Build the common one-spin Hilbert-space system
@@ -243,5 +243,4 @@ bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 
 end
-
 

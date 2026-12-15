@@ -85,7 +85,7 @@ switch spin_system.bas.formalism
         % Screen every supplied density matrix in its original phase
         if ~iscell(rho), rho={rho}; end
         
-        % Run symmetry factorization
+        % Run symmetry factorisation
         if ismember('symmetry',spin_system.sys.disable)
             
             % Issue a reminder to the user
@@ -157,7 +157,7 @@ switch spin_system.bas.formalism
         
     case 'zeeman-wavef'
 
-        % Run symmetry factorization
+        % Run symmetry factorisation
         if ismember('symmetry',spin_system.sys.disable)
 
             % Issue a reminder to the user
@@ -217,7 +217,7 @@ switch spin_system.bas.formalism
 
     case {'zeeman-liouv','sphten-liouv'}
 
-        % Run symmetry factorization and ZTE
+        % Run symmetry factorisation and ZTE
         if ismember('symmetry',spin_system.sys.disable)
             
             % Issue a reminder to the user
@@ -356,5 +356,4 @@ end
 % your life belongs to you and the good is to live it.
 %
 % Ayn Rand, "Atlas Shrugged"
-
 

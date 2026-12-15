@@ -83,6 +83,7 @@ else
 
     % Apply the second 90 deg pulse about y
     rho=step(spin_system,Ly,rho,pi/2);        
+
 end
 
 % Coherence selection

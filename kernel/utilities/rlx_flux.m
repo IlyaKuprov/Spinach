@@ -12,6 +12,8 @@
 %    F           - sparse magnetisation flux relaxation superoperator
 %
 % i.kuprov@soton.ac.uk
+%
+% <https://spindynamics.org/wiki/index.php?title=rlx_flux.m>
 
 function F=rlx_flux(spin_system)
 
@@ -31,9 +33,9 @@ end
 % Select the physical fate of correlations, as in the original flux model
 switch spin_system.rlx.flux_type
     case 'intramolecular'
-        transfer_correlations=true;
+        transfer_corr=true;
     case 'intermolecular'
-        transfer_correlations=false;
+        transfer_corr=false;
     otherwise
         error('unrecognized type of magnetisation flux.');
 end
@@ -47,6 +49,8 @@ for n=1:size(flux,1)
     spins=[flux{n,1:2}];
     rows=cell(2,2); labels=cell(2,2);
     for side=1:2
+
+        % Locate the local spin and classify its tensor labels by order
         subst=which_subst(spin_system,spins(side));
         local=find(spin_system.chem.parts{subst}==spins(side));
         descriptor=spin_system.bas.basis{subst};
@@ -60,11 +64,14 @@ for n=1:size(flux,1)
             rows{side,order}=spin_system.bas.offsets(subst)+find(mask);
             labels{side,order}=descriptor(mask,local);
         end
+
     end
 
     % Single-spin orders transfer in both models; correlations only within molecules
     for order=1:2
-        if (order==1)||transfer_correlations
+
+        % Transfer eligible orders between matching basis states
+        if (order==1)||transfer_corr
 
             % Orders containing both spins were stationary in the original model
             [~,from_static,to_static]=intersect(rows{1,order},rows{2,order});
@@ -79,12 +86,15 @@ for n=1:size(flux,1)
             % Gain terms retain their original ordered basis-state matching
             F=F+flux{n,3}*sparse(rows{2,order},rows{1,order},...
                                ones(size(rows{1,order})),size(F,1),size(F,2));
+
         end
 
         % Intermolecular flux destroys every source correlation, even on the diagonal
         F=F-flux{n,3}*sparse(rows{1,order},rows{1,order},...
                            ones(size(rows{1,order})),size(F,1),size(F,2));
+
     end
+
 end
 
 end

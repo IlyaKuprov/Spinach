@@ -11,6 +11,8 @@
 %    pairs - cell rows {from,to,value} in column-major order
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=cell_records.m>
 
 function pairs=cell_records(table)
 
@@ -34,5 +36,4 @@ if (~iscell(table))||(~ismatrix(table))
     error('table must be a two-dimensional cell array.');
 end
 end
-
 

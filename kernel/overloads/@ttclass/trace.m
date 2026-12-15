@@ -28,6 +28,8 @@ ttaux.cores=cell(ncores,ntrains);
 
 % Run through all tensor trains
 for n=1:ntrains
+
+    % Trace the physical indices of each core
     for k=1:ncores
         
         % Preallocate a core
@@ -35,8 +37,8 @@ for n=1:ntrains
         
         % Fill in the core
         for j=1:tt_ranks(k+1,n)
-            for i=1:tt_ranks(k,n)
-                ttaux.cores{k,n}(i,j)=trace(reshape(tt.cores{k,n}(i,:,:,j),[tt_sizes(k,1),tt_sizes(k,2)]));
+            for m=1:tt_ranks(k,n)
+                ttaux.cores{k,n}(m,j)=trace(reshape(tt.cores{k,n}(m,:,:,j),[tt_sizes(k,1),tt_sizes(k,2)]));
             end
         end
         
@@ -44,17 +46,16 @@ for n=1:ntrains
         ttaux.cores{k,n}=reshape(ttaux.cores{k,n},[tt_ranks(k,n),1,1,tt_ranks(k+1,n)]);
         
     end
+
 end
 
 % Sum up the auxiliary tensor train
 tttrace=full(ttaux);
 
-end
+end % #NGRUM
 
 % Pronouncement of experts to the effect that something 
 % cannot be done has always irritated me.
 %
 % Leo Szilard
-
-% #NGRUM
 

@@ -61,6 +61,8 @@ elseif ndims(fid)==3
     
     % Write out the fid
     for m=1:size(fid,3)
+
+        % Write each trace of the current plane
         for k=1:size(fid,2)
             
             % Write the real parts first and then the imaginary parts
@@ -72,6 +74,7 @@ elseif ndims(fid)==3
             end
             
         end
+
     end
     
 else

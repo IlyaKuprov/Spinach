@@ -27,6 +27,8 @@
 % See also cce_compile, cce_subsystem.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_hamiltonian.m>
 
 function [H,meta]=cce_hamiltonian(spin_system,parameters,sites,spin_config)
 
@@ -105,72 +107,116 @@ if strcmp(backend,'direct')
             anisotropic=zeros(3);
         end
         switch strength
+
             case 'full'
+
+                % Retain the full Zeeman field above the numerical threshold
                 if abs(isotropic)<=spin_system.tols.liouv_zero
                     isotropic=0;
                 end
                 field=anisotropic(3,:)+[0 0 isotropic];
+
             case 'secular'
+
+                % Subtract the reference frequency and retain the longitudinal field
                 isotropic=isotropic-spin_system.inter.basefrqs(id);
                 if abs(isotropic)<=spin_system.tols.liouv_zero
                     isotropic=0;
                 end
                 field(3)=anisotropic(3,3)+isotropic;
+
             case 'ignore'
 
                 % No local Zeeman term retained
+
             otherwise
+
+                % Reject an unsupported Zeeman approximation
                 error('unvalidated direct Zeeman retention.');
+
         end
         for axis=1:3
+
+            % Accumulate the Zeeman contribution and its rounding scale
             term=field(axis)*ops{n,axis};
             H=H+term;
             sum_norm=sum_norm+norm(term,'fro');
             operations=operations+1;
+
         end
 
         % Apply the stock on-site quadratic retention convention
         tensor=spin_system.cce.quadratic{id};
         strength=spin_system.cce.quadratic_strength{id};
         switch strength
+
             case 'strong'
 
                 % Keep the full symmetric traceless tensor
+
             case 'secular'
+
+                % Retain the secular part of the quadratic tensor
                 tensor=diag([-tensor(3,3)/2 -tensor(3,3)/2 tensor(3,3)]);
+
             case 'zz'
+
+                % Reject significant on-site terms under the zz approximation
                 if norm(tensor,2)>2*pi*spin_system.tols.inter_cutoff
                     error('zz on-site quadratic retention is undefined by Spinach.');
                 end
                 tensor=zeros(3);
+
             case 'ignore'
+
+                % Omit the on-site interaction
                 tensor=zeros(3);
+
             otherwise
+
+                % Reject an unsupported quadratic approximation
                 error('unvalidated direct quadratic retention.');
+
         end
         for axis=1:3
+
+            % Contract the tensor with the spin operator products
             for other=1:3
+
+                % Accumulate the on-site term and its rounding scale
                 term=tensor(axis,other)*(ops{n,axis}*ops{n,other});
                 H=H+term;
                 sum_norm=sum_norm+norm(term,'fro');
                 operations=operations+dimension;
+
             end
+
         end
 
         % Sum each physical pair once, using combined ordered-cell tensors
         for k=n+1:numel(ids)
+
+            % Retrieve the combined pair tensor
             tensor=tensors{1+pair_index(id,ids(k))};
             for axis=1:3
+
+                % Contract both Cartesian indices of the pair tensor
                 for other=1:3
+
+                    % Accumulate the pair term and its rounding scale
                     term=tensor(axis,other)*(ops{n,axis}*ops{k,other});
                     H=H+term;
                     sum_norm=sum_norm+norm(term,'fro');
                     operations=operations+dimension;
+
                 end
+
             end
+
         end
 
     end
+
 else
 
     % Remove an inherited basis before slicing immutable physical metadata
@@ -191,10 +237,13 @@ else
     sorted_dims=spin_system.comp.mults(sorted_ids);
     [~,order]=ismember(ids,sorted_ids);
     if numel(ids)>1
+
+        % Permute the Hamiltonian into the requested spin order
         indices=reshape(1:dimension,fliplr(sorted_dims));
         indices=permute(indices,numel(ids)+1-fliplr(order));
         indices=indices(:);
         H=H(indices,indices);
+
     end
     sum_norm=norm(H,'fro');
     operations=dimension*numel(ids)^2;
@@ -203,18 +252,30 @@ end
 
 % Add static exterior mean fields after the common ordering is established
 if isfield(spin_config,'exterior_ids')
+
+    % Include the exterior field on each retained site
     for n=1:numel(ids)
+
+        % Sum fields from individual exterior spins
         for k=1:numel(spin_config.exterior_ids)
+
+            % Contract the pair tensor with the exterior spin expectation
             field=tensors{1+pair_index(ids(n),spin_config.exterior_ids(k))}*...
                   spin_config.exterior_expectations(k,:).';
             for axis=1:3
+
+                % Accumulate the field contribution and its rounding scale
                 term=field(axis)*ops{n,axis};
                 H=H+term;
                 sum_norm=sum_norm+norm(term,'fro');
                 operations=operations+dimension;
+
             end
+
         end
+
     end
+
 end
 
 % Report the unsymmetrised residual and a dimension/operation roundoff bound
@@ -286,5 +347,4 @@ if isfield(spin_config,'exterior_ids')
     end
 end
 end
-
 

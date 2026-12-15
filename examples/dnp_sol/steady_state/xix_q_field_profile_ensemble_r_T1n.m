@@ -11,7 +11,7 @@
 function xix_q_field_profile_ensemble_r_T1n()
 
 % Nuclear relaxation times, seconds
-T1n=[50.0 5.0 0.500 0.050 0.005];
+t1n=[50.0 5.0 0.500 0.050 0.005];
 
 % Get the figure started
 kfigure(); hold on; kgrid;
@@ -20,8 +20,8 @@ kylabel('$\langle I_Z \rangle _{\infty}$');
 xlim tight; ylim([-1.3e-3 1.3e-3]);
 
 % Plot the curves
-for n=1:numel(T1n)
-    xix_field_profile_ensemble_r(T1n(n));
+for n=1:numel(t1n)
+    xix_field_profile_r(t1n(n));
 end
 
 % Add the legend and save the plot
@@ -33,7 +33,7 @@ savefig(gcf,'xix_q_field_profile_ensemble_r_T1n.fig');
 end
 
 % Simulation for a specific T1n
-function xix_field_profile_ensemble_r(T1n)
+function xix_field_profile_r(t1n)
 
 % Q-band magnet
 sys.magnet=1.2142;
@@ -74,7 +74,7 @@ for n=1:numel(r)
     
     % Relaxation rates
     inter.relaxation={'t1_t2'};
-    inter.r1_rates={1e3 1/T1n};
+    inter.r1_rates={1e3 1/t1n};
     inter.r2_rates={200e3 50e3};
     inter.rlx_keep='diagonal';
     inter.equilibrium='dibari';
@@ -97,7 +97,7 @@ for n=1:numel(r)
     parameters.el_offs=offsets;
 
     % Calculate shot spacing
-    parameters.shot_spacing=204e-6 - 2*parameters.nloops*parameters.pulse_dur;
+    parameters.shot_spacing=204e-6-2*parameters.nloops*parameters.pulse_dur;
 
     % Run the steady state simulation
     dnp(:,n)=powder(spin_system,@xixdnp_steady,parameters,'esr');

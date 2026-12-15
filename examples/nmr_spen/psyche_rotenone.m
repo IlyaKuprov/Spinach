@@ -101,7 +101,7 @@ fid=imaging(spin_system,@psyche,parameters);
 np_chunk=parameters.sweep(2)/parameters.sweep(1);
 fidps=fid(1:np_chunk,:); fidps=fidps(:);
 
-% Apodization
+% Apodisation
 fidps=apodisation(spin_system,fidps,{{'gauss',6}});
 
 % Fourier transform

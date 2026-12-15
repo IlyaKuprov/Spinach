@@ -90,11 +90,15 @@ p.cce.averaging='internal_then_expansion';
 
 % Check unitary and master-equation paths against the exact signal
 for method={'gcce','megcce'}
+
+    % Select the representation for the generalised expansion
     local_system=spin_system;
     if strcmp(method{1},'megcce')
         local_system.bas.formalism='zeeman-liouv';
     end
     for mode={'mixed_product','sampled'}
+
+        % Configure the bath sampling for this calculation
         q=p;
         if strcmp(mode{1},'sampled')
             q.bath_samples=4;
@@ -106,12 +110,13 @@ for method={'gcce','megcce'}
         result=test_close(result,name,actual,reference,1e-8,1e-8,...
                           'Disconnected Hamiltonian components need not factorize a sum detection operator.');
         metrics.([method{1} '_' mode{1} '_joint_error'])=max(abs(actual-reference));
+
     end
+
 end
 
 % Report the measured metrics
 disp(metrics);
 
 end
-
 

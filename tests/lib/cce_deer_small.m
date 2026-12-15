@@ -5,8 +5,11 @@
 %
 %             [answer,diagnostics]=cce_deer_small()
 %
-% Returns the normalised complex signal column in answer and the calculation
-% diagnostics structure in diagnostics, with one entry per time point.
+% Outputs:
+%
+%    answer      - normalised complex signal column
+%
+%    diagnostics - calculation diagnostics structure with one entry per time point
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -50,5 +53,4 @@ parameters.pump=struct('sites',2,'center',0,'halfwidth',1e5,...
 [answer,diagnostics]=clexpn(spin_system,@bath_pumped_hahn,parameters,'labframe');
 
 end
-
 

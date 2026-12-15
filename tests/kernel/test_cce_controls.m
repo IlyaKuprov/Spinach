@@ -51,7 +51,7 @@ rho=partial(U*kron(q.rho0,supplied_config.bath_rho{1})*U');
 config_expected=[1;trace(q.coil*rho)/trace(q.coil*q.rho0)];
 result=test_close(result,'Finite controls supplied spin_config reference',driven,config_expected,...
                   2e-12,2e-12,'Both the driven state and normalization use the supplied spin_config, not parameter rho.');
-fprintf('R13 driven spin_config error %.17g initial %.17g\n',norm(driven-config_expected),real(driven(1)));
+fprintf('R13 driven spin_config error %.17g initial %.17g\n',norm(driven-config_expected,2),real(driven(1)));
 
 % Reject spin_config reference aliases on the finite-control dispatch as well
 unsupported=supplied_config;
@@ -72,15 +72,21 @@ q.refocusing={ideal};
 accepted=true;
 optional_error=Inf;
 try
+
+    % Compare implicit and explicit operator pulse representations
     implicit=controlled(model,2,spin_config,q,@finite_drive);
     q.refocusing={struct('spins',1,'time',0.05,'axis','z','angle',0.3)};
     empty_angle=controlled(model,2,spin_config,q,@finite_drive);
     q.refocusing={ideal};
     explicit=controlled(model,2,spin_config,q,@finite_drive);
-    optional_error=max(norm(implicit-explicit),norm(empty_angle-explicit));
+    optional_error=max(norm(implicit-explicit,2),norm(empty_angle-explicit,2));
+
 catch exception
+
+    % Record the rejected representation and its exception
     accepted=false;
     fprintf('operator representation exception %s\n',exception.identifier);
+
 end
 result=test_true(result,'Finite ideal operator optional angle',accepted,...
                  'Integrated and Cartesian native declarations preserve the same rotation.');
@@ -101,6 +107,8 @@ fprintf('operator representation error %.3g\n',optional_error);
 
 % Match integrated generators in Hamiltonian and master-equation paths
 for method={'gcce','megcce'}
+
+    % Prepare the generalised cluster model and ideal pulse
     q=rmfield(p,'drive');
     q.refocusing=ideal;
     variant=model;
@@ -123,11 +131,16 @@ for method={'gcce','megcce'}
     result=test_close(result,[method{1} ' empty ideal operator angle'],...
                       values{2},values{3},1e-12,1e-12,...
                       'Cartesian and integrated native declarations agree.');
+
 end
 
 % Preserve normalised observable units through each generalised driver
 for method={'gcce','megcce'}
+
+    % Check the signal scale for each supported drive setting
     for driven=[false true]
+
+        % Exercise the supported driven and undriven combinations
         if driven&&strcmp(method{1},'megcce')
             continue;
         end
@@ -149,11 +162,15 @@ for method={'gcce','megcce'}
         result=test_close(result,[method{1} ' scaled observable driver ' num2str(driven)],...
                           scaled,ones(numel(q.times),3),1e-11,1e-11,...
                           'Operator units must not change normalized signal through any propagation path.');
+
     end
+
 end
 
 % Match disjoint one-site operator pulses across driven and ideal paths
 for driven=[false true]
+
+    % Set up the disjoint pulse with or without a simultaneous drive
     q=p;
     ideal=struct('spins',2,'time',0.05,'operator',pi*x);
     if driven
@@ -167,6 +184,8 @@ for driven=[false true]
     accepted=false;
     pulse_error=Inf;
     try
+
+        % Compare operator and axis descriptions of the same pulse
         [operator_result,operator_details]=clexpn(model,sequence,q,'labframe');
         pulse=struct('spins',2,'time',0.05,'axis','x','angle',pi);
         if driven
@@ -175,10 +194,14 @@ for driven=[false true]
             q.refocusing=pulse;
         end
         axis_result=clexpn(model,sequence,q,'labframe');
-        pulse_error=norm(operator_result(:)-axis_result(:));
+        pulse_error=norm(operator_result(:)-axis_result(:),2);
         accepted=all(operator_details.reduction.valid,'all');
+
     catch exception
+
+        % Report the failing pulse configuration
         fprintf('DISJOINT_PULSE driven=%d error=%s\n',driven,exception.identifier);
+
     end
     result=test_true(result,['Disjoint bath operator acceptance ' num2str(driven)],accepted,...
                      'A one-site exterior pulse has no effect when mean fields are disabled.');
@@ -186,6 +209,7 @@ for driven=[false true]
                       pulse_error,0,1e-12,1e-12,...
                       'Operator and axis-angle pulses must agree including the observed-spin-only baseline.');
     fprintf('DISJOINT_PULSE driven=%d accepted=%d error=%.3e\n',driven,accepted,pulse_error);
+
 end
 
 % Retain the explicit rejection when an exterior pulse can change mean fields
@@ -206,8 +230,9 @@ q=rmfield(p,'drive');
 q.output='signal';
 q.rho0=ones(2)/2;
 ss=model;
-ss_p=model_p;
 for normalised=[false true]
+
+    % Compare driven and free signals at the same normalisation
     q.normalized=normalised;
     plain=clexpn(ss,@free_evolution,q,'labframe');
     q.drive=struct('spins',1,'duration',0.01,'axis','x','amplitude',0,'detuning',0);
@@ -216,6 +241,7 @@ for normalised=[false true]
                       driven,plain,1e-12,1e-12,...
                       'A zero-amplitude control must not change the requested signal scale.');
     q=rmfield(q,'drive');
+
 end
 q.normalized=false;
 plain=clexpn(ss,@free_evolution,q,'labframe');
@@ -270,11 +296,14 @@ p.refocusing={ideal};
 errors=zeros(1,3);
 p=rmfield(p,'refocusing');
 for k=1:3
+
+    % Narrow the pulse at fixed rotation angle
     width=10^(-k-2);
     p.drive=struct('spins',1,'time',0.05-width/2,...
                    'duration',width,'axis','x','amplitude',pi/width,'detuning',0);
     [~,s_aux]=controlled(model,2,spin_config,p,@finite_drive);
     errors(k)=norm(s_aux.density(:,:,end)-reference_aux.density(:,:,end),'fro');
+
 end
 result=test_true(result,'Finite pulse approaches ideal rotation',all(diff(errors)<0)&&errors(end)<2e-5,'Finite pulse approaches ideal rotation');
 
@@ -293,12 +322,15 @@ for j=1:mesh_count
 end
 reference=partial(U*kron(p.rho0,spin_config.bath_rho{1})*U');
 for k=1:numel(mesh)
+
+    % Discretise the drive on the current time mesh
     n=mesh(k);
     dt=0.1/n;
     p.drive=struct('spins',1,'time',(0:n-1)*dt,'duration',dt*ones(1,n),...
                    'axis','x','amplitude',10*sin(pi*((1:n)-0.5)/n),'detuning',0);
     [~,s_aux]=controlled(model,2,spin_config,p,@finite_drive);
     waveform_errors(k)=norm(s_aux.density(:,:,end)-reference,'fro');
+
 end
 result=test_true(result,'Piecewise midpoint refinement is second order',all(waveform_errors(1:end-1)./waveform_errors(2:end)>3.8),'Piecewise midpoint refinement is second order');
 
@@ -476,6 +508,8 @@ fprintf('R6 scaled pulse rejections %d/2\n',sum(rejected));
 
 % Preserve transition-derived detection through both segmented control routes
 for coil_sequence={@refocusing_train,@finite_drive}
+
+    % Prepare an observable with the selected control sequence
     [coil_model,coil_request,~]=fixture();
     coil_request.output='observable';
     coil_request=rmfield(coil_request,'drive');
@@ -488,6 +522,7 @@ for coil_sequence={@refocusing_train,@finite_drive}
     explicit=clexpn(coil_model,coil_sequence{1},coil_request,'labframe');
     result=test_close(result,['Optional coil: ' func2str(coil_sequence{1})],implicit,explicit,...
                       1e-12,1e-12,'Omitted coils use the selected transition in segmented propagation.');
+
 end
 
 end
@@ -556,5 +591,4 @@ local=cce_subsystem(model,model_p,sites,configuration,[]);
 [answer,aux]=experiment(local,p,H,R,K);
 
 end
-
 

@@ -132,6 +132,7 @@ for n=1:numel(basis_types)
                       'supported waveform basis variants return orthonormal columns');
     result=test_true(result,[basis_types{n} ' deep dimensions'],isequal(size(basis_waves),[17 3]),...
                      'basis matrices must have one row per time point and one column per function');
+
 end
 
 % Check all supported pulse-shape variants against explicit formulae
@@ -225,5 +226,4 @@ if exist(file_name,'file')==2
 end
 
 end
-
 

@@ -140,4 +140,3 @@ result=test_close(result,'rotmat_align anti-parallel determinant',det(R),1,1e-15
 
 end
 
-

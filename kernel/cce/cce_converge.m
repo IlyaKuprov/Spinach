@@ -36,6 +36,8 @@
 % See also clexpn, cce_diagnostics.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_converge.m>
 
 function [answer,diagnostics]=cce_converge(spin_system,parameters,pulse_sequence,assumptions)
 
@@ -300,5 +302,4 @@ if any(strcmp({control.ladders.field},'bath_samples'))
     end
 end
 end
-
 

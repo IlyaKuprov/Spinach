@@ -62,6 +62,8 @@ result=test_close(result,'Reference weighted signal',after,reference*[0.25;0.75]
 % Expansion-first averaging equals independently completed orientations
 expected=zeros(size(after));
 for n=1:2
+
+    % Evaluate the grid point as a single orientation
     local=rmfield(p,'grid');
     local.orientation=[grid.alphas(n) grid.betas(n) grid.gammas(n)];
     [current,evidence]=clexpn(spin_system,@hahn_echo,local,'labframe');
@@ -75,6 +77,7 @@ for n=1:2
                      isequal(diagnostics.orientations{n}.reduction.valid,evidence.reduction.valid),...
                      'Validity masks are retained before quadrature reduction.');
     expected=expected+grid.weights(n)/sum(grid.weights)*current;
+
 end
 result=test_close(result,'Expansion before powder average',after,expected,0,0,...
                   'Every orientation has its own dynamics and cluster expansion.');
@@ -84,6 +87,8 @@ resolved=p;
 resolved.sum_up=false;
 resolved.grid=struct('alphas',[0 0 0],'betas',[pi/2 1 0],'gammas',[0 0 0],'weights',[3 0 1]);
 for mode={'after_expansion','internal_then_expansion'}
+
+    % Resolve the signals for this averaging convention
     resolved.cce.averaging=mode{1};
     [signals,data]=clexpn(spin_system,@hahn_echo,resolved,'labframe');
     result=test_true(result,'Unsummed orientation metadata',isequal(size(signals),[2 1])&&...
@@ -92,6 +97,7 @@ for mode={'after_expansion','internal_then_expansion'}
                      'Only positive nodes remain, in input order, with original indices.');
     result=test_close(result,'Unsummed orientation amplitudes',cat(2,signals{:}),...
                       reference(:,[2 1]),2e-12,0,'Each returned echo has unit quadrature weight.');
+
 end
 
 % A failing orientation invalidates only its affected times and expansion orders
@@ -142,6 +148,8 @@ pumped.pump=struct('sites',2,'center',1000,'halfwidth',100,...
 [~,pump_data]=clexpn(selected_system,@bath_pumped_hahn,pumped,'labframe');
 selected=cell(1,2);
 for n=1:2
+
+    % Reconstruct the pump selection for this orientation
     resolved=pump_data.orientations{n}.parameters;
     model_p=cce_options(selected_system,resolved,@cce_compile,'labframe');
     model=cce_compile(selected_system,model_p,'labframe');
@@ -151,6 +159,7 @@ for n=1:2
     expected=clexpn(selected_system,@bath_pumped_hahn,resolved,'labframe');
     result=test_close(result,'Orientation-selected pump response',pump_data.values{n},expected,0,0,...
                       'The composed response equals the separately rotated physical experiment.');
+
 end
 result=test_true(result,'Orientation-dependent pump selection',...
                  isequal(selected{1},2)&&isempty(selected{2}),...
@@ -262,10 +271,14 @@ request.bath_samples=1;
 probe_grid=grid;
 probe_grid.betas=[0 0];
 for mode={'sampled','interlaced'}
+
+    % Set the sampling scheme for the orientation average
     if strcmp(mode{1},'interlaced')
         request.cce.interlaced=interlaced;
     end
     for averaging={'after_expansion','internal_then_expansion'}
+
+        % Skip the incompatible averaging and sampling combination
         if strcmp(mode{1},'interlaced')&&strcmp(averaging{1},'internal_then_expansion')
             continue;
         end
@@ -281,7 +294,9 @@ for mode={'sampled','interlaced'}
                          isequal(saved_rng,rng)&&isequal(saved_request,request)&&...
                          isequal(single_draw.orientations{1}.ensemble,single_draw.orientations{2}.ensemble),...
                          'The request and global RNG are unchanged; orientations reuse the same spin draws.');
+
     end
+
 end
 
 % A complete bath still counts independent spin draws rather than quadrature nodes
@@ -289,6 +304,8 @@ request.cce=rmfield(request.cce,'interlaced');
 request.cce.order=2;
 request.cce.averaging='internal_then_expansion';
 for count=[1 4]
+
+    % Vary the number of bath samples on the probe grid
     request.bath_samples=count;
     request.grid=probe_grid;
     [~,complete]=clexpn(spin_system,@hahn_echo,request,'labframe');
@@ -310,6 +327,7 @@ for count=[1 4]
     end
     result=test_true(result,'Orientation value diagnostics remain cells',iscell(complete.values),...
                      'Uncertainty work does not replace the orientation-resolved signals.');
+
 end
 
 % Complete interlacing preserves per-order reason shapes during diagnostic merging
@@ -330,6 +348,8 @@ request.cce.order=1;
 checkpoint=[tempname '.mat'];
 request.cce.checkpoint=struct('file',checkpoint,'resume',false);
 for resume=[false true]
+
+    % Exercise both checkpoint creation and resumption
     request.cce.checkpoint.resume=resume;
     request.grid=grid;
     refused=false;
@@ -340,6 +360,7 @@ for resume=[false true]
     end
     result=test_true(result,'Multi-orientation checkpoint preflight',refused&&~isfile(checkpoint),...
                      'Both write and resume requests fail before creating the first ledger.');
+
 end
 request.cce.checkpoint.resume=false;
 request.grid.weights=[1 0];
@@ -385,5 +406,4 @@ for n=1:numel(invalid)
 end
 
 end
-
 

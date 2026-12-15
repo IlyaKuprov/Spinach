@@ -45,16 +45,24 @@ end
 % Collect buffered trains in a single tensor train
 rr=[zeros(d+1,1), cumsum(rnk,2)];
 for n=1:N
+
+    % Insert the contribution of this summand
     if d>1
+
+        % Store the coefficient in the first core and copy the remaining blocks
         core{1,1}(1,:,:,rr(2,n)+1:rr(2,n+1))=tt.coeff(1,n)*tt.cores{1,n};
         for k=2:d-1
             core{k,1}(rr(k,n)+1:rr(k,n+1),:,:,rr(k+1,n)+1:rr(k+1,n+1))=tt.cores{k,n};
         end     
         core{d,1}(rr(d,n)+1:rr(d,n+1),:,:,1)=tt.cores{d,n};
+
     else
+
         % Special case of one-site tensor trains
         core{1,1}(1,:,:,1)=core{1,1}(1,:,:,1)+tt.coeff(1,n)*tt.cores{1,n};
+
     end
+
 end
 
 % Construct empty ttclass array and fill the fields

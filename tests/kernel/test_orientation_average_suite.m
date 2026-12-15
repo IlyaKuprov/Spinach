@@ -66,4 +66,3 @@ result=test_close(result,'unmodulated average',H_avg,H0,1e-14,1e-14,...
 
 end
 
-

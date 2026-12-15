@@ -157,6 +157,7 @@ if ~expm_times_vec
             % Warn user if too many substeps are needed
             report(spin_system,['WARNING: ' num2str(nsteps)...
                                 ' substeps required, consider using evolution() here.']);
+
         end
 
         % Check if we have a matrix or a cell array of matrices
@@ -204,8 +205,7 @@ if ~expm_times_vec
 
     end
 
-% expm(A)*rho
-else
+else  % expm(A)*rho
 
     % Make sure state is full
     if issparse(rho), rho=full(rho); end
@@ -241,6 +241,7 @@ else
         % Warn user if too many substeps are needed
         report(spin_system,['WARNING: ' num2str(nsteps)...
                             ' substeps required, consider using evolution() here.']);
+
     end
 
     % Decide if parallelisation would be beneficial 
@@ -340,6 +341,7 @@ for n=1:nsteps
     % Loop until convergence
     while nnz(abs(next_term)>tol)>0
         
+        % Build the next Taylor term for the chosen quadrature
         if isnumeric(L)
             
             % Centre point piecewise-constant propagator

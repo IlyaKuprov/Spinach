@@ -74,8 +74,7 @@ end
 % Run Xepr python script with system command-line
 [status, output_string]=system(command_string);
 
-% Detect error exception within python script - if no error, then compile
-% outputs from python script, if any were assigned during python print.
+% Check for Python errors before collecting any printed output
 if ~(status==0) 
     error(['Exception with error code (' int2str(status) ') in ' pyscript ...
            '.py, python script returned with error > ' output_string],class(status))

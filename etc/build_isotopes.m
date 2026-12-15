@@ -21,6 +21,8 @@
 % independently cited source, not calculated as nuclear g factors.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=build_isotopes.m>
 
 function isotopes=build_isotopes(source_file)
 
@@ -52,7 +54,7 @@ zero_spin=is_nucleus&isotopes.spin==0;
 isotopes.mag_moment(zero_spin)=0; isotopes.gamma(zero_spin)=0;
 isotopes.quad_moment(is_nucleus&isotopes.spin<1)=0;
 isotopes.source_dois(derived)=isotopes.source_dois(derived)+...
-    "; gamma,constants: 10.1103/RevModPhys.97.025002";
+                              "; gamma,constants: 10.1103/RevModPhys.97.025002";
 
 % Enforce physically meaningful source-independent invariants
 assert(numel(unique(isotopes.isotope))==height(isotopes),'duplicate isotope labels.');
@@ -95,7 +97,7 @@ isotopes.Properties.VariableDescriptions={...
     'Field-labelled academic source DOIs','Source uncertainties, conditions, and adoption qualifications'};
 isotopes.Properties.Description='Literature-sourced nuclear and particle spin properties';
 isotopes.Properties.UserData=struct('schema',1,'constants','CODATA2022',...
-    'half_life_note','Inf denotes classified stable; qualifiers and source conditions remain explicit');
+                                    'half_life_note','Inf denotes classified stable; qualifiers and source conditions remain explicit');
 
 % Save an uncompressed release payload without a runtime regeneration path
 [folder,stem]=fileparts(source_file);
@@ -109,5 +111,4 @@ if ~ischar(source_file)||isempty(source_file)||~isrow(source_file)
     error('source_file must be a nonempty character row vector.');
 end
 end
-
 

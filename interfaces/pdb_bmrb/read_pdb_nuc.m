@@ -47,6 +47,8 @@ pdb_id={}; coords={};
 % Parse the PDB file
 chain_ids='';
 while ~feof(file_id)
+
+    % Read the next PDB record
     data_line=fgetl(file_id);
 
     % Record and blank the chain identifier column, residue numbers do not carry it
@@ -55,16 +57,24 @@ while ~feof(file_id)
         chain_id=data_line(22); data_line(22)=' ';
     end
 
+    % Parse non-empty atom records
     if ~isempty(data_line)
+
+        % Extract the atom fields
         parsed_string=textscan(data_line,'ATOM %f %s %s %f %f %f %f %f %f %s','delimiter',' ','MultipleDelimsAsOne',1); 
         if all(~cellfun(@isempty,parsed_string))
+
+            % Store the residue, atom, coordinates, and chain
             res_num(end+1)=parsed_string{4};      %#ok<AGROW>
             res_typ{end+1}=parsed_string{3}{1};   %#ok<AGROW>
             pdb_id{end+1}=parsed_string{2}{1};    %#ok<AGROW>
             coords{end+1}=[parsed_string{5:7}];   %#ok<AGROW>
             chain_ids(end+1)=chain_id;            %#ok<AGROW>
+
         end
+
     end
+
 end
 
 % Close the PDB file

@@ -16,7 +16,7 @@ parameters.spins={'1H'};
 parameters.axis_units='ppm';
 
 % Load data
-load('noesy_ubiquitin_expt.mat','spectrum')
+load('noesy_ubiquitin_expt.mat','spectrum');
 
 % Plotting
 spin_system.sys.disable={'colorbar'}; 

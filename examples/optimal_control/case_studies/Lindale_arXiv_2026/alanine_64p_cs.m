@@ -212,7 +212,7 @@ control.method='hades';
 control.max_iter=3000;
 control.hades_length=15;
 control.hades_sigma=250;
-control.hades_step=0.01*norm(guess_hz(:));
+control.hades_step=0.01*norm(guess_hz(:),2);
 
 % Run HADES from the starting pulse
 hades=optimcon(spin_system,control);
@@ -264,5 +264,4 @@ kcolourbar('$\Phi/\max_{\rm grid}\Phi$');
 klegend(markers,{'Training offsets'},'Location','northoutside');
 
 end
-
 

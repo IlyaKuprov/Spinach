@@ -1,4 +1,4 @@
-% Fitting of a 79Br MAS NMR spectrum of potassium bromide 
+% Fitting of a 79Br MAS NMR spectrum of potassium bromide
 % with respect to the quadrupole coupling constant.
 %
 % The spectrum cannot be fitted with a single quadrupolar
@@ -25,6 +25,7 @@ parameters.sweep=1e5;       % sweep width, Hz
 parameters.npoints=4096;    % points to acquire
 parameters.zerofill=32768;  % zerofill to
 
+% Initial guess for the three components
 guess=[60.0933        ...  % chemical shift, ppm
        13.7569 1.6424 ...  % three sets of XX, YY NQI eigenvalues, kHz
        4.0779  4.5179 ...
@@ -32,7 +33,7 @@ guess=[60.0933        ...  % chemical shift, ppm
        263.9835       ...  % relaxation rate (Hz)
        40 32 28 ];         % component weights
 
-% Set optimizer options
+% Set optimiser options
 options=optimset('Display','iter','MaxIter',5000,'MaxFunEvals',Inf);
 
 % Get a figure going
@@ -47,68 +48,68 @@ errfun(best_fit);
     % Least squares error function
     function err=errfun(params)
 
-        % Silence Spinach
-        sys.output='hush';
-        sys.disable={'hygiene','trajlevel'};
-        
-        % Spin system
-        sys.isotopes={'79Br','79Br','79Br'};
+    % Silence Spinach
+    sys.output='hush';
+    sys.disable={'hygiene','trajlevel'};
 
-        % Chemical shift, ppm
-        inter.zeeman.scalar={params(1) params(1) params(1)};
+    % Spin system
+    sys.isotopes={'79Br','79Br','79Br'};
 
-        % Quadrupolar coupling
-        inter.coupling.matrix{1,1}=1e3*diag([params(2) params(3) -(params(2)+params(3))]);
-        inter.coupling.matrix{2,2}=1e3*diag([params(4) params(5) -(params(4)+params(5))]);
-        inter.coupling.matrix{3,3}=1e3*diag([params(6) params(7) -(params(6)+params(7))]);
+    % Chemical shift, ppm
+    inter.zeeman.scalar={params(1) params(1) params(1)};
 
-        % Basis set
-        bas.formalism='sphten-liouv';
-        bas.approximation={'IK-0'};
-        bas.inter_level={1}; bas.projections={+1};
+    % Quadrupolar coupling
+    inter.coupling.matrix{1,1}=1e3*diag([params(2) params(3) -(params(2)+params(3))]);
+    inter.coupling.matrix{2,2}=1e3*diag([params(4) params(5) -(params(4)+params(5))]);
+    inter.coupling.matrix{3,3}=1e3*diag([params(6) params(7) -(params(6)+params(7))]);
 
-        % Relaxation theory
-        inter.relaxation={'t1_t2'};
-        inter.r1_rates={params(8) params(8) params(8)};
-        inter.r2_rates={params(8) params(8) params(8)};
-        inter.equilibrium='zero';
-        inter.rlx_keep='diagonal';
+    % Basis set
+    bas.formalism='sphten-liouv';
+    bas.approximation={'IK-0'};
+    bas.inter_level={1}; bas.projections={+1};
 
-        % Spinach housekeeping
-        spin_system=create(sys,inter);
-        spin_system=basis(spin_system,bas);
+    % Relaxation theory
+    inter.relaxation={'t1_t2'};
+    inter.r1_rates={params(8) params(8) params(8)};
+    inter.r2_rates={params(8) params(8) params(8)};
+    inter.equilibrium='zero';
+    inter.rlx_keep='diagonal';
 
-        % Experiment parameters
-        parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
-        parameters.max_rank=50;
-        parameters.grid='rep_2ang_200pts_oct';
-        parameters.spins={'79Br'};
-        parameters.decouple={};
-        parameters.axis_units='Hz';
-        parameters.invert_axis=1;
-        parameters.rho0=params(9) *state(spin_system,{'L+'},{1})+...
-                        params(10)*state(spin_system,{'L+'},{2})+...
-                        params(11)*state(spin_system,{'L+'},{3});
-        parameters.coil=coil_state(spin_system,'L+','79Br');
+    % Spinach housekeeping
+    spin_system=create(sys,inter);
+    spin_system=basis(spin_system,bas);
 
-        % Simulation
-        fid=singlerot(spin_system,@acquire,parameters,'nmr');
+    % Experiment parameters
+    parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
+    parameters.max_rank=50;
+    parameters.grid='rep_2ang_200pts_oct';
+    parameters.spins={'79Br'};
+    parameters.decouple={};
+    parameters.axis_units='Hz';
+    parameters.invert_axis=1;
+    parameters.rho0=params(9) *state(spin_system,{'L+'},{1})+...
+                    params(10)*state(spin_system,{'L+'},{2})+...
+                    params(11)*state(spin_system,{'L+'},{3});
+    parameters.coil=coil_state(spin_system,'L+','79Br');
 
-        % Apodisation
-        fid=apodisation(spin_system,fid,{{'none'}});
+    % Simulation
+    fid=singlerot(spin_system,@acquire,parameters,'nmr');
 
-        % Fourier transform
-        spec_theo=real(fftshift(fft(fid,parameters.zerofill)));
+    % Apodisation
+    fid=apodisation(spin_system,fid,{{'none'}});
 
-        % Plotting
-        plot_1d(spin_system,spec_expt,parameters,'r.'); hold on;
-        plot_1d(spin_system,spec_theo,parameters,'b-'); hold off; 
-        
-        % Display the parameters
-        disp(params); drawnow;
+    % Fourier transform
+    spec_theo=real(fftshift(fft(fid,parameters.zerofill)));
 
-        % Error functional
-        err=norm(spec_expt-spec_theo,2)^2;
+    % Plotting
+    plot_1d(spin_system,spec_expt,parameters,'r.'); hold on;
+    plot_1d(spin_system,spec_theo,parameters,'b-'); hold off;
+
+    % Display the parameters
+    disp(params); drawnow;
+
+    % Error functional
+    err=norm(spec_expt-spec_theo,2)^2;
 
     end
 

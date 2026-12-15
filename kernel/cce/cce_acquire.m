@@ -42,6 +42,8 @@
 %   aux    - propagation diagnostics and absolute numerical error estimates
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_acquire.m>
 
 function [answer,aux]=cce_acquire(spin_system,parameters,H,R,K)
 
@@ -586,5 +588,4 @@ if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
     error('cce_acquire:exterior','Finite drives require retained target spins.');
 end
 end
-
 

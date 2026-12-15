@@ -29,7 +29,7 @@
 %
 % Outputs:
 %
-%     R       - thermalized relaxation superoperator; in zeeman-hilb
+%     R       - thermalised relaxation superoperator; in zeeman-hilb
 %               IME, @(t,rho) returns the matrix derivative instead
 %
 % Note: IME is applied independently to each substance block. The target
@@ -56,17 +56,24 @@ grumble(spin_system,R,HLSPS,T,rho_eq,method);
 
 % Expose Hilbert IME as a matrix derivative rather than a Hamiltonian
 if strcmp(spin_system.bas.formalism,'zeeman-hilb')&&strcmp(method,'IME')
+
+    % Extract the equilibrium blocks for the individual substances
     blocks=cell(spin_system.bas.nsubst,1);
     for n=1:spin_system.bas.nsubst
         idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
         blocks{n}=rho_eq(idx,idx);
     end
+
+    % Apply thermalisation in Zeeman Liouville space
     zeeman=spin_system; zeeman.bas.formalism='zeeman-liouv';
     zeeman.bas.nstates=spin_system.bas.nstates.^2;
     zeeman.bas.offsets=[0;cumsum(zeeman.bas.nstates)];
     R=thermalize(zeeman,R,[],[],hilb2liouv(blocks,'statevec'),'IME');
+
+    % Expose the result as a Hilbert space action
     R=@(t,rho)hilb_action(spin_system,R,t,rho);
     return
+
 end
 
 % Choose the method

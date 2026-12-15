@@ -8,7 +8,7 @@
 %
 % Parameters:
 %
-%    file_name - a character strong with a file name
+%    file_name - a character string with a file name
 %
 % Outputs:
 %
@@ -27,20 +27,20 @@ grumble(file_name);
 axis vis3d;
 
 % Open the video writer object
-writerObj=VideoWriter(file_name,'MPEG-4');
-writerObj.Quality=100; open(writerObj);
+writer_obj=VideoWriter(file_name,'MPEG-4');
+writer_obj.Quality=100; open(writer_obj);
 
 % Orbit the camera
 for n=1:359
     
     % Grab the frame
-    writeVideo(writerObj,getframe(gcf));
+    writeVideo(writer_obj,getframe(gcf));
     pause(0.05); camorbit(1,0);
     
 end
 
 % Close the writer object
-close(writerObj);
+close(writer_obj);
 
 end
 

@@ -108,22 +108,22 @@ end
 
 % Consistency enforcement
 function grumble(sys,inter,spins,new_iso)
-    if ~isfield(sys,'isotopes')
-        error('isotope information missing from sys structure.');
-    end
-    if ~isstruct(inter)
-        error('inter must be a Spinach interactions data structure.');
-    end
-    if (~isnumeric(spins))||(~isreal(spins))||(~isvector(spins))||...
-       (any(mod(spins,1)~=0,'all'))||(any(spins>numel(sys.isotopes),'all'))
-        error('spins must be a vector of integer spin indices.');
-    end
-    if ~ischar(new_iso)
-        error('new_iso must be a character string.');
-    end
-    if any(cellfun(@spin,sys.isotopes(spins))==0)
-        error('interactions of zero-gamma particles cannot be rescaled.');
-    end
+if ~isfield(sys,'isotopes')
+    error('isotope information missing from sys structure.');
+end
+if ~isstruct(inter)
+    error('inter must be a Spinach interactions data structure.');
+end
+if (~isnumeric(spins))||(~isreal(spins))||(~isvector(spins))||...
+   (any(mod(spins,1)~=0,'all'))||(any(spins>numel(sys.isotopes),'all'))
+    error('spins must be a vector of integer spin indices.');
+end
+if ~ischar(new_iso)
+    error('new_iso must be a character string.');
+end
+if any(cellfun(@spin,sys.isotopes(spins))==0)
+    error('interactions of zero-gamma particles cannot be rescaled.');
+end
 end
 
 % Он из полка был изгнан за дуэль

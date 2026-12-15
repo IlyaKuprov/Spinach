@@ -62,6 +62,7 @@ for n=1:npops
                         cell2mat(state_string)              '    ' ...
                         num2str(largest_elemts(n),'%+5.3e') '    ' ...
                         num2str(sorting_index(n))]);
+
 end
 
 end

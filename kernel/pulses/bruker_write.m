@@ -40,7 +40,7 @@ phi=rad2deg(wrapTo2Pi(phi));
 % Bruker amplitude scale is 0 to 100
 if max(amp)>0, amp=100*amp/max(amp); end
 
-% Interval count, min and max
+% Interval count, minimum, and maximum
 n_ints=numel(X); T=n_ints*dt;
 min_amp=min(amp); max_amp=max(amp);
 min_phi=min(phi); max_phi=max(phi);

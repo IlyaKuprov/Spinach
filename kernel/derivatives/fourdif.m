@@ -66,44 +66,65 @@ if (nargout>1)&&ismember('polyadic',spin_system.sys.enable)
     DM=polyadic({{ifft_core}})*polyadic({{mult}})*polyadic({{fft_core}});
 
 elseif nargout>1
+
+    % Set the grid spacing and split the positive and negative modes
     h=2*pi/N;                                % grid spacing
     kk=(1:N-1)';
     n1=floor((N-1)/2); 
     n2=ceil((N-1)/2);
-    if m==0                                  % compute first column
-        col1=[1; zeros(N-1,1)];              % of zeroth derivative
-        row1=col1;                           % matrix, which is identity
-    elseif m==1                              % compute first column
-        if rem(N,2)==0                       % of 1st derivative matrix
+    if m==0
+
+        % The zeroth derivative is the identity
+        col1=[1; zeros(N-1,1)];
+        row1=col1;
+
+    elseif m==1
+
+        % Construct the first derivative column for an even or odd grid
+        if rem(N,2)==0
             topc=cot((1:n2)'*h/2);    
             col1=[0; 0.5*((-1).^kk).*[topc; -flipud(topc(1:n1))]];  
         else
             topc=csc((1:n2)'*h/2);
             col1=[0; 0.5*((-1).^kk).*[topc; flipud(topc(1:n1))]];
         end
-        row1=-col1;                          % first row
-    elseif m==2                              % compute first column
-        if rem(N,2)==0                       % of 2nd derivative matrix
+        row1=-col1;
+
+    elseif m==2
+
+        % Construct the second derivative column for an even or odd grid
+        if rem(N,2)==0
             topc=csc((1:n2)'*h/2).^2;
             col1=[-pi^2/3/h^2-1/6; -0.5*((-1).^kk).*[topc; flipud(topc(1:n1))]];
         else           
             topc=csc((1:n2)'*h/2).*cot((1:n2)'*h/2);     
             col1=[-pi^2/3/h^2+1/12; -0.5*((-1).^kk).*[topc; -flipud(topc(1:n1))]];
         end        
-        row1=col1;                           % first row
-    else                                     % employ FFT to compute
-        N1=floor((N-1)/2);                   % 1st column of matrix for m>2
+        row1=col1;
+
+    else
+
+        % Compute the first column by FFT for higher derivatives
+        N1=floor((N-1)/2);
         N2=(-N/2)*rem(m+1,2)*ones(rem(N+1,2));
         mwave=1i*[(0:N1) N2 (-N1:-1)];
         col1=real(ifft((mwave.^m).*fft([1 zeros(1,N-1)])));
         if rem(m,2)==0
-            row1=col1;                       % first row even derivative
+
+            % Even derivatives give symmetric matrices
+            row1=col1;
+
         else
+
+            % Odd derivatives give antisymmetric matrices
             col1=[0 col1(2:N)]';
-            row1=-col1;                      % first row odd derivative
+            row1=-col1;
+
         end
+
     end   
     DM=toeplitz(col1,row1);
+
 end 
 end
 
@@ -126,5 +147,4 @@ end
 % you on the face.
 %
 % One of IK's girlfriends
-
 

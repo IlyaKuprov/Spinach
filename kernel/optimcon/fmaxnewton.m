@@ -153,6 +153,7 @@ for n=1:spin_system.control.max_iter
 
             case {'lbfgs','rbfgs'}
 
+                % Choose the initial direction or update it from the history
                 if n==1
 
                     % Start history arrays
@@ -237,8 +238,8 @@ for n=1:spin_system.control.max_iter
         if strcmp(next_act,'sectioning')
 
             % Find an acceptable point within the [A B] bracket
-           [alpha,fx,g,exitflag,data]=sectioning(cost_function,A,B,x,fx,g.*(~frozen),...
-                                                 dir,data,spin_system);
+            [alpha,fx,g,exitflag,data]=sectioning(cost_function,A,B,x,fx,g.*(~frozen),...
+                                                  dir,data,spin_system);
 
         else
 
@@ -421,5 +422,4 @@ end
 % sublimity; they see the monster, they do not see the prodigy.
 %
 % Victor Hugo - Ninety-three
-
 

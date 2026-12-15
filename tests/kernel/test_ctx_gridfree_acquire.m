@@ -73,4 +73,3 @@ result=test_close(result,'gridfree projected mode',observed,...
 
 end
 
-

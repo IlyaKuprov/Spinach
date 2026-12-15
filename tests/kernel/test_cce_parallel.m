@@ -98,6 +98,8 @@ count=numel(ensemble.spin_config)*(numel(clusters)+1);
 nt=numel(p.times);
 dc=prod(spin_system.comp.mults(p.observed));
 for formalism={'zeeman-hilb','zeeman-liouv'}
+
+    % Build the model in the requested formalism
     source=spin_system;
     source.bas.formalism=formalism{1};
     model_p=cce_options(source,p,@cce_compile,'labframe');
@@ -109,16 +111,20 @@ for formalism={'zeeman-hilb','zeeman-liouv'}
     nspins=numel(p.observed)+max(arrayfun(@(c)numel(c.sites),clusters));
     workspace=16*(12+3*nspins)*(dc*bath_dim)^2+16*24*bath_dim^2;
     if strcmp(formalism{1},'zeeman-liouv')
+
+        % Include the retained generator cache and Liouville workspace
         empty_cache=16*(3*dc^2+2)+16;
         full_cache=16*(3*nspins*(dc*bath_dim)^2+2*bath_dim^2)+16*nspins;
         resident=resident+3*numel(ensemble.spin_config)*(empty_cache+numel(clusters)*full_cache);
         workspace=workspace+full_cache+16*24*(bath_dim^4-bath_dim^2);
+
     end
     model.tols.cce_mem=resident+1.5*workspace;
     accepted=cce_schedule(model,clusters,ensemble,schedule,p);
     result=test_true(result,['Single-workspace parity ' formalism{1}],...
                      isequaln(accepted,high),...
                      'The cap admits one workspace without changing the raw records.');
+
 end
 
 % Bound full observed-observed-spin system construction separately from projected propagation
@@ -151,11 +157,14 @@ for method={'cce','mecce','noise'}
         large_model.bas.formalism='zeeman-liouv';
     end
     if strcmp(method{1},'noise')
+
+        % Configure the enlarged bath for the noise correlation
         large=rmfield(large,'bath_jumps');
         large.cce.approximation='generalized';
         pulse_sequence=@noise_correlation;
         large.noise=struct('terms',struct('support',7,'operator',diag([1 -1])/2),...
                            'ordering','ordered','connected',false,'manifold','bath_only');
+
     end
     large_schedule=pulse_sequence;
     large_model.tols.cce_mem=2^28;
@@ -248,6 +257,8 @@ q.coil=repmat({eye(2)},1,200);
 q.times=linspace(0,1,301);
 q.bath_jumps=struct([]);
 for method={'gcce','megcce'}
+
+    % Construct the generalised observable model
     q.cce.approximation='generalized';
     observable_sys.bas.formalism='zeeman-hilb';
     if strcmp(method{1},'megcce')
@@ -263,10 +274,13 @@ for method={'gcce','megcce'}
                      'The resident budget for four time-by-operator records exceeds five million bytes.');
     fprintf('R7 observable memory %s rejection %d raw minimum %d budget %d\n',...
             method{1},refused,4*25*numel(q.times)*numel(q.coil),observable_sys.tols.cce_mem);
+
 end
 
 % Retained ME manifold, spin, and jump operators accumulate across sampled tasks
 for method={'mecce','megcce'}
+
+    % Set up a minimal retained-spin experiment
     retained.observed=1;
     retained.times=[0 1e-3];
     retained.orientation=[0 0 0];
@@ -299,7 +313,11 @@ for method={'mecce','megcce'}
     % Bound the actual operator payload without counting MATLAB struct overhead
     payload=0;
     for state=1:numel(records)
+
+        % Inspect the cluster records for each bath state
         for record=1:numel(records{state})
+
+            % Count the elements stored in the conditional generators
             meta=records{state}(record).generator;
             elements=numel(meta.h_alpha)+numel(meta.h_beta)+...
                      sum(cellfun(@numel,meta.hamiltonian.operators),'all');
@@ -307,7 +325,9 @@ for method={'mecce','megcce'}
                 elements=elements+numel(jump.left)+numel(jump.right);
             end
             payload=payload+16*elements;
+
         end
+
     end
     metadata=whos('retained_model','retained_clusters','retained_states',...
                   'retained_schedule','retained');
@@ -333,6 +353,7 @@ for method={'mecce','megcce'}
                      'Every completed task retains its manifold, spin and jump operator arrays.');
     fprintf('%s retained operator payload %.0f bytes; cap %.0f; refused %d.\n',...
             method{1},payload,retained_model.tols.cce_mem,refused);
+
 end
 
 % Print the pilot timings without imposing an unjustified speedup target
@@ -357,5 +378,4 @@ started=tic;
 one_time=toc(started);
 
 end
-
 

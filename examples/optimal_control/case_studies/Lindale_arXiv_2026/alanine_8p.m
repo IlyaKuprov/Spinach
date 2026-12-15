@@ -211,7 +211,7 @@ control.method='hades';
 control.max_iter=3000;
 control.hades_length=15;
 control.hades_sigma=250;
-control.hades_step=0.01*norm(guess_hz(:));
+control.hades_step=0.01*norm(guess_hz(:),2);
 
 % Run HADES from the starting pulse
 hades=optimcon(spin_system,control);
@@ -233,5 +233,4 @@ fprintf('Final full-ensemble transfer: HADES %.4f%%, LBFGS %.4f%%.\n',...
         100*hades_data.fx_sep_pen(1),100*value(1));
 
 end
-
 

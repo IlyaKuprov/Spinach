@@ -58,7 +58,7 @@ if ~exist('time_grid','var')
     end_time=max(cellfun(@(x)x(5),fapt));
 
     % Use a grid spacing no greater than 1/(4*max_freq)
-    dt_hN=1/(4*max_freq); npts=ceil(end_time/dt_hN)+1;
+    dt_hn=1/(4*max_freq); npts=ceil(end_time/dt_hn)+1;
     time_grid=linspace(0,end_time,npts); dt=time_grid(2);
 
 else

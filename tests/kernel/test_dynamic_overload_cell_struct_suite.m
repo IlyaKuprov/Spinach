@@ -138,4 +138,3 @@ result=test_close(result,'double inflate no-op',inflate(A),A,1e-15,1e-15,...
 
 end
 
-

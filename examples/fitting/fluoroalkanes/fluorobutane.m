@@ -189,8 +189,8 @@ kgrid; set(gca,'XDir','reverse'); kxlabel('chemical shift, ppm');
 disp(params); drawnow;
 
 % Error functional
-err=norm(real(expt_h)-real(sim_h))^2+...
-    norm(real(expt_f)-real(sim_f))^2;
+err=norm(real(expt_h)-real(sim_h),2)^2+...
+    norm(real(expt_f)-real(sim_f),2)^2;
 
 end
 

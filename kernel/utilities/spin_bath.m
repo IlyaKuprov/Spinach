@@ -15,7 +15,7 @@
 %                   are in Angstrom; tensors_Hz/pairs_Hz are in Hz. Geometry,
 %                   occupancy, groups, frames, and random seed are explicit.
 %                   magnetic is not accepted: sys.magnet owns the field.
-%                   No material, polarisation or quadrupole is inferred.
+%                   No material, polarisation, or quadrupole is inferred.
 %
 % Outputs:
 %
@@ -30,6 +30,8 @@
 % create. The construction formulas retain the finite-bath conventions.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=spin_bath.m>
 
 function [sys,inter,bath]=spin_bath(sys,inter,specification)
 
@@ -111,6 +113,11 @@ switch s.mode
 
         % Use a common origin index for random sites
         origin=ones(1,count);
+
+    otherwise
+
+        % Reject unsupported bath geometries
+        error('Invalid bath specification.');
 
 end
 
@@ -717,6 +724,8 @@ switch s.mode
             error('Invalid exclusion.');
         end
         n=1;
+    otherwise
+        error('Invalid bath specification.');
 end
 site_count=n;
 if strcmp(s.mode,'lattice')

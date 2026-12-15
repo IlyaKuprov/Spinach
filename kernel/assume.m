@@ -122,6 +122,8 @@ switch assumptions
 
         % For spin-spin couplings, it depends
         for q=1:size(spin_system.inter.coupling.strength,1)
+
+            % Identify the two spins and compare their isotopes
             n=spin_system.inter.coupling.strength{q,1};
             k=spin_system.inter.coupling.strength{q,2};
             if strcmp(spin_system.comp.isotopes{n},spin_system.comp.isotopes{k})
@@ -160,6 +162,8 @@ switch assumptions
         
         % Process Zeeman interactions
         for n=1:spin_system.comp.nspins
+
+            % Distinguish electrons from nuclei
             if strcmp(spin_system.comp.isotopes{n}(1),'E')
                 
                 % Electron Zeeman interactions should be secular
@@ -171,6 +175,7 @@ switch assumptions
                 spin_system.inter.zeeman.strength{n}='full';
                 
             end
+
         end
         
         % Process couplings
@@ -183,6 +188,8 @@ switch assumptions
 
         % For spin-spin couplings, it depends
         for q=1:size(spin_system.inter.coupling.strength,1)
+
+            % Identify the two spins and their interaction type
             n=spin_system.inter.coupling.strength{q,1};
             k=spin_system.inter.coupling.strength{q,2};
             if strcmp(spin_system.comp.isotopes{n}(1),'E')&&(~strcmp(spin_system.comp.isotopes{k}(1),'E'))
@@ -231,6 +238,8 @@ switch assumptions
         
         % Process Zeeman interactions
         for n=1:spin_system.comp.nspins
+
+            % Distinguish electrons from nuclei
             if strcmp(spin_system.comp.isotopes{n}(1),'E')
                 
                 % Electron Zeeman interactions should be secular
@@ -242,6 +251,7 @@ switch assumptions
                 spin_system.inter.zeeman.strength{n}='full';
                 
             end
+
         end
         
         % Process couplings
@@ -254,6 +264,8 @@ switch assumptions
 
         % For spin-spin couplings, it depends
         for q=1:size(spin_system.inter.coupling.strength,1)
+
+            % Identify the two spins and their interaction type
             n=spin_system.inter.coupling.strength{q,1};
             k=spin_system.inter.coupling.strength{q,2};
             if strcmp(spin_system.comp.isotopes{n}(1),'E')&&(~strcmp(spin_system.comp.isotopes{k}(1),'E'))
@@ -298,10 +310,13 @@ switch assumptions
 
         % Do the reporting for bosonic modes
         if any(ismember({'C','V','T'},spin_system.comp.types),'all')
+
+            % List the retained mode interactions
             report(spin_system,'  laboratory frame simulation for bosonic modes,');
             report(spin_system,'  exchange terms keep counter-rotating components,');
             report(spin_system,'  all anharmonicity, Kerr, longitudinal, and dispersive terms retained,');
             report(spin_system,'  all Hamiltonian modulation terms retained.');
+
         end
 
         % Process Zeeman interactions
@@ -325,6 +340,8 @@ switch assumptions
 
         % Process bosonic mode terms
         if isfield(spin_system.inter,'modes')
+
+            % Retain all mode terms including counter-rotating exchange
             spin_system.inter.modes.strength.frqs='full';
             spin_system.inter.modes.strength.anharms='full';
             spin_system.inter.modes.strength.exchange='strong';
@@ -333,6 +350,7 @@ switch assumptions
             spin_system.inter.modes.strength.dispersive='full';
             spin_system.inter.modes.strength.coupling_mod='full';
             spin_system.inter.modes.strength.zeeman_mod='full';
+
         end
         
     case {'se_dnp_h+'}
@@ -366,6 +384,8 @@ switch assumptions
 
         % For spin-spin couplings, it depends
         for q=1:size(spin_system.inter.coupling.strength,1)
+
+            % Identify the two spins and their interaction type
             n=spin_system.inter.coupling.strength{q,1};
             k=spin_system.inter.coupling.strength{q,2};
             if n==k
@@ -428,6 +448,8 @@ switch assumptions
 
         % For spin-spin couplings, it depends
         for q=1:size(spin_system.inter.coupling.strength,1)
+
+            % Identify the two spins and their interaction type
             n=spin_system.inter.coupling.strength{q,1};
             k=spin_system.inter.coupling.strength{q,2};
             if n==k
@@ -490,6 +512,8 @@ switch assumptions
 
         % For spin-spin couplings, it depends
         for q=1:size(spin_system.inter.coupling.strength,1)
+
+            % Identify the two spins and their interaction type
             n=spin_system.inter.coupling.strength{q,1};
             k=spin_system.inter.coupling.strength{q,2};
             if n==k
@@ -573,6 +597,8 @@ switch assumptions
 
         % For spin-spin couplings, it depends
         for q=1:size(spin_system.inter.coupling.strength,1)
+
+            % Identify the two spins and their interaction type
             n=spin_system.inter.coupling.strength{q,1};
             k=spin_system.inter.coupling.strength{q,2};
 
@@ -677,6 +703,8 @@ switch assumptions
 
         % Process Zeeman interactions
         for n=1:spin_system.comp.nspins
+
+            % Distinguish electrons from nuclei
             if strcmp(spin_system.comp.isotopes{n}(1),'E')
 
                 % Electron Zeeman interactions should be secular
@@ -688,6 +716,7 @@ switch assumptions
                 spin_system.inter.zeeman.strength{n}='full';
 
             end
+
         end
 
         % Process couplings
@@ -700,6 +729,8 @@ switch assumptions
 
         % For spin-spin couplings, it depends
         for q=1:size(spin_system.inter.coupling.strength,1)
+
+            % Identify the two spins and their interaction type
             n=spin_system.inter.coupling.strength{q,1};
             k=spin_system.inter.coupling.strength{q,2};
             if strcmp(spin_system.comp.isotopes{n}(1),'E')&&(~strcmp(spin_system.comp.isotopes{k}(1),'E'))
@@ -728,6 +759,8 @@ switch assumptions
 
         % Process bosonic mode terms
         if isfield(spin_system.inter,'modes')
+
+            % Set the exchange approximation and retain the other mode terms
             spin_system.inter.modes.strength.frqs='full';
             spin_system.inter.modes.strength.anharms='full';
             spin_system.inter.modes.strength.exchange='nonelec';
@@ -736,6 +769,7 @@ switch assumptions
             spin_system.inter.modes.strength.dispersive='full';
             spin_system.inter.modes.strength.coupling_mod='full';
             spin_system.inter.modes.strength.zeeman_mod='full';
+
         end
 
     otherwise
@@ -782,5 +816,4 @@ end
 % playful, rebellious, and immature.
 %
 % Tom Robbins
-
 

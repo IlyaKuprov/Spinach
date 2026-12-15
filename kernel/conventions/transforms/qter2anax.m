@@ -25,7 +25,7 @@ function [rot_axis,rot_angle]=qter2anax(q)
 % Check consistency
 grumble(q);
 
-% Normalize the quaternion
+% Normalise the quaternion
 qnorm=norm([q.u q.i q.j q.k],2);
 q.u=q.u/qnorm; q.i=q.i/qnorm;
 q.j=q.j/qnorm; q.k=q.k/qnorm;

@@ -36,6 +36,8 @@
 % See also cce_graph, cce_partition, cce_reduce.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_clusters.m>
 
 function clusters=cce_clusters(spin_system,graph,parameters)
 
@@ -81,9 +83,14 @@ scores(1:ng+1:end)=0;
 % Enumerate unique connected candidates by one-vertex frontier growth
 explicit=isfield(parameters.cce,'clusters')&&~isempty(parameters.cce.clusters);
 if explicit
+
+    % Check the storage budget for the supplied family
     check_storage(numel(parameters.cce.clusters));
     family=parameters.cce.clusters(:);
+
 else
+
+    % Seed the frontier with individual groups
     family=cell(0,1);
     frontier=(1:ng).';
     for order=1:max_order
@@ -93,6 +100,8 @@ else
         family=[family;mat2cell(frontier,ones(size(frontier,1),1),order)]; %#ok<AGROW>
         next=zeros(0,order+1);
         if order<max_order
+
+            % Extend each candidate by one group
             for k=1:size(frontier,1)
 
                 % Add every adjacent vertex, then canonicalise duplicates
@@ -104,10 +113,12 @@ else
                 end
 
             end
+
         end
         frontier=unique(next,'rows');
 
     end
+
 end
 
 % Select capped candidates by descending score and lexicographic ties
@@ -161,12 +172,15 @@ for order=closure_order:-1:2
         end
     end
     if ~isempty(family)
+
+        % Deduplicate the clusters by order and group indices
         padded=zeros(numel(family),max_order+1);
         for k=1:numel(family)
             padded(k,1:numel(family{k})+1)=[numel(family{k}) family{k}];
         end
         [~,indices]=unique(padded,'rows');
         family=family(indices);
+
     end
 
 end
@@ -262,6 +276,8 @@ for k=1:numel(family)
     % Find each proper subset in the closed family without scanning other clusters
     subsets=[];
     for order=1:clusters(k).order-1
+
+        % Build lookup keys for subsets of this order
         rows=nchoosek(family{k},order);
         subkeys=strings(size(rows,1),1);
         for n=1:size(rows,1)
@@ -272,6 +288,7 @@ for k=1:numel(family)
         end
         children=sort(index(subkeys)).';
         subsets=[subsets children]; %#ok<AGROW>
+
     end
     clusters(k).proper_subsets=subsets;
     if clusters(k).order>1
@@ -287,6 +304,8 @@ for k=1:numel(family)
     unseen=family{k};
     components=cell(0,1);
     while ~isempty(unseen)
+
+        % Grow a connected component from the first unseen group
         component=unseen(1);
         changed=true;
         while changed
@@ -296,6 +315,7 @@ for k=1:numel(family)
         end
         components{end+1,1}=component; %#ok<AGROW>
         unseen=setdiff(unseen,component);
+
     end
     clusters(k).connected_components=components;
 
@@ -423,5 +443,4 @@ if isfield(parameters.cce,'cluster_cap')
     end
 end
 end
-
 

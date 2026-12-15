@@ -148,7 +148,7 @@ control.method='hades';
 control.max_iter=3000;
 control.hades_length=15;
 control.hades_sigma=250;
-control.hades_step=0.01*norm(guess_hz(:));
+control.hades_step=0.01*norm(guess_hz(:),2);
 
 % The three ensembles of Figure 3: coil map, offsets in ppm, training elements
 coils={'0p7u_8p','0p7a_64p','0p7a_64p'};
@@ -246,5 +246,4 @@ for t=1:3
 end
 
 end
-
 

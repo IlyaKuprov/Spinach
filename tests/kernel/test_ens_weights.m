@@ -55,4 +55,3 @@ result=test_close(result,'penalty Hessian',h(:,:,2),0.4*eye(2),1e-12,0,'separabl
 
 end
 
-

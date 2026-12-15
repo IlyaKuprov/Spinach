@@ -45,11 +45,11 @@ result=local_test_graphics(result,spin_system);
 result=local_test_tensors(result);
 
 % Exercise non-interactive integration and guarded interactive paths
-result=local_test_interactive_guards(result,spin_system);
+result=test_plot_guards(result,spin_system);
 
 end
 
-
+% Check frequency axes and folding conventions
 function result=local_test_axes(result,spin_system)
 
 % Check even-point Fourier axis folding
@@ -118,7 +118,7 @@ result=test_true(result,'axis_1d range label',contains(range_label,'offset frequ
 
 end
 
-
+% Check plotting arrays and colour maps
 function result=local_test_arrays(result,spin_system)
 
 % Check blue-white-red colour map anchors
@@ -207,7 +207,7 @@ result=test_close(result,'zoom_3d extents',zoom_ext,[1 5 12 17 -5 -1],1e-12,1e-1
 
 end
 
-
+% Check the graphics objects returned by the plotting routines
 function result=local_test_graphics(result,spin_system)
 
 % Exercise molecular stick plotting with supplied connectivity
@@ -261,7 +261,7 @@ close(fig);
 
 end
 
-
+% Check the tensor display routines
 function result=local_test_tensors(result)
 
 % Build minimal tensor-display input structures
@@ -307,8 +307,8 @@ close(fig);
 
 end
 
-
-function result=local_test_interactive_guards(result,spin_system)
+% Check input validation without requiring interactive graphics
+function result=test_plot_guards(result,spin_system)
 
 % Build deterministic data for non-interactive 2D integration
 parameters.spins={'1H','13C'};
@@ -367,10 +367,13 @@ for n=[10 8]
     % Use two distinct axes on the rectangle and shared parameters on the square
     parameters.zerofill=[n 8];
     if n==8
+
+        % Supply the spin and frequency scale for this call
         parameters.spins={'1H'};
         parameters.offset=0;
         parameters.sweep=1000;
         parameters.zerofill=8;
+
     end
 
     % Plot one click and let only the fixture terminate the interaction
@@ -403,15 +406,15 @@ result=local_expect_error(result,'write_movie invalid filename',movie_bad_call,'
 
 % Optionally exercise the slow movie writer only when explicitly requested
 if strcmp(getenv('SPINACH_RUN_SLOW_PLOTTING'),'1')
-    result=local_test_write_movie(result);
+    result=test_write_movie(result);
 else
     result.messages{end+1}='SKIP: write_movie full MP4 generation is slow, codec-dependent, and gated by SPINACH_RUN_SLOW_PLOTTING=1.';
 end
 
 end
 
-
-function result=local_test_write_movie(result)
+% Test movie export on a temporary figure
+function result=test_write_movie(result)
 
 % Prepare a tiny three-dimensional figure for movie capture
 fig=figure('Visible','off');
@@ -429,7 +432,7 @@ close(fig);
 
 end
 
-
+% Check that a call fails for the expected reason
 function result=local_expect_error(result,label,call_handle,message_part,why)
 
 % Run the supplied call and require a matching failure
@@ -447,7 +450,7 @@ result=test_true(result,label,got_error&&contains(err_msg,message_part),why);
 
 end
 
-
+% Prepare a small spin system for plotting
 function spin_system=local_plot_system()
 
 % Provide the minimal fields used by plotting utilities
@@ -459,7 +462,7 @@ spin_system.tols.freeg=2.00231930436256;
 
 end
 
-
+% Construct the tensor display properties
 function props=local_tensor_props()
 
 % Provide compact geometry and tensor data for display helpers
@@ -472,7 +475,7 @@ props.hfc.full.matrix={diag([1 2 3]),diag([-1 2 4])};
 
 end
 
-
+% Set the parameters for ultrafast spectral plotting
 function parameters=local_uf_params()
 
 % Provide compact ultrafast plotting parameters with integer k-space rows
@@ -489,7 +492,7 @@ parameters.Te=1e-3;
 
 end
 
-
+% Determine the ultrafast spectrum row count
 function rows=local_uf_rows(parameters)
 
 % Compute the required ultrafast dimension size from plot_uf's public formula
@@ -500,7 +503,7 @@ rows=round(parameters.dims*k_max);
 
 end
 
-
+% Clean up the temporary movie file
 function local_delete_file(file_name)
 
 % Delete a temporary file if it survived the test body
@@ -509,5 +512,4 @@ if exist(file_name,'file')
 end
 
 end
-
 

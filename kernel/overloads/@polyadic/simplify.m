@@ -53,14 +53,20 @@ while changes_made
         
         % Absorb opium prefixes
         if isa(p.prefix{n},'opium')
+
+            % Scale by the coefficient of the leading identity factor
             coeff=p.prefix{n}.coeff;
             p.prefix(n)=[]; p=coeff*p; return;
+
         end
 
         % Absorb scalar prefixes
         if ~isa(p.prefix{n},'polyadic')&&isnumeric(p.prefix{n})&&isscalar(p.prefix{n})
+
+            % Remove the scalar before applying it to the remaining product
             coeff=p.prefix{n};
             p.prefix(n)=[]; p=coeff*p; return;
+
         end
 
     end
@@ -85,14 +91,20 @@ while changes_made
         
         % Absorb opium suffixes
         if isa(p.suffix{n},'opium')
+
+            % Scale by the coefficient of the trailing identity factor
             coeff=p.suffix{n}.coeff;
             p.suffix(n)=[]; p=coeff*p; return;
+
         end
 
         % Absorb scalar suffixes
         if ~isa(p.suffix{n},'polyadic')&&isnumeric(p.suffix{n})&&isscalar(p.suffix{n})
+
+            % Remove the scalar before applying it to the remaining product
             coeff=p.suffix{n};
             p.suffix(n)=[]; p=coeff*p; return;
+
         end
 
     end
@@ -165,10 +177,13 @@ while changes_made
             if ((k+1)<=numel(p.cores{n}))&&...
                isa(p.cores{n}{k},'opium')&&...
                isa(p.cores{n}{k+1},'opium')
+
+                % Combine the factors and remove the redundant core metadata
                 p.cores{n}{k}=kron(p.cores{n}{k},p.cores{n}{k+1});
                 p.cores{n}(k+1)=[];
                 p.core_dims{n}(k+1)=[]; p.core_adj{n}(k+1)=[];
                 changes_made=true(); break
+
             end
             
         end
@@ -199,5 +214,4 @@ end
 % tely starts with it.
 %
 % Max Planck
-
 

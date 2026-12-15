@@ -48,6 +48,7 @@ fid=apodisation(spin_system,fid,{{'cos'},{'cos'}});
 % Fourier transform
 spec=fftshift(fft2(fid,parameters.zerofill(2),...
                        parameters.zerofill(1)));
+
 % Plot
 kfigure(); scale_figure([1.5 2.0]);
 plot_2d(spin_system,abs(spec),parameters,...

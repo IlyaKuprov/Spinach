@@ -78,4 +78,3 @@ result=test_true(result,'ambiguous glued record',refused,...
 
 end
 
-

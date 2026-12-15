@@ -44,4 +44,3 @@ result=test_true(result,'alternate locations',isequal(res,[1051;1051])&&...
 
 end
 
-

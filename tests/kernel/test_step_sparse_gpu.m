@@ -39,18 +39,28 @@ end
 
 % Compare both Hermitian generators with independent angular-momentum rotations
 for n=1:2
+
+    % Select the generator and its analytic rotation
     if n==1
+
+        % Apply a quarter turn about a single axis
         L=H; angle=pi/2; reference=-full(K);
+
     else
+
+        % Rotate about a tilted axis at its effective angular frequency
         L=H+0.7*K; angle=0.37; omega=sqrt(1+0.7^2);
         reference=cos(omega*angle)*full(rho)+...
                   (sin(omega*angle)/omega)*full(0.7*H-K);
+
     end
     P=expm(-1i*full(L)*angle);
     result=test_close(result,sprintf('CPU analytic fixture=%d',n),...
                       P*full(rho)*P',reference,1e-11,1e-11,...
                       'independent spin rotations fix the sign and magnitude');
     for k=1:(2+4*double(gpu_ok))
+
+        % Select the execution device and generator storage
         spin_system.sys.enable={};
         if k==3||k==4, spin_system.sys.enable={'gpu'}; end
         if mod(k,2)==1, generator=L; else, generator=full(L); end
@@ -59,6 +69,8 @@ for n=1:2
             generator=gpuArray(generator); initial=gpuArray(initial);
         end
         for cell_state=0:1
+
+            % Prepare a single state or a cell array of scaled states
             if cell_state
                 state_in={initial,2*initial}; refs={reference,2*reference};
             else
@@ -75,6 +87,7 @@ for n=1:2
                                   gather(observed{m}),refs{m},1e-11,1e-11,...
                                   'all storage routes retain the same two-sided spin rotation');
             end
+
         end
 
         % Preserve input values, storage, and device at zero duration
@@ -83,9 +96,10 @@ for n=1:2
                          isequaln(zero,initial)&&issparse(zero)==issparse(initial)&&...
                          isa(zero,'gpuArray')==isa(initial,'gpuArray'),...
                          'zero-time propagation returns before GPU or storage conversion');
+
     end
-end
 
 end
 
+end
 

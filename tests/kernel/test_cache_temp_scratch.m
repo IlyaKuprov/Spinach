@@ -113,7 +113,7 @@ result=test_true(result,'sniff read-only smoke',all_clear||~isempty(fishy_files)
 
 end
 
-
+% Clean up the disposable scratch directory
 function local_remove_dir(path_name)
 
 % Remove a temporary directory if it still exists
@@ -122,5 +122,4 @@ if exist(path_name,'dir')
 end
 
 end
-
 

@@ -25,10 +25,10 @@
 %             
 % Output:
 %
-%     mxyz   - optimized paramagnetic centre coordinates as [x y z],
+%     mxyz   - optimised paramagnetic centre coordinates as [x y z],
 %              in Angstroms.
 %
-%     chi    - optimized magnetic susceptibility tensor in cubic
+%     chi    - optimised magnetic susceptibility tensor in cubic
 %              Angstroms.
 %
 %     Ilm    - {[],[]} cell array of numbers corresponding to the 
@@ -45,7 +45,7 @@
 %  pred_pcs  - predicted pseudocontact shift (in ppm) at each of 
 %              the nuclei.
 %
-%     chi    - optimized magnetic susceptibility tensor in cubic
+%     chi    - optimised magnetic susceptibility tensor in cubic
 %              Angstroms.
 %
 %     s_mxyz - standard deviations of paramagnetic centre 

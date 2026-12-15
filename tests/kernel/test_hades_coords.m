@@ -58,9 +58,8 @@ end
 function w=physical_field(w)
 
 % Every phase rotation preserves the calibrated amplitude envelope
-assert(norm(vecnorm(w)-3*[0.2 0.4 0.6])<1e-12,'distortion received incorrect power');
+assert(norm(vecnorm(w,2)-3*[0.2 0.4 0.6],2)<1e-12,'distortion received incorrect power');
 w=2*w;
 
 end
-
 

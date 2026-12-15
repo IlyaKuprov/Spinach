@@ -75,4 +75,3 @@ result=test_close(result,'floquet projected mode',observed,...
 
 end
 
-

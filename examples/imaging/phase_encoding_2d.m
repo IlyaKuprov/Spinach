@@ -55,7 +55,7 @@ parameters.deriv={'period',3};
 
 % Relaxation phantom
 [R1,R2]=rlx_t1_t2(spin_system);
-load('../../etc/phantoms/letter_a.mat','R1Ph','R2Ph');
+load(fullfile('..','..','etc','phantoms','letter_a.mat'),'R1Ph','R2Ph');
 parameters.rlx_ph={R1Ph,R2Ph};
 parameters.rlx_op={R1,R2};
 

@@ -22,6 +22,16 @@
 %  err - vector of error estimates corresponding to
 %        each partial derivative in jac.
 %
+% The centred differences have second-, fourth-, and sixth-order
+% error terms. Romberg extrapolation cancels the first two to give
+% sixth-order estimates and their uncertainties. Each component is
+% extrapolated and trimmed separately to simplify the indexing.
+%
+% In rombextrap, step_ratio is the step reduction factor, der_init
+% holds the initial derivatives, and rombexpon gives the powers to
+% cancel. The extrapolated derivatives and their error estimates are
+% der_romb and errest; the noise amplification enters via the QR fit.
+%
 % John D'Errico
 %
 % <https://spindynamics.org/wiki/index.php?title=jacobianest.m>
@@ -31,71 +41,63 @@ function [jac,err]=jacobianest(fun,x0)
 % Check consistency
 grumble(fun,x0);
 
-% get the length of x0 for the size of jac
+% Get the length of x0 for the size of jac
 nx=numel(x0);
 
 % Finite difference gridding
-MaxStep=100;
-StepRatio=2.0000001;
-relativedelta=MaxStep*StepRatio.^(0:-1:-25);
-nsteps=length(relativedelta);
+max_step=100;
+step_ratio=2.0000001;
+relative_delta=max_step*step_ratio.^(0:-1:-25);
+nsteps=length(relative_delta);
 
-% was a string supplied?
+% Was a string supplied?
 if ischar(fun)
     fun=str2func(fun);
 end
 
-% get fun at the centre point
+% Get fun at the centre point
 f0=fun(x0);
 f0=f0(:);
 n=length(f0);
 if n==0
 
-    % empty begets empty
+    % Empty begets empty
     jac=zeros(0,nx);
     err=jac;
     return
 
 end
 
-% total number of derivatives we will need to take
+% Total number of derivatives we will need to take
 jac=zeros(n,nx);
 err=jac;
-for i=1:nx
+for k=1:nx
 
     % Select the perturbations for this variable
-    x0_i=x0(i);
-    if x0_i~=0
-        delta=x0_i*relativedelta;
+    x0_k=x0(k);
+    if x0_k~=0
+        delta=x0_k*relative_delta;
     else
-        delta=relativedelta;
+        delta=relative_delta;
     end
 
-    % evaluate at each step, centred around x0_i
-    % difference to give a second order estimate
+    % Evaluate centred differences at each step
     fdel=zeros(n,nsteps);
     for j=1:nsteps
-        fdif=fun(swapelement(x0,i,x0_i+delta(j)))-fun(swapelement(x0,i,x0_i-delta(j)));
+        fdif=fun(swapelement(x0,k,x0_k+delta(j)))-fun(swapelement(x0,k,x0_k-delta(j)));
         fdel(:,j)=fdif(:);
     end
 
-    % these are pure second order estimates of the
-    % first derivative, for each trial delta.
+    % Form second-order first derivatives for all trial steps
     derest=fdel.*repmat(0.5./delta,n,1);
 
-    % The error term on these estimates has a second order
-    % component, but also some 4th and 6th order terms in it.
-    % Use Romberg extrapolation to improve the estimates to
-    % 6th order, as well as to provide the error estimate.
-
-    % loop here, as rombextrap coupled with the trimming
-    % will get complicated otherwise.
+    % Extrapolate and trim each component separately
     for j=1:n
 
         % Extrapolate to zero step size
-        [der_romb,errest]=rombextrap(StepRatio,derest(j,:),[2 4]);
+        [der_romb,errest]=rombextrap(step_ratio,derest(j,:),[2 4]);
 
-        % trim off 3 estimates at each end of the scale
+        % Trim off 3 estimates at each end of the scale
         nest=length(der_romb);
         trim=[1:3, nest+(-2:0)];
         [der_romb,tags]=sort(der_romb);
@@ -103,9 +105,9 @@ for i=1:nx
         tags(trim)=[];
         errest=errest(tags);
 
-        % now pick the estimate with the lowest predicted error
-        [err(j,i),ind]=min(errest);
-        jac(j,i)=der_romb(ind);
+        % Now pick the estimate with the lowest predicted error
+        [err(j,k),ind]=min(errest);
+        jac(j,k)=der_romb(ind);
 
     end
 
@@ -118,41 +120,31 @@ function vec=swapelement(vec,ind,val)
 vec(ind)=val;
 end
 
-% Romberg extrapolation
-%
-% StepRatio - Ratio decrease in step
-% der_init - initial derivative estimates
-% rombexpon - higher order terms to cancel using the romberg step
-%
-% der_romb - derivative estimates returned
-% errest - error estimates
-% amp - noise amplification factor due to the romberg step
-
-function [der_romb,errest]=rombextrap(StepRatio,der_init,rombexpon)
+% Extrapolate the derivatives and estimate their errors
+function [der_romb,errest]=rombextrap(step_ratio,der_init,rombexpon)
 
 % Inverse step ratio
-srinv=1/StepRatio;
+srinv=1/step_ratio;
 
-% do nothing if no romberg terms
+% Set up the extrapolation matrix
 nexpon=length(rombexpon);
 rmat=ones(nexpon+2,nexpon+1);
 
-% two romberg terms
+% Two Romberg terms
 rmat(2,2:3)=srinv.^rombexpon;
 rmat(3,2:3)=srinv.^(2*rombexpon);
 rmat(4,2:3)=srinv.^(3*rombexpon);
 
-% qr factorisation used for the extrapolation as well
-% as the uncertainty estimates
+% Factorise once for extrapolation and uncertainty estimation
 [qromb,rromb]=qr(rmat,0);
 
-% this does the extrapolation to a zero step size
+% This does the extrapolation to a zero step size
 ne=length(der_init);
 rhs=vec2mat(der_init,nexpon+2,ne-(nexpon+2));
 rombcoefs=rromb\(qromb'*rhs);
 der_romb=rombcoefs(1,:)';
 
-% uncertainty estimate of derivative prediction
+% Uncertainty estimate of derivative prediction
 s=sqrt(sum((rhs-rmat*rombcoefs).^2,1));
 rinv=rromb\eye(nexpon+1);
 cov1=sum(rinv.^2,2); % 1 spare dof
@@ -160,10 +152,10 @@ errest=s'*12.7062047361747*sqrt(cov1(1));
 
 end
 
-% Forms the matrix M, such that M(i,j) = vec(i+j-1)
+% Form the matrix with entries M(k,j)=vec(k+j-1)
 function mat=vec2mat(vec,n,m)
-[i,j]=ndgrid(1:n,0:m-1);
-ind=i+j; mat=vec(ind);
+[k,j]=ndgrid(1:n,0:m-1);
+ind=k+j; mat=vec(ind);
 if n==1, mat=mat'; end
 end
 

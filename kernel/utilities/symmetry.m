@@ -45,7 +45,7 @@ spin_system.bas.sym_fact=struct('irr_dimensions',[],'irr_projectors',{{}});
 
 % Check the disable switch
 if ismember('symmetry',spin_system.sys.disable)
-    
+
     % Issue a reminder to the user
     report(spin_system,'WARNING - symmetry factorization disabled by the user.');
     
@@ -89,7 +89,7 @@ else
 
     % Compute group direct product if necessary
     if numel(spin_system.comp.sym_group)>1
-        
+
         % Lift constituent groups from the database
         ngroups=numel(spin_system.comp.sym_group); groups=cell(1,ngroups);
         for n=1:ngroups
@@ -119,7 +119,7 @@ else
         spins=horzcat(spin_system.comp.sym_spins{:});
         
     elseif isscalar(spin_system.comp.sym_group)
-        
+
         % Lift the group from the database
         spins=spin_system.comp.sym_spins{1};
         group=perm_group(spin_system.comp.sym_group{1});
@@ -127,7 +127,7 @@ else
         report(spin_system,['dimensions of the irreps ' num2str(group.irrep_dims)]);
         
     else
-        
+
         % Remind the user that symmetry is not operational
         report(spin_system,'no symmetry information available.');
         
@@ -135,12 +135,14 @@ else
     
     % Run the SALC procedure
     if exist('group','var')
-        
+
         % Preallocate the permutation table
         permutation_table=zeros(size(spin_system.bas.basis{1},1),group.order);
         
         % Compute the permutation table
         parfor n=1:group.order %#ok<*PFBNS>
+
+            % Apply the group permutation to the selected spins
             group_element=1:spin_system.comp.nspins;
             group_element(spins)=group_element(spins(group.elements(n,:)));
             if strcmp(spin_system.bas.formalism,'zeeman-liouv')
@@ -149,23 +151,24 @@ else
             permuted_basis=spin_system.bas.basis{1}(:,group_element);
             index=spsortrows(sparse(permuted_basis));
             permutation_table(:,n)=index;
+
         end
         
         % Compute irreducible representations
         if spin_system.comp.sym_a1g_only
-            
+
             % Inform the user
             report(spin_system,'Liouville space mode - fully symmetric irrep only.');
             
             % Prune the permutation table
-            symmetry_related_states=unique(sort(permutation_table,2,'ascend'),'rows');
-            dimension=size(symmetry_related_states,1);
+            related_states=unique(sort(permutation_table,2,'ascend'),'rows');
+            dimension=size(related_states,1);
             
             % Populate the coefficient matrix
-            index=unique([kron(ones(group.order,1),(1:dimension)') symmetry_related_states(:) ones(dimension*group.order,1)],'rows');
+            index=unique([kron(ones(group.order,1),(1:dimension)') related_states(:) ones(dimension*group.order,1)],'rows');
             coeff_matrix=sparse(index(:,1),index(:,2),index(:,3),dimension,size(spin_system.bas.basis{1},1));
             
-            % Normalize the coefficient matrix
+            % Normalise the coefficient matrix
             norms=sqrt(sum(coeff_matrix.^2,2));
             coeff_matrix=spdiags(norms.^(-1),0,dimension,dimension)*coeff_matrix;
             
@@ -177,7 +180,7 @@ else
             spin_system.bas.sym_fact.irr_dimensions(1)=dimension;
             
         else
-            
+
             % Inform the user
             report(spin_system,'full symmetry treatment - all irreps will be included.');
             report(spin_system,'processing irreducible representations...');
@@ -187,7 +190,7 @@ else
             
             % Loop over irreducible representations
             for n=1:group.n_irreps
-                
+
                 % Build the transformation matrix, skipping zero characters
                 rows=permutation_table(:);
                 cols=repmat((1:basis_dim)',[group.order 1]);
@@ -210,11 +213,11 @@ else
                 
                 % Decide how to proceed
                 if size(coeff_matrix,2)==0
-                    
+
                     % Do nothing
                     
                 elseif group.irrep_dims(n)>1
-                    
+
                     % Get the overlap matrix
                     overlap=(abs(coeff_matrix'*coeff_matrix)>spin_system.tols.liouv_zero);
                     
@@ -230,23 +233,32 @@ else
                     
                     % Orthogonalise, keeping the sign of single-vector subspaces
                     parfor k=1:n_subspaces
+
+                        % Choose the method by column count
                         if size(orth_coeff_matrix{k},2)==1
+
+                            % Normalise the single vector
                             orth_coeff_matrix{k}=orth_coeff_matrix{k}/norm(orth_coeff_matrix{k},2);
+
                         else
+
+                            % Orthonormalise and clean the coefficient columns
                             vectors=full(orth_coeff_matrix{k});
                             vectors=orth(vectors);
                             vectors=clean_up(spin_system,vectors,...
                                              spin_system.tols.liouv_zero);
                             orth_coeff_matrix{k}=sparse(vectors);
+
                         end
+
                     end
                     
                     % Build the coefficient matrix
                     coeff_matrix=cell2mat(orth_coeff_matrix);
                     
                 else
-                    
-                    % Just normalize the SALCs
+
+                    % Just normalise the SALCs
                     coeff_matrix=coeff_matrix./sqrt(sum(coeff_matrix.^2,1));
                     
                 end
@@ -278,81 +290,52 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,bas)
-
-% Check symmetry parameters
 if isfield(bas,'sym_group')
-    
-    % Check the type
     if (~iscell(bas.sym_group))||any(~cellfun(@ischar,bas.sym_group))
         error('bas.sym_group must be a cell array of strings.');
     end
-    
-    % Check that bas.sym_spins exists
     if ~isfield(bas,'sym_spins')
         error('bas.sym_spins must be specified alongside bas.sym_group.');
     end
-    
-    % Check the type
     if (~iscell(bas.sym_spins))||any(~cellfun(@isnumeric,bas.sym_spins))
         error('bas.sym_spins must be a cell array of vectors.');
     end
-    
-    % Check the dimensions
     if numel(bas.sym_spins)~=numel(bas.sym_group)
         error('bas.sym_group and bas.sym_spins arrays must have the same number of elements.');
     end
-    
-    % Check the spin indices
     for m=1:length(bas.sym_spins)
-        
-        % Check for sense
         if any(bas.sym_spins{m}>spin_system.comp.nspins)||any(bas.sym_spins{m}<1)||...
            any(mod(bas.sym_spins{m},1)~=0)||(numel(bas.sym_spins{m})<2)
             error('incorrect spin labels in bas.sym_spins.');
         end
-
-        % Check for intersections
         for n=1:length(bas.sym_spins)
             if (n~=m)&&(~isempty(intersect(bas.sym_spins{m},bas.sym_spins{n})))
                 error('same spin is listed in multiple symmetry groups in bas.sym_spins.');
             end
         end
-
         for n=1:numel(spin_system.chem.parts)
             n_common=numel(intersect(bas.sym_spins{m},spin_system.chem.parts{n}));
             if (n_common>0)&&(n_common<numel(bas.sym_spins{m}))
                 error('a symmetry group in bas.sym_spins crosses chemical substance boundaries.');
             end
         end
-
     end
-    
-    % Check the group names
     for n=1:length(bas.sym_group)
         if ~ismember(bas.sym_group{n},{'S2','S3','S4','S4A','S5','S6','S6A','S8A'})
             error('the group requested in bas.sym_group is not available.');
         end
     end
-    
-    % Check the irrep switch
     if isfield(bas,'sym_a1g_only')&&(~isnumeric(bas.sym_a1g_only))&&(~islogical(bas.sym_a1g_only))&&((bas.sym_a1g_only~=1)||(bas.sym_a1g_only~=0))
         error('the allowed values for bas.sym_a1g_only are 0 and 1.');
     end
-    
 else
-    
-    % Enforce no bas.sym_spins without bas.sym_group
     if isfield(bas,'sym_spins')
         error('bas.sym_group must be specified alongside bas.sym_spins.');
     end
-    
-    % Enforce no bas.sym_a1g_only without bas.sym_group
     if isfield(bas,'sym_a1g_only')
         error('bas.sym_group must be specified alongside bas.sym_a1g_only.');
     end
-    
 end
-
 end
 
 % I am regularly asked what an average Internet user can

@@ -23,3 +23,5 @@ For source violations, the first failing file encountered is opened with MATLAB 
 The mode/type validation is the public-input guard. Source-level gates are enforced as encountered and halt at the first detected violation after opening the file in the editor.
 
 Related checks: [`existentials.m`](./existentials.md) checks startup prerequisites and path visibility; [`patrol.m`](./patrol.md) checks and executes selected examples.
+
+The repository excludes `examples/` and `tests/` from this audit. An explicit path bypasses directory selection, so do not pass files from either tree to `exorcise`. Both trees remain subject to the house style and MATLAB `checkcode`.

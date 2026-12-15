@@ -4,7 +4,9 @@
 %
 %                result=test_kinetics_flux_report()
 %
-% Outputs: result - flux reporting and unchanged-generator checks
+% Outputs:
+%
+%     result - flux reporting and unchanged-generator checks
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -51,17 +53,27 @@ for n=1:numel(flux_types)
 
 end
 
-% Absent and all-zero flux retain the original quiet report behavior
+% Absent and all-zero flux retain the original quiet report behaviour
 for n=1:2
+
+    % Distinguish an omitted flux model from a zero rate matrix
     if n==1
+
+        % Leave all flux parameters unspecified
         no_flux=struct();
+
     else
-        no_flux.flux_rate=zeros(2);
+
+        % Request flux relaxation with no transfer
+        no_flux.flux_rate=zeros(numel(sys.isotopes),numel(sys.isotopes));
         no_flux.flux_type='intramolecular';
         no_flux.relaxation={'flux'};
         no_flux.rlx_keep='labframe';
         no_flux.equilibrium='zero';
+
     end
+
+    % Check that creation is silent and the generator is unchanged
     creation=evalc('spin_system=create(sys,no_flux);');
     assert(~contains(creation,'point-to-point flux rates:'));
     spin_system=basis(spin_system,bas);
@@ -70,10 +82,11 @@ for n=1:2
     assert(isempty(explicit),'no-flux report behavior changed.');
     assert(isequal(ordinary,reported),'no-flux generator changed.');
     fprintf('FLUX_REPORT_NO_FLUX case=%d quiet=1 generator_unchanged=1\n',n);
+
 end
 
+% Report completion of the flux checks
 disp('TEST_KINETICS_FLUX_REPORT_SUCCESS');
 
 end
-
 

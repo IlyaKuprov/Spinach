@@ -44,7 +44,7 @@ rho=permute(rho,[2 3 4 1 5]);
 
 % Check X dimension
 if spc_dim(1)>1
-    
+
     % Few points are not good
     if spc_dim(1)<10
         error('you must increase point count in X dimension.');
@@ -68,7 +68,7 @@ end
 
 % Check Y dimension
 if spc_dim(2)>1
-    
+
     % Few points are not good
     if spc_dim(2)<10
         error('you must increase point count in Y dimension.');
@@ -92,7 +92,7 @@ end
 
 % Check Z dimension
 if spc_dim(3)>1
-    
+
     % Few points are not good
     if spc_dim(3)<10
         error('you must increase point count in Z dimension.');

@@ -101,7 +101,7 @@ probe=zeros(size(x));
 while ~any(probe)
     probe(subset)=randn(n_probe,1);
 end
-probe=probe/norm(probe);
+probe=probe/norm(probe,2);
 
 % Score both sides of the accepted point on the same batch
 sigma=control.hades_sigma;
@@ -134,7 +134,7 @@ end
 if ~refresh
 
     % Equation 5 uses the norm, not its square
-    ratio=search.alpha*hd/(norm(v_sqrt.*probe)+control.hades_eps);
+    ratio=search.alpha*hd/(norm(v_sqrt.*probe,2)+control.hades_eps);
     if ~isfinite(ratio)
         error('nonfinite HADES curvature ratio.');
     end
@@ -304,5 +304,4 @@ if (~isstruct(search))||(~isscalar(search))
     error('search must be the scalar HADES iteration state.');
 end
 end
-
 

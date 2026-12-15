@@ -21,6 +21,8 @@ spin_system.tols.dense_matrix=0.5; spin_system.tols.small_matrix=200; spin_syste
 
 % Exercise tensor ordering and odd/even grids in one to three dimensions
 for npts={11,[10 11],[10 11 12]}
+
+    % Construct the grid and its active spatial dimensions
     parameters=struct(); parameters.npts=npts{1}; parameters.dims=1:numel(parameters.npts);
     parameters.deriv={'fourier'};
     nvoxels=prod(parameters.npts);
@@ -31,6 +33,8 @@ for npts={11,[10 11],[10 11 12]}
     [obs_x,obs_y,obs_z]=hydrodynamics(spin_system,parameters);
     refs={ref_x,ref_y,ref_z}; observed={obs_x,obs_y,obs_z};
     for axis=1:numel(parameters.npts)
+
+        % Compare each directional action with its reference
         label=[num2str(numel(parameters.npts)) '/' num2str(axis)];
         result=test_close(result,['action ' label],observed{axis}*rhs,refs{axis}*rhs,...
                           1e-10,1e-11,'the implicit axis action preserves tensor ordering');
@@ -38,6 +42,7 @@ for npts={11,[10 11],[10 11 12]}
                           1e-10,1e-11,'the Hermitian momentum generator retains its adjoint');
         result=test_close(result,['constant ' label],observed{axis}*ones(nvoxels,1),...
                           zeros(nvoxels,1),1e-10,1e-11,'a periodic constant has zero derivative');
+
     end
     result=test_true(result,'absent axes',all(cellfun(@isempty,observed(numel(parameters.npts)+1:end))),...
                      'absent spatial dimensions keep empty outputs');
@@ -63,14 +68,18 @@ for npts={11,[10 11],[10 11 12]}
         parameters.dyy=parameters.dxx;
     end
     if numel(parameters.npts)>2
+
+        % Include the out-of-plane tensor components in three dimensions
         parameters.dxz=zeros(grid_shape); parameters.dyz=parameters.dxz;
         parameters.dzx=parameters.dxz; parameters.dzy=parameters.dxz;
         parameters.dzz=parameters.dxx;
+
     end
     spin_system.sys.enable={}; reference=v2fplanck(spin_system,parameters);
     spin_system.sys.enable={'polyadic'}; implicit=v2fplanck(spin_system,parameters);
     result=test_close(result,'nonuniform diffusion',implicit*states,reference*states,...
                       1e-9,1e-10,'derivative-coefficient-derivative products retain their action');
+
 end
 
 % Confirm that finite-difference representations are unchanged
@@ -81,5 +90,4 @@ result=test_close(result,'finite difference unchanged',inflate(implicit),referen
                   0,0,'periodic finite differences still have numeric polyadic cores');
 
 end
-
 

@@ -28,8 +28,12 @@ L=spdiags((1:20)'/20,1,20,20);
 
 % Warm cleanup policies in both orders on finite nonnormal dynamics
 for ordering=1:2
+
+    % Start each ordering with an empty cache
     store.remove(store.keys);
     for stage=1:2
+
+        % Select the cache policy in the requested order
         if ordering==stage
             spin_system.sys.disable={'hygiene'};
         else
@@ -42,17 +46,25 @@ for ordering=1:2
         Q=propagator(spin_system,L,dt);
         result=test_close(result,'repeat policy hit',Q,P,0,0,...
                           'a repeated request must retain its own result');
+
     end
     result=test_true(result,'separate cleanup records',numel(store.keys)==2,...
                      'both cleanup policies require their own store record');
+
 end
 
 % Exercise storage policy changes in both orders with the same generator
 spin_system.sys.disable={'hygiene'}; spin_system.tols.prop_chop=1e-10;
 for policy=1:2
+
+    % Reverse the order in which the two policies populate the cache
     for ordering=1:2
+
+        % Isolate the two stages from previous cache entries
         store.remove(store.keys);
         for stage=1:2
+
+            % Set the matrix thresholds for each generator policy
             spin_system.tols.small_matrix=2; spin_system.tols.dense_matrix=0.5;
             if policy==1
                 generator=L; spin_system.tols.dense_matrix=double(ordering==stage);
@@ -66,10 +78,13 @@ for policy=1:2
                               'storage settings must preserve the requested fresh result');
             result=test_true(result,'storage policy representation',issparse(P)==issparse(R),...
                              'cache hits must honour sparse/full storage policy');
+
         end
         result=test_true(result,'separate storage records',numel(store.keys)==2,...
                          'each effective storage policy must have a separate record');
+
     end
+
 end
 
 % Partition backend policy using a case that requires no GPU operations
@@ -87,5 +102,4 @@ result=test_close(result,'worker policy hit',R,Q,0,0,...
                   'workers must retrieve the same policy record as the client');
 
 end
-
 

@@ -67,6 +67,8 @@ if passed
 
     % Rebuild the basis and assumptions required by kill_spin
     for k=1:numel(formalisms)
+
+        % Build the trimmed and reference systems in the same basis
         bas.formalism=formalisms{k}; bas.approximation={'none'};
         observed=assume(basis(trimmed,bas),'labframe');
         expected=assume(basis(reference,bas),'labframe');
@@ -89,6 +91,8 @@ if passed
 
         % Prove that transverse and noncommuting contributions are exercised
         if (n==1)&&(k==1)
+
+            % Confirm that the reference probes complex matrix elements
             result=test_true(result,'complex Hamiltonian',norm(imag(H_ref),'fro')>1,...
                              'transverse y fields must produce genuinely complex matrix elements');
             mode_num=operator(expected,'N',1);
@@ -97,10 +101,13 @@ if passed
                              'mode couplings and modulation must not commute with mode energy');
             result=test_close(result,'Hermitian Hamiltonian',H_ref,H_ref',1e-10,1e-12,...
                               'real tensor and field derivatives must give a Hermitian Hamiltonian');
+
         end
 
         % Compare finite-temperature dissipators in Liouville space
         if k==2
+
+            % Compare relaxation after removal of the selected modes
             R_obs=relaxation(observed); R_ref=relaxation(expected);
             if isfield(reference.inter,'modes')
                 result=test_true(result,[label ' nonzero decay'],norm(R_ref,'fro')>1,...
@@ -108,7 +115,9 @@ if passed
             end
             result=test_close(result,[label ' mode decay'],R_obs,R_ref,1e-10,1e-12,...
                               'retained damping and dephasing must match independent reconstruction');
+
         end
+
     end
 
 end
@@ -137,25 +146,33 @@ mode_reference=create(sys,inter);
 
 % Clear old mode assumptions and reconstruct each supported assumption set
 for k=1:numel(assumptions)
+
+    % Remove a spin from the system under each assumption
     trimmed=kill_spin(assume(original,assumptions{k}),2);
     label=[mode_type ' ' assumptions{k}];
     result=test_true(result,[label ' strength reset'],...
                      ~isfield(trimmed.inter.modes,'strength'),...
                      'particle removal must destroy derived mode assumptions');
     for p=1:numel(formalisms)
+
+        % Reapply the same assumption to both bases
         bas.formalism=formalisms{p}; bas.approximation={'none'};
         observed=assume(basis(trimmed,bas),assumptions{k});
         expected=assume(basis(mode_reference,bas),assumptions{k});
         result=test_close(result,[label ' rebuild ' formalisms{p}],...
                           hamiltonian(observed),hamiltonian(expected),1e-10,1e-12,...
                           'fresh assumptions must reproduce the independent mixed system');
+
     end
+
 end
 
 % Remove the final mode from both unassumed and previously assumed systems
 sources={original,assume(original,'labframe'),assume(original,'cavity'),...
          assume(original,'spin-phonon')};
 for k=1:numel(sources)
+
+    % Check that removing the last mode leaves a spin-only system
     trimmed=kill_spin(sources{k},3);
     label=[mode_type ' final mode source ' num2str(k)];
     [result,passed]=test_true(result,[label ' container reset'],...
@@ -163,9 +180,13 @@ for k=1:numel(sources)
                              'no mode metadata may remain in a spin-only system');
     if ~passed, continue; end
     for p=1:numel(formalisms)
+
+        % Construct matching bases for the spin-only comparison
         bas.formalism=formalisms{p}; bas.approximation={'none'};
         observed=basis(trimmed,bas); expected=basis(spin_reference,bas);
         for assumption={'nmr','esr'}
+
+            % Check each Hamiltonian retention policy
             for retention={'','zeeman','couplings'}
 
                 % Exercise standard and restricted spin-only Hamiltonian rebuilding
@@ -179,9 +200,13 @@ for k=1:numel(sources)
                 result=test_close(result,[label ' ' formalisms{p} ' '...
                                   assumption{1} ' ' retention{1}],H_obs,H_ref,1e-10,1e-12,...
                                   'spin-only Hamiltonians must match independent reconstruction');
+
             end
+
         end
+
     end
+
 end
 
 end
@@ -217,11 +242,14 @@ end
 fields={'exchange','kerr','longitudinal','dispersive'};
 pairs=[1 5;1 5;5 3;1 4]; strengths=[17 19 23 29];
 for n=1:numel(fields)
+
+    % Remap the surviving mode pairs into the reduced system
     inter.modes.(fields{n})=cell(count);
     row=find(keep==pairs(n,1)); col=find(keep==pairs(n,2));
     if (~isempty(row))&&(~isempty(col))
         inter.modes.(fields{n}){row,col}=strengths(n);
     end
+
 end
 
 % Build spin-indexed leaves from retained physical spin identities
@@ -265,5 +293,4 @@ if (~isnumeric(keep))||(~isrow(keep))||isempty(keep)||...
     error('keep must be an increasing row vector of particle identities from 1 to 5.');
 end
 end
-
 

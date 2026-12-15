@@ -107,4 +107,3 @@ result=test_true(result,'zte paranoia override',isequal(projector,1)&&...
 
 end
 
-

@@ -49,4 +49,3 @@ result=test_close(result,'15N inverse conversion',hz2ppm(hz_obs,B0,'15N'),ppm,1e
 
 end
 
-

@@ -83,11 +83,15 @@ if strncmp(scorefcn,'SG-',3)||strncmp(scorefcn,'BSG',3)
         rows=spin_system.bas.offsets(s)+(1:spin_system.bas.nstates(s));
         index_backward(rows)=group_count+local_groups;
         group_count=group_count+numel(index_forward);
+
     end
 
     % Remove the state-grouping prefix
-    if strncmp(scorefcn,'SG-',3), scorefcn=scorefcn(4:end);
-    else, scorefcn=scorefcn(5:end); end
+    if strncmp(scorefcn,'SG-',3)
+        scorefcn=scorefcn(4:end);
+    else
+        scorefcn=scorefcn(5:end);
+    end
 
     % Preallocate state-grouped trajectories
     grouped_trajectory_1=zeros(group_count,size(trajectory_1,2));

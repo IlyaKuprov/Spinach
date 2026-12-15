@@ -64,4 +64,3 @@ result=test_close(result,'lin2kq/kq2lin base zero',kq2lin(N,K0,Q0,0),idx0,0,0,..
 
 end
 
-

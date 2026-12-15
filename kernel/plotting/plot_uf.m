@@ -62,8 +62,7 @@ gamma=spin(parameters.spins{1}); % rad/s T
 % Get kmax (maximal k-value)
 k_max=gamma*parameters.Ga*Ta/(2*pi);  % m^-1
 
-% Get constant c 
-% (in according to Prog.Nucl.Magn.Reson.Spectrosc. 57,2010,241)
+% Get c from Prog. Nucl. Magn. Reson. Spectrosc. 57 (2010), 241
 t_max=2*parameters.Te; 
 constant_c=(-2*t_max)/parameters.dims; 
 
@@ -81,7 +80,7 @@ ga_points_number=round(ga_points_number);
 uf_dim_size=size(spectrum_uf,1);
 
 % A safety checking
-if (uf_dim_size) ~= (ga_points_number)
+if (uf_dim_size)~=(ga_points_number)
     error('the size of the uf dimension must be equal to the product of the maximal k-value and the sample dimension.');
 end
 
@@ -93,6 +92,7 @@ switch parameters.axis_units
     
     case 'ppm'     
           
+        % Convert both axes to chemical shifts
         axis_f1=1000000*(2*pi)*axis_f1/(spin(parameters.spins{1})*spin_system.inter.magnet);
         axis_f2=1000000*(2*pi)*axis_f2/(spin(parameters.spins{2})*spin_system.inter.magnet);
         
@@ -101,6 +101,7 @@ switch parameters.axis_units
   
     case 'Hz'   
         
+        % Keep both frequency axes in hertz
         axis_f1=1*axis_f1+0; axis_f2=1*axis_f2+0; 
                
         % Add offset between uf and conventional F1 axes 

@@ -180,8 +180,7 @@ if (size(triangle(1).ti,2)>=2)&&...
                       triangle(2).ti(:,1:2); ...
                       triangle(3).ti(:,1:2)],'rows','stable');
 
-    % Match same-pair roots by
-    % nearest field continuation
+    % Match same-pair roots by nearest field continuation
     for p=1:size(pair_list,1)
 
         % Get candidate roots for this level pair
@@ -426,7 +425,6 @@ if (~isnumeric(Hmw))||(~ismatrix(Hmw))||...
    ((~isequal(size(Hmw),size(Ic)))&&(~isequal(size(Hmw),[size(Ic,1) 1])))
     error('Hmw must be a matrix matching Ic and Iz or a column vector of matching dimension.');
 end
-
 end
 
 % "How many divisions?"

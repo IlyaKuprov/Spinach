@@ -94,4 +94,3 @@ klegend({'Switched generators','Analytic evolution'});
 
 end
 
-

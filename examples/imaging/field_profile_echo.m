@@ -95,4 +95,3 @@ klegend({'Spatial calculation','Analytic voxel sum'});
 
 end
 
-

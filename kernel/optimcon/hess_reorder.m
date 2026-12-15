@@ -5,7 +5,7 @@
 %                  [X1 Y1 Z1 X2 Y2 Z2 ... Xn Yn Zn]
 %
 % where X,Y,Z are different control channels and the index enumerates
-% the time discretization points. Gradient dimensions and element or-
+% the time discretisation points. Gradient dimensions and element or-
 % der are the same as the input waveform dimensions and element order.
 % Elements of the Hessian are reordered as to correspond to the wavef-
 % orm array:

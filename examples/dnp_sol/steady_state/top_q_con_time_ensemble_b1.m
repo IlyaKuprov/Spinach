@@ -42,8 +42,7 @@ sys.disable={'hygiene'};
 % TOP loop count
 loop_counts=1:256;
 
-% Relaxation rates, distance and orientation
-% dependence provided using a function handle
+% Use a function handle for distance- and orientation-dependent R1n
 inter.relaxation={'t1_t2'};
 r1n_rate=@(alp,bet,gam)r1n_dnp(sys.magnet,inter.temperature,...
                                2.00230,1e-3,52,r_en,bet);
@@ -91,7 +90,7 @@ for k=1:numel(b1)
         localpar.el_offs=95e6;
         pulses_dur=localpar.nloops*(localpar.pulse_dur+...
                                     localpar.delay_dur);
-        localpar.shot_spacing=102e-6 - pulses_dur;
+        localpar.shot_spacing=102e-6-pulses_dur;
 
         % Run the steady state simulation A
         dnp_a(m,k)=powder(spin_system,@topdnp_steady,localpar,'esr');
@@ -128,7 +127,7 @@ for k=1:numel(b1)
         localpar.el_offs=92e6;
         pulses_dur=localpar.nloops*(localpar.pulse_dur+...
                                     localpar.delay_dur);
-        localpar.shot_spacing=153e-6 - pulses_dur;
+        localpar.shot_spacing=153e-6-pulses_dur;
 
         % Run the steady state simulation B
         dnp_b(m,k)=powder(spin_system,@topdnp_steady,localpar,'esr');

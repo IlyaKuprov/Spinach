@@ -31,7 +31,10 @@ bas.formalism='sphten-liouv';
 
 % Check bosonic modes, default concentrations, and column-shaped inputs
 for n=1:7
+
+    % Construct the inputs and an independent reference for each merge
     switch n
+
         case 1
 
             % D1: a mode subsystem and a spin-only subsystem
@@ -54,6 +57,7 @@ for n=1:7
             expected.modes.longitudinal{1,2}=3;
             expected.chem.parts={1:2,3}; expected.chem.concs=[1 1];
             bas.formalism='zeeman-liouv'; bas.approximation={'none','none'};
+
         case 2
 
             % D2: create() defaults each single-substance concentration to one
@@ -62,6 +66,7 @@ for n=1:7
             expected_sys=sys; expected_sys.isotopes={'1H','1H'};
             expected.chem.parts={1,2}; expected.chem.concs=[1 1];
             bas.formalism='sphten-liouv'; bas.approximation={'none','none'};
+
         case {3,4}
 
             % D3/D4: two substances followed by one substance
@@ -71,6 +76,8 @@ for n=1:7
             expected.chem.parts={1,2,3}; expected.chem.concs=[2 3 2];
             bas.approximation={'none','none','none'};
             if n==4
+
+                % Include substance-specific Redfield correlation times
                 inter.tau_c={1e-9;2e-9}; other.tau_c={3e-9};
                 inter.relaxation={'redfield'}; other.relaxation={'redfield'};
                 inter.rlx_keep='diagonal'; other.rlx_keep='diagonal';
@@ -78,7 +85,9 @@ for n=1:7
                 expected.tau_c={1e-9,2e-9,3e-9};
                 expected.relaxation={'redfield'}; expected.equilibrium='zero';
                 expected.rlx_keep='diagonal';
+
             end
+
         case 5
 
             % A single mode input must also be an identity merge
@@ -86,6 +95,7 @@ for n=1:7
             inter.modes.frqs={[],1000}; inter.modes.anharms={[],5};
             expected_sys=left; expected=inter;
             bas.formalism='zeeman-liouv'; bas.approximation={'none'};
+
         case 6
 
             % Independent mode networks with spin-indexed tensor derivatives
@@ -97,6 +107,8 @@ for n=1:7
             inter.modes.qfactors={[],[],1e12}; inter.modes.t2_times={[],0.05,[]};
             other.modes.frqs={[],1400}; other.modes.anharms={[],7};
             other.modes.linewidths={[],1};
+
+            % Set the combined mode frequencies and relaxation data
             expected_sys=left; expected_sys.isotopes={'1H','C3','C3','13C','C3'};
             expected.modes.frqs={[],1000,1200,[],1400};
             expected.modes.carriers={[],1e9,2e9,[],[]};
@@ -105,12 +117,16 @@ for n=1:7
             expected.modes.qfactors={[],[],1e12,[],[]};
             expected.modes.t2_times={[],0.05,[],[],[]};
             expected.modes.linewidths={[],[],[],[],1};
+
+            % Remap pair interactions into the merged system
             inter.modes.exchange=cell(3); inter.modes.exchange{2,3}=8;
             expected.modes.exchange=cell(5); expected.modes.exchange{2,3}=8;
             inter.modes.kerr=cell(3); inter.modes.kerr{2,3}=9;
             expected.modes.kerr=cell(5); expected.modes.kerr{2,3}=9;
             inter.modes.dispersive=cell(3); inter.modes.dispersive{1,2}=10;
             expected.modes.dispersive=cell(5); expected.modes.dispersive{1,2}=10;
+
+            % Embed the coupling derivatives in the combined mode space
             inter.modes.coupling_mod=cell(3);
             inter.modes.coupling_mod{2,2}={cell(3)};
             inter.modes.coupling_mod{2,2}{1}{1,1}=diag([1 2 3]);
@@ -122,6 +138,8 @@ for n=1:7
             expected.modes.coupling_mod{2,2}{1}{1,1}=diag([1 2 3]);
             expected.modes.coupling_mod{5,5}={cell(5)};
             expected.modes.coupling_mod{5,5}{1}{4,4}=diag([4 5 6]);
+
+            % Embed the Zeeman derivatives and retain substance indices
             inter.modes.zeeman_mod=cell(3);
             inter.modes.zeeman_mod{2,2}={{[1 2 3],[],[]}};
             other.modes.zeeman_mod=cell(2);
@@ -133,6 +151,7 @@ for n=1:7
             inter.chem.parts={1:3}; other.chem.parts={1:2};
             expected.chem.parts={1:3,4:5}; expected.chem.concs=[1 1];
             bas.formalism='zeeman-liouv'; bas.approximation={'none','none'};
+
         case 7
 
             % Explicit concentrations imply the local default partitions
@@ -141,6 +160,12 @@ for n=1:7
             expected_sys=sys; expected_sys.isotopes={'1H','1H'};
             expected.chem.parts={1,2}; expected.chem.concs=[2 3];
             bas.formalism='sphten-liouv'; bas.approximation={'none','none'};
+
+        otherwise
+
+            % Guard against an undefined merge fixture
+            error('unknown merge test case.');
+
     end
 
     % Validate each part independently before merging
@@ -176,6 +201,7 @@ for n=1:7
                       relaxation(observed),relaxation(reference),...
                       tolerance,tolerance,'Both inputs describe the same relaxation processes.');
     clear inter other expected
+
 end
 
 % A single global magnetic field cannot represent conflicting input fields
@@ -189,5 +215,4 @@ result=test_true(result,'conflicting magnetic fields',rejected,...
                  'An impossible global merge must identify the conflicting field.');
 
 end
-
 

@@ -2,7 +2,7 @@
 % not only to dipolar and CSA, but also to quadrupolar relaxati-
 % on in certain circumstances. Full Redfield superoperator for
 % dipolar and quadrupolar relaxation in liquid state is compu-
-% ted and diagonalized.
+% ted and diagonalised.
 %
 % Calculation time: seconds
 %

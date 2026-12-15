@@ -113,7 +113,7 @@ for n=1:numel(xml.children)
                 % Look inside
                 for m=1:numel(cs.children)
                     
-                    % Look for spin names
+                    % Look for chemical shift entries
                     if strcmpi(cs.children(m).name,'cs')
                         
                         % Assign chemical shifts
@@ -145,10 +145,10 @@ for n=1:numel(xml.children)
                 % Look inside
                 for m=1:numel(jc.children)
                     
-                    % Look for spin names
+                    % Look for scalar coupling entries
                     if strcmpi(jc.children(m).name,'coupling')
                         
-                        % Assign chemical shifts
+                        % Assign the scalar coupling
                         source=strcmpi('from_index',{jc.children(m).attributes.name});
                         destin=strcmpi('to_index',{jc.children(m).attributes.name});
                         value= strcmpi('value',{jc.children(m).attributes.name});

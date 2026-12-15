@@ -27,8 +27,7 @@ inter.coupling.scalar{4,5}=11;
 inter.coupling.scalar{4,6}=17;
 inter.coupling.scalar{5,6}=23;
 
-% Spins 1,2,3 are molecule A
-% and 4,5,6 are molecule B
+% Spins 1, 2, and 3 form molecule A; spins 4, 5, and 6 form molecule B
 inter.chem.parts={[1 2 3],[4 5 6]};
 
 % Independent substances without chemical exchange
@@ -66,8 +65,8 @@ parameters.deriv={'period',3};
 parameters.rlx_ph={}; parameters.rlx_op={};
 
 % Initial and detection state phantoms
-load('../../etc/phantoms/bright_fat_left.mat','left');  
-load('../../etc/phantoms/bright_fat_right.mat','right'); 
+load(fullfile('..','..','etc','phantoms','bright_fat_left.mat'),'left');
+load(fullfile('..','..','etc','phantoms','bright_fat_right.mat'),'right');
 parameters.rho0_ph={1-left,1-right};
 parameters.rho0_st={state(spin_system,'Lz',[1 2 3]),...
                     state(spin_system,'Lz',[4 5 6])};

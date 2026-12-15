@@ -13,7 +13,7 @@
 
 function holeburn_gd_dota_powder()
 
-% Initialize the spectra
+% Initialise the spectra
 spectrum_a=zeros(2048,1,'like',1i);
 spectrum_b=zeros(2048,1,'like',1i);
 

@@ -23,10 +23,15 @@ H1=per_amp*(H1+H1')/2;
 E_rs=zeros(ham_dim,max_ord);
 E_vv=zeros(ham_dim,max_ord);
 for n=1:max_ord
+
+    % Rayleigh-Schrodinger energies
     E_rs(:,n)=rspert(diag(H0),H1,n);
     E_rs(:,n)=sort(E_rs(:,n),'descend');
+
+    % Van Vleck energies
     E_vv(:,n)=vvpert(diag(H0),H1,n);
     E_vv(:,n)=sort(E_vv(:,n),'descend');
+
 end
 
 % Energies - diagonalisation

@@ -32,6 +32,7 @@ for n=1:numel(basis_types)
     % Check orthonormality of columns
     result=test_close(result,[basis_types{n} ' Gram matrix'],B'*B,eye(5),1e-12,1e-12,...
                       'orthonormal columns give independent waveform coefficients');
+
 end
 
 end

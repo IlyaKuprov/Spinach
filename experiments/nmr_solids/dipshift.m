@@ -47,6 +47,8 @@
 %       different pulse centres.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=dipshift.m>
 
 function signal=dipshift(spin_system,parameters,H,R,K)
 
@@ -168,5 +170,4 @@ if (~isnumeric(parameters.coil))||(~iscolumn(parameters.coil))||...
     error('parameters.coil must be a numeric column with size(H,1) elements.');
 end
 end
-
 

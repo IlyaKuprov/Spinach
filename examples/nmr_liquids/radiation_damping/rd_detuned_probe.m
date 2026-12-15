@@ -46,9 +46,13 @@ fid=zeros(nsteps+1,numel(phases));
 
 % Shared-coil feedback for each probe tuning
 for k=1:numel(phases)
+
+    % Set the feedback field for this probe phase
     gain=rate*cos(phases(k))*exp(1i*phases(k));
     field=@(rho)-1i*gain*(coil(:,1)'+1i*coil(:,2)')*rho/mz_eq;
     G=@(t,rho)H+real(field(rho))*Lx+imag(field(rho))*Ly;
+
+    % Excite the spins and acquire the FID
     rho=step(spin_system,Ly,rho_eq,theta);
     fid(1,k)=(coil(:,1)'+1i*coil(:,2)')*rho/mz_eq;
     for n=1:nsteps
@@ -62,6 +66,7 @@ for k=1:numel(phases)
     phase_fit=polyfit(time,unwrap(angle(fid(:,k)))',1);
     fprintf('Phase %.1f: decay %.6f (%.6f), frequency %.6f (%.6f)\n',...
             phases(k),-envelope(1),decay,phase_fit(1)/(2*pi),frequency);
+
 end
 
 % FID envelopes and broadened, shifted spectra
@@ -69,12 +74,12 @@ nfft=8192; frequency=(-nfft/2:nfft/2-1)/(nfft*dt);
 spectrum=fftshift(fft(fid(1:end-1,:),nfft),1);
 kfigure();
 subplot(1,2,1); plot(time,abs(fid));
-xlabel('time, seconds'); ylabel('|m_x+im_y| / equilibrium');
-legend('phase 0','phase 0.6','phase 1','Location','best'); kgrid;
+kxlabel('time, seconds'); ylabel('|m_x+im_y| / equilibrium');
+klegend('phase 0','phase 0.6','phase 1','Location','best'); kgrid;
 subplot(1,2,2); plot(frequency,abs(spectrum));
 xlim([20 60]); set(gca,'XDir','reverse');
-xlabel('frequency, Hz'); ylabel('|spectrum|, a.u.');
-legend('phase 0','phase 0.6','phase 1','Location','best'); kgrid;
+kxlabel('frequency, Hz'); kylabel('|spectrum|, a.u.');
+klegend('phase 0','phase 0.6','phase 1','Location','best'); kgrid;
 
 end
 

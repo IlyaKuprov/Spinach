@@ -5,8 +5,8 @@
 % control powers.
 %
 % A keyhole condition is specified: the system must be in a two-spin or-
-% der at point 20 in the pulse time grid. LBFGS quasi-Newton optimiser is
-% used with a piecewise-linear control sequence.
+% der at point 40 in the pulse time grid. LBFGS quasi-Newton optimiser is
+% used with a piecewise-constant control sequence.
 %
 % Calculation time: minutes.
 %

@@ -34,8 +34,8 @@ R=relaxation(spin_system);
 
 % Textbook rates
 [r1,r2,rx]=rlx_dip(sys.magnet,sys.isotopes,...
-                   norm(inter.coordinates{1}-...
-                        inter.coordinates{2}),inter.tau_c{1});
+                   norm(inter.coordinates{1}-inter.coordinates{2},2),...
+                   inter.tau_c{1});
 
 % Textbook and Spinach R1 for first spin
 rho=state(spin_system,'Lz',1); rho=rho/norm(rho,2);

@@ -67,14 +67,17 @@ switch parameters.orientation
 
     case '100'
 
+        % Align [100] with the magnetic field
         C=rotmat_align([1 0 0],[0 0 1]);
 
     case '110'
 
+        % Align [110] with the magnetic field
         C=rotmat_align([1 1 0],[0 0 1]);
 
     case '111'
 
+        % Align [111] with the magnetic field
         C=rotmat_align([1 1 1],[0 0 1]);
 
     otherwise

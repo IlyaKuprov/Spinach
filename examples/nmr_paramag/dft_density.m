@@ -1,13 +1,13 @@
 % Simulation of the pseudocontact shift field of the Europium(III) complex of
 % 1,4,7,10-tetrakis(2-pyridylmethyl)-1,4,7,10-tetraazacyclododecane. The spin
-% density, the hyperfine couplings and the susceptibility tensor are imported
+% density, the hyperfine couplings, and the susceptibility tensor are imported
 % from a DFT calculation. The partial differential equation used for the delo-
 % calised model solution is described in:
 %
 %                    http://dx.doi.org/10.1039/C4CP03106G
 %
 % One outlier point is due to the presence of contact shift due to the isotro-
-% pic hyperfine coupling being non-sero for that particular nucleus. Point mo-
+% pic hyperfine coupling being non-zero for that particular nucleus. Point mo-
 % del and Kuprov equation do not include contact shifts.
 %
 % g.t.p.charnock@oerc.ox.ac.uk
@@ -21,7 +21,7 @@ load('tetra_py_probden.mat','ext','xyz','probden','dx');
 % Load DFT data (HFCs are read in Gauss)
 props=gparse('tetra_py_dft_run.log');
 
-% Normalize probability density
+% Normalise probability density
 probden=probden/(trapz(trapz(trapz(probden)))*dx^3);
 
 % Get susceptibility tensor

@@ -120,7 +120,11 @@ else
 
     % Populate only angular-momentum-allowed product coefficients
     for k=1:mult^2
+
+        % Loop over the input basis states
         for m=1:mult^2
+
+            % Project both multiplication orders onto the output state
             for n=1:mult^2
 
                 % Enforce projection conservation and the rank triangle
@@ -155,14 +159,17 @@ else
                 end
 
             end
+
         end
+
     end
 
     % Discard unused capacity
     product_table_left=product_table_left(1:left_count,:);
     product_table_right=product_table_right(1:right_count,:);
 
-    try % Try to save a cache record, but do not insist
+    % Try to save a cache record, but do not insist
+    try
         save(table_file,'product_table_left',...
                         'product_table_right','-v7.3'); drawnow;
     catch
@@ -188,5 +195,4 @@ end
 % quired skills. A better answer was suggested by an interview committee 
 % member some time later: "And what is it that you, Atkins, have done that
 % a journalist would not do?"
-
 

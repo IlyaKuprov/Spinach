@@ -12,7 +12,10 @@ function pansy_triple_ch()
 % Read the spin system properties (vacuum DFT calculation)        
 options.min_j=3.0; options.no_xyz=1;
 [sys,inter]=g2spinach(gparse('../standard_systems/glycine.log'),...
-            {{'H','1H'},{'C','13C'},{'N','15N'}},[31.5 189.2 400.3],options); 
+                      {'H','C','N'},[31.5 189.2 400.3],options);
+
+% Isotope substitution
+[sys,inter]=isoswap(sys,inter,find(strcmp(sys.isotopes,'14N')),'15N');
 
 % Magnet field
 sys.magnet=5.9;
@@ -54,26 +57,26 @@ for n=1:numel(subsys)
     % Loop over isotopomers
     for k=1:numel(subsubsys)
     
-           % Build the basis
-           subsystem=basis(subsubsys{k},bas);
+        % Build the basis
+        subsystem=basis(subsubsys{k},bas);
     
-           % Simulation
-           fid=liquid(subsystem,@pansy_triple,parameters,'nmr');
+        % Simulation
+        fid=liquid(subsystem,@pansy_triple,parameters,'nmr');
 
-           % Apodisation
-           fid.aa=apodisation(spin_system,fid.aa,{{'sqcos'},{'sqcos'}});
-           fid.ab=apodisation(spin_system,fid.ab,{{'sqcos'},{'sqcos'}});
-           fid.ac=apodisation(spin_system,fid.ac,{{'sqcos'},{'sqcos'}});
+        % Apodisation
+        fid.aa=apodisation(spin_system,fid.aa,{{'sqcos'},{'sqcos'}});
+        fid.ab=apodisation(spin_system,fid.ab,{{'sqcos'},{'sqcos'}});
+        fid.ac=apodisation(spin_system,fid.ac,{{'sqcos'},{'sqcos'}});
 
-           % Fourier transforms
-           spec_a=spec_a+fftshift(fft2(fid.aa,parameters.zerofill(1),...
-                                       parameters.zerofill(1)));
-           spec_b=spec_b+fftshift(fft2(fid.ab,parameters.zerofill(2),...
-                                       parameters.zerofill(1)));
-           spec_c=spec_c+fftshift(fft2(fid.ac,parameters.zerofill(3),...
-                                       parameters.zerofill(1)));
+        % Fourier transforms
+        spec_a=spec_a+fftshift(fft2(fid.aa,parameters.zerofill(1),...
+                                           parameters.zerofill(1)));
+        spec_b=spec_b+fftshift(fft2(fid.ab,parameters.zerofill(2),...
+                                           parameters.zerofill(1)));
+        spec_c=spec_c+fftshift(fft2(fid.ac,parameters.zerofill(3),...
+                                           parameters.zerofill(1)));
 
-     end
+    end
 
 end
 

@@ -63,4 +63,3 @@ result=test_true(result,'atom count',props.natoms==37,...
 
 end
 
-

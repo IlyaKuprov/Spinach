@@ -17,16 +17,14 @@ function features_dt_opt()
 % Set the magnetic field
 sys.magnet=14.1;
 
-% Put 100 non-interacting spins at equal intervals over the area
-% that needs to be affected by the pulse (25 kHz either side)
+% Space 100 non-interacting spins evenly across the pulse band (-25 to +25 kHz)
 n_spins=100; sys.isotopes=cell(n_spins,1);
 for n=1:n_spins
     sys.isotopes{n}='13C';
 end
 inter.zeeman.scalar=num2cell(linspace(-166,166,n_spins));
 
-% Select a basis set - IK-2 keeps complete basis on each 
-% spin in this case, but ignores multi-spin orders
+% IK-2 retains the full basis for each spin but omits multi-spin orders
 bas.formalism='sphten-liouv';
 bas.approximation={'IK-2'};
 bas.prox_level={1};

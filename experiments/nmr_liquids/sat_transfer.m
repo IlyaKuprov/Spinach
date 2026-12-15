@@ -31,6 +31,8 @@
 %            signal. The experimental reference determines which to use.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=sat_transfer.m>
 
 function signal=sat_transfer(spin_system,parameters,H,R,K)
 
@@ -101,5 +103,4 @@ if ~isnumeric(parameters.rho0)||~isnumeric(parameters.coil)||...
     error('parameters.rho0 and parameters.coil must be column vectors in the spin basis.');
 end
 end
-
 

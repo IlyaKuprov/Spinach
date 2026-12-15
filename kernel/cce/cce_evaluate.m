@@ -25,6 +25,8 @@
 %                     the pulse sequence has returned
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_evaluate.m>
 
 function raw=cce_evaluate(spin_system,cluster,configuration,pulse_sequence,parameters)
 
@@ -59,10 +61,13 @@ if isfield(spin_system.cce,'generator')
     raw.generator=spin_system.cce.generator;
 end
 if isfield(aux,'eigen_residual')
+
+    % Record the eigensystem diagnostics and Hamiltonian error bound
     raw.eigen_residual=aux.eigen_residual;
     raw.orthogonality_residual=aux.orthogonality_residual;
     raw.hamiltonian_bound=aux.hamiltonian_bound;
     raw.backend=aux.backend;
+
 end
 
 % Retain the inclusion decision for each observation time
@@ -71,17 +76,20 @@ if isfield(aux,'pulse_time')
     raw.pulse_applied=aux.pulse_applied;
 end
 
-% Retain generalized echo density
+% Retain generalised echo density
 if isfield(aux,'density')
     raw.density=aux.density;
 end
 
 % Retain unreduced noise moments and their validity evidence
 if isfield(aux,'moment')
+
+    % Retain the noise moment, both means, and the validity mask
     raw.moment=aux.moment;
     raw.mean_time=aux.mean_time;
     raw.mean_zero=aux.mean_zero;
     raw.valid=aux.valid;
+
 end
 
 end
@@ -111,5 +119,4 @@ if 3*numel(parameters.times)*(25*components+16*dc^2)>spin_system.tols.cce_mem
     error('clexpn:memory','Retained time records exceed sys.tols.cce_mem.');
 end
 end
-
 

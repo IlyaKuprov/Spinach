@@ -363,15 +363,21 @@ while line_num<=numel(all_lines)
 
     % Assemble multi-line array values
     if ~isempty(regexp(par_value,'^\(\d+\.\.\d+\)$','once'))
+
+        % Read the array up to the next record
         par_value='';
         while line_num<=numel(all_lines)
+
+            % Stop at a parameter or comment line
             next_line=all_lines{line_num};
             if strncmp(next_line,'##',2)||strncmp(next_line,'$$',2)
                 break;
             end
             par_value=[par_value ' ' next_line]; line_num=line_num+1; %#ok<AGROW>
+
         end
         par_value=strtrim(par_value);
+
     end
 
     % Branch on the value type
@@ -433,6 +439,8 @@ vals=zeros(numel(all_lines),n_cols);
 
 % Loop over the entries
 for n=1:numel(all_lines)
+
+    % Convert each column of the current entry
     for k=1:n_cols
 
         % Convert time unit suffixes into multipliers
@@ -459,6 +467,7 @@ for n=1:numel(all_lines)
         end
 
     end
+
 end
 
 end

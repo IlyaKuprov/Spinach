@@ -22,28 +22,28 @@ grumble(M);
 
 % Run the checks
 if size(M,1)~=size(M,2)
-    
+
     % Not even square
     verdict=false();
     
 elseif ~isdiag(M)
-    
+
     % Not even diagonal
     verdict=false();
     
 else
-    
+
     % Test vector
     a=randn(size(M,2),1);
     
     % Compare with unit
     if nnz(M*a-a)~=0
-        
+
         % Test failed
         verdict=false();
         
     else
-        
+
         % Actually unit
         verdict=true();
         

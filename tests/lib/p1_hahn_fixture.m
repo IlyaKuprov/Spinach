@@ -1,7 +1,13 @@
 % Projected Hahn echo of the original single-group P1 numerical fixture.
-% Syntax: [answer,diagnostics]=p1_hahn_fixture()
-% Returns the complex column on a 41-point 0 to 200 microsecond grid
-% and the native clexpn audit for the complete electron/14N group.
+% Syntax:
+%
+%             [answer,diagnostics]=p1_hahn_fixture()
+%
+% Outputs:
+%
+%    answer      - complex column on a 41-point grid from 0 to 200 microseconds
+%
+%    diagnostics - native clexpn audit for the complete electron/14N group
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -60,5 +66,4 @@ parameters.cce.partition=struct('mode','user','max_dimension',6);
 [answer,diagnostics]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
 
 end
-
 

@@ -126,7 +126,7 @@ result=test_close(result,'lindbladian requested rate',obs,-rate,1e-12,1e-12,...
 
 end
 
-
+% Reconstruct a spin operator from its irreducible tensor expansion
 function A=ist_reconstruct(mult,states,coeffs)
 
 % Build the complete IST basis for the requested multiplicity
@@ -140,7 +140,7 @@ end
 
 end
 
-
+% Reconstruct an operator from its bosonic monomial expansion
 function A=bm_reconstruct(nlevels,states,coeffs)
 
 % Build the complete bosonic monomial basis for the requested truncation
@@ -153,5 +153,4 @@ for n=1:numel(states)
 end
 
 end
-
 

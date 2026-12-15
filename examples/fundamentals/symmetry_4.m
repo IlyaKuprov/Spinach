@@ -1,4 +1,4 @@
-% Hamiltonian symmetrization for a radical pair with four 
+% Hamiltonian symmetrisation for a radical pair with four
 % equivalent nuclei under the S4 permutation group.
 %
 % ilya.kuprov@weizmann.ac.il
@@ -36,7 +36,7 @@ spin_system=assume(spin_system,'labframe');
 % Hilbert-space Hamiltonian
 H=hamiltonian(spin_system);
 
-% Symmetry factorization
+% Symmetry factorisation
 S=horzcat(spin_system.bas.sym_fact(1).irr_projectors{:});
 
 % Plotting

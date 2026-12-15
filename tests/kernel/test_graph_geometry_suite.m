@@ -72,7 +72,7 @@ result=test_close(result,'xyz2pd grid counts',density_obs,density_ref,...
                   'points inside the grid are counted in their cells and outside points are discarded');
 
 % Check nearest-spin lookup from Cartesian coordinates
-spin_system=local_geometry_system();
+spin_system=geometry_system();
 [near_idx,near_dist]=nearest_spin(spin_system,1);
 result=test_close(result,'nearest_spin index',near_idx,3,1e-15,1e-15,...
                   'the closest coordinate to spin one is spin three');
@@ -111,13 +111,13 @@ result=test_close(result,'xyz2hfc tracelessness',trace(hfc_one),0,1e-12,1e-12,..
 end
 
 % Minimal spin_system for geometry and chemical-substance helpers
-function spin_system=local_geometry_system()
+function spin_system=geometry_system()
 
+% Define the three-spin geometry for the graph checks
 spin_system.comp.nspins=3;
 spin_system.comp.isotopes={'1H','13C','1H'};
 spin_system.chem.parts={[1 3],2};
 spin_system.inter.coordinates={[0 0 0],[2 0 0],[0.5 0 0]};
 
 end
-
 

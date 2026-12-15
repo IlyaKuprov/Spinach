@@ -11,6 +11,7 @@ function cosy90_sucrose()
 options.min_j=2.0; options.no_xyz=1;
 [sys,inter]=g2spinach(gparse('../standard_systems/sucrose.log'),...
                       {'H'},31.8,options);
+
 % Magnet field
 sys.magnet=5.9;
 

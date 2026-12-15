@@ -48,8 +48,8 @@ if all(all(rnk==1))
     X=cell(d,1);
     for k=1:d
         X{k,1}=zeros(sz(k,1), sz(k,2),N);
-        for i=1:N
-            X{k,1}(:,:,i)=reshape(x.cores{k,i}, [sz(k,1),sz(k,2),1]);
+        for n=1:N
+            X{k,1}(:,:,n)=reshape(x.cores{k,n}, [sz(k,1),sz(k,2),1]);
         end
     end
 
@@ -66,18 +66,25 @@ if all(all(rnk==1))
 
     % Initialise enrichment interfaces
     if opts.enrichment_rank>0
+
+        % Set boundary values for both enrichment projections
         zx=cell(d+1,1); zx{1}=ones(1,N); zx{d+1}=ones(N,1);
         zy=cell(d+1,1); zy{1}=1; zy{d+1}=1;
+
     end
 
     % Build right projection interfaces and record the contraction scales
     nrm=ones(d,1);
     for k=d:-1:2
+
+        % Contract the solution and enrichment cores from the right
         yx{k}=step_tt_by_cp(yx{k+1},y.cores{k,1},X{k,1},-1);
         if opts.enrichment_rank>0
             zx{k}=step_tt_by_cp(zx{k+1},z.cores{k,1},X{k,1},-1);
             zy{k}=step_tt_by_tt(zy{k+1},z.cores{k,1},y.cores{k,1},-1);
         end
+
+        % Scale both projections by the same norm
         nrm(k)=norm(yx{k},'fro');
         if(nrm(k)>0)
             yx{k}=yx{k}/nrm(k);
@@ -85,6 +92,7 @@ if all(all(rnk==1))
                 zx{k}=zx{k}/nrm(k);
             end
         end
+
     end
 
     % Set initial conditions
@@ -136,8 +144,7 @@ if all(all(rnk==1))
             % Prepare error update and enrichment
             if opts.enrichment_rank>0
 
-                % Compute new error core after truncation
-                % Project the truncated solution to the interface of Z
+                % Project the truncated solution onto Z to form the new error core
                 ynew=reshape(ynew, [ry(k)*sz(k,1)*sz(k,2)*ry(k+1), 1]);
                 ynew_enrich=reshape(ynew, [ry(k)*sz(k,1)*sz(k,2), ry(k+1)]);
                 ynew_enrich=ynew_enrich*zy{k+1};
@@ -149,7 +156,7 @@ if all(all(rnk==1))
                 znew=local_cp_to_tt(zx{k},zx{k+1},X{k,1},x.coeff);
                 znew=znew(:)/nrm(k)-yznew;
                 znew=reshape(znew, [rz(k)*sz(k,1)*sz(k,2), rz(k+1)]);
-                [znew,~]=qr(znew, 0); rz(k+1) = size(znew, 2);
+                [znew,~]=qr(znew, 0); rz(k+1)=size(znew, 2);
                 znew=reshape(znew, [rz(k),sz(k,1),sz(k,2),rz(k+1)]);
 
                 % Run the enrichment

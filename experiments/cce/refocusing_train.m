@@ -28,6 +28,8 @@
 %    aux    - arithmetic error bounds, compiled segments, and densities
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=refocusing_train.m>
 
 function [answer,aux]=refocusing_train(spin_system,parameters,H,R,K)
 
@@ -89,5 +91,4 @@ if isfield(parameters,'train')
     end
 end
 end
-
 

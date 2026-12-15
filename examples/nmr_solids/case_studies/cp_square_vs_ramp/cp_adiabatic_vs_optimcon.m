@@ -75,7 +75,7 @@ control.rho_init={rho_init};
 
 % Target state: Lx on 15N
 rho_targ=state(spin_system,'Lx','15N');
-rho_targ=rho_targ/norm(rho_targ);
+rho_targ=rho_targ/norm(rho_targ,2);
 control.rho_targ={rho_targ};
 
 % Control operators
@@ -138,7 +138,7 @@ kylabel('nutation frequency, Hz');
 xlim([0 1e-3]); ylim([-2e4 6e4]);
 klegend({'GRAPE (half time) $^{1}$H',...
          'GRAPE (half time) $^{15}$N'},...
-         'Location','Best');
+        'Location','Best');
 subplot(2,2,4); plot(time_axis,real(fid_c)); drawnow();
 klegend({'Adiabatic, tan ramp','GRAPE, same time',...
          'GRAPE, half time'},'Location','Best');

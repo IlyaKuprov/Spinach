@@ -23,6 +23,8 @@
 % Reference: https://doi.org/10.1103/PhysRevB.110.L220302
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_partition.m>
 
 function partition=cce_partition(spin_system,graph,parameters,pulse_sequence)
 
@@ -561,5 +563,4 @@ if strcmp(p.mode,'adaptive')||(isfield(p,'adaptive')&&p.adaptive)
     end
 end
 end
-
 

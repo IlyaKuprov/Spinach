@@ -34,11 +34,15 @@ parameters.verbose=0; parameters.serial=true;
 
 % Both spin bases use the same static and signed spinning specifications
 for formalism={'zeeman-liouv','sphten-liouv'}
+
+    % Build the rotor system in the selected representation
     bas.formalism=formalism{1};
     spin_system=basis(create(sys,inter),bas);
     parameters.rho0=state(spin_system,'Lz','1H');
     parameters.coil=state(spin_system,'L+','1H');
     for rotor_case=[0 1 2]
+
+        % Set the rotor rank and acquisition mode
         parameters.max_rank=rotor_case;
         parameters.serial=(rotor_case~=2);
         parameters.rate=(-1)^rotor_case*500;
@@ -47,11 +51,12 @@ for formalism={'zeeman-liouv','sphten-liouv'}
         spin_system.sys.enable={'polyadic'};
         implicit=singlerot(spin_system,@echo_sweep,parameters,'nmr');
         result=test_close(result,[formalism{1} ' rank ' num2str(rotor_case)],...
-                          implicit,reference,1e-10*norm(reference),0,...
+                          implicit,reference,1e-10*norm(reference,2),0,...
                           'complete complex echoes agree at identical rank and carrier offsets');
-    end
-end
 
+    end
+
+end
 
 % Analytical decoupling remains available for implicit acquisition
 acq_par=parameters; acq_par.grid='single_crystal';
@@ -63,21 +68,27 @@ reference=singlerot(spin_system,@acquire,acq_par,'nmr');
 spin_system.sys.enable={'polyadic'};
 implicit=singlerot(spin_system,@acquire,acq_par,'nmr');
 result=test_close(result,'decoupled acquisition',implicit,reference,...
-                  1e-10*norm(reference),0,...
+                  1e-10*norm(reference,2),0,...
                   'projected implicit propagation matches analytical decoupling');
 
 % GPU acquisition exercises FFT actions and analytical decoupling
 if gpuDeviceCount('available')>0
+
+    % Compare explicit and FFT propagation on the GPU
     spin_system.sys.enable={'gpu'};
     gpu_exp=singlerot(spin_system,@acquire,acq_par,'nmr');
     spin_system.sys.enable={'gpu','polyadic'};
     gpu_fft=singlerot(spin_system,@acquire,acq_par,'nmr');
     result=test_close(result,'GPU explicit acquisition',gather(gpu_exp),reference,...
-                      1e-10*norm(reference),0,'GPU propagation agrees with the CPU reference');
+                      1e-10*norm(reference,2),0,'GPU propagation agrees with the CPU reference');
     result=test_close(result,'GPU FFT acquisition',gather(gpu_fft),reference,...
-                      1e-10*norm(reference),0,'FFT propagation preserves decoupling on the GPU');
+                      1e-10*norm(reference,2),0,'FFT propagation preserves decoupling on the GPU');
+
 else
+
+    % Record that the GPU comparison requires a usable device
     result.messages{end+1}='SKIP: GPU acquisitions require a usable GPU.';
+
 end
 
 % The motivating P1 ESR model uses the same small one-orientation grid
@@ -97,9 +108,8 @@ reference=singlerot(spin_system,@echo_sweep,parameters,'esr');
 spin_system.sys.enable={'polyadic'};
 implicit=singlerot(spin_system,@echo_sweep,parameters,'esr');
 result=test_close(result,'P1 ESR echo',implicit,reference,...
-                  1e-10*norm(reference),0,...
+                  1e-10*norm(reference,2),0,...
                   'finite-pulse P1 complex echoes agree at identical rotor rank');
 
 end
-
 

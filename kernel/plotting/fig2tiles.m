@@ -87,6 +87,7 @@ for n=1:numel(fig_files)
     % Open source figure without displaying it
     src_fig=openfig(fig_files{n},'new','invisible');
 
+    % Close the source figure even if the copy fails
     try
 
         % Collect source figure children
@@ -117,10 +118,14 @@ for n=1:numel(fig_files)
 
         % Copy tiled figures directly into the outer layout
         if isscalar(src_tiles)
+
+            % Replace the placeholder axes with the source layout
             delete(tile_axes(n));
             copy_obj=copyobj(src_obj,tile_obj);
             tile_idx=find(src_obj==src_tiles,1);
             copy_obj(tile_idx).Layout.Tile=tile_nums(n);
+
+            % Assign the accompanying graphics objects to the same tile
             for k=1:numel(copy_obj)
                 if isprop(copy_obj(k),'Type')
                     obj_type=get(copy_obj(k),'Type');
@@ -137,8 +142,12 @@ for n=1:numel(fig_files)
                 end
             end
             tile_found=true;
+
         else
+
+            % Defer placement until the axes have been located
             tile_found=false;
+
         end
 
         % Process figures without a source tiled layout
@@ -164,6 +173,8 @@ for n=1:numel(fig_files)
 
             % Copy non-axes chart objects directly
             if isempty(src_axes)
+
+                % Copy graphics objects without source axes
                 delete(tile_axes(n));
                 copy_obj=copyobj(src_obj,tile_obj);
                 tile_found=false;
@@ -183,17 +194,21 @@ for n=1:numel(fig_files)
                         end
                     end
                 end
+
             else
 
                 % Measure source axes positions
                 axis_pos=zeros(numel(src_axes),4);
                 plot_pos=zeros(numel(src_axes),4);
                 for k=1:numel(src_axes)
+
+                    % Measure both axes rectangles in normalised units
                     old_units=src_axes(k).Units;
                     src_axes(k).Units='normalized';
                     axis_pos(k,:)=src_axes(k).OuterPosition;
                     plot_pos(k,:)=src_axes(k).Position;
                     src_axes(k).Units=old_units;
+
                 end
 
                 % Detect overlaid source axes
@@ -215,14 +230,19 @@ for n=1:numel(fig_files)
 
                 % Preserve overlaid axes in a tile-sized panel
                 if overlap_found
+
+                    % Copy all overlapping axes into one panel
                     panel_obj=uipanel(fig_obj,'BorderType','none',...
                                       'Units','normalized',...
                                       'Position',tile_pos(n,:));
                     copy_obj=copyobj(src_obj,panel_obj);
+
+                    % Track the panel for subsequent positioning
                     panel_count=panel_count+1;
                     panel_axes(panel_count)=tile_axes(n);
                     panel_objs(panel_count)=panel_obj;
                     tile_found=true;
+
                 else
 
                     % Locate source axes centres
@@ -273,27 +293,36 @@ for n=1:numel(fig_files)
                     % Put copied axes into matching nested tiles
                     axis_tile=zeros(numel(src_axes),1);
                     for k=1:numel(src_axes)
+
+                        % Find the grid cells covered by these axes
                         col_hits=find((col_grid>=axis_pos(k,1)-pos_tol)&...
                                       (col_grid<=axis_pos(k,1)+axis_pos(k,3)+pos_tol));
                         row_hits=find((row_grid>=axis_pos(k,2)-pos_tol)&...
                                       (row_grid<=axis_pos(k,2)+axis_pos(k,4)+pos_tol));
+
+                        % Use the nearest grid point if an interval is empty
                         if isempty(col_hits)
                             [~,col_hits]=min(abs(col_grid-axis_centre(k,1)));
                         end
                         if isempty(row_hits)
                             [~,row_hits]=min(abs(row_grid-axis_centre(k,2)));
                         end
+
+                        % Convert the grid indices into a tile position and span
                         col_idx=min(col_hits);
                         row_idx=numel(row_grid)-max(row_hits)+1;
                         col_span=max(col_hits)-col_idx+1;
                         row_span=max(row_hits)-min(row_hits)+1;
                         axis_tile(k)=(row_idx-1)*numel(col_grid)+col_idx;
+
+                        % Place the copied axes in the nested layout
                         axis_idx=find(src_obj==src_axes(k),1);
                         if isempty(axis_idx)
                             error('source axes must be top-level figure children.');
                         end
                         copy_obj(axis_idx).Layout.Tile=axis_tile(k);
                         copy_obj(axis_idx).Layout.TileSpan=[row_span col_span];
+
                     end
 
                     % Confirm that source axes were placed
@@ -348,9 +377,12 @@ end
 lbl_objs=findobj(fig_obj,'Type','text','Tag','kletter');
 set(groot,'CurrentFigure',fig_obj);
 for n=1:numel(lbl_objs)
+
+    % Recreate the letter on its destination axes
     letter_label=lbl_objs(n).String;
     set(fig_obj,'CurrentAxes',ancestor(lbl_objs(n),'axes'));
     delete(lbl_objs(n)); kletter(letter_label);
+
 end
 
 % Get the screen size in pixels whatever the root units are

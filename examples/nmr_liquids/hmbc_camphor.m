@@ -1,6 +1,6 @@
 % HMBC spectrum of camphor with natural content of 13C isotope. 
-% Coordinates, shielding anisotropies and J-couplings computed 
-% witt DFT.
+% Coordinates, shielding anisotropies, and J-couplings computed
+% with DFT.
 %
 % Calculation time: seconds
 %

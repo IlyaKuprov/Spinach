@@ -29,21 +29,26 @@ function R=euler2dcm(arg1,arg2,arg3)
 
 % Adapt to the input style
 if nargin==1
+
     % Assume that a single input is a 3-vector
     alp=arg1(1); bet=arg1(2); gam=arg1(3);
+
 elseif nargin==3
+
     % Assume that three inputs are Euler angles
     alp=arg1; bet=arg2; gam=arg3;
+
 else
+
     % Bomb out in all other cases
     error('incorrect number of input arguments.');
+
 end
 
 % Check consistency
 grumble(alp,bet,gam);
 
-% Build the individual rotation matrices,
-% as per Brink & Satchler, Fig 1a
+% Build the individual rotation matrices as in Brink & Satchler, Fig 1a
 R_alpha=[cos(alp)   -sin(alp)   0;          % (CCW around Z)
          sin(alp)    cos(alp)   0;
          0           0          1];

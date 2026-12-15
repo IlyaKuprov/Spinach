@@ -126,6 +126,8 @@ end
 
 % Bosonic mode arrays share the unified particle indexing
 if any(cellfun(@(x)isfield(x,'modes'),inter_parts))
+
+    % Collect mode declarations on the common particle index
     modes_parts=cell(size(inter_parts));
     for n=1:numel(inter_parts)
         if isfield(inter_parts{n},'modes')
@@ -189,10 +191,13 @@ if any(cellfun(@(x)isfield(x,'modes'),inter_parts))
         end
     end
     inter.modes=rmfield(modes,'stub');
+
 end
 
 % Zeeman interaction specifications
 if group_check(inter_parts,'zeeman')
+
+    % Combine Zeeman fields across subsystems
     zeeman_parts=strip(inter_parts,'zeeman'); zeeman.stub=1;
     [zeeman,zeeman_parts]=merge_like_isotopes(zeeman,zeeman_parts,'matrix');
     [zeeman,zeeman_parts]=merge_like_isotopes(zeeman,zeeman_parts,'scalar');
@@ -202,10 +207,13 @@ if group_check(inter_parts,'zeeman')
     zeeman=rmfield(zeeman,'stub'); inter.zeeman=zeeman;
     inter_parts=cellfun(@(x)rmfield(x,'zeeman'),...
                         inter_parts,'UniformOutput',false);
+
 end
 
 % Coupling specifications
 if group_check(inter_parts,'coupling')
+
+    % Assemble the coupling tables by subsystem
     coupling_parts=strip(inter_parts,'coupling'); coupling.stub=1;
     [coupling,coupling_parts]=merge_like_couplings(coupling,coupling_parts,'matrix');
     [coupling,coupling_parts]=merge_like_couplings(coupling,coupling_parts,'scalar');
@@ -215,10 +223,13 @@ if group_check(inter_parts,'coupling')
     coupling=rmfield(coupling,'stub'); inter.coupling=coupling;
     inter_parts=cellfun(@(x)rmfield(x,'coupling'),...
                         inter_parts,'UniformOutput',false);
+
 end
 
 % Giant spin interaction specifications
 if group_check(inter_parts,'giant')
+
+    % Combine the giant-spin specifications
     giant_parts=strip(inter_parts,'giant'); giant.stub=1;
     [giant,giant_parts]=merge_like_isotopes(giant,giant_parts,'coeff');
     [giant,giant_parts]=merge_like_isotopes(giant,giant_parts,'euler');
@@ -226,10 +237,13 @@ if group_check(inter_parts,'giant')
     giant=rmfield(giant,'stub'); inter.giant=giant;
     inter_parts=cellfun(@(x)rmfield(x,'giant'),...
                         inter_parts,'UniformOutput',false);
+
 end
 
 % Magnetic susceptibility centre specifications
 if group_check(inter_parts,'suscept')
+
+    % Collect susceptibility data for the combined system
     suscept_parts=strip(inter_parts,'suscept'); suscept.stub=1;
     [suscept,suscept_parts]=merge_like_isotopes(suscept,suscept_parts,'chi');
     [suscept,suscept_parts]=merge_like_isotopes(suscept,suscept_parts,'xyz');
@@ -237,16 +251,25 @@ if group_check(inter_parts,'suscept')
     suscept=rmfield(suscept,'stub'); inter.suscept=suscept;
     inter_parts=cellfun(@(x)rmfield(x,'suscept'),...
                         inter_parts,'UniformOutput',false);
+
 end
 
 % Chemical process specifications
 if group_check(inter_parts,'chem')
+
+    % Initialise the merged chemistry and index offsets
     chem_parts=strip(inter_parts,'chem'); chem.stub=1;
     spin_offset=0; subst_offset=0;
     for n=1:numel(chem_parts)
+
+        % Merge the reactions and substance partitions
         if isfield(chem_parts{n},'reactions')
+
+            % Append the reactions with their subsystem offsets
             if ~isfield(chem,'reactions'), chem.reactions={}; end
             for k=1:numel(chem_parts{n}.reactions)
+
+                % Shift the reaction indices into the combined system
                 reaction=chem_parts{n}.reactions{k};
                 reaction.reactants=reaction.reactants+subst_offset;
                 reaction.products=reaction.products+subst_offset;
@@ -255,21 +278,26 @@ if group_check(inter_parts,'chem')
                     reaction.selector{2}=reaction.selector{2}+spin_offset;
                 end
                 chem.reactions{end+1}=reaction;
+
             end
             chem_parts{n}=rmfield(chem_parts{n},'reactions');
+
         end
         spin_offset=spin_offset+part_sizes(n);
         if isfield(chem_parts{n},'parts')
             subst_offset=subst_offset+numel(chem_parts{n}.parts);
         end
+
     end
     [chem,chem_parts]=merge_like_parts(chem,chem_parts,'parts',part_sizes);
     [chem,chem_parts]=merge_like_isotopes(chem,chem_parts,'concs');
 
+    % Reject unhandled fields before storing the chemical specification
     group_gate(chem_parts,'chem');
     chem=rmfield(chem,'stub'); inter.chem=chem;
     inter_parts=cellfun(@(x)rmfield(x,'chem'),...
                         inter_parts,'UniformOutput',false);
+
 end
 
 % Catch unhandled subfields
@@ -313,7 +341,7 @@ end
 
 % Strip a common field from an array of structures
 function parts_array=strip(parts_array,field_name)
-    parts_array=cellfun(@(x)x.(field_name),parts_array,'UniformOutput',false);
+parts_array=cellfun(@(x)x.(field_name),parts_array,'UniformOutput',false);
 end
 
 % Merge subsystem fields assuming they hold an optional common value
@@ -431,37 +459,64 @@ end
 % Merge subsystem fields assuming optional square arrays
 function [spec,spec_parts]=merge_like_couplings(spec,spec_parts,field_name)
 if isfield(spec_parts{1},field_name)
+
+    % Initialise the diagonal blocks with the first subsystem
     spec.(field_name)=spec_parts{1}.(field_name);
     spec_parts{1}=rmfield(spec_parts{1},field_name);
     for n=2:numel(spec_parts)
+
+        % Check the field before appending the next block
         if isfield(spec_parts{n},field_name)
+
+            % Match the representation of the accumulated blocks
             if ~isfield(spec,field_name)
+
+                % Reject a field absent from the preceding subsystems
                 error([field_name ' is not present in all subsystems.']);
+
             elseif iscell(spec.(field_name))~=iscell(spec_parts{n}.(field_name))
+
+                % Reject mixed cell and numeric representations
                 error([field_name ' must be of the same type in all subsystems.']);
+
             elseif iscell(spec.(field_name))
+
+                % Place cell blocks on the diagonal of the combined table
                 old_block=spec.(field_name); new_block=spec_parts{n}.(field_name);
                 merged=cell(size(old_block,1)+size(new_block,1));
                 merged(1:size(old_block,1),1:size(old_block,1))=old_block;
                 merged((size(old_block,1)+1):end,(size(old_block,1)+1):end)=new_block;
                 spec.(field_name)=merged;
                 spec_parts{n}=rmfield(spec_parts{n},field_name);
+
             else
+
+                % Concatenate numeric blocks along the diagonal
                 spec.(field_name)=blkdiag(spec.(field_name),spec_parts{n}.(field_name));
                 spec_parts{n}=rmfield(spec_parts{n},field_name);
+
             end
+
         else
+
+            % Reject a missing block after the field has been supplied
             if isfield(spec,field_name)
                 error([field_name ' is not present in all subsystems.']);
             end
+
         end
+
     end
+
 else
+
+    % Require the field to be absent from every subsystem
     for n=2:numel(spec_parts)
         if isfield(spec_parts{n},field_name)
             error([field_name ' is not present in all subsystems.']);
         end
     end
+
 end
 end
 
@@ -569,5 +624,4 @@ end
 % Respondit Pilatus: "Quod scripsi, scripsi."
 %
 % Ioannes 19:21-22
-
 

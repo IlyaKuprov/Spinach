@@ -23,7 +23,7 @@ props.std_geom(drop_mask,:)=[];
 props.cst(drop_mask)=[];
 props.efg(drop_mask)=[];
 
-% keep only 1 14N
+% Keep one 14N nucleus
 sys.isotopes{1}='14N';
 
 % Convert shielding tensor into shift 
@@ -92,5 +92,4 @@ plot_1d(spin_system,real(spectrum),parameters);
 klegend({'CASTEP','O''Dell PCCP 2009'});
 
 end
-
 

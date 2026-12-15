@@ -55,20 +55,26 @@ p.times=[0 0.001 0.003];
 weighted=zeros(3,1);
 analytic=zeros(3,1);
 for k=1:numel(configs)
+
+    % Set the isotopes and spin dimensions for this configuration
     ss.comp.isotopes=[{'E'} configs(k).isotopes];
     ss.comp.mults=[2 configs(k).multiplicities];
     reference=ones(3,1);
     ss.inter.coupling.matrix=cell(0,3);
     for j=1:2
+
+        % Scale the coupling by the bath spin multiplicity
         coupling=2*pi*(100+50*j)/configs(k).multiplicities(j);
         ss=cce_test_write(ss,[1 j+1],diag([0 0 coupling]));
         multiplicity=configs(k).multiplicities(j);
         projections=(multiplicity-1)/2:-1:-(multiplicity-1)/2;
         reference=reference.*mean(exp(-1i*coupling*p.times(:)*projections),2);
+
     end
     actual=clexpn(ss,@free_evolution,p,'labframe');
     weighted=weighted+configs(k).weight*actual;
     analytic=analytic+configs(k).weight*reference;
+
 end
 result=test_close(result,'Weighted species-specific exact FIDs',weighted,analytic,1e-12,1e-12,...
                   'Rebuild physical spin dimensions and average independently propagated configurations.');
@@ -111,8 +117,8 @@ end
 result=test_true(result,'Enumeration ceiling exposed',rejected,...
                  'Nine configurations cannot silently truncate to eight.');
 
+% Report the sampling error and statistical bound
 fprintf('CCE isotopologues: mean error %.6g; five-sigma bound %.6g; 6000 draws.\n',error,bound);
 
 end
-
 

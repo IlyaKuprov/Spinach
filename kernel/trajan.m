@@ -83,19 +83,19 @@ switch property
         correlation_orders=vertcat(spin_system.bas.tot_cord{:});
         
         % Find out which correlation orders are present
-        unique_correlation_orders=unique(correlation_orders);
+        unique_corr_orders=unique(correlation_orders);
         
         % Eliminate zero-spin order
-        unique_correlation_orders=setdiff(unique_correlation_orders,0);
+        unique_corr_orders=setdiff(unique_corr_orders,0);
         
         % Preallocate the norm trajectory array
-        result=zeros(numel(unique_correlation_orders),size(traj,2));
+        result=zeros(numel(unique_corr_orders),size(traj,2));
         
         % Loop over the unique correlation orders that are present
-        for n=1:numel(unique_correlation_orders)
+        for n=1:numel(unique_corr_orders)
             
             % Find the subspace of the given correlation order
-            subspace_mask=(correlation_orders==unique_correlation_orders(n));
+            subspace_mask=(correlation_orders==unique_corr_orders(n));
             
             % Get the part of the trajectory belonging to the subspace
             subspace_trajectory=traj(subspace_mask,:);
@@ -106,9 +106,9 @@ switch property
         end
         
         % Create a legend
-        legend_text=cell(numel(unique_correlation_orders),1);
-        for n=1:numel(unique_correlation_orders)
-            legend_text{n}=[num2str(unique_correlation_orders(n)) '-spin'];
+        legend_text=cell(numel(unique_corr_orders),1);
+        for n=1:numel(unique_corr_orders)
+            legend_text{n}=[num2str(unique_corr_orders(n)) '-spin'];
         end
         
         % Create labels
@@ -125,16 +125,16 @@ switch property
         coherence_orders=vertcat(spin_system.bas.tot_proj{:});
         
         % Find out which coherence orders are present
-        unique_coherence_orders=unique(coherence_orders);
+        unique_coh_orders=unique(coherence_orders);
         
         % Preallocate the norm trajectory array
-        result=zeros(numel(unique_coherence_orders),size(traj,2));
+        result=zeros(numel(unique_coh_orders),size(traj,2));
         
         % Loop over the unique coherence orders that are present
-        for n=1:numel(unique_coherence_orders)
+        for n=1:numel(unique_coh_orders)
             
             % Find the subspace of the given coherence order
-            subspace_mask=(coherence_orders==unique_coherence_orders(n));
+            subspace_mask=(coherence_orders==unique_coh_orders(n));
             
             % Get the part of the trajectory belonging to the subspace
             subspace_trajectory=traj(subspace_mask,:);
@@ -145,9 +145,9 @@ switch property
         end
         
         % Create a legend
-        legend_text=cell(numel(unique_coherence_orders),1);
-        for n=1:numel(unique_coherence_orders)
-            legend_text{n}=['$' num2str(unique_coherence_orders(n)) '$'];
+        legend_text=cell(numel(unique_coh_orders),1);
+        for n=1:numel(unique_coh_orders)
+            legend_text{n}=['$' num2str(unique_coh_orders(n)) '$'];
         end
         
         % Create labels
@@ -183,6 +183,8 @@ switch property
         % Create a legend
         legend_text=cell(spin_system.comp.nspins,1);
         for n=1:spin_system.comp.nspins
+
+            % Include the spin label when available
             if ~isempty(spin_system.comp.labels{n})
 
                 % User-specified labels if available
@@ -194,6 +196,7 @@ switch property
                 legend_text{n}=[spin_system.comp.isotopes{n} ' (' num2str(n) ')'];
 
             end
+
         end
         
         % Create labels
@@ -230,6 +233,8 @@ switch property
         % Create a legend
         legend_text=cell(spin_system.comp.nspins,1);
         for n=1:spin_system.comp.nspins
+
+            % Include the spin label when available
             if ~isempty(spin_system.comp.labels{n})
 
                 % User-specified labels if available
@@ -241,6 +246,7 @@ switch property
                 legend_text{n}=[spin_system.comp.isotopes{n} ' (' num2str(n) ')'];
                 
             end
+
         end
         
         % Create labels
@@ -284,8 +290,11 @@ switch property
             y_axis_extents=[max_val-pad max_val+pad];
 
         else
+
+            % Leave a five per cent margin at each end
             y_axis_extents=[min_val-0.05*(max_val-min_val)
                             max_val+0.05*(max_val-min_val)];
+
         end
 
     otherwise

@@ -1,5 +1,6 @@
 % Test: kernel/clexpn_transition | Observed transition selection
 % Native observed-transition selection, units, ordering, and degeneracy tests.
+% Syntax:
 %
 %                         result=test_clexpn_transition()
 %
@@ -24,7 +25,7 @@ result=test_true(result,'Spin-one descending-m selection',...
                  isequal(transition.alpha,[0;1;0])&&isequal(transition.beta,[1;0;0]),...
                  'The m=0,+1 selection reproduces the frozen one-nucleus Hahn manifolds.');
 result=test_close(result,'Native angular-frequency gap',meta.gap,...
-                    -spin('14N')*sys.magnet,1e-8,1e-14,'Analytic native angular-frequency gap.');
+                  -spin('14N')*sys.magnet,1e-8,1e-14,'Analytic native angular-frequency gap.');
 
 % Preserve caller order for unlike observed spins
 p.observed=[2 1];
@@ -36,7 +37,7 @@ result=test_true(result,'Ordered multi-spin magnetic states',...
                  isequal(meta.multiplicities,[2 3]),...
                  'Physical spin IDs determine tensor-product ordering; sorting is not imposed.');
 result=test_close(result,'Ordered two-spin energy gap',meta.gap,...
-                    (spin('1H')-spin('14N'))*sys.magnet,1e-7,1e-14,'Analytic native angular-frequency gap.');
+                  (spin('1H')-spin('14N'))*sys.magnet,1e-7,1e-14,'Analytic native angular-frequency gap.');
 
 % Energy levels select ascending energies with deterministic eigenvector phase
 p.observed=2;
@@ -47,7 +48,7 @@ result=test_true(result,'Energy order and repeatable phase',...
                  isequal(a,b)&&isequal(a.alpha,[1;0])&&isequal(a.beta,[0;1]),...
                  'A proton in a positive field has an unambiguous ordered transition.');
 result=test_close(result,'Eigenstate angular gap',meta.gap,spin('1H')*sys.magnet,...
-                    1e-7,1e-14,'Analytic native angular-frequency gap.');
+                  1e-7,1e-14,'Analytic native angular-frequency gap.');
 
 % Reject unresolved zero-field energy indices instead of choosing an axis
 sys.magnet=0;
@@ -113,5 +114,4 @@ result=test_true(result,'Rotated eigenstates remain orthonormal',...
                  all(meta.residuals<1e-6),'The reported energy states use the requested frame.');
 
 end
-
 

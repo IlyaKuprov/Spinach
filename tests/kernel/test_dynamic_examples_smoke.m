@@ -32,15 +32,15 @@ result=new_test_result('examples/dynamic_examples_smoke',...
 cleaner=test_graphics(); %#ok<NASGU>
 
 % Run and plot a compact one-dimensional acquisition path
-result=local_test_acquire_1d(result);
+result=test_acquire_1d(result);
 
 % Run and plot a compact two-dimensional CT-COSY path
-result=local_test_ct_cosy_2d(result);
+result=test_ct_cosy_2d(result);
 
 end
 
-
-function result=local_test_acquire_1d(result)
+% Test one-dimensional acquisition on resonance
+function result=test_acquire_1d(result)
 
 % Build a zero-offset one-spin Liouville-space system
 sys.magnet=3772062842.904/spin('1H');
@@ -86,8 +86,8 @@ close(fig);
 
 end
 
-
-function result=local_test_ct_cosy_2d(result)
+% Test the two-dimensional constant-time COSY sequence
+function result=test_ct_cosy_2d(result)
 
 % Build the two-spin system used in the CT-COSY plotting example
 sys.isotopes={'1H','1H'};
@@ -143,5 +143,4 @@ result=test_true(result,'CT-COSY contour object',isscalar(contour_obj),...
 close(fig);
 
 end
-
 

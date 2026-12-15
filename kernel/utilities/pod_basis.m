@@ -103,6 +103,8 @@ end
 
 % Factor the complete normalised data or construct its stabilised range sketch
 if strcmp(options.method,'svd')
+
+    % Assemble the snapshot matrix for direct decomposition
     output_size=min(row_count,data_columns); data=zeros(row_count,column_count);
     first_column=1;
     for n=1:numel(blocks)
@@ -114,7 +116,10 @@ if strcmp(options.method,'svd')
         first_column=first_column+size(blocks{n},2);
     end
     [modes,singular_vals]=svd(data,'econ','vector'); clear data
+
 else
+
+    % Seed the randomised range finder and allow for oversampling
     output_size=target_rank+options.oversampling;
     saved_rng=rng; restore_rng=onCleanup(@()rng(saved_rng)); rng(options.seed,'twister');
     omega=randn(column_count,sketch_rank);
@@ -162,6 +167,7 @@ else
         first_column=first_column+size(blocks{n},2);
     end
     [modes,singular_vals]=svd(data,'econ','vector'); clear data restore_rng
+
 end
 
 % Apply the original-dimension rank threshold in normalised coordinates
@@ -248,5 +254,4 @@ if strcmp(options.method,'randomised')&&target_rank+options.oversampling>ndims_d
     error('target_rank plus oversampling exceeds the data dimensions.');
 end
 end
-
 

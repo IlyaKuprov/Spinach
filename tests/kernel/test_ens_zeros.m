@@ -80,4 +80,3 @@ assert(isempty(w),'distortion sentinel');
 
 end
 
-

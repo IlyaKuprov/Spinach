@@ -51,6 +51,7 @@ end
     % Weight the linear training, independent monitor, and spectator case
     function [traj,fid]=objective(point,system)
 
+        % Compute the ensemble score and check the monitor points
         w=system.control.ens_weights;
         powers=system.control.catalog(:,3);
         if nnz(w)==1&&w(powers==2)>0
@@ -64,5 +65,4 @@ end
     end
 
 end
-
 

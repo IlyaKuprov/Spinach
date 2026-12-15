@@ -51,10 +51,13 @@ x_axis=linspace(-parameters.dims/2,parameters.dims/2,parameters.npts);
 % Plotting
 kfigure(); 
 for n=1:nsteps
+
+    % Display the concentration profile at this time step
     plot(x_axis',traj(:,n)); kylabel('concentration'); 
     kxlabel('sample coordinate, m'); kgrid;
     axis([-parameters.dims/2 parameters.dims/2 0 1]);
     drawnow; pause(0.025);
+
 end
 
 end

@@ -31,7 +31,7 @@
 %                            pected echo position
 %
 %    parameters.echo_npts  - number of points in the echo
-%                            discretization
+%                            discretisation
 %
 %    parameters.rho0       - initial state
 %

@@ -108,4 +108,3 @@ result=test_true(result,'sphten2zeeman dimensions',isequal(size(P),[4 4])&&rank(
 
 end
 
-

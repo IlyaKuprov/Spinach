@@ -30,6 +30,8 @@ parameters.rspt_order=Inf;
 
 % Compare each reference field against the same direct Hamiltonian
 for reference=[0.35 1 3.4]
+
+    % Evaluate the eigensystem at a fixed field for each reference
     spin_system.inter.magnet=reference;
     field=0.7;
     [E,V,dE,T,LP]=rspt_eig(spin_system,parameters,reference*Hz,Hc,Hmw,field);
@@ -47,11 +49,14 @@ for reference=[0.35 1 3.4]
                       'Transition moments must not depend on the reference magnet.');
     result=test_close(result,'reference-field populations',LP,LP_ref,1e-12,1e-12,...
                       'Thermal populations must use the target-field Hamiltonian.');
+
 end
 
 % Check perturbative one-Tesla equivalence and convergence at other references
 parameters.rho0=diag([0.8 0.2]);
 for order=1:4
+
+    % Compare the same perturbation order at different reference fields
     parameters.rspt_order=order;
     spin_system.inter.magnet=1;
     [E_one,V_one,dE_one,T_one,LP_one]=...
@@ -70,6 +75,7 @@ for order=1:4
         result=test_close(result,'fourth-order direct energies',E,E_ref,1e-11,1e-11,...
                           'Weakly mixed fourth-order energies must approach diagonalisation.');
     end
+
 end
 
 % Compare exact slopes with target-field finite differences
@@ -85,6 +91,8 @@ result=test_close(result,'target-field finite-difference slopes',...
 % Require undefined or invalid reference fields to fail explicitly
 invalid={0,NaN,Inf,1i,[1 2],'one'};
 for reference=invalid
+
+    % Check rejection of invalid reference fields
     spin_system.inter.magnet=reference{1}; rejected=false;
     try
         rspt_eig(spin_system,parameters,Hz,Hc,Hmw,field);
@@ -93,6 +101,7 @@ for reference=invalid
     end
     result=test_true(result,'invalid reference rejection',rejected,...
                      'Invalid reference magnets must not silently scale the Zeeman term.');
+
 end
 spin_system.inter=rmfield(spin_system.inter,'magnet'); rejected=false;
 try
@@ -104,5 +113,4 @@ result=test_true(result,'missing reference rejection',rejected,...
                  'The reference field is required rather than guessed.');
 
 end
-
 

@@ -5,7 +5,7 @@
 %
 % Parameters:
 %
-%   parameters.axis     - spinning axis, given as a normalized
+%   parameters.axis     - spinning axis, given as a normalised
 %                         3-element vector
 %
 %   parameters.offset   - a numeric array giving transmitter off-
@@ -110,7 +110,7 @@ L=cell(2*parameters.max_rank+1,1);
 
 % Build Liouvillian blocks
 parfor n=1:(2*parameters.max_rank+1) %#ok<*PFBNS>
-    
+
     % Anisotropic part at the current rotor phase
     aniso=rotor_orient(Q,parameters.axis,parameters.orientation,rotor_phases(n));
     
@@ -132,16 +132,12 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,parameters,assumptions)
-
-% Spinning axis
 if ~isfield(parameters,'axis')
     error('parameters.axis subfield must be present.');
 elseif (~isnumeric(parameters.axis))||(~isreal(parameters.axis))||...
        (~isrow(parameters.axis))||(numel(parameters.axis)~=3)
     error('parameters.axis must be a row vector of three real numbers.');
 end
-
-% Offsets
 if ~isfield(parameters,'offset')
     error('offsets must be specified in parameters.offset field.');
 elseif isempty(parameters.offset)
@@ -153,8 +149,6 @@ elseif ~isfield(parameters,'spins')
 elseif numel(parameters.offset)~=numel(parameters.spins)
     error('parameters.offset variable must have the same number of elements as parameters.spins.');
 end
-
-% Active spins
 if isempty(parameters.spins)
     error('parameters.spins variable cannot be empty.');
 elseif ~iscell(parameters.spins)
@@ -164,16 +158,12 @@ elseif ~all(cellfun(@ischar,parameters.spins))
 elseif any(~ismember(parameters.spins,spin_system.comp.isotopes))
     error('parameters.spins refers to a spin that is not present in the system.');
 end
-
-% Rotor rank
 if ~isfield(parameters,'max_rank')
     error('parameters.max_rank subfield must be present.');
 elseif (~isnumeric(parameters.max_rank))||(~isreal(parameters.max_rank))||...
        (mod(parameters.max_rank,1)~=0)||(parameters.max_rank<0)
     error('parameters.max_rank must be a positive real integer.');
 end
-
-% Initial orientation
 if ~isfield(parameters,'orientation')
     error('initial orientation must be specified in parameters.orientation variable.');
 elseif ~all(size(parameters.orientation)==[1 3])
@@ -184,8 +174,6 @@ end
 if ~ischar(assumptions)
     error('assumptions argument must be a character string.');
 end
-
-% Rotating frame transformations
 if ~isfield(parameters,'rframes')
     error('parameters.rframes variable must be specified.');
 elseif ~iscell(parameters.rframes)
@@ -208,8 +196,6 @@ for n=1:numel(parameters.rframes)
         error('the second part of each element of parameters.rframes must be a number.');
     end
 end
-
-% MAS frame
 if ~isfield(parameters,'masframe')
     error('powder averaging frame must be specified in parameters.masframe field.');
 elseif ~ischar(parameters.masframe)
@@ -217,11 +203,9 @@ elseif ~ischar(parameters.masframe)
 elseif ~ismember(parameters.masframe,{'rotor','magnet'})
     error('the value of parameters.masframe is not recognised.');
 end
-    
 end
 
 % Never complain and never explain. 
 %
 % Benjamin Disraeli
-
 

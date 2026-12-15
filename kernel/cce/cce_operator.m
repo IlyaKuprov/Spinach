@@ -21,6 +21,8 @@
 %   A - sparse Hilbert operator or column-major commutation superoperator
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_operator.m>
 
 function A=cce_operator(spin_system,operators,spins)
 
@@ -114,5 +116,4 @@ if 16*system.cce.dimension^power>system.tols.cce_mem
     error('cce_operator:memory','Requested representation exceeds the memory budget.');
 end
 end
-
 

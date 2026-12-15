@@ -16,6 +16,8 @@
 % supported. Existing axes are used and their hold state is preserved.
 %
 % alexey.bogdanov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=plot_orisel.m>
 
 function plot_orisel(sph_grid,selection_weights,transition_idx)
 
@@ -77,5 +79,4 @@ if ~isnumeric(transition_idx)||~isreal(transition_idx)||...
     error('transition_idx must identify one selection_weights row.');
 end
 end
-
 

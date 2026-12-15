@@ -37,6 +37,7 @@ function L=fdlap(dims,extents,nstenc)
 % Check consistency
 grumble(dims,extents,nstenc);
 
+% Assemble the Laplacian for the specified number of dimensions
 switch numel(dims)
     
     case 1
@@ -44,7 +45,7 @@ switch numel(dims)
         % Get differentiation matrices
         Dxx=fdmat(dims(1),nstenc,2);
         
-        % Normalize differentiation matrices
+        % Normalise differentiation matrices
         Dxx=(dims(1)/extents(1))^2*Dxx;
         
         % Compute the Laplacian
@@ -56,7 +57,7 @@ switch numel(dims)
         Dxx=fdmat(dims(1),nstenc,2);
         Dyy=fdmat(dims(2),nstenc,2);
         
-        % Normalize differentiation matrices
+        % Normalise differentiation matrices
         Dxx=(dims(1)/extents(1))^2*Dxx;
         Dyy=(dims(2)/extents(2))^2*Dyy;
         
@@ -71,7 +72,7 @@ switch numel(dims)
         Dyy=fdmat(dims(2),nstenc,2);
         Dzz=fdmat(dims(3),nstenc,2);
         
-        % Normalize differentiation matrices
+        % Normalise differentiation matrices
         Dxx=(dims(1)/extents(1))^2*Dxx;
         Dyy=(dims(2)/extents(2))^2*Dyy;
         Dzz=(dims(3)/extents(3))^2*Dzz;

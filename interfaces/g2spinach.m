@@ -146,7 +146,8 @@ end
 % Decide which magnetic parameters to return
 switch ismember('E',elements)
     
-    % EPR parameterization
+    % EPR parameterisation
+
     case 1
         
         % Add the electron as the last spin in the isotope list
@@ -192,15 +193,19 @@ switch ismember('E',elements)
         
         % Remove the nuclei that are not coupled to the electron
         if (nargin==4)&&isfield(options,'purge')&&strcmp(options.purge,'on')
+
+            % Remove the same spins from all interaction and system arrays
             killing_pattern=cellfun(@isempty,inter.coupling.matrix(:,nspins)); killing_pattern(end)=0;
             inter.coupling.matrix(:,killing_pattern)=[];
             inter.coupling.matrix(killing_pattern,:)=[];
             inter.zeeman.matrix(killing_pattern)=[];
             sys.isotopes(killing_pattern)=[];
             if include_xyz, inter.coordinates(killing_pattern)=[]; end
+
         end
-        
-    % NMR parameterization    
+
+    % NMR parameterisation
+
     case 0
         
         % Reference to bare nuclei if the user did not supply any reference values
@@ -265,6 +270,8 @@ switch ismember('E',elements)
             
             % Refuse printed J-couplings that differ by more than the scatter of gamma tables (0.14%)
             if isfield(props,'j_couplings')
+
+                % Compare only pairs with both values available
                 printed=props.j_couplings(index,index)/2; rebuilt=inter.coupling.scalar;
                 stated=(printed~=0)&(rebuilt~=0);
                 if any(abs(printed(stated)-rebuilt(stated))>3e-3*abs(printed(stated)))
@@ -272,6 +279,7 @@ switch ismember('E',elements)
                            'props.isotopes: set props.isotopes to the isotopes of the calculation, or remove ' ...
                            'props.j_couplings to rebuild J-couplings for the isotopes in props.isotopes.']);
                 end
+
             end
             
             % Drop insignificant J-couplings
@@ -344,5 +352,4 @@ end
 %
 % A sign, first reported in 1955
 % at an IBM computing facility
-
 

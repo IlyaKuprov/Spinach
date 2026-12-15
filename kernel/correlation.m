@@ -107,11 +107,14 @@ switch spin_system.bas.formalism
         % Generating function samples on the roots of unity
         nsel=numel(spins); gsam=cell(1,nsel+1);
         for j=0:nsel
+
+            % Store the state at this Fourier sampling point
             gs=rho; x=exp(2i*pi*j/(nsel+1));
             for n=1:nsel
                 gs=idch{n}*gs+x*(gs-idch{n}*gs);
             end
             gsam{j+1}=gs;
+
         end
 
         % Discrete Fourier weights of the correlation orders to keep

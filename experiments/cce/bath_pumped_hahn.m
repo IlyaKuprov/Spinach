@@ -46,6 +46,8 @@
 % trace norm costs at most sqrt(d), also for an embedded d-by-d coherence.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=bath_pumped_hahn.m>
 
 function [E,aux]=bath_pumped_hahn(spin_system,parameters,H,R,K)
 
@@ -126,6 +128,8 @@ pulse_kind=pulse_kind(order);
 % Retain ordered branch propagators and their numerical error diagnostics
 if projected&&isempty(R)&&...
    ~isfield(parameters,'rho0')&&~isfield(parameters,'preparation')&&~isfield(parameters,'coil')
+
+    % Keep the pump selection when rebuilding the diagnostics
     selected=aux.selected_sites;
 
     % Resolve both spectra once for the complete observation-time axis
@@ -176,7 +180,11 @@ if projected&&isempty(R)&&...
         ub=eye(db);
         swapped=false;
         previous=0;
+
+        % Skip both rotations at zero elapsed time
         if time~=0
+
+            % Accumulate the ordered branch propagators
             for j=1:numel(fractions)
 
                 % Apply the next free interval and physical rotation
@@ -190,6 +198,8 @@ if projected&&isempty(R)&&...
                     ua=left*ua;
                     ub=right*ub;
                 end
+
+                % Apply the rotation in the current branch order
                 pair=pulses{pulse_kind(j)};
                 if pulse_kind(j)==1
                     if ~swapped
@@ -210,6 +220,8 @@ if projected&&isempty(R)&&...
                 previous=fractions(j);
 
             end
+
+            % Propagate the final interval and detect the coherence
             duration=(1-previous)*time;
             left=(va.*exp(-1i*duration*ea).')*va';
             right=(vb.*exp(-1i*duration*eb).')*vb';
@@ -221,15 +233,23 @@ if projected&&isempty(R)&&...
                 ub=right*ub;
             end
             E(n)=conj(trace(ua*rho_b*ub'));
+
         else
+
+            % Use the normalised reference signal at zero time
             E(n)=1;
+
         end
+
+        % Estimate the accumulated propagation error
         operations=28*db^3;
         gamma=operations*eps/(1-operations*eps);
         bounds(n)=2*time*(residual+spin_system.cce.roundoff_bound)+12*orthogonality+...
                   gamma*(1+time*spin_system.cce.hamiltonian_norm);
 
     end
+
+    % Restore the reference scale for unnormalised detection
     if ~meta.normalized
         E=E*reference;
         bounds=bounds*abs(reference);
@@ -241,9 +261,11 @@ if projected&&isempty(R)&&...
                'hamiltonian_bound',spin_system.cce.roundoff_bound,...
                'backend',spin_system.cce.backend);
 
+    % Record the pump selection and boundary convention
     aux.selected_sites=selected;
     aux.boundary_rule=rule;
     return
+
 end
 
 % Embed retained bath rotations for density and coherence-block propagation
@@ -285,6 +307,8 @@ for n=1:numel(parameters.times)
     swapped=false;
     state_error=0;
     if parameters.times(n)>0
+
+        % Apply the refocusing and bath pulses in time order
         for j=1:numel(fractions)
 
             % Apply the next free interval and physical rotation
@@ -300,6 +324,8 @@ for n=1:numel(parameters.times)
             if (pulse_kind(j)==1&&~projected)||(pulse_kind(j)==2&&~isempty(ids))
                 state_error=state_error+16*pulse_dim^3*eps*norm(rho,'fro');
             end
+
+            % Rotate the observed transition or the selected bath spins
             if pulse_kind(j)==1
                 if projected
                     swapped=~swapped;
@@ -326,7 +352,10 @@ for n=1:numel(parameters.times)
             previous=fractions(j);
 
         end
+
     end
+
+    % Propagate the remaining interval to detection
     segment=generator;
     if projected&&swapped
         segment=generator([2 1 3]);
@@ -418,9 +447,8 @@ end
 if isfield(spec,'species')
     ids=ids(ismember(spin_system.comp.isotopes(ids),spec.species));
 end
-if any(cellfun(@(z)norm(z(3,1:2))>3*eps*norm(z(3,:)),spin_system.cce.zeeman(ids)))
+if any(cellfun(@(z)norm(z(3,1:2),2)>3*eps*norm(z(3,:),2),spin_system.cce.zeeman(ids)))
     error('bath_pumped_hahn:axial','Spectral selection requires an axial canonical Zeeman field.');
 end
 end
-
 

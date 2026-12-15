@@ -113,4 +113,3 @@ result=test_close(result,'isotropic zftrip projection',rho_zf,speye(3)/3,1e-12,1
 
 end
 
-

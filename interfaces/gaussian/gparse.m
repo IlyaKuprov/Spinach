@@ -85,7 +85,10 @@
 %        blocks therefore disagree by 2S for anything above a
 %        doublet. This is corrected here, and the hyperfine
 %        tensors returned are the ones that enter the spin
-%        Hamiltonian as S*A*I, in agreement with oparse.m
+%        Hamiltonian as S*A*I, in agreement with oparse.m.
+%        The isotropic part is added in the laboratory frame
+%        to keep it isotropic despite the limited precision
+%        of Gaussian's four-decimal eigenvectors.
 %
 %        Gaussian prints the spin-rotation and quadrupole ten-
 %        sors of the output=pickett block in the principal axis
@@ -137,12 +140,15 @@ for n=1:numel(g03_output), g03_output(n)=deblank(g03_output(n)); end
 % Locate the route echo lines that start each job and warn about jobs without #p option
 route_lines=false(size(g03_output));
 for n=2:numel(g03_output)
+
+    % Identify route lines by the preceding rule
     current_line=char(g03_output(n)); previous_line=char(g03_output(n-1));
     route_lines(n)=(~isempty(current_line))&&(current_line(1)=='#')&&...
                    (~isempty(previous_line))&&all(previous_line=='-');
     if route_lines(n)&&(~strncmpi(current_line,'#p',2))
         warning('Gaussian import: detailed printing (#p) is off, some blocks may be missing from this log.');
     end
+
 end
 
 % Set the default error flag
@@ -161,21 +167,31 @@ for n=1:length(g03_output)
 
     % Read the charge and multiplicity of the whole system, printed first in each job
     if strncmp(current_line,'Charge =',8)&&(~charge_read)
+
+        % Extract the first charge and multiplicity pair
         tokens=regexp(current_line,'Charge =\s*(-?\d+)\s+Multiplicity =\s*(-?\d+)','tokens','once');
         props.charge=str2double(tokens{1});
         props.multiplicity=str2double(tokens{2}); charge_read=true;
         disp('Gaussian import: found charge and multiplicity.');
+
     end
 
     % Read the input or standard orientation and atomic numbers
     if strcmp(current_line,'Input orientation:')||strcmp(current_line,'Z-Matrix orientation:')||...
        strcmp(current_line,'Standard orientation:')
+
+        % Start the coordinate table for this orientation
         if new_job, atoms=[]; atomic_numbers=[]; new_job=false; end
         k=n+5; m=0; S=sscanf(char(g03_output(k)),'%f');
         while numel(S)>=4
+
+            % Read the atomic number and final three columns
             m=m+1; atoms(m,:)=S((end-2):end)'; atomic_numbers(m)=S(2); %#ok<AGROW>
             k=k+1; S=sscanf(char(g03_output(k)),'%f');
+
         end
+
+        % Check the atom count and store the geometry
         if isfield(props,'natoms')&&(props.natoms~=m)
             warning('Gaussian import: atom count changed between jobs, tensors may refer to different molecules.');
         end
@@ -185,21 +201,28 @@ for n=1:length(g03_output)
         else
             props.std_geom=atoms; disp('Gaussian import: found standard orientation.');
         end
+
     end
 
     % Read the SCF energy
     if length(current_line)>10&&strcmp(current_line(1:9),'SCF Done:')
+
+        % Extract the electronic structure method and its energy
         scan_data=textscan(current_line,'SCF Done: %s = %f','Delimiter',' ','MultipleDelimsAsOne',1);
         props.method=char(scan_data{1}); props.method=props.method(3:(end-1)); props.energy=scan_data{2};
         disp('Gaussian import: found SCF energy.');
+
     end
 
     % Read the total electron spin
     if length(current_line)>4&&strcmp(current_line(1:4),'<Sx>')
+
+        % Extract the spin components and total spin squared
         scan_data=textscan(current_line,'<Sx>= %f <Sy>= %f <Sz>= %f <S**2>= %f S= %f',...
                            'Delimiter',' ','MultipleDelimsAsOne',1);
         props.spin=[scan_data{1} scan_data{2} scan_data{3}]; props.s_sq=scan_data{4};
         disp('Gaussian import: found total electron spin.');
+
     end
 
     % Read isotope labels of a molecule specification, which supersedes earlier isotope data
@@ -226,7 +249,7 @@ for n=1:length(g03_output)
     end
 
     % Read isotope masses of the vibrational analysis, which reflect Freq=ReadIsotopes
-   mass_data=str2double(regexp(current_line,'^Atom\s+(\d+) has atomic number\s+\d+ (?:and )?mass\s+([\d.]+)$','tokens','once'));
+    mass_data=str2double(regexp(current_line,'^Atom\s+(\d+) has atomic number\s+\d+ (?:and )?mass\s+([\d.]+)$','tokens','once'));
     if ~isempty(mass_data)
         props.mass_numbers(mass_data(1),1)=round(mass_data(2));
         props.atom_masses(mass_data(1),1)=mass_data(2);
@@ -323,9 +346,7 @@ for n=1:length(g03_output)
                 error('Gaussian import: hyperfine coupling unit columns disagree.');
             end
 
-            % Renormalise the dipolar part and add the isotropic part in the
-            % laboratory basis, where it stays exactly isotropic even though
-            % Gaussian's four-decimal eigenvectors are not exactly orthonormal
+            % Rescale the dipolar term and add the lab-frame isotropic term
             dip_part=[baa(3) bbb(3) bcc(3)]/(props.multiplicity-1);
             props.hfc.full.eigvals{atom_num}=dip_part+props.hfc.iso(atom_num);
             props.hfc.full.eigvecs{atom_num}=[baa(5:7)' bbb(5:7)' bcc(5:7)'];
@@ -470,17 +491,26 @@ for n=1:length(g03_output)
     % Read spin-rotation or quadrupole tensors and rotate them into the standard orientation
     if strcmp(current_line,'nuclear spin - molecular rotation tensor [C] (MHz):')||...
        strcmp(current_line,'Nuclear quadrupole coupling constants [Chi] (MHz):')
+
+        % Collect tensors by atom number
         tensors=cell(natoms,1); k=n+1;
         while ~isempty(regexp(char(g03_output(k)),'^\d+\s+[A-Za-z]','once'))
+
+            % Read the atom index and any quadrupole isotope label
             atom_num=sscanf(char(g03_output(k)),'%d'); T=zeros(3);
             if contains(current_line,'[Chi]')
                 chi_labels(atom_num,1)=str2double(regexp(char(g03_output(k)),'\((\d+)','tokens','once'));
             end
+
+            % Rotate the tensor and convert MHz to Hz
             for m=1:3
                 T(m,:)=sscanf(regexprep(char(g03_output(k+m)),'[a-c]{2}=',' '),'%f')';
             end
             tensors{atom_num}=1e6*abc_rot*T*abc_rot'; k=k+4;
+
         end
+
+        % Remove the isotropic part only for quadrupole tensors
         if contains(current_line,'[C]')
             props.srt=tensors; disp('Gaussian import: found nuclear spin-rotation tensors.');
         else
@@ -489,17 +519,23 @@ for n=1:length(g03_output)
             end
             props.nqi=tensors; disp('Gaussian import: found nuclear quadrupole tensors.');
         end
+
     end
 
     % Read the magnetic susceptibility tensor (GIAO or CSGT)
     if strcmp(current_line,'Magnetic susceptibility tensor (cgs-ppm):')||...
        strcmp(current_line,'Magnetic susceptibility (cgs-ppm):')
+
+        % Account for the alternative header and read the three rows
         k=n+strcmp(current_line,'Magnetic susceptibility (cgs-ppm):'); chi=zeros(3);
         for m=1:3
             chi(m,:)=sscanf(regexprep(char(g03_output(k+m)),'[A-Za-z]+=',' '),'%f')';
         end
+
+        % Convert units and retain the symmetric part
         props.chi=cgsppm2ang(chi); props.chi=(props.chi+props.chi')/2;
         disp('Gaussian import: found and symmetrised magnetic susceptibility tensor.');
+
     end
 
     % Read Gibbs free energy
@@ -510,9 +546,12 @@ for n=1:length(g03_output)
 
     % Read electric dipole moment
     if strcmp(current_line,'Dipole moment (field-independent basis, Debye):')
+
+        % Extract the Cartesian components in Debye
         dip_values=regexp(char(g03_output(n+1)),'([-+]?[0-9]*\.?[0-9]+)','match');
         dip_values=str2double(dip_values); props.el_dip_std=dip_values(1:3);
         disp('Gaussian import: found electric dipole moment.');
+
     end
 
     % Check for error flags

@@ -69,16 +69,14 @@ end
 % Decide the output
 switch nargout
     
-    % Just fidelity
     case 2
 
-        % Call rectilinear coordinate GRAPE
+        % Call rectilinear coordinate GRAPE for fidelity alone
         [traj_data,fidelity]=grape_xy(waveform_x,spin_system);
     
-    % Fidelity and gradient
     case 3
     
-        % Call rectilinear coordinate GRAPE
+        % Call rectilinear coordinate GRAPE for fidelity and gradient
         [traj_data,fidelity,df_dx]=grape_xy(waveform_x,spin_system);
         
         % Preallocate curvilinear gradients
@@ -139,5 +137,4 @@ end
 % tance conditional on the authors providing some evidence that the contrast agent
 % did not accumulate in the organism. Two weeks later, a revised version of the pa-
 % per turned up... the authors killed the dog and ran its tissues through ICP-MS.
-
 

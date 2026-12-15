@@ -15,6 +15,8 @@
 %              with a shared zero tensor for absent pairs
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_pair_index.m>
 
 function [index,tensors]=cce_pair_index(spin_system)
 
@@ -37,5 +39,4 @@ if ~isstruct(spin_system)||~isfield(spin_system,'cce')||~isfield(spin_system.cce
     error('a compiled CCE spin_system is required.');
 end
 end
-
 

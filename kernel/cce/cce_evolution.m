@@ -33,6 +33,8 @@
 %                 detection or summation; they are not rigorous bounds.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_evolution.m>
 
 function [answer,state_error]=cce_evolution(spin_system,L,coil,rho,timestep,nsteps,output)
 
@@ -111,21 +113,39 @@ for step=steps
     % Evaluate from the original state to avoid cumulative time-step drift
     time=step*timestep;
     if time==0
+
+        % Return the initial state without propagation
         state=rho;
+
     elseif projected
+
+        % Select unitary or dissipative conditional evolution
         if isempty(L{3})
+
+            % Propagate the two sides with their conditional Hamiltonians
             ua=va*diag(exp(-1i*ea*time))*va';
             ub=vb*diag(exp(-1i*eb*time))*vb';
             state=ua*reshape(rho,d,d)*ub';
             state=state(:);
+
         else
+
+            % Apply the full generator to the vectorised state
             state=expm(generator*time)*rho;
+
         end
+
     elseif hilbert
+
+        % Propagate the density matrix in the eigenbasis
         propagator=vectors*diag(exp(-1i*energies*time))*vectors';
         state=propagator*rho*propagator';
+
     else
+
+        % Propagate the Liouville vector
         state=expm(-1i*L*time)*rho;
+
     end
 
     % Detection is conjugate-linear in the coil, including non-Hermitian coils
@@ -222,5 +242,4 @@ if bytes>system.tols.cce_mem
     error('cce:memory','Propagation exceeds sys.tols.cce_mem.');
 end
 end
-
 

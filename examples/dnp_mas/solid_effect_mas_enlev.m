@@ -45,7 +45,7 @@ parameters.max_rank=200;
 % Stack generation
 [H,phi_axis]=rotor_stack(spin_system,parameters,'esr');
 
-% Stack diagonalization
+% Stack diagonalisation
 energies=zeros(size(H{1},1),numel(H));
 parfor n=1:numel(H)
     energies(:,n)=sort(real(eig(H{n})));

@@ -1,5 +1,5 @@
 % 13C{1H} HOESY spectrum of camphor with natural content of 13C isotope. 
-% Coordinates, shielding anisotropies and J-couplings computed with DFT.
+% Coordinates, shielding anisotropies, and J-couplings computed with DFT.
 %
 % Calculation time: minutes
 %

@@ -96,7 +96,7 @@ rho_sin=coherence(spin_system,rho_sin,{{parameters.spins{1},[+2,-2]}});
 rho_stack_cos=evolution(spin_system,L,[],rho_cos,timestep(1),parameters.npoints(1)-1,'trajectory');
 rho_stack_sin=evolution(spin_system,L,[],rho_sin,timestep(1),parameters.npoints(1)-1,'trajectory');
 
-% 90x pulse, creation of observable magnetization
+% 90x pulse, creation of observable magnetisation
 rho_stack_cos=step(spin_system,Lx,rho_stack_cos,pi/2);
 rho_stack_sin=step(spin_system,Lx,rho_stack_sin,pi/2);
 

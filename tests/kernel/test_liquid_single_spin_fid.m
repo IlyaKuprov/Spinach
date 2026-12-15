@@ -58,4 +58,3 @@ result=test_close(result,'initial coherence preserved',fid,fid_ref,1e-12,1e-12,.
 
 end
 
-

@@ -58,6 +58,11 @@
 %        sections, for example a geometry optimisation or a relaxed
 %        surface scan, the last one printed is returned.
 %
+%        ORCA 6 changed the hyperfine and EFG headings from Raw to
+%        Total and renamed CHEMICAL SHIFTS to CHEMICAL SHIELDINGS.
+%        Both forms are accepted for patched and pre-release builds.
+%        Rulers, blank lines, and comments may precede tensor rows.
+%
 % ilya.kuprov@weizmann.ac.il
 %
 % <https://spindynamics.org/wiki/index.php?title=oparse.m>
@@ -76,17 +81,14 @@ fclose(file_id); raw_lines=orca_log{1};
 log_lines=strtrim(raw_lines); nlines=numel(log_lines);
 props.filename=file_name;
 
-% ORCA rules its section banners from the first column, and indents
-% the rulers that separate the per-nucleus blocks inside a section
+% Distinguish flush-left section rules from indented nucleus rules
 ruler_mask=~cellfun(@isempty,regexp(raw_lines,'^[-=]{5,}\s*$','once'));
 title_mask=false(nlines,1);
 title_mask(2:(nlines-1))=ruler_mask(1:(nlines-2))&ruler_mask(3:nlines)&...
                          (~cellfun(@isempty,log_lines(2:(nlines-1))));
 banner_idx=find(title_mask); banner_titles=log_lines(banner_idx);
 
-% Property sections that list nuclei run past the banners of the
-% sub-programs that ORCA calls while filling them in, and end only
-% where the next property section or the final report begins
+% Skip sub-program banners up to the next property or final report
 prop_idx=banner_idx(startsWith(banner_titles,...
          {'CARTESIAN COORDINATES','ELECTRONIC G-MATRIX','ZERO-FIELD-SPLITTING',...
           'ELECTRIC AND MAGNETIC HYPERFINE','CHEMICAL SHIFTS','CHEMICAL SHIELDINGS',...
@@ -101,19 +103,21 @@ end
 props.orca_version=regexp(log_lines{version_idx(1)},'\d+(\.\d+)*','match','once');
 version_major=str2double(regexp(props.orca_version,'^\d+','match','once'));
 
-% Select the parser branch: ORCA 6 renamed the hyperfine and EFG
-% blocks from "Raw" to "Total", and the shielding section from
-% CHEMICAL SHIFTS to CHEMICAL SHIELDINGS. The spelling used by the
-% other branch is retained as a fallback, so that patched builds
-% and pre-release versions are still parsed
+% Prefer version-specific headings and fall back to the alternative spelling
 if version_major>=6
+
+    % Prefer the ORCA 6 headings
     hfc_hdr='^Total HFC matrix'; hfc_alt='^Raw HFC matrix';
     efg_hdr='^Total EFG matrix'; efg_alt='^Raw EFG matrix';
     shield_sect='CHEMICAL SHIELDINGS';
+
 else
+
+    % Prefer the earlier headings
     hfc_hdr='^Raw HFC matrix'; hfc_alt='^Total HFC matrix';
     efg_hdr='^Raw EFG matrix'; efg_alt='^Total EFG matrix';
     shield_sect='CHEMICAL SHIFTS';
+
 end
 
 % Read the last Cartesian coordinate table in the log
@@ -126,19 +130,21 @@ first=banner_idx(sect); last=sect_end(banner_idx,nlines,first);
 symbols={}; std_geom=zeros(0,3); n=first+2;
 while (n<=last)&&isempty(log_lines{n}), n=n+1; end
 while n<=last
+
+    % Parse the next atom and its Cartesian coordinates
     atom_line=regexp(log_lines{n},'^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$','tokens','once');
     if isempty(atom_line)||isnan(str2double(atom_line{2})), break; end
     symbols{end+1}=atom_line{1}; %#ok<AGROW>
     std_geom(end+1,:)=[str2double(atom_line{2}) str2double(atom_line{3})...
                        str2double(atom_line{4})]; %#ok<AGROW>
     n=n+1;
+
 end
 props.symbols=symbols; props.std_geom=std_geom;
 props.natoms=numel(symbols); natoms=props.natoms;
 disp('ORCA import: found atomic coordinates.');
 
-% ORCA decorates ghost, dummy, and capped ECP centres with punctuation
-% that the per-nucleus property headers do not repeat
+% Match ghost, dummy, and capped ECP symbols without punctuation
 bare_symbols=regexprep(symbols,'[^A-Za-z]','');
 
 % Assign atomic numbers, leaving ghost and dummy centres at zero
@@ -188,9 +194,7 @@ if ~isempty(settings)
 
 end
 
-% Read the charge and the spin multiplicity from the calculation
-% settings block; later parts of the log reprint both quantities in
-% formats that do not always refer to the system as a whole
+% Use the settings for charge and multiplicity, not later subsystem values
 charge_idx=find_lines(log_lines,'^Total Charge\s+Charge\s+\.+\s+-?\d+$',1,nlines);
 if ~isempty(charge_idx)
     props.charge=str2double(regexp(log_lines{charge_idx(end)},'-?\d+$','match','once'));
@@ -222,76 +226,102 @@ end
 % Read the last Mulliken population analysis
 sect=find(startsWith(banner_titles,'MULLIKEN ATOMIC CHARGES'),1,'last');
 if ~isempty(sect)
+
+    % Locate the table and allocate per-atom populations
     first=banner_idx(sect); last=sect_end(banner_idx,nlines,first);
     props.mulliken_chg=NaN(natoms,1); spin_pop=NaN(natoms,1);
     for n=(first+2):last
+
+        % Convert the zero-based atom number and read its populations
         atom_line=regexp(log_lines{n},'^(\d+)\s+\S+\s*:\s*(\S+)\s*(\S*)','tokens','once');
         if isempty(atom_line), continue; end
         atom=str2double(atom_line{1})+1;
         if atom>natoms, continue; end
         props.mulliken_chg(atom)=str2double(atom_line{2});
         spin_pop(atom)=str2double(atom_line{3});
+
     end
     disp('ORCA import: found Mulliken population analysis.');
 
     % Spin populations are only printed for open-shell systems
     if ~all(isnan(spin_pop)), props.mulliken_spin=spin_pop; end
+
 end
 
-% Read the last electronic g-matrix, avoiding the individual
-% contribution sections that ORCA prints after the total
+% Read the last total g-matrix, excluding individual contributions
 sect=find(ismember(banner_titles,{'ELECTRONIC G-MATRIX',...
                                   'ELECTRONIC G-MATRIX FROM EFFECTIVE HAMILTONIAN'}),1,'last');
 if ~isempty(sect)
+
+    % Locate the total g-matrix
     first=banner_idx(sect); last=sect_end(banner_idx,nlines,first);
     matrix_idx=find_lines(log_lines,'^(The\s+)?g-matrix:',first,last);
     if ~isempty(matrix_idx)
+
+        % Read the first matrix below the heading
         [g_matrix,found]=read_tensor(log_lines,matrix_idx(1)+1,last);
         if found
+
+            % Retain the raw matrix and diagonalise its symmetric part
             props.g_tensor.raw=g_matrix;
             props.g_tensor.matrix=(g_matrix+g_matrix')/2;
             [eigvecs,eigvals]=eig(props.g_tensor.matrix);
             props.g_tensor.eigvals=diag(eigvals);
             props.g_tensor.eigvecs=eigvecs;
             disp('ORCA import: found the g-tensor.');
+
         end
+
     end
+
 end
 
 % Read the last zero-field splitting tensor
 sect=find(startsWith(banner_titles,'ZERO-FIELD-SPLITTING TENSOR'),1,'last');
 if ~isempty(sect)
+
+    % Locate the raw zero-field splitting matrix
     first=banner_idx(sect); last=sect_end(banner_idx,nlines,first);
     matrix_idx=find_lines(log_lines,'^raw-matrix',first,last);
     if ~isempty(matrix_idx)
+
+        % Read the matrix below its heading
         [zfs_matrix,found]=read_tensor(log_lines,matrix_idx(1)+1,last);
         if found
+
+            % Retain the raw tensor and diagonalise its symmetric part
             props.zfs.matrix=zfs_matrix;
             [eigvecs,eigvals]=eig((zfs_matrix+zfs_matrix')/2);
             props.zfs.eigvals=diag(eigvals);
             props.zfs.eigvecs=eigvecs;
             disp('ORCA import: found the zero-field splitting tensor.');
+
         end
+
     end
+
 end
 
 % Read the last hyperfine and electric field gradient section
 sect=find(startsWith(banner_titles,'ELECTRIC AND MAGNETIC HYPERFINE STRUCTURE'),1,'last');
 if ~isempty(sect)
+
+    % Locate the nuclei and allocate the tensor arrays
     first=banner_idx(sect); last=sect_end(prop_idx,nlines,first);
     nucleus_idx=find_lines(log_lines,'^Nucleus\s+\d+',first,last);
     hfc_found=false; efg_found=false;
     hfc_matrix=cell(1,natoms); hfc_eigvals=cell(1,natoms);
     hfc_eigvecs=cell(1,natoms); hfc_iso=NaN(natoms,1);
     efg_matrix=cell(1,natoms); nqi_matrix=cell(1,natoms);
+
+    % Process the requested nuclei in file order
     for n=1:numel(nucleus_idx)
 
         % Each nucleus owns the lines up to the next nucleus header
         block_top=nucleus_idx(n);
         if n<numel(nucleus_idx), block_bot=nucleus_idx(n+1)-1; else, block_bot=last; end
 
-        % ORCA labels the nucleus by its zero-based position in the
-        % coordinate table, and only prints the requested ones
+        % Match requested nuclei by zero-based coordinate index
         header=regexp(log_lines{block_top},'^Nucleus\s+(\d+)\s*([A-Za-z]{1,2})','tokens','once');
         if isempty(header), continue; end
         atom=str2double(header{1})+1;
@@ -320,13 +350,19 @@ if ~isempty(sect)
             header_idx=find_lines(log_lines,hfc_alt,block_top,block_bot);
         end
         if ~isempty(header_idx)
+
+            % Find the three hyperfine tensor rows
             [tensor,found]=read_tensor(log_lines,header_idx(1)+1,block_bot);
             if found
+
+                % Convert to Gauss and extract principal and isotropic values
                 tensor=mhz2gauss(tensor); hfc_matrix{atom}=tensor;
                 [eigvecs,eigvals]=eig(tensor);
                 hfc_eigvals{atom}=diag(eigvals); hfc_eigvecs{atom}=eigvecs;
                 hfc_iso(atom)=trace(tensor)/3; hfc_found=true;
+
             end
+
         end
 
         % Read the electric field gradient tensor
@@ -335,24 +371,34 @@ if ~isempty(sect)
             header_idx=find_lines(log_lines,efg_alt,block_top,block_bot);
         end
         if ~isempty(header_idx)
+
+            % Find the three electric field gradient rows
             [tensor,found]=read_tensor(log_lines,header_idx(1)+1,block_bot);
             if found
+
+                % Store the raw gradient
                 efg_matrix{atom}=tensor; efg_found=true;
 
-                % Quadrupolar tensors follow the gparse convention, in
-                % which the spin-dependent denominator is not applied
+                % Omit the spin-dependent denominator as in gparse
                 if (spin_qm>=1)&&(~isnan(quad_mom))
                     nqi=castep2nqi(tensor,quad_mom,spin_qm)*2*spin_qm*(2*spin_qm-1);
                     nqi_matrix{atom}=nqi-eye(3)*trace(nqi)/3;
                 end
+
             end
+
         end
 
     end
+
+    % Return the available magnetic and electric properties
     if hfc_found
+
+        % Store hyperfine tensors and their principal and isotropic values
         props.hfc.full.matrix=hfc_matrix; props.hfc.full.eigvals=hfc_eigvals;
         props.hfc.full.eigvecs=hfc_eigvecs; props.hfc.iso=hfc_iso;
         disp('ORCA import: found hyperfine couplings.');
+
     end
     if efg_found
         props.efg=efg_matrix;
@@ -362,6 +408,7 @@ if ~isempty(sect)
             disp('ORCA import: found nuclear quadrupole tensors.');
         end
     end
+
 end
 
 % Form per-atom isotope labels, leaving unknown assignments empty
@@ -373,17 +420,20 @@ end
 % Read the last nuclear shielding section
 sect=find(startsWith(banner_titles,shield_sect),1,'last');
 if ~isempty(sect)
+
+    % Locate the shielding records and allocate the tensor array
     first=banner_idx(sect); last=sect_end(prop_idx,nlines,first);
     nucleus_idx=find_lines(log_lines,'^Nucleus\s+\d+',first,last);
     cst_matrix=cell(1,natoms); cst_found=false;
+
+    % Read each requested shielding tensor
     for n=1:numel(nucleus_idx)
 
         % Each nucleus owns the lines up to the next nucleus header
         block_top=nucleus_idx(n);
         if n<numel(nucleus_idx), block_bot=nucleus_idx(n+1)-1; else, block_bot=last; end
 
-        % ORCA labels the nucleus by its zero-based position in the
-        % coordinate table, and only prints the requested ones
+        % Match requested nuclei by zero-based coordinate index
         header=regexp(log_lines{block_top},'^Nucleus\s+(\d+)\s*([A-Za-z]{1,2})','tokens','once');
         if isempty(header), continue; end
         atom=str2double(header{1})+1;
@@ -402,19 +452,25 @@ if ~isempty(sect)
         end
 
     end
+
+    % Return the shielding tensors if present
     if cst_found
         props.cst=cst_matrix;
         disp('ORCA import: found nuclear shielding tensors.');
     end
+
 end
 
-% Read the last spin-spin coupling section, the banner of which
-% ORCA centres on the page rather than ruling from the first column
+% Find the last centred spin-spin coupling banner
 sect_idx=find_lines(log_lines,'^NMR SPIN-SPIN COUPLING CONSTANTS',1,nlines);
 if ~isempty(sect_idx)
+
+    % Locate the nuclear pairs and initialise the coupling matrix
     first=sect_idx(end); last=sect_end(prop_idx,nlines,first);
     pair_idx=find_lines(log_lines,'^NUCLEUS A =',first,last);
     j_couplings=zeros(natoms,natoms); j_found=false;
+
+    % Extract couplings for the reported pairs
     for n=1:numel(pair_idx)
 
         % Each nuclear pair owns the lines up to the next pair header
@@ -441,19 +497,25 @@ if ~isempty(sect_idx)
         end
 
     end
+
+    % Return the coupling matrix if present
     if j_found
         props.j_couplings=j_couplings;
         disp('ORCA import: found J-couplings.');
     end
+
 end
 
-% Read the last molar magnetic susceptibility section, the banner
-% of which ORCA also centres on the page
+% Find the last centred molar magnetic susceptibility banner
 sect_idx=find_lines(log_lines,'^TEMPERATURE DEPENDENT MOLAR MAGNETIC SUSCEPTIBILITY',1,nlines);
 if ~isempty(sect_idx)
+
+    % Locate the temperature records and allocate the tensor array
     first=sect_idx(end); last=sect_end(prop_idx,nlines,first);
     temp_idx=find_lines(log_lines,'^TEMPERATURE/K:',first,last);
     chi_temps=zeros(numel(temp_idx),1); chi_tensors=cell(1,numel(temp_idx));
+
+    % Read the temperature and tensor together
     for n=1:numel(temp_idx)
         chi_temps(n)=str2double(regexp(log_lines{temp_idx(n)},...
                                        '[-+]?\d+\.\d+([eEdD][-+]?\d+)?','match','once'));
@@ -462,33 +524,31 @@ if ~isempty(sect_idx)
             error('ORCA import: malformed magnetic susceptibility tensor.');
         end
     end
+
+    % Return the temperature series if present
     if ~isempty(temp_idx)
         props.chi_temps=chi_temps; props.chi_tensors=chi_tensors;
         disp('ORCA import: found magnetic susceptibility tensors.');
     end
-end
 
 end
 
-% Returns the indices of the lines within the specified range that
-% match the supplied regular expression
+end
+
+% Find lines matching the regular expression in the specified range
 function idx=find_lines(log_lines,pattern,first,last)
 if first>last, idx=[]; return; end
 hits=regexp(log_lines(first:last),pattern,'once');
 idx=first-1+find(~cellfun(@isempty,hits));
 end
 
-% Returns the last line of the section that starts at the given line,
-% that is the line just above the next banner in the supplied index
+% End the section just before the next indexed banner or at the end of the file
 function last=sect_end(banner_idx,nlines,first)
 next_banner=banner_idx(banner_idx>first);
 if isempty(next_banner), last=nlines; else, last=next_banner(1)-1; end
 end
 
-% Returns the first 3x3 matrix printed within the specified range of
-% lines, located as three consecutive lines that contain nothing but
-% three numbers each; ORCA inserts rulers, blank lines, and comments
-% between a block header and its matrix in a version-dependent way
+% Find the first three consecutive rows of three numbers in the given range
 function [tensor,found]=read_tensor(log_lines,first,last)
 tensor=zeros(3,3); found=false; nrows=0;
 for n=first:min(last,first+15)
@@ -514,5 +574,4 @@ end
 % is occasionally true - that I need physics more than friends.
 %
 % J. Robert Oppenheimer
-
 

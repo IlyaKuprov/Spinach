@@ -6,11 +6,20 @@
 % in the spin_system.tols.cache_mem field (default is 365 days). It skips the
 % current parallel pool directory.
 %
+% Syntax:
+%
+%                   cacheman(spin_system)
+%
+% Parameters:
+%
+%    spin_system - Spinach data structure with the scratch directory
+%                  and cache retention time in days
+%
 % ilya.kuprov@weizmann.ac.il
 %
 % <https://spindynamics.org/wiki/index.php?title=cacheman.m>
 
-function cacheman(spin_system) %#NHEAD
+function cacheman(spin_system)
 
 % Check consistency
 grumble(spin_system);
@@ -26,11 +35,18 @@ end
 % Calculate the time horizon
 time_horizon=now-spin_system.tols.cache_mem; %#ok<TNOW1> 
 
-try % Enforce the ability to write into the scratch directory
+% Enforce the ability to write into the scratch directory
+try
+
+    % Write and remove a temporary MAT file
     test=1; test_file=[tempname(spin_system.sys.scratch) '.mat'];
     save(test_file,'test'); drawnow; delete(test_file);
+
 catch
+
+    % Report the inaccessible scratch directory
     error(['Unable to write into ' spin_system.sys.scratch]);
+
 end
 
 % Look into the scratch directory

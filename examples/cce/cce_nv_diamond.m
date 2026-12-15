@@ -82,4 +82,3 @@ klegend({'Eq. (29), isolated nuclei','Spinach CCE1','Spinach CCE2'});
 
 end
 
-

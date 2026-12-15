@@ -100,10 +100,15 @@ for m=1:n_mine
     % Phase cycle: a rotation of each control channel and phases on the states
     R=eye(ncont);
     if ~isempty(control.phase_cycle)
+
+        % Apply the boundary phases to the states
         phi=control.phase_cycle(n_phi,:);
         rho_init=exp(1i*phi(1))*rho_init; rho_targ=exp(1i*phi(end))*rho_targ;
+
+        % Rotate each quadrature pair by its channel phase
         R=kron(diag(cos(phi(2:end-1))),eye(2))+kron(diag(sin(phi(2:end-1))),[0 -1; 1 0]);
         local_waveform=R*local_waveform;
+
     end
 
     % Add offset terms, first channel index fastest (user specifies offsets in Hz)
@@ -130,12 +135,17 @@ for m=1:n_mine
 
     % Skip physical derivatives only where no unfrozen input can reach
     if (n_outputs>2)&&any(freeze(:))
+
+        % Propagate the free coordinates through the distortion Jacobian
         free_map=kron(speye(nsteps),sparse(R));
         free_map=free_map(:,~freeze(:));
         influence=J*free_map; terms=sum(J~=0,2);
+
+        % Ignore sensitivities below the round-off bound
         roundoff=(2*eps*terms)./(1-2*eps*terms);
         spin_system.control.freeze=reshape(~any(abs(influence)>...
                 roundoff.*(abs(J)*abs(free_map)),2),ncont,nsteps);
+
     end
 
     % Fidelity, trajectory, and derivatives
@@ -160,8 +170,11 @@ end
 % Freeze input derivatives after all physical-coordinate transformations
 if n_outputs>2, grad(freeze(:))=0; end
 if n_outputs>3
+
+    % Zero the rows and columns of frozen coordinates
     hess=reshape(hess,ncont*nsteps,ncont*nsteps);
     hess(freeze(:),:)=0; hess(:,freeze(:))=0; hess=hess(:);
+
 end
 
 % Collapse a non-empty block into one trajectory sum when only the average is needed

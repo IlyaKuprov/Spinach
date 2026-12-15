@@ -67,6 +67,7 @@ assert(isequal(weights(:,22),power)&&all(points([2 9 17 22])==0));
     % Log live physical weights and the requested output count
     function [traj,fid]=objective(point,system)
 
+        % Check the output count and record the active training group
         assert(nargout==2);
         calls=calls+1;
         points(calls)=point;
@@ -77,5 +78,4 @@ assert(isequal(weights(:,22),power)&&all(points([2 9 17 22])==0));
     end
 
 end
-
 

@@ -209,4 +209,3 @@ result=test_close(result,'Reducing three-level projected jump',closed(end),exp(-
 
 end
 
-

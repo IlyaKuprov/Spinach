@@ -60,7 +60,7 @@ end
 
 % Run Zero Track Elimination
 if ~ismember('zte',spin_system.sys.enable)
-    
+
     % Skip if instructed to do so by the user
     report(spin_system,'zero track elimination not enabled, basis left unchanged.');
     
@@ -68,7 +68,7 @@ if ~ismember('zte',spin_system.sys.enable)
     projector=1;
 
 elseif nnz(any(rho,2))/size(rho,1)>spin_system.tols.zte_maxden
-    
+
     % Skip if the benefit is likely to be minor
     report(spin_system,'WARNING - too few zeros in the state vector, basis left unchanged.');
     
@@ -76,7 +76,7 @@ elseif nnz(any(rho,2))/size(rho,1)>spin_system.tols.zte_maxden
     projector=1;
     
 elseif norm(rho,1)<spin_system.tols.zte_tol
-    
+
     % Skip if the state vector norm is too small for Krylov procedure
     report(spin_system,'WARNING - state vector norm below drop tolerance, basis left unchanged.');
     
@@ -84,7 +84,7 @@ elseif norm(rho,1)<spin_system.tols.zte_tol
     projector=1;
     
 else
-    
+
     % Get the time step
     timestep=1/cheap_norm(L);
     
@@ -131,7 +131,7 @@ else
 
     % Determine which tracks to drop
     if exist('nstates','var')
-        
+
         % Sort the maximum amplitudes in descending order
         [~,index]=sort(amplitudes,'descend');
         
@@ -140,7 +140,7 @@ else
         zero_track_mask(index(1:nstates))=false();
         
     else
-        
+
         % Drop all states with maximum amplitude below the threshold 
         zero_track_mask=(amplitudes<spin_system.tols.zte_tol);
         
@@ -191,5 +191,4 @@ end
 % Lastly they say they always believed it. 
 %
 % Louis Agassiz
-
 

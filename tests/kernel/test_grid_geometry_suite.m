@@ -178,4 +178,3 @@ result=test_close(result,'repulsion unit vectors',sqrt(sum(xyz.^2,2)),ones(5,1),
 
 end
 
-

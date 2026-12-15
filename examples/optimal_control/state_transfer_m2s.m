@@ -1,4 +1,4 @@
-% A transfer of coherence from longitudinal magnetization into a
+% A transfer of coherence from longitudinal magnetisation into a
 % two-spin singlet state in allyl pyruvate with a distribution of
 % B1 powers and transmitter offsets. XX and YY components of the 
 % singlet dephase rapidly in this system, and are therefore drop-

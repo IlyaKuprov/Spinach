@@ -19,7 +19,7 @@ function result=test_dac_symmetry()
 % Load the unchanged molecular interactions
 fprintf('TESTING: Diels-Alder permutation symmetries\n');
 result=new_test_result('kernel/dac_symmetry','Diels-Alder symmetry',...
-                      'Full-tensor guards and solvent S3 equivalence.');
+                       'Full-tensor guards and solvent S3 equivalence.');
 [sys,inter,bas]=dac_reaction(); sys.magnet=14.1;
 s=test_spin_system(sys,inter,bas);
 result=test_true(result,'solvent-only declaration',...
@@ -91,5 +91,4 @@ result=test_close(result,'solvent complex FID',sym_fid,fid,...
                   1e-10,1e-11,'projection preserves amplitude, phase, and decay');
 
 end
-
 

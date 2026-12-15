@@ -135,6 +135,7 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
             for n=1:nsteps
                 rho=step(spin_system,L0,rho,parameters.tau/nsteps);
             end
+
         end
 
         % Second pulse and refocused coherence
@@ -146,6 +147,7 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
             rho=step(spin_system,L0,rho,parameters.timestep);
             echo(k)=echo(k)+coil'*rho;
         end
+
     end
 
     % Echo integral has units of signal times seconds
@@ -155,8 +157,8 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     if isa(echo,'gpuArray')
         echo=gather(echo);
     end
-
     return
+
 end
 
 % Carrier offsets across the sweep
@@ -248,7 +250,6 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,parameters,H,R,K)
-
 if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     if (~isnumeric(H))||(~isnumeric(R))||(~isnumeric(K))||...
        (~ismatrix(H))||(~isequal(size(H),size(R),size(K)))||...
@@ -257,7 +258,6 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
        (~allfinite(K))
         error('H, R, and K must be finite, square, equal-sized matrices.');
     end
-
     required={'spc_dim','spins','rho0','coil','pulse_dur','pulse_frq',...
               'tau','echo_win','timestep','sweep','npoints'};
     for n=1:numel(required)
@@ -304,7 +304,6 @@ if ismember(spin_system.bas.formalism,{'sphten-liouv','zeeman-liouv'})
     if round(parameters.echo_win/parameters.timestep)<1
         error('parameters.echo_win must contain at least one time sample.');
     end
-
     return
 end
 if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')
@@ -431,5 +430,4 @@ if (~isnumeric(parameters.npoints))||(~isreal(parameters.npoints))||...
     error('parameters.npoints must be a real integer greater than 2.');
 end
 end
-
 

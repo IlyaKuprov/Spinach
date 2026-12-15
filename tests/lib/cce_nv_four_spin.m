@@ -5,8 +5,11 @@
 %
 %                         [answer,diagnostics]=cce_nv_four_spin()
 %
-% Returns the normalised complex signal column in answer and the calculation
-% diagnostics structure in diagnostics, with one entry per time point.
+% Outputs:
+%
+%    answer      - normalised complex signal column
+%
+%    diagnostics - calculation diagnostics structure with one entry per time point
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -41,5 +44,4 @@ parameters.cce.approximation='projected';
 [answer,diagnostics]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
 
 end
-
 

@@ -31,7 +31,7 @@
 %
 % <https://spindynamics.org/wiki/index.php?title=dac_reaction.m>
 
-function [sys,inter,bas,kin]=dac_reaction()
+function [sys,inter,bas,kin]=dac_reaction() % #NGRUM
 
 % Find own location
 own_folder=mfilename('fullpath');
@@ -204,6 +204,4 @@ end
 % hat Eine Lösung: sie heißt Schwangerschaft.
 %
 % Friedrich Nietzsche
-
-% #NGRUM
 

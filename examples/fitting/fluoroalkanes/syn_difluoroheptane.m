@@ -19,7 +19,7 @@ load('syn_dfh_fluorine.mat','axis_ppm','spec'); axis_expt_f=axis_ppm;  spec_expt
 load('syn_dfh_proton_a.mat','axis_ppm','spec'); axis_expt_ha=axis_ppm; spec_expt_ha=spec;
 load('syn_dfh_proton_b.mat','axis_ppm','spec'); axis_expt_hb=axis_ppm; spec_expt_hb=spec;
 
-% Normalize the data
+% Normalise the data
 spec_expt_f= spec_expt_f/max(spec_expt_f);
 spec_expt_ha=spec_expt_ha/max(spec_expt_ha);
 spec_expt_hb=spec_expt_hb/max(spec_expt_hb);
@@ -200,9 +200,9 @@ set(gca,'XDir','reverse'); kxlabel('chemical shift, ppm'); kgrid;
 klegend({'experiment','simulation'}); disp(params); drawnow;
 
 % Error functional
-err=10*norm(spec_expt_f-spec_theo_f)^2+   ...
-       norm(spec_expt_ha-spec_theo_ha)^2+ ...
-       norm(spec_expt_hb-spec_theo_hb)^2;
+err=10*norm(spec_expt_f-spec_theo_f,2)^2+   ...
+       norm(spec_expt_ha-spec_theo_ha,2)^2+ ...
+       norm(spec_expt_hb-spec_theo_hb,2)^2;
 
 end
 

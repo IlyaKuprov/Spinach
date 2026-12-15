@@ -87,6 +87,7 @@ klegend({'${\hat H_ + } - 2{\hat H_ + }{\hat C_{\rm{Z}}}$',...
          '${\hat H_ + } + 2{\hat H_ + }{\hat C_{\rm{Z}}}$'},...
          'Location','Best','FontSize',12);
     
+% Plot the carbon relaxation rates
 kfigure();
 plot(lin_freq',[cleft' r2c' cright']); ylim([0 400]);
 kxlabel('Proton Larmor frequency, MHz'); kgrid;

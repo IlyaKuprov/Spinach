@@ -1,4 +1,4 @@
-% Powder magic angle spinning CN2D experiment (rotor-synchronized de-
+% Powder magic angle spinning CN2D experiment (rotor-synchronised de-
 % tection) on a 14N-1H spin pair using 1D Fokker-Planck equation and
 % a spherical grid. The calculation accounts for the second-order qu-
 % adrupolar shift and lineshape.

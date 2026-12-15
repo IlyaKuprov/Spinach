@@ -56,7 +56,6 @@ result=test_close(result,'dipole SI units',...
 
 % Check one full ordered cell versus two transposed half cells
 system=model;
-system_p=model_p;
 tensor=cce_test_read(system,[1 2])+...
         cce_test_read(system,[2 1]).';
 system=cce_test_write(system,[1 2],tensor);
@@ -67,6 +66,8 @@ result=test_close(result,'ordered half cells',...
 
 % Check the nuclear Zeeman sign and a nonzero electron field independently
 for isotope={'1H','E'}
+
+    % Set the isotope and field for an isolated observed spin
     sys.isotopes=isotope;
     sys.magnet=0.07;
     parameters.cce.bath_spins=[];
@@ -80,9 +81,10 @@ for isotope={'1H','E'}
     end
     reference=-gamma*sys.magnet*diag([1/2 -1/2]);
     result=test_close(result,[isotope{1} ' signed Zeeman'],...
-                  H,reference,0,2e-7,'Independent signed gyromagnetic ratio.');
+                      H,reference,0,2e-7,'Independent signed gyromagnetic ratio.');
     result=test_true(result,'sign mutation rejected',...
-                  norm(H+reference,'fro')>100*meta.roundoff_bound,'The opposite Zeeman sign is distinguishable.');
+                     norm(H+reference,'fro')>100*meta.roundoff_bound,'The opposite Zeeman sign is distinguishable.');
+
 end
 
 % Reject unknown physical choices rather than silently accepting a typo
@@ -94,8 +96,7 @@ catch
     rejected=true;
 end
 result=test_true(result,'unknown field rejected',...
-                  rejected,'Model choices must be explicit.');
+                 rejected,'Model choices must be explicit.');
 
 end
-
 

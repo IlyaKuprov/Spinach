@@ -105,6 +105,7 @@ assert(abs(x-expected)<1e-10,'second block did not use both accumulated ADAM mom
     % Keep the quadratic exact on probes and strictly reject larger steps
     function [traj,fid]=objective(point,~)
 
+        % Evaluate the probe or record the rejected trial
         traj=point;
         if abs(point)<=control.hades_sigma
             fid=slope*point+curvatures(k)*point^2/2;
@@ -117,5 +118,4 @@ assert(abs(x-expected)<1e-10,'second block did not use both accumulated ADAM mom
     end
 
 end
-
 

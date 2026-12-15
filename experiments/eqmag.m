@@ -1,4 +1,4 @@
-% Computes the molar magnetization vector at the thermal equilibrium at 
+% Computes the molar magnetisation vector at the thermal equilibrium at
 % the temperature specified in inter.temperature and magnetic field spe-
 % cified in sys.magnet (assumed to be along the Z-axis), averaged over 
 % system orientations using the spherical grid specified. Syntax:
@@ -11,7 +11,7 @@
 %
 % Outputs:
 %
-%       magn - molar magnetization vector [Mx My Mz] in [Na*mu_bohr]
+%       magn - molar magnetisation vector [Mx My Mz] in [Na*mu_bohr]
 %
 % Note: a single substance and bas.formalism='zeeman-hilb' are required.
 %       Mixture molar normalisation is not defined by this interface.
@@ -57,7 +57,7 @@ sph_grid=load([spin_system.sys.root_dir filesep 'kernel' ...
 weights=sph_grid.weights; alphas=sph_grid.alphas;
 betas=sph_grid.betas; gammas=sph_grid.gammas;
 
-% Get the magnetization vector started
+% Get the magnetisation vector started
 magn=[0 0 0];
 
 % Loop over the grid
@@ -87,7 +87,7 @@ parfor k=1:numel(weights) %#ok<*PFBNS>
     % Get the equilibrium density matrix
     rho=equilibrium(spin_system,I,Q,[alphas(k) betas(k) gammas(k)]);
     
-    % Normalize density
+    % Normalise density
     rho=rho./trace(rho);
 
     % Get the magnetisation vector in Bohr magnetons per mol

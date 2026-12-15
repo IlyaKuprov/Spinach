@@ -58,10 +58,13 @@ function [w_dist,J]=distort(w,sat_lvls)
 % Preallocate output
 w_dist=zeros(size(w),'like',w);
 if nargout>1
+
+    % Allocate storage for the sparse triplets
     rows=zeros(2*numel(w),1);
     cols=zeros(2*numel(w),1);
     vals=zeros(2*numel(w),1);
     jac_idx=0;
+
 end
 
 % Loop over channels
@@ -91,6 +94,8 @@ for n=1:(size(w,1)/2)
 
         % Fill the Cartesian Jacobian block
         if nargout>1
+
+            % Differentiate the two quadratures at this sample
             idx_x=2*n-1+size(w,1)*(k-1);
             idx_y=2*n+size(w,1)*(k-1);
             jac_vals=[scale+curv*x^2; curv*x*y; ...
@@ -100,10 +105,13 @@ for n=1:(size(w,1)/2)
             if isa(jac_vals,'gpuArray')
                 jac_vals=gather(jac_vals);
             end
+
+            % Append the four entries for this sample
             rows(jac_idx+(1:4))=[idx_x; idx_x; idx_y; idx_y];
             cols(jac_idx+(1:4))=[idx_x; idx_y; idx_x; idx_y];
             vals(jac_idx+(1:4))=jac_vals;
             jac_idx=jac_idx+4;
+
         end
 
     end

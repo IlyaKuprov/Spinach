@@ -73,9 +73,14 @@ pulse=fmaxnewton(spin_system,@grape_xy,guess);
 dts=spin_system.control.pulse_dt; nslices=numel(dts);
 rho=rho_init; pops=zeros(4,nslices+1); pops(:,1)=real(diag(rho));
 for n=1:nslices
+
+    % Construct the slice propagator
     slice_ham=H+spin_system.control.pwr_levels*(pulse(1,n)*Cx+pulse(2,n)*Cy);
     P=propagator(spin_system,slice_ham,dts(n));
+
+    % Advance the state and record the level populations
     rho=P*rho*P'; pops(:,n+1)=real(diag(rho));
+
 end
 
 % Validate the two-photon transfer

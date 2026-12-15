@@ -29,6 +29,8 @@
 % See also cce_clusters, cce_partition.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_graph.m>
 
 function graph=cce_graph(spin_system,parameters)
 
@@ -67,7 +69,7 @@ end
 internal=all(bath>0,1);
 a=bath(1,internal);
 b=bath(2,internal);
-pair_norm=sparse([a b],[b a],[weights(internal) weights(internal)],n,n);
+pair_norms=sparse([a b],[b a],[weights(internal) weights(internal)],n,n);
 
 % Bath spins coupled to the observed spins
 observed=any(ismember(ends,parameters.observed),1);
@@ -77,7 +79,7 @@ mediated=logical(attached*attached.');
 mediated(1:n+1:end)=false;
 
 % Join the bath spins that create left coupled
-adjacency=pair_norm>0;
+adjacency=pair_norms>0;
 
 % Keep the correlations mediated by the observed spins
 second_order=strcmp(parameters.cce.approximation,'projected')&&...
@@ -90,6 +92,8 @@ end
 % Retain disconnected moments and finite-sample cross-site covariance
 if isfield(parameters,'noise')&&...
    (~parameters.noise.connected||isfield(parameters,'bath_samples'))
+
+    % Connect all sites supporting the noise observable
     if isfield(parameters.noise,'terms')
         support=[parameters.noise.terms.support];
     else
@@ -98,6 +102,7 @@ if isfield(parameters,'noise')&&...
     support=ismember(ids,support);
     adjacency(support,support)=true;
     adjacency(1:n+1:end)=false;
+
 end
 
 % Restrict the bath by distance from the nearest observed spin
@@ -105,15 +110,15 @@ keep=true(1,n);
 if isfield(parameters.cce,'bath_radius')&&isfinite(parameters.cce.bath_radius)
     distance=inf(n,1);
     for k=parameters.observed
-        distance=min(distance,vecnorm(vertcat(spin_system.inter.coordinates{ids})-...
-                                      spin_system.inter.coordinates{k},2,2));
+        distance=min(distance,...
+                     vecnorm(vertcat(spin_system.inter.coordinates{ids})-spin_system.inter.coordinates{k},2,2));
     end
     keep=distance.'<=parameters.cce.bath_radius;
 end
 
 % Return the graph in the physical bath ordering
 graph=struct('bath_ids',ids(keep),'adjacency',sparse(adjacency(keep,keep)),...
-             'scores',pair_norm(keep,keep),'pair_norm',pair_norm(keep,keep),...
+             'scores',pair_norms(keep,keep),'pair_norm',pair_norms(keep,keep),...
              'observed_mediated',sparse(mediated(keep,keep)),...
              'omitted_bath_ids',ids(~keep));
 
@@ -170,5 +175,4 @@ if isfield(parameters.cce,'bath_radius')&&isfinite(parameters.cce.bath_radius)&&
     error('cce_graph:coordinates','bath_radius requires coordinates for every spin.');
 end
 end
-
 

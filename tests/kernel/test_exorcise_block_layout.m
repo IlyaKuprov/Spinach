@@ -14,7 +14,7 @@
 % a compact block, a single statement that spans several rows of an
 % array, and an uncaptioned padded block inside a grumbler.
 % Mixed layouts, compact branches with more than three statements on
-% separate or shared lines, blank lines and comments inside compact
+% separate or shared lines, blank lines, and comments inside compact
 % blocks, trailing comments included, and uncaptioned padded branches
 % must be rejected with the matching complaint. The editor call that the
 % checker makes before each complaint is shadowed by a silent stand-in

@@ -138,6 +138,8 @@ result=test_true(result,'Unavailable convergence sampling aggregate',...
 
 % Reject malformed orders before saturating a legitimate finite-bath refinement
 for value={NaN,Inf,1.5,'2'}
+
+    % Supply a malformed convergence ladder entry
     request=converged_details.input_parameters;
     request.cce.convergence.ladders=struct('field','cce.order','values',{{1,value{1}}});
     invalid_order=false;
@@ -148,8 +150,10 @@ for value={NaN,Inf,1.5,'2'}
     end
     result=test_true(result,'Malformed order ladder rejected',invalid_order,...
                      'Nonfinite, fractional, or nonnumeric orders cannot become a valid full-bath request.');
+
 end
 
+% Report the reference discrepancy and stopping conditions
 fprintf('CCE independent ladder discrepancy %.3g; work %d; capped status %s; invalid status %s.\n',...
         max([converged_details.convergence_report.comparisons.difference]),...
         converged_details.convergence_report.work,capped_details.convergence,invalid_details.convergence);
@@ -170,5 +174,4 @@ result=test_true(result,'Default bath finite-order cap',...
                  'Orders beyond the bath saturate without changing the recorded caller input.');
 
 end
-
 

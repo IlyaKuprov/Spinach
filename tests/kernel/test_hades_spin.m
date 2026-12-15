@@ -59,4 +59,3 @@ result=test_close(result,'weighted terminal score',data.fx_sep_pen(1),expected,1
 
 end
 
-

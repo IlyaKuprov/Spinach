@@ -14,7 +14,7 @@ function singlet_yield_1()
 sys.magnet=1;
 
 % System specification
-sys.isotopes ={'E','E','1H','1H','1H','1H'};
+sys.isotopes={'E','E','1H','1H','1H','1H'};
 inter.zeeman.scalar={2.002 2.002 0 0 0 0};
 inter.coupling.scalar = num2cell(mt2hz([0       0     0.195  0.195  0    0
                                         0       0     0      0     -1.3  0.2

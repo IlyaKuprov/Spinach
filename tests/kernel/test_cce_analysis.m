@@ -84,9 +84,9 @@ end
 result=test_true(result,'Local analysis contract rejects unknown fields',rejected,...
                  'Standalone analysis retains strict fitting validation.');
 
+% Report the fitted parameters and weighted residual
 fprintf('Fit A %.10g T %.10g beta %.10g; weighted RMS %.3g\n',...
         a.fit.amplitude,a.fit.time_constant,a.fit.beta,a.fit.weighted_rms);
 
 end
-
 

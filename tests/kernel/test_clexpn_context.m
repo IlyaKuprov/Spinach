@@ -89,12 +89,15 @@ result=test_true(result,'Projected pump diagnostics retained',...
 
 % Both pulse orderings and coincident pulses have the same Ising modulation
 for fraction=[0 0.25 0.5 0.75 1]
+
+    % Calculate the echo at the chosen pump fraction
     varied=p;
     varied.pump.fraction=fraction;
     observed=clexpn(spin_system,@bath_pumped_hahn,varied,'labframe');
     result=test_close(result,sprintf('Pump fraction %g',fraction),observed,...
                       cos(2*pi*7*p.times(:)*min(fraction,1-fraction)),1e-12,1e-12,...
                       'Endpoint and coincident ideal pulses retain physical ordering.');
+
 end
 
 % A sampled no-field ensemble also allows selected exterior spin rotations
@@ -107,6 +110,7 @@ expected=mean(exp(-1i*2*pi*7*p.times(:)*(1.5-assignment)/2),2);
 result=test_close(result,'Sampled exterior pump ensemble',sampled_signal,expected,1e-12,1e-12,...
                   'Conditioning is absent and completed expansions are averaged.');
 
+% Check rejection of a static mean field
 p.cce.meanfield='static';
 failed=false;
 try
@@ -118,6 +122,8 @@ result=test_true(result,'Static exterior pumping rejected',failed,...
                  'A fixed mean field cannot silently represent a rotated exterior spin.');
 p.cce.meanfield='none';
 for field={'center','halfwidth','fraction','units','allow_empty','sites','species'}
+
+    % Invalidate one pump selector field at a time
     invalid=p;
     switch field{1}
         case 'center'
@@ -134,6 +140,8 @@ for field={'center','halfwidth','fraction','units','allow_empty','sites','specie
             invalid.pump.sites=1;
         case 'species'
             invalid.pump.species={'nonsense'};
+        otherwise
+            error('unknown pump field.');
     end
     failed=false;
     try
@@ -144,6 +152,7 @@ for field={'center','halfwidth','fraction','units','allow_empty','sites','specie
     end
     result=test_true(result,['Pump validates ' field{1}],failed,...
                      'Every physical selector field must be checked before use.');
+
 end
 
 % Interlaced conditioning retains the original configuration rows
@@ -219,5 +228,4 @@ result=test_true(result,'Full-bath conditioned factor',...
                  'Every complete-bath configuration is evaluated exactly once.');
 
 end
-
 

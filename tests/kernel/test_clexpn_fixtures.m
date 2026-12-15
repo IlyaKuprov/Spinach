@@ -67,14 +67,20 @@ end
 
 % Compare every bath dipole against its source constants and displacement
 for j=1:4
+
+    % Enumerate the distinct spin pairs
     for k=j+1:4
+
+        % Construct the dipolar coupling from the displacement in metres
         r=(fixture.coordinates(k,:)-fixture.coordinates(j,:))*1e-10;
-        u=r/norm(r);
-        angular=1e-7*1.054571817e-34*(6.7282853242747445*1e7)^2/norm(r)^3;
+        u=r/norm(r,2);
+        angular=1e-7*1.054571817e-34*(6.7282853242747445*1e7)^2/norm(r,2)^3;
         expected=angular*(eye(3)-3*(u.'*u))/(2*pi);
         result=test_close(result,'Pinned bath dipole',inter.coupling.matrix{j+1,k+1},...
                           expected,0,0,'No isotope-table dipole is added to the explicit source tensor.');
+
     end
+
 end
 
 % Caller edits cannot mutate the next returned physical dataset
@@ -101,5 +107,4 @@ for n=1:numel(requests)
 end
 
 end
-
 

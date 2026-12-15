@@ -30,7 +30,7 @@ result=local_test_meshflow(result);
 
 end
 
-
+% Inspect the operators supplied by the imaging context
 function result=local_test_imaging(result)
 
 % Build a one-spin spherical-tensor Liouville-space system
@@ -119,7 +119,7 @@ result=test_close(result,'imaging flow conservation',sum(full(answer.F),1),zeros
 
 end
 
-
+% Inspect the operators supplied by the mesh flow context
 function result=local_test_meshflow(result)
 
 % Build a one-spin spherical-tensor Liouville-space system
@@ -178,7 +178,7 @@ result=test_close(result,'meshflow flow conservation',sum(full(answer.F),1),zero
 
 end
 
-
+% Capture the context operators at the sequence boundary
 function answer=local_context_probe(~,parameters,H,R,K,G,F)
 
 % Return context products for regression checks
@@ -195,7 +195,7 @@ answer.F=F;
 
 end
 
-
+% Verify the operator dimensions
 function result=local_test_square(result,label,A,matrix_dim)
 
 % Check that a context object is a square matrix of the expected size
@@ -206,7 +206,7 @@ result=test_true(result,[label ' finite'],all(isfinite(full(A(:)))),...
 
 end
 
-
+% Construct the mesh for the flow calculation
 function mesh=local_two_cell_mesh()
 
 % Active mesh vertices are the parents of the two finite-volume cells
@@ -226,5 +226,4 @@ mesh.u=[0;0];
 mesh.v=[0;0];
 
 end
-
 

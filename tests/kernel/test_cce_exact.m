@@ -64,6 +64,8 @@ for pure=[false true]
     % Prepare normalised complex product states or maximally mixed factors
     states=repmat({eye(2)/2},1,nb);
     if pure
+
+        % Initialise the pure state one bath spin at a time
         for j=1:nb
 
             % Prepare each pure bath-spin density
@@ -71,6 +73,7 @@ for pure=[false true]
             states{j}=v*v';
 
         end
+
     end
     p.bath_state=states;
     for hahn=[false true]
@@ -184,5 +187,4 @@ metrics.maximum_bound=max_bound;
 disp(metrics);
 
 end
-
 

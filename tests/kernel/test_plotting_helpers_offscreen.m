@@ -31,7 +31,7 @@ cleaner=test_graphics(); %#ok<NASGU>
 spin_system=local_plot_system();
 
 % Exercise house-style figure helpers
-result=local_test_house_style(result);
+result=test_house_style(result);
 
 % Exercise one-dimensional spectral plotting
 result=local_test_plot_1d(result,spin_system);
@@ -43,15 +43,15 @@ result=local_test_plot_2d(result,spin_system);
 result=local_test_plot_3d(result,spin_system);
 
 % Exercise MRI and volume plotting utilities
-result=local_test_misc_plots(result);
+result=test_misc_plots(result);
 
 % Exercise COMSOL mesh and concentration plotting
-result=local_test_comsol_plots(result);
+result=test_comsol_plots(result);
 
 end
 
-
-function result=local_test_house_style(result)
+% Check the figure and axis conventions
+function result=test_house_style(result)
 
 % Create an invisible figure and check default handling
 fig=kfigure('Visible','off');
@@ -93,7 +93,7 @@ close(fig);
 
 end
 
-
+% Check one-dimensional spectral plots
 function result=local_test_plot_1d(result,spin_system)
 
 % Define a deterministic one-dimensional spectrum
@@ -143,7 +143,7 @@ close(fig);
 
 end
 
-
+% Check contour and stacked spectral plots
 function result=local_test_plot_2d(result,spin_system)
 
 % Define a deterministic two-dimensional spectrum
@@ -198,7 +198,7 @@ close(fig);
 
 end
 
-
+% Check three-dimensional spectral plots
 function result=local_test_plot_3d(result,spin_system)
 
 % Define a compact deterministic three-dimensional spectrum
@@ -227,8 +227,8 @@ close(fig);
 
 end
 
-
-function result=local_test_misc_plots(result)
+% Check image and volume displays
+function result=test_misc_plots(result)
 
 % Exercise MRI image and k-space plotting branches
 fig=kfigure('Visible','off');
@@ -266,8 +266,8 @@ close(fig);
 
 end
 
-
-function result=local_test_comsol_plots(result)
+% Check mesh geometry and concentration displays
+function result=test_comsol_plots(result)
 
 % Build a compact mesh with heterogeneous Voronoi cells
 vertices=[0 0;1 0;0 1;1 0;2 0;2 1;1 1;3 0;3 1;2 1];
@@ -316,35 +316,35 @@ else
 end
 
 % Check cap geometry, connectivity, and per-cell colours
-expected_cap_vertices=[vertices(cells{1},:) ones(3,1);...
-                       vertices(cells{2},:) -0.5*ones(4,1)];
+ref_cap_vertices=[vertices(cells{1},:) ones(3,1);...
+                  vertices(cells{2},:) -0.5*ones(4,1)];
 expected_cap_faces=[1 2 3 1 NaN;4 5 6 7 4];
 result=test_true(result,'conc_plot patch partition',...
                  isscalar(side_patch)&&numel(cap_patches)==2,...
                  'conc_plot creates one side patch and two cap patches');
 result=test_close(result,'conc_plot top vertices',get(top_patch,'Vertices'),...
-                  expected_cap_vertices,1e-12,1e-12,...
+                  ref_cap_vertices,1e-12,1e-12,...
                   'top cap vertices preserve active cell order and concentrations');
 result=test_true(result,'conc_plot cap faces',...
                  isequaln(get(top_patch,'Faces'),expected_cap_faces),...
                  'cap connectivity closes each heterogeneous Voronoi cell');
 result=test_close(result,'conc_plot bottom vertices',get(bottom_patch,'Vertices'),...
-                  [expected_cap_vertices(:,1:2) zeros(7,1)],1e-12,1e-12,...
+                  [ref_cap_vertices(:,1:2) zeros(7,1)],1e-12,1e-12,...
                   'bottom caps reuse the active cell geometry at zero height');
 result=test_close(result,'conc_plot cap colours',get(top_patch,'FaceVertexCData'),...
                   0.5*ones(2,3),1e-12,1e-12,...
                   'neutral colours are retained for each active cap');
 
 % Check side geometry, connectivity, and per-face colours
-expected_side_vertices=[vertices(cells{1},:) ones(3,1);...
-                        vertices(cells{1},:) zeros(3,1);...
-                        vertices(cells{2},:) -0.5*ones(4,1);...
-                        vertices(cells{2},:) zeros(4,1)];
+ref_side_vertices=[vertices(cells{1},:) ones(3,1);...
+                   vertices(cells{1},:) zeros(3,1);...
+                   vertices(cells{2},:) -0.5*ones(4,1);...
+                   vertices(cells{2},:) zeros(4,1)];
 expected_side_faces=[1 2 5 4 1;2 3 6 5 2;3 1 4 6 3;...
                      7 8 12 11 7;8 9 13 12 8;...
                      9 10 14 13 9;10 7 11 14 10];
 result=test_close(result,'conc_plot side vertices',get(side_patch,'Vertices'),...
-                  expected_side_vertices,1e-12,1e-12,...
+                  ref_side_vertices,1e-12,1e-12,...
                   'side vertices retain paired top and bottom cell boundaries');
 result=test_close(result,'conc_plot side faces',get(side_patch,'Faces'),...
                   expected_side_faces,1e-12,1e-12,...
@@ -358,10 +358,13 @@ top_vertices=get(top_patch,'Vertices');
 top_faces=get(top_patch,'Faces');
 cap_areas=zeros(size(top_faces,1),1);
 for n=1:size(top_faces,1)
+
+    % Recover the polygon area without the closing vertex
     face_idx=top_faces(n,isfinite(top_faces(n,:)));
     face_idx=face_idx(1:end-1);
     face_xy=top_vertices(face_idx,1:2);
     cap_areas(n)=polyarea(face_xy(:,1),face_xy(:,2));
+
 end
 expected_areas=[polyarea(vertices(cells{1},1),vertices(cells{1},2));...
                 polyarea(vertices(cells{2},1),vertices(cells{2},2))];
@@ -375,8 +378,7 @@ side_faces=get(side_patch,'Faces');
 side_areas=zeros(size(side_faces,1),1);
 for n=1:size(side_faces,1)
     face_xyz=side_vertices(side_faces(n,1:4),:);
-    side_areas(n)=norm(cross(face_xyz(2,:)-face_xyz(1,:),...
-                             face_xyz(4,:)-face_xyz(1,:)));
+    side_areas(n)=norm(cross(face_xyz(2,:)-face_xyz(1,:),face_xyz(4,:)-face_xyz(1,:)),2);
 end
 exp_wall_area=0;
 for n=1:2
@@ -391,7 +393,7 @@ close(fig);
 
 end
 
-
+% Assemble the spin data required by the plotting routines
 function spin_system=local_plot_system()
 
 % Provide the minimal fields used by plotting utilities
@@ -402,7 +404,7 @@ spin_system.sys.output='hush';
 
 end
 
-
+% Generate a deterministic two-dimensional test spectrum
 function spectrum=local_spectrum_2d(nrows,ncols)
 
 % Build smooth positive and negative peaks without random numbers
@@ -412,5 +414,4 @@ neg_peak=0.75*exp(-10*((row_grid+0.25).^2+(col_grid-0.35).^2));
 spectrum=pos_peak-neg_peak;
 
 end
-
 

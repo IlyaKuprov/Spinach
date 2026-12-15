@@ -123,11 +123,13 @@ if parameters.f1_decouple
     % Inversion pulses on 1H, 13CO, and 13CA
     rho_stack_pos=step(spin_system,Hx+COx+CAx,rho_stack_pos,pi);
     rho_stack_neg=step(spin_system,Hx+COx+CAx,rho_stack_neg,pi);
+
 else
 
     % Inversion pulses on 13CO and 13CA
     rho_stack_pos=step(spin_system,COx+CAx,rho_stack_pos,pi);
     rho_stack_neg=step(spin_system,COx+CAx,rho_stack_neg,pi);
+
 end
 
 % t1 rest of the evolution

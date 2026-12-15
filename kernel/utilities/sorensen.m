@@ -46,7 +46,7 @@ function grumble(rho_init,rho_targ)
 if (~isnumeric(rho_init))||(~isnumeric(rho_targ))||...
    (~ishermitian(rho_init))||(~ishermitian(rho_targ))||...
    (numel(rho_init)~=numel(rho_targ))
-   error('the inputs must be Hermitian matrices of the same size.');
+    error('the inputs must be Hermitian matrices of the same size.');
 end
 
 end

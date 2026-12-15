@@ -66,7 +66,7 @@ for n=1:numel(formalisms)
         error([formalisms{n} ' rightmost column test failed']);
     end
 
-    % Middle Hessian column
+    % Third Hessian column
     wave_forw=guess; wave_forw(3)=wave_forw(3)+h;
     wave_back=guess; wave_back(3)=wave_back(3)-h;
     [~,~,grad_forw]=grape_xy(wave_forw,spin_system);
@@ -83,3 +83,4 @@ for n=1:numel(formalisms)
 end
 
 end
+

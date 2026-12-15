@@ -135,11 +135,17 @@ parfor n=0:18 %#ok<*PFBNS>
 
     % Move to GPU if requested
     if ismember('gpu',spin_system.sys.enable)
+
+        % Transfer the generator, state, and coil to the GPU
         L=gpuArray(H+1i*R); eta=gpuArray(eta); coil=gpuArray(Hp);
         current_fid=gpuArray.zeros(1,parameters.nsteps+1);
+
     else
+
+        % Keep the calculation on the CPU
         L=H+1i*R; coil=Hp;
         current_fid=zeros(1,parameters.nsteps+1);
+
     end
 
     % Get the fid started

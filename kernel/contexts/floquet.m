@@ -5,16 +5,18 @@
 %      [answer,sph_grid]=floquet(spin_system,pulse_sequence,...
 %                                parameters,assumptions)
 %
-% where pulse sequence is a function handle to one of the pulse sequences
-% located in the experiments directory, assumptions is a string that would
-% be passed to assume.m when the Hamiltonian is built and parameters is a
-% structure with the following subfields:
+% Parameters:
+%
+%   spin_system    - Spinach spin system
+%   pulse_sequence - function handle to a pulse sequence in experiments
+%   assumptions    - string passed to assume.m for Hamiltonian construction
+%   parameters     - structure with the following subfields:
 %
 %   parameters.rate     - spinning rate in Hz. Positive numbers
 %                         for JEOL, negative for Varian and Bruker
 %                         due to different rotation directions.
 %
-%   parameters.axis     - spinning axis, given as a normalized
+%   parameters.axis     - spinning axis, given as a normalised
 %                         3-element vector
 %
 %   parameters.spins    - a cell array giving the spins that 
@@ -219,12 +221,18 @@ end
 
 % Parfor rigging
 if ~isworkernode
+
+    % Collect orientation progress on the client
     DQ=parallel.pool.DataQueue;
     afterEach(DQ,@(~)parfor_progr);
     orients_done=0; last_toc=0;
     tic; do_diag=true;
+
 else
+
+    % Disable progress reporting inside a worker
     do_diag=false; DQ=[];
+
 end
 
 % Parfor progress updater
@@ -257,6 +265,8 @@ parfor (q=1:numel(weights),nworkers) %#ok<*PFBNS>
 
         % Get Fourier terms of the Hamiltonian
         for n=1:(2*r+1)
+
+            % Select one rotor harmonic and accumulate its Fourier coefficient
             D_rotor=zeros(2*r+1); D_rotor(n,n)=1;
             D=D_lab2rot{r}*D_rotor*D_rot2lab{r}*D_mol2rot;
             for m=1:(2*r+1)
@@ -264,6 +274,7 @@ parfor (q=1:numel(weights),nworkers) %#ok<*PFBNS>
                     fourier_terms{n-r+max_int}=fourier_terms{n-r+max_int}+Q{r}{k,m}*D(k,m);
                 end
             end
+
         end
 
     end
@@ -348,46 +359,32 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,pulse_sequence,parameters,assumptions)
-
-% Rotating frames
 if isfield(parameters,'rframes')
     error('numerical rotating frame transformation is not supported by Floquet theory.');
 end
-
-% Formalism 
 if ~ismember(spin_system.bas.formalism,{'zeeman-liouv','sphten-liouv'})
     error('this function is only available in Liouville space.');
 end
-
-% Assumptions
 if ~ischar(assumptions)
     error('assumptions argument must be a character string.');
 end
-
-% Rotor rank
 if ~isfield(parameters,'max_rank')
     error('parameters.max_rank subfield must be present.');
 elseif (~isnumeric(parameters.max_rank))||(~isreal(parameters.max_rank))||...
        (mod(parameters.max_rank,1)~=0)||(parameters.max_rank<0)
     error('parameters.max_rank must be a positive real integer.');
 end
-
-% Spinning rate
 if ~isfield(parameters,'rate')
     error('parameters.rate subfield must be present.');
 elseif (~isnumeric(parameters.rate))||(~isreal(parameters.rate))
     error('parameters.rate must be a real number.');
 end
-
-% Spinning axis
 if ~isfield(parameters,'axis')
     error('parameters.axis subfield must be present.');
 elseif (~isnumeric(parameters.axis))||(~isreal(parameters.axis))||...
        (~isrow(parameters.axis))||(numel(parameters.axis)~=3)
     error('parameters.axis must be a row vector of three real numbers.');
 end
-
-% Spherical grid
 if ~isfield(parameters,'grid')
     error('spherical averaging grid must be specified in parameters.grid variable.');
 elseif isempty(parameters.grid)
@@ -397,8 +394,6 @@ elseif ~ischar(parameters.grid)
 elseif strcmp(parameters.grid,'single_crystal')
     error('this module does not support single crystal simulations, use singlerot() instead.');
 end
-
-% Active spins
 if ~isfield(parameters,'spins')
     error('working spins must be specified in parameters.spins field.');
 elseif isempty(parameters.spins)
@@ -410,8 +405,6 @@ elseif ~all(cellfun(@ischar,parameters.spins))
 elseif any(~ismember(parameters.spins,spin_system.comp.isotopes))
     error('parameters.spins refers to a spin that is not present in the system.');
 end
-
-% Offsets
 if isempty(parameters.offset)
     error('parameters.offset variable cannot be empty.');
 elseif ~isnumeric(parameters.offset)
@@ -421,19 +414,15 @@ elseif ~isfield(parameters,'spins')
 elseif numel(parameters.offset)~=numel(parameters.spins)
     error('parameters.offset variable must have the same number of elements as parameters.spins.');
 end
-
-% Pulse sequence
 if ~isa(pulse_sequence,'function_handle')
     error('pulse_sequence argument must be a function handle.');
 end
-
 if (~iscell(parameters.needs))||any(~cellfun(@ischar,parameters.needs(:)))
     error('parameters.needs must be a cell array of character strings.');
 end
 if any(~ismember(parameters.needs(:),{'iso_eq'}))
     error('parameters.needs may only contain ''iso_eq'' in this context.');
 end
-
 end
 
 % If you've got a good idea then go ahead and do it. It's always

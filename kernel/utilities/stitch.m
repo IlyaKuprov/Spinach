@@ -67,7 +67,7 @@ Pm=clean_up(spin_system,Pm,spin_system.tols.prop_chop);
 
 % Decide the device and style
 if ismember('gpu',spin_system.sys.enable)
-    
+
     % Upload the problem to GPU
     P=gpuArray(P); 
     Pm=gpuArray(Pm); 
@@ -79,7 +79,7 @@ if ismember('gpu',spin_system.sys.enable)
     report(spin_system,'stitching will be done on GPU.');
     
 else
-    
+
     % Inform the user
     report(spin_system,'stitching will be done on CPU.');
     
@@ -87,7 +87,7 @@ end
 
 % Stitch the trajectories
 for k=1:t2.nsteps
-    
+
     % Inform the user
     report(spin_system,['stitching forward and backward trajectories, step '...
                          num2str(k) '/' num2str(t2.nsteps) '...']);
@@ -97,9 +97,9 @@ for k=1:t2.nsteps
     
     % Time directions
     switch tdir
-        
+
         case '++'
-            
+
             % Forward time evolution for rho
             rho_stack=P*rho_stack;
  
@@ -107,7 +107,7 @@ for k=1:t2.nsteps
             coil_stack=P*coil_stack;
             
         case '+-'
-            
+
             % Forward time evolution for rho
             rho_stack=P*rho_stack;
             
@@ -115,7 +115,7 @@ for k=1:t2.nsteps
             coil_stack=Pct*coil_stack;
             
         case '-+'
-            
+
             % Backward time evolution for rho
             rho_stack=Pct*rho_stack;
             
@@ -123,7 +123,7 @@ for k=1:t2.nsteps
             coil_stack=P*coil_stack;
             
         case '--'
-            
+
             % Backward time evolution for rho
             rho_stack=Pct*rho_stack;
             
@@ -131,7 +131,7 @@ for k=1:t2.nsteps
             coil_stack=Pct*coil_stack;
             
         otherwise
-            
+
             % Complain and bomb out
             error('invalid time direction specification in tdir');
             

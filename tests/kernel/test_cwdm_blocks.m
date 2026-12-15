@@ -11,7 +11,7 @@
 % Independent substances cannot acquire cross-substance coherences under
 % Hamiltonian, relaxation, or pulse action. Individual coils must have
 % support only in their hosting block. State constructors carry their substance concentrations;
-% unweighted detection vectors are constructed with coil_state.
+% detection vectors must not change when those concentrations are exchanged.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -20,7 +20,7 @@ function result=test_cwdm_blocks()
 % Announce the exact sparsity target
 fprintf('TESTING: CWDM direct-sum block structure (T2)\n');
 result=new_test_result('kernel/cwdm_blocks','CWDM block structure',...
-                      'Independent substances have exactly disjoint support.');
+                       'Independent substances have exactly disjoint support.');
 
 % Build distinct coupled two-spin substances
 sys.magnet=14.1; sys.isotopes={'1H','13C','1H','13C'};
@@ -40,11 +40,14 @@ operators={hamiltonian(s),relaxation(s),operator(s,'Lx','1H'),...
 labels={'Hamiltonian','relaxation','proton pulse','carbon pulse',...
         'left action','right action'};
 for n=1:numel(operators)
+
+    % Identify the substance blocks occupied by each nonzero
     [rows,cols]=find(operators{n});
     row_block=discretize(rows,s.bas.offsets+0.5);
     col_block=discretize(cols,s.bas.offsets+0.5);
     result=test_true(result,labels{n},all(row_block==col_block),...
                      'every stored nonzero lies within one offsets block');
+
 end
 
 % Check exact coil construction on every individual spin
@@ -61,12 +64,25 @@ for method={'exact'}
     end
 end
 
+% Changing the substance populations must not change the detection amplitude
+swapped=s;
+swapped.chem.concs=fliplr(s.chem.concs);
+result=test_true(result,'unweighted detection',...
+                 isequal(coil_state(s,'L+',1),coil_state(swapped,'L+',1)),...
+                 'exchanging unequal concentrations must leave the coil unchanged');
+
 % Identity actions retain their selected block in both sparse formats
 for side={'left','right','acomm','comm'}
+
+    % Determine the identity multiplier for this operator action
     scale=1+strcmp(side{1},'acomm');
     if strcmp(side{1},'comm'), scale=0; end
     for format={'csc','xyz'}
+
+        % Compare both substance blocks in the selected format
         for n=1:2
+
+            % Construct the scaled identity on the selected block
             rows=(s.bas.offsets(n)+1):s.bas.offsets(n+1);
             expected=sparse(rows,rows,scale,s.bas.offsets(end),s.bas.offsets(end));
             for label={'E','T0,0'}
@@ -85,7 +101,9 @@ for side={'left','right','acomm','comm'}
             end
             result=test_true(result,['identity product action ' side{1} ' ' format{1} ' ' int2str(n)],...
                              isequal(actual,expected),'a local identity product contributes once');
+
         end
+
     end
     expected=scale*speye(s.bas.offsets(end));
     result=test_true(result,['identity isotope action ' side{1}],...
@@ -99,12 +117,17 @@ for side={'left','right','acomm','comm'}
     result=test_true(result,['identity numeric action ' side{1}],...
                      isequal(operator(s,'E',[1 2],side{1}),expected),...
                      'a numeric sum leaves unrelated substances empty');
+
 end
 
 % Identity factors retain their selected block and per-spin multiplicity
 for method={'exact','chem'}
+
+    % Weight each substance by its concentration
     weights=s.chem.concs;
     for n=1:2
+
+        % Place the unit state in the selected substance block
         expected=sparse(s.bas.offsets(n)+1,1,weights(n),s.bas.offsets(end),1);
         for label={'E','T0,0'}
             actual=state(s,label{1},s.chem.parts{n}(1),method{1});
@@ -114,6 +137,7 @@ for method={'exact','chem'}
         actual=state(s,{'E','E'},num2cell(s.chem.parts{n}),method{1});
         result=test_true(result,['identity product ' method{1} ' ' int2str(n)],...
                          isequal(actual,expected),'a local identity product contributes once');
+
     end
     expected=sparse(s.bas.offsets(1:2)+1,1,weights,s.bas.offsets(end),1);
     actual=state(s,'E','1H',method{1});
@@ -126,11 +150,16 @@ for method={'exact','chem'}
     expected=sparse(1,1,weights(1),s.bas.offsets(end),1);
     result=test_true(result,['identity numeric ' method{1}],isequal(actual,2*expected),...
                      'a numeric sum leaves unrelated blocks empty');
+
 end
 
 % Level projectors retain the hosting block throughout their tensor expansion
 for method={'exact','chem'}
+
+    % Compare each projector with its isolated-substance counterpart
     for n=1:2
+
+        % Extract the spins and basis range of one substance
         spins=s.chem.parts{n}; rows=(s.bas.offsets(n)+1):s.bas.offsets(n+1);
         local_sys=sys; local_sys.isotopes=sys.isotopes(spins);
         local_inter=struct(); local_inter.chem.concs=s.chem.concs(n);
@@ -142,15 +171,21 @@ for method={'exact','chem'}
         result=test_close(result,['level projector ' method{1} ' ' int2str(n)],...
                           actual,expected,1e-14,1e-14,...
                           'identity and non-identity terms equal an independent local state');
-        fprintf('CWDM_PROJECTOR %s block=%d error=%.16g\n',method{1},n,norm(actual-expected));
+        fprintf('CWDM_PROJECTOR %s block=%d error=%.16g\n',method{1},n,norm(actual-expected,2));
+
     end
+
 end
 
 % Partner expansion keeps full descriptors while constructing local states
 for n=1:2
+
+    % Construct partner states within this substance
     spins=s.chem.parts{n};
     [actual,descr]=partner_state(s,{{'L+',spins(1)}},{{{'E','Lz'},spins(2)}});
     for k=1:2
+
+        % Embed the chosen partner label in the full spin list
         labels={'E','Lz'}; expected=repmat({'E'},1,4);
         expected(spins)={'L+',labels{k}};
         result=test_true(result,['partner descriptor ' int2str(n) ' ' int2str(k)],...
@@ -158,8 +193,10 @@ for n=1:2
         reference=state(s,expected(spins),num2cell(spins));
         result=test_close(result,['partner state ' int2str(n) ' ' int2str(k)],...
                           actual{k},reference,0,0,'each partner combination stays within its substance');
+
     end
     fprintf('CWDM_PARTNER block=%d states=%d\n',n,numel(actual));
+
 end
 
 % Genuinely cross-substance partner specifications remain invalid
@@ -173,5 +210,4 @@ result=test_true(result,'cross-substance partners',rejected,...
                  'active and partner spins must share a substance');
 
 end
-
 

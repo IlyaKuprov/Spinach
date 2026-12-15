@@ -40,7 +40,7 @@ parameters.coil=coil_state(spin_system,'L+','1H');
 % Simulation
 fid=singlerot(spin_system,@acquire,parameters,'nmr');
 
-% Apodization
+% Apodisation
 fid=apodisation(spin_system,fid,{{'exp',6}});
 
 % Fourier transform

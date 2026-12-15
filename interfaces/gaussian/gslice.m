@@ -3,6 +3,10 @@
 % the log and for a text file containing the property calcula-
 % tion header. Some paths are hard-coded; edit as appropriate.
 %
+% Syntax:
+%
+%                   gslice()
+%
 % ilya.kuprov@weizmann.ac.il
 %
 % <https://spindynamics.org/wiki/index.php?title=gslice.m>
@@ -22,7 +26,7 @@ periodic_table={'H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si',
 [g03_output,g03_output_path]=uigetfile('*.*','Relaxed geometry scan log');
 g03_output=textread([g03_output_path g03_output],'%s','bufsize',65536,'delimiter','\n'); %#ok<DTXTRD>
 
-% Locate and the stationary point reports
+% Locate the stationary point reports
 minima=[];
 for n=1:length(g03_output)
     if strcmp(deblank(g03_output(n)),'-- Stationary point found.')
@@ -74,15 +78,20 @@ fprintf(runscript,'%s\n','@ECHO OFF');
 fprintf(runscript,'%s\n','set GAUSS_EXEDIR=C:\G16W');
 fprintf(runscript,'%s\n','set GAUSS_SCRDIR=C:\Temp');
 for n=1:length(coord_blocks)
+
+    % Write the header and atomic coordinates for this minimum
     g03_input=fopen(['g16_input_' num2str(n) '.gjf'],'w');
     dump(g03_input,header);
     for k=1:size(coord_blocks{n},1)
         current_line=[periodic_table{coord_blocks{n}(k,2)} '       ' num2str(coord_blocks{n}(k,4:6),'%1.8f  ')];
         fprintf(g03_input,'%s\n',current_line);
     end
+
+    % Terminate the input and append its command to the batch file
     fprintf(g03_input,'%s\n','');
     fclose(g03_input);
     fprintf(runscript,'%s\n',['C:\G16W\g16.exe g16_input_' num2str(n) '.gjf']);
+
 end
 fclose(runscript);
 
@@ -98,6 +107,4 @@ end
 % Don't show a half-done job to a fool. 
 %
 % A Russian saying
-
-% #NHEAD #NGRUM
 

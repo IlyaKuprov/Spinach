@@ -68,13 +68,25 @@ if ~all(known)
 end
 shell=radii(indices); temperature=double(temperature);
 switch solvent
+
     case 'water'
+
+        % Include the hydration shell and water viscosity
         shell=shell+2.2; probe=1.4; reduced_temp=temperature/300;
         visc=1e-6*(280.68*reduced_temp^(-1.9)+511.45*reduced_temp^(-7.7)+...
                   61.131*reduced_temp^(-19.6)+0.45903*reduced_temp^(-40));
+
     case 'chloroform'
+
+        % Use the chloroform viscosity without a probe radius
         probe=0;
         visc=exp(-14.109+1049.2/temperature+0.5377*log(temperature));
+
+    otherwise
+
+        % Reject unsupported solvent models
+        error('solvent must be ''water'' or ''chloroform''.');
+
 end
 
 % Remove an irrelevant translation before accumulating moments
@@ -87,6 +99,8 @@ end
 previous_tau=Inf; previous_D=nan(3); previous_axes=inf(3,1);
 stable=0;
 for npoints=2.^(8:20)
+
+    % Refine the surface quadrature and check the correlation time
     [tau,D,axes_len]=surface_estimate(xyz,shell,probe,...
                                     temperature,visc,npoints);
     if ~isfinite(tau)||any(~isfinite(D),'all')||any(eig(D)<=0)
@@ -104,6 +118,7 @@ for npoints=2.^(8:20)
         if stable==2, return; end
     end
     previous_tau=tau; previous_D=D; previous_axes=axes_len;
+
 end
 error('surface sampling did not converge to 1%% at 1048576 points per atom.');
 
@@ -138,6 +153,7 @@ for n=1:size(xyz,1)
     area=area+weight*size(points,1);
     first=first+weight*sum(points,1);
     second=second+weight*(points'*points);
+
 end
 
 % Obtain the surface-covariance ellipsoid
@@ -200,5 +216,4 @@ if strcmp(solvent,'chloroform')&&(temperature<210||temperature>334)
     error('chloroform temperature must be between 210 and 334 Kelvin.');
 end
 end
-
 

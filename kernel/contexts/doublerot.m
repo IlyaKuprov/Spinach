@@ -8,21 +8,23 @@
 %      [answer,sph_grid]=doublerot(spin_system,pulse_sequence,...
 %                                  parameters,assumptions)
 %
-% where pulse sequence is a function handle to one of the pulse sequences
-% located in the experiments directory, assumptions is a string that would
-% be passed to assume.m when the Hamiltonian is built and parameters is a
-% structure with the following subfields:
+% Parameters:
+%
+%   spin_system    - Spinach spin system
+%   pulse_sequence - function handle to a pulse sequence in experiments
+%   assumptions    - string passed to assume.m for Hamiltonian construction
+%   parameters     - structure with the following subfields:
 %
 %   parameters.rate_outer - outer rotor spinning rate in Hz
 %
 %   parameters.rate_inner - inner rotor spinning rate in Hz
 %
 %   parameters.axis_outer - spinning axis of the outer rotor,
-%                           given as a normalized 3-element
+%                           given as a normalised 3-element
 %                           vector
 %
 %   parameters.axis_inner - spinning axis of the inner rotor,
-%                           given as a normalized 3-element
+%                           given as a normalised 3-element
 %                           vector
 %
 %   parameters.rank_outer - maximum harmonic rank to retain in
@@ -179,10 +181,9 @@ phases_inner=kron(ones(npoints_outer,1),traj_inner);
 % Formalism-dependent stage
 switch spin_system.bas.formalism
 
-    % Liouville space
     case {'sphten-liouv','zeeman-liouv'}
 
-        % Report the composite dimension of the Fokker-Planck problem
+        % Liouville space: report the composite dimension of the Fokker-Planck problem
         report(spin_system,['Fokker-Planck problem dimension ' num2str(spc_dim*spn_dim)]);
 
         % Compute double spinning operator
@@ -194,10 +195,9 @@ switch spin_system.bas.formalism
                          parameters.rate_inner*kron(speye(size(d_dphi_outer)),d_dphi_inner)),speye(size(H)));
         end
 
-    % Hilbert space
     case {'zeeman-hilb','zeeman-wavef'}
 
-        % No spinning operator in the rotor stack route
+        % Hilbert space: no spinning operator in the rotor stack route
         M=[];
 
     otherwise
@@ -370,10 +370,9 @@ parfor (q=1:numel(weights),nworkers) %#ok<*PFBNS>
     % Formalism-dependent stage
     switch spin_system.bas.formalism
 
-        % Liouville space
         case {'sphten-liouv','zeeman-liouv'}
 
-            % Assemble the Liouvillian
+            % Liouville space: assemble the Liouvillian
             if use_poly
                 terms=cell(1,npoints_total);
                 for n=1:npoints_total
@@ -394,10 +393,9 @@ parfor (q=1:numel(weights),nworkers) %#ok<*PFBNS>
             % Run the pulse sequence
             ans_array{q}=pulse_sequence(spin_system,parameters,L,R_loc,K_loc);
 
-        % Hilbert space
         case {'zeeman-hilb','zeeman-wavef'}
 
-            % Extract the Hamiltonian rotor stack
+            % Hilbert space: extract the Hamiltonian rotor stack
             ham_stack=cell(npoints_total,1);
             for n=1:npoints_total
                 ham_stack{n}=sparse(L{n});
@@ -470,12 +468,10 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,pulse_sequence,parameters,assumptions)
-
 if strcmp(spin_system.bas.formalism,'zeeman-wavef')&&isfield(parameters,'needs')&&...
    ismember('iso_eq',parameters.needs)
     error('thermal equilibrium state cannot be represented by a wavefunction.');
 end
-
 if ~isfield(parameters,'rank_outer')
     error('parameters.rank_outer subfield must be present.');
 elseif (~isnumeric(parameters.rank_outer))||(~isreal(parameters.rank_outer))||...
@@ -488,7 +484,6 @@ elseif (~isnumeric(parameters.rank_inner))||(~isreal(parameters.rank_inner))||..
        (mod(parameters.rank_inner,1)~=0)||(parameters.rank_inner<0)
     error('parameters.rank_inner must be a positive real integer.');
 end
-
 if ~isfield(parameters,'rate_outer')
     error('parameters.rate_outer subfield must be present.');
 elseif (~isnumeric(parameters.rate_outer))||(~isreal(parameters.rate_outer))
@@ -499,7 +494,6 @@ if ~isfield(parameters,'rate_inner')
 elseif (~isnumeric(parameters.rate_inner))||(~isreal(parameters.rate_inner))
     error('parameters.rate_inner must be a real number.');
 end
-
 if ~isfield(parameters,'axis_outer')
     error('parameters.axis_outer subfield must be present.');
 elseif (~isnumeric(parameters.axis_outer))||(~isreal(parameters.axis_outer))||...
@@ -512,7 +506,6 @@ elseif (~isnumeric(parameters.axis_inner))||(~isreal(parameters.axis_inner))||..
        (~isrow(parameters.axis_inner))||(numel(parameters.axis_inner)~=3)
     error('parameters.axis_inner must be a row vector of three real numbers.');
 end
-
 if ~isfield(parameters,'grid')
     error('spherical averaging grid must be specified in parameters.grid variable.');
 elseif isempty(parameters.grid)
@@ -522,15 +515,12 @@ elseif isstruct(parameters.grid)
 elseif ~ischar(parameters.grid)
     error('parameters.grid variable must be a character string or a spherical grid structure.');
 end
-
 if ~isa(pulse_sequence,'function_handle')
     error('pulse_sequence argument must be a function handle.');
 end
-
 if ~ischar(assumptions)
     error('assumptions argument must be a character string.');
 end
-
 if ~isfield(parameters,'spins')
     error('working spins must be specified in parameters.spins field.');
 elseif isempty(parameters.spins)
@@ -542,7 +532,6 @@ elseif ~all(cellfun(@ischar,parameters.spins))
 elseif any(~ismember(parameters.spins,spin_system.comp.isotopes))
     error('parameters.spins refers to a spin that is not present in the system.');
 end
-
 if isempty(parameters.offset)
     error('parameters.offset variable cannot be empty.');
 elseif ~isnumeric(parameters.offset)
@@ -552,7 +541,6 @@ elseif ~isfield(parameters,'spins')
 elseif numel(parameters.offset)~=numel(parameters.spins)
     error('parameters.offset variable must have the same number of elements as parameters.spins.');
 end
-
 if ~isfield(parameters,'rframes')
     error('parameters.rframes variable must be specified.');
 elseif ~iscell(parameters.rframes)
@@ -575,19 +563,15 @@ for n=1:numel(parameters.rframes)
         error('the second part of each element of parameters.rframes must be a number.');
     end
 end
-
 if (~iscell(parameters.needs))||any(~cellfun(@ischar,parameters.needs(:)))
     error('parameters.needs must be a cell array of character strings.');
 end
 if any(~ismember(parameters.needs(:),{'iso_eq'}))
     error('parameters.needs may only contain ''iso_eq'' in this context.');
 end
-
 end
-
 
 % Show me a hero and I'll write you a tragedy.
 %
 % F. Scott Fitzgerald
-
 

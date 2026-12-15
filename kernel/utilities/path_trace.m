@@ -40,19 +40,19 @@ grumble(L,rho);
 
 % Check run conditions
 if ismember('pt',spin_system.sys.disable)
-    
+
     % Return a unit projector if path tracing is disabled
     report(spin_system,'WARNING - path tracing disabled by the user.');
     projectors={1}; return
     
 elseif size(L,2)<spin_system.tols.merge_dim
-    
+
     % Return a unit projector if the space is small anyway
     report(spin_system,'small state space - path tracing skipped.');
     projectors={1}; return
     
 else
-    
+
     % Report to the user
     report(spin_system,['analyzing ' num2str(size(L,1)) '-dimensional state space.']);
     report(spin_system,['Liouvillian zero tolerance ' num2str(spin_system.tols.liouv_zero)]);
@@ -79,28 +79,28 @@ subspace_important=true(n_subspaces,1);
 
 % Screen by population
 if ~isempty(rho)
-    
+
     % Extract switches for parfor loop
     tolerance=spin_system.tols.subs_drop;
     formalism=spin_system.bas.formalism;
     
     % Look at actual populations
     parfor n=1:n_subspaces
-        
+
         % Determine the importance
         if ismember(formalism,{'sphten-liouv','zeeman-liouv'})
-            
+
             % Liouville space has state vectors
             subspace_important(n)=(norm(rho.*(member_states==n),1)>tolerance);
             
         elseif ismember(formalism,{'zeeman-hilb'})
-            
+
             % Hilbert space has state matrices
             subspace_important(n)=(norm(rho(member_states==n,:),1)>tolerance)|...
                                   (norm(rho(:,member_states==n),1)>tolerance);
                               
         else
-            
+
             % Complain and bomb out
             error('unexpected formalism specification.');
             
@@ -111,17 +111,17 @@ if ~isempty(rho)
 end
 
 % Ignore unpopulated subspaces
-significant_subspaces=find(subspace_important);
-n_subspaces=numel(significant_subspaces);
+selected_subspaces=find(subspace_important);
+n_subspaces=numel(selected_subspaces);
 
 % Preallocate projectors and counters
 projectors=cell(1,n_subspaces);
 
 % Build projectors into significant subspaces
 parfor n=1:n_subspaces
-    
+
     % Find states populating the current subspace
-    state_index=find(member_states==significant_subspaces(n));
+    state_index=find(member_states==selected_subspaces(n));
 
     % Determine subspace dimension
     subspace_dim=numel(state_index);
@@ -147,12 +147,12 @@ report(spin_system,['keeping a total of ' num2str(n_subspaces) ' independent sub
                 
 % Merge small subspaces
 if ismember('merge',spin_system.sys.disable)
-    
+
     % Inform the user
     report(spin_system,'WARNING - small subspace merging disabled by the user.');
 
 else
-    
+
     % Inform the user
     report(spin_system,['merging small subspaces into batches of dimension '...
                          num2str(spin_system.tols.merge_dim) '...']);

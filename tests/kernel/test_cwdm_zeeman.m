@@ -44,8 +44,8 @@ H=hamiltonian(s); hz=hamiltonian(z);
 R=relaxation(s); bare=s; bare.rlx.equilibrium='zero';
 bare=relaxation(bare); unit_z=z; unit_z.chem.concs(:)=1;
 rz=thermalize(z,P*bare/P,[],[],equilibrium(unit_z),'IME');
-eq_error=norm(rho_z-P*rho_s); h_error=norm(hz*P-P*H);
-r_error=norm(rz*P-P*R);
+eq_error=norm(rho_z-P*rho_s,2); h_error=norm(hz*P-P*H,2);
+r_error=norm(rz*P-P*R,2);
 result=test_close(result,'T16 equilibrium',rho_z,P*rho_s,1e-14,0,...
                   'the physical converter includes the local inverse Hilbert dimension');
 result=test_close(result,'T16 Hamiltonian',h_error,0,1e-10,0,...
@@ -58,7 +58,7 @@ exchange=[-20 10;20 -10]; K=kinetics(z); ks=kinetics(s);
 result=test_close(result,'T16 production exchange map',K,kron(exchange,speye(16)),1e-12,0,...
                   'reaction records transport every local Zeeman density-matrix component');
 tau=kron(speye(2),reshape(speye(4),1,16));
-generator=-1i*hz+rz+K; generator_error=norm(tau*generator-exchange*tau);
+generator=-1i*hz+rz+K; generator_error=norm(tau*generator-exchange*tau,2);
 result=test_close(result,'T16 concentration generator',tau*generator,exchange*tau,1e-12,0,...
                   'spin dynamics and IME preserve traces while exchange transports them');
 result=test_close(result,'T16 weighted traces',tau*rho_z,inter.chem.concs',1e-14,0,...
@@ -74,8 +74,11 @@ coil_s=coil_state(s,'L+','1H'); coil_z=coil_state(z,'L+','1H');
 prop_s=expm(full(-1i*H+R+ks)*0.0002); prop_z=expm(full(generator)*0.0002);
 fid_s=zeros(256,1); fid_z=zeros(256,1);
 for n=1:256
+
+    % Acquire and advance the two representations in parallel
     fid_s(n)=coil_s'*rho_s; fid_z(n)=coil_z'*rho_z;
     rho_s=prop_s*rho_s; rho_z=prop_z*rho_z;
+
 end
 result=test_close(result,'T16 FID',fid_z,fid_s,1e-12,0,...
                   'unweighted coils detect the same concentration-weighted signal');
@@ -111,19 +114,23 @@ result=test_close(result,'T17 product atom balance',balance,zeros(2,1),1e-14,0,.
 result=test_close(result,'T17 extent',trace(dot_c),1.68,1e-14,0,...
                   'strong polarisation does not change the mass-action extent');
 fprintf('CWDM_T17 trace=%.16g atom_balance=%.16g extent=%.16g\n',...
-        trace_error,norm(balance),trace(dot_c));
+        trace_error,norm(balance,2),trace(dot_c));
 
 % Include unequal blocks, a spin-free state, and a zero concentration
 sys.isotopes={'1H','1H','1H'}; inter=struct('temperature',298);
 inter.zeeman.scalar={1,2,3}; inter.chem.parts={1,2:3,[]}; inter.chem.concs=[0.4 0 0.2];
 bas.approximation={'none','none','none'};
 for formalism={'zeeman-liouv','zeeman-hilb'}
+
+    % Set up the block basis in this formalism
     bas.formalism=formalism{1}; z=test_spin_system(sys,inter,bas);
     rho=equilibrium(z); coil=coil_state(z,'Lz',2);
 
     % Check product placement, identity support, and both sparse formats
     product=kron(diag([0.5 -0.5]),[0 0.5;0.5 0]);
     for kind={'left','right','comm','acomm'}
+
+        % Embed the product operator in the middle block
         expected={sparse(2,2),product,sparse(1,1)};
         if strcmp(formalism{1},'zeeman-liouv')
             expected=hilb2liouv(expected,kind{1});
@@ -137,6 +144,7 @@ for formalism={'zeeman-liouv','zeeman-hilb'}
         result=test_close(result,['triplets ' formalism{1} ' ' kind{1}],...
                           sparse(xyz(:,1),xyz(:,2),xyz(:,3),size(actual,1),size(actual,2)),...
                           actual,0,0,'CSC and XYZ outputs use identical global offsets');
+
     end
     rejected=false;
     try
@@ -159,6 +167,8 @@ for formalism={'zeeman-liouv','zeeman-hilb'}
     result=test_true(result,['compiled shape ' formalism{1}],size(units,1)==z.bas.offsets(end),...
                      'geometric units occupy the direct sum rather than the global tensor product');
     for n=1:3
+
+        % Extract the block and its Hilbert-space dimension
         idx=(z.bas.offsets(n)+1):z.bas.offsets(n+1);
         dim=prod(z.comp.mults(z.chem.parts{n}));
         if strcmp(formalism{1},'zeeman-liouv')
@@ -168,7 +178,9 @@ for formalism={'zeeman-liouv','zeeman-hilb'}
         end
         result=test_close(result,[formalism{1} ' population ' num2str(n)],population,...
                           inter.chem.concs(n),1e-14,0,'spin-free and empty-population blocks retain their traces');
+
     end
+
 end
 
 % Keep molar equilibrium magnetisation within its single-substance contract
@@ -196,5 +208,4 @@ result=test_close(result,'eqmag singleton',eqmag(z,parameters),expected,1e-12,0,
                   'the isotropic single-substance magnetisation retains the explicit thermal trace');
 fprintf('CWDM_ZEEMAN_FAILURES %d\n',numel(result.failures));
 end
-
 

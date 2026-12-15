@@ -77,4 +77,3 @@ klegend({'Dipole on','Dipole off'},'Location','Best');
 
 end
 
-

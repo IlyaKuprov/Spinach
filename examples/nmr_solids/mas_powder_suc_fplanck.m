@@ -1,6 +1,6 @@
 % 13C MAS spectrum of sucrose powder (assuming decoupling of 1H),
 % computed using the Fokker-Planck MAS formalism. Chemical shiel-
-% ding tensors, J-couplings and coordinates are estimated with DFT.
+% ding tensors, J-couplings, and coordinates are estimated with DFT.
 %
 % Calculation time: days
 %
@@ -10,7 +10,8 @@ function mas_powder_suc_fplanck()
 
 % Spin system properties (PCM DFT calculation)
 [sys,inter]=g2spinach(gparse('../standard_systems/sucrose.log'),...
-                                        {{'C','13C'}},182.1,[]);
+                      {'C'},182.1,[]);
+
 % Magnet field
 sys.magnet=14.1;
 
@@ -44,7 +45,7 @@ parameters.grid='leb_2ang_rank_23';
 parameters.rho0=state(spin_system,'L+','13C');
 parameters.coil=coil_state(spin_system,'L+','13C');
 
-%% Simulation
+% Simulation
 fid=singlerot(spin_system,@acquire,parameters,'nmr');
 
 % Apodisation

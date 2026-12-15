@@ -59,11 +59,17 @@ while ~contains(fgetl(fid),'edg # type name'), end
 
 % Edge count
 while true
+
+    % Find the edge count
     next_line=fgetl(fid);
     if contains(next_line,'number of elements')
+
+        % Read the count and skip the column header
         nedg=textscan(next_line,'%f');
         nedg=nedg{1}; fgetl(fid); break
+
     end
+
 end
 disp(['found ' num2str(nedg) ' mesh edges']);
 
@@ -80,21 +86,30 @@ while ~contains(fgetl(fid),'tri # type name'), end
 
 % Triangle count
 while true
+
+    % Find the triangle count
     next_line=fgetl(fid);
     if contains(next_line,'number of elements')
+
+        % Read the count and skip the column header
         ntri=textscan(next_line,'%f');
         ntri=ntri{1}; fgetl(fid); break
+
     end
+
 end
 disp(['found ' num2str(ntri) ' mesh triangles']);
 
 % Read triangles
 mesh.idx.triangles=nan(ntri,3);
 for n=1:ntri
+
+    % Convert triangle vertex indices to one-based numbering
     TS=textscan(fgetl(fid),'%f %f %f');
     mesh.idx.triangles(n,1)=TS{1}+1;
     mesh.idx.triangles(n,2)=TS{2}+1; 
     mesh.idx.triangles(n,3)=TS{3}+1; 
+
 end
 
 % Scroll the file to rectangle specification
@@ -102,22 +117,31 @@ while ~contains(fgetl(fid),'quad # type name'), end
 
 % Rectangle count
 while true
+
+    % Find the rectangle count
     next_line=fgetl(fid);
     if contains(next_line,'number of elements')
+
+        % Read the count and skip the column header
         nrec=textscan(next_line,'%f');
         nrec=nrec{1}; fgetl(fid); break
+
     end
+
 end
 disp(['found ' num2str(nrec) ' mesh rectangles']);
 
 % Read rectangles 
 mesh.idx.rectangles=nan(nrec,4);
 for n=1:nrec
+
+    % Convert rectangle vertex indices to one-based numbering
     RS=textscan(fgetl(fid),'%f %f %f %f');
     mesh.idx.rectangles(n,1)=RS{1}+1; 
     mesh.idx.rectangles(n,2)=RS{2}+1; 
     mesh.idx.rectangles(n,3)=RS{3}+1; 
     mesh.idx.rectangles(n,4)=RS{4}+1; 
+
 end
 
 % Close the file

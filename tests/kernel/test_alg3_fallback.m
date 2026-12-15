@@ -23,16 +23,21 @@ restoredefaultpath; cd(test_dir); clear cuda_sparse_by_sparse;
 % Compare native products for each operand complexity without a binary
 assert(exist('cuda_sparse_by_sparse_mex','file')==0);
 for n=0:3
+
+    % Compare sparse products for each combination of operand types
     A=gpuArray(sparse([1 0 2;0 3 0])*(1+1i*bitget(n,1)));
     B=gpuArray(sparse([1 0;2 3;0 4])*(1+1i*bitget(n,2)));
     C=cuda_sparse_by_sparse(A,B,0);
     assert(isa(C,'gpuArray')&&issparse(C));
     assert(isequal(gather(C),gather(A*B)));
     assert(isreal(C)==(n==0));
+
 end
 
 % Verify strict dropping without the optional binary for both complexities
 for n=0:1
+
+    % Check thresholding of real and complex products
     A=gpuArray(sparse([0.25 0.5 1;0 -0.5 2])*(1+1i*n));
     B=gpuArray(speye(3)); tol=0.5*abs(1+1i*n);
     C=cuda_sparse_by_sparse(A,B,tol);
@@ -40,6 +45,7 @@ for n=0:1
     expected(abs(expected)<tol)=0;
     assert(isa(C,'gpuArray')&&issparse(C));
     assert(isequal(gather(C),expected)&&nnz(C)==nnz(expected));
+
 end
 
 % Verify argument validation remains active without the optional binary
@@ -68,6 +74,8 @@ fclose(fid);
 identifiers={'MATLAB:mex:ErrInvalidMEXFile','Spinach:cuda_sparse_by_sparse_mex:layout',...
              'parallel:gpu:array:OOM','spinach:cuda:compute','spinach:cuda:validation'};
 for n=1:numel(identifiers)
+
+    % Simulate the selected failure in the isolated wrapper directory
     fid=fopen(fullfile(test_dir,'cuda_sparse_by_sparse_mex.m'),'w');
     fprintf(fid,['function value=cuda_sparse_by_sparse_mex(a,b,tol)\n' ...
                  'error(''%s'',''Mock gateway failure.'');\nend\n'],identifiers{n});
@@ -84,6 +92,7 @@ for n=1:numel(identifiers)
         end
         assert(strcmp(caught,identifiers{n}));
     end
+
 end
 
 % Restore the caller environment before reporting completion
@@ -101,5 +110,4 @@ clear cuda_sparse_by_sparse cuda_sparse_by_sparse_mex exist;
 rmdir(test_dir,'s');
 
 end
-
 

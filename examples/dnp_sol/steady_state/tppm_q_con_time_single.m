@@ -73,7 +73,7 @@ for m=1:numel(loop_counts)
 
     % Update the shot spacing
     pulses_dur=2*parameters.nloops*parameters.pulse_dur;
-    parameters.shot_spacing=816e-6 - pulses_dur;
+    parameters.shot_spacing=816e-6-pulses_dur;
 
     % Run the steady state simulation
     dnp(m)=powder(spin_system,@xixdnp_steady,parameters,'esr');

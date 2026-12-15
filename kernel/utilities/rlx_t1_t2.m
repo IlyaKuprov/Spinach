@@ -50,12 +50,11 @@ for n=1:numel(spin_system.comp.isotopes)
         % Simply assign the rate
         r1_rates(n)=current_r1_rate;
 
-    % 3x3 tensor specification
     elseif isnumeric(current_r1_rate)&&...
            (size(current_r1_rate,1)==3)&&...
            (size(current_r1_rate,2)==3)
 
-        % Make sure the angles are specified
+        % Require angles for the 3x3 rate tensor
         if ~exist('euler_angles','var')
             error('Euler angles must be specified with anisotropic T1/T2 relaxation theory.');
         end
@@ -66,10 +65,9 @@ for n=1:numel(spin_system.comp.isotopes)
         % Get the rate at the current orientation
         r1_rates(n)=ort*current_r1_rate*ort';
 
-    % Function handle specification
     elseif isa(current_r1_rate,'function_handle')
 
-        % Make sure the angles are specified
+        % Require angles for the rate function
         if ~exist('euler_angles','var')
             error('Euler angles must be specified with anisotropic T1/T2 relaxation theory.');
         end
@@ -98,12 +96,11 @@ for n=1:numel(spin_system.comp.isotopes)
         % Simply assign the rate
         r2_rates(n)=current_r2_rate;
 
-    % 3x3 tensor specification
     elseif isnumeric(current_r2_rate)&&...
            (size(current_r2_rate,1)==3)&&...
            (size(current_r2_rate,2)==3)
 
-        % Make sure the angles are specified
+        % Require angles for the 3x3 rate tensor
         if ~exist('euler_angles','var')
             error('Euler angles must be specified with anisotropic T1/T2 relaxation theory.');
         end
@@ -114,10 +111,9 @@ for n=1:numel(spin_system.comp.isotopes)
         % Get the rate at the current orientation
         r2_rates(n)=ort*current_r2_rate*ort';
 
-    % Function handle specification
     elseif isa(current_r2_rate,'function_handle')
 
-        % Make sure the angles are specified
+        % Require angles for the rate function
         if ~exist('euler_angles','var')
             error('Euler angles must be specified with anisotropic T1/T2 relaxation theory.');
         end
@@ -146,11 +142,14 @@ r2_diagonal=zeros(matrix_dim,1);
 
 % Sum the local single-spin rates within each substance
 for n=1:spin_system.bas.nsubst
+
+    % Accumulate longitudinal and transverse contributions by projection
     [L,M]=lin2lm(spin_system.bas.basis{n});
     spins=spin_system.chem.parts{n};
     idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
     r1_diagonal(idx)=((L~=0)&(M==0))*r1_rates(spins,1);
     r2_diagonal(idx)=((L~=0)&(M~=0))*r2_rates(spins,1);
+
 end
 
 % Build relaxation superoperators

@@ -38,7 +38,7 @@ L=H+1i*R+1i*K;
 % Apply the decoupling
 [L,parameters.rho0]=decouple(spin_system,L,parameters.rho0,parameters.decouple);
 
-% Run the evolution and watch the coil state
+% Run the evolution and return the state trajectory
 traj=evolution(spin_system,L,[],parameters.rho0,1/parameters.sweep,...
                                 parameters.npoints-1,'trajectory');
 

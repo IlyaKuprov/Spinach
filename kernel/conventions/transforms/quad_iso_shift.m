@@ -27,6 +27,8 @@
 %       nu0_hz*(m-m_prime).
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=quad_iso_shift.m>
 
 function shift=quad_iso_shift(I,cq_hz,eta,nu0_hz,m_from,m_to)
 
@@ -78,5 +80,4 @@ if (~isnumeric(m_from))||(~isnumeric(m_to))||(~isreal(m_from))||...
     error('m_from and m_to must be distinct scalar Zeeman levels of I.');
 end
 end
-
 

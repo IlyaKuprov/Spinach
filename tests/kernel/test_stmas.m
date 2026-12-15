@@ -187,4 +187,3 @@ result=test_true(result,'impossible pulse timing',refused,...
 
 end
 
-

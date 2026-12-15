@@ -23,22 +23,24 @@ function ho_pzdo4_profiles()
 % Crystal field parameters, cm^-1, ranks 2 to 12 in Stevens operator convention
 [ks,qs,bkq]=ho_pzdo4_params();
 
-% Convert Stevens coefficients into spherical 
-% tensor coefficients (Hz) rank by rank
+% Convert Stevens coefficients to spherical tensors (Hz) rank by rank
 coeff=cell(1,12); euler=cell(1,12);
 for k=1:12
+
+    % Collect the Stevens components of this rank
     stev=zeros(2*k+1,1); sel=(ks==k); 
     stev(qs(sel)+k+1)=bkq(sel);
+
+    % Convert to the spherical basis in the crystal frame
     coeff{k}=stev2sph(k,icm2hz(stev)); 
     euler{k}=[0 0 0];
+
 end
 
-% Magnet must be 1 Tesla, 
-% the field is set by the sweep
+% Magnet must be 1 Tesla, the field is set by the sweep
 sys.magnet=1.0;
 
-% J=8 giant spin, 
-% effective g-factor 1.24
+% J=8 giant spin, effective g-factor 1.24
 sys.isotopes={'E17'};
 inter.zeeman.scalar={1.24};
 inter.giant.coeff={coeff};
@@ -48,13 +50,11 @@ inter.giant.euler={euler};
 bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
 
-% Super-Ohmic bath, lambda^2*I0 of the paper 
-% (lambda=10 cm^-1, I0=1e-14 ps/rad) in rad/s units
+% Super-Ohmic bath in rad/s: lambda^2*I0, lambda=10 cm^-1, I0=1e-14 ps/rad
 parameters.phonon_alpha=2;
 parameters.phonon_i0=1e2*1e-14*1e12*(1e-12)^2*0.1883651568463003^2;
 
-% Single crystal, crystal field frame 
-% aligned with the laboratory frame
+% Single crystal, crystal field frame aligned with the laboratory frame
 parameters.spins={'E17'}; 
 parameters.orientation=[0 0 0];
 parameters.needs={'zeeman_op'};
@@ -75,8 +75,7 @@ pulse_b=[0.000000 2.136074 3.642848 5.179167 6.810767 8.966783 10.895307 12.7425
          65.125142 65.006964 65.006964 64.829697 64.741063 64.622884 64.475161 64.297894 ...
          64.120626 63.588824];
 
-% Four field profiles, Tesla as 
-% a function of time in seconds
+% Four field profiles, Tesla as a function of time in seconds
 profiles={@(t)1e4*t, ...
           @(t)interp1([0 1e-6 1e-5 1e-4 1e-3],[0 0.1 1 5 10],t,'linear'), ...
           @(t)pchip(pulse_t,pulse_b,t), ...
@@ -86,8 +85,7 @@ steps=[1e-8 1e-8 1e-8 1e-13];
 nsteps=[1e5 1e5 1e5 4680];
 nout=[100 100 100 4];
 
-% Panel titles, axis limits (time in ps, magnetisation,
-% field), and the temperature and stair labels of the paper
+% Panel titles, limits (ps, magnetisation, field), and temperature and stair labels from the paper
 titles={'(a)','(b)','(c)','(d)'};
 tlims=[0 1e9; 0 1e9; 0 1e9; 0 468];
 tticks={0:2.5e8:1e9,0:2.5e8:1e9,0:2.5e8:1e9,0:93.6:468};
@@ -102,21 +100,17 @@ labels={{'$T=2$ K','time step $=1\times10^{4}$ ps'},...
 kfigure(); scale_figure([2.0 1.6]); answers=cell(1,4);
 for n=1:4
 
-    % Spinach housekeeping at 
-    % the temperature of the panel
+    % Spinach housekeeping at the temperature of the panel
     inter.temperature=temps(n);
     spin_system=create(sys,inter);
     spin_system=basis(spin_system,bas);
 
-    % Spin-phonon coupling operator: unit elements 
-    % between adjacent m_J states, projections 
-    % rounded to exact integers
+    % Spin-phonon coupling: unit elements between adjacent rounded m_J states
     Jz=full(operator(spin_system,'Lz','E17')); 
     mj=round(2*diag(Jz))/2;
     parameters.phonon_x=double(abs(mj-mj.')==1);
 
-    % Observable: magnetic moment 
-    % along Z in Bohr magnetons
+    % Observable: magnetic moment along Z in Bohr magnetons
     parameters.coil=-1.24*Jz;
 
     % Sweep parameters of the panel
@@ -128,8 +122,7 @@ for n=1:4
     % Run the simulation
     answers{n}=crystal(spin_system,@pulsed_field,parameters,'labframe');
 
-    % Magnetisation in red on the left axis, field in
-    % black on the right axis, time in picoseconds
+    % Magnetisation (left, red) and field (right, black) versus time in ps
     subplot(2,2,n); yyaxis left;
     plot(answers{n}.t*1e12,answers{n}.obs,'r-');
     ylim(mlims(n,:)); kylabel('$M$ ($\mu_B$)');

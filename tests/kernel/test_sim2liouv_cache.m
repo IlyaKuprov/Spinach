@@ -23,6 +23,8 @@ inter.zeeman.scalar={1}; bas.formalism='zeeman-hilb'; bas.approximation={'none'}
 flags={{'op_cache'},{'ham_cache'},{'op_cache','ham_cache'}};
 nuclei={'1H','13C'};
 for flag_idx=1:numel(flags)
+
+    % Enable the selected combination of caches
     sys.enable=flags{flag_idx};
     for ordering=1:2
 
@@ -38,19 +40,27 @@ for flag_idx=1:numel(flags)
 
         % Warm both representations in the requested order
         if ordering==1
+
+            % Populate the Hilbert caches before the Liouville calculation
             operator(spin_h,'L+',1); hamiltonian(spin_h);
             op_obs=operator(spin_l,'L+',1); h_obs=hamiltonian(spin_l);
             op_ref=operator(ref_l,'L+',1); h_ref=K;
+
         else
+
+            % Populate the Liouville caches before the Hilbert calculation
             operator(spin_l,'L+',1); hamiltonian(spin_l);
             op_obs=operator(spin_h,'L+',1); h_obs=hamiltonian(spin_h);
             op_ref=operator(ref_h,'L+',1); h_ref=H;
+
         end
         result=test_close(result,'cached raising operator',op_obs,op_ref,1e-12,1e-12,...
                           'a non-Hermitian operator must not collide across representations');
         result=test_close(result,'cached drift',h_obs,h_ref,1e-12,1e-12,...
                           'Hamiltonians must retain their requested representation');
+
     end
+
 end
 
 % Keep existing cache metadata correct while caching is temporarily disabled
@@ -70,6 +80,8 @@ result=test_close(result,'uncached canonical hash',...
 % Return every input unchanged for the three no-op formalisms
 forms={'zeeman-liouv','sphten-liouv','zeeman-wavef'};
 for form_idx=1:numel(forms)
+
+    % Build each representation with both caches active
     bas.formalism=forms{form_idx}; sys.enable={'op_cache','ham_cache'};
     spin_system=basis(create(sys,inter),bas); parameters.tag='unchanged';
     H=operator(spin_system,'Lx',1)+0.37*operator(spin_system,'Ly',1);
@@ -79,6 +91,7 @@ for form_idx=1:numel(forms)
                       isequal(observed,spin_system)&&isequal(params_out,parameters)&&...
                       isequal(h_out,H)&&isequal(r_out,R)&&isequal(k_out,K),true,0,0,...
                       'non-Hilbert formalisms must be returned unchanged');
+
 end
 
 % Reject cross-substance entries in generators and standard parameter matrices
@@ -87,8 +100,12 @@ inter=struct(); inter.chem.parts={1,2:3}; inter.chem.concs=[1 0];
 bas.formalism='zeeman-hilb'; bas.approximation={'none','none'};
 segmented=test_spin_system(sys,inter,bas);
 for position={[1 3],[3 1]}
+
+    % Couple different segments in each direction
     cross=sparse(position{1}(1),position{1}(2),1,6,6);
     for n=1:3
+
+        % Inject a cross-segment term into one generator
         generators={[],[],[]}; generators{n}=cross; rejected=false;
         try
             sim2liouv(segmented,struct(),generators{:});
@@ -97,8 +114,11 @@ for position={[1 3],[3 1]}
         end
         result=test_true(result,['cross generator ' num2str(n) ' ' mat2str(position{1})],...
                          rejected,'conversion must not silently discard cross-substance terms');
+
     end
     for field={'pulse_op','mw_oper','ez_oper','homodec_oper','rho0','coil','screen'}
+
+        % Supply an incompatible operator or state in the selected field
         params=struct(); params.(field{1})=cross; rejected=false;
         if ismember(field{1},{'rho0','coil','screen'})
             params.(field{1})=[sparse(6,6) cross];
@@ -110,7 +130,9 @@ for position={[1 3],[3 1]}
         end
         result=test_true(result,['cross parameter ' field{1} ' ' mat2str(position{1})],...
                          rejected,'operator and horizontal state stacks cannot lose cross-substance terms');
+
     end
+
 end
 
 % Preserve valid block-diagonal generators and sparse horizontal state stacks
@@ -144,9 +166,8 @@ fid_ref=liquid(spin_system,@sp_acquire,parameters,'nmr');
 result=test_close(result,'cached soft-pulse FID',fid_cached,fid_ref,1e-11,1e-11,...
                   'cache use must not change the acquired signal');
 result=test_close(result,'nonzero complex signal',...
-                  norm(fid_ref)>0.1&&norm(imag(fid_ref))>0.1,true,0,0,...
+                  norm(fid_ref,2)>0.1&&norm(imag(fid_ref),2)>0.1,true,0,0,...
                   'the acquisition must exercise populated complex dynamics');
 
 end
-
 

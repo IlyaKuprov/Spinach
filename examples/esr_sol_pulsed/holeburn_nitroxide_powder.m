@@ -1,6 +1,6 @@
 % A hole burning simulation for a nitroxide radical. The soft pulse 
 % is simulated using Fokker-Planck formalism; it is followed by an
-% ideal hard pulse, acquisition and Fourier transform.
+% ideal hard pulse, acquisition, and Fourier transform.
 %
 % Calculation time: seconds
 %

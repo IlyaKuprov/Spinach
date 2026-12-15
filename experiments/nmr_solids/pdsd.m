@@ -78,6 +78,7 @@ for n=1:4
     % F1 evolution under proton decoupling
     rho_stack=evolution(spin_system,LD,[],rho,timestep,...
                         parameters.npoints(1)-1,'trajectory');
+
     % Second pulse
     rho_stack=step(spin_system,Op2{n},rho_stack,An2{n});
 

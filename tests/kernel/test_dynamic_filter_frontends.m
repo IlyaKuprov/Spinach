@@ -24,10 +24,10 @@ result=new_test_result('kernel/dynamic_filter_frontends',...
                        'state-selection front ends must keep exactly the intended basis components.');
 
 % Check analytical coherence and correlation filters
-result=local_test_coherence_correlation(result);
+result=test_coherence_corr(result);
 
 % Check analytical decoupling of a coupled spin system
-result=local_test_decoupling(result);
+result=test_decoupling(result);
 
 % Check homospoil zero-quantum and longitudinal filters
 result=local_test_homospoil(result);
@@ -37,8 +37,8 @@ result=local_test_spinlock(result);
 
 end
 
-
-function result=local_test_coherence_correlation(result)
+% Check coherence and correlation filters
+function result=test_coherence_corr(result)
 
 % Build a heteronuclear spherical-tensor Liouville-space system
 sys.magnet=14.1;
@@ -80,11 +80,11 @@ result=test_close(result,'correlation numeric spin selection',rho_obs,rho_keep,1
 
 end
 
-
-function result=local_test_decoupling(result)
+% Test heteronuclear decoupling
+function result=test_decoupling(result)
 
 % Build a coupled heteronuclear system and request the NMR Hamiltonian
-spin_system=local_heteronuclear_system();
+spin_system=heteronuclear_system();
 spin_system=assume(spin_system,'nmr');
 H=hamiltonian(spin_system);
 
@@ -113,7 +113,7 @@ result=test_close(result,'decoupled state by index',rho_obs,rho_h,1e-14,1e-14,..
 
 end
 
-
+% Check the homospoil projection
 function result=local_test_homospoil(result)
 
 % Build a homonuclear two-spin system with genuine zero-quantum states
@@ -146,7 +146,7 @@ result=test_close(result,'homospoil zero-quantum destroy',rho_obs,rho_long,1e-14
 
 end
 
-
+% Test spin locking against the analytic solution
 function result=local_test_spinlock(result)
 
 % Build a one-spin system for analytical transverse locking
@@ -178,8 +178,8 @@ result=test_close(result,'spinlock Y projection',rho_obs,2*rho_y,1e-13,1e-13,...
 
 end
 
-
-function spin_system=local_heteronuclear_system()
+% Prepare the heteronuclear basis for filter tests
+function spin_system=heteronuclear_system()
 
 % Build the common heteronuclear spherical-tensor test system
 sys.magnet=14.1;
@@ -193,5 +193,4 @@ bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 
 end
-
 

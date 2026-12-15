@@ -55,7 +55,11 @@ else
     
     % Get the structure coefficients
     for k=1:nlevels^2
+
+        % Loop over the input basis states
         for m=1:nlevels^2
+
+            % Project both multiplication orders onto the output state
             for n=1:nlevels^2
 
                 % Left product action
@@ -65,10 +69,13 @@ else
                 pt_right(n,m,k)=hdot(B{k},B{m}*B{n});
 
             end
+
         end
+
     end
 
-    try % Try to save a cache record, but don't insist
+    % Try to save a cache record, but don't insist
+    try
         save(table_file,'pt_left','pt_right'); drawnow;
     catch
         warning('Spinach installation appears to be write-protected');

@@ -30,12 +30,22 @@ w=0;
 
 % Use the definition
 for m1=-j1:j1
+
+    % Sum over the second magnetic projection
     for m2=-j2:j2
+
+        % Sum over the third magnetic projection
         for m3=-j3:j3
+
+            % Sum over the fourth magnetic projection
             for m4=-j4:j4
+
+                % Sum over the fifth magnetic projection
                 for m5=-j5:j5
+
+                    % Sum over the last magnetic projection
                     for m6=-j6:j6
-                        
+
                         % Get the power index for -1
                         power_of_minus=(j1-m1)+(j2-m2)+(j3-m3)+(j4-m4)+(j5-m5)+(j6-m6);
                         
@@ -51,10 +61,15 @@ for m1=-j1:j1
                         end
                                               
                     end
+
                 end
+
             end
+
         end
+
     end
+
 end
 
 end

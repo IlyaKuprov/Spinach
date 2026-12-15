@@ -2,7 +2,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 
-function wiki()
+function wiki() % #NHEAD #NGRUM #NWIKI
 
 % Call the default browser
 web('https://spindynamics.org/wiki/index.php?title=Main_Page','-browser');
@@ -16,6 +16,4 @@ end
 % fought for so charmless a cause.
 %
 % Taki Theodoracopoulos
-
-% #NHEAD #NGRUM #NWIKI
 

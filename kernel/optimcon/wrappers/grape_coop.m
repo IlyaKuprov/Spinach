@@ -18,7 +18,8 @@
 %
 %      gradient     -  cooperative fidelity gradient
 %
-% Note: only phase-modulated point-to-point transformations are supported.
+% Note: only phase-modulated point-to-point transformations with uniform
+% or drift quadrature weights are supported. This objective does not support HADES.
 % The control.freeze mask uses the same two row blocks as phi_profile;
 % each pulse freezes its own phase coordinates. An empty mask freezes none.
 %
@@ -66,8 +67,10 @@ spin_system.control.freeze=freeze_b;
 [traj_data_b,fidelity_b,gradient_b]=grape_phase(profile_b,spin_system);
 
 % Project out the impurities
+weights=spin_system.control.ens_weights;
+active=find(weights>0);
 dirt_a=cell(numel(traj_data_a),1);
-for n=1:numel(traj_data_a)
+for n=active.'
     switch spin_system.bas.formalism
         case 'zeeman-hilb'
             rho_a=traj_data_a{n}.forward{end};
@@ -77,7 +80,7 @@ for n=1:numel(traj_data_a)
     end
 end
 dirt_b=cell(numel(traj_data_b),1);
-for n=1:numel(traj_data_b)
+for n=active.'
     switch spin_system.bas.formalism
         case 'zeeman-hilb'
             rho_b=traj_data_b{n}.forward{end};
@@ -87,7 +90,7 @@ for n=1:numel(traj_data_b)
     end
 end
 dirt_sum=cell(size(dirt_a));
-for n=1:numel(dirt_sum)
+for n=active.'
     dirt_sum{n}=dirt_a{n}+dirt_b{n};
 end
 
@@ -114,13 +117,13 @@ fidelity=(fidelity_a+fidelity_b)/2;
 % Penalty on the squared norm of the dirt
 switch spin_system.bas.formalism
     case 'zeeman-hilb'
-        impurity=cellfun(@(dirt)real(hdot(dirt,dirt)),dirt_sum);
+        impurity=cellfun(@(dirt)real(hdot(dirt,dirt)),dirt_sum(active));
     otherwise
-        impurity=cellfun(@(dirt)norm(dirt,2)^2,dirt_sum);
+        impurity=cellfun(@(dirt)norm(dirt,2)^2,dirt_sum(active));
 end
 
 % Subtract the case-weighted impurity penalty from the fidelity
-fidelity(1)=fidelity(1)-spin_system.control.case_weights.'*impurity;
+fidelity(1)=fidelity(1)-(weights(active).'/sum(weights))*impurity;
 
 % Assemble the gradient, impurity term only enters the fidelity slice
 gradient=cat(1,gradient_a,gradient_b)/2;
@@ -133,6 +136,13 @@ end
 
 % Consistency enforcement
 function grumble(spin_system)
+if strcmp(spin_system.control.method,'hades')
+    error('grape_coop does not support HADES.');
+end
+if (~isfield(spin_system.control,'drift_weights'))&&...
+   any(spin_system.control.ens_weights~=spin_system.control.ens_weights(1),'all')
+    error('grape_coop requires uniform weights or drift quadrature.');
+end
 if (numel(spin_system.control.rho_targ)~=1)||...
    (numel(spin_system.control.rho_init)~=1)
     error('this function only supports point-to-point transformations.');
@@ -152,5 +162,4 @@ end
 % ugly, miserable, talentless people.
 %
 % Milo Yiannopoulos
-
 

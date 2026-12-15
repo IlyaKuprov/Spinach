@@ -114,16 +114,14 @@ dt=spin_system.control.pulse_dt;
 % Run array preallocations
 switch spin_system.control.integrator
 
-    % Piecewise-constant
     case 'rectangle'
 
-        % Number of time intervals and control operators
+        % Piecewise-constant: count time intervals and control operators
         nsteps=size(waveform,2); nctrls=size(waveform,1);
 
-    % Piecewise-linear
     case 'trapezium'
 
-        % Number of time intervals and control operators
+        % Piecewise-linear: count time intervals and control operators
         nsteps=size(waveform,2)-1; nctrls=size(waveform,1);
 
     otherwise
@@ -169,10 +167,9 @@ end
 % Precompute interval Hamiltonians and propagators
 switch spin_system.control.integrator
 
-    % Piecewise-constant
     case 'rectangle'
 
-        % Preallocate evolution generators and propagators
+        % Piecewise-constant: allocate generators and propagators
         H=cell(1,nsteps); P=cell(1,nsteps);
 
         % Precompute evolution generators and propagators
@@ -201,10 +198,9 @@ switch spin_system.control.integrator
 
         end
 
-    % Piecewise-linear
     case 'trapezium'
 
-        % Preallocate interval generators and propagators
+        % Piecewise-linear: allocate interval generators and propagators
         H=cell(1,nsteps); P=cell(1,nsteps);
 
         % Precompute edge generators and propagators
@@ -327,10 +323,9 @@ if n_outputs>2
     % Integrator-specific paths
     switch spin_system.control.integrator
 
-        % Piecewise-constant
         case 'rectangle'
 
-            % Loop over control sequence
+            % Piecewise-constant: loop over control intervals
             for n=1:nsteps
 
                 % Allocate local gradient column
@@ -364,10 +359,9 @@ if n_outputs>2
 
             end
 
-        % Piecewise-linear
         case 'trapezium'
 
-            % Pull the control commutators
+            % Piecewise-linear: retrieve the control commutators
             cc_comm_idx=spin_system.control.cc_comm_idx;
             cc_comm=spin_system.control.cc_comm;
 
@@ -412,10 +406,9 @@ if n_outputs>2
 
                     end
 
-                % Last step is special
                 elseif n==(nsteps+1)
 
-                    % Right pair of drifts
+                    % Right pair of drifts for the last step
                     drift_pair={drifts{mod(n-2,ndrifts)+1},...
                                 drifts{mod(n-1,ndrifts)+1}};
 
@@ -445,10 +438,9 @@ if n_outputs>2
 
                     end
 
-                % Middle steps
                 else
 
-                    % Loop over controls
+                    % Loop over controls at interior points
                     for k=1:nctrls
 
                         % Left pair of drifts
@@ -817,5 +809,4 @@ end
 %
 % Dumas concludes: "This is the ultimate monument to journalism. It need not
 % do anything else, for it won't do anything better."
-
 

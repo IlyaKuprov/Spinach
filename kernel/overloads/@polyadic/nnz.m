@@ -47,4 +47,3 @@ end
 % while unquestioningly accepting the importance of results
 % with P=0.05 (see also: significosis).
 
-

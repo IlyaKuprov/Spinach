@@ -13,8 +13,8 @@
 %                         of matrices
 %
 %   waveform            - control coefficients for each control 
-%                         operator (columns) at each time slice
-%                         (rows), rad/s
+%                         operator (rows) at each time slice
+%                         (columns), rad/s
 %
 %   dt_grid             - time slice durations, a col vector
 %                         in the units of time chosen so that
@@ -43,6 +43,7 @@
 
 function [fidelity,grad]=tgrape(spin_system,drift,controls,waveform,...
                                 dt_grid,time_unit,rho_init,rho_targ)
+
 % Check consistency
 grumble(spin_system,drift,controls,waveform,dt_grid,time_unit,rho_init,rho_targ);
     

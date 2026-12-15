@@ -8,7 +8,8 @@
 %     result  - regression test result with explanatory messages
 %
 % The test covers penalty functions, trapezium-product derivatives,
-% objective-function collection, and small line-search helper paths.
+% objective-function collection, and small line-search helper paths. DNS
+% curvature is compared with centred gradient differences at 1e-6 tolerance.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -76,6 +77,12 @@ result=test_close(result,'penalty DNS gradient',grad_dns(:),grad_dns_ref,1e-6,1e
 result=test_true(result,'penalty DNS Hessian shape',isequal(size(hess_dns),[numel(waveform) numel(waveform)]),...
                  'DNS penalty Hessian must be square over waveform elements');
 
+% Check the derivative norm-square curvature against gradient differences
+hess_dns_ref=local_finite_hess(@(x)local_penalty_grad(x,size(waveform),'DNS',-10,10),...
+                               waveform(:));
+result=test_close(result,'penalty DNS Hessian finite diff',hess_dns,hess_dns_ref,1e-6,1e-6,...
+                  'DNS curvature must match centred differences of the gradient');
+
 % Check the amplitude spillout path on Cartesian controls
 amp_waveform=[ 0.50  2.00 -0.25  0.20;...
                0.50  0.50  1.50 -0.10;...
@@ -129,19 +136,19 @@ result=test_close(result,'trapdiff right derivative',DR,DR_ref,1e-10,1e-10,...
 data=local_data([2 1]);
 x=[0.2; -0.4];
 [data_fx,fx]=objeval(x,@local_objective,data,spin_system);
-result=test_close(result,'objeval value',fx,local_total_objective(x),1e-14,1e-14,...
+result=test_close(result,'objeval value',fx,total_objective(x),1e-14,1e-14,...
                   'objeval must combine fidelity and penalty terms by subtraction');
 result=test_true(result,'objeval value count',data_fx.count.fx==1,...
                  'objective-value calls must increment the value counter');
 [data_grad,fx_grad,grad]=objeval(x,@local_objective,data,spin_system);
-result=test_close(result,'objeval gradient value',fx_grad,local_total_objective(x),1e-14,1e-14,...
+result=test_close(result,'objeval gradient value',fx_grad,total_objective(x),1e-14,1e-14,...
                   'gradient calls must return the same objective value');
 result=test_close(result,'objeval gradient',grad,local_total_gradient(x),1e-14,1e-14,...
                   'objeval must combine gradient channels by subtraction');
 result=test_true(result,'objeval gradient counts',(data_grad.count.fx==1)&&(data_grad.count.gfx==1),...
                  'gradient calls must increment value and gradient counters');
 [data_hess,fx_hess,grad_hess,hess]=objeval(x,@local_objective,data,spin_system);
-result=test_close(result,'objeval Hessian value',fx_hess,local_total_objective(x),1e-14,1e-14,...
+result=test_close(result,'objeval Hessian value',fx_hess,total_objective(x),1e-14,1e-14,...
                   'Hessian calls must return the same objective value');
 result=test_close(result,'objeval Hessian gradient',grad_hess,local_total_gradient(x),1e-14,1e-14,...
                   'Hessian calls must return the combined gradient');
@@ -208,7 +215,7 @@ result=test_true(result,'sectioning exit flag',exitflag==0,...
 
 end
 
-
+% Prepare the system for the optimisation support routines
 function spin_system=local_spin_system()
 
 % Build a minimal quiet Spinach object for matrix-level helpers
@@ -221,7 +228,7 @@ spin_system.bas.formalism='zeeman-hilb';
 
 end
 
-
+% Assemble the objective evaluation data for a waveform shape
 function data=local_data(x_shape)
 
 % Build the optimisation workspace fields used by objeval()
@@ -232,7 +239,7 @@ data.count.hfx=0;
 
 end
 
-
+% Return the penalty contribution to the scalar objective
 function term=local_penalty_term(x,wf_size,type,fb,cb)
 
 % Evaluate only the scalar penalty value for finite differences
@@ -240,23 +247,26 @@ term=penalty(reshape(x,wf_size),type,fb,cb);
 
 end
 
-
+% Estimate the gradient from objective values
 function grad=local_finite_grad(fun,x)
 
 % Compute a centred finite-difference gradient
 step_size=eps('double')^(1/3);
 grad=zeros(size(x));
 for n=1:numel(x)
+
+    % Estimate one gradient component by central differences
     x_plus=x;
     x_minus=x;
     x_plus(n)=x_plus(n)+step_size;
     x_minus(n)=x_minus(n)-step_size;
     grad(n)=(fun(x_plus)-fun(x_minus))/(2*step_size);
-end
 
 end
 
+end
 
+% Estimate the Hessian from gradient values
 function hess=local_finite_hess(fun,x)
 
 % Compute a centred finite-difference Hessian
@@ -264,16 +274,19 @@ step_size=eps('double')^(1/3);
 grad=fun(x);
 hess=zeros(numel(grad),numel(x));
 for n=1:numel(x)
+
+    % Differentiate the gradient along one coordinate
     x_plus=x;
     x_minus=x;
     x_plus(n)=x_plus(n)+step_size;
     x_minus(n)=x_minus(n)-step_size;
     hess(:,n)=(fun(x_plus)-fun(x_minus))/(2*step_size);
-end
 
 end
 
+end
 
+% Return the gradient of the penalty contribution
 function grad=local_penalty_grad(x,wf_size,type,fb,cb)
 
 % Evaluate only the penalty gradient for finite differences
@@ -282,7 +295,7 @@ grad=grad(:);
 
 end
 
-
+% Evaluate the two components of the model objective
 function [traj_data,fidelity,grad,hess]=local_objective(x,~)
 
 % Define a two-channel objective with a penalty-like second component
@@ -305,8 +318,8 @@ end
 
 end
 
-
-function value=local_total_objective(x)
+% Evaluate the combined objective
+function value=total_objective(x)
 
 % Return the scalar objective assembled by objeval()
 target=[1; -2];
@@ -315,7 +328,7 @@ value=-sum(residual.^2)-0.1*sum(x.^2);
 
 end
 
-
+% Evaluate the combined objective gradient
 function grad=local_total_gradient(x)
 
 % Return the vector gradient assembled by objeval()
@@ -325,7 +338,7 @@ grad=-2*residual-0.2*x;
 
 end
 
-
+% Evaluate the combined objective Hessian
 function hess=local_total_hessian()
 
 % Return the Hessian assembled by objeval()
@@ -333,7 +346,7 @@ hess=-2.2*eye(2);
 
 end
 
-
+% Supply the quadratic model for the line search
 function [traj_data,fidelity,grad,hess]=local_line_objective(x,~)
 
 % Define a concave quadratic objective for line-search tests
@@ -349,5 +362,4 @@ if nargout>3
 end
 
 end
-
 

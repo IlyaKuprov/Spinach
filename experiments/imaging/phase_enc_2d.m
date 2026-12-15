@@ -58,6 +58,7 @@ if isfield(parameters,'diff_g_amp')
     parameters.rho0=step(spin_system,B+parameters.diff_g_amp(1)*G{1}+...
                                        parameters.diff_g_amp(2)*G{2},...
                                        parameters.rho0,parameters.t_echo);
+
 else
 
     % Just evolve for the echo time
@@ -75,6 +76,7 @@ if isfield(parameters,'diff_g_amp')
     parameters.rho0=step(spin_system,B+parameters.diff_g_amp(1)*G{1}+...
                                        parameters.diff_g_amp(2)*G{2},...
                                        parameters.rho0,parameters.t_echo);
+
 else
 
     % Just evolve for the echo time

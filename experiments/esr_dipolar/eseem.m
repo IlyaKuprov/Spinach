@@ -54,12 +54,14 @@ rho=step(spin_system,parameters.pulse_op,parameters.rho0,pi/2);
 % Spin echo
 rho_stack=evolution(spin_system,L,[],rho,parameters.timestep/2,...
                    (parameters.npoints-1),'trajectory',parameters.screen);
+
 % Second pulse
 rho_stack=step(spin_system,parameters.pulse_op,rho_stack,pi);
 
 % Spin echo
 rho_stack=evolution(spin_system,L,[],rho_stack,parameters.timestep/2,...
                    (parameters.npoints-1),'refocus',parameters.coil);
+
 % Detect
 fid=transpose(full(parameters.coil'*rho_stack));
 

@@ -93,8 +93,8 @@ if rel_err<5e-6
     disp('left edge test passed');
 else
     disp(['left edge test failed, grad_anl=' num2str(grad_anl(1),'%.12e') ...
-        ', grad_num=' num2str(grad_num,'%.12e') ', rel_err=' ...
-        num2str(rel_err,'%.12e')]);
+          ', grad_num=' num2str(grad_num,'%.12e') ', rel_err=' ...
+          num2str(rel_err,'%.12e')]);
     fail_count=fail_count+1;
 end
 
@@ -111,8 +111,8 @@ if rel_err<5e-6
     disp('right edge test passed');
 else
     disp(['right edge test failed, grad_anl=' num2str(grad_anl(end),'%.12e') ...
-        ', grad_num=' num2str(grad_num,'%.12e') ', rel_err=' ...
-        num2str(rel_err,'%.12e')]);
+          ', grad_num=' num2str(grad_num,'%.12e') ', rel_err=' ...
+          num2str(rel_err,'%.12e')]);
     fail_count=fail_count+1;
 end
 
@@ -134,8 +134,8 @@ if rel_err<5e-6
     disp('midpoint test passed');
 else
     disp(['midpoint test failed, grad_anl=' num2str(grad_anl(mid_idx),'%.12e') ...
-        ', grad_num=' num2str(grad_num,'%.12e') ', rel_err=' ...
-        num2str(rel_err,'%.12e')]);
+          ', grad_num=' num2str(grad_num,'%.12e') ', rel_err=' ...
+          num2str(rel_err,'%.12e')]);
     fail_count=fail_count+1;
 end
 
@@ -147,5 +147,4 @@ else
 end
 
 end
-
 

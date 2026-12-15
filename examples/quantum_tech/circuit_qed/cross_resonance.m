@@ -98,20 +98,25 @@ for k=1:nsub
 
     % Record the conditional Bloch vectors of the target in the drive frame
     if mod(k,nrec)==0
+
+        % Rotate both conditional states into the drive frame
         phases=exp(1i*w_lo*k*dts*n_targ);
         rot_zero=phases.*psi_zero; rot_one=phases.*psi_one;
+
+        % Project each state onto the target spin axes
         bloch(:,k/nrec+1,1)=real([rot_zero'*Sx*rot_zero;
                                   rot_zero'*Sy*rot_zero;
                                   rot_zero'*Sz*rot_zero]);
         bloch(:,k/nrec+1,2)=real([rot_one'*Sx*rot_one;
                                   rot_one'*Sy*rot_one;
                                   rot_one'*Sz*rot_one]);
+
     end
 
 end
 
 % Validate the norm conservation
-if (abs(norm(psi_zero)-1)>1e-6)||(abs(norm(psi_one)-1)>1e-6)
+if (abs(norm(psi_zero,2)-1)>1e-6)||(abs(norm(psi_one,2)-1)>1e-6)
     error('propagation did not conserve the norm.');
 end
 

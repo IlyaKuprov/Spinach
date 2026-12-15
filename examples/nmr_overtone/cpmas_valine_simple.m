@@ -1,4 +1,4 @@
-% Cross-polarization experiment between protons and 14N overtone
+% Cross-polarisation experiment between protons and 14N overtone
 % transition in N-acetylvaline under MAS, computed using Fokker-
 % Planck formalism. Valine quadrupolar tensor data comes from:
 %

@@ -51,8 +51,7 @@ grumble(L,Sx,Sy,pulse_phi,pulse_amp,pulse_dur,element_type);
 % Compute propagators
 switch element_type
 
-    % Sequence of pi pulses
-    case '180_pulse'
+    case '180_pulse'  % Sequence of pi pulses
 
         % Find unique phases
         [phi,~,T]=unique(pulse_phi);
@@ -66,8 +65,7 @@ switch element_type
             P{n}=propagator(spin_system,LP,pulse_dur);
         end
 
-    % Sequence of composite pulses
-    case '90270_pulse'
+    case '90270_pulse'  % Sequence of composite pulses
 
         % Alternating segment durations
         seg_durs=repmat([pulse_dur(1); pulse_dur(2)],numel(pulse_phi)/2,1);

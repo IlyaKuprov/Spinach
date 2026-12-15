@@ -80,7 +80,6 @@ end
 if (~isnumeric(Hc))||(size(Hc,1)~=size(Hc,2))||(size(Hc,1)~=size(Hd{1},1))
     error('Hc must have the same size as drift generators.');
 end
-
 if (~isnumeric(dt))||(~isreal(dt))||(~isscalar(dt))||(dt<=0)
     error('dt must be a positive real scalar.');
 end

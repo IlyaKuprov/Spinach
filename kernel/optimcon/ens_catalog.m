@@ -156,4 +156,3 @@ end
 %
 % Edsger W. Dijkstra
 
-

@@ -6,7 +6,7 @@
 function grid_leb_vs_etc()
 
 % Evaluate Lebedev grid
-load('../../../kernel/grids/leb_2ang_rank_29.mat',...
+load(fullfile('..','..','..','kernel','grids','leb_2ang_rank_29.mat'),...
      'alphas','betas','gammas','weights');
 perf_leb=grid_test(alphas,betas,gammas,weights,4:2:60,'Y_lm');
  

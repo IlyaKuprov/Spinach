@@ -100,4 +100,3 @@ kylabel('$-\langle I_z\rangle$');
 
 end
 
-

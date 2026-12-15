@@ -33,6 +33,8 @@
 %       must be the same on every repeat. No normalisation is applied.
 %
 % Talos <talos@spindynamics.org>
+%
+% <https://spindynamics.org/wiki/index.php?title=dnp_train.m>
 
 function signal=dnp_train(spin_system,parameters,H,R,K)
 
@@ -106,5 +108,4 @@ if ~iscell(parameters.amplitudes)||...
            'matching parameters.slice_durs.']);
 end
 end
-
 

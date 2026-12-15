@@ -10,7 +10,7 @@
 %                              pulses, Hz
 %
 %      parameters.pulse_pwr  - power levels for the three
-%                              pulses, Hz
+%                              pulses, rad/s
 %
 %      parameters.pulse_dur  - durations for the three
 %                              pulses, seconds
@@ -47,7 +47,7 @@
 %                              pected echo position
 %
 %      parameters.echo_npts  - number of points in the echo
-%                              discretization
+%                              discretisation
 %
 %      parameters.method     - soft puse propagation method,
 %                              'expv' for Krylov propagation,

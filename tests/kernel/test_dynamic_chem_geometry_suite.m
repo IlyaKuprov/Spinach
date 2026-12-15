@@ -23,7 +23,7 @@ result=new_test_result('kernel/dynamic_chem_geometry_suite',...
                        'small chemistry and geometry helpers must preserve exact coordinate, tensor, and metadata formulae.');
 
 % Build a small spin-system descriptor for metadata helpers
-spin_system=local_geometry_spin_system();
+spin_system=geometry_spin_system();
 
 % Check simple cubic lattice construction and periodic vectors
 [sys,inter]=cubic_lattice('13C',2,2);
@@ -90,8 +90,8 @@ result=test_close(result,'shift_iso untouched tensor',shifted{2},eye(3),1e-15,1e
 
 end
 
-
-function spin_system=local_geometry_spin_system()
+% Prepare the molecular geometry fixture
+function spin_system=geometry_spin_system()
 
 % Create quiet system output settings
 spin_system.sys.output='hush';
@@ -108,9 +108,7 @@ spin_system.inter.coordinates={[0 0 0],[2 0 0],[0.5 0 0]};
 spin_system.chem.parts={[1 2],3};
 
 % Define coupling tensor cells
-spin_system.inter.coupling.matrix=cell(3,3);
-spin_system.inter.coupling.matrix{1,2}=diag([1 2 3]);
-spin_system.inter.coupling.matrix{2,1}=diag([4 5 6]);
+spin_system.inter.coupling.matrix={2,1,diag([4 5 6]);1,2,diag([1 2 3])};
 
 % Define Zeeman frequencies with known isotropic offsets
 basefrqs=2*pi*[100e6 25e6 10e6];
@@ -127,5 +125,4 @@ spin_system.tols.hbar=1.054571628e-34;
 spin_system.tols.muB=9.274009994e-24;
 
 end
-
 

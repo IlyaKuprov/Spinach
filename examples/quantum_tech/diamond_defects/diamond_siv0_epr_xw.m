@@ -7,7 +7,7 @@
 
 function diamond_siv0_epr_xw()
 
-% Set SiV0 centre model parameters.
+% Set SiV0 centre model parameters
 siv0_params.orientation='111';
 siv0_params.silicon='29Si';
 siv0_params.n_13c=0;

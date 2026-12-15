@@ -32,7 +32,7 @@ inter.coupling.scalar{1,7}=1.02;
 inter.coupling.scalar{6,7}=7.00;
 
 % Magnetic fields
-polarization_field=25e-3;
+polarisation_field=25e-3;
 nmr_field=7.05;
 
 % Basis set
@@ -43,7 +43,7 @@ bas.approximation={'none'};
 sys.enable={'zte','greedy'};
 
 % Do the housekeeping
-sys.magnet=polarization_field;
+sys.magnet=polarisation_field;
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
@@ -65,13 +65,13 @@ rho=evolution(spin_system,H,[],rho,2.5,1,'final');
 % Split the Hamiltonian superoperator
 Hz=hamiltonian(assume(spin_system,'nmr','zeeman'));
 Hc=hamiltonian(assume(spin_system,'nmr','couplings'));
-Hz=decouple(spin_system,Hz,[],[6 7])/polarization_field;
+Hz=decouple(spin_system,Hz,[],[6 7])/polarisation_field;
 Hc=decouple(spin_system,Hc,[],[6 7]);
 
 % Lift the field exponentially in 1024 steps over 5 seconds
- for field=exp(linspace(log(polarization_field),log(nmr_field),1024))
-     rho=step(spin_system,Hc+field*Hz,rho,5/1024);
- end
+for b=exp(linspace(log(polarisation_field),log(nmr_field),1024))
+    rho=step(spin_system,Hc+b*Hz,rho,5/1024);
+end
 
 % Set the field to NMR field
 H=Hc+nmr_field*Hz;
@@ -97,7 +97,7 @@ Ly=operator(spin_system,'Ly',parameters.spins{1});
 % Apply pi/2 pulse on Y axis
 rho=step(spin_system,Ly,rho,pi/2);
 
-% Detect the magnetization
+% Detect the magnetisation
 fid=evolution(spin_system,H,coil,rho,1/parameters.sweep,...
               parameters.npoints-1,'observable');
 

@@ -61,7 +61,7 @@ parameters.u=zeros(parameters.npts);
 parameters.v=zeros(parameters.npts);
 
 % 2D diffusion tensor field
-load('../../etc/phantoms/pattern.mat','pattern');
+load(fullfile('..','..','etc','phantoms','pattern.mat'),'pattern');
 parameters.dxx=1e-3*pattern;
 parameters.dxy=zeros(parameters.npts);
 parameters.dyx=zeros(parameters.npts);

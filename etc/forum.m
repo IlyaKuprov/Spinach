@@ -2,7 +2,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 
-function forum()
+function forum() % #NHEAD #NGRUM #NWIKI
 
 % Call the default browser
 web('https://spindynamics.org/spin_forum/index.php','-browser');
@@ -13,6 +13,4 @@ end
 % and then for as long as necessary.
 %
 % A Russian saying
-
-% #NHEAD #NGRUM #NWIKI
 

@@ -66,10 +66,13 @@ for n=1:nchannels
 
     % Store the Jacobian block triplets
     if nargout>1
+
+        % Record the three entries of the triangular channel map
         elem_idx=3*n-2;
         row_idx(elem_idx:(elem_idx+2))=[x_row x_row y_row];
         col_idx(elem_idx:(elem_idx+2))=[x_row y_row y_row];
         mat_val(elem_idx:(elem_idx+2))=[1 cos_ang sin_ang];
+
     end
 
 end

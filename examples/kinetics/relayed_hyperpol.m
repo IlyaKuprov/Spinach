@@ -1,4 +1,4 @@
-% Relayed NOE from hyperpolarized water to ALA-GLY dipeptide,
+% Relayed NOE from hyperpolarised water to ALA-GLY dipeptide,
 % generating Figure S7 from
 %
 %          https://doi.org/10.1016/j.jmr.2024.107727
@@ -99,5 +99,4 @@ kylabel('magnetisation, a.u.'); ylim padded;
 klegend({'CH$_{3}$','H$_{\alpha}$'},'Location','Best');
 
 end
-
 

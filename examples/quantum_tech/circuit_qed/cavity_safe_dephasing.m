@@ -63,7 +63,7 @@ ss_hilb=basis(ss_hilb,bas);
 H_hilb=hamiltonian(assume(ss_hilb,'labframe'));
 drive_op=operator(ss_hilb,'C',1)+operator(ss_hilb,'A',1);
 noise_op=operator(ss_hilb,'N',1)+sens_c*operator(ss_hilb,'N',2)+...
-       sens_x*operator(ss_hilb,{'N','N'},{1,2});
+         sens_x*operator(ss_hilb,{'N','N'},{1,2});
 
 % Positions of the bare |g,0> and |g,1> states
 idx0=find(diag(state(ss_hilb,{'BL1','BL1'},{1,2}))>0.5);
@@ -109,7 +109,8 @@ for k=1:2
 
     % Dressed states adiabatically connected to |g,0> and |g,1>
     [vecs,vals]=eig(full(H_hilb+drives(k)*drive_op)); [~,k0]=max(abs(vecs(idx0,:))); [~,k1]=max(abs(vecs(idx1,:)));
-    phi0=vecs(:,k0); phi1=vecs(:,k1); disp(['dressed transition frequency, kHz: ' num2str((vals(k1,k1)-vals(k0,k0))/(2*pi*1e3),'%.2f')]);
+    phi0=vecs(:,k0); phi1=vecs(:,k1); disp(['dressed transition frequency, kHz: ' ...
+                                            num2str((vals(k1,k1)-vals(k0,k0))/(2*pi*1e3),'%.2f')]);
 
     % Equal superposition initial state and the coherence detection state
     rho=hilb2liouv((phi0+phi1)*(phi0+phi1)'/2,'statevec');
@@ -183,12 +184,20 @@ end
 
 % Flux susceptibility of the dressed |g,0> to |g,1> cavity transition, Eq. (4.19)
 function dnm=suscept(H_hilb,noise_op,drive_op,omega0,idx0,idx1)
+
+% Sample the transition on either side of the operating point
 dw=2*pi*1e3; shifts=[-dw dw]; frqs=zeros(1,2);
 for k=1:2
+
+    % Identify the two dressed levels by their bare state overlaps
     [vecs,vals]=eig(full(H_hilb+omega0*drive_op+shifts(k)*noise_op));
     [~,k0]=max(abs(vecs(idx0,:))); [~,k1]=max(abs(vecs(idx1,:)));
     frqs(k)=vals(k1,k1)-vals(k0,k0);
+
 end
+
+% Central difference of the dressed transition frequency
 dnm=(frqs(2)-frqs(1))/(2*dw);
+
 end
 

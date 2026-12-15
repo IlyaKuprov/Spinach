@@ -1,4 +1,4 @@
-% Zero-field NMR spectroscopy - 15N pyridine. Set to reproduce
+% Small-field NMR spectroscopy - 13C formic acid. Set to reproduce
 % Fig 2 from http://dx.doi.org/10.1103/PhysRevLett.107.107601
 %
 % Calculation time: seconds

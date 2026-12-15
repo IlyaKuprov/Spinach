@@ -31,11 +31,14 @@ grumble(spin_system,R);
 long_sso_mask=false(spin_system.bas.offsets(end),1);
 tran_sso_mask=false(spin_system.bas.offsets(end),1);
 for n=1:spin_system.bas.nsubst
+
+    % Separate zero and nonzero projections in the local basis
     [L,M]=lin2lm(spin_system.bas.basis{n});
     sso_mask=spin_system.bas.tot_cord{n}==1;
     idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
     long_sso_mask(idx)=any((L>0)&(M==0),2)&sso_mask;
     tran_sso_mask(idx)=any((L>0)&(M~=0),2)&sso_mask;
+
 end
 
 % Split the relaxation superoperator

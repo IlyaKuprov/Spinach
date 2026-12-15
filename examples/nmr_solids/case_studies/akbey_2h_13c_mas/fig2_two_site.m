@@ -1,6 +1,7 @@
 % Two-site position exchange for a deuterium nucleus. The sites
-% differ in the chemical shift and the orientation of the quad-
-% rupolar tensor. Set to reproduce Figure 2 in:
+% differ in the orientation of the quad-
+% rupolar tensor; no chemical shift difference is specified.
+% Set to reproduce Figure 2 in:
 %
 %            https://doi.org/10.1016/j.jmr.2021.106974
 %
@@ -25,9 +26,9 @@ inter.coupling.matrix{2,2}=Q2;
 % Kinetics
 inter.chem.parts={1,2};
 inter.chem.reactions={struct('reactants',1,'products',2,...
-                            'matching',[1 2],'rate',1e4),...
+                             'matching',[1 2],'rate',1e4),...
                       struct('reactants',2,'products',1,...
-                            'matching',[2 1],'rate',1e4)};
+                             'matching',[2 1],'rate',1e4)};
 inter.chem.concs=[1.0 1.0];
 
 % Basis set

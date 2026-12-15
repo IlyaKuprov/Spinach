@@ -59,4 +59,3 @@ end
 %
 % Bertrand Russell
 
-

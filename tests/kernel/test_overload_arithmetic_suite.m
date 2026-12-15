@@ -153,4 +153,3 @@ result=test_close(result,'polyadic kron matrix',full(kron(polyadic({{P1}}),P2)),
 
 end
 
-

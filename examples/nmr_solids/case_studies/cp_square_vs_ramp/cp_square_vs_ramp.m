@@ -75,7 +75,7 @@ subplot(1,2,2); plot(time_axis,real([fid_a; fid_b; fid_c]));
 xlim tight; kgrid; kxlabel('time, seconds'); 
 kylabel('$S_{\rm{X}}$ expectation value on $^{15}N$'); 
 klegend({'constant ampl.','linear ramp','tangent ramp'},...
-         'Location','Best');
+        'Location','Best');
 
 end
 

@@ -31,6 +31,7 @@ grumble(ph_name);
 % Get own location
 P=mfilename('fullpath'); P=P(1:(end-9));
 
+% Select the phantom data and assign tissue properties
 switch ph_name
     
     case 'boob'

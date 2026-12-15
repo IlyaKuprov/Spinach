@@ -28,14 +28,12 @@ function [P,msz]=mn3_trimer_basis(spin_system,nstates)
 % Check consistency
 grumble(spin_system,nstates);
 
-% Isotropic exchange Hamiltonian and
-% the Zeeman operator per Tesla
+% Isotropic exchange Hamiltonian and the Zeeman operator per Tesla
 I=hamiltonian(assume(spin_system,'labframe'));
 Z=hamiltonian(assume(spin_system,'labframe','zeeman'));
 H_exch=I-Z;
 
-% Common eigenstates of the exchange Hamiltonian
-% and the total S_z from a 1 mT Zeeman term
+% Resolve total S_z in the exchange eigenbasis with a 1 mT Zeeman term
 H=full(H_exch+1e-3*Z); [V,E]=eig((H+H')/2,'vector');
 Sz=full(operator(spin_system,'Lz','E6'));
 msz=round(2*real(diag(V'*Sz*V)))/2;
@@ -43,15 +41,20 @@ msz=round(2*real(diag(V'*Sz*V)))/2;
 % Energies relative to the ground state, cm^-1
 E=hz2icm((E-min(E))/(2*pi));
 
-% Lowest state of every projection, or every
-% state within 25 cm^-1 of the ground state
+% Select the low-energy basis
 if nstates==16
+
+    % Keep the lowest state of each total S_z projection
     sel=zeros(16,1); proj=(-7.5:7.5)';
     for n=1:16
         idx=find(msz==proj(n)); [~,k]=min(E(idx)); sel(n)=idx(k);
     end
+
 else
+
+    % Keep all states within 25 cm^-1 of the ground state
     sel=find(E<25);
+
 end
 P=V(:,sel); msz=msz(sel);
 

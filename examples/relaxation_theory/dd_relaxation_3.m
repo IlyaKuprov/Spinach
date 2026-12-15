@@ -36,11 +36,11 @@ R=relaxation(spin_system);
 
 % Longitudinal relaxation rate
 rho=state(spin_system,{'Lz'},{1}); 
-rho=rho/norm(rho); R1pp=rho'*R*rho;
+rho=rho/norm(rho,2); R1pp=rho'*R*rho;
 
 %% System with a proton and a deuteron
 
-% System specification - two protons
+% System specification - a proton and a deuteron
 sys.magnet=14.1;
 sys.isotopes={'1H','2H'};
 inter.coordinates={[0.0 0.0 0.0]
@@ -65,7 +65,7 @@ R=relaxation(spin_system);
 
 % Longitudinal relaxation rate
 rho=state(spin_system,{'Lz'},{1}); 
-rho=rho/norm(rho); R1pd=rho'*R*rho;
+rho=rho/norm(rho,2); R1pd=rho'*R*rho;
 
 %% Comparison
 disp(['R1 rate ratio, Spinach: ' num2str(R1pp/R1pd)]);

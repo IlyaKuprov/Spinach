@@ -40,7 +40,7 @@ end
 function grumble(spin_system,idx)
 if (~isnumeric(idx))||(~isreal(idx))||...
    (~isscalar(idx))||(mod(idx,1)~=0)||(idx<1)
-        error('idx must be a positive integer.');
+    error('idx must be a positive integer.');
 end
 if idx>numel(spin_system.comp.isotopes)
     error('idx exceeds the number of particles in the system.');

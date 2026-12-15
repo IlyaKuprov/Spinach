@@ -55,10 +55,13 @@ end
 
 % Equal lists match by root order
 if (numel(field1)==numel(field2))&&(numel(field2)==numel(field3))
+
+    % Pair roots in field order when all three counts agree
     idx1=ord1.';
     idx2=ord2.';
     idx3=ord3.';
     return;
+
 end
 
 % Get list dimensions
@@ -72,7 +75,11 @@ match_cost(1,1,1)=0;
 
 % Dynamic programme over sorted root lists
 for a=1:(n1+1)
+
+    % Scan prefixes of the second list
     for b=1:(n2+1)
+
+        % Scan the third vertex for this pair of prefixes
         for c=1:(n3+1)
 
             % Skip the initial state
@@ -122,6 +129,8 @@ for a=1:(n1+1)
             % Match one root from each list
             if (a>1)&&(b>1)&&(c>1)&&...
                isfinite(match_cost(a-1,b-1,c-1))
+
+                % Compare the cost of extending the sheet with all three roots
                 sheet_cost=((field1(a-1)-field2(b-1))/edge12)^2+...
                            ((field2(b-1)-field3(c-1))/edge23)^2+...
                            ((field3(c-1)-field1(a-1))/edge31)^2;
@@ -133,6 +142,7 @@ for a=1:(n1+1)
                     best_cost=test_cost;
                     best_move=uint8(4);
                 end
+
             end
 
             % Store the local optimum
@@ -141,7 +151,9 @@ for a=1:(n1+1)
             prev_move(a,b,c)=best_move;
 
         end
+
     end
+
 end
 
 % Start traceback
@@ -152,19 +164,35 @@ while (a>1)||(b>1)||(c>1)
 
     % Follow the stored move
     switch prev_move(a,b,c)
+
         case 1
+
+            % Skip an unmatched root at the first vertex
             a=a-1;
+
         case 2
+
+            % Skip an unmatched root at the second vertex
             b=b-1;
+
         case 3
+
+            % Skip an unmatched root at the third vertex
             c=c-1;
+
         case 4
+
+            % Record a matched triple and shorten all three prefixes
             idx1(end+1)=ord1(a-1); %#ok<AGROW>
             idx2(end+1)=ord2(b-1); %#ok<AGROW>
             idx3(end+1)=ord3(c-1); %#ok<AGROW>
             a=a-1; b=b-1; c=c-1;
+
         otherwise
+
+            % Stop at the beginning of the path
             break;
+
     end
 
 end

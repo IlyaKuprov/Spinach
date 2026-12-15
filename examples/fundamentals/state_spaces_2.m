@@ -3,7 +3,7 @@
 % roheptane (16 spins). Different curves correspond the norms of the pro- 
 % jection of the density matrix into the subspace of one-, two-, three-,
 % etc. spin correlations. The two traces in the lower part of the figure
-% correspond to nine- and ten-spin correlations – it is clear that for
+% correspond to nine- and ten-spin correlations - it is clear that for
 % practical simulation purposes, even in the absence of relaxation, only
 % correlations of up to eight spins need to be accounted for.
 %
@@ -89,8 +89,7 @@ bas.sym_spins={{[14 15 16],[21 22 23]}};
 bas.longitudinal={{'19F'}};
 bas.projections={1};
 
-% GPU is useful here
-% sys.enable={'gpu'};
+% GPU is useful here: sys.enable={'gpu'};
 
 % Spinach housekeeping 
 spin_system=create(sys,inter); 

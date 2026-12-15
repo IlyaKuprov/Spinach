@@ -1,4 +1,4 @@
-% Cross-polarization overtone experiment. Syntax:
+% Cross-polarisation overtone experiment. Syntax:
 %
 %           spectrum=overtone_cp(spin_system,parameters,H,R,K)
 %

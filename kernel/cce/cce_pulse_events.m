@@ -1,35 +1,45 @@
 % Compile native experiment declarations into internal pulse events.
 % Syntax:
 %
-%                    events=cce_pulse_events(parameters)
-%
-% Internal service for native acquisition. Each drive structure contains
-% spins, axis, amplitude (rad/s), detuning (rad/s), and duration (seconds).
-%
-% Equal-length row amplitudes/durations describe consecutive rectangular
-% waveform slices. Optional time is the pulse start in seconds, otherwise
-% zero; a matching time row specifies explicit slice starts. A single pulse
-% may instead declare fraction in [0,1].
-%
-% A drive structure row adds independently phased, timed, and detuned pulses.
-%
-% refocusing is a cell row of physical ideal-pulse descriptors: spins, either
-% integrated Hermitian operator or axis/angle, and time or fraction.
-%
-% train contains name (xy8 or udd), count, axis, and spins.
-%
-% No raw event array, omitted operator angle, or legacy parameter spelling is
-% accepted.
+%   events=cce_pulse_events(parameters)
 %
 % Parameters:
 %
-%   parameters - scalar native experiment structure containing drive,
-%                refocusing, or train declarations in the units above
+%   parameters.drive           - structure or row of independently phased,
+%                                timed, and detuned pulses
+%
+%   parameters.drive.spins     - physical spin targets
+%
+%   parameters.drive.axis      - drive axis
+%
+%   parameters.drive.amplitude - angular frequency in rad/s
+%
+%   parameters.drive.detuning  - offset in rad/s
+%
+%   parameters.drive.duration  - pulse length in seconds; equal-length
+%                                amplitude and duration rows describe
+%                                consecutive rectangular waveform slices
+%
+%   parameters.drive.time      - optional start time in seconds (default zero)
+%                                or matching row of explicit slice starts
+%
+%   parameters.drive.fraction  - alternative placement in [0,1] for a single
+%                                pulse
+%
+%   parameters.refocusing      - cell row of ideal pulses with spins, an
+%                                integrated Hermitian operator or axis and
+%                                angle, and time or fraction
+%
+%   parameters.train           - pulse train with name ('xy8' or 'udd'), count,
+%                                axis, and spins
 %
 % Outputs:
 %
-%   events - structure row of finite and ideal pulse events with physical
-%            targets, absolute/fractional placements, and pulse parameters
+%   events - structure row of finite and ideal pulses with physical targets,
+%            absolute or fractional placements, and pulse parameters
+%
+% Note: This internal acquisition service rejects raw event arrays, omitted
+%       operator angles, and legacy parameter spellings.
 %
 % ilya.kuprov@weizmann.ac.il
 %

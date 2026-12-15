@@ -1,47 +1,65 @@
 % Bind a retained subsystem without constructing a full-bath basis.
 % Syntax:
 %
-%   [spin_system,cache]=cce_subsystem(spin_system,parameters,sites,configuration,cache)
-%
-% spin_system is cce_compile output and parameters are resolved by
-% cce_options. sites is an ordered row of physical bath IDs.
-%
-% configuration is a scalar structure; bath_ids and bath_rho specify product
-% density matrices in matching order. Omitted densities use the declared
-% mixed_product or explicit_product declaration; sampling requires an
-% explicit configuration. configuration_id, state_id and weight are optional
-% metadata.
-%
-% Explicit exterior_ids/exterior_expectations override no physical states:
-% they must agree with the corresponding configuration density matrices.
-%
-% cache=[] starts a caller-owned single-entry cache, keyed by the entire
-% spin_system, ordered sites and configuration. No process-global or
-% persistent cache exists.
-%
-% spin_system.cce carries observed-first IDs, mappings, dimensions, local
-% Pauli matrices, local bath densities, and exterior mean fields.
-% spin_system.bas.formalism is zeeman-hilb or zeeman-liouv.
-%
-% A finite cce.meanfield_radius requires observed and exterior coordinates;
-% exterior sites within that Angstrom distance of any observed spin
-% contribute. Included sites need no geometry for this state-dependent radius
-% selection.
+%   [spin_system,cache]=cce_subsystem(spin_system,parameters,sites,...
+%                                     configuration,cache)
 %
 % Parameters:
 %
-%   spin_system   - spin system returned by cce_compile
-%   parameters    - parameters resolved by cce_options
-%   sites         - ordered row of retained physical bath IDs
-%   configuration - scalar product-state and ensemble-metadata structure
-%   cache         - empty or the caller-owned cache returned by this service
+%   spin_system                         - spin system returned by cce_compile
+%
+%   parameters                          - settings resolved by cce_options
+%
+%   parameters.cce.meanfield_radius     - distance in Angstrom from any
+%                                         observed spin within which exterior
+%                                         sites contribute. A finite radius
+%                                         requires observed and exterior
+%                                         coordinates, but not the coordinates
+%                                         of included bath sites
+%
+%   sites                               - ordered row of retained physical bath
+%                                         IDs
+%
+%   configuration                       - scalar product-state structure,
+%                                         required explicitly for sampling.
+%                                         Omitted densities follow the
+%                                         mixed_product or explicit_product
+%                                         declaration
+%
+%   configuration.bath_ids              - ordered physical bath IDs
+%
+%   configuration.bath_rho              - product-state density matrices in
+%                                         bath_ids order
+%
+%   configuration.exterior_ids          - exterior sites with explicit
+%                                         expectations
+%
+%   configuration.exterior_expectations - values that must agree with the
+%                                         corresponding density matrices, not
+%                                         overrides of physical states
+%
+%   configuration.configuration_id      - optional configuration identifier
+%
+%   configuration.state_id              - optional state identifier
+%
+%   configuration.weight                - optional ensemble weight
+%
+%   cache                               - [] to start a caller-owned
+%                                         single-entry cache, or the cache
+%                                         returned by a previous call
 %
 % Outputs:
 %
-%   spin_system - the input with the retained ordering, dimensions,
-%                 product states, local operators, and exterior spin
-%                 expectations in its cce subfield
-%   cache       - updated single-entry subsystem cache and hit counters
+%   spin_system - subsystem with observed-first IDs, mappings, dimensions,
+%                 local Pauli matrices, bath densities, exterior expectations,
+%                 and mean fields in cce. The basis formalism is zeeman-hilb or
+%                 zeeman-liouv
+%
+%   cache       - updated cache with hit counters, keyed by the entire input
+%                 spin_system, ordered sites, and configuration
+%
+% Note: No full-bath basis is built. There is no persistent or process-global
+%       cache.
 %
 % ilya.kuprov@weizmann.ac.il
 %

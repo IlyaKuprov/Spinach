@@ -3,44 +3,53 @@
 %
 %   [rho0,coil,reference,meta]=cce_observation(spin_system,parameters)
 %
-% Explicit rho0 is an observed-spin density matrix; coil is an observed
-% detector matrix or cell vector.
-%
-% Otherwise preparation is 'transition' (the equal alpha/beta superposition)
-% or a structure with states and spins for cce_state; 'transverse' prepares
-% (identity+2*Lx)/2 for one spin one-half.
-%
-% detection is 'transition' (alpha*beta') or a structure with operators and
-% spins for cce_operator. Descriptor spins are physical IDs.
-%
-% A selected transition supplies the standard preparation/detection only when
-% neither an explicit override nor a descriptor is present. No polarised
-% state is guessed when no transition or preparation is given.
-%
-% receiver_phase is radians and multiplies the detected signal by
-% exp(-1i*receiver_phase). normalized is explicit logical; default false.
-%
-% reference is the actual initial detected signal before normalisation.
-% meta.normalization_divisor is reference if normalized, otherwise ones;
-% meta.initial_signal always reports the unnormalised initial detection.
-% Nothing in this service divides the state or detector by the reference.
-%
-% Projected output is a column-major bath-coherence block with a trace
-% detector; generalised output follows spin_system.bas.formalism.
-%
 % Parameters:
 %
-%   spin_system - retained subsystem returned by cce_subsystem
-%   parameters  - preparation and detection descriptors, optional observed
-%                 density rho0 and detector coil, receiver_phase in radians,
-%                 and the declared cce.approximation
+%   spin_system                  - retained subsystem returned by cce_subsystem
+%
+%   parameters.rho0              - explicit density matrix of the observed
+%                                  spins
+%
+%   parameters.coil              - observed-spin detector matrix or cell vector
+%
+%   parameters.preparation       - 'transition' for the equal alpha/beta
+%                                  superposition, 'transverse' for
+%                                  (identity+2*Lx)/2 on one spin one-half, or a
+%                                  structure with states and physical spin IDs
+%                                  in spins for cce_state
+%
+%   parameters.detection         - 'transition' for alpha*beta', or a structure
+%                                  with operators and physical spin IDs in
+%                                  spins for cce_operator
+%
+%   parameters.transition        - selected transition; supplies preparation
+%                                  and detection only in the absence of an
+%                                  explicit override or descriptor
+%
+%   parameters.receiver_phase    - phase in radians; multiplies the signal by
+%                                  exp(-1i*receiver_phase)
+%
+%   parameters.normalized        - logical normalisation flag, default false
+%
+%   parameters.cce.approximation - projected or generalised CCE
 %
 % Outputs:
 %
-%   rho0      - retained density matrix or column-major density/coherence vector
-%   coil      - matching detector matrix, vector, or cell array of detectors
-%   reference - initial detected signal, one entry per detector
-%   meta      - ordering, receiver phase, and applied normalisation reference
+%   rho0      - retained density matrix or column-major density vector in the
+%               generalised formalism specified by spin_system.bas.formalism;
+%               column-major bath coherence for projected CCE
+%
+%   coil      - matching detector matrix, vector, or cell array; trace detector
+%               for projected CCE
+%
+%   reference - unnormalised initial signal, one entry per detector
+%
+%   meta      - ordering and receiver phase. initial_signal always holds the
+%               unnormalised detection; normalization_divisor is reference when
+%               normalised and ones otherwise
+%
+% Note: No polarised state is inferred without a transition or preparation.
+%       Neither the state nor the detector is divided by the reference here.
 %
 % ilya.kuprov@weizmann.ac.il
 %

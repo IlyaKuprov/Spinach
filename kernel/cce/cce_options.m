@@ -2,49 +2,69 @@
 %
 % Syntax:
 %
-% parameters=cce_options(spin_system,parameters,pulse_sequence,assumptions)
+%   parameters=cce_options(spin_system,parameters,pulse_sequence,assumptions)
 %
 % Parameters:
 %
-%   spin_system    - create output; canonical tensors are already in rad/s
-%   parameters     - scalar structure with observed (physical spin-ID row),
-%                    and times (nonnegative increasing seconds). A transition
-%                    selector is required for projected evolution; explicit
-%                    generalised-state experiments need not supply one.
-%                    A grid name or explicit quadrature replaces orientation;
-%                    sum_up selects a weighted answer or unweighted node outputs.
-%                    Experiment controls stay at top level; approximation,
-%                    cluster selection, ensembles, and reduction live in cce.
-%   pulse_sequence - experiment function handle; its detailed preparation,
-%                    propagation, and detection checks belong to the experiment
-%   assumptions    - explicit stock assume name or cell row of arguments
+%   spin_system                  - create output with canonical tensors in
+%                                  rad/s
+%
+%   parameters                   - scalar structure; experiment controls are
+%                                  top-level fields
+%
+%   parameters.observed          - row of physical spin IDs
+%
+%   parameters.times             - increasing nonnegative times in seconds
+%
+%   parameters.transition        - required for projected evolution; optional
+%                                  for explicitly prepared generalised states
+%
+%   parameters.orientation       - crystallite orientation, replaced by grid
+%                                  for averaging
+%
+%   parameters.grid              - grid name or explicit quadrature
+%
+%   parameters.sum_up            - select a weighted answer or unweighted node
+%                                  outputs
+%
+%   parameters.cce               - approximation, cluster selection, bath
+%                                  ensemble, and reduction settings. Defaults
+%                                  are generalised evolution, retained
+%                                  couplings and observed-spin mediation, mixed
+%                                  product bath density, no mean field,
+%                                  power-counting reduction, and averaging
+%                                  completed expansions
+%
+%   parameters.cce.projection    - 'conditional' drops register-changing matrix
+%                                  elements instead of requiring invariant
+%                                  observed manifolds for closed-system Hilbert
+%                                  Hahn echoes with an energy-level transition
+%                                  and ideal midpoint pi pulse
+%
+%   parameters.cce.expansion     - periodic_segments requires fixed-order
+%                                  projected free induction, one cycle, and an
+%                                  explicit static exterior product state.
+%                                  Exterior jumps are omitted; active jumps
+%                                  with split support are rejected
+%
+%   parameters.noise.descriptors - operators, spins, and coefficient for
+%                                  noise_correlation, which validates them and
+%                                  constructs retained-cluster matrices
+%
+%   pulse_sequence               - experiment handle responsible for detailed
+%                                  preparation, propagation, and detection
+%                                  checks
+%
+%   assumptions                  - stock assume name or cell row of arguments
 %
 % Outputs:
 %
-%   parameters - resolved values, never translated old fields. A missing
-%                order is returned as [] for the context to resolve.
+%   parameters - resolved settings without translation of legacy fields. An
+%                unspecified order is returned as [] for the context to resolve
 %
-% Defaults: generalised evolution, clusters joined by retained couplings and
-% observed-spin mediation, mixed product bath density, no mean field,
-% power-counting reduction, and averaging completed expansions.
-%
-% Explicit physical populations, quadrupoles, polarisation, jump
-% directions/rates, and second-order projection are never invented.
-%
-% For closed-system Hilbert Hahn echoes with an energy-level transition and
-% ideal midpoint pi pulse, cce.projection='conditional' explicitly drops
-% register-changing matrix elements instead of requiring invariant observed
-% manifolds.
-%
-% Canonical tensors and declared pump frequencies are not converted.
-%
-% noise.descriptors contains operators, spins, and coefficient; its physical
-% validation and retained-cluster matrix construction belong to
-% noise_correlation.
-%
-% Periodic segments require fixed-order projected free induction, a single
-% cycle, and an explicit static exterior product state. Exterior jumps are
-% omitted in this approximation; active jumps with split support are refused.
+% Note: Canonical tensors and declared pump frequencies are not converted.
+%       Physical populations, quadrupoles, polarisation, jump directions and
+%       rates, and second-order projection are never inferred.
 %
 % ilya.kuprov@weizmann.ac.il
 %

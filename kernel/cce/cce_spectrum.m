@@ -1,36 +1,46 @@
 % Fourier transform of a declared stationary correlation. Syntax:
 %
-%               spectrum=cce_spectrum(times,correlation,parameters)
-%
-% Positive-time input is extended by C(-t)=conj(C(t)), and therefore asserts
-% stationarity. One-sided output requires a real even correlation and doubles
-% only nonzero frequencies. Evenness and reality are tested using
-% dimensionless residuals separately for each correlation column.
-%
-% Rectangle uses uniform dt at every sample, suitable for DFT Parseval;
-% trapezoid uses endpoint half weights. No window-power renormalisation.
-%
-% Optional spectrum.modulation is a real column on the ORIGINAL time mesh:
-% filter=|integral y(t)exp(+i*omega*t)dt|^2, in seconds squared.
+%   spectrum=cce_spectrum(times,correlation,parameters)
 %
 % Parameters:
 %
-%   times       - strictly increasing column of times in seconds
-%   correlation - time-by-observable complex correlations
-%   parameters  - structure with the following fields in spectrum:
+%   times                              - strictly increasing column of sample
+%                                        times in seconds
 %
-%       frequency_grid - angular frequencies in rad/s
-%       convention     - exp(+i*omega*t)
-%       sidedness      - two-sided or one-sided
-%       window         - none or hann
-%       time_domain    - full or positive
-%       weights        - trapezoid or rectangle
-%       stationary     - must be true for positive-time extension
+%   correlation                        - complex correlation matrix, one row
+%                                        per time and one column per observable
+%
+%   parameters.spectrum.convention     - 'exp(+i*omega*t)'
+%
+%   parameters.spectrum.frequency_grid - angular frequencies in rad/s
+%
+%   parameters.spectrum.sidedness      - 'two-sided' or 'one-sided'; the latter
+%                                        requires real even correlations and
+%                                        doubles only nonzero frequencies
+%
+%   parameters.spectrum.window         - 'none' or 'hann', without window-power
+%                                        renormalisation
+%
+%   parameters.spectrum.time_domain    - 'full' or 'positive'
+%
+%   parameters.spectrum.stationary     - must be true for positive-time
+%                                        extension by C(-t)=conj(C(t))
+%
+%   parameters.spectrum.weights        - 'rectangle' uses uniform dt at every
+%                                        sample for DFT Parseval; 'trapezoid'
+%                                        gives the endpoints half weight
+%
+%   parameters.spectrum.modulation     - optional real column y on the original
+%                                        time mesh
 %
 % Outputs:
 %
-%   spectrum - angular-frequency grid, transformed values and declared
-%              convention/quadrature metadata.
+%   spectrum - angular-frequency grid, transformed values, convention, and
+%              quadrature metadata. With modulation, filter=|integral
+%              y(t)exp(+i*omega*t)dt|^2 in seconds squared
+%
+% Note: Reality and evenness are tested with dimensionless residuals for each
+%       correlation column separately.
 %
 % See also noise_correlation.
 %

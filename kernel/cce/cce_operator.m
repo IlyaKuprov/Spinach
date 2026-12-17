@@ -1,24 +1,25 @@
 % Construct canonical spin operators on a retained cluster. Syntax:
 %
-%                 A=cce_operator(spin_system,operators,spins)
-%
-% spin_system is cce_subsystem output. operators is Lx, Ly, Lz, L+, L-
-% or E. spins is a physical-ID row, isotope label, or 'all'; a row selects
-% a sum. Cell rows of operators and spins select an ordered product of sums,
-% as in the stock operator service. E is the dimensionless unit operator.
-% Hilbert output is a sparse matrix; zeeman-liouv output is the commutation
-% superoperator for column-major density vectorisation. No hidden normalisation
-% or physical population is applied. Unsupported labels or absent IDs fail.
+%   A=cce_operator(spin_system,operators,spins)
 %
 % Parameters:
 %
 %   spin_system - retained subsystem returned by cce_subsystem
-%   operators      - character label or cell row of canonical operator labels
-%   spins          - physical-ID row, isotope label, 'all', or matching cell row
+%
+%   operators   - character label Lx, Ly, Lz, L+, L-, or E (dimensionless
+%                 identity), or a cell row of labels
+%
+%   spins       - physical-ID row selecting a sum, isotope label, 'all', or
+%                 matching cell row. Paired cell rows select an ordered product
+%                 of sums as in operator
 %
 % Outputs:
 %
-%   A - sparse Hilbert operator or column-major commutation superoperator
+%   A - sparse Hilbert operator or, for zeeman-liouv, its commutation
+%       superoperator for column-major density vectorisation
+%
+% Note: Unsupported labels and absent IDs are rejected. No normalisation or
+%       physical population is applied.
 %
 % ilya.kuprov@weizmann.ac.il
 %

@@ -1,36 +1,43 @@
 % Propagate a retained cluster using conventional or projected branch generators.
 % Syntax:
 %
-%   [answer,state_error]=cce_evolution(spin_system,L,coil,rho,timestep,nsteps,output)
-%
-% L is H+1i*R+1i*K for conventional generators, or the projected cell
-% {left,right,dissipator}. timestep is seconds; nsteps is a nonnegative integer. 'final'
-% returns the state after nsteps intervals; 'trajectory' includes t=0 in
-% its columns (Liouville/projected) or pages (Hilbert); 'observable' returns
-% a column per detector, including t=0, with Hilbert-Schmidt detection.
-% 'total' sums trajectory states, including t=0. No reference division or
-% receiver phase is applied here. Projected input/output is a column-major
-% bath-coherence vector. Conventional Hilbert states are square matrices.
-% The small retained-space implementation avoids a repeated basis build.
+%   [answer,state_error]=cce_evolution(spin_system,L,coil,rho,timestep,...
+%                                      nsteps,output)
 %
 % Parameters:
 %
 %   spin_system - retained subsystem returned by cce_subsystem
-%   L           - angular-frequency generator or projected cell
-%   coil        - detector matrix/vector or cell of detectors
-%   rho         - initial Hilbert matrix or column-major state vector
+%
+%   L           - conventional angular-frequency generator H+1i*R+1i*K or
+%                 projected cell {left,right,dissipator}
+%
+%   coil        - detector matrix, vector, or cell of detectors
+%
+%   rho         - initial square Hilbert matrix or column-major state vector;
+%                 projected states are bath-coherence vectors
+%
 %   timestep    - finite time step in seconds
+%
 %   nsteps      - nonnegative integer number of intervals
-%   output      - 'final', 'trajectory', 'observable', or 'total'
+%
+%   output      - 'final' for the last state, 'trajectory' for all states,
+%                 'observable' for Hilbert-Schmidt detection, or 'total' for
+%                 the sum of trajectory states
 %
 % Outputs:
 %
-%   answer - propagated states or detector values in the layout above
+%   answer      - state after nsteps intervals, trajectory in columns
+%                 (Liouville or projected) or pages (Hilbert), one column per
+%                 detector, or summed state. Trajectories, observables, and
+%                 sums include t=0
 %
-%   state_error - optional column of absolute Frobenius-norm propagation
-%                 estimates for the evaluated states (one for 'final').
-%                 These measure floating-point propagation only, before
-%                 detection or summation; they are not rigorous bounds.
+%   state_error - optional column of absolute Frobenius-norm estimates, one per
+%                 evaluated state (one for 'final'). These estimate
+%                 floating-point propagation error before detection or
+%                 summation, not rigorous bounds
+%
+% Note: The retained-space calculation avoids rebuilding the basis and applies
+%       neither reference division nor receiver phase.
 %
 % ilya.kuprov@weizmann.ac.il
 %

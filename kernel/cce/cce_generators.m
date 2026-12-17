@@ -3,42 +3,53 @@
 %
 %   [H,R,K,spin_system,cache]=cce_generators(spin_system,parameters,cache)
 %
-% spin_system is cce_subsystem output; parameters is a resolved native
-% experiment structure. Conventional generators obey L=H+1i*R+1i*K and
-% exp(-1i*L*t). R is the GKSL dissipator in s^-1; K is zero. Dissipation
-% requires zeeman-liouv, except for projected branches. A projected
-% dissipator acts on an alpha/beta coherence block, not a density. Its
-% swapped branch is S*conj(R)*S', where S transposes the bath indices.
-% parameters.bath_jumps uses support, operator, and rate; supported spin
-% descriptors are L+, L-, Lx, Ly, and Lz, or explicit ordered matrices.
-% Zero-rate jumps are omitted before closure checks; active split supports
-% and exterior jumps driving a frozen mean field are refused, except that
-% periodic_segments explicitly freezes the exterior and omits exterior jumps.
-% Projected H is the cell pair {left,right} of branch Hamiltonians, R is
-% the dissipator acting on column-vectorised bath coherence, and K is [].
-% cce_evolution takes them as {left,right,R}. A refocusing pulse swaps
-% the two branches and reverses the projected dissipator.
-% Conditional midpoint Hahn projection omits the isolated register terms:
-% their two scalar phases cancel exactly between equal swapped intervals.
-% parameters.cce.backend selects auto/direct/stock. The returned spin
-% system carries the generator data in its cce subfield: roundoff_bound,
-% backend, and operators, with projection_leakage and hamiltonian_norm for
-% projected generators. Master-equation cce.generator retains the physical
-% Hamiltonians, spin operators, and included jump pairs for completed
-% raw-task evidence.
-% cache is [] or the separate exact generator cache returned here.
-%
 % Parameters:
 %
-%   spin_system - retained subsystem returned by cce_subsystem
-%   parameters  - resolved native experiment and numerical options
-%   cache       - [] or the exact generator cache returned previously
+%   spin_system            - retained subsystem returned by cce_subsystem
+%
+%   parameters             - resolved native experiment settings
+%
+%   parameters.bath_jumps  - jumps specified by support, operator, and rate.
+%                            Operators are L+, L-, Lx, Ly, Lz, or explicit
+%                            matrices in support order
+%
+%   parameters.cce.backend - 'auto', 'direct', or 'stock'
+%
+%   cache                  - [] or the exact generator cache returned
+%                            previously
 %
 % Outputs:
 %
-%   H,R,K       - retained generators, or the projected branch pair in H
-%   spin_system - retained subsystem with the generator data in cce
+%   H           - retained Hamiltonian in rad/s or the projected pair
+%                 {left,right}
+%
+%   R           - GKSL dissipator in s^-1; for projected branches it acts on
+%                 column-vectorised bath coherence, not a density
+%
+%   K           - zero for conventional generators, [] for projected branches
+%
+%   spin_system - retained subsystem with roundoff_bound, backend, and
+%                 operators in cce, plus projection_leakage and
+%                 hamiltonian_norm for projected generators. For master
+%                 equations cce.generator retains the physical Hamiltonians,
+%                 spin operators, and included jump pairs for completed raw
+%                 tasks
+%
 %   cache       - exact-input generator cache with hit and miss counts
+%
+% Note: Conventional propagation uses L=H+1i*R+1i*K and exp(-1i*L*t).
+%       Dissipation requires zeeman-liouv except for projected branches.
+%
+% Note: Zero-rate jumps are omitted before closure checks. Active jumps with
+%       split support and exterior jumps driving a frozen mean field are
+%       rejected. The periodic_segments approximation freezes the exterior and
+%       omits exterior jumps.
+%
+% Note: For projected propagation cce_evolution takes {left,right,R}.
+%       Refocusing swaps the branches and replaces R by S*conj(R)*S', where S
+%       transposes the bath indices. Conditional midpoint Hahn projection
+%       omits isolated register terms because their scalar phases cancel over
+%       equal swapped intervals.
 %
 % ilya.kuprov@weizmann.ac.il
 %

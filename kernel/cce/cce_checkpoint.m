@@ -1,27 +1,26 @@
 % Read, write, or validate a versioned CCE task checkpoint. Syntax:
 %
-%                  state=cce_checkpoint(filename,action,state)
-%
-% filename is a MAT file; action is 'read', 'write', or 'validate'. The
-% state contains version=1, identity (model/parameter/cluster/schedule/
-% sample hashes), payload, task_ids, completed, records, and checksum.
-% Read requires the expected identity and task_ids in state.
-% Native payloads retain noise moments, uncertainty, and validity masks
-% without reduction.
-% Validation checks the full schema and checksum without modifying the file. Write
-% closes a same-directory temporary before atomic POSIX replacement;
-% an existing file with different identity is never overwritten.
+%   state=cce_checkpoint(filename,action,state)
 %
 % Parameters:
 %
-%   filename - MAT checkpoint path.
-%   action - read, write, or validate.
-%   state - version 1 identity, payload, task_ids, completed, records, and
-%           checksum; for reading, expected identity and task_ids.
+%   filename - MAT checkpoint path
+%
+%   action   - 'read', 'write', or 'validate'
+%
+%   state    - version 1 checkpoint with identity (model, parameter, cluster,
+%              schedule, and sample hashes), payload, task_ids, completed,
+%              records, and checksum. Reading requires the expected identity
+%              and task_ids
 %
 % Outputs:
 %
-%   state - validated/read/written checkpoint state.
+%   state - checkpoint read, written, or validated. Native payloads retain
+%           unreduced noise moments, uncertainty, and validity masks
+%
+% Note: Validation checks the full schema and checksum without altering the
+%       file. Writing closes a temporary file in the same directory before
+%       atomic POSIX replacement. A different identity is never overwritten.
 %
 % See also cce_schedule.
 %

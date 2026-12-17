@@ -2,32 +2,48 @@
 %
 % Syntax:
 %
-%     [transition,meta]=cce_transition(spin_system,parameters,assumptions)
+%   [transition,meta]=cce_transition(spin_system,parameters,assumptions)
 %
 % Parameters:
 %
-%   spin_system - canonical create output or a compiled cce_model; tensors
-%                 already use rad/s
-%   parameters  - observed is a row of physical spin IDs; transition.spins
-%                 is the same ordered row. Choose exactly one selector:
-%                 ms is n-observed-by-2, levels is a 1-by-2 row of distinct
-%                 ascending-energy indices, or alpha/beta are explicit
-%                 orthonormal columns in descending-m product ordering.
-%                 orientation is a 1-by-3 Euler-angle row in radians
-%                 (the zero-angle frame is used when it is absent).
-%   assumptions - stock assume name or cell row of assume arguments
+%   spin_system                  - canonical create output or compiled
+%                                  cce_model with tensors in rad/s
+%
+%   parameters.observed          - row of physical spin IDs
+%
+%   parameters.transition.spins  - same ordered row as parameters.observed
+%
+%   parameters.transition        - transition specified by exactly one of ms,
+%                                  levels, or the pair alpha and beta
+%
+%   parameters.transition.ms     - two columns of magnetic quantum numbers, one
+%                                  row per observed spin
+%
+%   parameters.transition.levels - 1-by-2 row of distinct indices in ascending
+%                                  energy order
+%
+%   parameters.transition.alpha  - first normalised column in descending-m
+%                                  product order
+%
+%   parameters.transition.beta   - second normalised column orthogonal to alpha
+%                                  in the same ordering
+%
+%   parameters.orientation       - 1-by-3 Euler-angle row in radians, default
+%                                  zero angles
+%
+%   assumptions                  - stock assume name or cell row of arguments
 %
 % Outputs:
 %
-%   transition  - ordered alpha/beta columns; spins preserves physical IDs
-%   meta        - selector, ordering, energies, signed gap, and nearest gaps
-%                 in rad/s, eigenstate residuals, and the selected frame
+%   transition - ordered alpha and beta columns with physical IDs in spins
 %
-% Only the observed subsystem is diagonalised. Energy-index selection is
-% rejected when either state belongs to an unresolved degenerate manifold;
-% explicit orthonormal alpha/beta states then specify the physical choice.
-% Non-eigenstate selectors have NaN nearest gaps and explicit residuals.
-% No optical population or nuclear polarisation is prepared here.
+%   meta       - selector, ordering, energies, signed gap and nearest gaps in
+%                rad/s, eigenstate residuals, and frame. Non-eigenstates have
+%                NaN nearest gaps and explicit residuals
+%
+% Note: Only the observed subsystem is diagonalised. An unresolved degenerate
+%       manifold requires explicit orthonormal states rather than energy
+%       indices. No optical population or nuclear polarisation is prepared.
 %
 % ilya.kuprov@weizmann.ac.il
 %

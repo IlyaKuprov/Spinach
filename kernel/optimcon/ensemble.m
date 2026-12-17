@@ -67,6 +67,11 @@ control.catalog=control.catalog(order,:);
 control.ens_weights=weights(order);
 control.worker_cases=mat2cell(1:numel(order),1,cellfun(@numel,cases))';
 
+% Pack cooperative impurity targets in the same order as the active rows
+if isfield(control,'case_targets')
+    control.case_targets=control.case_targets(order);
+end
+
 % Send only distortion rows used by the active cases, retaining stage and case order
 used=false(size(control.distortion,1),1);
 used(control.catalog(:,6))=true;

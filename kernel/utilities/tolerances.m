@@ -378,19 +378,20 @@ else
 end
 
 % Fundamental constants
-spin_system.tols.hbar=6.62607015e-34/(2*pi); % J*s, exact number
+constants=spin_constants();
+spin_system.tols.hbar=constants.hbar;
 report(spin_system,[pad('Planck constant (hbar)',65) ...
                     pad(num2str(spin_system.tols.hbar,'%0.8e'),20)]);
-spin_system.tols.kbol=1.380649e-23;          % J*K^{-1}, exact number 
+spin_system.tols.kbol=constants.kbol;
 report(spin_system,[pad('Boltzmann constant (k)',65) ...
                     pad(num2str(spin_system.tols.kbol,'%0.8e'),20)]);
-spin_system.tols.freeg=2.00231930436092;     % CODATA 2022
+spin_system.tols.freeg=constants.freeg;
 report(spin_system,[pad('Free electron g-factor',65) ...
                     pad(num2str(spin_system.tols.freeg,'%0.8e'),20)]);
-spin_system.tols.mu0=1.25663706127e-6;       % N A^{-2}, CODATA 2022
+spin_system.tols.mu0=constants.mu0;
 report(spin_system,[pad('Vacuum permeability',65) ...
                     pad(num2str(spin_system.tols.mu0,'%0.8e'),20)]);
-spin_system.tols.muB=9.2740100657e-24;       % J T^-1, CODATA 2022
+spin_system.tols.muB=constants.muB;
 report(spin_system,[pad('Bohr magneton',65) ...
                     pad(num2str(spin_system.tols.muB,'%0.8e'),20)]);
 

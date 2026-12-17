@@ -1,30 +1,45 @@
 % Explicit-window decay diagnostics without an automatic T1 claim. Syntax:
 %
-%                    analysis=cce_analyse(result,parameters)
-%
-% result contains times, value, and valid. Omitting parameters.analysis skips
-% fitting; if supplied, it must contain fit. When true, require observable
-% (column), envelope='magnitude'
-% or 'real', model='exponential' or 'stretched_exponential', interval=[a b]
-% in seconds, weights (one positive inverse-variance weight per time),
-% confidence='none' or 'linearized', and confidence_level in (0,1).
-% Model A*exp(-(t/T)^beta) has no offset. Fits use weighted least squares
-% in the declared envelope, not its logarithm; confidence intervals use
-% local Jacobian Gaussian errors and are not a CCE convergence claim.
-% Invalid or nondecaying/oscillatory fitting windows are refused with
-% warnings in the returned structure, never silently deleted or clipped.
+%   analysis=cce_analyse(result,parameters)
 %
 % Parameters:
 %
-%   result - times, value, and valid.
-%   parameters.analysis - optional; fit is required when present. When enabled: observable
-%                         column, envelope, model, interval in seconds, positive weights,
-%                         confidence and confidence_level.
+%   result                               - time samples, values, and masks in
+%                                          times, value, and valid
+%
+%   parameters.analysis                  - optional fit settings; omit to skip
+%                                          fitting
+%
+%   parameters.analysis.fit              - required when analysis is present;
+%                                          true requires all fields below
+%
+%   parameters.analysis.observable       - observable column
+%
+%   parameters.analysis.envelope         - 'magnitude' or 'real'
+%
+%   parameters.analysis.model            - 'exponential' or
+%                                          'stretched_exponential'
+%
+%   parameters.analysis.interval         - fitting interval [a b] in seconds
+%
+%   parameters.analysis.weights          - one positive inverse-variance weight
+%                                          per time
+%
+%   parameters.analysis.confidence       - 'none' or 'linearized'
+%
+%   parameters.analysis.confidence_level - confidence level in (0,1)
 %
 % Outputs:
 %
-%   analysis - retained data/masks, status, warnings, and fit
-%              parameters/diagnostics.
+%   analysis - retained data and masks, status, warnings, fitted parameters,
+%              and diagnostics
+%
+% Note: Weighted least squares fits A*exp(-(t/T)^beta) without an offset to
+%       the declared envelope, not its logarithm. Local Jacobian Gaussian
+%       intervals do not measure CCE convergence.
+%
+% Note: Invalid, nondecaying, or oscillatory windows produce warnings instead
+%       of silent deletion or clipping.
 %
 % See also cce_diagnostics.
 %

@@ -25,6 +25,12 @@
 % hades_check maps give an integer training label and a logical monitor
 % selection per catalogue row, respectively; zero labels never train.
 %
+%                    Optional control.gamma_groups is a row with one positive
+%                    integer label per drift. For otherwise identical cases,
+%                    complex overlaps with the same label are averaged before
+%                    squaring. Requires terminal square fidelity, LBFGS or
+%                    RBFGS, and no trajectory penalty.
+%
 % Outputs:
 %
 %     spin_system  - updated Spinach data structure
@@ -763,7 +769,7 @@ if isfield(control,'amplitudes')
     % Store the profile (validated in grape_phase)
     spin_system.control.amplitudes=control.amplitudes;
     control=rmfield(control,'amplitudes');
- 
+
 end
 
 % Store the optional quadrature weights in drift order
@@ -1490,6 +1496,28 @@ if isfield(control,'parameters')
     report(spin_system,'control.parameters received without parsing.');
 end
 
+% Consume physical gamma-group identifiers before checking for extra fields
+if isfield(control,'gamma_groups')
+
+    % Grouping requires terminal squared overlap and first derivatives
+    if ~strcmp(spin_system.control.fidelity,'square')||...
+       ~ismember(spin_system.control.method,{'lbfgs','rbfgs'})||...
+       ~strcmp(spin_system.control.fid_type,'terminal')
+        error('gamma_groups requires terminal square fidelity and a first-derivative method.');
+    end
+
+    % Exclude trajectory penalties from the grouped objective
+    if ~isempty(spin_system.control.traj_pen)
+        error('Spinach:optimcon:gammaTrajectoryPenalty',...
+              'gamma_groups does not support trajectory penalties.');
+    end
+
+    % Number the distinct drift labels consecutively
+    [~,~,spin_system.control.gamma_groups]=unique(control.gamma_groups);
+    control=rmfield(control,'gamma_groups');
+
+end
+
 % Build the ensemble case catalog
 [spin_system.control.catalog,...
  spin_system.control.ens_sizes,...
@@ -1590,6 +1618,13 @@ if ~isempty(unparsed)
         report(spin_system,['ERROR: unrecognised or mismatched option - ' unparsed{n}]);
     end
     error('there are problems with the control structure.');
+end
+
+% Index each retained row by gamma group and all non-drift coordinates
+if isfield(spin_system.control,'gamma_groups')
+    group_catalogue=spin_system.control.catalog;
+    group_catalogue(:,2)=spin_system.control.gamma_groups(group_catalogue(:,2));
+    [~,~,spin_system.control.gamma_groups]=unique(group_catalogue,'rows');
 end
 
 % Report the weighted full-ensemble size
@@ -1745,7 +1780,8 @@ if isfield(control,'gate_targets')
         error('control.fidelity must be square for gate targets.');
     end
     forbidden={'rho_init','rho_targ','phase_cycle','keyholes','traj_pen',...
-               'traj_opts','prefix','suffix','steady','fid_type','plotting'};
+               'traj_opts','prefix','suffix','steady','fid_type','plotting',...
+               'gamma_groups'};
     for k=1:numel(forbidden)
         if isfield(control,forbidden{k})
             error('control.%s cannot be used with control.gate_targets.',...
@@ -1802,6 +1838,15 @@ if isfield(control,'drift_weights')
         error('Spinach:optimcon:badDriftWeights',...
               ['control.drift_weights must be a column of finite '...
                'non-negative real weights, one per drift.']);
+    end
+end
+if isfield(control,'gamma_groups')&&isfield(control,'drifts')
+    groups=control.gamma_groups;
+    if (~isnumeric(groups))||(~isreal(groups))||(~isrow(groups))||...
+       (numel(groups)~=numel(control.drifts))||any(~isfinite(groups))||...
+       any(groups<1)||any(mod(groups,1)~=0)
+        error(['control.gamma_groups must be a row of positive integer '...
+               'labels, one per drift.']);
     end
 end
 for name={'ens_weights','hades_groups','hades_check'}

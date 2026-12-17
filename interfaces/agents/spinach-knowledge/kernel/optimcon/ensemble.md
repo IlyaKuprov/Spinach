@@ -6,7 +6,7 @@
 
 ## Purpose and objective
 
-Evaluates the GRAPE figure of merit for every selected case in the ensemble catalog, distributes cases across the workers, and reduces their outputs on the client. Each case is passed the configured `control.fidelity` method. The returned fidelity is the weighted mean of the raw per-case fidelities in catalog order; requested gradients and Hessians use the same weights and total mass. The gradient has the waveform shape and the Hessian is a square matrix with one row and column per waveform sample.
+Evaluates the GRAPE figure of merit for every selected case in the ensemble catalog, distributes cases across the workers, and reduces their outputs on the client. In ungrouped mode, each case is passed the configured `control.fidelity` method. The returned fidelity is the weighted mean of the raw per-case fidelities in catalog order; requested gradients and Hessians use the same weights and total mass. The gradient has the waveform shape and the Hessian is a square matrix with one row and column per waveform sample.
 
 The cases are defined by the catalog built in `optimcon.m`: state-target pairs, drift generators, power levels, resonance-offset combinations, phase-cycle rows and distortion functions. Per-case transformations and the chain rule for distortions are handled by `ens_block.m`.
 
@@ -25,5 +25,7 @@ At setup, workers receive the full catalogue, distortion table and sampling maps
 - `fidelity`: scalar mean figure of merit over catalog cases.
 - `gradient`: mean fidelity derivative with respect to waveform samples, with the same dimensions as `waveform`, returned when requested.
 - `hessian`: mean fidelity Hessian with dimensions `numel(waveform) x numel(waveform)`, returned when requested and supported.
+
+For terminal squared overlap, `optimcon` accepts a row of positive integer drift labels in `control.gamma_groups`. Within each label, only cases that match on all non-drift catalogue coordinates interfere. Grouped objectives support first-derivative methods, not Hessians or trajectory penalties. Cooperative impurity gradients still use linear auxiliary overlaps. Individual squared overlaps are computed only for diagnostic plots; the group sums always use the complex amplitudes.
 
 For gate control, fidelity is the weighted mean of the squared normalised trace overlaps, not the square of a mean trace. The trajectory structures carry no density trajectory; no gate Hessian is returned.

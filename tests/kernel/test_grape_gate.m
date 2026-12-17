@@ -150,6 +150,20 @@ for n=1:numel(options)
 
 end
 
+% Gate scores are already squared before the ensemble reduction
+active=control;
+active.gamma_groups=ones(1,numel(control.drifts));
+refused=false;
+try
+    optimcon(spin_system,active);
+catch err
+    refused=contains(err.message,'control.gamma_groups cannot be used');
+end
+
+% Confirm that gate scores are not squared twice
+result=test_true(result,'reject grouped gates',refused,...
+                 'Gate targets cannot use coherent state grouping.');
+
 % Reject an explicit state fidelity that would otherwise be ignored
 control.fidelity='real';
 

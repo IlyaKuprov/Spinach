@@ -191,6 +191,10 @@ together. `gridfree` takes the same three but no grid, `doublerot` handles DOR.
 Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
 `pdsd_simple.m`.
+Use `sr26_relay.m` for signed direct versus relayed transfer under SR26 and S3.
+It calls `singlerot` with `relay_echo`: specify a finite, non-zero MAS rate
+and a rotor-synchronised recoupling block for the two arms on either side
+of the total double-quantum filter.
 Use `examples/nmr_solids/tsar_matching.m` for signed terminal PAIN-CP,
 PAR, and PSPAR matching maps over independent heavy-spin and proton RF
 amplitudes. Pass `@tsar` to `singlerot` in `zeeman-hilb` and set

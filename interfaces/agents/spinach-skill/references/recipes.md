@@ -190,6 +190,13 @@ Lebedev grid; rank and grid are both convergence parameters and must be raised
 together. `gridfree` takes the same three but no grid, `doublerot` handles DOR.
 Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
+`pdsd_simple.m`.
+Use `examples/nmr_solids/tsar_matching.m` for signed terminal PAIN-CP,
+PAR, and PSPAR matching maps over independent heavy-spin and proton RF
+amplitudes. Pass `@tsar` to `singlerot` in `zeeman-hilb` and set
+`parameters.ticks` to the number of propagation ticks per rotor period.
+The direct-only and proton-mediated PAIN-CP panels isolate
+different dipolar links; their signals do not add up to the full map.
 `pdsd_simple.m`. For TEDOR, `tedor_filter.m` demonstrates the ZF element
 mask and signed receiver cycle as distinct selections. The `tedor` callback
 also supports direct heteronuclear acquisition with one FID column per

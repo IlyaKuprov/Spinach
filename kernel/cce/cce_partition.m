@@ -1,23 +1,45 @@
 % Deterministic physical-spin partitions and bounded exact-patch adaptation.
 % Syntax:
 %
-%                  partition=cce_partition(spin_system,graph,parameters,pulse_sequence)
+%   partition=cce_partition(spin_system,graph,parameters,pulse_sequence)
 %
 % Parameters:
 %
-%   spin_system, graph - compiled spin system and bath connectivity.
-%   parameters.cce.partition - native user/coupling/spatial/adaptive policy
-%   (maximum group Hilbert dimension). Spatial mode also requires
-%   group_count and max_rounds. Adaptive mode or optional adaptive=true requires patches,
-%   patch_atol, patch_rtol, pilot_configs, heldout_configs, max_rounds,
-%   and max_probes. Explicit groups, expansion, and order are CCE options,
-%   not partition fields.
-%   pulse_sequence - experiment function handle passed to cce_evaluate
+%   spin_system                            - compiled spin system
+%
+%   graph                                  - physical bath connectivity
+%
+%   parameters.cce.groups                  - explicit groups for a user
+%                                            partition
+%
+%   parameters.cce.expansion               - cluster expansion policy
+%
+%   parameters.cce.order                   - expansion order
+%
+%   parameters.cce.partition.mode          - 'user', 'coupling', 'spatial', or
+%                                            'adaptive'
+%
+%   parameters.cce.partition.max_dimension - maximum group Hilbert dimension
+%
+%   parameters.cce.partition.group_count   - number of spatial groups
+%
+%   parameters.cce.partition.max_rounds    - round limit for spatial or
+%                                            adaptive partitioning
+%
+%   parameters.cce.partition.adaptive      - optional flag enabling adaptation.
+%                                            This flag or adaptive mode
+%                                            requires patches, patch_atol,
+%                                            patch_rtol, pilot_configs,
+%                                            heldout_configs, max_rounds, and
+%                                            max_probes
+%
+%   pulse_sequence                         - experiment handle passed to
+%                                            cce_evaluate
 %
 % Outputs:
 %
-%   partition - frozen groups of physical IDs, group dimensions, completion
-%               flag, partition mode, and pilot/validation diagnostics.
+%   partition - frozen groups of physical IDs, dimensions, completion flag,
+%               mode, and pilot and validation diagnostics
 %
 % See also cce_clusters, cce_graph.
 % Reference: https://doi.org/10.1103/PhysRevB.110.L220302

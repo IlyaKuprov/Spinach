@@ -75,6 +75,7 @@
       "kernel/contexts/imaging.m",
       "kernel/utilities/g2fplanck.m",
       "kernel/utilities/v2fplanck.m",
+      "kernel/utilities/ddf_hamiltonian.m",
       "kernel/contexts/meshflow.m",
       "kernel/kinetics/flow_gen.m",
       "experiments/imaging/spin_echo.m",
@@ -83,6 +84,7 @@
     "contracts": [
       "Both contexts call sequence(spin_system,parameters,H,R,K,G,F). For Cartesian imaging the product order is Z x Y x X x Spin: a spatial phantom is flattened columnwise, with spin indices varying fastest in the product. A relaxation phantom weights a spin operator; state and coil phantoms weight spin vectors.",
       "In imaging, G contains linear gradient operators per T/m; F already has the generator convention used in H+F+1i*R+1i*K. g2fplanck builds G, while v2fplanck builds F from the velocity and diffusion fields. The Fourier/polyadic transport representation is action-only.",
+      "For distant dipolar feedback, create retains the signed per-site material densities from inter.magnetisation. The imaging context prepares the field law once and passes H(time,rho) in the ordinary Hamiltonian slot. CRAZED and MAXCRAZED sequences schedule controls and sample the receiver; examples supply material parameters, voxel geometry, and acquisition settings.",
       "meshflow takes its geometry from spin_system.mesh, its local H/R/K terms from phantom/operator pairs, and transport from flow_gen on Voronoi cells. G is a placeholder, not the Cartesian gradient array; simple_flow ignores it."
     ],
     "change_guidance": [

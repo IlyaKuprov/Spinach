@@ -1,0 +1,7 @@
+# Grouped distant-dipolar imaging
+
+Use `imaging(spin_system,@ddf_sequence,parameters)` when finite gradients, RF, diffusion, and feedback must act together. Each waveform row has one duration, one laboratory gradient vector and complex nutation frequencies for each spin site (real X, imaginary Y). Receiver samples follow selected rows; a zero-duration row can record the initial state. The numeric imaging gradient ramps are rescaled to the cell centres, spaced by `dims./npts`. Set the gradient vector directly, without `grad_angles`.
+
+Waveform columns follow the isotope-list order. To pulse several sites together give them the same RF amplitudes. `inter.magnetisation` is signed source density in A/m per site, while `parameters.frames` specifies which sites share transverse fields. The longitudinal field acts across all frames. The context uses the local reference state to convert projected moments to physical units. A passive site has zero source density and a normal response to the field. To select a linear control without changing the sample use `parameters.needs={}`.
+
+For different molecular mobilities use separate chemical substance blocks and a row of diffusivities in `parameters.diff` with the face-flux discretisation. The sequence uses the context's `F` once; both the longitudinal and transverse parts of each substance diffuse. For bare instantaneous gradient areas on a one-axis grating, use `@crazed_ddf`.

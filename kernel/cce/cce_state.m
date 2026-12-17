@@ -1,28 +1,28 @@
 % Construct a state in the declared retained-cluster representation. Syntax:
 %
-%                  rho=cce_state(spin_system,states,spins)
-%
-% Character descriptors and cell rows of character descriptors follow
-% cce_operator, with conventional unnormalised spin-density operators.
-% Explicit physical states use a cell row of local density matrices or
-% population vectors, and a matching numeric physical-ID row. Every retained
-% spin must occur exactly once: no unspecified population is invented.
-% Population vectors follow descending magnetic quantum number. Matrices
-% must be positive, Hermitian, and trace one. Their tensor-product order is
-% always spin_system.cce.ids, not the input descriptor order.
-% Output is a sparse Hilbert density matrix or its column-major Liouville
-% vector. No full-bath state is built, and physical states are not rescaled.
+%   rho=cce_state(spin_system,states,spins)
 %
 % Parameters:
 %
 %   spin_system - retained subsystem returned by cce_subsystem
-%   states      - operator descriptors or a cell row of local physical
-%                 density matrices/population vectors
-%   spins       - matching operator selections or a physical-ID row
+%
+%   states      - character descriptor or cell row of descriptors for
+%                 conventional unnormalised operators as in cce_operator. For
+%                 physical states use a cell row of positive Hermitian
+%                 unit-trace density matrices or population vectors in
+%                 descending magnetic quantum number order
+%
+%   spins       - matching operator selections or a row of physical IDs. For
+%                 physical states every retained spin must occur exactly once;
+%                 no population is inferred
 %
 % Outputs:
 %
-%   rho - sparse retained density matrix or column-major Liouville vector
+%   rho - sparse Hilbert density matrix or column-major Liouville vector in
+%         spin_system.cce.ids tensor-product order, independent of descriptor
+%         order
+%
+% Note: Physical states are not rescaled. No full-bath state is constructed.
 %
 % ilya.kuprov@weizmann.ac.il
 %

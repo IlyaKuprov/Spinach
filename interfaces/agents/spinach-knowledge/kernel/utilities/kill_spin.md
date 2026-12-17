@@ -19,3 +19,5 @@ Connectivity, permutation-symmetry settings, and Hamiltonian assumptions are dis
 Source: [kernel/utilities/kill_spin.m](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/kill_spin.m). [Wiki](https://spindynamics.org/wiki/index.php?title=kill_spin.m).
 
 Removing spins drops flux rates touching them and renumbers the surviving source and destination keys, including surviving diagonal rates. The flux type and activation theory are unchanged. The same directed-key restriction applies to SRFK depths and both Weizmann rate lists.
+
+If a material declares distant dipolar source densities, particle removal subsets those densities in the same order as the surviving isotopes.

@@ -1,30 +1,33 @@
 % Compile canonical tensors and metadata for native cluster expansion.
 % Syntax:
 %
-%     spin_system=cce_compile(spin_system,parameters,assumptions)
-%
-% spin_system is create output; parameters obeys cce_options. Tensors
-% remain in rad/s and coordinates in Angstrom. No full-bath basis is built.
-% Numerical tolerances are read from spin_system.tols.
-% Observed and bath IDs retain the caller's order; groups retain physical IDs.
-% Jump operators in parameters.bath_jumps select zeeman-liouv; otherwise the
-% formalism of an existing spin_system.bas is kept, and zeeman-hilb is used
-% when there is none. Stale full-system basis arrays are removed. Local
-% representations are complete, not restricted bases. The compiled data is
-% stored in the cce subfield of the returned spin system.
+%   spin_system=cce_compile(spin_system,parameters,assumptions)
 %
 % Parameters:
 %
-%   spin_system - physical system returned by create
-%   parameters  - native CCE options with resolved numerical tolerances,
-%                 memory budget, and orientation in radians
-%   assumptions - stock interaction assumption string or argument cell
+%   spin_system           - create output with numerical tolerances in tols
+%
+%   parameters            - native settings from cce_options including resolved
+%                           tolerances, memory budget, and orientation in
+%                           radians
+%
+%   parameters.bath_jumps - jump operators selecting zeeman-liouv; otherwise
+%                           the existing basis formalism is kept, or
+%                           zeeman-hilb used if absent
+%
+%   assumptions           - stock interaction assumption string or cell of
+%                           arguments
 %
 % Outputs:
 %
-%   spin_system - the input with the requested assumptions applied and a cce
-%                 subfield holding canonical angular-frequency tensors,
-%                 coordinates in Angstrom, and retained approximation data
+%   spin_system - system with assumptions applied and stale basis arrays
+%                 removed. The cce subfield holds canonical tensors in rad/s,
+%                 coordinates in Angstrom, and retained approximation data.
+%                 Observed and bath IDs keep caller order; groups use physical
+%                 IDs
+%
+% Note: Local representations are complete, not restricted bases. No full-bath
+%       basis is constructed.
 %
 % ilya.kuprov@weizmann.ac.il
 %

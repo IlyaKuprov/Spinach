@@ -1,37 +1,54 @@
 % Compile cluster families of physical bath groups. Syntax:
 %
-%             clusters=cce_clusters(spin_system,graph,parameters)
-%
-% spin_system is returned by cce_compile; parameters supplies the observed and bath spins.
-% graph is cce_graph output. parameters.cce.order counts groups, not sites;
-% groups is an optional cell partition of graph.bath_ids (default single
-% sites). Non-singleton group construction belongs to cce_partition.
-% clusters optionally supplies sorted group-ID rows instead of graph
-% generation; cluster_cap is Inf or a per-order nonnegative integer row.
-% Connected families grow by graph frontiers, never a bath powerset.
-%
-% Output is sorted by (order,group IDs); proper_subsets are array indices,
-% mobius_power is signed int64, dimension includes the observed-spin system,
-% and bath_dimension excludes it. Empty-cluster raw data are separate.
-% All nonempty subsets are retained, including disconnected subsets, except
-% periodic_segments, which keeps only connected segments of one cycle.
-% selected_counts, actual_counts, and cap_overrun report closure costs;
-% family_id is the exact canonical family string, not a collision-prone
-% numeric hash. config_id=0 denotes the shared unconditioned spin_config.
+%   clusters=cce_clusters(spin_system,graph,parameters)
 %
 % Parameters:
 %
-%   spin_system, graph - compiled spin system and physical connectivity.
-%   parameters - order, optional groups (default singleton sites), explicit
-%                group-ID clusters, and cluster_cap (default Inf); frozen partition groups
-%                are passed in by the driver.
+%   spin_system                - compiled spin system returned by cce_compile
+%
+%   graph                      - connectivity returned by cce_graph
+%
+%   parameters.observed        - physical IDs of observed spins
+%
+%   parameters.cce.bath_spins  - physical bath spin IDs
+%
+%   parameters.cce.order       - expansion order in groups, not sites
+%
+%   parameters.cce.groups      - optional cell partition of graph.bath_ids,
+%                                default singleton sites. The driver supplies
+%                                frozen non-singleton groups from cce_partition
+%
+%   parameters.cce.clusters    - optional sorted group-ID rows instead of graph
+%                                generation
+%
+%   parameters.cce.cluster_cap - Inf (default) or a row of nonnegative integer
+%                                caps by order
+%
+%   parameters.cce.expansion   - periodic_segments retains only connected
+%                                segments of one cycle; otherwise all nonempty
+%                                subsets are retained, even disconnected ones
 %
 % Outputs:
 %
-%   clusters - ordered records with stable IDs, physical sites, order,
-%              groups, dimension, proper_subsets, direct_children, mobius_power,
-%              connected_components, config_id, inclusion_reason, weight, family_id,
-%              selected_counts, actual_counts, and cap_overrun.
+%   clusters                - records sorted by order and group IDs, with
+%                             stable IDs, physical sites, groups,
+%                             direct_children, connected_components,
+%                             inclusion_reason, and weight
+%
+%   clusters.dimension      - dimension including observed spins;
+%                             bath_dimension excludes them
+%
+%   clusters.proper_subsets - indices into the cluster array
+%
+%   clusters.mobius_power   - signed int64 exponent
+%
+%   clusters.family_id      - exact canonical family string, not a numeric hash
+%
+%   clusters.config_id      - zero denotes the shared unconditioned spin_config
+%
+% Note: Connected families grow along graph frontiers without generating the
+%       bath powerset. Empty-cluster data are separate. The fields
+%       selected_counts, actual_counts, and cap_overrun report closure costs.
 %
 % See also cce_graph, cce_partition, cce_reduce.
 %

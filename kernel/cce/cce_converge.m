@@ -1,38 +1,54 @@
 % Test independent, explicit CCE convergence ladders. Syntax:
 %
-% [answer,diagnostics]=cce_converge(spin_system,parameters,pulse_sequence,assumptions)
-%
-% parameters.cce.convergence.ladders has field and values (cell row).
-% Supported fields: cce.order, cce.bath_spins, bath_samples, times. Each
-% ladder refines the baseline independently; no simultaneous ladder changes
-% are allowed.
-% parameters.cce.convergence.atol/rtol are required scalar observable tolerances;
-% max_work is a positive integer cap on complete clexpn evaluations. A time
-% ladder must contain every preceding time exactly (no interpolation).
-% parameters.cce.convergence.checks is an optional cell of explicit parameter overrides
-% for independent/held-out checks against the baseline. Sampling ladders
-% require a held-out seed check. Structural sampling needs explicit bath
-% realisations, not an invented generator. Successful output means only
-% the requested finite ladder comparisons passed, not a global theorem.
-% answer is the unchanged numeric baseline; diagnostics carries the status
-% converged, limit_reached, or not_converged; no physics is changed silently.
+%   [answer,diagnostics]=cce_converge(spin_system,parameters,...
+%                                     pulse_sequence,assumptions)
 %
 % Parameters:
 %
-%   spin_system, parameters - physical model and ordinary CCE settings plus
-%   cce.convergence.ladders (field and cell-row values), atol, rtol, max_work,
-%   and optional checks (cell of explicit parameter overrides).
-%   pulse_sequence - registered experiment function handle
-%   assumptions - Spinach interaction assumption string
+%   spin_system                         - physical spin system for clexpn
+%
+%   parameters                          - baseline CCE settings for clexpn
+%
+%   parameters.cce.convergence.ladders  - independent refinements, each with a
+%                                         field ('cce.order', 'cce.bath_spins',
+%                                         'bath_samples', or 'times') and a
+%                                         cell row of values. Each time grid
+%                                         must include every preceding time
+%                                         exactly, without interpolation
+%
+%   parameters.cce.convergence.atol     - required scalar absolute observable
+%                                         tolerance
+%
+%   parameters.cce.convergence.rtol     - required scalar relative observable
+%                                         tolerance
+%
+%   parameters.cce.convergence.max_work - positive integer limit on complete
+%                                         clexpn evaluations
+%
+%   parameters.cce.convergence.checks   - optional cell of explicit parameter
+%                                         overrides for independent checks
+%                                         against the baseline. Sampling
+%                                         ladders require a held-out seed
+%                                         check; structural sampling requires
+%                                         explicit bath realisations
+%
+%   pulse_sequence                      - registered experiment function handle
+%                                         for clexpn
+%
+%   assumptions                         - Spinach interaction assumption string
 %
 % Outputs:
 %
-%   answer - numeric baseline; diagnostics - convergence status, original
-%   input_parameters and convergence_report containing comparisons, work
-%   usage and acceptance metadata.
+%   answer      - unchanged numeric baseline
 %
-% pulse_sequence and assumptions are the explicit clexpn experiment contract.
-% Order refinements beyond the finite bath use its full order.
+%   diagnostics - status ('converged', 'limit_reached', or 'not_converged'),
+%                 original input_parameters, and convergence_report with
+%                 comparisons, work usage, and acceptance metadata
+%
+% Note: Only one ladder changes at a time. Orders beyond the finite bath use
+%       its full order. Convergence applies only to the requested finite
+%       comparisons; the physical model is not changed.
+%
 % See also clexpn, cce_diagnostics.
 %
 % ilya.kuprov@weizmann.ac.il

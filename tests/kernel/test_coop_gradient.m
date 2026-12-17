@@ -92,9 +92,19 @@ for fixture=fixtures
 
     end
 
+    % Common drift scale and equal weights before the two-member override
+    drift_scales=drift_scale*ones(size(powers));
+    weights=ones(numel(powers),1)/numel(powers);
+
+    % Unequal weights for the two drifts matched to the power levels
+    if fixture==2
+        drift_scales=[-0.7 2.1];
+        weights=[1;3]/4;
+    end
+
     % Use the same independent matrix experiment for values and phase differences
     reference=@(phase)direct_score(phase,spin_ops,powers,amplitudes,pulse_dt,...
-                                   drift_scale,rho_init,rho_targ);
+                                   drift_scales,weights,rho_init,rho_targ);
     [scores,endpoints]=reference(phase_pair);
 
     % Configure equivalent density-operator representations
@@ -120,6 +130,15 @@ for fixture=fixtures
 
         end
         control.operators={lx,ly}; control.drifts={{drift_scale*lz}};
+
+        % Correlate each power with its drift and quadrature weight
+        if fixture==2
+            control.drifts={{drift_scales(1)*lz},{drift_scales(2)*lz}};
+            control.ens_corrs={'power_drift'};
+            control.drift_weights=weights;
+        end
+
+        % Pulse and optimiser settings
         control.pwr_levels=powers; control.pulse_dt=pulse_dt;
         control.method='lbfgs'; control.max_iter=0;
         control.penalties={'none'}; control.p_weights=0;
@@ -496,7 +515,7 @@ end
 
 % Calculate both cooperative scores by direct Hilbert-space propagation
 function [scores,endpoints]=direct_score(phase_pair,spin_ops,powers,amplitudes,pulse_dt,...
-                                         drift_scale,rho_init,rho_targ)
+                                         drift_scales,weights,rho_init,rho_targ)
 
 % Independently propagate both experiments in Hilbert space
 overlaps=zeros(numel(powers),2); dirt_cost=zeros(numel(powers),1);
@@ -510,7 +529,7 @@ for power_idx=1:numel(powers)
         % Propagate the source through each pulse slice
         rho=rho_init;
         for slice=1:numel(pulse_dt)
-            H=drift_scale*spin_ops.z+powers(power_idx)*amplitudes(slice)*...
+            H=drift_scales(power_idx)*spin_ops.z+powers(power_idx)*amplitudes(slice)*...
               (cos(phase_pair(pulse_idx,slice))*spin_ops.x+...
                sin(phase_pair(pulse_idx,slice))*spin_ops.y);
             P=expm(-1i*H*pulse_dt(slice)); rho=P*rho*P';
@@ -526,7 +545,7 @@ for power_idx=1:numel(powers)
 end
 
 % Subtract the same mean squared impurity from both primary measures
-scores=[mean(real(overlaps),'all') mean(abs(overlaps).^2,'all')]-mean(dirt_cost);
+scores=weights.'*([mean(real(overlaps),2) mean(abs(overlaps).^2,2)]-dirt_cost);
 
 end
 

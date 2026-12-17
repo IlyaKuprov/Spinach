@@ -12,6 +12,11 @@
 %     control      - control data structure described
 %                    in detail in the online manual
 %
+%                    Optional control.drift_weights is a column with one
+%                    finite non-negative real weight per drift. It requires
+%                    a full ensemble with equal counts per drift.
+%                    Do not combine it with control.ens_weights.
+%
 % Optional ensemble quadrature weights are supplied by control.ens_weights,
 % a map from the post-budget six-column catalogue to a nonnegative column.
 % For control.method='hades', positive iteration counts require the batch
@@ -843,6 +848,12 @@ if isfield(control,'amplitudes')
  
 end
 
+% Store the optional quadrature weights in drift order
+if isfield(control,'drift_weights')
+    spin_system.control.drift_weights=double(control.drift_weights);
+    control=rmfield(control,'drift_weights');
+end
+
 % Process freeze mask
 if isfield(control,'freeze')
 
@@ -1547,7 +1558,8 @@ end
 
 % Build the ensemble case catalog
 [spin_system.control.catalog,...
- spin_system.control.ens_sizes]=ens_catalog(spin_system.control);
+ spin_system.control.ens_sizes,...
+ case_weights]=ens_catalog(spin_system.control);
 n_cases=size(spin_system.control.catalog,1);
 
 % Match the state pair list to the correlated ensemble
@@ -1572,6 +1584,11 @@ if isfield(control,'ens_weights')
 
     % Absorb the weights
     weights=double(weights);
+
+elseif isfield(spin_system.control,'drift_weights')
+
+    % Use the drift quadrature in the same reduction as catalogue maps
+    weights=case_weights;
 
 else
 
@@ -1768,6 +1785,20 @@ if ~isstruct(spin_system)
 end
 if ~isstruct(control)
     error('control must be a structure.');
+end
+if isfield(control,'drift_weights')
+    if isfield(control,'ens_weights')
+        error('specify either drift_weights or ens_weights, not both.');
+    end
+    weights=control.drift_weights;
+    if (~isfield(control,'drifts'))||(~isnumeric(weights))||...
+       (~iscolumn(weights))||(~isreal(weights))||...
+       (numel(weights)~=numel(control.drifts))||...
+       any(~isfinite(weights))||any(weights<0)
+        error('Spinach:optimcon:badDriftWeights',...
+              ['control.drift_weights must be a column of finite '...
+               'non-negative real weights, one per drift.']);
+    end
 end
 for name={'ens_weights','hades_groups','hades_check'}
     key=name{1};

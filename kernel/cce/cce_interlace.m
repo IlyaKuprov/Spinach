@@ -1,34 +1,53 @@
 % Projected product-state averages for interlaced CCE (W12). Syntax:
 %
-%       raw=cce_interlace(spin_system,cluster,clusters,ensemble,pulse_sequence,parameters)
-%
-% parameters.cce.interlaced contains max_states (explicit enumeration budget),
-% reference_state (ensemble spin_config index), and optionally condition_sites
-% (cell array of physical-ID sets). Otherwise K is the union of cylinders
-% associated with included superclusters of cluster. Denominator subsets
-% MUST reuse raw.condition_sites, not their own default cylinder family.
-% The reference bath densities must agree with their basis assignment.
-% The returned raw value is the probability-weighted conditional average;
-% configurations are unique and weights are conditional probabilities.
-% The distribution signature records assignments and weights exactly.
+%   raw=cce_interlace(spin_system,cluster,clusters,ensemble,...
+%                     pulse_sequence,parameters)
 %
 % Parameters:
 %
-%   spin_system, cluster, clusters, ensemble, pulse_sequence, parameters -
-%   compiled spin system, selected cluster, cluster family, complete sampled
-%   ensemble, experiment function handle, and interlaced settings.
-%   parameters.cce.interlaced - max_states, reference_state (ensemble spin_config
-%   index), optional condition_sites cell array and raw_only flag.
+%   spin_system                               - compiled spin system
+%
+%   cluster                                   - selected cluster
+%
+%   clusters                                  - complete cluster family
+%
+%   ensemble                                  - complete sampled ensemble with
+%                                               reference bath densities
+%                                               matching their basis assignment
+%
+%   pulse_sequence                            - experiment function handle
+%
+%   parameters.cce.interlaced.max_states      - explicit enumeration budget
+%
+%   parameters.cce.interlaced.reference_state - index of the reference
+%                                               spin_config in the ensemble
+%
+%   parameters.cce.interlaced.condition_sites - optional cell of physical-ID
+%                                               sets; otherwise K is the union
+%                                               of cylinders for included
+%                                               superclusters of cluster
+%
+%   parameters.cce.interlaced.raw_only        - true leaves all factor
+%                                               fields empty
 %
 % Outputs:
 %
-%   raw - conditional raw cluster observable with condition_sites and
-%         conditional-average diagnostics for consistent denominator reduction.
+%   raw.value  - probability-weighted conditional cluster average, not
+%                the reduced quotient
 %
-% Native controls are nested in parameters.cce. Native raw values stay
-% conditional averages; factor fields hold the separately reduced quotient.
-% Assignment probabilities use shifted logarithmic products, and numerical
-% residuals retain the worst constituent solve. raw_only leaves factors empty.
+%   raw.factor - separately reduced quotient, with validity mask in
+%                raw.factor_valid and absolute error estimate in
+%                raw.factor_abs_error_bound
+%
+%   raw.condition_sites - conditioning sites for denominator reduction
+%
+% Note: configurations are unique. The distribution signature records
+%       assignments and conditional weights exactly. Assignment probabilities
+%       use shifted logarithmic products. Numerical residuals retain the
+%       worst constituent solve.
+%
+% Note: Denominator subsets must reuse raw.condition_sites rather than their
+%       own default cylinder family.
 %
 % See also cce_reduce.
 % Reference: https://doi.org/10.1103/PhysRevB.86.035452

@@ -191,6 +191,51 @@ together. `gridfree` takes the same three but no grid, `doublerot` handles DOR.
 Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
 `pdsd_simple.m`.
+For static PISEMA, `pisema_tilt.m` compares aligned and tilted nitrogen–proton
+pairs with `crystal(spin_system,@pisema_trace,parameters,'nmr')`. Set
+`parameters.spins={'15N','1H'}`, supply the unrotated state and nitrogen
+RF amplitude in Hz, and let the sequence apply the tilt and both FSLG
+segments. The proton receiver samples at time zero and after each cycle.
+Use `sr26_relay.m` for signed direct versus relayed transfer under SR26 and S3.
+It calls `singlerot` with `relay_echo`: specify a finite, non-zero MAS rate
+and a rotor-synchronised recoupling block for the two arms on either side
+of the total double-quantum filter.
+Use `examples/nmr_solids/tsar_matching.m` for signed terminal PAIN-CP,
+PAR, and PSPAR matching maps over independent heavy-spin and proton RF
+amplitudes. Pass `@tsar` to `singlerot` in `zeeman-hilb` and set
+`parameters.ticks` to the number of propagation ticks per rotor period.
+The direct-only and proton-mediated PAIN-CP panels isolate
+different dipolar links; their signals do not add up to the full map.
+`pdsd_simple.m`. For TEDOR, `tedor_filter.m` demonstrates the ZF element
+mask and signed receiver cycle as distinct selections. The `tedor` callback
+also supports direct heteronuclear acquisition with one FID column per
+mixing count. Specify `parameters.npoints` for direct acquisition only.
+`pdsd_simple.m`. For R- and S-RESPDOR, use `respdor_pair.m` with the
+Liouville-space `singlerot` callback `respdor`. Read the complex
+reference, irradiated echo, and difference from the three output rows;
+columns follow the requested cycle counts. Divide the difference by the
+reference only after complex powder averaging, masking unresolved points.
+`pdsd_simple.m`. For DIPSHIFT, use `dipshift_pair.m` with `singlerot`
+and `@dipshift`. Compare finite X,Y pulses to zero-width X,Y pulses on the
+same timing schedule, not to the distinct X-only sequence. The complex
+output is indexed by pulse displacement, not directly acquired time.
+
+For coherent windowed LG4 homonuclear decoupling under MAS, use
+`singlerot(spin_system,@wlg4,parameters,'nmr')` in Zeeman Hilbert space.
+Specify one isotope in `parameters.spins`, transverse RF in `parameters.rf`
+(Hz), and the free window and maximum integration step in `parameters.window`
+and `parameters.max_step` (seconds). Set the initial density matrix, detection
+operator, and sample count in `rho0`, `coil`, and `npoints` of `parameters`.
+The first sample follows two full-turn pulses and one free window.
+`examples/nmr_solids/windowed_lg.m` varies the RF and window independently
+and reports the dominant magnitude peak width on the unscaled frequency axis.
+
+For coherent periodic FIDs use `periodic_acquire` with Hilbert-space
+`singlerot`. It assumes coherent, piecewise-constant ticks and a dwell that
+is a whole number of ticks. Only the within-period positions actually sampled
+need stored prefix propagators; at whole-period dwells this is just the
+identity. `periodic_mas_trace.m` compares `step` propagation and rotor-grid
+refinement at fixed acquisition dwell.
 
 For a direct single-crystal MAS route check, run
 `examples/fundamentals/mas_fplanck_slices.m`. It compares midpoint-sliced
@@ -286,6 +331,15 @@ chemistry.
 destination-state screen that prunes the propagation. Apodisation is applied to
 `mean(fid)-fid`: subtracting the mean removes the unmodulated component so the
 envelope modulation is visible, and this step is specific to ESEEM.
+
+For stimulated-echo ESEEM, see `esr_sol_pulsed/eseem_3p_powder.m`: call
+`powder` with `@eseem_3p` and `'esr'` assumptions on a complete Liouville basis.
+Supply a prepared transverse electron state; only the two 90° pulses flanking
+storage are explicit. Use `parameters.pulse_duration=0` for hard pulses or a
+positive duration in seconds for rectangular pulses. Supply carrier offsets in Hz
+to the static context. Average the complex echoes over orientations and carrier
+offsets before taking the plotted quadrature.
+
 Two-dimensional correlation is `hyscore_nitroxide_powder.m` and echoes are
 `hpa_nitroxide_powder.m`. ENDOR files
 (`endor_davies_nox_powder.m`, `endor_mims_nox_powder.m`) are brute-force
@@ -370,7 +424,12 @@ and `parameters.ez_oper` (`Lz`). Relaxation is the Weizmann model:
 `weiz_r1d`/`weiz_r2d` dipolar matrices, with `inter.temperature` in kelvin.
 Field scans are `solid_effect_field_scan_1.m` and
 `cross_effect_field_scan_1.m`; pulsed schemes live in the `top_dnp`,
-`xix_dnp` and `novel_dnp` subdirectories.
+`xix_dnp` and `novel_dnp` subdirectories. For repeating a piecewise-constant
+microwave waveform, use `@dnp_train` in static `powder` with `'esr'`
+assumptions. `dnp_sol/plato_profile.m` and `dnp_sol/crw_opt_profile.m`
+show build-up at fixed detuning and terminal transfer versus detuning.
+Use Cartesian RF amplitudes in rad/s and slice durations in seconds; the
+first signal entry is before irradiation.
 
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
 steady-state enhancement directly (`dnp_mas/solid_effect_mas_powder.m`), with
@@ -516,7 +575,36 @@ at all; use it to verify a spatial discretisation before adding magnetisation.
 finite-element mesh, coupling flow, diffusion, reaction and NMR. Ultrafast
 experiments are `nmr_spen/ufcosy_2spin.m` and `ufdosy_1spin.m`.
 
+### Bounded or periodic Cartesian dipolar feedback
+
+Set `parameters.field='isolated'` for an isolated object or
+`'periodic'` with an axial demagnetising factor for a repeating pattern.
+With `parameters.needs={'ddf'}` the context builds the Fourier multiplier;
+the sequence receives the complete Hamiltonian. For a direct field
+calculation use `ddf_cartesian` with `ddf_bounded` or `ddf_periodic`.
+Voxel order is X fastest, magnetisation in A/m, and field in tesla.
+Zero the source outside the sample, not the field. For an impermeable
+wall use `parameters.deriv={'faces','reflecting'}`, an occupancy mask, and
+`diff` in m²/s. Periodic box faces use `{'faces','periodic'}`. The bore
+example returns complex projection data before display.
+
+For a uniform, on-resonance coil and a positive gyromagnetic ratio, radiation
+damping adds a spatially uniform field proportional to
+`[-mean(My),mean(Mx),0]` in the resonant frame. The coefficient has units
+T m/A and includes the filling factor. Add this term to the field callback
+only when modelling coil feedback; it is not a dipolar shape correction.
+The waveform regression switches this term on separately.
+
+Use `ddf_regularised` for the BlochDDFGalerkin centre-quadrature comparison, not the cell-integrated cavity. The `ddf_sphere_decay` example compares the second radial Neumann mode with the archived sphere traces.
+
+The Barros water example calls `imaging` with `@crazed_echo` for the four finite-pulse transients. For the water/acetone scan, `@maxcrazed` returns the two acquisition dimensions for one delay; the example scans delays, performs the Fourier transforms and compares the peaks to Table I.
+
 ## Optimal control
+
+For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
+column in drift order. Use the full catalogue and equal replication per drift.
+The same normalised case weights apply to fidelity, derivatives, and averaged
+forward trajectories, but not to ordinary waveform penalties. Do not combine drift weights with an `ens_weights` map.
 
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 
@@ -525,7 +613,7 @@ normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise
 with `fmaxnewton`.
 
-For cooperative phase control, the `control.freeze` mask matches the two stacked pulse phase profiles: each pulse freezes only its own rows, in both primary and impurity gradients; the objective is unchanged. An empty mask freezes nothing. `grape_coop` retains the requested primary fidelity and uses real-overlap auxiliary derivatives for its squared-impurity penalty, including with nonunit targets. Zero real auxiliary overlaps and zero impurity gradients are valid engine outputs. `fmaxnewton` checks only the initial assembled gradient on unfrozen coordinates for its four derivative methods, but `grape_coop` provides no Hessian and supports only uniform-weight `lbfgs` and `rbfgs` optimisation; do not reject individual auxiliary contributions. The initial gradient norm must be at least `1e-6`, regardless of the objective value. Objective-only calls with `max_iter=0` do not apply the initial-gradient check.
+For cooperative phase control, the `control.freeze` mask matches the two stacked pulse phase profiles: each pulse freezes only its own rows, in both primary and impurity gradients; the objective is unchanged. An empty mask freezes nothing. `grape_coop` retains the requested primary fidelity and uses real-overlap auxiliary derivatives for its squared-impurity penalty, including with nonunit targets. Zero real auxiliary overlaps and zero impurity gradients are valid engine outputs. `fmaxnewton` checks only the initial assembled gradient on unfrozen coordinates for its four derivative methods, but `grape_coop` provides no Hessian and supports only uniform or drift-weighted `lbfgs` and `rbfgs` optimisation; do not reject individual auxiliary contributions. The initial gradient norm must be at least `1e-6`, regardless of the objective value. Objective-only calls with `max_iter=0` do not apply the initial-gradient check.
 
 ```matlab
 rho_init=state(spin_system,{'Lz'},{<spin>}); rho_init=rho_init/norm(full(rho_init),2);
@@ -543,6 +631,14 @@ control.method='lbfgs';    control.max_iter=<iterations>;
 spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
+
+For tied pulse repetitions, initialise the full timing and drift sequence
+with `optimcon`, then call `fmaxnewton(spin_system,@grape_repeat,guess)` with
+one short Cartesian block. Its column count must divide the full waveform
+length. The basis and freeze mask must be empty. The optimiser returns one
+block; repeat it to reconstruct the full train. Diagnostic trajectories and
+waveform penalties apply to that full train. Hessian restrictions are the
+same as for `grape_xy`.
 
 For a minutes-scale HADES demonstration, run `examples/optimal_control/features_hades.m`: it trains a four-slice excitation at one RF level per batch, monitors the offset/RF corners, and reports the returned pulse on the full weighted grid.
 

@@ -1,0 +1,3 @@
+# tests/kernel/test_tsar.m
+
+`kernel/tsar` checks the complex terminal map against a closed-form two-spin coherence. The carbon and proton raising operators are defined about the RF axis, so their product accumulates the sum of the rotation angles. A sinusoidal carbon Hamiltonian cancels over two full rotor turns; its one-tick tail retains the sign of the negative-going midpoint phase. Reversing both RF fields changes the RF angles without reversing the drift. The test sets `parameters.ticks=4`; it also checks that the sequence rejects a fractional tick count and a new RF block beginning partway through a rotor turn.

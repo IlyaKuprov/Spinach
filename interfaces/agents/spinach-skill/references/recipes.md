@@ -626,10 +626,16 @@ The Barros water example calls `imaging` with `@crazed_echo` for the four finite
 
 ## Optimal control
 
+For phase-insensitive gate control, supply a nonempty cell vector of Hilbert-sized unitary matrices in `control.gate_targets` instead of state pairs. Use `rho_drift` for one target per drift or `rho_ens` for one per ensemble member. Rectangle slices and LBFGS or RBFGS are required. The terminal fidelity is the squared normalised trace overlap; `control.fidelity` need not be supplied. Phase and Cartesian wrappers return values and gradients, not gate Hessians.
+See `SORDOR/sordor_phase.m` for a phase-only example with an offset-specific target gate.
+
 Use `rotor_rf` for sampled complex RF gains, with `dist_drift` to link each map to its physical drift.
 For heteronuclear rotor drifts, give `mas_drifts` ordered numerical frames. On a
 uniform grid the drift stack alone suffices; on a non-uniform grid request the
 second output and pass it as `control.drift_weights`.
+The reduced `Tosner_tmSPICE/tmspice_nca.m` case study combines both interfaces:
+it reuses each map sampled at a given starting rotor phase across powder
+orientations and reports transfer and receive-weighted delivered RF energy.
 
 For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
 column in drift order. Use the full catalogue and equal replication per drift.

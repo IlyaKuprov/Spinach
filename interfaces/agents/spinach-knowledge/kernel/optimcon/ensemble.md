@@ -27,3 +27,5 @@ At setup, workers receive the full catalogue, distortion table and sampling maps
 - `hessian`: mean fidelity Hessian with dimensions `numel(waveform) x numel(waveform)`, returned when requested and supported.
 
 For terminal squared overlap, `optimcon` accepts a row of positive integer drift labels in `control.gamma_groups`. Within each label, only cases that match on all non-drift catalogue coordinates interfere. Grouped objectives support first-derivative methods, not Hessians or trajectory penalties. Cooperative impurity gradients still use linear auxiliary overlaps. Individual squared overlaps are computed only for diagnostic plots; the group sums always use the complex amplitudes.
+
+For gate control, fidelity is the weighted mean of the squared normalised trace overlaps, not the square of a mean trace. The trajectory structures carry no density trajectory; no gate Hessian is returned.

@@ -35,11 +35,13 @@
 %                  structure holding the weighted sum, or
 %                  an empty cell for an empty block
 %
-%   fid          - [1 x n_block] array of case fidelities
+%   fid          - [1 x n_block] array of case fidelities, or complex
+%                  terminal overlaps when gamma groups are specified
 %
-%   grad         - weighted sum of block case gradients, a
-%                  [ncontrols*nsteps x 1] column, empty unless
-%                  n_outputs>2
+%   grad         - weighted sum of the case gradients over the block,
+%                  with ncontrols*nsteps rows and one column. In grouped
+%                  mode each group has its own column of complex overlap
+%                  derivatives. Empty unless n_outputs>2.
 %
 %   hess         - weighted sum of block case Hessians, a
 %                  [(ncontrols*nsteps)^2 x 1] column, empty un-
@@ -81,8 +83,22 @@ my_cases=control.worker_cases{block}; n_mine=numel(my_cases); catalog=control.ca
 ncont=size(waveform,1); nsteps=size(waveform,2); off_ens_sizes=cellfun(@numel,control.offsets);
 
 % Preallocate block outputs, derivative buffers only when requested
-traj=cell(n_mine,1); fid=zeros(1,n_mine); grad=[]; hess=[];
-if n_outputs>2, grad=zeros(ncont*nsteps,1); end
+traj=cell(n_mine,1); fid=zeros(1,n_mine); hess=[];
+
+% Select the overlap type and number of gradient groups
+group_count=1;
+fidelity_type=control.fidelity;
+if isfield(control,'gamma_groups')
+    group_count=max(control.gamma_groups);
+    fidelity_type='complex';
+end
+
+% Allocate only the requested derivative buffers
+if n_outputs>2
+    grad=zeros(ncont*nsteps,group_count);
+else
+    grad=zeros(0,0);
+end
 if n_outputs>3, hess=zeros((ncont*nsteps)^2,1); end
 
 % Loop over the cases of the block
@@ -95,6 +111,13 @@ for m=1:n_mine
 
     % Get initial and target states, drift, and waveform
     rho_init=control.rho_init{n_rho}; rho_targ=control.rho_targ{n_rho};
+
+    % Use the case-specific target for the cooperative impurity gradient
+    if isfield(control,'case_targets')
+        rho_targ=control.case_targets{n};
+    end
+
+    % Drift and initial waveform for this case
     L=drifts{n_sys}; local_waveform=waveform;
 
     % Phase cycle: a rotation of each control channel and phases on the states
@@ -150,13 +173,23 @@ for m=1:n_mine
 
     % Fidelity, trajectory, and derivatives
     outputs=cell(1,n_outputs);
-    [outputs{:}]=grape(spin_system,L,spin_system.control.operators,local_waveform,rho_init,rho_targ,control.fidelity);
+    [outputs{:}]=grape(spin_system,L,spin_system.control.operators,...
+                       local_waveform,rho_init,rho_targ,fidelity_type);
     traj{m}=outputs{1}; fid(m)=outputs{2};
 
     % Gradient through the Jacobian, the phase cycle, and the power level
     if n_outputs>2
+
+        % Pull the case gradient back through the distortion and phase cycle
         grad_n=R'*reshape(J'*outputs{3}(:),ncont,nsteps);
-        grad=grad+control.ens_weights(n)*(power_lvl*grad_n(:));
+
+        % Select the gradient column for this case
+        group=1;
+        if isfield(control,'gamma_groups'), group=control.gamma_groups(n); end
+
+        % Accumulate the weighted power-scaled contribution
+        grad(:,group)=grad(:,group)+control.ens_weights(n)*(power_lvl*grad_n(:));
+
     end
 
     % Hessian through the phase cycle and the power level
@@ -168,7 +201,7 @@ for m=1:n_mine
 end
 
 % Freeze input derivatives after all physical-coordinate transformations
-if n_outputs>2, grad(freeze(:))=0; end
+if n_outputs>2, grad(freeze(:),:)=0; end
 if n_outputs>3
 
     % Zero the rows and columns of frozen coordinates

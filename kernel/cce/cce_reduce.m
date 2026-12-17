@@ -1,53 +1,74 @@
 % Deterministic multiplicative or additive cluster reduction. Syntax:
 %
-%                 reduced=cce_reduce(spin_system,raw,clusters,parameters)
-%
-% raw is a vector of records with cluster_id (0 for observed-spin-only), value
-% (ntime by nout), abs_error_bound and valid of matching size. Every
-% family member appears exactly once; gather order is immaterial. One
-% configuration/state is reduced per call, before ensemble averaging.
-% Error bounds are absolute and must include propagation uncertainty.
-% Invalid input masks propagate as raw_invalid in the reduced result.
-%
-% parameters.method selects additive noise or multiplicative dynamics;
-% reducer is powers (default) or direct. sys.tols.cce_atol and cce_rtol
-% specify nonnegative output budgets; zero_policy is mask or error
-% (default mask). No epsilon replacement or magnitude clipping.
-%
-% Output value/valid/reason/abs_error_bound correspond to maximum order;
-% by_order and matching diagnostics have an extra final dimension for
-% orders 0:max_order. reason codes are ok, raw_invalid, baseline_zero,
-% denominator_unresolved, uncertain_zero, arithmetic_range, error_budget.
-% Powers use deterministic compensated log-amplitude and phase sums;
-% exact zeros with strictly positive powers are valid if their supplied
-% uncertainty is zero and every denominator is resolved. Complete bath
-% exact-reference bypass belongs to the native ensemble reduction. Native
-% cce.bath_spins is the graph-selected domain; complete_record indexes the
-% corresponding raw record, or is empty if the family is truncated.
+%   reduced=cce_reduce(spin_system,raw,clusters,parameters)
 %
 % Parameters:
 %
-%   raw - records with cluster_id, time-by-observable value, logical valid,
-%   and nonnegative abs_error_bound.
-%   clusters - ordered subset-closed records from cce_clusters.
-%   parameters - method; optional reducer=powers|direct (default powers),
-%   zero_policy=mask|error (default mask).
+%   spin_system            - spin system with nonnegative output error budgets
+%                            in tols.cce_atol and tols.cce_rtol, set through
+%                            sys.tols
+%
+%   raw                    - record vector per configuration and state, or a
+%                            cell array of these vectors for native ensemble
+%                            reduction. Each family member occurs once in any
+%                            order; cluster_id=0 denotes the observed-only
+%                            baseline
+%
+%   raw.value              - time-by-output data for one cluster
+%
+%   raw.valid              - logical mask of the same size; invalid entries
+%                            propagate as raw_invalid
+%
+%   raw.abs_error_bound    - nonnegative absolute errors of the same size,
+%                            including propagation uncertainty
+%
+%   clusters               - ordered subset-closed records from cce_clusters
+%
+%   parameters.method      - additive noise or multiplicative dynamics for a
+%                            single configuration
+%
+%   parameters.reducer     - 'powers' (default) or 'direct'
+%
+%   parameters.zero_policy - 'mask' (default) or 'error'
+%
+%   parameters.cce         - native ensemble options; bath_spins is the
+%                            graph-selected domain
 %
 % Outputs:
 %
-%   reduced - values, validity/error/reason arrays, by-order results,
-%   cluster/cumulant and conditioning diagnostics.
+%   reduced                 - maximum-order value, valid, reason, and
+%                             abs_error_bound arrays, cluster and cumulant
+%                             data, and conditioning diagnostics
 %
-% Periodic segments use unnormalised raw segment responses: at order n the
-% surviving powers are +1 for length n and -1 for length n-1 (n>1).
-% Order zero reports the observed-only record, but does not enter the ratio.
+%   reduced.by_order        - values with an extra final dimension for orders
+%                             0:max_order, as in the matching diagnostics
 %
-% Multiplicative convention: F(empty)=1; F(C)=E(C)/E(empty),
-% K(C)=F(C)/product(K(S), nonempty proper S subset C), and
-% E_approx=E(empty)*product(K(C), retained nonempty C).
-% For noise, K(C)=E(C)-E(empty)-sum(K(S), proper nonempty S),
-% and E_approx=E(empty)+sum(K(C)). Masks remain explicit;
-% unresolved denominators are never replaced by epsilon.
+%   reduced.reason          - 'ok', 'raw_invalid', 'baseline_zero',
+%                             'denominator_unresolved', 'uncertain_zero',
+%                             'arithmetic_range', or 'error_budget'
+%
+%   reduced.complete_record - raw record index for the complete bath, empty for
+%                             a truncated family
+%
+% Note: Reduction precedes ensemble averaging. The complete-bath
+%       exact-reference bypass belongs to native ensemble reduction.
+%
+% Note: For multiplicative dynamics, F(empty)=1, F(C)=E(C)/E(empty),
+%       K(C)=F(C)/product(K(S), nonempty proper S subset C), and
+%       E_approx=E(empty)*product(K(C), retained nonempty C).
+%
+% Note: For noise, K(C)=E(C)-E(empty)-sum(K(S), proper nonempty S), and
+%       E_approx=E(empty)+sum(K(C)).
+%
+% Note: Powers use deterministic compensated log-amplitude and phase sums.
+%       Exact zeros with positive powers require zero uncertainty and resolved
+%       denominators. Masks remain explicit; no epsilon substitution or
+%       magnitude clipping is used.
+%
+% Note: Periodic segments use unnormalised raw responses. At order n the
+%       surviving powers are +1 for length n and -1 for length n-1 (n>1).
+%       Order zero reports the observed-only record but does not enter the
+%       ratio.
 %
 % See also cce_clusters, clexpn.
 % Reference: https://doi.org/10.1103/PhysRevB.78.085315

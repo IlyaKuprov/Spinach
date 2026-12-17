@@ -1,45 +1,70 @@
 % Internal acquisition for native free evolution and driven experiments.
 % Syntax:
 %
-%     [answer,aux]=cce_acquire(spin_system,parameters,H,R,K)
-%
-% parameters.times gives elapsed times in seconds. rho0 and coil are explicit
-% observed-spin matrices, or transition selects preparation and detection.
-% preparation may contain state and detector descriptors. normalized defaults
-% to true for signals. output is signal, observable, or density; density output
-% is the column-vectorised observed density, one row per elapsed time.
-% Optional aux retains coherent spectral residuals and absolute error bounds.
-% Coherent projected FIDs with an explicit receiver scale the state error
-% estimate by its Hilbert-Schmidt norm and the applied reference divisor.
-% Finite Hilbert controls use segmentwise expm and preserve the original
-% 16*d^3*eps*sum(1+abs(dt)*norm(H,2)) arithmetic bound, including the initial
-% zero-duration interval.
-% Native drive, refocusing, and train declarations are compiled internally.
-% Caller-supplied sequence fields are rejected, including empty arrays.
-% Drift and relaxation remain active during drives; overlapping drives add.
-% Ideal and static-exterior Hilbert segments use cce_segments; pure finite
-% drives retain streamed propagation. Projected drives are unsupported.
-% H,R,K are conventional angular-frequency generators, or the projected
-% branch pair and dissipator from cce_generators. No pulse or receiver is implicit.
-%
-% GKSL relaxation uses stock exponential action and its floating-point
-% estimate 64*eps*n*(1+norm(L,1)*time), scaled by the detector/reference.
-% Finite Liouville drives sum this estimate over their nonzero intervals.
-% Master-equation generators retain dense arithmetic. L=H+1i*R+1i*K.
-% Projected propagation carries a
-% coherence block, not a physical density; density requires generalised CCE.
+%   [answer,aux]=cce_acquire(spin_system,parameters,H,R,K)
 %
 % Parameters:
 %
-%   spin_system - retained subsystem returned by cce_subsystem
-%   parameters  - experiment options with elapsed times in seconds,
-%                 preparation, detection, output, and resolved CCE options
-%   H,R,K       - angular-frequency generators, or a projected branch pair H
+%   spin_system            - retained subsystem returned by cce_subsystem
+%
+%   parameters.times       - elapsed times in seconds
+%
+%   parameters.rho0        - initial density matrix of the observed spins
+%
+%   parameters.coil        - explicit observed-spin detector
+%
+%   parameters.transition  - transition for preparation and detection in the
+%                            absence of explicit matrices or descriptors
+%
+%   parameters.preparation - state descriptor for cce_observation
+%
+%   parameters.detection   - detector descriptor for cce_observation
+%
+%   parameters.normalized  - normalise the signal (default true for signals)
+%
+%   parameters.output      - 'signal', 'observable', or 'density'; density
+%                            requires generalised CCE
+%
+%   parameters.drive       - finite pulses, compiled internally
+%
+%   parameters.refocusing  - ideal refocusing pulses
+%
+%   parameters.train       - pulse train declaration
+%
+%   parameters.cce         - resolved cluster expansion settings
+%
+%   H                      - angular-frequency Hamiltonian or projected pair of
+%                            branch Hamiltonians from cce_generators
+%
+%   R                      - relaxation generator or projected dissipator
+%
+%   K                      - kinetics generator in L=H+1i*R+1i*K
 %
 % Outputs:
 %
-%   answer - time-by-detector signal or time-by-vectorised-density array
-%   aux    - propagation diagnostics and absolute numerical error estimates
+%   answer - one row per elapsed time, with one column per detector or the
+%            column-vectorised observed density
+%
+%   aux    - optional coherent spectral residuals and absolute error bounds
+%
+% Note: No pulse or receiver is implicit. Caller-supplied sequence fields are
+%       rejected even when empty. Drift and relaxation remain active during
+%       drives; overlapping drives add. Projected drives are unsupported.
+%
+% Note: Ideal and static-exterior Hilbert segments use cce_segments. Pure
+%       finite drives use streamed propagation. Finite Hilbert controls use
+%       segmentwise expm with the arithmetic bound
+%       16*d^3*eps*sum(1+abs(dt)*norm(H,2)), including the initial
+%       zero-duration interval.
+%
+% Note: Projected propagation carries a coherence block, not a density. For
+%       coherent projected FIDs the explicit receiver's Hilbert-Schmidt norm
+%       and the reference divisor scale the state error estimate.
+%
+% Note: Master-equation generators retain dense arithmetic. GKSL relaxation
+%       uses stock exponential action with the estimate
+%       64*eps*n*(1+norm(L,1)*time), scaled by the detector and reference.
+%       Finite Liouville drives sum this over nonzero intervals.
 %
 % ilya.kuprov@weizmann.ac.il
 %

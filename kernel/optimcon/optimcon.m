@@ -12,6 +12,11 @@
 %     control      - control data structure described
 %                    in detail in the online manual
 %
+%                    Optional control.drift_weights is a column with one
+%                    finite non-negative real weight per drift. It requires
+%                    a full ensemble with equal counts per drift.
+%                    Do not combine it with control.ens_weights.
+%
 % Optional ensemble quadrature weights are supplied by control.ens_weights,
 % a map from the post-budget six-column catalogue to a nonnegative column.
 % For control.method='hades', positive iteration counts require the batch
@@ -19,6 +24,12 @@
 % hades_step (both in the input coordinates). Optional hades_groups and
 % hades_check maps give an integer training label and a logical monitor
 % selection per catalogue row, respectively; zero labels never train.
+%
+%                    Optional control.gamma_groups is a row with one positive
+%                    integer label per drift. For otherwise identical cases,
+%                    complex overlaps with the same label are averaged before
+%                    squaring. Requires terminal square fidelity, LBFGS or
+%                    RBFGS, and no trajectory penalty.
 %
 % Outputs:
 %
@@ -840,7 +851,13 @@ if isfield(control,'amplitudes')
     % Store the profile (validated in grape_phase)
     spin_system.control.amplitudes=control.amplitudes;
     control=rmfield(control,'amplitudes');
- 
+
+end
+
+% Store the optional quadrature weights in drift order
+if isfield(control,'drift_weights')
+    spin_system.control.drift_weights=double(control.drift_weights);
+    control=rmfield(control,'drift_weights');
 end
 
 % Process freeze mask
@@ -1227,7 +1244,8 @@ if isfield(control,'ens_corrs')
         error('control.ens_corrs must be a cell array of character strings.');
     end
     for n=1:numel(control.ens_corrs)
-        if ~ismember(control.ens_corrs{n},{'rho_ens','rho_drift','power_drift'})
+        if ~ismember(control.ens_corrs{n},{'rho_ens','rho_drift',...
+                                           'power_drift','dist_drift'})
             error('control.ens_corrs contains an unknown ensemble correlation setting')
         end
     end
@@ -1241,6 +1259,12 @@ if isfield(control,'ens_corrs')
     if ismember('power_drift',control.ens_corrs)&&...
        (numel(spin_system.control.pwr_levels)~=spin_system.control.ndrifts)
         error('power_drift correlation needs one power level per drift.');
+    end
+
+    % Check the size of the drift-linked distortion ensemble
+    if ismember('dist_drift',control.ens_corrs)&&...
+       (size(spin_system.control.distortion,1)~=spin_system.control.ndrifts)
+        error('dist_drift correlation needs one distortion row per drift.');
     end
 
     % Absorb ensemble correlations
@@ -1545,9 +1569,32 @@ if isfield(control,'parameters')
     report(spin_system,'control.parameters received without parsing.');
 end
 
+% Consume physical gamma-group identifiers before checking for extra fields
+if isfield(control,'gamma_groups')
+
+    % Grouping requires terminal squared overlap and first derivatives
+    if ~strcmp(spin_system.control.fidelity,'square')||...
+       ~ismember(spin_system.control.method,{'lbfgs','rbfgs'})||...
+       ~strcmp(spin_system.control.fid_type,'terminal')
+        error('gamma_groups requires terminal square fidelity and a first-derivative method.');
+    end
+
+    % Exclude trajectory penalties from the grouped objective
+    if ~isempty(spin_system.control.traj_pen)
+        error('Spinach:optimcon:gammaTrajectoryPenalty',...
+              'gamma_groups does not support trajectory penalties.');
+    end
+
+    % Number the distinct drift labels consecutively
+    [~,~,spin_system.control.gamma_groups]=unique(control.gamma_groups);
+    control=rmfield(control,'gamma_groups');
+
+end
+
 % Build the ensemble case catalog
 [spin_system.control.catalog,...
- spin_system.control.ens_sizes]=ens_catalog(spin_system.control);
+ spin_system.control.ens_sizes,...
+ case_weights]=ens_catalog(spin_system.control);
 n_cases=size(spin_system.control.catalog,1);
 
 % Match the state pair list to the correlated ensemble
@@ -1572,6 +1619,11 @@ if isfield(control,'ens_weights')
 
     % Absorb the weights
     weights=double(weights);
+
+elseif isfield(spin_system.control,'drift_weights')
+
+    % Use the drift quadrature in the same reduction as catalogue maps
+    weights=case_weights;
 
 else
 
@@ -1639,6 +1691,13 @@ if ~isempty(unparsed)
         report(spin_system,['ERROR: unrecognised or mismatched option - ' unparsed{n}]);
     end
     error('there are problems with the control structure.');
+end
+
+% Index each retained row by gamma group and all non-drift coordinates
+if isfield(spin_system.control,'gamma_groups')
+    group_catalogue=spin_system.control.catalog;
+    group_catalogue(:,2)=spin_system.control.gamma_groups(group_catalogue(:,2));
+    [~,~,spin_system.control.gamma_groups]=unique(group_catalogue,'rows');
 end
 
 % Report the weighted full-ensemble size
@@ -1768,6 +1827,29 @@ if ~isstruct(spin_system)
 end
 if ~isstruct(control)
     error('control must be a structure.');
+end
+if isfield(control,'drift_weights')
+    if isfield(control,'ens_weights')
+        error('specify either drift_weights or ens_weights, not both.');
+    end
+    weights=control.drift_weights;
+    if (~isfield(control,'drifts'))||(~isnumeric(weights))||...
+       (~iscolumn(weights))||(~isreal(weights))||...
+       (numel(weights)~=numel(control.drifts))||...
+       any(~isfinite(weights))||any(weights<0)
+        error('Spinach:optimcon:badDriftWeights',...
+              ['control.drift_weights must be a column of finite '...
+               'non-negative real weights, one per drift.']);
+    end
+end
+if isfield(control,'gamma_groups')&&isfield(control,'drifts')
+    groups=control.gamma_groups;
+    if (~isnumeric(groups))||(~isreal(groups))||(~isrow(groups))||...
+       (numel(groups)~=numel(control.drifts))||any(~isfinite(groups))||...
+       any(groups<1)||any(mod(groups,1)~=0)
+        error(['control.gamma_groups must be a row of positive integer '...
+               'labels, one per drift.']);
+    end
 end
 for name={'ens_weights','hades_groups','hades_check'}
     key=name{1};

@@ -1,29 +1,34 @@
 % Compile experiment-owned ideal and finite controls in a native subsystem.
 % Syntax:
 %
-%       segments=cce_segments(system,parameters,drift,events)
-%
-% Internal service: events are compiled by an experiment, not a public input
-% interface. Each sample retains durations, angular-frequency Hamiltonians,
-% endpoint pulse matrices, and post-pulse exterior spin expectations. Drift
-% remains active during finite pulses. Zero elapsed time retains the initial
-% state; absolute pulses outside an endpoint are omitted. Static exterior
-% Cartesian rotations update subsequent fields; exterior operator pulses
-% and finite exterior drives are refused. Memory is checked before matrices.
+%   segments=cce_segments(system,parameters,drift,events)
 %
 % Parameters:
 %
-%   system     - retained subsystem returned by cce_generators
-%   parameters - experiment parameters with a seconds-valued times row
-%                and cce controls
-%   drift      - retained drift Hamiltonian in rad/s
-%   events     - internal finite/ideal event structure row
+%   system           - retained subsystem returned by cce_generators
+%
+%   parameters       - experiment settings with cce controls
+%
+%   parameters.times - row of elapsed times in seconds
+%
+%   drift            - retained drift Hamiltonian in rad/s
+%
+%   events           - internal row of finite and ideal events compiled by the
+%                      experiment, not a public pulse interface
 %
 % Outputs:
 %
-%   segments - timing schedule and one cell per sample for interval durations
-%              in seconds, Hamiltonians in rad/s, endpoint pulses, and
-%              exterior spin expectations
+%   segments - schedule with one cell per sample containing interval durations
+%              in seconds, angular-frequency Hamiltonians in rad/s, endpoint
+%              pulses, and post-pulse exterior spin expectations
+%
+% Note: Drift remains active during finite pulses. Zero elapsed time preserves
+%       the initial state. Absolute pulses outside a sample endpoint are
+%       omitted.
+%
+% Note: Static exterior Cartesian rotations update later fields. Exterior
+%       operator pulses and finite exterior drives are rejected. Memory is
+%       checked before constructing matrices.
 %
 % ilya.kuprov@weizmann.ac.il
 %

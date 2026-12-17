@@ -21,3 +21,5 @@ Entirely empty chemistry groups remain empty. This preserves `create`'s default 
 Source: [kernel/utilities/merge_inp.m](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/merge_inp.m). [Wiki](https://spindynamics.org/wiki/index.php?title=merge_inp.m).
 
 Flux rate and type are top-level inter.flux_rate and inter.flux_type inputs in each subsystem; merged relaxation-theory selections must agree. The merged matrix is block diagonal, and validation of each source block precedes assembly. These fields are not inter.chem members; specifying them does not automatically enable the flux theory.
+
+When material source densities are supplied, all parts must supply `inter.magnetisation` in local isotope order. The merged row retains the signs and site order; represent a passive site by zero.

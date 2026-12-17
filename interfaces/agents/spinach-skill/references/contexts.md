@@ -117,6 +117,34 @@ context on an imported mesh, needs five phantom pairs on the same pattern:
 
 For imaging flow/diffusion with `parameters.deriv={'fourier'}` and polyadics enabled, `hydrodynamics` retains FFT derivative cores rather than dense matrices. These outputs and the inherited `v2fplanck` flow/diffusion generators are action-only: neither `inflate` nor `full` can materialise them. Disable polyadics when a sparse numeric operator is required. Tensor ordering, physical lengths, and products of first derivatives in `v2fplanck` are unchanged, including even-grid Nyquist treatment. The periodic finite-difference option is unchanged.
 
+### Distant dipolar fields in imaging
+
+For dipolar feedback, specify the signed equilibrium source densities in
+`inter.magnetisation` before `create` (one value in A/m per site).
+Set `parameters.needs={'ddf'}`, one integer frame label per site, and
+a local `rho_ref` corresponding to those densities. Choose the spatial
+response with `parameters.field`: `'grating'` uses the specified unit
+`direction` and axial `demag_factor`, `'periodic'` uses the Cartesian
+grid and `demag_factor`, and `'isolated'` uses the voxel boundary in
+vacuum. A prescribed linear map from voxel magnetisations in A/m to
+fields in tesla can describe a different probe response.
+
+`imaging` prepares the probes and spatial response once per context
+call and supplies the total state-dependent Hamiltonian in the ordinary
+`H` argument. All sites experience the longitudinal field; only sites
+in the source frame experience its transverse components. A site with zero
+source density can still respond and be detected. Request `needs={}` for
+a linear control on the same physical sample.
+
+Use `@crazed_ddf` for two ideal X pulses and whole-pitch kicks on a
+periodic one-axis grating. The Chen helix example moves the final unwinding
+kick into the receiver to measure the signed frequency shift. The molecular
+coherence filter `crazed` computes a different observable. For overlapping
+RF and gradients use `@ddf_sequence`; each waveform column addresses a site.
+The magnetic boundary is independent of molecular diffusion:
+`deriv={'faces','reflecting'}` or `{'faces','periodic'}` takes a voxel mask
+and one diffusivity or one per chemical substance. See `ddf_tracer`.
+
 ### What the context hands to the sequence
 
 The three or five positional arguments after `parameters` are not always what

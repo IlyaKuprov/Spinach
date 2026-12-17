@@ -104,7 +104,8 @@ kfigure(); scale_figure([2.0 0.75]);
 subplot(1,2,1); plot(time_axis,answer.sigma_x,'LineWidth',1.5);
 hold on; plot(time_axis,answer.stretch_pop,'LineWidth',1.5);
 axis tight; kgrid; kxlabel('time, $\mu$s');
-klegend({'$\sigma_x$, ion 1','$\sigma_x$, ion 2','$\sigma_x$, ion 3','$\langle a^{+}a\rangle$, stretch'},'Location','best');
+klegend({'$\sigma_x$, ion 1','$\sigma_x$, ion 2','$\sigma_x$, ion 3',...
+         '$\langle a^{+}a\rangle$, stretch'},'Location','best');
 subplot(1,2,2); plot(answer.phases/pi,answer.parity,'LineWidth',1.5);
 axis tight; kgrid; kxlabel('analysis pulse phase, $\pi$ rad');
 kylabel('parity of ions 1 and 3');

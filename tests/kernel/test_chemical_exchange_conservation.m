@@ -1,3 +1,4 @@
+% Test: kernel/chemical_exchange_conservation | Chemical exchange conservation
 % Tests two-site chemical exchange conservation. Syntax:
 %
 %                    result=test_chemical_exchange_conservation()
@@ -27,9 +28,9 @@ sys.isotopes={'1H','1H'};
 inter.zeeman.scalar={0 0};
 inter.chem.parts={1,2};
 inter.chem.reactions={struct('reactants',1,'products',2,...
-    'matching',[1 2],'rate',3),...
-    struct('reactants',2,'products',1,...
-    'matching',[2 1],'rate',3)};
+                             'matching',[1 2],'rate',3),...
+                      struct('reactants',2,'products',1,...
+                             'matching',[2 1],'rate',3)};
 inter.chem.concs=[1 1];
 bas.formalism='sphten-liouv';
 bas.approximation={'none','none'};

@@ -1,3 +1,4 @@
+% Test: kernel/operator_elementary_suite | Elementary operator generators
 % Tests elementary operator generators in kernel/operators. Syntax:
 %
 %                    result=test_operator_elementary_suite()
@@ -99,5 +100,4 @@ result=test_close(result,'stevens negative-q Hermiticity',S_neg,S_neg',1e-14,1e-
                   'negative-q Stevens components are Hermitian observables');
 
 end
-
 

@@ -1,3 +1,4 @@
+% Test: kernel/homodec_adapt | Acquisition irradiation admission
 % Tests acquisition irradiation through Hilbert admission. Syntax:
 %
 %                   result=test_homodec_adapt()
@@ -90,12 +91,13 @@ for n=1:numel(formalisms)
                      'admission does not invent optional irradiation');
     result=test_close(result,'zero power',fids{n,2},fids{n,3},1e-10,1e-10,...
                       'zero irradiation gives the unirradiated signal');
+
 end
 
 % Check physical signal and a measurable acquisition-stage irradiation effect
-result=test_true(result,'nonzero signal',norm(fids{2,1})>0.1,...
+result=test_true(result,'nonzero signal',norm(fids{2,1},2)>0.1,...
                  'formalism agreement is not a comparison of vanishing signals');
-result=test_true(result,'irradiation effect',norm(fids{2,1}-fids{2,3})>0.01,...
+result=test_true(result,'irradiation effect',norm(fids{2,1}-fids{2,3},2)>0.01,...
                  'the acquisition-stage field changes the measured signal');
 for n=1:3
     result=test_close(result,'Hilbert/native FID',fids{1,n},fids{2,n},1e-7,1e-7,...
@@ -103,5 +105,4 @@ for n=1:3
 end
 
 end
-
 

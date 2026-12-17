@@ -1,3 +1,4 @@
+% Test: kernel/coop_gradient | Cooperative phase gradients
 % Tests cooperative phase gradients and the initial gradient guard.
 % Syntax:
 %
@@ -12,7 +13,7 @@
 % power ensemble, zero impurity, purely imaginary auxiliary overlaps,
 % and cancellation of primary transfer by the impurity penalty, including
 % an anonymous forwarding adapter, and distinct freeze masks for the two pulses.
-% Independent matrix propagation checks the objective;
+% Independent matrix propagation checks the objective and Hilbert trajectory endpoints;
 % centred differences at four increments check its phase gradient.
 % All four optimiser methods must reject unusable assembled initial
 % guesses while permitting objective-only calls and valid optimisation.
@@ -34,69 +35,110 @@ spin_system.tols.dense_matrix=0.5;
 spin_system.tols.prop_chop=1e-14;
 spin_system.comp.isotopes={'1H'};
 spin_ops=pauli(2);
+methods={'lbfgs','rbfgs','newton','goodwin'};
+
+% Keep the two-power ensemble distributed across the pool
+result=check_fixtures(result,spin_system,spin_ops,methods,2);
+
+% Evaluate the one-power experiments without repeated interprocess reductions
+task=parfeval(gcp(),@single_power,1,result,spin_system,spin_ops,methods);
+result=fetchOutputs(task);
+
+end
+
+% Check equivalent representations against independent matrix propagation
+function result=check_fixtures(result,spin_system,spin_ops,methods,fixtures)
+
+% Set the gradient references and increments
 formalisms={'zeeman-liouv','zeeman-hilb'};
 measures={'real','square'};
-methods={'lbfgs','rbfgs','newton','goodwin'};
 steps=[1e-3 1e-4 1e-5 eps('double')^(1/3)];
 
 % Exercise a unit target and a nonunit complex detection operator
-for fixture=1:4
+for fixture=fixtures
+
+    % Set up the pulse amplitudes, timing, and spin states
     amplitudes=[3 4 2]; pulse_dt=[0.04 0.05 0.06]; drift_scale=0.7;
     if fixture==1
+
+        % Rotate transverse magnetisation towards a tilted target
         rho_init=spin_ops.x;
         rho_targ=spin_ops.x+0.3*spin_ops.z;
         rho_targ=rho_targ/norm(rho_targ,'fro');
         phase_pair=[0.2 -0.3 0.5;-0.1 0.4 0.7];
         powers=1;
+
     elseif fixture==2
+
+        % Use a tilted initial state and a complex target
         rho_init=spin_ops.y+0.2*spin_ops.z;
         rho_targ=1.7*(spin_ops.z-0.4*spin_ops.x+1i*spin_ops.y);
         phase_pair=[-0.6 0.9 -0.2;0.8 -0.5 1.1];
         powers=[0.8 1.1];
+
     elseif fixture==3
+
+        % Pair an off-diagonal source with a non-Hermitian target
         rho_init=[0 1;0 0]; rho_targ=[1 3;1+1i 0];
         phase_pair=[0 pi;0 0]; powers=1;
         amplitudes=[1 1]; pulse_dt=[pi/2 pi/2]; drift_scale=0;
+
     else
+
+        % Use the identity for both source and target
         rho_init=eye(2); rho_targ=eye(2);
         phase_pair=[0.2 -0.3;-0.1 0.4]; powers=1;
         amplitudes=[0 0]; pulse_dt=[0.1 0.2]; drift_scale=0;
+
     end
 
-    % Independently propagate both experiments in Hilbert space
-    overlaps=zeros(numel(powers),2); dirt_cost=zeros(numel(powers),1);
-    for power_idx=1:numel(powers)
-        dirt_sum=zeros(2);
-        for pulse_idx=1:2
-            rho=rho_init;
-            for slice=1:numel(pulse_dt)
-                H=drift_scale*spin_ops.z+powers(power_idx)*amplitudes(slice)*...
-                  (cos(phase_pair(pulse_idx,slice))*spin_ops.x+...
-                   sin(phase_pair(pulse_idx,slice))*spin_ops.y);
-                P=expm(-1i*H*pulse_dt(slice)); rho=P*rho*P';
-            end
-            overlap=sum(conj(rho_targ).*rho,'all');
-            overlaps(power_idx,pulse_idx)=overlap;
-            dirt_sum=dirt_sum+rho-rho_targ*overlap/norm(rho_targ,'fro')^2;
-        end
-        dirt_cost(power_idx)=norm(dirt_sum,'fro')^2;
+    % Common drift scale and equal weights before the two-member override
+    drift_scales=drift_scale*ones(size(powers));
+    weights=ones(numel(powers),1)/numel(powers);
+
+    % Unequal weights for the two drifts matched to the power levels
+    if fixture==2
+        drift_scales=[-0.7 2.1];
+        weights=[1;3]/4;
     end
+
+    % Use the same independent matrix experiment for values and phase differences
+    reference=@(phase)direct_score(phase,spin_ops,powers,amplitudes,pulse_dt,...
+                                   drift_scales,weights,rho_init,rho_targ);
+    [scores,endpoints]=reference(phase_pair);
 
     % Configure equivalent density-operator representations
     for form_idx=1:2
+
+        % Prepare the controls in the chosen representation
         spin_system.bas.formalism=formalisms{form_idx};
         control=struct();
         control.isotopes={'1H'}; control.channels=[1;1];
         if form_idx==1
+
+            % Construct commutator superoperators in Liouville space
             lx=kron(eye(2),spin_ops.x)-kron(transpose(spin_ops.x),eye(2));
             ly=kron(eye(2),spin_ops.y)-kron(transpose(spin_ops.y),eye(2));
             lz=kron(eye(2),spin_ops.z)-kron(transpose(spin_ops.z),eye(2));
             control.rho_init={rho_init(:)}; control.rho_targ={rho_targ(:)};
+
         else
+
+            % Use the Hilbert-space spin matrices directly
             lx=spin_ops.x; ly=spin_ops.y; lz=spin_ops.z;
             control.rho_init={rho_init}; control.rho_targ={rho_targ};
+
         end
         control.operators={lx,ly}; control.drifts={{drift_scale*lz}};
+
+        % Correlate each power with its drift and quadrature weight
+        if fixture==2
+            control.drifts={{drift_scales(1)*lz},{drift_scales(2)*lz}};
+            control.ens_corrs={'power_drift'};
+            control.drift_weights=weights;
+        end
+
+        % Pulse and optimiser settings
         control.pwr_levels=powers; control.pulse_dt=pulse_dt;
         control.method='lbfgs'; control.max_iter=0;
         control.penalties={'none'}; control.p_weights=0;
@@ -105,15 +147,13 @@ for fixture=1:4
 
         % Preserve each primary fidelity while penalising squared impurity
         for measure_idx=1:2
+
+            % Configure the fidelity measure and evaluate its gradient
             control.fidelity=measures{measure_idx};
             local_system=optimcon(spin_system,control);
             [traj_data,fidelity,gradient]=grape_coop(phase_pair,local_system);
             gradient=gradient(:,:,1);
-            switch measures{measure_idx}
-                case 'real', primary=real(overlaps);
-                case 'square', primary=abs(overlaps).^2;
-            end
-            expected=mean(primary,'all')-mean(dirt_cost);
+            expected=scores(measure_idx);
             label=sprintf('fixture %d %s %s',fixture,formalisms{form_idx},measures{measure_idx});
             result=test_close(result,[label ' objective'],fidelity(1),expected,1e-11,0,...
                               'Independent propagation must retain the requested primary measure.');
@@ -123,15 +163,30 @@ for fixture=1:4
                              numel(traj_data)==2&&iscell(traj_data{1})&&iscell(traj_data{2}),...
                              'The cooperative objective must return both pulse trajectories.');
 
+            % Check both Hilbert trajectories against independent pulse propagation
+            if (form_idx==2)&&(numel(traj_data)==2)
+                for k=1:numel(powers)
+                    result=test_close(result,[label ' trajectory endpoints'],...
+                                      [traj_data{1}{k}.forward{end} traj_data{2}{k}.forward{end}],...
+                                      [endpoints{k,1} endpoints{k,2}],1e-11,0,...
+                                      'Each trajectory must end at its own propagated density matrix.');
+                end
+            end
+
             % Compare every phase derivative at four finite-difference increments
             for step_size=steps
+
+                % Estimate the phase gradient by central differences
                 fd_grad=zeros(size(phase_pair));
                 for n=1:numel(phase_pair)
+
+                    % Perturb one phase in opposite directions
                     plus=phase_pair; minus=phase_pair;
                     plus(n)=plus(n)+step_size; minus(n)=minus(n)-step_size;
-                    [~,fp]=grape_coop(plus,local_system);
-                    [~,fm]=grape_coop(minus,local_system);
-                    fd_grad(n)=(fp(1)-fm(1))/(2*step_size);
+                    fp=reference(plus);
+                    fm=reference(minus);
+                    fd_grad(n)=(fp(measure_idx)-fm(measure_idx))/(2*step_size);
+
                 end
                 fprintf('COOP %s h=%.1e error=%.12e scale=%.12e\n',...
                         label,step_size,norm(gradient-fd_grad,'fro'),norm(fd_grad,'fro'));
@@ -140,11 +195,16 @@ for fixture=1:4
                 result=test_close(result,sprintf('%s h=%.1e',label,step_size),...
                                   gradient,fd_grad,2e-9,2*step_size^2,...
                                   'The derivative must match centred differences to second order.');
+
             end
 
             % Check distinct pulse masks against the independent phase differences
             if fixture<=2
+
+                % Check the gradient under partial and complete freezing
                 for mask_case=1:3
+
+                    % Choose the phase entries to freeze
                     freeze=false(size(phase_pair));
                     if mask_case>1
                         freeze(1,1)=true; freeze(2,end)=true;
@@ -164,12 +224,17 @@ for fixture=1:4
                     result=test_close(result,[mask_label ' free derivatives'],...
                                       masked_grad(~freeze),fd_grad(~freeze),2e-9,2*steps(end)^2,...
                                       'Unfrozen cooperative derivatives must retain both impurity contributions.');
+
                 end
+
             end
+
         end
 
         % Check exact zeros without confusing a costate with a primary target
         if fixture==3
+
+            % Project the unwanted coherence away from the target
             rho_a=[0 1;0 0]; rho_b=[0 0;1 0];
             dirt_sum=rho_a+rho_b-rho_targ*hdot(rho_targ,rho_a+rho_b)/hdot(rho_targ,rho_targ);
             overlap=hdot(dirt_sum,rho_a);
@@ -177,14 +242,20 @@ for fixture=1:4
                              real(overlap)==0&&imag(overlap)~=0,...
                              'A valid auxiliary overlap is exactly nonzero and purely imaginary.');
             if form_idx==1
+
+                % Vectorise the states for Liouville-space propagation
                 engine=@grape_liouv; source=rho_a(:); target=dirt_sum(:);
                 identity=reshape(eye(2),[],1);
+
             else
+
+                % Keep the matrix states for Hilbert-space propagation
                 engine=@grape_hilb; source=rho_a; target=dirt_sum; identity=eye(2);
+
             end
             waveform=zeros(2,2);
             [~,aux_fid,aux_grad]=engine(local_system,control.drifts{1},...
-                                      control.operators,waveform,source,target,'real');
+                                        control.operators,waveform,source,target,'real');
             result=test_close(result,[formalisms{form_idx} ' zero real auxiliary'],...
                               aux_fid,0,0,0,'Zero real overlap must return its nonzero derivative.');
             result=test_true(result,[formalisms{form_idx} ' nonzero auxiliary gradient'],...
@@ -192,10 +263,16 @@ for fixture=1:4
 
             % Difference independent matrix exponentials, not engine fidelities
             for step_size=steps
+
+                % Compute a finite-difference waveform gradient
                 fd_grad=zeros(size(waveform));
                 for n=1:numel(waveform)
+
+                    % Compare opposite perturbations of one control sample
                     values=zeros(1,2);
                     for side=1:2
+
+                        % Propagate the coherence under the perturbed waveform
                         perturbed=waveform; perturbed(n)=(3-2*side)*step_size;
                         rho=rho_a;
                         for slice=1:numel(pulse_dt)
@@ -203,24 +280,27 @@ for fixture=1:4
                             P=expm(-1i*H*pulse_dt(slice)); rho=P*rho*P';
                         end
                         values(side)=real(sum(conj(dirt_sum).*rho,'all'));
+
                     end
                     fd_grad(n)=(values(1)-values(2))/(2*step_size);
+
                 end
                 fprintf('AUX %s h=%.1e error=%.12e scale=%.12e\n',...
                         formalisms{form_idx},step_size,norm(aux_grad-fd_grad,'fro'),norm(fd_grad,'fro'));
                 result=test_close(result,sprintf('%s auxiliary h=%.1e',formalisms{form_idx},step_size),...
                                   aux_grad,fd_grad,2*step_size^2+2e-9,0,...
                                   'The zero-value auxiliary derivative must match independent propagation.');
+
             end
 
             % Vanishing impurity has a vanishing derivative in both formalisms
             [~,zero_fid,zero_grad]=engine(local_system,control.drifts{1},...
-                                        control.operators,waveform,source,zeros(size(target)),'real');
+                                          control.operators,waveform,source,zeros(size(target)),'real');
             result=test_close(result,[formalisms{form_idx} ' zero impurity'],...
                               [zero_fid;zero_grad(:)],zeros(5,1),0,0,...
                               'A zero impurity costate must give exact zero value and gradient.');
             [~,const_fid,const_grad]=engine(local_system,control.drifts{1},...
-                                          control.operators,waveform,identity,identity,'real');
+                                            control.operators,waveform,identity,identity,'real');
             result=test_close(result,[formalisms{form_idx} ' constant overlap'],...
                               [const_fid;const_grad(:)],[2;zeros(4,1)],0,0,...
                               'A nonzero constant overlap must have an exact zero gradient.');
@@ -228,10 +308,14 @@ for fixture=1:4
             % Check the assembled-objective safeguard for every optimiser method
             local_system.control.fidelity='real'; local_system.control.pulse_dt=[0.1 0.2];
             for method_idx=1:numel(methods)
+
+                % Limit the optimiser to one iteration
                 local_system.control.method=methods{method_idx};
                 local_system.control.max_iter=1; local_system.control.freeze=[];
                 label=[formalisms{form_idx} ' ' methods{method_idx}];
                 for guard_case=1:2
+
+                    % Choose the states for the guard being tested
                     if guard_case==1
                         local_system.control.rho_init={source};
                         local_system.control.rho_targ={target};
@@ -255,6 +339,7 @@ for fixture=1:4
                                          strcmp(caught,'gradient too small at iter 1, find a better guess.')&&...
                                          isempty(warn_text),'A stationary guess must fail before a singular solve.');
                     end
+
                 end
 
                 % Preserve objective-only evaluation of constant objectives
@@ -296,10 +381,22 @@ for fixture=1:4
                 result=test_true(result,[label ' frozen gradient'],...
                                  strcmp(caught,'gradient too small at iter 1, find a better guess.')&&...
                                  isempty(warn_text),'Only unfrozen coordinates may contribute to the initial gradient.');
+
             end
+
         end
+
     end
+
 end
+
+end
+
+% Check the one-power fixtures and cooperative optimiser on one worker
+function result=single_power(result,spin_system,spin_ops,methods)
+
+% Check the phase gradients and initial gradient guard
+result=check_fixtures(result,spin_system,spin_ops,methods,[1 3 4]);
 
 % Check a nonstationary cooperative objective at a zero-score cancellation
 spin_system.bas.formalism='zeeman-hilb';
@@ -383,8 +480,15 @@ end
 % Optimise distinct partial masks with both supported cooperative methods
 coop_system.control.freeze=logical([1 0;0 1]);
 for method_idx=1:2
+
+    % Optimise the frozen cooperative pulse pair
     coop_system.control.method=methods{method_idx};
-    [frozen_point,frozen_data]=fmaxnewton(coop_system,@grape_coop,coop_guess);
+    try
+        [frozen_point,frozen_data]=fmaxnewton(coop_system,@grape_coop,coop_guess);
+    catch err
+        result=test_true(result,[methods{method_idx} ' partial cooperative admission'],false,err.message);
+        continue
+    end
     freeze=coop_system.control.freeze;
     result=test_close(result,[methods{method_idx} ' frozen cooperative phases'],...
                       frozen_point(freeze),coop_guess(freeze),0,0,...
@@ -393,6 +497,7 @@ for method_idx=1:2
     result=test_true(result,[methods{method_idx} ' partial cooperative improvement'],...
                      frozen_after(1)>coop_before(1)&&frozen_data.count.iter==1,...
                      'A nonstationary unfrozen direction must still improve the cooperative score.');
+
 end
 
 % Keep the assembled-gradient guard when every cooperative phase is frozen
@@ -408,4 +513,39 @@ result=test_true(result,'frozen cooperative gradient rejected',...
 
 end
 
+% Calculate both cooperative scores by direct Hilbert-space propagation
+function [scores,endpoints]=direct_score(phase_pair,spin_ops,powers,amplitudes,pulse_dt,...
+                                         drift_scales,weights,rho_init,rho_targ)
+
+% Independently propagate both experiments in Hilbert space
+overlaps=zeros(numel(powers),2); dirt_cost=zeros(numel(powers),1);
+endpoints=cell(numel(powers),2);
+for power_idx=1:numel(powers)
+
+    % Accumulate the unwanted components at this power
+    dirt_sum=zeros(2);
+    for pulse_idx=1:2
+
+        % Propagate the source through each pulse slice
+        rho=rho_init;
+        for slice=1:numel(pulse_dt)
+            H=drift_scales(power_idx)*spin_ops.z+powers(power_idx)*amplitudes(slice)*...
+              (cos(phase_pair(pulse_idx,slice))*spin_ops.x+...
+               sin(phase_pair(pulse_idx,slice))*spin_ops.y);
+            P=expm(-1i*H*pulse_dt(slice)); rho=P*rho*P';
+        end
+        overlap=sum(conj(rho_targ).*rho,'all');
+        overlaps(power_idx,pulse_idx)=overlap;
+        endpoints{power_idx,pulse_idx}=rho;
+        dirt_sum=dirt_sum+rho-rho_targ*overlap/norm(rho_targ,'fro')^2;
+
+    end
+    dirt_cost(power_idx)=norm(dirt_sum,'fro')^2;
+
+end
+
+% Subtract the same mean squared impurity from both primary measures
+scores=weights.'*([mean(real(overlaps),2) mean(abs(overlaps).^2,2)]-dirt_cost);
+
+end
 

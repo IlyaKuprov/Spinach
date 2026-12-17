@@ -41,7 +41,7 @@ parameters.coil=coil_state(spin_system,'Lz','1H');
 
 % Experiment parameters
 parameters.spins={'E','1H'};
-parameters.offset=[(-3.3+5.0)*1e6 0];    % -13 MHz reference point, 5.0 MHz offset
+parameters.offset=[(-3.3+5.0)*1e6 0];    % -3.3 MHz reference point, 5.0 MHz offset
 parameters.irr_powers=32.0e6;            % Electron nutation frequency [Hz]
 parameters.pulse_dur=[20.0e-9 28.7e-9];  % Pulse durations, seconds
 parameters.nloops=165;                   % Number of BEAM DNP blocks

@@ -1,3 +1,4 @@
+% Test: kernel/cwdm_formalisms | CWDM formalism capabilities
 % Tests direct-sum Zeeman dimensions and storage-only wavefunction limits.
 % Syntax:
 %
@@ -37,6 +38,8 @@ inter.temperature=298; inter.zeeman.scalar={1,2,3};
 inter.chem.parts={1,2:3,[]}; inter.chem.concs=[0.4 0.6 0];
 bas.approximation={'none','none','none'};
 for formalism={'zeeman-liouv','zeeman-hilb','zeeman-wavef'}
+
+    % Determine the expected block dimensions in this representation
     bas.formalism=formalism{1}; s=test_spin_system(sys,inter,bas);
     dims=[2;4;1];
     if strcmp(formalism{1},'zeeman-liouv'), dims=dims.^2; end
@@ -47,6 +50,7 @@ for formalism={'zeeman-liouv','zeeman-hilb','zeeman-wavef'}
     result=test_true(result,['descriptors ' formalism{1}],all(cellfun(@isempty,s.bas.basis)),...
                      'Zeeman blocks do not store spherical-tensor descriptors');
     fprintf('CWDM_FORMALISM_DIM %s %s\n',formalism{1},mat2str(dims'));
+
 end
 
 % Store local pure kets without assigning concentrations to their amplitudes
@@ -88,6 +92,8 @@ end
 
 % Reject first-order and mass-action chemistry at basis and kinetics entry
 for reactants={1,[1 2]}
+
+    % Construct the reaction with the specified reactants
     reaction=struct('reactants',reactants{1},'products',3,...
                     'matching',zeros(0,2),'rate',2,'closure','additive');
     s.chem.reactions={reaction};
@@ -104,8 +110,8 @@ for reactants={1,[1 2]}
         result=test_true(result,[ids{n} mat2str(reactants{1})],rejected,...
                          'both first-order and mass-action records are rejected by name');
     end
+
 end
 fprintf('CWDM_FORMALISM_CAPABILITIES failures=%d\n',numel(result.failures));
 end
-
 

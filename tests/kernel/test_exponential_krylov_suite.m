@@ -1,3 +1,4 @@
+% Test: kernel/exponential_krylov_suite | Exponential and Krylov numerical utilities
 % Tests exponential, Chebyshev, and Krylov numerical utilities. Syntax:
 %
 %                    result=test_exponential_krylov_suite()
@@ -93,6 +94,7 @@ end
 % Minimal spin_system structure for propagator, clean_up, and report
 function spin_system=local_spin_system()
 
+% Configure a quiet reference calculation without feature overrides
 spin_system.sys.enable={};
 spin_system.sys.disable={};
 spin_system.sys.output='hush';
@@ -105,6 +107,7 @@ end
 % Closed-form integral for diagonal A and C matrices
 function int_ref=local_expmint_ref(left_mat,mid_mat,right_mat,int_time)
 
+% Construct the integral from the individual spectral frequencies
 int_ref=zeros(size(mid_mat));
 left_freq=diag(left_mat);
 right_freq=diag(right_mat);
@@ -121,5 +124,4 @@ for row=1:numel(left_freq)
 end
 
 end
-
 

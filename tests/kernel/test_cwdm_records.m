@@ -1,3 +1,4 @@
+% Test: kernel/cwdm_records | CWDM reaction record inputs
 % Tests the explicit chemical reaction input contract. Syntax:
 %
 %                       result=test_cwdm_records()
@@ -8,7 +9,8 @@
 %
 % Every new create rejection is checked by identifier and message. Valid
 % records include loss, spin-free products, time-dependent rates, repeated
-% substances, and named or user-specified spin selectors.
+% substances, and named or user-specified spin selectors. Stored records
+% must match the inputs apart from the documented closure default.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -17,7 +19,7 @@ function result=test_cwdm_records()
 % Announce the input contract
 fprintf('TESTING: CWDM reaction record inputs\n');
 result=new_test_result('kernel/cwdm_records','Reaction records',...
-                      'Explicit chemistry input validation and index offsets.');
+                       'Explicit chemistry input validation and index offsets.');
 
 % Construct independently labelled reactant and product spins
 sys.magnet=1; sys.isotopes={'E','E','1H','1H','13C'};
@@ -41,6 +43,8 @@ result=test_true(result,'column membership summary',...
 
 % Assert every retired input even when its value is empty
 for field={'rates','rp_theory','rp_rates','rp_electrons'}
+
+    % Supply a retired chemistry field
     bad=inter; bad.chem.(field{1})=[]; rejected=false;
     try
         create(sys,bad);
@@ -50,6 +54,7 @@ for field={'rates','rp_theory','rp_rates','rp_electrons'}
                  contains(err.message,'inter.chem.reactions records');
     end
     result=test_true(result,['retired ' field{1}],rejected,'retired fields name the reaction-record replacement');
+
 end
 
 % Enumerate malformed records and the precise rejection contracts
@@ -67,6 +72,8 @@ cases={...
     'selector',{ones(2),ones(3)},'reactionSelectorPair','equal size';...
     'extra',1,'reactionField','unrecognised reaction record field'};
 for n=1:size(cases,1)
+
+    % Substitute the malformed reaction property
     bad=inter; bad.chem.reactions{1}.(cases{n,1})=cases{n,2}; rejected=false;
     try
         create(sys,bad);
@@ -74,23 +81,47 @@ for n=1:size(cases,1)
         rejected=strcmp(err.identifier,['Spinach:create:' cases{n,3}])&&contains(err.message,cases{n,4});
     end
     result=test_true(result,['record ' num2str(n)],rejected,'identifier and explanatory message match');
+
 end
 
 % Exercise container, required-field, partition, and isotope errors
 for n=1:5
+
+    % Match each malformed chemistry record to its diagnostic
     bad=inter;
     switch n
+
         case 1
+
+            % Replace the reaction list with a scalar
             bad.chem.reactions=1; id='reactionRecords'; text='cell vector';
+
         case 2
+
+            % Omit the reaction rate
             bad.chem.reactions={rmfield(reaction,'rate')}; id='reactionRecord'; text='rate fields';
+
         case 3
+
+            % Remove the explicit partition
             bad.chem=rmfield(bad.chem,'parts'); id='reactionParts'; text='explicit inter.chem.parts';
+
         case 4
+
+            % Add an unknown chemistry field
             bad.chem.extra=1; id='chemistryField'; text='only parts, concs, and reactions';
+
         case 5
+
+            % Supply an inconsistent product spin mapping
             bad.chem.reactions{1}.products=3; bad.chem.reactions{1}.matching=[3 5];
             id='reactionIsotopes'; text='identical isotopes';
+
+        otherwise
+
+            % Reject an unrecognised test case
+            error('unknown chemistry rejection case.');
+
     end
     rejected=false;
     try
@@ -99,6 +130,7 @@ for n=1:5
         rejected=strcmp(err.identifier,['Spinach:create:' id])&&contains(err.message,text);
     end
     result=test_true(result,id,rejected,'identifier and explanatory message match');
+
 end
 
 % Accept loss, sinks, multiplicities, time dependence, and selectors
@@ -108,7 +140,13 @@ valid{2}.products=4; valid{2}.matching=zeros(0,2); valid{2}.rate=@(t)2+t;
 valid{3}.reactants=[1 1]; valid{3}.products=[2 2]; valid{3}.closure='product';
 valid{4}.selector={'singlet',[1 2]}; valid{5}.selector={speye(64),speye(64)};
 inter.chem.reactions=valid; s=create(sys,inter);
-result=test_true(result,'valid records',numel(s.chem.reactions)==5,'valid record variants are retained');
+
+% Only omitted closures may change when valid records are stored
+for n=[1 2 4 5]
+    valid{n}.closure='additive';
+end
+result=test_true(result,'valid records',isequal(s.chem.reactions,valid),...
+                 'each record retains its supplied fields, values, and order');
 
 % Preserve the default single substance when chemistry groups are empty
 empty.chem=struct();
@@ -128,5 +166,4 @@ result=test_true(result,'merged matching',isequal(s.chem.reactions{6}.reactants,
                  'substance and named spin indices shift; local selector matrices do not');
 
 end
-
 

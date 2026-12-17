@@ -22,11 +22,10 @@ g1v=[1.497075749 1.495252923 1.481370349];
 g2v=[1.496540374 1.494559188 1.482686210];
 g3v=[1.497265940 1.494866241 1.481858735];
 
-% Spin-orbit corrections
-% to the DD couplings
+% Spin-orbit corrections to the DD couplings
 sys.enable={'sodd'};
 
-% g-tensor eigenvalues (rows)
+% g-tensor eigenvectors (columns)
 U1=[ -0.847221 -0.510119 -0.148306
      -0.119123 -0.089636  0.988825
      -0.517712  0.855420  0.015175];
@@ -157,12 +156,17 @@ Bkq3{6}=[-0.17289907271010E-03
 
 % Convert to irreducible spherical tensors
 for k=2:2:6
+
+    % Convert all three sets of Stevens coefficients to Hz
     Bkq1{k}=icm2hz(Bkq1{k});
     Bkq2{k}=icm2hz(Bkq2{k});
     Bkq3{k}=icm2hz(Bkq3{k});
+
+    % Transform to spherical tensors and rotate into the common frame
     Bkq1{k}=wigner(k,alp1,bet1,gam1)*stev2sph(k,Bkq1{k});
     Bkq2{k}=wigner(k,alp2,bet2,gam2)*stev2sph(k,Bkq2{k});
     Bkq3{k}=wigner(k,alp3,bet3,gam3)*stev2sph(k,Bkq3{k});
+
 end
 
 % Supply to Spinach

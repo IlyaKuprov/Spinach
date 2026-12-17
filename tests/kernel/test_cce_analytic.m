@@ -1,3 +1,4 @@
+% Test: kernel/cce_analytic | CCE analytic limits
 % Analytic projected CCE limits, Hahn modulation, and complex FID. Syntax:
 %
 %                    result=test_cce_analytic()
@@ -20,6 +21,9 @@ sys.magnet=0;
 sys.output='hush';
 sys.disable={'hygiene'};
 sys.parallel={'local',1};
+sys.tols.cce_atol=1e-8;
+sys.tols.cce_rtol=1e-8;
+sys.tols.cce_mem=2^28;
 inter.zeeman.matrix={zeros(3),zeros(3)};
 inter.coupling.matrix=cell(2);
 inter.coupling.matrix{1,2}=zeros(3);
@@ -30,8 +34,12 @@ transverse=430;
 phase=230;
 spin_system.inter.zeeman.matrix{1}(3,3)=phase;
 spin_system.inter.zeeman.matrix{2}(3,3)=omega;
-spin_system.inter.coupling.matrix{1,2}(1,3)=transverse;
-spin_system.inter.coupling.matrix{1,2}(3,3)=longitudinal;
+tensor_value=cce_test_read(spin_system,[1 2]);
+tensor_value(1,3)=transverse;
+spin_system=cce_test_write(spin_system,[1 2],tensor_value);
+tensor_value=cce_test_read(spin_system,[1 2]);
+tensor_value(3,3)=longitudinal;
+spin_system=cce_test_write(spin_system,[1 2],tensor_value);
 
 % Declare the observed transition and bath policy
 p.observed=1;
@@ -43,10 +51,7 @@ p.cce.order=1;
 p.transition=struct('spins',1,'alpha',[1;0],'beta',[0;1]);
 p.orientation=[0 0 0];
 p.cce.interaction_cutoff=Inf;
-p.cce.graph=struct('mode','complete','score','coupling_norm');
-p.cce.bath_state=struct('mode','mixed_product');
 p.cce.meanfield='none';
-p.cce.numerics=struct('atol',1e-8,'rtol',1e-8,'max_memory_bytes',2^28);
 p.times=linspace(0,0.012,81);
 
 % Compare the complex projected FID against independent two-by-two expm
@@ -69,8 +74,9 @@ q.times=p.times(samples);
 q.rho0=[0.5 -0.5i;0.5i 0.5];
 q.coil=(2-3i)*[0 1;0 0];
 initial=trace(q.coil'*q.rho0);
-q.cce.numerics.atol=1e-30;
-q.cce.numerics.rtol=1e-30;
+strict_system=spin_system;
+strict_system.tols.cce_atol=1e-30;
+strict_system.tols.cce_rtol=1e-30;
 frequency=norm(ha+(phase/2)*eye(2),1)+norm(hb-(phase/2)*eye(2),1);
 for normalised=[false true]
 
@@ -80,8 +86,9 @@ for normalised=[false true]
     if normalised
         factor=1;
     end
-    [signal,d]=clexpn(spin_system,@free_evolution,q,'labframe');
-    model=cce_compile(spin_system,d.parameters,'labframe');
+    [signal,d]=clexpn(strict_system,@free_evolution,q,'labframe');
+    model_p=cce_options(strict_system,d.parameters,@cce_compile,'labframe');
+    model=cce_compile(strict_system,model_p,'labframe');
     check=cce_diagnostics(model,d.raw,d.reduction,d.parameters);
     expected=16*2^3*abs(factor)*((q.times(:)>0)+q.times(:)*frequency);
     result=test_close(result,'Projected explicit receiver FID',signal,...
@@ -100,8 +107,8 @@ end
 echo=clexpn(spin_system,@hahn_echo,p,'labframe');
 a=[transverse/2 0 omega+longitudinal/2];
 b=[-transverse/2 0 omega-longitudinal/2];
-modulation=norm(cross(a,b))^2/(norm(a)^2*norm(b)^2);
-reference=1-2*modulation*sin(norm(a)*p.times(:)/4).^2.*sin(norm(b)*p.times(:)/4).^2;
+modulation=norm(cross(a,b),2)^2/(norm(a,2)^2*norm(b,2)^2);
+reference=1-2*modulation*sin(norm(a,2)*p.times(:)/4).^2.*sin(norm(b,2)*p.times(:)/4).^2;
 result=test_close(result,'one-spin Hahn formula',echo,reference,1e-11,1e-11,'Independent analytic or dense reference.');
 result=test_true(result,'zero time is unity',echo(1)==1,'Independent analytic or dense reference.');
 
@@ -116,6 +123,8 @@ result=test_true(result,'Absolute event inclusion per sample',...
                  'Zero and shorter samples omit the pulse; equality and later samples include it.');
 values=zeros(numel(q.times),1);
 for k=1:numel(q.times)
+
+    % Split the evolution at the pulse boundary
     t=q.times(k);
     a=min(t,0.001);
     b=max(0,t-0.001);
@@ -125,6 +134,7 @@ for k=1:numel(q.times)
     if t>=q.refocusing.time
         values(k)=conj(values(k));
     end
+
 end
 result=test_close(result,'Absolute pulse fixed receiver reference',absolute,values,...
                   2e-12,2e-12,'Each requested duration uses only pulses at or before its endpoint.');
@@ -139,7 +149,7 @@ result=test_close(result,'empty bath phase',empty,exp(-1i*phase*p.times(:)),1e-1
 % Verify a disconnected unpolarised bath changes no observed dynamics
 p.cce.bath_spins=2;
 p.cce.order=1;
-spin_system.inter.coupling.matrix{1,2}=zeros(3);
+spin_system=cce_test_write(spin_system,[1 2],zeros(3));
 uncoupled=clexpn(spin_system,@free_evolution,p,'labframe');
 result=test_close(result,'uncoupled bath',uncoupled,empty,1e-11,1e-11,'Independent analytic or dense reference.');
 
@@ -154,20 +164,25 @@ metrics.hahn_error=max(abs(echo-reference));
 % Check the same absolute boundary in both generalised propagation paths
 probe_system=spin_system;
 probe_system.inter.zeeman.matrix{1}(3,3)=phase;
-probe_system.inter.coupling.matrix{1,2}=zeros(3);
-probe_system.inter.coupling.matrix{1,2}(1,3)=transverse;
-probe_system.inter.coupling.matrix{1,2}(3,3)=longitudinal;
+probe_system=cce_test_write(probe_system,[1 2],zeros(3));
+tensor_value=cce_test_read(probe_system,[1 2]);
+tensor_value(1,3)=transverse;
+probe_system=cce_test_write(probe_system,[1 2],tensor_value);
+tensor_value=cce_test_read(probe_system,[1 2]);
+tensor_value(3,3)=longitudinal;
+probe_system=cce_test_write(probe_system,[1 2],tensor_value);
 probe=q;
 probe.output='density';
 probe.rho0=ones(2)/2;
 probe.cce.approximation='generalized';
-probe.cce.basis.formalism='zeeman-hilb';
 full_hamiltonian=phase*kron(z,eye(2))+kron(eye(2),omega*z)+...
                  kron(z,longitudinal*z+transverse*x);
 initial=kron(probe.rho0,eye(2)/2);
 pulse=kron(expm(-1i*pi*x),eye(2));
 expected_density=complex(zeros(numel(probe.times),4));
 for index=1:numel(probe.times)
+
+    % Construct the reference propagator around the refocusing pulse
     time=probe.times(index);
     before=min(time,probe.refocusing.time);
     propagator=expm(-1i*before*full_hamiltonian);
@@ -183,9 +198,10 @@ for index=1:numel(probe.times)
         end
     end
     expected_density(index,:)=observed(:).';
+
 end
 for propagation={'eig','expm'}
-    probe.cce.numerics.propagator=propagation{1};
+    probe.cce.propagator=propagation{1};
     observed_density=clexpn(probe_system,@hahn_echo,probe,'labframe');
     result=test_close(result,['Absolute generalized ' propagation{1}],observed_density,...
                       expected_density,2e-12,2e-12,...
@@ -201,5 +217,4 @@ result=test_close(result,'Projected absolute full-density receiver',absolute,...
 disp(metrics);
 
 end
-
 

@@ -1,3 +1,4 @@
+% Test: kernel/dynamic_rlx_split_suite | Relaxation component splitting
 % Tests relaxation-superoperator component splitting. Syntax:
 %
 %              result=test_dynamic_rlx_split_suite()
@@ -65,5 +66,4 @@ result=test_close(result,'block partition',R1+R2+Rm,R,0,0,...
                   'the split relaxation blocks must exactly reconstruct a diagonal category-partitioned matrix');
 
 end
-
 

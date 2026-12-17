@@ -1,3 +1,4 @@
+% Test: kernel/orientation_average_suite | Orientation and average helpers
 % Tests orientation() and average() on small exact cases. Syntax:
 %
 %                    result=test_orientation_average_suite()
@@ -64,5 +65,4 @@ result=test_close(result,'unmodulated average',H_avg,H0,1e-14,1e-14,...
                   'with zero positive and negative Fourier components first-order averaging returns H0');
 
 end
-
 

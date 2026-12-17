@@ -31,7 +31,7 @@
 %            the spatial coordinate
 %
 % Note: the function integrates over sample coordinates - subsequent gra-
-%       dient pulses would not refocus the magnetization that it has left
+%       dient pulses would not refocus the magnetisation that it has left
 %       defocused. More information on the subject is available in Luke's
 %       paper (http://dx.doi.org/10.1016/j.jmr.2014.01.011).
 %

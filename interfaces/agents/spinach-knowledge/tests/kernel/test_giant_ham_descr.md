@@ -20,7 +20,7 @@ Regression test for the giant spin Hamiltonian descriptor route. The test verifi
   - `'strong'`: loops over spherical tensor projections `k=1:(2*r+1)`, contracts coefficients as `coeff=W(k,:)*spin_system.inter.giant.coeff{n}{r}(:)`, and adds `coeff*operator(spin_system,{ist_spec},{n})` with `ist_spec=['T' num2str(r) ',' num2str(r-k+1)]` when `abs(coeff)>spin_system.tols.liouv_zero`.
   - `'secular'`: contracts coefficients as `coeff=W(r+1,:)*spin_system.inter.giant.coeff{n}{r}(:)` and adds the `T<r>,0` operator contribution under the same tolerance check.
   - `'ignore'`: skips the term with `continue`.
-- The reference Hamiltonian is Hermitised as `H_ref=(H_ref+H_ref')/2` to match `orientation.m`.
+- The reference retains the unprojected spherical-tensor sum so that one-sided components are tested as supplied.
 
 ## Inputs and outputs
 

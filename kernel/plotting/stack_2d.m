@@ -43,8 +43,11 @@ grumble(spectrum,parameters,stack_dim);
 
 % If a complex spectrum is received, plot both components
 if nnz(imag(spectrum))>0
+
+    % Overlay the real and imaginary components
     stack_2d(spin_system,real(spectrum),parameters,stack_dim,alpha_fun); hold on;
     stack_2d(spin_system,imag(spectrum),parameters,stack_dim,alpha_fun); return;
+
 end
 
 % Inform the user
@@ -52,13 +55,13 @@ report(spin_system,'plotting...');
 
 % Accommodate homonuclear 2D sequences
 if isscalar(parameters.spins)
-    parameters.spins= [parameters.spins  parameters.spins];
+    parameters.spins=[parameters.spins  parameters.spins];
 end
 if isscalar(parameters.offset)
     parameters.offset=[parameters.offset parameters.offset];
 end
 if isscalar(parameters.sweep)
-    parameters.sweep= [parameters.sweep  parameters.sweep];
+    parameters.sweep=[parameters.sweep  parameters.sweep];
 end
 
 % Build axes and apply offsets
@@ -67,34 +70,56 @@ axis_f2=ft_axis(parameters.offset(2),parameters.sweep(2),size(spectrum,1));
 
 % Convert the units 
 switch parameters.axis_units
+
     case 'ppm'
+
+        % Convert both axes to chemical shifts
         axis_f1=1000000*(2*pi)*axis_f1/(spin(parameters.spins{1})*spin_system.inter.magnet);
         axis_f2=1000000*(2*pi)*axis_f2/(spin(parameters.spins{2})*spin_system.inter.magnet);
         axis_f1_label=['F1: ' parameters.spins{1} ' chemical shift / ppm'];
         axis_f2_label=['F2: ' parameters.spins{2} ' chemical shift / ppm'];
+
     case 'Gauss'
+
+        % Convert both axes to magnetic induction in gauss
         axis_f1=10000*(spin_system.inter.magnet-2*pi*axis_f1/spin('E'));
         axis_f2=10000*(spin_system.inter.magnet-2*pi*axis_f2/spin('E'));
         axis_f1_label='F1: magnetic induction / Gauss';
         axis_f2_label='F2: magnetic induction / Gauss';
+
     case 'Hz'
+
+        % Label both axes in hertz
         axis_f1=1*axis_f1+0; axis_f2=1*axis_f2+0;
         axis_f1_label=['F1: ' parameters.spins{1} ' linear frequency / Hz'];
         axis_f2_label=['F2: ' parameters.spins{2} ' linear frequency / Hz'];
+
     case 'kHz'
+
+        % Convert both axes to kilohertz
         axis_f1=0.001*axis_f1+0; axis_f2=0.001*axis_f2+0;
         axis_f1_label=['F1: ' parameters.spins{1} ' linear frequency / kHz'];
         axis_f2_label=['F2: ' parameters.spins{2} ' linear frequency / kHz'];
+
     case 'MHz'
+
+        % Convert both axes to megahertz
         axis_f1=0.000001*axis_f1+0; axis_f2=0.000001*axis_f2+0;
         axis_f1_label=['F1: ' parameters.spins{1} ' linear frequency / MHz'];
         axis_f2_label=['F2: ' parameters.spins{2} ' linear frequency / MHz'];
+
     case 'points'
+
+        % Use sample indices on both axes
         axis_f1=1:size(spectrum,2); axis_f2=1:size(spectrum,1);
         axis_f1_label=['F1: ' parameters.spins{1} ' linear frequency / points'];
         axis_f2_label=['F2: ' parameters.spins{2} ' linear frequency / points'];
+
     otherwise
+
+        % Reject unsupported axis units
         error('unknown axis units.');
+
 end
 
 % Get Cartesian arrays of points in 3D

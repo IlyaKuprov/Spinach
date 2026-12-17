@@ -1,3 +1,4 @@
+% Test: kernel/hilbert_state | Hilbert-space state generation
 % Tests Hilbert-space state generation. Syntax:
 %
 %                    result=test_hilbert_state()
@@ -8,6 +9,8 @@
 %
 % The test checks that state() returns the expected density matrices in
 % Hilbert space for a one-spin system.
+%
+% The reference entries are explicit in the ordered Zeeman basis.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -30,7 +33,9 @@ bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 
 % Textbook spin-half reference matrices
-S=pauli(2);
+S.x=[0 1; 1 0]/2;
+S.z=[1 0; 0 -1]/2;
+S.u=eye(2);
 
 % Check density matrices generated from state labels
 result=test_close(result,'Lz state',state(spin_system,'Lz',1),S.z,1e-15,1e-15,...

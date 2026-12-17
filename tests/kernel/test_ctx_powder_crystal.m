@@ -1,3 +1,4 @@
+% Test: kernel/ctx_powder_crystal | Powder and crystal single orientation
 % Tests static powder and crystal contexts at one orientation. Syntax:
 %
 %                    result=test_ctx_powder_crystal()
@@ -54,5 +55,4 @@ result=test_close(result,'single orientation powder',fid_powder,fid_crystal,1e-1
                   'the single_crystal powder grid has unit weight at zero Euler angles');
 
 end
-
 

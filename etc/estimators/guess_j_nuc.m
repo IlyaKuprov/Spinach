@@ -84,9 +84,10 @@ pairs_database={...
 % Loop over subgraphs
 disp(' '); disp('############# ONE-BOND J-COUPLING SUMMARY ###############');
 
+% Assign one-bond couplings
 for n=1:size(subgraphs,1)
     
-    % Extract labels, residues and numbers
+    % Extract labels, residues, and numbers
     spin_labels=pdb_id(subgraphs(n,:));
     spin_numbers=numbers(subgraphs(n,:));
     spin_resnames=nuc_typ(subgraphs(n,:));
@@ -189,13 +190,13 @@ triples_database={...
 'C4p_C5p_H5p1' 1, 2, 3, J_CCH; 'C5p_H5p1_H5p2'  2, 1, 3, J_HCH};
 
 % Exception list for four-membered rings
-allowed_collision_list={};
+allowed_collisions={};
 
 % Loop over subgraphs
 disp(' '); disp('############# TWO-BOND J-COUPLING SUMMARY ###############');
 for n=1:size(subgraphs,1)
     
-    % Extract labels, residues and numbers
+    % Extract labels, residues, and numbers
     spin_labels=pdb_id(subgraphs(n,:));
     spin_numbers=numbers(subgraphs(n,:));
     spin_resnames=nuc_typ(subgraphs(n,:));
@@ -246,7 +247,7 @@ for n=1:size(subgraphs,1)
             if proxmatrix(spin_a,spin_b)&&proxmatrix(spin_b,spin_c)
                 
                 % Check for collisions
-                if (~isempty(jmatrix{spin_a,spin_c}))&&(~ismember([spin_labels{1} '_' spin_labels{2} '_' spin_labels{3}],allowed_collision_list))
+                if (~isempty(jmatrix{spin_a,spin_c}))&&(~ismember([spin_labels{1} '_' spin_labels{2} '_' spin_labels{3}],allowed_collisions))
                     
                     % Complain and bomb out
                     error(['Atom triple: ' spin_labels{1} '_' spin_labels{2} '_' spin_labels{3} ' in amino acids '...
@@ -340,13 +341,13 @@ quads_database={...
 };
 
 % Exception list for five-membered rings
-allowed_collision_list={'C4_C5_C6_N1','C4_C5_N7_N9','C1p_C4_H1p_N9'};
+allowed_collisions={'C4_C5_C6_N1','C4_C5_N7_N9','C1p_C4_H1p_N9'};
 
 % Loop over subgraphs
 disp(' '); disp('############# THREE-BOND J-COUPLING SUMMARY ###############');
 for n=1:size(subgraphs,1)
     
-    % Extract labels, residues and numbers
+    % Extract labels, residues, and numbers
     spin_labels=pdb_id(subgraphs(n,:));
     spin_numbers=numbers(subgraphs(n,:));
     spin_resnames=nuc_typ(subgraphs(n,:));
@@ -376,19 +377,22 @@ for n=1:size(subgraphs,1)
         disp(['WARNING: isolated spin triad detected, ' spin_resnames{1} '(' num2str(spin_resnums(1)) '):' spin_labels{1} ', '...
                                                         spin_resnames{2} '(' num2str(spin_resnums(2)) '):' spin_labels{2} ' and '...
                                                         spin_resnames{3} '(' num2str(spin_resnums(3)) '):' spin_labels{3}]);
+
     else
     
-        % Assemble specifiction string
+        % Assemble specification string
         spec_string=quads_database(strcmp([spin_labels{1} '_' spin_labels{2} '_' spin_labels{3} '_' spin_labels{4}],quads_database(:,1)),:);
         
         % Complain if nothing found
         if isempty(spec_string)
             
+            % Report the unrecognised group of four atoms
             disp(['WARNING: unknown atom quad or unphysical proximity, ' spin_labels{1} '_' spin_labels{2} '_' spin_labels{3} '_' spin_labels{4} ' in residues '...
                                                                          spin_resnames{1} '(' num2str(spin_resnums(1)) '), '...
                                                                          spin_resnames{2} '(' num2str(spin_resnums(2)) '), '...
                                                                          spin_resnames{3} '(' num2str(spin_resnums(3)) '), '...
                                                                          spin_resnames{4} '(' num2str(spin_resnums(4)) ')']);
+
         elseif size(spec_string,1)>1
             
             % Complain if multiple records found
@@ -407,7 +411,7 @@ for n=1:size(subgraphs,1)
             theta=dihedral(coords{spin_a},coords{spin_b},coords{spin_c},coords{spin_d});
                     
             % Assign the J-coupling
-            if (~isempty(jmatrix{spin_a,spin_d}))&&(~ismember([spin_labels{1} '_' spin_labels{2} '_' spin_labels{3} '_' spin_labels{4}],allowed_collision_list))
+            if (~isempty(jmatrix{spin_a,spin_d}))&&(~ismember([spin_labels{1} '_' spin_labels{2} '_' spin_labels{3} '_' spin_labels{4}],allowed_collisions))
                 
                 % Complain and bomb out
                 error(['atom quad: ' spin_labels{1} '_' spin_labels{2} '_' spin_labels{3} '_' spin_labels{4} ' in residues '...

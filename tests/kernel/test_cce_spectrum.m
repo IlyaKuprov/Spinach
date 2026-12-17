@@ -1,3 +1,4 @@
+% Test: kernel/cce_spectrum | Noise Fourier spectra
 % Fourier normalisation, Lorentzian, odd/even lengths, and filter units.
 % Syntax:
 %
@@ -18,6 +19,8 @@ p.spectrum=struct('convention','exp(+i*omega*t)','sidedness','two-sided',...
                   'window','none','frequency_grid',0,'time_domain','full','weights','rectangle');
 maximum=0;
 for n=[63 64]
+
+    % Sample the complex correlation on a centred time grid
     dt=0.03;
     t=((0:n-1)-floor(n/2))'*dt;
     c=exp(-t.^2)+0.2i*sin(2*t);
@@ -33,6 +36,7 @@ for n=[63 64]
                       'Odd/even inverse angular-frequency normalization.');
     result=test_close(result,'C7 numerical check',s.frequency_hz,omega/(2*pi),0,0,'Hz axis conversion.');
     maximum=max(maximum,abs(frequency_norm-time_norm));
+
 end
 
 % Resolve the exponential correlation's analytic Lorentzian
@@ -74,6 +78,8 @@ q.spectrum=struct('convention','exp(+i*omega*t)','sidedness','two-sided',...
 invalid={[],false,1,[true true]};
 labels={'missing','false','numeric','nonscalar'};
 for k=1:numel(invalid)
+
+    % Construct a missing or invalid stationarity setting
     trial=q;
     if k>1
         trial.spectrum.stationary=invalid{k};
@@ -86,6 +92,7 @@ for k=1:numel(invalid)
     end
     result=test_true(result,['Positive-time stationarity ' labels{k}],rejected,...
                      'Negative-time reconstruction requires an explicit scalar logical stationary=true.');
+
 end
 
 % Keep measured full-time data independent of stationarity assumptions
@@ -101,6 +108,7 @@ result=test_close(result,'Declared stationary extension',extended.value,1+exp(-1
                   'Declared stationary positive-time data reproduce the explicit mirrored trapezoid.');
 fprintf('R5579 declared extension %.16g; full nonstationary %.16g.\n',extended.value,measured.value);
 
+% Report the Parseval and Lorentzian errors
 fprintf('Spectrum Parseval error %.3g; Lorentzian max error %.3g\n',maximum,lorentz_error);
 
 % Validate each one-sided correlation independently of its units and companions
@@ -146,5 +154,4 @@ result=test_true(result,'One-sided zero correlation',all(actual.value(:,1)==0),.
 fprintf('R6 one-sided rejections %d/8; scaled transform error %.3g\n',sum(rejected),norm(relative,'fro'));
 
 end
-
 

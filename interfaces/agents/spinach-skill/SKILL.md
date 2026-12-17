@@ -1,6 +1,6 @@
 ---
 name: spinach-skill
-description: "Sets up, runs, validates, debugs, and extends MATLAB Spinach simulations for NMR, EPR, DNP, MRI, relaxation, and optimal control. Use for Spinach scripts, pulse sequences, simulation results, basis/context choices, or repository changes. Not for unrelated MATLAB work or another package unless Spinach is part of the task."
+description: "Sets up, runs, validates, debugs, and extends MATLAB Spinach simulations for NMR, EPR, DNP, MRI, relaxation, and optimal control. Use for the Windows SpinachGUI editor, Spinach scripts, pulse sequences, simulation results, basis/context choices, or repository changes. Not for unrelated MATLAB work or another package unless Spinach is part of the task."
 compatibility: Requires a local Spinach checkout and MATLAB supported by that checkout; use MATLAB R2026b or later for the current repository. Runtime requirements are checked by fix_path. Source-only review is possible without MATLAB.
 ---
 
@@ -22,6 +22,15 @@ skill is installed or mirrored elsewhere, locate the actual distribution
 rather than resolving the file relative to the installed skill. If
 `AGENTS.md` cannot be read, stop and report the missing mandatory instructions.
 
+Development work carries a hard requirement: every change to the
+distribution (kernel, experiments, examples, tests, documentation, this
+skill, the knowledge base) must comply with every rule in the
+distribution-root `AGENTS.md`, without exception. Before delivering a change,
+check the complete diff against that file rule by rule and correct every
+departure. Precedent in surrounding code, convenience, and time pressure do
+not justify a departure; only an explicit instruction from the repository
+owner does.
+
 The distribution-root `AGENTS.md` is the sole authoritative source for
 Spinach programming style, kernel coding elegance, example coding, Wiki
 documentation, and task-execution policy. Consult it directly; do not keep
@@ -36,6 +45,8 @@ independent copies or paraphrases in this skill or its references.
 2. Use the Spinach root established by the mandatory instructions above.
    Inspect branch, revision, and local changes. Do not overwrite another task
    file. For code changes, use [development](references/development.md).
+   Locate the owning subsystem and its regression tests in the distribution's
+   [machine-readable architecture map](../spinach-arch/architecture.json).
 3. Find the closest shipped example and read it, its pulse sequence, and the
    relevant context. Use [recipes](references/recipes.md) as a search map, not
    as a replacement for the current source.
@@ -196,7 +207,7 @@ Use cce_compile, cce_subsystem, cce_operator and cce_state for the native clexpn
 
 ## Native retained generators, evolution and observation
 
-Use cce_generators(cluster_system,parameters,cache), cce_evolution(cluster_system,L,coil,rho,timestep,nsteps,output), and cce_observation(cluster_system,parameters). Conventional L=H+1i*R+1i*K propagates with exp(-1i*L*t); conventional dissipation requires zeeman-liouv. Projected generators are explicitly tagged left/right branch structures and must never be passed to arbitrary stock sequences. See the corresponding kernel/cce knowledge entries for output orientation, branch swaps, and supported pairs.
+Use cce_generators(spin_system,parameters,cache), cce_evolution(spin_system,L,coil,rho,timestep,nsteps,output), and cce_observation(spin_system,parameters). Conventional L=H+1i*R+1i*K propagates with exp(-1i*L*t); conventional dissipation requires zeeman-liouv. Projected generators are a cell pair of left/right branch Hamiltonians in H with the dissipator in R, and must never be passed to arbitrary stock sequences. See the corresponding kernel/cce knowledge entries for output orientation, branch swaps, and supported pairs.
 
 Observation owns preparation/detection descriptors, physical-ID ordering, receiver phase, and the actual complex initial reference. The returned state/detector are not pre-normalised: experiments divide once by meta.normalization_divisor. The service defaults normalized=false; experiment-specific defaults are not guessed here. The raising jump L+ pumps towards the upper magnetic sublevel. Native registered coverage: kernel/clexpn_generators and kernel/clexpn_observation.
 
@@ -207,3 +218,9 @@ Use clexpn for the native context and experiments/cce for free_evolution, hahn_e
 For pinned finite-bath inputs and native single-orientation or grid calculations, see [Cluster correlation expansions](references/cce.md).
 
 The clexpn native boundary rejects parameters.sequence, including empty arrays. Use finite_drive, refocusing_train, or a named echo experiment with native physical descriptors; free_evolution is uncontrolled.
+
+## Windows spin-system editor
+
+For building the standalone GUI, importing a structure, editing tensors and
+frames, or exporting a spin system, use [the GUI workflow](references/gui.md).
+The executable edits model data; MATLAB runs the resulting Spinach calculation.

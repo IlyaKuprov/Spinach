@@ -1,3 +1,4 @@
+% Test: kernel/fme_context | Floquet-Magnus native FP reference
 % Tests Floquet-Magnus averaging against native Fokker-Planck generators.
 % Syntax:
 %
@@ -26,8 +27,8 @@ inter.zeeman.scalar={5,-2};
 inter.coordinates={[0 0 0],[0.6 0.8 1.4]};
 bas.formalism='sphten-liouv'; bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
-rho=state(spin_system,'Lx','all'); rho=rho/norm(rho);
-coil=state(spin_system,'L+','all'); coil=coil/norm(coil);
+rho=state(spin_system,'Lx','all'); rho=rho/norm(rho,2);
+coil=state(spin_system,'L+','all'); coil=coil/norm(coil,2);
 
 % Use the native context to generate both the rotor transport and interactions
 parameters.spins={'1H'}; parameters.offset=0;
@@ -58,6 +59,8 @@ for k=1:2
 
     % Check the block reconstruction before interpreting a numerical comparison
     for q=1:spc_dim
+
+        % Reconstruct the Hamiltonian from its Fourier components
         reconstructed=sparse(dim,dim);
         for n=-2:2
             reconstructed=reconstructed+H{n+3}*exp(1i*n*phases(q));
@@ -66,6 +69,7 @@ for k=1:2
         result=test_close(result,'native harmonic reconstruction',reconstructed,...
                           L(idx,idx),1e-12,1e-9,...
                           'a secular dipolar MAS Hamiltonian contains only ranks zero to two');
+
     end
 
     % Propagate the initial zero-phase slice with both endpoint kicks
@@ -88,5 +92,4 @@ result=test_close(result,'native FP rank convergence',signals(1),signals(2),...
                   1e-9,1e-9,'increasing the FP rank must not change the reference signal');
 
 end
-
 

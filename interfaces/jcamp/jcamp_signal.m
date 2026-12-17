@@ -30,6 +30,8 @@
 % NMR outputs; this function covers explicitly sampled EMR data.
 %
 % talos@spindynamics.org
+%
+% <https://spindynamics.org/wiki/index.php?title=jcamp_signal.m>
 
 function text=jcamp_signal(spin_system,axes,signal,units,names,info)
 
@@ -65,5 +67,4 @@ if ~ischar(info.filename)||(~isempty(info.filename)&&~isrow(info.filename))||...
     error('info.filename must be a character row and metadata an N-by-2 cell table.');
 end
 end
-
 

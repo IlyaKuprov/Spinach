@@ -1,3 +1,4 @@
+% Test: kernel/floquet_magnus | Harmonic Floquet-Magnus expansion
 % Tests finite-harmonic Floquet-Magnus averaging and periodic kicks. Syntax:
 %
 %                       result=test_floquet_magnus()
@@ -59,8 +60,12 @@ end
 
 % Check order-dependent errors against an independent non-stroboscopic reference
 for theory={'van_vleck','aht'}
+
+    % Measure truncation errors at two drive frequencies
     errors=zeros(4,2);
     for k=1:2
+
+        % Set the evolution interval relative to the drive period
         omega=20*2^(k-1); period=2*pi/omega;
         t0=0.17*period; tend=t0+0.73*period;
         reference=direct_propagator(H,omega,t0,tend,1e-12);
@@ -68,6 +73,8 @@ for theory={'van_vleck','aht'}
         result=test_close(result,'reference convergence',reference,refined,...
                           2e-11,2e-11,'tightening the ODE tolerance must not change the reference');
         for order=0:3
+
+            % Construct the effective generator and kick propagator
             [F,K]=floquet_magnus(H,omega,order,t0,theory{1});
             P=kick_propagator(F,K,omega,t0,tend);
             errors(order+1,k)=norm(P-refined,'fro');
@@ -86,7 +93,9 @@ for theory={'van_vleck','aht'}
                 result=test_close(result,'Van Vleck zero mean',K{(numel(K)+1)/2},...
                                   zeros(3),0,0,'the Van Vleck kick has zero Fourier mean');
             end
+
         end
+
     end
     for order=0:3
         slope=log2(errors(order+1,1)/errors(order+1,2));
@@ -94,6 +103,7 @@ for theory={'van_vleck','aht'}
                          slope>order+1.7,...
                          sprintf('measured power %.3f must approach %d',slope,order+2));
     end
+
 end
 
 % Check Fourier-phase covariance without confusing it with gauge equivalence
@@ -102,6 +112,8 @@ for n=-2:2
     shifted{n+3}=H{n+3}*exp(1i*n*omega*shift);
 end
 for theory={'van_vleck','aht'}
+
+    % Compare equivalent choices of the time origin
     [F,K]=floquet_magnus(H,omega,3,shift,theory{1});
     [shifted_f,shifted_k]=floquet_magnus(shifted,omega,3,0,theory{1});
     result=test_close(result,'time-origin effective generator',shifted_f,F,...
@@ -112,6 +124,7 @@ for theory={'van_vleck','aht'}
                           K{n}*exp(1i*harmonic*omega*shift),1e-12,1e-12,...
                           'kick coefficients transform with the same Fourier phases');
     end
+
 end
 
 % Test stroboscopic evolution and sensitivity to removing the kick
@@ -188,7 +201,7 @@ function P=direct_propagator(H,omega,t0,tend,tolerance)
 opts=odeset('RelTol',tolerance,'AbsTol',tolerance/10);
 dim=size(H{1},1);
 [~,trajectory]=ode113(@(time,state)ode_rhs(time,state,H,omega),...
-                     [t0 tend],reshape(eye(dim),dim^2,1),opts);
+                      [t0 tend],reshape(eye(dim),dim^2,1),opts);
 P=reshape(trajectory(end,:),dim,dim);
 
 end
@@ -204,5 +217,4 @@ end
 derivative=reshape(-1i*ham*reshape(state,dim,dim),dim^2,1);
 
 end
-
 

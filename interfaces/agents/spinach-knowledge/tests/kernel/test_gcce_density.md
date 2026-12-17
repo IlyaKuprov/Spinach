@@ -22,8 +22,8 @@ Checks the following named assertions in the source:
 - `observed baseline preserved`.
 - `elementwise baseline zeros masked`.
 - `raw density retained`.
-- `negative input rejected`.
-- `zero normalization rejected`.
+- `negative input rejected` requires `cce_options:density` for an initial density with a negative eigenvalue.
+- `zero normalization rejected` requires `cce_observation:reference` for a zero initial normalisation signal.
 - `global RNG unchanged`.
 - `fixed probability state`.
 - `reproducible assignments`.
@@ -52,4 +52,3 @@ result=test_gcce_density()
 ## References
 
 - [Source file on GitHub](https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_gcce_density.m)
-- [Test manifest](https://github.com/IlyaKuprov/Spinach/blob/main/tests/lib/test_manifest.m)

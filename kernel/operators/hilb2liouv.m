@@ -41,16 +41,21 @@ grumble(H,conv_type);
 
 % Convert explicit substance blocks without inter-substance coherences
 if iscell(H)
+
+    % Convert each substance separately
     blocks=cell(size(H));
     for n=1:numel(H)
         blocks{n}=hilb2liouv(H{n},conv_type);
     end
+
+    % Stack states vertically and operators along the diagonal
     if strcmp(conv_type,'statevec')
         L=vertcat(blocks{:});
     else
         L=blkdiag(blocks{:});
     end
     return
+
 end
 
 % Prepare a unit matrix

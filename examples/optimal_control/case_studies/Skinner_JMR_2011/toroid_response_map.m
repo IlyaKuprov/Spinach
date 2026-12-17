@@ -2,7 +2,7 @@
 % Syntax:
 %
 %    [response,fig]=toroid_response_map(rf_hz,pulse_dt,...
-%                                         offset_hz,radii_m)
+%                                       offset_hz,radii_m)
 %
 % Parameters:
 %
@@ -26,9 +26,9 @@
 % DOI: 10.1016/j.jmr.2011.01.026, Eqs. (1),(3), Fig. 8A.
 % With [0;25e3] and 3.74e-6, this simulates the rectangular
 % Fig. 8A benchmark, not the shaped pulse in Fig. 8B.
-%
+
 function [response,fig]=toroid_response_map(rf_hz,pulse_dt,...
-                                               offset_hz,radii_m)
+                                            offset_hz,radii_m)
 
 % Magnetic field and isotope
 sys.magnet=14.1;
@@ -66,30 +66,30 @@ mag_x=zeros(numel(radii_m),numel(offset_hz));
 rf_scale=6e-3./radii_m;
 
 % Loop over resonance offsets
-parfor n_offset=1:numel(offset_hz)
+parfor n=1:numel(offset_hz)
 
     % Offset Hamiltonian and response column
-    drift=H+2*pi*offset_hz(n_offset)*lz;
+    drift=H+2*pi*offset_hz(n)*lz;
     column=zeros(numel(radii_m),1);
 
     % Loop over sample radii
-    for n_radius=1:numel(radii_m)
+    for k=1:numel(radii_m)
 
         % Scale the waveform at this radius
-        rf_x=2*pi*rf_scale(n_radius)*rf_hz(1,:); %#ok<PFBNS>
-        rf_y=2*pi*rf_scale(n_radius)*rf_hz(2,:);
+        rf_x=2*pi*rf_scale(k)*rf_hz(1,:); %#ok<PFBNS>
+        rf_y=2*pi*rf_scale(k)*rf_hz(2,:);
 
         % Propagate the initial state
         final_state=shaped_pulse_xy(spin_system,drift,{lx,ly},...
                                     {rf_x,rf_y},pulse_dt,rho_z,'expv-pwc');
 
         % Detect transverse x magnetisation
-        column(n_radius)=real(rho_x'*final_state);
+        column(k)=real(rho_x'*final_state);
 
     end
 
     % Store the response column
-    mag_x(:,n_offset)=column;
+    mag_x(:,n)=column;
 
 end
 
@@ -108,7 +108,7 @@ fig=kfigure(); tiledlayout(1,2);
 nexttile;
 surf(offset_hz/1e3,rf_scale,mag_x,'EdgeColor','none');
 kxlabel('offset (kHz)'); kylabel('relative $B_1$');
-kzlabel('$M_x$'); ktitle('toroid radial response'); colorbar;
+kzlabel('$M_x$'); ktitle('toroid radial response'); kcolourbar;
 view(35,25);
 
 % Plot the detected offset profile
@@ -118,5 +118,4 @@ kxlabel('offset (kHz)'); kylabel('detected $M_x$');
 ktitle('radius-weighted signal'); ylim([-1 1]); kgrid;
 
 end
-
 

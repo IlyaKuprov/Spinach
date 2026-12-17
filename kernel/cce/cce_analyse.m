@@ -1,33 +1,51 @@
 % Explicit-window decay diagnostics without an automatic T1 claim. Syntax:
 %
-%                    analysis=cce_analyse(result,parameters)
-%
-% result contains times, value, and valid. parameters.analysis.fit defaults
-% to false. When true, require observable (column), envelope='magnitude'
-% or 'real', model='exponential' or 'stretched_exponential', interval=[a b]
-% in seconds, weights (one positive inverse-variance weight per time),
-% confidence='none' or 'linearized', and confidence_level in (0,1).
-% Model A*exp(-(t/T)^beta) has no offset. Fits use weighted least squares
-% in the declared envelope, not its logarithm; confidence intervals use
-% local Jacobian Gaussian errors and are not a CCE convergence claim.
-% Invalid or nondecaying/oscillatory fitting windows are refused with
-% warnings in the returned structure, never silently deleted or clipped.
+%   analysis=cce_analyse(result,parameters)
 %
 % Parameters:
 %
-%   result - times, value, and valid.
-%   parameters.analysis - fit (default false); when enabled: observable
-%                         column, envelope, model, interval in seconds, positive weights,
-%                         confidence and confidence_level.
+%   result                               - time samples, values, and masks in
+%                                          times, value, and valid
+%
+%   parameters.analysis                  - optional fit settings; omit to skip
+%                                          fitting
+%
+%   parameters.analysis.fit              - required when analysis is present;
+%                                          true requires all fields below
+%
+%   parameters.analysis.observable       - observable column
+%
+%   parameters.analysis.envelope         - 'magnitude' or 'real'
+%
+%   parameters.analysis.model            - 'exponential' or
+%                                          'stretched_exponential'
+%
+%   parameters.analysis.interval         - fitting interval [a b] in seconds
+%
+%   parameters.analysis.weights          - one positive inverse-variance weight
+%                                          per time
+%
+%   parameters.analysis.confidence       - 'none' or 'linearized'
+%
+%   parameters.analysis.confidence_level - confidence level in (0,1)
 %
 % Outputs:
 %
-%   analysis - retained data/masks, status, warnings, and fit
-%              parameters/diagnostics.
+%   analysis - retained data and masks, status, warnings, fitted parameters,
+%              and diagnostics
+%
+% Note: Weighted least squares fits A*exp(-(t/T)^beta) without an offset to
+%       the declared envelope, not its logarithm. Local Jacobian Gaussian
+%       intervals do not measure CCE convergence.
+%
+% Note: Invalid, nondecaying, or oscillatory windows produce warnings instead
+%       of silent deletion or clipping.
 %
 % See also cce_diagnostics.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_analyse.m>
 
 function analysis=cce_analyse(result,parameters)
 
@@ -99,26 +117,42 @@ fit=struct('amplitude',exp(q(1)),'time_constant',exp(q(2))*time_scale,...
 
 % Compute optional local Gaussian confidence intervals in positive coordinates
 if strcmp(a.confidence,'linearized')
+
+    % Form the fit derivatives in logarithmic coordinates
     power=(x/exp(q(2))).^beta;
     jac=[fitted fitted.*beta.*power];
     if np==3
+
+        % Include the exponent derivative with its limit at zero
         logarithm=zeros(size(x));
         nonzero=x>0;
         logarithm(nonzero)=log(x(nonzero)/exp(q(2)));
         jac(:,3)=-fitted.*power.*beta.*logarithm;
+
     end
+
+    % Check the information matrix before inversion
     information=jac'*(w.*jac);
     if rcond(information)<=eps
+
+        % Record the loss of identifiability
         analysis.warnings{end+1}='Rank-deficient confidence Jacobian.';
+
     else
+
+        % Estimate the covariance and normal quantiles
         variance=sum(w.*residual.^2)/(numel(t)-np);
         covariance=variance*(information\eye(np));
         z=sqrt(2)*erfinv(a.confidence_level);
         radius=z*sqrt(max(0,diag(covariance)));
+
+        % Transform the bounds back to physical units
         intervals=exp([q-radius q+radius]);
         intervals(2,:)=intervals(2,:)*time_scale;
         fit.confidence_interval=intervals;
+
     end
+
 end
 
 % Preserve the selected observable and fit assumptions with an explicit status
@@ -187,5 +221,4 @@ if ~all(isfield(a,{'observable','envelope','model','interval','weights',...
     error('Fitting requires explicit valid observable, envelope, model, window, weights and confidence.');
 end
 end
-
 

@@ -1,3 +1,4 @@
+% Test: kernel/ctx_gridfree_acquire | Grid-free acquire path
 % Tests the grid-free Fokker-Planck context with acquire(). Syntax:
 %
 %                    result=test_ctx_gridfree_acquire()
@@ -8,7 +9,8 @@
 %
 % The test runs a tiny anisotropic one-spin MAS calculation through
 % gridfree() and checks the returned time-domain trace for basic physical
-% and dimensional invariants.
+% and dimensional invariants. A separate sequence samples the
+% isotropic spatial block of the preparation and detection vectors.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -61,6 +63,13 @@ result=test_close(result,'gridfree zero-time signal',fid(1),fid_zero,1e-12,1e-12
 result=test_true(result,'gridfree finite FID',all(isfinite(fid(:))),...
                  'short grid-free propagation should not produce NaN or Inf values');
 
-end
+% Sample the isotropic spatial block before propagation
+indices=1:numel(parameters.rho0);
+probe=@(~,params,~,~,~)[params.rho0(indices); params.coil(indices)];
+observed=gridfree(spin_system,probe,parameters,'nmr');
+result=test_close(result,'gridfree projected mode',observed,...
+                  [parameters.rho0; parameters.coil],1e-12,1e-12,...
+                  'The isotropic mode must contain the complete initial and detection states.');
 
+end
 

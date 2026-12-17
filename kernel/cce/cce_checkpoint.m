@@ -1,37 +1,39 @@
 % Read, write, or validate a versioned CCE task checkpoint. Syntax:
 %
-%                  state=cce_checkpoint(filename,action,state)
-%
-% filename is a MAT file; action is 'read', 'write', or 'validate'. The
-% state contains version=1, identity (model/parameter/cluster/schedule/
-% sample hashes), payload, task_ids, completed, records, and checksum.
-% Read requires the expected identity and task_ids in state.
-% Native payloads also bind the registered experiment contract version and
-% retain noise moments, uncertainty, and validity masks without reduction.
-% Validation checks the full schema and checksum without modifying the file. Write
-% closes a same-directory temporary before atomic POSIX replacement;
-% an existing file with different identity is never overwritten.
+%   state=cce_checkpoint(filename,action,state)
 %
 % Parameters:
 %
-%   filename - MAT checkpoint path.
-%   action - read, write, or validate.
-%   state - version 1 identity, payload, task_ids, completed, records, and
-%           checksum; for reading, expected identity and task_ids.
+%   filename - MAT checkpoint path
+%
+%   action   - 'read', 'write', or 'validate'
+%
+%   state    - version 1 checkpoint with identity (model, parameter, cluster,
+%              schedule, and sample hashes), payload, task_ids, completed,
+%              records, and checksum. Reading requires the expected identity
+%              and task_ids
 %
 % Outputs:
 %
-%   state - validated/read/written checkpoint state.
+%   state - checkpoint read, written, or validated. Native payloads retain
+%           unreduced noise moments, uncertainty, and validity masks
+%
+% Note: Validation checks the full schema and checksum without altering the
+%       file. Writing closes a temporary file in the same directory before
+%       atomic POSIX replacement. A different identity is never overwritten.
 %
 % See also cce_schedule.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_checkpoint.m>
 
 function state=cce_checkpoint(filename,action,state)
 
 % Validate the operation before touching persistent data
 grumble(filename,action,state);
 
+% Read and validate an existing checkpoint when requested
 if strcmp(action,'read')
 
     % Validate stored data and compare all run identities and task IDs
@@ -48,7 +50,6 @@ if strcmp(action,'read')
         names=fieldnames(state.payload.parameters);
         if isequal(sort(names),sort(fieldnames(physical.parameters)))
             physical.parameters=orderfields(physical.parameters,names);
-            physical.model.parameters=orderfields(physical.model.parameters,names);
             expected.identity.parameters=md5_hash(physical.parameters);
             expected.identity.model=md5_hash(physical.model);
         end
@@ -95,17 +96,23 @@ end
 % Write and verify a closed temporary file before a single atomic rename
 temporary=[tempname(folder) '.mat'];
 try
+
+    % Verify the saved state before the atomic rename
     save(temporary,'state','-v7');
     cce_checkpoint(temporary,'read',state);
     [ok,message]=movefile(temporary,filename,'f');
     if ~ok
         error('cce_checkpoint:write','%s',message);
     end
+
 catch exception
+
+    % Remove any partial file before propagating the failure
     if isfile(temporary)
         delete(temporary);
     end
     rethrow(exception);
+
 end
 
 end
@@ -124,18 +131,13 @@ end
 if strcmp(action,'read')&&~all(isfield(state,{'identity','task_ids'}))
     error('cce_checkpoint:input','Read requires expected identity and task_ids.');
 end
-if isfield(state,'identity')&&isfield(state.identity,'experiment')&&...
-   (~isfield(state.identity,'capability_version')||...
-    ~ischar(state.identity.experiment)||~isscalar(state.identity.capability_version))
-    error('cce_checkpoint:experiment','Native identity requires experiment and capability_version.');
-end
 if strcmp(action,'read')
     return;
 end
 fields={'version','identity','payload','task_ids','completed','records'};
 if ~all(isfield(state,fields))||~isequal(state.version,1)||...
    ~isstruct(state.identity)||~isscalar(state.identity)||...
-   ~all(isfield(state.identity,{'model','parameters','clusters','schedule','samples','code'}))||...
+   ~all(isfield(state.identity,{'model','parameters','clusters','schedule','samples'}))||...
    ~isstruct(state.payload)||~isscalar(state.payload)||...
    ~isnumeric(state.task_ids)||size(state.task_ids,2)~=3||...
    any(~isfinite(state.task_ids),'all')||...
@@ -148,5 +150,4 @@ if ~all(isfield(state,fields))||~isequal(state.version,1)||...
     error('cce_checkpoint:schema','Invalid versioned checkpoint ledger.');
 end
 end
-
 

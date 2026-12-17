@@ -568,6 +568,11 @@ The Barros water example calls `imaging` with `@crazed_echo` for the four finite
 
 ## Optimal control
 
+For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
+column in drift order. Use the full catalogue and equal replication per drift.
+The same normalised case weights apply to fidelity, derivatives, and averaged
+forward trajectories, but not to ordinary waveform penalties. Do not combine drift weights with an `ens_weights` map.
+
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,
@@ -575,7 +580,7 @@ normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise
 with `fmaxnewton`.
 
-For cooperative phase control, the `control.freeze` mask matches the two stacked pulse phase profiles: each pulse freezes only its own rows, in both primary and impurity gradients; the objective is unchanged. An empty mask freezes nothing. `grape_coop` retains the requested primary fidelity and uses real-overlap auxiliary derivatives for its squared-impurity penalty, including with nonunit targets. Zero real auxiliary overlaps and zero impurity gradients are valid engine outputs. `fmaxnewton` checks only the initial assembled gradient on unfrozen coordinates for its four derivative methods, but `grape_coop` provides no Hessian and supports only uniform-weight `lbfgs` and `rbfgs` optimisation; do not reject individual auxiliary contributions. The initial gradient norm must be at least `1e-6`, regardless of the objective value. Objective-only calls with `max_iter=0` do not apply the initial-gradient check.
+For cooperative phase control, the `control.freeze` mask matches the two stacked pulse phase profiles: each pulse freezes only its own rows, in both primary and impurity gradients; the objective is unchanged. An empty mask freezes nothing. `grape_coop` retains the requested primary fidelity and uses real-overlap auxiliary derivatives for its squared-impurity penalty, including with nonunit targets. Zero real auxiliary overlaps and zero impurity gradients are valid engine outputs. `fmaxnewton` checks only the initial assembled gradient on unfrozen coordinates for its four derivative methods, but `grape_coop` provides no Hessian and supports only uniform or drift-weighted `lbfgs` and `rbfgs` optimisation; do not reject individual auxiliary contributions. The initial gradient norm must be at least `1e-6`, regardless of the objective value. Objective-only calls with `max_iter=0` do not apply the initial-gradient check.
 
 ```matlab
 rho_init=state(spin_system,{'Lz'},{<spin>}); rho_init=rho_init/norm(full(rho_init),2);

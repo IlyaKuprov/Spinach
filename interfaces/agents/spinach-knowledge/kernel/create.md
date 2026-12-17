@@ -80,6 +80,8 @@ On the client, and not on parallel workers, `create` closes every open file with
 
 A running Spinach pool is reused as it is: its profile and worker count replace the `sys.parallel` request of the new call, its idle timeout is disabled, and the report reads `a running Spinach parallel pool found:` followed by the profile, the job identifier, and `worker processes`. Otherwise a new pool is started with its job storage in the job directory. The `workers requested` report line is printed before the count is capped at the `NumWorkers` limit of the cluster profile, so the pool that MATLAB starts can be smaller than that line says. Each worker gets `floor(feature('numcores')/nworkers)` computational threads, and at least one; with `'greedy'` enabled every worker may use all cores.
 
+On Windows R2026b, local process workers can become confined to one processor group after sparse matrix multiplication. The workaround is off by default. On an affected installation, place the MathWorks Support file `setAffinityProperties.p` in `kernel/undocs/` and add `'affix'` to `sys.enable` before starting a fresh local process pool. With this switch, every new pool calls the helper on the client immediately before and after `parpool`, without checking the platform, release, profile, or helper location. Reused pools are unaffected. If `parpool` throws, run `setAffinityProperties("off")` on the client before continuing.
+
 After either route, the `warning` state of the client is replayed on every worker, so a warning switched off on the client before `create` is also off in the pool.
 
 ## MATLAB release maintenance

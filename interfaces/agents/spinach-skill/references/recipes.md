@@ -610,6 +610,8 @@ The Barros water example calls `imaging` with `@crazed_echo` for the four finite
 
 ## Optimal control
 
+Use `rotor_rf` for sampled complex RF gains, with `dist_drift` to link each map to its physical drift.
+
 For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
 column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged

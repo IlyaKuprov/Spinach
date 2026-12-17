@@ -190,6 +190,11 @@ Lebedev grid; rank and grid are both convergence parameters and must be raised
 together. `gridfree` takes the same three but no grid, `doublerot` handles DOR.
 Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
+`pdsd_simple.m`. For R- and S-RESPDOR, use `respdor_pair.m` with the
+Liouville-space `singlerot` callback `respdor`. Read the complex
+reference, irradiated echo, and difference from the three output rows;
+columns follow the requested cycle counts. Divide the difference by the
+reference only after complex powder averaging, masking unresolved points.
 `pdsd_simple.m`. For DIPSHIFT, use `dipshift_pair.m` with `singlerot`
 and `@dipshift`. Compare finite X,Y pulses to zero-width X,Y pulses on the
 same timing schedule, not to the distinct X-only sequence. The complex

@@ -1,28 +1,6 @@
-% Slow-motion field-swept ESR spectra of a nitroxide radical in an orienting
-% potential, computed with gridfree() and slowpass() and compared with the
-% frnmin5 Fortran program (Freed group). The potential in the molecular
-% frame is
-%
-%         u(Omega)/kT=-sum[c(L,K)*D(L,0,K)(Omega)]
-%
-% where the molecular Z axis is the nitroxide pi orbital axis, positive c20
-% orients it along the director, and the director makes the angle psi with
-% the magnetic field (parameters.potential and parameters.director_tilt of
-% gridfree). Isotropic rotational diffusion, g=[2.00968 2.0064 2.0022],
-% 14N hyperfine A=[6.2 6.2 35.5] Gauss (converted to MHz with g_iso, as
-% frnmin5 does), 0.05 Gauss Lorentzian half-width (frnmin5 w=0.05, Spinach
-% R2=0.05 Gauss expressed in rad/s with g_iso), centre field 3300 Gauss,
-% magnetic field window of 100 Gauss, and the 14N nuclear Zeeman interaction,
-% which both programs include. frnmin5 spectra, converged in the basis
-% truncation, are stored in sle_esr_nitroxide_pot_ref.mat.
-%
-% This example has c20=1 and psi=0, 45, and 90 degrees; the diffusion rate is
-% 8.1e7 1/s.
-%
-% Syntax: sle_esr_pot_psi_1() from examples/relaxation_theory
-%
-% Calculation time: about 3 minutes with a 59-worker pool (rank 6, three
-% cases, including the pool start)
+% Nitroxide ESR spectra at director tilts of 0, 45 and 90 degrees
+% in a uniaxial potential with c(2,0)=1.
+% The reference spectra are from the Freed group's frnmin5 program.
 %
 % Alexey Bogdanov
 %
@@ -102,10 +80,10 @@ parameters.npoints=numel(field_axis);
 spc_sle=zeros(numel(field_axis),numel(ref_idx));
 spc_ref=zeros(numel(field_axis),numel(ref_idx));
 
-% Loop over the cases
+% Simulate each reference spectrum
 for n=1:numel(ref_idx)
 
-    % Check that the reference was computed for the same case
+    % Match the potential, tilt and diffusion rate
     ref_case=ref{ref_idx(n)};
     if (ref_case.c20~=c20_values(n))||(ref_case.psi_deg~=psi_values(n))||...
        (ref_case.rate~=diff_rates(n))
@@ -126,7 +104,9 @@ for n=1:numel(ref_idx)
     spc_ref(:,n)=ref_case.spectrum/max(abs(ref_case.spectrum));
 
     % Report the disagreement
-    disp(['sle_esr_pot_psi_1: ' ['c20=' num2str(c20_values(n)) ', psi=' num2str(psi_values(n)) ' deg'] ', max|SLE-frnmin5|/max=' ...
+    disp(['sle_esr_pot_psi_1: ' ...
+          ['c20=' num2str(c20_values(n)) ', psi=' num2str(psi_values(n)) ' deg'] ...
+          ', max|SLE-frnmin5|/max=' ...
           num2str(max(abs(spc_sle(:,n)-spc_ref(:,n))),'%.2e')]);
 
 end
@@ -138,7 +118,8 @@ for n=1:numel(ref_idx)
     % Overlay the peak-normalised derivatives
     subplot(2,numel(ref_idx),n); plot(field_axis,spc_ref(:,n),'k-',field_axis,spc_sle(:,n),'r--');
     kgrid; kxlabel('magnetic field, Gauss'); kylabel('d(absorption)/dB, normalised');
-    ktitle(['c20=' num2str(c20_values(n)) ', psi=' num2str(psi_values(n)) ' deg']); klegend({'frnmin5','Spinach'},'Location','northeast');
+    ktitle(['c20=' num2str(c20_values(n)) ', psi=' num2str(psi_values(n)) ' deg']);
+    klegend({'frnmin5','Spinach'},'Location','northeast');
 
     % Display the residual on the same field axis
     subplot(2,numel(ref_idx),numel(ref_idx)+n); plot(field_axis,spc_sle(:,n)-spc_ref(:,n),'b-');

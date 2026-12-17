@@ -1,79 +1,30 @@
-% Orienting potential coefficients for the SLE module. Computes the ex-
-% pansion coefficients of the potential-dependent part of the symmetri-
-% sed rotational diffusion operator in the Wigner functions D[L,0,K] of
-% the molecular frame orientation. Syntax:
+% Wigner coefficients of the potential term W in the symmetrised
+% rotational diffusion operator. Syntax:
 %
-%          xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,tau_c)
+%         xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,tau_c)
 %
 % Parameters:
 %
-%     pot_order  - maximum rank of the Wigner 3j symbols and of the out-
-%                  put coefficients, must be 2*max(pot_rank)
+%     pot_order  - maximum output rank, 2*max(pot_rank)
 %
-%     pot_rank   - row vector of the ranks L of the potential terms,
-%                  even integers not smaller than 2
+%     pot_rank   - row of even ranks L>=2
 %
-%     pot_proj   - row vector of the projections K of the potential
-%                  terms, even integers with 0<=K<=L
+%     pot_proj   - row of even projections K, 0<=K<=L
 %
-%     pot_coef   - row vector of the real coefficients c(L,K) of the
-%                  potential terms, the reduced potential is
+%     pot_coef   - row of real coefficients in the reduced potential
+%                  v=-sum[c(L,K)*D(L,0,K)]. Each K>0 term includes
+%                  its -K partner with the same coefficient.
 %
-%                  u(Omega)/kT=-sum[c(L,K)*D(L,0,K)(Omega)]
-%
-%                  where the sum includes every listed term and, for
-%                  K>0, its partner (L,-K) with c(L,-K)=c(L,K), which
-%                  makes the potential real (Potential.cpp of Orthos
-%                  uses the same convention). The equilibrium distri-
-%                  bution of the orientation is proportional to
-%                  exp(-u/kT)
-%
-%     tau_c      - rotational correlation time (seconds) as scalar,
-%                  or a symmetric positive definite 3x3 correlation
-%                  time tensor in the molecular frame, the diffusion
-%                  tensor is inv(6*tau_c)
+%     tau_c      - rotational correlation time in seconds, scalar or
+%                  symmetric positive definite 3x3 molecular tensor
 %
 % Outputs:
 %
-%     xlk        - cell array with one element per even rank L=0,2,4,
-%                  ...,pot_order, element n corresponds to L=2*(n-1)
-%                  and is a column vector with 2*L+1 complex elements
-%                  X(L,K), ordered by descending K, so that the K-th
-%                  element is at position L+1-K. They are the expan-
-%                  sion coefficients of the multiplicative operator
+%     xlk        - cell array of columns for L=0,2,...,pot_order.
+%                  xlk{L/2+1}(L+1-K) multiplies D(L,0,K) in W.
 %
-%                  W(Omega)=sum[X(L,K)*D(L,0,K)(Omega)]
-%
-%                  that is added to the rotational diffusion operator
-%                  with body-fixed rotation generators J(k) and tensor
-%                  D(j,k) to make it symmetric with respect to the
-%                  equilibrium distribution P=exp(-u/kT):
-%
-%                  Gamma=sum[D(j,k)*J(j)*J(k)]+W
-%
-%                  W=sum[D(j,k)*(R(j)u*R(k)u/4-R(j)R(k)u/2)]
-%
-%                  where R(k) are the derivatives with respect to the
-%                  rotation about the molecular frame axis k and u is
-%                  the reduced potential. The coefficients are the sum
-%                  of a part linear in c(L,K) and a part quadratic in
-%                  c(L,K) made of pairs of potential terms coupled by
-%                  Wigner 3j symbols. They obey the reality condition
-%                  X(L,-K)=((-1)^K)*conj(X(L,K))
-%
-% Note: Wigner 3j symbols are tabulated once for the requested order
-%       and kept on disk in the kernel/cache directory in the file
-%       sle_3j_order_<pot_order>.mat, the same way sle_operators.m
-%       keeps its operators. Each coefficient set is computed once
-%       for a given diffusion tensor and potential and stored in the
-%       same directory in the file sle_xlk_<hash>.mat, where the hash
-%       is computed from the order, the potential terms, and the dif-
-%       fusion tensor. Coefficients are computed for K>=0 and the K<0
-%       coefficients are obtained from the reality condition.
-%
-% Note: cache files in kernel/cache are not touched by wipe_cache.m,
-%       which only cleans the scratch directory; delete them manually
-%       if the 3j symbol convention is ever changed.
+% Note: for body-fixed derivatives R and diffusion tensor D=inv(6*tau_c),
+%       W=sum[D(j,k)*(R(j)v*R(k)v/4-R(j)R(k)v/2)].
 %
 % Alexey Bogdanov
 %
@@ -150,7 +101,7 @@ if isempty(xlk)
     pot_ranks=unique(pot_rank);
     gen_vecs=cell(1,rank_max/2+1);
 
-    % Get the part linear in the potential and the images of the potential under the rotation generators
+    % Compute the linear term and rotational derivatives
     for ten_rank=pot_ranks
 
         % Get the rotation generators of the potential rank

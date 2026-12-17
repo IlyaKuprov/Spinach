@@ -1,17 +1,13 @@
 % Test: kernel/gridfree_potential | Orienting potential in gridfree
-% Tests the orienting potential branch of the SLE context. Syntax:
+% Checks potential validation, diffusion and the equilibrium state.
 %
-%                  result=test_gridfree_pot()
+% Syntax:
+%
+%                   result=test_gridfree_pot()
 %
 % Outputs:
 %
-%     result  - regression test result with explanatory messages
-%
-% The test checks that inadmissible potential specifications are re-
-% jected, and that the spatial operator built for a potential is Her-
-% mitian, positive semidefinite, annihilates the equilibrium state,
-% and that the state is normalised, real, positive in its |0,0,0> com-
-% ponent, and equal to the quadrature projection of exp(-u/2).
+%     result  - regression test result and diagnostics
 %
 % Alexey Bogdanov
 %

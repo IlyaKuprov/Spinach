@@ -1,23 +1,13 @@
 % Test: kernel/sle_xlk | Orienting potential coefficients
-% Tests the orienting potential coefficients of the SLE module. Syntax:
+% Checks the Wigner coefficients by quadrature and the zero mode.
 %
-%                       result=test_sle_xlk()
+% Syntax:
+%
+%                   result=test_sle_xlk()
 %
 % Outputs:
 %
-%     result  - regression test result with explanatory messages
-%
-% The test compares the coefficients returned by sle_xlk.m with the pro-
-% jection of the multiplicative operator W(Omega) onto D[L,0,K], where W
-% is computed independently at every quadrature point from the Wigner
-% functions of wigner.m, spectral derivatives with respect to rotations
-% about the molecular frame axes, and the definition of W in the header
-% of sle_xlk.m. Scalar and non-diagonal diffusion tensors, a rank 2 po-
-% tential, and a mixed rank 2 and rank 4 potential are checked. The de-
-% finition of W itself is checked by the zero-eigenvalue condition: the
-% symmetrised diffusion operator must annihilate exp(-u/2) at every ori-
-% entation. The independence of the result of the term order and the vali-
-% dation errors are checked as well.
+%     result  - regression test result and diagnostics
 %
 % Alexey Bogdanov
 %
@@ -201,7 +191,7 @@ end
 
 end
 
-% Derivatives of a function of the potential with respect to rotations about the body axes
+% Differentiate with respect to body-fixed rotations
 function [func_val,deriv_1,deriv_2]=rot_derivs(pot_rank,pot_proj,pot_coef,beta,gamma,ngrid,shape)
 
 % Get the rotation angle grid and the derivative multipliers

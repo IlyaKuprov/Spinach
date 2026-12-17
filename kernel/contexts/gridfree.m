@@ -1,170 +1,61 @@
-% Fokker-Planck magic angle spinning and SLE context. Generates a Liouvil-
-% lian superoperator and passes it on to the pulse sequence function, which
-% should be supplied as a handle. Syntax:
+% Grid-free Fokker-Planck context for magic angle spinning and
+% rotational diffusion. Syntax:
 %
-%    answer=gridfree(spin_system,pulse_sequence,parameters,assumptions)
+%     answer=gridfree(spin_system,pulse_sequence,parameters,assumptions)
 %
 % Parameters:
 %
-%    pulse_sequence - a function handle to one of the pulse sequences
-%                     located in the experiments directory
+%     spin_system    - Spinach spin system
 %
-%    assumptions    - is a string that would be passed to assume.m 
-%                     when the Hamiltonian is built
+%     pulse_sequence - pulse sequence function handle
 %
-%    parameters     - a structure with the following subfields:
+%     parameters     - pulse sequence parameters and the fields below
 %
-%         .rate     - spinning rate in Hz. Positive numbers
-%                     for JEOL, negative for Varian and Bruker
-%                     due to different rotation directions.
+%     assumptions    - Hamiltonian assumptions passed to assume.m
 %
-%         .axis     - spinning axis, given as a normalised
-%                     3-element vector
+%     .rate          - spinning rate in Hz (positive for JEOL,
+%                      negative for Varian and Bruker)
 %
-%         .spins    - a cell array giving the spins that 
-%                     the pulse sequence involves, e.g. 
-%                     {'1H','13C'}
+%     .axis          - unit vector along the spinning axis
 %
-%         .offset   - a cell array giving transmitter off-
-%                     sets in Hz on each of the spins listed
-%                     in parameters.spins array
+%     .spins         - cell array of isotope names
 %
-%         .max_rank - maximum D-function rank to retain in
-%                     the solution (increase till conver-
-%                     gence is achieved, approximately
-%                     equal to the number of spinning si-
-%                     debands in the spectrum)
+%     .offset        - transmitter offsets in Hz, in .spins order
 %
-%         .tau_c   - correlation times (in seconds) for rotational
-%                    diffusion. Single number for isotropic rotati-
-%                    onal diffusion, and a symmetric positive defi-
-%                    nite 3x3 correlation time tensor for anisotro-
-%                    pic rotational diffusion; the rotational dif-
-%                    fusion tensor is inv(6*tau_c).
+%     .max_rank      - maximum Wigner rank; increase to convergence
 %
-%         .potential - optional orienting (ordering) potential, a struc-
-%                    ture array or a cell array of structures, each
-%                    with three fields: L (even integer, at least 2),
-%                    K (even integer, 0<=K<=L), and c (real finite
-%                    number, dimensionless coefficient c(L,K)). The
-%                    reduced potential in the molecular frame is
+%     .tau_c         - rotational correlation time in seconds, scalar
+%                      or symmetric positive definite 3x3 tensor
 %
-%                      u(Omega)/kT=-sum[c(L,K)*D(L,0,K)(Omega)]
+%     .potential     - optional structure array or cell array of
+%                      structures with fields L, K and c. Specify each
+%                      even L>=2 and even K in [0,L] once. In the
+%                      director frame u/kT=-sum[c(L,K)*D(L,0,K)].
+%                      Each K>0 term includes its -K partner with
+%                      the same real coefficient. Positive c(2,0)
+%                      aligns the molecular Z axis with the director.
 %
-%                    where Omega are the Euler angles of the rotation
-%                    from the molecular frame into the lab frame, the
-%                    director (the axis of the potential) makes the
-%                    angle parameters.director_tilt with the magnetic
-%                    field (lab frame Z axis), D(L,M,N)
-%                    are Wigner functions of the same convention as the
-%                    spatial basis of sle_operators.m (M is the lab
-%                    frame index and N is the molecular frame index),
-%                    and the sum runs over all listed terms and, for
-%                    K>0, over their partners (L,-K) with c(L,-K)=c(L,K)
-%                    - the potential is real and the equilibrium orien-
-%                    tation distribution is proportional to exp(-u/kT).
-%                    This is the convention of Potential.cpp in Orthos,
-%                    a positive c(2,0) orients the molecular Z axis
-%                    along the director. Each (L,K) pair may be speci-
-%                    fied only once. Requires parameters.tau_c and
-%                    parameters.director_tilt, and cannot be combined
-%                    with non-zero parameters.rate.
+%     .director_tilt - angle between director and field in radians
+%                      (0 to pi). A potential requires this angle,
+%                      .tau_c and no spinning.
 %
-%  .director_tilt - angle psi (radians, 0<=psi<=pi) between the di-
-%                    rector of the potential and the magnetic field,
-%                    required when parameters.potential is present and
-%                    not allowed otherwise. The director frame is ob-
-%                    tained from the lab frame by a rotation through
-%                    psi about the lab Y axis; only psi has a physical
-%                    meaning, because the azimuth of the director
-%                    around the field and its rotation around its own
-%                    axis do not change the spectrum. Potentials with
-%                    even L give identical spectra for psi and pi-psi.
-%                    In the lab frame basis the potential and the dif-
-%                    fusion operator terms W(Omega) are expanded in
-%                    D(L,M,K) with coefficients X(L,K)*d(L,0,M)(-psi),
-%                    where X(L,K) from sle_xlk.m do not depend on psi
-%                    and are cached once for all tilt angles. The
-%                    equilibrium state is the one computed for psi=0
-%                    rotated in the same way. This is a single direc-
-%                    tor orientation; averaging over a distribution
-%                    of director orientations is not performed.
-%
-%         .add_terms - optional cell array of two-element cell ar-
-%                    rays {c,A}; each term c*A is added to the iso-
-%                    tropic spin Hamiltonian after the frequency
-%                    offsets have been applied
-%
-%         .*       - additional subfields may be required by your
-%                    pulse sequence - check its documentation page 
-%
-% The parameters structure is passed to the pulse sequence with the follo-
-% wing additional parameters set:
-%
-%   parameters.spc_dim  - matrix dimension for the spatial
-%                         dynamics subspace
-%
-%   parameters.spn_dim  - matrix dimension for the spin 
-%                         dynamics subspace
+%     .add_terms     - optional cell array of {c,A} pairs adding c*A
+%                      to the isotropic Hamiltonian after offsets
 %
 % Outputs:
 %
-%     this context function returns the powder average of whatever it 
-%     is that the pulse sequence returns
+%     answer         - powder average of the pulse sequence output
 %
-% Note: when parameters.potential is present, the rotational diffusion
-%       tensor inv(6*tau_c) is defined in the molecular frame, the same
-%       frame as the potential and the spin interaction tensors, and the
-%       diffusion operator is built from the body-fixed rotation genera-
-%       tors (acting on the molecular frame index N of the Wigner func-
-%       tions, obtained from the lab frame ones by swapping M and N). The
-%       Fokker-Planck operator is symmetrised with respect to the equili-
-%       brium distribution exp(-u/kT) (Freed's form, as in Orthos): the
-%       state is replaced by its ratio to sqrt(P0) and the diffusion ope-
-%       rator acquires a multiplicative term W(Omega), expanded in D(L,0,K)
-%       with even L up to 2*max(L) by sle_xlk.m. The operator has the
-%       form Rd+W with Hermitian Rd and W (the product of Wigner func-
-%       tions that makes W is computed from Wigner 3j symbols, which are
-%       tabulated once per order and kept in kernel/cache). The initial
-%       state and the detection state are rho0 (x) psi0 and coil (x) psi0,
-%       where psi0=sqrt(P0), normalised to unity, is taken as the lowest
-%       eigenvector of the zero lab projection block of the spatial ope-
-%       rator for a director along the field, with its |0,0,0> compo-
-%       nent made real and positive, rotated into the tilted director
-%       frame (the L-truncated basis is invariant under such rotations,
-%       so this is also the lowest eigenvector of the tilted operator). Its
-%       eigenvalue is zero in a complete basis; its value and the value of
-%       the next eigenvalue are reported, and a warning is issued if the
-%       lowest one is larger than 1e-6 of the next one. Without a poten-
-%       tial the state is |0,0,0> and nothing changes.
+% The sequence receives parameters.spc_dim and parameters.spn_dim,
+% the spatial and spin dimensions.
 %
-% Note: with a potential, sle_operators.m is called with the interaction
-%       ranks plus all even ranks up to 2*max(L), the coefficients of W
-%       are cached by sle_xlk.m in kernel/cache (the files
-%       sle_xlk_<hash>.mat, where the hash covers the potential, the dif-
-%       fusion tensor, and the order; the files sle_3j_order_<n>.mat con-
-%       tain the 3j tables), and wipe_cache.m does not touch them.
+% Note: the diffusion tensor inv(6*tau_c) is molecular with a potential
+%       and laboratory-frame otherwise. The potential uses a single
+%       director orientation, not a distribution.
 %
-% Note: the existing diffusion code for parameters.tau_c without a poten-
-%       tial is unchanged and acts on the lab frame index M of the Wigner
-%       functions - for a non-isotropic tensor this is not the same as
-%       body-fixed diffusion (see above).
-%
-% Note: the choice of the Wigner D function rank truncation level depends on
-%       on the spinning rate (the slower the spinning, the greater ranks are
-%       required). 
-%
-% Note: rotational correlation times for SLE go into parameters.tau_c, not
-%       inter.tau_c (the latter is only used by the Redfield theory module).
-%
-% Note: the state projector assumes a powder -- single crystal MAS is not
-%       currently supported.
-%
-% Note: perturbative corrections to the rotating frame transformation are 
-%       not supported - use singlerot.m if you need them.
-%
-% State-dependent reaction records require a custom pulse sequence using
-% step/iserstep; this context accepts only static kinetics matrices.
+% Note: use parameters.tau_c for SLE, not inter.tau_c. For perturbative
+%       rotating-frame corrections use singlerot.m. State-dependent
+%       kinetics require a custom sequence using step or iserstep.
 %
 % ilya.kuprov@weizmann.ac.il
 % Alexey Bogdanov
@@ -316,7 +207,7 @@ if isfield(parameters,'tau_c')
     % Build diffusion operator
     if isfield(parameters,'potential')
 
-        % Get the rotation generators of the molecular frame by swapping the lab and molecular projection indices
+        % Swap projection indices to obtain body-fixed generators
         wig_rank=space_basis(:,1);
         lab_proj=space_basis(:,2);
         mol_proj=space_basis(:,3);
@@ -342,7 +233,7 @@ if isfield(parameters,'tau_c')
         % Get the potential coefficients, the rank zero term is a constant
         xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,tau_c);
 
-        % Extract the zero lab projection block, which contains the equilibrium state for a director along the field
+        % Select the zero-projection block for a field-aligned director
         zero_idx=find(lab_proj==0);
 
         % Assemble that block with the potential terms in the director frame
@@ -357,7 +248,7 @@ if isfield(parameters,'tau_c')
             error('the potential-symmetrised diffusion operator is not Hermitian.');
         end
 
-        % Get the equilibrium state as the lowest eigenvector of the block, with the |0,0,0> component made positive
+        % Fix the ground-state phase using the isotropic component
         [rd_vecs,rd_vals]=eig((rd_block+rd_block')/2,'vector');
         [rd_vals,idx]=sort(rd_vals);
         rd_vecs=rd_vecs(:,idx);
@@ -368,7 +259,7 @@ if isfield(parameters,'tau_c')
         end
         psi_zero=rd_vecs(:,1)*conj(rd_vecs(1,1))/abs(rd_vecs(1,1));
 
-        % Add the potential terms to the operator, rotating them from the director frame into the lab frame
+        % Rotate the potential terms into the laboratory frame
         Rd=Rd+xlk{1}*speye(size(Lx,1));
         for n=2:numel(xlk)
             tilt_wig=wigner(2*(n-1),0,-parameters.director_tilt,0);

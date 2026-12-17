@@ -1,22 +1,13 @@
 % Test: kernel/gridfree_tilt | Tilted director in gridfree
-% Tests the director tilt of the orienting potential in the SLE context.
+% Checks the tilted operator and equilibrium state by quadrature.
+%
 % Syntax:
 %
-%                       result=test_gridfree_tilt()
+%                   result=test_gridfree_tilt()
 %
 % Outputs:
 %
-%     result  - regression test result with explanatory messages
-%
-% The test builds the spatial operator and the equilibrium state with a
-% tilted director and compares them with brute-force quadrature over
-% an Euler angle grid, where the director frame is related to the lab
-% frame by cartesian rotation matrices and the Euler angles of the mo-
-% lecular frame in the director frame are extracted from the product.
-% The tilt-dependent part of the operator (the difference between the
-% tilted and untilted operators, which does not contain diffusion) and
-% the equilibrium state are checked, together with the independence of
-% the equilibrium state of the tilt for a zero potential.
+%     result  - regression test result and diagnostics
 %
 % Alexey Bogdanov
 %
@@ -99,7 +90,8 @@ for n=1:numel(cos_nodes)
             for rank_idx=0:4
                 wig=wigner(rank_idx,alpha_nodes(a),beta,gamma_nodes(g));
                 for row=find(space_basis(:,1)==rank_idx)'
-                    basis_vals(pt,row)=sqrt((2*rank_idx+1)/(8*pi^2))*wig(rank_idx+1-space_basis(row,2),rank_idx+1-space_basis(row,3));
+                    basis_vals(pt,row)=sqrt((2*rank_idx+1)/(8*pi^2))*...
+                                       wig(rank_idx+1-space_basis(row,2),rank_idx+1-space_basis(row,3));
                 end
             end
 
@@ -140,7 +132,9 @@ result=test_close(result,'tilted state against quadrature',psi_err,0,1e-3,0,...
 
 % Check the residual of the tilted operator on the tilted state
 residual=norm(rd_t*psi_t,2);
-fprintf('tilted operator acting on the tilted state: %.3e (untilted: %.3e)\n',residual,norm(rd_0*full(answer_0.rho0((0:(spc_dim-1))*spn_dim+nz_idx))/parameters.rho0(nz_idx),2));
+fprintf('tilted operator acting on the tilted state: %.3e (untilted: %.3e)\n',...
+        residual,norm(rd_0*full(answer_0.rho0((0:(spc_dim-1))*spn_dim+nz_idx))/...
+                      parameters.rho0(nz_idx),2));
 result=test_true(result,'tilted state is the zero mode',residual<1e-4/parameters.tau_c,...
                  'the tilted operator must annihilate the tilted state within truncation error');
 
@@ -148,7 +142,7 @@ result=test_true(result,'tilted state is the zero mode',residual<1e-4/parameters
 herm_err=norm(rd_t-rd_t',1)/norm(rd_t,1);
 result=test_close(result,'tilted operator Hermiticity',herm_err,0,1e-12,0,'the tilted operator must be Hermitian');
 
-% Check that the tilted state is the lowest eigenvector of the complete tilted operator
+% Check the ground state of the tilted operator
 [eig_vecs,eig_vals]=eig(full((rd_t+rd_t')/2),'vector');
 [~,low_idx]=min(eig_vals);
 eig_vec=eig_vecs(:,low_idx)*conj(eig_vecs(1,low_idx))/abs(eig_vecs(1,low_idx));

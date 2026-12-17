@@ -516,6 +516,30 @@ at all; use it to verify a spatial discretisation before adding magnetisation.
 finite-element mesh, coupling flow, diffusion, reaction and NMR. Ultrafast
 experiments are `nmr_spen/ufcosy_2spin.m` and `ufdosy_1spin.m`.
 
+### Bounded or periodic Cartesian dipolar feedback
+
+Set `parameters.field='isolated'` for an isolated object or
+`'periodic'` with an axial demagnetising factor for a repeating pattern.
+With `parameters.needs={'ddf'}` the context builds the Fourier multiplier;
+the sequence receives the complete Hamiltonian. For a direct field
+calculation use `ddf_cartesian` with `ddf_bounded` or `ddf_periodic`.
+Voxel order is X fastest, magnetisation in A/m, and field in tesla.
+Zero the source outside the sample, not the field. For an impermeable
+wall use `parameters.deriv={'faces','reflecting'}`, an occupancy mask, and
+`diff` in m²/s. Periodic box faces use `{'faces','periodic'}`. The bore
+example returns complex projection data before display.
+
+For a uniform, on-resonance coil and a positive gyromagnetic ratio, radiation
+damping adds a spatially uniform field proportional to
+`[-mean(My),mean(Mx),0]` in the resonant frame. The coefficient has units
+T m/A and includes the filling factor. Add this term to the field callback
+only when modelling coil feedback; it is not a dipolar shape correction.
+The waveform regression switches this term on separately.
+
+Use `ddf_regularised` for the BlochDDFGalerkin centre-quadrature comparison, not the cell-integrated cavity. The `ddf_sphere_decay` example compares the second radial Neumann mode with the archived sphere traces.
+
+The Barros water example calls `imaging` with `@crazed_echo` for the four finite-pulse transients. For the water/acetone scan, `@maxcrazed` returns the two acquisition dimensions for one delay; the example scans delays, performs the Fourier transforms and compares the peaks to Table I.
+
 ## Optimal control
 
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.

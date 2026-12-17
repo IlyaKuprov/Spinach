@@ -67,6 +67,12 @@ control.catalog=control.catalog(order,:);
 control.ens_weights=weights(order);
 control.worker_cases=mat2cell(1:numel(order),1,cellfun(@numel,cases))';
 
+% Keep active group labels in catalogue order for the client and worker order for the blocks
+if isfield(control,'gamma_groups')
+    groups=control.gamma_groups(active);
+    control.gamma_groups=control.gamma_groups(order);
+end
+
 % Pack cooperative impurity targets in the same order as the active rows
 if isfield(control,'case_targets')
     control.case_targets=control.case_targets(order);
@@ -112,7 +118,35 @@ else
 end
 
 % Ensemble averages of fidelity, gradient, and Hessian
-fidelity=sum(weights(active)'.*fidelities)/mass;
+if isfield(control,'gamma_groups')
+
+    % Sum weights and weighted complex overlaps within each physical group
+    group_count=max(control.gamma_groups);
+    group_mass=accumarray(groups,weights(active),[group_count 1]);
+    overlaps=accumarray(groups,fidelities(:).*weights(active),...
+                        [group_count 1]);
+
+    % Normalise the overlap in each group with positive weight
+    means=zeros(size(group_mass));
+    populated=group_mass>0;
+    means(populated)=overlaps(populated)./group_mass(populated);
+
+    % Take a weighted average of the squared magnitudes of the group means
+    fidelity=sum(group_mass.*abs(means).^2)/mass;
+
+    % Differentiate the squared overlap magnitudes after the coherent sum
+    if n_outputs>2
+        gradient=2*real(gradient*conj(means));
+    end
+
+else
+
+    % Incoherently average individual case scores
+    fidelity=sum(weights(active)'.*fidelities)/mass;
+
+end
+
+% Restore the dimensions of the requested derivatives
 if n_outputs>2
     gradient=reshape(gradient/mass,size(waveform));
 end
@@ -122,6 +156,11 @@ end
 
 % Run diagnostic plotting (expensive!)
 if ~isempty(spin_system.control.plotting)
+
+    % Use individual squared magnitudes, not complex amplitudes, for plotting
+    if isfield(control,'gamma_groups')
+        fidelities=abs(fidelities).^2;
+    end
 
     % Plot raw active cases or the single averaged trajectory
     plot_traj=traj_data;
@@ -186,6 +225,9 @@ if (n_outputs>3)&&(~all(cellfun(@(f)isequal(f,@no_dist),spin_system.control.dist
 end
 if (n_outputs>3)&&(~strcmp(spin_system.control.integrator,'rectangle'))
     error('Hessians are only available with the rectangle integrator.');
+end
+if (n_outputs>3)&&isfield(spin_system.control,'gamma_groups')
+    error('gamma-coherent fidelity does not return a Hessian.');
 end
 if (~isnumeric(waveform))||(~isreal(waveform))
     error('waveform must be an array of real numbers.');

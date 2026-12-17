@@ -38,7 +38,12 @@
 %                        rentiation matrices; {'period',n}
 %                        requests n-point central finite-
 %                        difference matrices with periodic
-%                        boundary conditions
+%                        boundary conditions. For masked finite-volume
+%                        diffusion use {'faces','reflecting'} or
+%                        {'faces','periodic'}, parameters.mask (logical
+%                        [X Y Z] voxels), and parameters.diff (m^2/s,
+%                        one coefficient or one per chemical substance).
+%                        This discretisation has no advection.
 %
 % Outputs:
 %
@@ -60,7 +65,30 @@
 function F=v2fplanck(spin_system,parameters)
 
 % Check consistency
-grumble(parameters);
+grumble(spin_system,parameters);
+
+% Lift the masked face-flux Laplacian onto the chemical substance blocks
+if strcmp(parameters.deriv{1},'faces')
+
+    % Each open face exchanges magnetisation at its substance diffusivity
+    spacing=parameters.dims./parameters.npts;
+    D=voxel_laplacian(parameters.mask,spacing,parameters.deriv{2});
+    spn_dim=spin_system.bas.offsets(end);
+    if isscalar(parameters.diff)
+        rates=opium(spn_dim,parameters.diff);
+    else
+        rates=repelem(parameters.diff,diff(spin_system.bas.offsets));
+        rates=spdiags(rates.',0,spn_dim,spn_dim);
+    end
+
+    % Keep the spatial and spin factors separate in polyadic mode
+    F=polyadic({{1i*D,rates}});
+    if ~ismember('polyadic',spin_system.sys.enable)
+        F=inflate(F);
+    end
+    return
+
+end
 
 % Get translation generators
 [Fx,Fy,Fz]=hydrodynamics(spin_system,parameters);
@@ -231,7 +259,7 @@ F=kron(F,opium(spn_dim,1));
 end
 
 % Consistency enforcement
-function grumble(parameters)
+function grumble(spin_system,parameters)
 if ~isfield(parameters,'npts')
     error('the number of points in the spatial grid must be specified in parameters.npts field.');
 end
@@ -239,6 +267,42 @@ if (~isnumeric(parameters.npts))||(~isreal(parameters.npts))||...
    (~isrow(parameters.npts))||any(parameters.npts<1)||...
    (numel(parameters.npts)>3)||any(mod(parameters.npts,1)~=0)
     error('parameters.npts must be a 1, 2 or 3-element row vector of positive integers.');
+end
+if ~isfield(parameters,'dims')
+    error('sample dimensions must be specified in parameters.dims field.');
+end
+if (~isnumeric(parameters.dims))||(~isrow(parameters.dims))||(~isreal(parameters.dims))||...
+   (any(~isfinite(parameters.dims)))||any(parameters.dims<=0)
+    error('parameters.dims must be a row vector of finite positive real numbers.');
+end
+if numel(parameters.dims)~=numel(parameters.npts)
+    error('the number of elements in parameters.dims and parameters.npts must be the same.');
+end
+if ~isfield(parameters,'deriv')
+    error('differentiation method must be specified in parameters.deriv variable.');
+end
+if (~iscell(parameters.deriv))||(numel(parameters.deriv)<1)||(numel(parameters.deriv)>2)
+    error('parameters.deriv must be a cell array with one or two elements');
+end
+if (~ischar(parameters.deriv{1}))||(~ismember(parameters.deriv{1},{'period','fourier','faces'}))
+    error('the first element of parameters.deriv must be ''period'', ''fourier'', or ''faces''.');
+end
+if strcmp(parameters.deriv{1},'faces')
+    if (numel(parameters.deriv)~=2)||(~ismember(parameters.deriv{2},{'reflecting','periodic'}))
+        error('face fluxes require a reflecting or periodic box boundary.');
+    end
+    if (numel(parameters.npts)~=3)||(~isequal(size(parameters.mask,1:3),parameters.npts))
+        error('the voxel mask must match all three grid dimensions.');
+    end
+    if any(isfield(parameters,{'u','v','w','dxx','dxy','dxz','dyx','dyy','dyz','dzx','dzy','dzz'}))
+        error('face fluxes support isotropic diffusion without advection.');
+    end
+    if (~isa(parameters.diff,'double'))||(~isreal(parameters.diff))||(~isrow(parameters.diff))||...
+       ((~isscalar(parameters.diff))&&(numel(parameters.diff)~=spin_system.bas.nsubst))||...
+       any(~isfinite(parameters.diff))||any(parameters.diff<0)
+        error('supply a nonnegative diffusivity or one diffusivity per substance.');
+    end
+    return
 end
 if isfield(parameters,'diff')&&any(isfield(parameters,...
    {'dxx','dxy','dxz','dyx','dyy','dyz','dzx','dzy','dzz'}))
@@ -380,25 +444,6 @@ if isfield(parameters,'diff')
             error('parameters.diff matrix must have non-negative eigenvalues.');
         end
     end
-end
-if ~isfield(parameters,'dims')
-    error('sample dimensions must be specified in parameters.dims field.');
-end
-if (~isnumeric(parameters.dims))||(~isreal(parameters.dims))||...
-   (any(~isfinite(parameters.dims)))||any(parameters.dims<=0)
-    error('parameters.dims must be a row vector of finite positive real numbers.');
-end
-if numel(parameters.dims)~=numel(parameters.npts)
-    error('the number of elements in parameters.dims and parameters.npts must be the same.');
-end
-if ~isfield(parameters,'deriv')
-    error('differentiation method must be specified in parameters.deriv variable.');
-end
-if (~iscell(parameters.deriv))||(numel(parameters.deriv)<1)||(numel(parameters.deriv)>2)
-    error('parameters.deriv must be a cell array with one or two elements');
-end
-if (~ischar(parameters.deriv{1}))||(~ismember(parameters.deriv{1},{'period','fourier'}))
-    error('the first element of parameters.deriv must be ''period'' or ''fourier''.');
 end
 if strcmp(parameters.deriv{1},'period')
     if numel(parameters.deriv)~=2

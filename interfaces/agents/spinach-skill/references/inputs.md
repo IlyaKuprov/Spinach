@@ -52,7 +52,8 @@ Legal `sys.disable` entries, anything else being an error: `'pt'` (non-interacti
 `'symmetry'`, `'krylov'`, `'clean-up'`, `'hygiene'` (start-up health checks),
 `'dss'`, `'expv'`, `'trajlevel'`, `'merge'`, `'colorbar'`, `'asyredf'`. Legal
 `sys.enable` entries: `'zte'` (zero track elimination, off by default), `'gpu'`, `'op_cache'`, `'ham_cache'`, `'prop_cache'`,
-`'greedy'`, `'paranoia'` (tight tolerances), `'cowboy'` (loose
+`'affix'` (Windows R2026b local worker affinity workaround), `'greedy'`,
+`'paranoia'` (tight tolerances), `'cowboy'` (loose
 tolerances), `'polyadic'`, `'sodd'` (spin-orbit corrections to dipolar
 couplings). With `'polyadic'` enabled, `v2fplanck` supports scalar and voxel-wise velocities; spin-space Kronecker extension preserves prefactors by nesting affixed polyadics.
 
@@ -210,6 +211,13 @@ coordinates in angstrom, using free-particle magnetogyric ratios;
 builds a sparse logical connectivity matrix; `nearest_spin` and `dihedral` are geometry
 helpers.
 
+For a distant dipolar imaging experiment, `inter.magnetisation` is a
+row of signed equilibrium magnetisation densities in A/m, in isotope-list
+order. It is independent of `inter.chem.concs` and of receive-coil
+sensitivity. A calibrated total for equivalent sites is divided among
+those sites. Changing the material means rebuilding the system. Switch
+feedback off on the same sample with the imaging request `needs={}`.
+
 ## Magnetic susceptibility and paramagnetic shifts
 
 ```matlab
@@ -246,6 +254,23 @@ Stevens operator coefficients are converted to the irreducible spherical tensor
 convention with `stev2sph(k,Bkq)`.
 
 ## Chemistry and kinetics
+
+For three methyl rotamers use `K=scan2kin1d(angles,energies,temperature)`.
+For a coupled three-by-three rotor grid use
+`K=scan2kin2d(phi,psi,energies,temperature)`. Supply each angle once per
+turn in degrees, energies in J/mol (use `hartree2joule` for Gaussian
+energies), and temperature in kelvin. Index the surface by phi rows and
+psi columns, undoing any alternating scan direction first. Each positive
+off-diagonal `K(m,n)` is the rate in inverse seconds for a first-order
+reaction from substance n to m; supply the atom matching separately.
+Do not pass the generator as a reaction record. Rates assume unit
+transmission and Eyring activation free energies; electronic scans provide
+only a barrier approximation.
+
+See `examples/relaxation_theory/trosy_ethyl.m` for a nine-site example
+with precomputed rates. Match the same nuclei across sites, not the
+nearest spatial positions. Use `state` for population-weighted preparation
+and `coil_state` for unweighted detection.
 
 ```matlab
 inter.chem.parts={1,2};                        % one spin per species

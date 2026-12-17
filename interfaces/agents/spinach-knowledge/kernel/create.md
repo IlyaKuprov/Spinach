@@ -13,6 +13,8 @@ The kernel entry point constructs the `spin_system` object used by the rest of S
 - `inter` — interaction specification structure. It may be omitted; the executable code then uses an empty scalar structure before installing the single-substance defaults and validating input.
 - `spin_system` — assembled system object, including system, component, interaction, chemistry, and relaxation data. For `N=numel(sys.isotopes)`, particle metadata is held per particle and pairwise couplings in `N-by-N` cells, with populated spin-coupling entries represented by `3x3` tensors.
 
+For dipolar imaging, `inter.magnetisation` is a signed equilibrium density in A/m for each isotope-list site. It is stored in `spin_system.inter.magnetisation`; it neither rescales chemical populations nor supplies a receive coil.
+
 ## Assembly in execution order
 
 1. Startup checks and configuration establish output and scratch destinations, run the available validation hooks, configure tolerances and enabled features, and prepare parallel/cache/GPU-related settings when requested.
@@ -77,6 +79,8 @@ On the client, and not on parallel workers, `create` closes every open file with
 `create` owns the parallel pool on the client. Without `sys.parallel`, the request is a local `processes` pool with `feature('numcores')-1` workers, and at least one. A running pool counts as a Spinach pool when its job storage location is a Spinach job directory in the current scratch directory; any other running pool is deleted with the report `found a non-Spinach parallel pool, destroying...`.
 
 A running Spinach pool is reused as it is: its profile and worker count replace the `sys.parallel` request of the new call, its idle timeout is disabled, and the report reads `a running Spinach parallel pool found:` followed by the profile, the job identifier, and `worker processes`. Otherwise a new pool is started with its job storage in the job directory. The `workers requested` report line is printed before the count is capped at the `NumWorkers` limit of the cluster profile, so the pool that MATLAB starts can be smaller than that line says. Each worker gets `floor(feature('numcores')/nworkers)` computational threads, and at least one; with `'greedy'` enabled every worker may use all cores.
+
+On Windows R2026b, local process workers can become confined to one processor group after sparse matrix multiplication. The workaround is off by default. On an affected installation, place the MathWorks Support file `setAffinityProperties.p` in `kernel/undocs/` and add `'affix'` to `sys.enable` before starting a fresh local process pool. With this switch, every new pool calls the helper on the client immediately before and after `parpool`, without checking the platform, release, profile, or helper location. Reused pools are unaffected. If `parpool` throws, run `setAffinityProperties("off")` on the client before continuing.
 
 After either route, the `warning` state of the client is replayed on every worker, so a warning switched off on the client before `create` is also off in the pool.
 

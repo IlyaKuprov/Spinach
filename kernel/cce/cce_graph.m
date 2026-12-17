@@ -1,30 +1,38 @@
 % Bath connectivity for the cluster expansion. Syntax:
 %
-%                  graph=cce_graph(spin_system,parameters)
-%
-% Bath spins are joined when create kept a coupling between them, so the
-% connectivity follows sys.tols.prox_cutoff and sys.tols.inter_cutoff. In
-% generalised and second-order projected expansions, bath spins coupled to
-% the observed spins are also joined to one another, because the observed
-% spins mediate their correlation; parameters.cce.mediated=false drops
-% those edges. Noise calculations join the spins that support the noise
-% operators. parameters.cce.bath_radius (Angstrom, default Inf) restricts
-% the bath to spins within that distance of an observed spin.
+%   graph=cce_graph(spin_system,parameters)
 %
 % Parameters:
 %
-%   spin_system - spin system returned by cce_compile
+%   spin_system                  - cce_compile output. Retained couplings
+%                                  follow the prox_cutoff and inter_cutoff
+%                                  tolerances set in sys.tols
 %
-%   parameters  - observed and cce.bath_spins physical spin IDs, with
-%                 cce.approximation, cce.second_order, cce.mediated,
-%                 and optional cce.bath_radius
+%   parameters.observed          - observed physical spin IDs
+%
+%   parameters.cce.bath_spins    - bath physical spin IDs
+%
+%   parameters.cce.approximation - expansion approximation
+%
+%   parameters.cce.second_order  - second-order projection settings
+%
+%   parameters.cce.mediated      - false omits edges between bath spins coupled
+%                                  to the observed spins in generalised and
+%                                  second-order projected expansions
+%
+%   parameters.cce.bath_radius   - maximum distance in Angstrom from any
+%                                  observed spin (default Inf)
 %
 % Outputs:
 %
-%   graph - structure with bath_ids, sparse logical adjacency, pair_norm
-%           (two-norms of the pair coupling operators, rad/s), scores
-%           (equal to pair_norm, used to rank clusters), observed_mediated,
-%           and omitted_bath_ids; matrix ordering follows bath_ids
+%   graph - bath_ids, sparse logical adjacency, pair_norm (coupling operator
+%           two-norms in rad/s), scores equal to pair_norm for cluster ranking,
+%           observed_mediated, and omitted_bath_ids. Matrix order follows
+%           bath_ids
+%
+% Note: Edges represent couplings retained by create and correlations mediated
+%       by observed spins. Noise calculations join spins supporting the noise
+%       operators.
 %
 % See also cce_clusters, cce_partition.
 %

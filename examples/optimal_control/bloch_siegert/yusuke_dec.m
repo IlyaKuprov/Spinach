@@ -15,7 +15,7 @@
 % spectrum is centred on its own maximum), panel (b) shows the drift
 % and the broadening of the NH line with the decoupling field.
 %
-% Calculation time: about fifteen minutes on eleven workers
+% Calculation time: minutes
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -50,10 +50,11 @@ inter.coupling.matrix{2,2}=eeqq2nqi(c_q,eta_q,1,[0 0 0]);
 
 % Hilbert space formalism
 bas.formalism='zeeman-hilb';
-bas.approximation='none';
+bas.approximation={'none'};
 
 % Hush the console
 sys.output='hush';
+sys.disable={'hygiene'};
 
 % Experiment parameters
 parameters.rate=70e3;
@@ -115,16 +116,14 @@ for n=1:numel(nu1_n)
 
 end
 
-% Chemical shift axis, referenced to the undecoupled NH resonance at 7.96 ppm
-ax_pars=parameters; ax_pars.spins={'1H'}; ax_pars.offset=parameters.offset(1);
+% Shift axis, referenced NH at 7.96 ppm
+ax_pars=parameters; ax_pars.spins={'1H'}; 
+ax_pars.offset=parameters.offset(1);
 ppm=axis_1d(spin_system,ax_pars); ppm=ppm(:);
 [~,idx]=max(specs(:,1)); ppm=ppm-ppm(idx)+7.96;
 
-% NH peak intensities relative to the undecoupled spectrum
+% RelNH peak intensities relative to the undecoupled spectrum
 window=(ppm>6.5)&(ppm<9.5); heights=max(specs(window,:))/max(specs(window,1));
-
-% Save the results
-save('ramsey_shift_14n_decoupling.mat','ppm','specs','nu1_n','b1_scale','heights');
 
 % Panel (a): NH peaks at each decoupling field, each centred on its own maximum
 kfigure(); scale_figure([2.0 0.9]); subplot(1,2,1); hold on;
@@ -149,10 +148,6 @@ end
 plot([7.96 7.96],[-0.1 1.1*numel(shown)],'k--');
 set(gca,'XDir','reverse','YTick',[]); xlim([6.5 10.0]); ylim([-0.1 1.1*numel(shown)]); 
 kxlabel('$^{1}$H chemical shift, ppm'); ktitle('(b)'); kgrid;
-
-% Export the figure
-exportgraphics(gcf,'ramsey_shift_14n_decoupling.png','Resolution',300);
-exportgraphics(gcf,'ramsey_shift_14n_decoupling.pdf','ContentType','vector');
 
 end
 

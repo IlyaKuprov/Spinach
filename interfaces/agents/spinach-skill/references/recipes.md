@@ -246,6 +246,11 @@ refinement at fixed acquisition dwell. For discrete periodic spectra use
 `periodic_lines` with `sum_up=false`; it needs every tick boundary, and the
 line frequencies are folded to the tick Nyquist interval.
 
+For a sequential lab-frame rotor-axis jump, use `das_two_angle.m`.
+It keeps each crystallite and rotor phase continuous across the jump.
+The five-harmonic phase integral applies to this commuting spin-1/2 CSA
+model, not to general noncommuting Hamiltonians or nested-rotor DOR.
+
 For a direct single-crystal MAS route check, run
 `examples/fundamentals/mas_fplanck_slices.m`. It compares midpoint-sliced
 `rotor_stack` evolution against `singlerot` in Fokker–Planck Liouville

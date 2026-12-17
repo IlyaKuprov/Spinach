@@ -9,16 +9,20 @@ function stmas_rb87()
 % System specification
 sys.magnet=2*pi*304.47e6/spin('1H');
 sys.isotopes={'87Rb'};
+[gyro_ratio,mult]=spin(sys.isotopes{1});
 
 % Parallel pool
 sys.parallel={'processes',64};
 
 % Zeeman interaction
-inter.zeeman.scalar={4700e6*2*pi/(sys.magnet*spin('87Rb'))};
+inter.zeeman.scalar={4700e6*2*pi/(sys.magnet*gyro_ratio)};
 inter.zeeman.matrix={diag([-250 -250 500])};
 
 % Quadrupolar coupling
-inter.coupling.matrix={eeqq2nqi(4e6,0,3/2,[0 0 0])};
+nuc_spin=(mult-1)/2;
+cq_hz=4e6;
+eta=0;
+inter.coupling.matrix={eeqq2nqi(cq_hz,eta,nuc_spin,[0 0 0])};
 
 % Basis set
 bas.formalism='zeeman-liouv';
@@ -50,6 +54,13 @@ parameters.coil=coil_state(spin_system,'CT-',1);
 % Pulse sequence amplitudes and durations
 parameters.pulse_amp=2*pi*[100e3 100e3 10e3];
 parameters.pulse_dur=[1.6 1.6 25]*1e-6;
+
+% Signed Zeeman coefficient in Hz
+nu_hz=spin_system.inter.basefrqs(1)/(2*pi);
+
+% Report the signed second-order CT correction for the static powder limit
+fprintf('CT second-order isotropic correction: %.4f Hz\n',...
+        quad_iso_shift(nuc_spin,cq_hz,eta,nu_hz,0.5,-0.5));
 
 % Simulate the complex echo in direct-by-indirect sample order
 fid=singlerot(spin_system,@stmas,parameters,'labframe');

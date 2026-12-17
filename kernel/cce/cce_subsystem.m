@@ -1,93 +1,116 @@
 % Bind a retained subsystem without constructing a full-bath basis.
 % Syntax:
 %
-%   [cluster_system,cache]=cce_subsystem(model,sites,configuration,cache)
-%
-% model is cce_compile output. sites is an ordered row of physical bath IDs.
-% configuration is a scalar structure; bath_ids and bath_rho specify product
-% density matrices in matching order. Omitted densities use the model's
-% mixed_product or explicit_product declaration; sampling requires an explicit
-% configuration. configuration_id, state_id and weight are optional metadata.
-% Explicit exterior_ids/exterior_expectations override no physical states:
-% they must agree with the corresponding configuration density matrices.
-% cache=[] starts a caller-owned single-entry cache, keyed by the entire model,
-% ordered sites and configuration. No process-global or persistent cache exists.
-% cluster_system carries observed-first IDs, mappings, multiplicities, isotope
-% labels, local Pauli matrices, local bath densities, and exterior mean fields.
-% formalism is zeeman-hilb or zeeman-liouv; Hilbert dimensions are always explicit.
-% A finite cce.meanfield_radius requires observed and exterior coordinates;
-% exterior sites within that Angstrom distance of any observed spin contribute.
-% Included sites need no geometry for this state-dependent radius selection.
+%   [spin_system,cache]=cce_subsystem(spin_system,parameters,sites,...
+%                                     configuration,cache)
 %
 % Parameters:
 %
-%   model         - canonical physical model returned by cce_compile
-%   sites         - ordered row of retained physical bath IDs
-%   configuration - scalar product-state and ensemble-metadata structure
-%   cache         - empty or the caller-owned cache returned by this service
+%   spin_system                         - spin system returned by cce_compile
+%
+%   parameters                          - settings resolved by cce_options
+%
+%   parameters.cce.meanfield_radius     - distance in Angstrom from any
+%                                         observed spin within which exterior
+%                                         sites contribute. A finite radius
+%                                         requires observed and exterior
+%                                         coordinates, but not the coordinates
+%                                         of included bath sites
+%
+%   sites                               - ordered row of retained physical bath
+%                                         IDs
+%
+%   configuration                       - scalar product-state structure,
+%                                         required explicitly for sampling.
+%                                         Omitted densities follow the
+%                                         mixed_product or explicit_product
+%                                         declaration
+%
+%   configuration.bath_ids              - ordered physical bath IDs
+%
+%   configuration.bath_rho              - product-state density matrices in
+%                                         bath_ids order
+%
+%   configuration.exterior_ids          - exterior sites with explicit
+%                                         expectations
+%
+%   configuration.exterior_expectations - values that must agree with the
+%                                         corresponding density matrices, not
+%                                         overrides of physical states
+%
+%   configuration.configuration_id      - optional configuration identifier
+%
+%   configuration.state_id              - optional state identifier
+%
+%   configuration.weight                - optional ensemble weight
+%
+%   cache                               - [] to start a caller-owned
+%                                         single-entry cache, or the cache
+%                                         returned by a previous call
 %
 % Outputs:
 %
-%   cluster_system - retained tensor ordering, dimensions, product states,
-%                    local operators, and exterior spin expectations
-%   cache          - updated single-entry subsystem cache and hit counters
+%   spin_system - subsystem with observed-first IDs, mappings, dimensions,
+%                 local Pauli matrices, bath densities, exterior expectations,
+%                 and mean fields in cce. The basis formalism is zeeman-hilb or
+%                 zeeman-liouv
+%
+%   cache       - updated cache with hit counters, keyed by the entire input
+%                 spin_system, ordered sites, and configuration
+%
+% Note: No full-bath basis is built. There is no persistent or process-global
+%       cache.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_subsystem.m>
 
-function [cluster_system,cache]=cce_subsystem(model,sites,configuration,cache)
+function [spin_system,cache]=cce_subsystem(spin_system,parameters,sites,configuration,cache)
 
 % Reject malformed ownership and configuration before consulting the cache
-grumble(model,sites,configuration,cache);
+grumble(spin_system,parameters,sites,configuration,cache);
 
-% An exact key avoids hash collisions and stale model or representation data
-signature=struct('model',model,'sites',sites,'configuration',configuration);
+% An exact key avoids hash collisions and stale spin_system or representation data
+signature=struct('spin_system',spin_system,'parameters',parameters,'sites',sites,'configuration',configuration);
 if ~isempty(cache)&&isequaln(cache.signature,signature)
-    cluster_system=cache.cluster_system;
+    spin_system=cache.spin_system;
     cache.hits=cache.hits+1;
     return
 end
 
 % Preserve observed-first tensor-product order and explicit physical mappings
-ids=[model.observed_ids sites];
-dims=model.multiplicities(ids);
-cluster_system.kind='cce_subsystem';
-cluster_system.model=model;
-cluster_system.formalism=model.formalism;
-cluster_system.sites=sites;
-cluster_system.physical_ids=ids;
-cluster_system.local_to_physical=ids;
-cluster_system.physical_to_local=zeros(size(model.physical_ids));
-cluster_system.physical_to_local(ids)=1:numel(ids);
-cluster_system.multiplicities=dims;
-cluster_system.dimension=prod(dims);
-cluster_system.observed_dimension=prod(model.multiplicities(model.observed_ids));
-cluster_system.bath_dimension=prod(model.multiplicities(sites));
-cluster_system.isotopes=model.isotopes(ids);
-cluster_system.coordinates_A=model.coordinates_A(ids,:);
-cluster_system.assumptions=model.assumptions;
-cluster_system.groups=cellfun(@(group)group(ismember(group,ids)),...
-                              model.groups,'UniformOutput',false);
-cluster_system.local_operators=cellfun(@pauli,num2cell(dims),'UniformOutput',false);
+ids=[parameters.observed sites];
+dims=spin_system.comp.mults(ids);
+spin_system.cce.sites=sites;
+spin_system.cce.ids=ids;
+spin_system.cce.physical_to_local=zeros(1,spin_system.comp.nspins);
+spin_system.cce.physical_to_local(ids)=1:numel(ids);
+spin_system.cce.dimension=prod(dims);
+spin_system.cce.observed_dimension=prod(spin_system.comp.mults(parameters.observed));
+spin_system.cce.bath_dimension=prod(spin_system.comp.mults(sites));
+spin_system.cce.groups={};
+if isfield(parameters.cce,'groups')
+    spin_system.cce.groups=cellfun(@(group)group(ismember(group,ids)),...
+                                  parameters.cce.groups,'UniformOutput',false);
+end
+spin_system.cce.local_operators=cellfun(@pauli,num2cell(dims),'UniformOutput',false);
 
 % Bind a declared product bath density, never an inferred population
-bath_ids=model.bath_ids;
-state=model.parameters.cce.bath_state;
+bath_ids=parameters.cce.bath_spins;
 if isfield(configuration,'bath_rho')
     bath_ids=configuration.bath_ids;
     densities=configuration.bath_rho;
-elseif strcmp(state.mode,'mixed_product')
-    densities=arrayfun(@(id)speye(model.multiplicities(id))/model.multiplicities(id),...
-                       bath_ids,'UniformOutput',false);
-elseif strcmp(state.mode,'explicit_product')
-    densities=state.rho;
+elseif isfield(parameters,'bath_state')
+    densities=parameters.bath_state;
 else
-    error('cce_subsystem:configuration','Sampling requires explicit bath density matrices.');
+    densities=arrayfun(@(id)speye(spin_system.comp.mults(id))/spin_system.comp.mults(id),...
+                       bath_ids,'UniformOutput',false);
 end
 expectations=zeros(numel(bath_ids),3);
 for n=1:numel(bath_ids)
 
     % Compute physical Cartesian expectations from each validated local density
-    d=model.multiplicities(bath_ids(n));
+    d=spin_system.comp.mults(bath_ids(n));
     rho=densities{n};
     operators=pauli(d);
     expectations(n,:)=[real(trace(rho*operators.x)) real(trace(rho*operators.y))...
@@ -95,13 +118,13 @@ for n=1:numel(bath_ids)
 
 end
 if isfield(configuration,'expectations')&&...
-   ~close_values(configuration.expectations,expectations,model.numerics)
+   ~close_values(configuration.expectations,expectations,spin_system.tols)
     error('cce_subsystem:expectations','Spin expectations disagree with the supplied density.');
 end
 
 % Use the same exterior assignment for every retained cluster
 [~,local]=ismember(sites,bath_ids);
-cluster_system.bath_rho=densities(local);
+spin_system.cce.bath_rho=densities(local);
 exterior=~ismember(bath_ids,sites);
 exterior_ids=bath_ids(exterior);
 exterior_values=expectations(exterior,:);
@@ -110,34 +133,36 @@ if isfield(configuration,'exterior_ids')
     [present,indices]=ismember(supplied,exterior_ids);
     if ~all(present)||numel(indices)~=numel(exterior_ids)||...
        ~close_values(configuration.exterior_expectations,...
-                     exterior_values(indices,:),model.numerics)
+                     exterior_values(indices,:),spin_system.tols)
         error('cce_subsystem:exterior','Exterior fields must match the common bath configuration.');
     end
 end
-cluster_system.configuration=configuration;
-cluster_system.configuration.bath_ids=bath_ids;
-cluster_system.configuration.bath_rho=densities;
-cluster_system.configuration.expectations=expectations;
-cluster_system.configuration.exterior_ids=[];
-cluster_system.configuration.exterior_expectations=zeros(0,3);
-if strcmp(model.parameters.cce.meanfield,'static')
-    if isfield(model.parameters.cce,'meanfield_radius')&&...
-       isfinite(model.parameters.cce.meanfield_radius)&&~isempty(exterior_ids)
-        coordinates=model.coordinates_A([model.observed_ids exterior_ids],:);
-        if any(~isfinite(coordinates),'all')
-            error('cce:coordinates','cce.meanfield_radius requires finite observed and exterior coordinates.');
-        end
+spin_system.cce.configuration=configuration;
+spin_system.cce.configuration.bath_ids=bath_ids;
+spin_system.cce.configuration.bath_rho=densities;
+spin_system.cce.configuration.expectations=expectations;
+spin_system.cce.configuration.exterior_ids=[];
+spin_system.cce.configuration.exterior_expectations=zeros(0,3);
+if strcmp(parameters.cce.meanfield,'static')
+
+    % Restrict the exterior spins to the requested mean-field radius
+    if isfield(parameters.cce,'meanfield_radius')&&...
+       isfinite(parameters.cce.meanfield_radius)&&~isempty(exterior_ids)
+
+        % Find the nearest distance for each exterior spin
         distance=inf(1,numel(exterior_ids));
-        for id=model.observed_ids
-            delta=model.coordinates_A(exterior_ids,:)-model.coordinates_A(id,:);
+        for id=parameters.observed
+            delta=vertcat(spin_system.inter.coordinates{exterior_ids})-spin_system.inter.coordinates{id};
             distance=min(distance,sqrt(sum(delta.^2,2)).');
         end
-        keep=distance<=model.parameters.cce.meanfield_radius;
+        keep=distance<=parameters.cce.meanfield_radius;
         exterior_ids=exterior_ids(keep);
         exterior_values=exterior_values(keep,:);
+
     end
-    cluster_system.configuration.exterior_ids=exterior_ids;
-    cluster_system.configuration.exterior_expectations=exterior_values;
+    spin_system.cce.configuration.exterior_ids=exterior_ids;
+    spin_system.cce.configuration.exterior_expectations=exterior_values;
+
 end
 
 % Cache only this explicit immutable view; generator caches belong downstream
@@ -147,26 +172,25 @@ if ~isempty(cache)
     hits=cache.hits;
     misses=cache.misses;
 end
-cache=struct('signature',signature,'cluster_system',cluster_system,...
+cache=struct('signature',signature,'spin_system',spin_system,...
              'hits',hits,'misses',misses+1);
 
 end
 
 % Compare finite physical expectations with the declared numerical tolerance
-function answer=close_values(left,right,numerics)
+function answer=close_values(left,right,tols)
 answer=isnumeric(left)&&isequal(size(left),size(right))&&...
        all(isfinite(left),'all')&&...
-       norm(left-right,'fro')<=numerics.atol+numerics.rtol*norm(right,'fro');
+       norm(left-right,'fro')<=tols.cce_atol+tols.cce_rtol*norm(right,'fro');
 end
 
 % Validate the complete public service boundary
-function grumble(model,sites,configuration,cache)
-if ~isstruct(model)||~isscalar(model)||~isfield(model,'kind')||...
-   ~strcmp(model.kind,'cce_model')
+function grumble(spin_system,parameters,sites,configuration,cache)
+if ~isstruct(spin_system)||~isscalar(spin_system)||~isfield(spin_system,'cce')
     error('cce_subsystem:model','model must be returned by cce_compile.');
 end
 if ~isnumeric(sites)||~isreal(sites)||(~isempty(sites)&&~isrow(sites))||...
-   any(~ismember(sites,model.bath_ids))||numel(unique(sites))~=numel(sites)
+   any(~ismember(sites,parameters.cce.bath_spins))||numel(unique(sites))~=numel(sites)
     error('cce_subsystem:sites','sites must be distinct physical bath IDs in the requested order.');
 end
 if ~isstruct(configuration)||~isscalar(configuration)
@@ -183,7 +207,7 @@ end
 if isfield(configuration,'bath_ids')
     ids=configuration.bath_ids;
     if ~isnumeric(ids)||(~isempty(ids)&&~isrow(ids))||...
-       ~isequal(sort(ids),sort(model.bath_ids))
+       ~isequal(sort(ids),sort(parameters.cce.bath_spins))
         error('cce_subsystem:configuration','bath_ids must list the selected bath exactly once.');
     end
 end
@@ -195,7 +219,7 @@ if isfield(configuration,'backend')&&...
     error('cce_subsystem:backend','Unknown Hamiltonian backend.');
 end
 if ~isempty(cache)&&(~isstruct(cache)||~isscalar(cache)||...
-   ~all(isfield(cache,{'signature','cluster_system','hits','misses'})))
+   ~all(isfield(cache,{'signature','spin_system','hits','misses'})))
     error('cce_subsystem:cache','cache must be empty or returned by this service.');
 end
 if isfield(configuration,'bath_rho')
@@ -206,16 +230,16 @@ if isfield(configuration,'bath_rho')
         error('cce_subsystem:density','Supply one density matrix per bath ID.');
     end
     for n=1:numel(bath_ids)
-        d=model.multiplicities(bath_ids(n));
+        d=spin_system.comp.mults(bath_ids(n));
         rho=densities{n};
-        tolerance=model.numerics.atol+model.numerics.rtol*norm(rho,'fro');
+        tolerance=spin_system.tols.cce_atol+spin_system.tols.cce_rtol*norm(rho,'fro');
         if ~isnumeric(rho)||~isequal(size(rho),[d d])||any(~isfinite(rho),'all')||...
            norm(rho-rho','fro')>tolerance||abs(trace(rho)-1)>tolerance||...
            min(real(eig(full((rho+rho')/2))))<-tolerance
             error('cce_subsystem:density','Bath densities must be positive, Hermitian and trace one.');
         end
     end
-elseif ismember(model.parameters.cce.bath_state.mode,{'sampled','interlaced'})
+elseif isfield(parameters,'bath_samples')
     error('cce_subsystem:configuration','Sampling requires explicit bath density matrices.');
 end
 if isfield(configuration,'exterior_ids')
@@ -225,6 +249,14 @@ if isfield(configuration,'exterior_ids')
         error('cce_subsystem:exterior','Exterior IDs must be a distinct physical-ID row.');
     end
 end
+if strcmp(parameters.cce.meanfield,'static')&&...
+   isfield(parameters.cce,'meanfield_radius')&&...
+   isfinite(parameters.cce.meanfield_radius)
+    exterior=setdiff(parameters.cce.bath_spins,sites);
+    if ~isempty(exterior)&&...
+       any(cellfun(@isempty,spin_system.inter.coordinates([parameters.observed exterior])))
+        error('cce:coordinates','cce.meanfield_radius requires finite observed and exterior coordinates.');
+    end
 end
-
+end
 

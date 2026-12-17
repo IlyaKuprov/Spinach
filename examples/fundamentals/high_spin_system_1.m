@@ -42,7 +42,7 @@ parameters.invert_axis=1;
 % Simulation
 fid=liquid(spin_system,@acquire,parameters,'nmr');
 
-% Apodization
+% Apodisation
 fid=apodisation(spin_system,fid,{{'exp',6}});
 
 % Fourier transform

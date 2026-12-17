@@ -18,7 +18,7 @@ function result=test_cwdm_retired()
 % Announce the retirement contract
 fprintf('TESTING: CWDM retired consumer fields\n');
 result=new_test_result('kernel/cwdm_retired','Retired consumer fields',...
-                      'Named errors point from legacy layouts to replacement fields.');
+                       'Named errors point from legacy layouts to replacement fields.');
 
 % Construct a valid local descriptor and physical state
 sys.magnet=1; sys.isotopes={'1H'};
@@ -29,15 +29,23 @@ rho=state(s,'Lz','1H');
 
 % Reject both legacy basis fields at each named boundary
 for n=1:2
+
+    % Reintroduce one retired basis representation
     bad=s; bad_bas=bas;
     if n==1
+
+        % Supply a single basis table instead of the block collection
         bad.bas.basis=s.bas.basis{1}; bad_bas.basis=s.bas.basis{1};
         id='Spinach:basis:retiredGlobalBasis';
         text={'global bas.basis matrix is retired','bas.basis{n}','bas.offsets'};
+
     else
+
+        % Supply the obsolete irreducible representation field
         bad.bas.irrep=[]; bad_bas.irrep=[];
         id='Spinach:basis:retiredIrrep';
         text={'bas.irrep is retired','bas.sym_fact(n).irr_projectors','irr_dimensions'};
+
     end
     calls={@()basis(s,bad_bas),@()coherence(bad,rho,{{'1H',0}}),...
            @()correlation(bad,rho,1,'all'),@()summary_basis(bad),@()kinetics(bad)};
@@ -47,15 +55,18 @@ for n=1:2
         try
             calls{k}();
         catch err
-            rejected=strcmp(err.identifier,id)&&all(contains(err.message,text));
+            rejected=strcmp(err.identifier,id)&&all(cellfun(@(part)contains(err.message,part),text));
         end
         result=test_true(result,[names{k} ' field ' num2str(n)],rejected,...
                          'the named error states the retired field and its replacements');
     end
+
 end
 
 % Reject chemistry fields inserted after create even when empty
 for field={'rates','rp_theory','rp_rates','rp_electrons'}
+
+    % Reintroduce the retired field in the kinetics input
     bad=s; bad.chem.(field{1})=[]; rejected=false;
     try
         kinetics(bad);
@@ -66,6 +77,7 @@ for field={'rates','rp_theory','rp_rates','rp_electrons'}
     end
     result=test_true(result,['retired ' field{1}],rejected,...
                      'the chemistry consumer names the reaction-record replacement');
+
 end
 
 % Retain supported consumers and the normal compiled structure
@@ -81,5 +93,4 @@ result=test_true(result,'valid kinetics',nnz(kinetics(s))==0,...
 fprintf('CWDM_RETIRED_MESSAGES_COMPLETE basis=10 chemistry=6\n');
 
 end
-
 

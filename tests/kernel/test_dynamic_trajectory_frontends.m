@@ -26,7 +26,7 @@ result=new_test_result('kernel/dynamic_trajectory_frontends',...
 cleaner=test_graphics(); %#ok<NASGU>
 
 % Build the trajectory used by plotting and similarity checks
-[spin_system,traj]=local_test_trajectory();
+[spin_system,traj]=test_trajectory();
 
 % Check all trajan() property branches
 result=local_test_trajan(result,spin_system,traj);
@@ -36,7 +36,7 @@ result=local_test_trajsimil(result,spin_system,traj);
 
 end
 
-
+% Test correlation order analysis on the trajectory
 function result=local_test_trajan(result,spin_system,traj)
 
 % Check correlation-order analysis with an explicit time axis
@@ -52,6 +52,15 @@ if count_ok
     result=test_close(result,'trajan explicit time axis',sort(line_obj(1).XData),time_axis,1e-14,1e-14,...
                       'trajan() must use the supplied time axis for plotted trajectory points');
 end
+
+% Correlation-order norms must scale linearly with the supplied trajectory
+for n=1:numel(line_obj)
+    amplitude=line_obj(n).YData;
+    result=test_close(result,'trajan correlation-order amplitudes',amplitude,amplitude(1)*[1 2 0.5],1e-14,1e-14,...
+                      'each nonzero order must follow the amplitudes of the three trajectory columns');
+end
+
+% Close this plot
 close(fig);
 
 % Check coherence-order analysis
@@ -88,7 +97,7 @@ close(fig);
 
 end
 
-
+% Check trajectory similarity against known cases
 function result=local_test_trajsimil(result,spin_system,traj)
 
 % Use identical trajectories for exact similarity references
@@ -113,8 +122,8 @@ result=test_close(result,'trajsimil broad-grouped norm',score_obs,ones(1,size(tr
 
 end
 
-
-function [spin_system,traj]=local_test_trajectory()
+% Construct a two-spin trajectory
+function [spin_system,traj]=test_trajectory()
 
 % Build a two-spin spherical-tensor Liouville-space system
 sys.magnet=14.1;
@@ -137,5 +146,4 @@ rho_a=unit_state(spin_system)+...
 traj=[rho_a 2*rho_a 0.5*rho_a];
 
 end
-
 

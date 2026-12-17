@@ -118,7 +118,7 @@ report(spin_system,'computing Redfield''s integral...');
 rows=cell(nstripes,1); cols=cell(nstripes,1);
 vals=cell(nstripes,1); vals_sq=cell(nstripes,1);
 parfor s=1:nstripes % Inefficient, investigate
-    
+
     % Get the stripe started
     H1s=H1(:,s); Ps=P; F=sparse(0);
     

@@ -1,30 +1,49 @@
 % Compile native experiment declarations into internal pulse events.
 % Syntax:
 %
-%                    events=cce_pulse_events(parameters)
-%
-% Internal service for native acquisition. Each drive structure contains
-% spins, axis, amplitude (rad/s), detuning (rad/s), and duration (seconds).
-% Equal-length row amplitudes/durations describe consecutive rectangular
-% waveform slices. Optional time is the pulse start in seconds, otherwise
-% zero; a matching time row specifies explicit slice starts. A single pulse
-% may instead declare fraction in [0,1]. A drive structure row adds independently
-% phased, timed, and detuned pulses. refocusing is a cell row of physical ideal-pulse descriptors: spins,
-% either integrated Hermitian operator or axis/angle, and time or fraction.
-% train contains name (xy8 or udd), count, axis, and spins. No raw event
-% array, omitted operator angle, or legacy parameter spelling is accepted.
+%   events=cce_pulse_events(parameters)
 %
 % Parameters:
 %
-%   parameters - scalar native experiment structure containing drive,
-%                refocusing, or train declarations in the units above
+%   parameters.drive           - structure or row of independently phased,
+%                                timed, and detuned pulses
+%
+%   parameters.drive.spins     - physical spin targets
+%
+%   parameters.drive.axis      - drive axis
+%
+%   parameters.drive.amplitude - angular frequency in rad/s
+%
+%   parameters.drive.detuning  - offset in rad/s
+%
+%   parameters.drive.duration  - pulse length in seconds; equal-length
+%                                amplitude and duration rows describe
+%                                consecutive rectangular waveform slices
+%
+%   parameters.drive.time      - optional start time in seconds (default zero)
+%                                or matching row of explicit slice starts
+%
+%   parameters.drive.fraction  - alternative placement in [0,1] for a single
+%                                pulse
+%
+%   parameters.refocusing      - cell row of ideal pulses with spins, an
+%                                integrated Hermitian operator or axis and
+%                                angle, and time or fraction
+%
+%   parameters.train           - pulse train with name ('xy8' or 'udd'), count,
+%                                axis, and spins
 %
 % Outputs:
 %
-%   events - structure row of finite and ideal pulse events with physical
-%            targets, absolute/fractional placements, and pulse parameters
+%   events - structure row of finite and ideal pulses with physical targets,
+%            absolute or fractional placements, and pulse parameters
+%
+% Note: This internal acquisition service rejects raw event arrays, omitted
+%       operator angles, and legacy parameter spellings.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_pulse_events.m>
 
 function events=cce_pulse_events(parameters)
 
@@ -47,8 +66,12 @@ events=repmat(struct('type','','target',[],'placement','','at',[],'duration',[],
 
 % Expand the declared finite waveform without altering its sample values
 if isfield(parameters,'drive')
+
+    % Enumerate the samples of all finite drives
     index=0;
     for n=1:numel(parameters.drive)
+
+        % Resolve the starting time or fraction of this drive
         drive=parameters.drive(n);
         start=0;
         placement='absolute';
@@ -60,6 +83,8 @@ if isfield(parameters,'drive')
             placement='fraction';
         end
         for k=1:numel(drive.amplitude)
+
+            % Make one finite pulse event per amplitude sample
             if isfield(drive,'time')&&numel(drive.time)>1
                 start=drive.time(k);
             end
@@ -70,8 +95,11 @@ if isfield(parameters,'drive')
                                  'amplitude',drive.amplitude(k),'detuning',drive.detuning,...
                                  'operator',[],'angle',[]);
             start=start+drive.duration(k);
+
         end
+
     end
+
 end
 
 % Resolve literal XY8 phases and Uhrig fractions inside the experiment
@@ -80,6 +108,8 @@ if isfield(parameters,'refocusing')
     pulses=parameters.refocusing;
 end
 if isfield(parameters,'train')
+
+    % Generate phases and positions for the requested pulse train
     train=parameters.train;
     pulses=cell(1,train.count);
     if strcmp(train.name,'xy8')
@@ -93,10 +123,13 @@ if isfield(parameters,'train')
         pulses{k}=struct('spins',train.spins,'axis',phases(k),...
                          'angle',pi,'fraction',fractions(k));
     end
+
 end
 
 % Retain input order for coincident ideal pulses
 for k=1:numel(pulses)
+
+    % Resolve the placement and properties of each pulse
     pulse=pulses{k};
     placement='absolute';
     if isfield(pulse,'fraction')
@@ -116,6 +149,7 @@ for k=1:numel(pulses)
     events(finite_count+k)=struct('type','ideal','target',pulse.spins,...
                                  'placement',placement,'at',at,'duration',[],'axis',axis,...
                                  'amplitude',[],'detuning',[],'operator',operator,'angle',angle);
+
 end
 
 end
@@ -153,7 +187,7 @@ if isfield(parameters,'drive')
             axis=double('xyz'==axis);
         end
         if ~isnumeric(axis)||~isreal(axis)||~isequal(size(axis),[1 3])||...
-           any(~isfinite(axis))||abs(norm(axis)-1)>3*eps
+           any(~isfinite(axis))||abs(norm(axis,2)-1)>3*eps
             error('cce_pulse_events:axis','A drive axis is x, y, z, or a unit three-vector.');
         end
         if isfield(drive,'time')&&(~isnumeric(drive.time)||~isreal(drive.time)||...
@@ -196,5 +230,4 @@ if isfield(parameters,'train')
     end
 end
 end
-
 

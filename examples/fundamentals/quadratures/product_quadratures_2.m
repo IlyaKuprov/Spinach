@@ -127,10 +127,13 @@ method_names={'PWCL','LG2','LG4','LG4A','RKMK4','RKMK-DP5','RKMK-DP8'};
 fprintf('\nEmpirical convergence orders (slope of log-log error curve):\n');
 fprintf('------------------------------------------------------------\n');
 for n=1:size(bench,2)
+
+    % Estimate the order from the negative log-log slope
     log_err=log(bench(idx,n));
     p=polyfit(log_np,log_err,1);
     q_empirical=-p(1);
     fprintf('%-10s : %6.3f\n',method_names{n},q_empirical);
+
 end
 fprintf('------------------------------------------------------------\n');
 

@@ -85,13 +85,13 @@ end
 theo_pcs=zeros(numel(r),1);
 
 % Use Equation 33 from http://dx.doi.org/10.1039/c6cp05437d
-for i=1:numel(ranks)
-    l=ranks(i);
-    for m=-l:l
+for k=1:numel(ranks)
+    ell=ranks(k);
+    for m=-ell:ell
         for mp=-2:2
-            theo_pcs=theo_pcs+sqrt(20*(2*l+1)/(pi*(2*l+5)))/12*(2*l+3)*A(l+1)*B(l+1,m+l+1,mp+3)*...
-                              (sign(m)^m*Ilm{i}(abs(m)+l+1)+sqrt(-1)*(sign(m))^(m+1)*Ilm{i}(-abs(m)+l+1))*...
-                              chi2(-mp+3)*r.^(-l-3).*spher_harmon(l+2,m+mp,theta,phi);
+            theo_pcs=theo_pcs+sqrt(20*(2*ell+1)/(pi*(2*ell+5)))/12*(2*ell+3)*A(ell+1)*B(ell+1,m+ell+1,mp+3)*...
+                              (sign(m)^m*Ilm{k}(abs(m)+ell+1)+sqrt(-1)*(sign(m))^(m+1)*Ilm{k}(-abs(m)+ell+1))*...
+                              chi2(-mp+3)*r.^(-ell-3).*spher_harmon(ell+2,m+mp,theta,phi);
         end
     end
 end
@@ -122,9 +122,9 @@ if (~iscell(Ilm))||(numel(Ilm)~=numel(L))
     error('Ilm should be a cell array of the same size as L.');
 end
 for n=1:numel(L)
-    l=L(n);
+    ell=L(n);
     if (~isnumeric(Ilm{n}))||(~isreal(Ilm{n}))||any(~isfinite(Ilm{n}(:)))||...
-       (numel(Ilm{n})~=(2*l+1))
+       (numel(Ilm{n})~=(2*ell+1))
         error('Ilm{n} must be a finite real vector with 2*L(n)+1 elements.');
     end
 end

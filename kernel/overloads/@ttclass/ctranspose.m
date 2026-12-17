@@ -36,6 +36,6 @@ end
 % What gives the artist real prestige is his imitators.
 %
 % Igor Stravinsky
-
+%
 % #NGRUM
 

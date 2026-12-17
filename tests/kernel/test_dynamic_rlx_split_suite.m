@@ -67,4 +67,3 @@ result=test_close(result,'block partition',R1+R2+Rm,R,0,0,...
 
 end
 
-

@@ -42,6 +42,8 @@ rng(19);
 % Exercise square, rectangular, and wider sparse products
 shapes=[32 32 32;47 61 29;96 80 112];
 for n=1:size(shapes,1)
+
+    % Exercise all four real and complex operand combinations
     for k=0:3
 
         % Generate independent real and imaginary components
@@ -80,10 +82,13 @@ for n=1:size(shapes,1)
                          'the gateway returns a sparse gpuArray without a CPU fallback');
 
     end
+
 end
 
 % Strict dropping preserves the threshold boundary and removes cancellations
 for kind=1:2
+
+    % Construct products with exact cancellation
     A=sparse([1 1 1;1 -1 0]);
     B=sparse([0.25 0.5 1;0.25 -0.5 0;0 0 0]);
     if kind==2
@@ -100,8 +105,8 @@ for kind=1:2
                      'only entries strictly below the threshold are removed');
     result=test_true(result,[label ' values'],norm(C-C_ref,1)<1e-14,...
                      'surviving values agree with the independent CPU product');
-end
 
 end
 
+end
 

@@ -11,16 +11,28 @@ function p=transpose(p)
 
 % Transpose every core
 for n=1:numel(p.cores)
+
+    % Visit the factors of this product
     for k=1:numel(p.cores{n})
+
+        % Distinguish implicit and explicit cores
         if isa(p.cores{n}{k},'function_handle')
+
+            % Conjugate the exchanged actions and reverse dimensions
             action=p.cores{n}{k}; adjoint=p.core_adj{n}{k};
             p.cores{n}{k}=@(x)conj(adjoint(conj(x)));
             p.core_adj{n}{k}=@(x)conj(action(conj(x)));
             p.core_dims{n}{k}=fliplr(p.core_dims{n}{k});
+
         else
+
+            % Transpose the explicit core
             p.cores{n}{k}=transpose(p.cores{n}{k});
+
         end
+
     end
+
 end
 
 % Process prefix and suffix
@@ -36,12 +48,10 @@ p.prefix=new_prefix; p.suffix=new_suffix;
 
 end
 
-
 % Frantic orthodoxy is never rooted in faith 
 % but in doubt. It is when we are unsure that
 % we are doubly sure.
 %
 % Reinhold Niebuhr
 % #NHEAD #NGRUM
-
 

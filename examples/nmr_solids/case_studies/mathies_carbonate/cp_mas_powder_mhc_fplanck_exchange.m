@@ -1,5 +1,5 @@
 % Cross-polarisation contact curve under magic angle spinning 
-% in the presence of chemical exchange for H1, H4 and C19 in
+% in the presence of chemical exchange for H1, H4, and C19 in
 % the unit cell of monohydrocalcite. Further details in:
 %
 %         https://doi.org/10.1038/s41467-023-44381-x
@@ -22,14 +22,12 @@ props.symbols(drop_mask)=[];
 props.std_geom(drop_mask,:)=[];
 props.cst(drop_mask)=[];
 
-% Two chemical endpoints: H1, H4, and C19,
-% with H1 and H4 under chemical exchange
+% Two endpoints with H1, H4, and C19; H1 and H4 exchange sites
 sys.isotopes{1}='1H';  sys.isotopes{4}='1H';
 sys.isotopes{2}='1H';  sys.isotopes{5}='1H';
 sys.isotopes{3}='13C'; sys.isotopes{6}='13C';
 
-% Convert shielding tensors into shift using the
-% parametrisation of Huang et al. ACIE 2021
+% Convert shieldings to shifts using the parameters of Huang et al. (ACIE 2021)
 inter.zeeman.matrix{1}=29.25*eye(3)-props.cst{1};
 inter.zeeman.matrix{2}=29.25*eye(3)-props.cst{4};
 inter.zeeman.matrix{3}=169.86*eye(3)-props.cst{19};
@@ -106,10 +104,10 @@ time_axis=linspace(0,parameters.timestep*parameters.nsteps,parameters.nsteps+1);
 
 % Do the plotting
 kfigure(); plot(1e3*time_axis,real(contact_curves));
-kxlabel('contact time, ms'); grid on;
+kxlabel('contact time, ms'); kgrid;
 kylabel('$^{13}$C NMR signal, a.u.');
-legend('10 Hz','100 Hz','1 kHz','10 kHz',...
-       '100 kHz','1 MHz','Location','Best');
+klegend('10 Hz','100 Hz','1 kHz','10 kHz',...
+        '100 kHz','1 MHz','Location','Best');
 
 end
 

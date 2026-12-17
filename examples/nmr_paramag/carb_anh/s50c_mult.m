@@ -30,7 +30,7 @@ kxlabel('Experimental PCS, ppm'); kylabel('Predicted PCS, ppm');
 xlim([min([expt_pcs; pred_pcs]) max([expt_pcs; pred_pcs])]);
 ylim([min([expt_pcs; pred_pcs]) max([expt_pcs; pred_pcs])]);
 
-% Report and save the parameters
+% Report the parameters
 disp('Susceptibility tensor:'); disp(chi);
 disp('Magnetic multipole centre location:'); disp(mxyz);
 

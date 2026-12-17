@@ -21,11 +21,14 @@ inter.temperature=4.2;
 formalisms={'zeeman-hilb','zeeman-liouv','sphten-liouv'};
 rho=cell(1,numel(formalisms));
 for n=1:numel(formalisms)
+
+    % Compute the equilibrium state in this formalism
     bas.formalism=formalisms{n};
     bas.approximation={'none'};
     spin_system=create(sys,inter); 
     spin_system=basis(spin_system,bas);
     rho{n}=equilibrium(spin_system);
+
 end
 
 % Zeeman-liouv to zeeman-hilb

@@ -7,7 +7,7 @@
 % Note: slower spinning rates and larger NQIs require larger 
 %       ranks and spherical grids. At the moment the spinning
 %       frequencies are set artificially too high to reduce
-%       the simulatio ntime in this example.
+%       the simulation time in this example.
 %
 % Calculation time: minutes
 %

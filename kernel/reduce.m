@@ -58,7 +58,7 @@ end
 irr_projectors={}; irr_dimensions=[];
 if size(L,1)==spin_system.bas.offsets(end)&&...
    isempty(spin_system.chem.reactions)&&...
-   (~ismember('flux',spin_system.rlx.theories)||(nnz(spin_system.rlx.flux_rate)==0))
+   (~ismember('flux',spin_system.rlx.theories)||isempty(spin_system.rlx.flux_rate))
     for s=1:spin_system.bas.nsubst
         for n=1:numel(spin_system.bas.sym_fact(s).irr_dimensions)
             P=spin_system.bas.sym_fact(s).irr_projectors{n};
@@ -85,7 +85,7 @@ switch spin_system.bas.formalism
         % Screen every supplied density matrix in its original phase
         if ~iscell(rho), rho={rho}; end
         
-        % Run symmetry factorization
+        % Run symmetry factorisation
         if ismember('symmetry',spin_system.sys.disable)
             
             % Issue a reminder to the user
@@ -157,7 +157,7 @@ switch spin_system.bas.formalism
         
     case 'zeeman-wavef'
 
-        % Run symmetry factorization
+        % Run symmetry factorisation
         if ismember('symmetry',spin_system.sys.disable)
 
             % Issue a reminder to the user
@@ -217,7 +217,7 @@ switch spin_system.bas.formalism
 
     case {'zeeman-liouv','sphten-liouv'}
 
-        % Run symmetry factorization and ZTE
+        % Run symmetry factorisation and ZTE
         if ismember('symmetry',spin_system.sys.disable)
             
             % Issue a reminder to the user
@@ -337,7 +337,7 @@ if size(L,1)~=size(L,2)
 end
 if spin_system.bas.nsubst>1&&size(L,1)==spin_system.bas.offsets(end)&&...
    isempty(spin_system.chem.reactions)&&...
-   (~ismember('flux',spin_system.rlx.theories)||(nnz(spin_system.rlx.flux_rate)==0))
+   (~ismember('flux',spin_system.rlx.theories)||isempty(spin_system.rlx.flux_rate))
     for n=1:spin_system.bas.nsubst
         idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
         if nnz(L(idx,:))~=nnz(L(idx,idx))
@@ -356,5 +356,4 @@ end
 % your life belongs to you and the good is to live it.
 %
 % Ayn Rand, "Atlas Shrugged"
-
 

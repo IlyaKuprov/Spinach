@@ -48,7 +48,7 @@ pair_ok=isfinite(dgdx)&&isfinite(dgdg)&&isfinite(dxdx)&&...
 % Return identity matrix if first pair is bad
 if isempty(H)&&(~pair_ok), H=eye(numel(dx)); return; end
 
-% Return unchanged if pair is bad
+% Return the symmetric part of H if the pair is bad
 if (~isempty(H))&&(~pair_ok), H=real((H+H')/2); return; end
 
 % Initialise Hessian estimate when absent
@@ -74,7 +74,7 @@ end
 % Build BFGS components
 ydx=y'*dx; Hdx=H*dx; dxHdx=dx'*Hdx;
 
-% Return unchanged if unsafe
+% Return the symmetric part of H if either denominator is unsafe
 if (~isfinite(ydx))||(ydx<=eps)
     H=real((H+H')/2); return;
 end

@@ -17,7 +17,7 @@
 %    parameters.sel_g_amp      - gradient amplitude during the
 %                                selective pulse (T/m)
 %
-%    parameters.rf_phi         - phase of the inversion pulse (rad/s)
+%    parameters.rf_phi         - nominal flip angle of the inversion pulse (rad)
 %
 %    parameters.delta_big      - length of the diffusion delay (s)
 %
@@ -69,8 +69,7 @@ time_grid=parameters.rf_dur*ones(1,parameters.pulse_npoints)/parameters.pulse_np
 % Gradient amplitudes for the gradient during the selective pulse
 gradient_amplitudes=parameters.sel_g_amp*ones(parameters.pulse_npoints,1);
 
-% Calculate the maximum RF field strength and calibrate the amplitude of
-% the soft pulse (this calibration is the same as in BRUKER TopSpin)
+% Calibrate the peak RF field and soft pulse amplitude as in Bruker TopSpin
 gamma_B1=parameters.rf_phi/parameters.rf_dur;  % rad/s
 gamma_B1_max=gamma_B1/scaling_factor;
 amps=gamma_B1_max*amps;

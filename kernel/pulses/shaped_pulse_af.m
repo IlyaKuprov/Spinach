@@ -122,11 +122,17 @@ proj=zeros(spc_dim,1); proj(1)=1; rho=kron(proj,rho);
 
 % Upload pertinent things to GPU
 if ismember('gpu',spin_system.sys.enable)
+
+    % Transfer the operators and state to the GPU
     F0=gpuArray(F0); F1=gpuArray(F1); 
     M=gpuArray(M);  rho=gpuArray(rho);
     location='GPU';
+
 else
+
+    % Keep the calculation on the CPU
     location='CPU';
+
 end
 
 % Get the trajectory going
@@ -309,5 +315,4 @@ end
 % of the puddles in the road.
 %
 % Alexander Smith
-
 

@@ -38,13 +38,13 @@ grumble(spin_system,spec,parameters,crop_ranges);
 
 % Accommodate homonuclear 2D sequences
 if isscalar(parameters.spins)
-    parameters.spins= [parameters.spins  parameters.spins];
+    parameters.spins=[parameters.spins  parameters.spins];
 end
 if isscalar(parameters.offset)
     parameters.offset=[parameters.offset parameters.offset];
 end
 if isscalar(parameters.sweep)
-    parameters.sweep= [parameters.sweep  parameters.sweep];
+    parameters.sweep=[parameters.sweep  parameters.sweep];
 end
 
 % Build axes and apply offsets

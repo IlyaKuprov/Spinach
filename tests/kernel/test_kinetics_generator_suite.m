@@ -92,4 +92,3 @@ result=test_close(result,'flow_gen column sums',sum(full(F),1),[0 0],1e-14,1e-14
 
 end
 
-

@@ -87,6 +87,7 @@ klegend({'${\hat H_ + } - 2{\hat H_ + }{\hat N_{\rm{Z}}}$',...
          '${\hat H_ + } + 2{\hat H_ + }{\hat N_{\rm{Z}}}$'},...
          'Location','Best','FontSize',12);
     
+% Plot the nitrogen relaxation rates
 kfigure(); plot(lin_freq',[nleft' r2c' nright']);
 kxlabel('Proton Larmor frequency, MHz'); kgrid;
 kylabel('Relaxation matrix element, Hz'); xlim tight;
@@ -97,4 +98,3 @@ klegend({'${\hat N_ + } - 2{\hat N_ + }{\hat H_{\rm{Z}}}$',...
 
 end
 
-                         

@@ -18,6 +18,7 @@ inter.coupling.scalar{2,3}=10;
 inter.coupling.scalar{3,4}=10;
 inter.coordinates={[0.0 0.0 0.0]; [0.0 0.0 2.0];
                    [0.0 0.0 4.0]; [0.0 0.0 6.0]};
+
 % Magnet field
 sys.magnet=14.1;
 
@@ -47,7 +48,7 @@ rho_eq=equilibrium(spin_system,hamiltonian(assume(spin_system,'labframe'),'left'
 
 % Start in a state with one spin inverted
 Lz1=state(spin_system,{'Lz'},{1});
-rho=rho_eq-2*Lz1*(Lz1'*rho_eq)/norm(Lz1)^2;
+rho=rho_eq-2*Lz1*(Lz1'*rho_eq)/norm(Lz1,2)^2;
 
 % Evolve for five seconds under the relaxation superoperator
 rho=evolution(spin_system,1i*R,[],rho,5.0,1,'final');

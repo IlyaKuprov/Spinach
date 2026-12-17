@@ -58,9 +58,14 @@ nuclei={};
 
 % Add nitrogen tensors
 if strcmp(parameters.nitrogen,'15N')
+
+    % Set the hyperfine tensors for both 15N sites
     nuclei{end+1}=struct('iso','15N','A',((nframe)*diag([3.47e6 4.51e6 4.09e6])*(nframe)'));
     nuclei{end+1}=struct('iso','15N','A',((c2rot*nframe)*diag([3.47e6 4.51e6 4.09e6])*(c2rot*nframe)'));
+
 elseif strcmp(parameters.nitrogen,'14N')
+
+    % Scale the hyperfine tensors and include the 14N quadrupole interaction
     scale=spin('14N')/spin('15N');
     Qframe=[-1/sqrt(2) -1/sqrt(6) 1/sqrt(3);...
             1/sqrt(2) -1/sqrt(6) 1/sqrt(3);...
@@ -69,8 +74,12 @@ elseif strcmp(parameters.nitrogen,'14N')
                                Qframe*zfs2mat(-5.0e6,0,0,0,0)*Qframe');
     nuclei{end+1}=struct('iso','14N','A',scale*((c2rot*nframe)*diag([3.47e6 4.51e6 4.09e6])*(c2rot*nframe)'),'Q',...
                                ((c2rot*Qframe)*zfs2mat(-5.0e6,0,0,0,0)*(c2rot*Qframe)'));
+
 else
+
+    % Reject unsupported nitrogen isotopes
     error('parameters.nitrogen must be ''14N'' or ''15N''.');
+
 end
 
 % Add reported nearest-neighbour carbons

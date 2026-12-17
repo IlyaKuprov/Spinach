@@ -1,31 +1,38 @@
 % Compile experiment-owned ideal and finite controls in a native subsystem.
 % Syntax:
 %
-%       segments=cce_segments(system,parameters,drift,events)
-%
-% Internal service: events are compiled by an experiment, not a public input
-% interface. Each sample retains durations, angular-frequency Hamiltonians,
-% endpoint pulse matrices, and post-pulse exterior spin expectations. Drift
-% remains active during finite pulses. Zero elapsed time retains the initial
-% state; absolute pulses outside an endpoint are omitted. Static exterior
-% Cartesian rotations update subsequent fields; exterior operator pulses
-% and finite exterior drives are refused. Memory is checked before matrices.
+%   segments=cce_segments(system,parameters,drift,events)
 %
 % Parameters:
 %
-%   system     - retained subsystem returned by cce_subsystem
-%   parameters - experiment parameters with a seconds-valued times row,
-%                cce controls, and cce_aux.operators
-%   drift      - retained drift Hamiltonian in rad/s
-%   events     - internal finite/ideal event structure row
+%   system           - retained subsystem returned by cce_generators
+%
+%   parameters       - experiment settings with cce controls
+%
+%   parameters.times - row of elapsed times in seconds
+%
+%   drift            - retained drift Hamiltonian in rad/s
+%
+%   events           - internal row of finite and ideal events compiled by the
+%                      experiment, not a public pulse interface
 %
 % Outputs:
 %
-%   segments - timing schedule and one cell per sample for interval durations
-%              in seconds, Hamiltonians in rad/s, endpoint pulses, and
-%              exterior spin expectations
+%   segments - schedule with one cell per sample containing interval durations
+%              in seconds, angular-frequency Hamiltonians in rad/s, endpoint
+%              pulses, and post-pulse exterior spin expectations
+%
+% Note: Drift remains active during finite pulses. Zero elapsed time preserves
+%       the initial state. Absolute pulses outside a sample endpoint are
+%       omitted.
+%
+% Note: Static exterior Cartesian rotations update later fields. Exterior
+%       operator pulses and finite exterior drives are rejected. Memory is
+%       checked before constructing matrices.
 %
 % ilya.kuprov@weizmann.ac.il
+%
+% <https://spindynamics.org/wiki/index.php?title=cce_segments.m>
 
 function segments=cce_segments(system,parameters,drift,events)
 
@@ -42,11 +49,10 @@ schedule=struct('events',events,'positions',positions,'times',parameters.times);
 segments=struct('schedule',schedule);
 
 % Bound retained segment matrices and exterior values before allocating operators
-model=system.model;
-sites=system.sites;
-spin_config=system.configuration;
-ids=system.physical_ids;
-dimension=system.dimension;
+sites=system.cce.sites;
+spin_config=system.cce.configuration;
+ids=system.cce.ids;
+dimension=system.cce.dimension;
 events=schedule.events;
 segment_count=0;
 for k=1:numel(schedule.times)
@@ -65,8 +71,8 @@ for k=1:numel(schedule.times)
 end
 
 % Reserve sparse complex Hamiltonians, dense pulses, and exterior expectations
-retained=segment_count*(48*dimension^2+24*numel(model.bath_ids)+8);
-dc=prod(model.multiplicities(model.observed_ids));
+retained=segment_count*(48*dimension^2+24*numel(parameters.cce.bath_spins)+8);
+dc=prod(system.comp.mults(parameters.observed));
 components=1;
 if isfield(parameters,'output')&&strcmp(parameters.output,'density')
     components=dc^2;
@@ -77,12 +83,12 @@ if isfield(parameters,'output')&&strcmp(parameters.output,'observable')&&...
 end
 retained=retained+3*numel(schedule.times)*(25*components+16*dc^2);
 metadata=whos('system','schedule','parameters');
-if retained+sum([metadata.bytes])+16*24*dimension^2>parameters.cce.numerics.max_memory_bytes
-    error('cce_segments:memory','Retained control segments exceed numerics.max_memory_bytes.');
+if retained+sum([metadata.bytes])+16*24*dimension^2>system.tols.cce_mem
+    error('cce_segments:memory','Retained control segments exceed sys.tols.cce_mem.');
 end
 
 % Build the Hamiltonian metadata only after the retained-storage check
-operators=parameters.cce_aux.operators;
+operators=system.cce.operators;
 segments.durations=cell(size(schedule.times));
 segments.hamiltonians=cell(size(schedule.times));
 segments.pulses=cell(size(schedule.times));
@@ -116,46 +122,55 @@ for t=1:numel(schedule.times)
         right=boundaries(b);
         ham_config=spin_config;
         if strcmp(parameters.cce.meanfield,'static')
+
+            % Rebuild the Hamiltonian with the updated exterior states
             ham_config.bath_rho=states;
             for field={'expectations','exterior_ids','exterior_expectations'}
                 if isfield(ham_config,field{1})
                     ham_config=rmfield(ham_config,field{1});
                 end
             end
-            [current,~]=cce_subsystem(model,sites,ham_config,[]);
+            [current,~]=cce_subsystem(system,parameters,sites,ham_config,[]);
             [H,~,~]=cce_generators(current,parameters,[]);
+
         else
+
+            % Reuse the drift Hamiltonian
             H=drift;
+
         end
         midpoint=(left+right)/2;
         for j=1:numel(events)
+
+            % Select finite pulses active at the segment midpoint
             if ~strcmp(events(j).type,'finite')||midpoint<starts(j)||midpoint>=stops(j)||right==left
                 continue;
             end
             event=events(j);
-            outside=setdiff(event.target,ids);
-            if ~isempty(outside)&&strcmp(parameters.cce.meanfield,'static')
-                error('cce_segments:exterior_finite','Finite exterior pulses require dynamical exterior spins.');
-            end
-            if strcmp(parameters.cce.approximation,'projected')&&any(ismember(event.target,model.observed_ids))
-                error('cce_segments:manifold_drive','Finite observed drives require gCCE.');
-            end
             axis=axis_vector(event.axis);
             for id=reshape(intersect(event.target,ids,'stable'),1,[])
+
+                % Add the drive and detuning for this target
                 pos=ids==id;
                 drive=zeros(dimension);
                 for a=1:3
                     drive=drive+axis(a)*operators{ids==id,a};
                 end
                 H=H+event.amplitude*drive+event.detuning*operators{pos,3};
+
             end
+
         end
 
         % Apply endpoint ideal events in stable input order and update the exterior
         pulse=eye(dimension);
         if total>0
+
+            % Locate events at the right boundary
             indices=find(starts==right);
             for j=reshape(indices,1,[])
+
+                % Separate ideal rotations from finite pulses
                 event=events(j);
                 if ~strcmp(event.type,'ideal')
                     continue;
@@ -168,22 +183,18 @@ for t=1:numel(schedule.times)
                        strcmp(parameters.cce.meanfield,'none')
                         continue;
                     end
-                    if ~isempty(exterior)
-                        error('cce_segments:exterior_correlations','Exterior operator pulses require explicit dynamical sites.');
-                    end
 
                     % Embed the selective operator in the retained tensor order
-                    if any(~ismember(event.target,ids))
-                        error('Selective operator targets must be retained.');
-                    end
                     slots=arrayfun(@(id) find(ids==id),event.target);
                     rest=setdiff(1:numel(ids),slots,'stable');
                     order=[slots rest];
-                    dims=model.multiplicities(ids);
+                    dims=system.comp.mults(ids);
                     d=prod(dims);
                     base=kron(event.operator,eye(prod(dims(rest))));
                     map=zeros(d,1);
                     for k=0:d-1
+
+                        % Convert the basis index to spin digits and reorder them
                         digits=zeros(1,numel(dims));
                         remainder=k;
                         for q=numel(dims):-1:1
@@ -195,6 +206,7 @@ for t=1:numel(schedule.times)
                             index=index*dims(q)+digits(q);
                         end
                         map(k+1)=index+1;
+
                     end
                     P=base(map,map);
                     scale=1;
@@ -202,7 +214,10 @@ for t=1:numel(schedule.times)
                         scale=event.angle;
                     end
                     pulse=expm(-1i*scale*P)*pulse;
+
                 else
+
+                    % Rotate the retained spins about the specified axis
                     axis=axis_vector(event.axis);
                     generator=zeros(dimension);
                     for id=reshape(intersect(event.target,ids,'stable'),1,[])
@@ -212,8 +227,10 @@ for t=1:numel(schedule.times)
                     end
                     pulse=expm(-1i*event.angle*generator)*pulse;
                     for id=reshape(exterior,1,[])
+
+                        % Update the exterior spin and its mean components
                         pos=find(spin_config.bath_ids==id);
-                        spin=pauli(model.multiplicities(id));
+                        spin=pauli(system.comp.mults(id));
                         x=spin.x;
                         y=spin.y;
                         z=spin.z;
@@ -223,10 +240,13 @@ for t=1:numel(schedule.times)
                         for a=1:3
                             expectations(pos,a)=real(trace(states{pos}*ops{a}));
                         end
+
                     end
 
                 end
+
             end
+
         end
 
         % Store the interval and post-pulse exterior state without hidden averaging
@@ -260,7 +280,7 @@ function grumble(system,parameters,drift,events)
 if isfield(parameters,'sequence')
     error('cce_segments:sequence','Use finite_drive or refocusing_train native controls, not parameters.sequence.');
 end
-if ~isstruct(system)||~isfield(system,'kind')||~strcmp(system.kind,'cce_subsystem')||...
+if ~isstruct(system)||~isfield(system,'cce')||~isfield(system.cce,'sites')||...
    ~isstruct(parameters)||~isfield(parameters,'times')||~isnumeric(drift)
     error('cce_segments:input','Supply a native subsystem, parameters, and numeric drift.');
 end
@@ -272,7 +292,7 @@ for event=events
        ~ismember(event.type,{'ideal','finite'})||...
        ~isnumeric(event.target)||~isrow(event.target)||isempty(event.target)||...
        numel(unique(event.target))~=numel(event.target)||...
-       any(~ismember(event.target,system.model.physical_ids))||...
+       any(~ismember(event.target,1:system.comp.nspins))||...
        ~ismember(event.placement,{'absolute','fraction'})||...
        ~isnumeric(event.at)||~isreal(event.at)||~isscalar(event.at)||...
        ~isfinite(event.at)||event.at<0||...
@@ -287,12 +307,27 @@ for event=events
            any(~isfinite([event.duration event.amplitude event.detuning]))||event.duration<=0
             error('cce_segments:finite','Finite pulses require positive duration and finite rad/s amplitudes.');
         end
+        if strcmp(parameters.cce.meanfield,'static')&&...
+           any(~ismember(event.target,system.cce.ids))
+            error('cce_segments:exterior_finite','Finite exterior pulses require dynamical exterior spins.');
+        end
+        if strcmp(parameters.cce.approximation,'projected')&&...
+           any(ismember(event.target,parameters.observed))
+            error('cce_segments:manifold_drive','Finite observed drives require gCCE.');
+        end
     elseif isfield(event,'operator')&&~isempty(event.operator)
-        d=prod(system.model.multiplicities(event.target));
+        d=prod(system.comp.mults(event.target));
         if ~isnumeric(event.operator)||~isequal(size(event.operator),[d d])||...
            any(~isfinite(event.operator),'all')||...
            norm(event.operator-event.operator','fro')>d*eps*norm(event.operator,'fro')
             error('cce_segments:operator','Pulse generators must be finite and Hermitian.');
+        end
+        outside=~ismember(event.target,system.cce.ids);
+        if any(outside)&&~(isscalar(event.target)&&strcmp(parameters.cce.meanfield,'none'))
+            if any(ismember(event.target(outside),system.cce.configuration.bath_ids))
+                error('cce_segments:exterior_correlations','Exterior operator pulses require explicit dynamical sites.');
+            end
+            error('Selective operator targets must be retained.');
         end
     end
     if ~isfield(event,'operator')||isempty(event.operator)
@@ -301,7 +336,7 @@ for event=events
             axis=double('xyz'==axis);
         end
         if ~isnumeric(axis)||~isreal(axis)||~isequal(size(axis),[1 3])||...
-           any(~isfinite(axis))||abs(norm(axis)-1)>3*eps
+           any(~isfinite(axis))||abs(norm(axis,2)-1)>3*eps
             error('cce_segments:axis','Supply a Cartesian label or a real unit axis.');
         end
     end
@@ -311,5 +346,4 @@ for event=events
     end
 end
 end
-
 

@@ -163,6 +163,11 @@ Start from the `_simple` file, confirm peak positions, then swap in
 F2, then F1, and plotted with `plot_3d`. RNA is the same pattern with
 `nuclacid()`, see `nmr_nucleic/rna_hsqc_theo.m`.
 
+For the measured data in `hnco_ubiquitin_expt.m`, each indirect axis
+interleaves quadrature partners. Reshape each such axis into component
+and time dimensions before apodisation. Use `{}` on the component axes:
+`{'none'}` would still halve just the first partner.
+
 ## Solid-state NMR, static powder and MAS
 
 `nmr_solids/static_powder_csa.m` is the shortest complete powder simulation:

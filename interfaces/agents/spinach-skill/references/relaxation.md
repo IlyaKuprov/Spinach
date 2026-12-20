@@ -125,6 +125,12 @@ for axial diffusion (around and perpendicular to the main axis), three for
 rhombic diffusion (about the XX, YY, and ZZ directions of the diffusion
 tensor). Zero correlation times are refused.
 
+For rhombic rank-two diffusion, `corrfun` resolves the last two rates
+from differences of principal diffusion coefficients. Near isotropy, check
+that the central autocorrelation weights still sum to 1/5 at zero lag.
+If any pair of coefficients differs by less than a millionth of their
+mean over all three axes, the rhombic model is rejected.
+
 The laboratory frame Hamiltonian is built internally through
 `assume(spin_system,'labframe')` and the Redfield expression integrated
 numerically, so the relaxation you get is whatever the anisotropic part of

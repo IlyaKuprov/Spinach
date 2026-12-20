@@ -110,17 +110,21 @@ for s=1:numel(spin_system.chem.parts)
                 error('rhombic rotational diffusion only implemented for n=2.');
             end
             
+            % Form the half-splitting from differences to avoid cancellation near isotropy
+            axial=(Dxx-Dzz)+(Dyy-Dzz);
+            rhombic=Dxx-Dyy;
+            half_split=hypot(axial,sqrt(3)*rhombic);
+
             % Compute decay rates
-            delta=sqrt(Dxx^2+Dyy^2+Dzz^2-Dxx*Dyy-Dxx*Dzz-Dyy*Dzz);
             rates{s}(1)=-(4*Dxx+Dyy+Dzz);
             rates{s}(2)=-(Dxx+4*Dyy+Dzz);
             rates{s}(3)=-(Dxx+Dyy+4*Dzz);
-            rates{s}(4)=-(2*Dxx+2*Dyy+2*Dzz-2*delta);
-            rates{s}(5)=-(2*Dxx+2*Dyy+2*Dzz+2*delta);
+            rates{s}(4)=-(2*Dxx+2*Dyy+2*Dzz-half_split);
+            rates{s}(5)=-(2*Dxx+2*Dyy+2*Dzz+half_split);
             
             % Compute coefficients
-            lambda_p=sqrt(2/3)*(Dxx+Dyy-2*Dzz+2*delta)/(Dxx-Dyy);
-            lambda_m=sqrt(2/3)*(Dxx+Dyy-2*Dzz-2*delta)/(Dxx-Dyy);
+            lambda_p=sqrt(2/3)*(axial+half_split)/rhombic;
+            lambda_m=sqrt(2/3)*(axial-half_split)/rhombic;
             h(1,2)=1/sqrt(2); h(1,4)=1/sqrt(2); h(2,2)=-1/sqrt(2);
             h(2,4)=1/sqrt(2); h(3,5)=1/sqrt(2); h(3,1)=-1/sqrt(2);
             h(4,1)=1/sqrt(2+lambda_m^2); h(4,3)=lambda_m/sqrt(2+lambda_m^2); h(4,5)=1/sqrt(2+lambda_m^2);

@@ -147,6 +147,15 @@ rates_ref=-( [4*Dxx+Dyy+Dzz, Dxx+4*Dyy+Dzz, Dxx+Dyy+4*Dzz, ...
 result=test_close(result,'rhombic corrfun rates',rates{1},rates_ref,1e-6,1e-15,...
                   'rhombic rank-two rotational diffusion returns the five analytical rates');
 
+% Resolve nearly isotropic diffusion with single-precision principal values
+offset=2^-15;
+spin_r.rlx.tau_c={single([1+offset 1-offset 1]*2^-24/6)};
+[weights,rates]=corrfun(spin_r,2,3,3,3,3);
+result=test_close(result,'central rhombic weight',sum(weights{1}),1/5,1e-6,0,...
+                  'rank-two Wigner orthogonality fixes the zero-lag autocorrelation');
+result=test_close(result,'rhombic rate splitting',rates{1}(4)-rates{1}(5),2048*sqrt(3),16,0,...
+                  'principal diffusion rates offset by +/-512 from the mean give a splitting of 2048*sqrt(3)');
+
 % Exercise the serial Redfield include on a tiny anisotropic one-spin system
 inter_r.zeeman.matrix={diag([1 2 -3])};
 spin_red=test_spin_system(sys_r,inter_r,bas);

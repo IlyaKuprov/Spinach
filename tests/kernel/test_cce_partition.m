@@ -365,21 +365,32 @@ for method={'gcce','megcce'}
     local_model_sequence=@free_evolution;
     states=singletons_diag.ensemble;
     q.cce.partition=struct('mode','user','adaptive',true,'max_dimension',8,...
-                           'patch_atol',1e-10,'patch_rtol',1e-10,'max_rounds',2,'max_probes',100,...
+                           'patch_atol',1e-10,'patch_rtol',1e-10,'max_probes',100,...
                            'patches',{{2:4}},'pilot_configs',states.spin_config,'heldout_configs',states.spin_config);
     selection=q;
     selection.cce.approximation='generalized';
     local_graph=cce_graph(local_model,selection);
-    adapted=cce_partition(local_model,local_graph,q,local_model_sequence);
-    result=test_true(result,['Unresolved density intermediate ' method{1}],...
-                     adapted.complete&&isequal(adapted.groups,{2:4})&&...
-                     adapted.diagnostics.rounds==2&&~isempty(adapted.diagnostics.heldout_error),...
-                     'Two bounded merges must reach and validate the exact three-spin density patch.');
-    q.cce.partition.max_rounds=1;
-    limited=cce_partition(local_model,local_graph,q,local_model_sequence);
-    result=test_true(result,['Unresolved density round ceiling ' method{1}],...
-                     ~limited.complete&&numel(limited.groups)==2,...
-                     'An unresolved intermediate may advance but cannot be accepted.');
+
+    % A trial must be allowed to fail under either production policy
+    for policy={'mask','error'}
+
+        % Check convergence with both merges available
+        q.cce.zero_policy=policy{1};
+        q.cce.partition.max_rounds=2;
+        adapted=cce_partition(local_model,local_graph,q,local_model_sequence);
+        result=test_true(result,['Unresolved density intermediate ' method{1} ' ' policy{1}],...
+                         adapted.complete&&isequal(adapted.groups,{2:4})&&...
+                         adapted.diagnostics.rounds==2&&~isempty(adapted.diagnostics.heldout_error),...
+                         'Two bounded merges must reach and validate the exact three-spin density patch.');
+
+        % Stop before the resolving merge
+        q.cce.partition.max_rounds=1;
+        limited=cce_partition(local_model,local_graph,q,local_model_sequence);
+        result=test_true(result,['Unresolved density round ceiling ' method{1} ' ' policy{1}],...
+                         ~limited.complete&&numel(limited.groups)==2,...
+                         'An unresolved intermediate may advance but cannot be accepted.');
+
+    end
 
 end
 

@@ -19,7 +19,7 @@ Freeze bounded physical spin groups for partitioned CCE.
 - `sys.tols.cce_mem` bounds partition graph/candidate storage, resident pilot/held-out configurations and patch diagnostic vectors, and retained patch cluster records before allocation (`cce_partition:memory`). Pilot and held-out configurations remain caller-supplied arrays.
 - Supports user groups, deterministic coupling/spatial grouping, and pilot-based adaptive regrouping; the resulting groups are frozen before production. Pilot and held-out patch evaluations omit production checkpoint options; a fresh or resumed production ledger remains owned by `cce_schedule`.
 - Enforces physical size and Hilbert-dimension bounds without imposing graph-edge thresholds on strongly coupled members within a group.
-- Adaptive proposals are accepted only if the declared pilot objective falls. The frozen groups are checked on the supplied `heldout_configs`. Completion certifies patch agreement, not sample independence. Deterministic records may be reused; callers must arrange independent pilot, validation, and production draws when required.
+- Adaptive merges must lower the pilot objective, except that an infinite score may remain infinite while groups are merged. Unresolved trial elements score infinity even under `zero_policy='error'`; neither pilot nor held-out validation can pass at that score. The frozen groups are checked on the supplied `heldout_configs`. Completion certifies patch agreement, not sample independence. Deterministic records may be reused; callers must arrange independent pilot, validation, and production draws when required.
 
 ## Inputs and outputs
 

@@ -8,7 +8,7 @@
 
 ## State and dimensions
 
-Let `N=spin_system.comp.mults(mode)` be the mode's Fock truncation. Before normalisation, the state-vector coefficients for occupation `n=0,...,N-1` are `alpha^n/sqrt(n!)`. The cutoff omits the upper Poisson tail with mean `abs(alpha)^2`; the function reports its lost probability weight, then normalises the retained coefficients. Thus the constructed single-mode state has unit trace after truncation, not the untruncated infinite-dimensional coherent state.
+Let `N=spin_system.comp.mults(mode)` be the mode's Fock truncation. The coefficients for occupation `n=0,...,N-1` are proportional to `alpha^n/sqrt(n!)`. Starting at the most probable retained occupation and using adjacent amplitude ratios preserves relative phases without forming powers or factorials. The common phase cancels in the projector. The cutoff omits the upper Poisson tail with mean `abs(alpha)^2`; the function reports its lost probability weight as `gammainc(abs(alpha)^2,N,'lower')`, then normalises the retained coefficients. Thus the constructed single-mode state has unit trace after truncation, not the untruncated infinite-dimensional coherent state.
 
 The function forms the mode projector `|alpha><alpha|` and Kronecker-products it with identity operators for every other particle, in the particle order of the spin system. If `D=prod(spin_system.comp.mults)`, the Hilbert-space density matrix is `D-by-D`; the selected mode contributes an `N-by-N` block. This is a state operator, not a state ket. For example, `alpha=0` gives the truncated vacuum in the selected mode and leaves all other particles as identities.
 

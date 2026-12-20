@@ -14,7 +14,7 @@ The test function takes no arguments and returns a regression test result object
    - `no_dist`: identity distortion on a 2×4 waveform and its vectorised identity Jacobian (`speye(numel(waveform))`).
    - `non_orth`: non-orthogonal channel mixing at `xy_ang = 60` degrees, checked against the closed form `[waveform(1,:)+cosd(xy_ang)*waveform(2,:); sind(xy_ang)*waveform(2,:)]`, plus a Jacobian check.
    - `firf`: FIR filtering with kernel `[1.00; 0.25+0.10i; -0.15]`, compared to explicit truncated causal complex convolution per XY channel pair.
-   - `spf`: single-pole filter with pole `0.35+0.15i`, compared to the causal recurrence `filtered(k) = (1-pole)*signal(k) + pole*filtered(k-1)`.
+   - `spf`: single-pole filter with pole `0.35+0.15i`, compared to the causal recurrence `filtered(k) = (1-pole)*signal(k) + pole*filtered(k-1)`. A zero pole is checked for an unchanged waveform and an identity Jacobian.
    - `szf`: single-zero filter with zero `0.20+0.10i`, compared to the causal recurrence `filtered(k) = (signal(k) - zero*signal(k-1))/(1-zero)`.
    - `amp_tanh`: hyperbolic-tangent amplifier compression at saturation level 2.0; phase is preserved, amplitudes stay below the saturation level.
    - `amp_root`: root-sigmoidal compression at saturation level 2.0 with shape 4; radial amplitudes are not increased.

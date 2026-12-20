@@ -29,14 +29,23 @@ inter.zeeman.matrix={zeros(3),zeros(3),zeros(3)};
 inter.coupling.matrix=cell(3);
 inter.coupling.matrix{1,2}=diag([0 0 17]);
 inter.coupling.matrix{1,3}=diag([0 0 29]);
-pool=gcp('nocreate');
-if ~isempty(pool)&&(pool.NumWorkers~=2)
-    delete(pool);
-end
 sys.tols.cce_atol=1e-8;
 sys.tols.cce_rtol=1e-8;
 sys.tols.cce_mem=2^26;
-spin_system=create(sys,inter);
+
+% Borrow two processes without letting client-side create replace the caller's pool
+pool=gcp('nocreate');
+if isempty(pool)
+    spin_system=create(sys,inter);
+    pool=gcp('nocreate');
+    pool_cleanup=onCleanup(@()delete(pool));
+elseif isa(pool,'parallel.ProcessPool')&&(pool.NumWorkers==2)
+    spin_system=fetchOutputs(parfeval(pool,@create,1,sys,inter));
+else
+    error('test_cce_parallel:pool','Two worker processes required; run in a fresh Matlab session.');
+end
+
+% Specify the sampled bath and the observed transition
 p.observed=1;
 p.times=[0 0.001 0.004];
 p.orientation=[0 0 0];
@@ -49,7 +58,6 @@ p.bath_seed=193;
 p=cce_options(spin_system,p,@free_evolution,'labframe');
 
 % Run both serial configurations on a process without disturbing the client pool
-pool=gcp('nocreate');
 job=parfeval(pool,@serial_runs,6,spin_system,p);
 [serial,serial_data,serial_time,one,one_data,one_time]=fetchOutputs(job);
 result=test_true(result,'one-worker raw identity',isequaln(serial_data.raw,one_data.raw),...
@@ -132,7 +140,7 @@ large_sys=struct('isotopes',{repmat({'1H'},1,7)},'magnet',0,'output','hush',...
                  'disable',{{'hygiene'}},'parallel',{{'processes',2}});
 large_sys.tols=sys.tols;
 large_sys.tols.cce_mem=2^28;
-large_spin=create(large_sys,struct());
+large_spin=fetchOutputs(parfeval(pool,@create,1,large_sys,struct()));
 large=rmfield(p,{'bath_samples','bath_seed'});
 large.observed=1:6;
 large.cce.bath_spins=7;

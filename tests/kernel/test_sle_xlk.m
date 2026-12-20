@@ -22,6 +22,20 @@ fprintf('TESTING: Orienting potential coefficients\n');
 result=new_test_result('kernel/sle_xlk','Orienting potential coefficients',...
                        'sle_xlk() must reproduce the projection of the symmetrised diffusion potential term.');
 
+% Isolate the coefficient and Wigner tables beside a private copy of the kernel
+cache_dir=tempname;
+[created,msg]=mkdir(cache_dir);
+if ~created||~isempty(msg)
+    error('could not create a private SLE cache: %s',msg);
+end
+start_dir=pwd;
+cleanup=onCleanup(@()restore_dir(start_dir,cache_dir));
+copyfile(which('sle_xlk'),cache_dir);
+cd(cache_dir);
+if ~strcmp(which('sle_xlk'),fullfile(pwd,'sle_xlk.m'))
+    error('the private copy of sle_xlk is not active.');
+end
+
 % Define a non-diagonal diffusion tensor
 dten_full=[1.0 0.3 0.2; 0.3 0.8 -0.25; 0.2 -0.25 1.5];
 
@@ -55,7 +69,7 @@ for n=1:numel(cases)
     % Compare the two sets of coefficients
     max_err=0;
     for k=1:numel(xlk)
-        max_err=max(max_err,max(abs(xlk{k}-xlk_ref{k})));
+        max_err=max([max_err; abs(xlk{k}-xlk_ref{k})],[],'includemissing');
     end
     fprintf('sle_xlk vs quadrature, %s: max abs error %.3e\n',cases(n).name,max_err);
     result=test_close(result,['X(L,K) against quadrature, ' cases(n).name],...
@@ -67,7 +81,8 @@ for n=1:numel(cases)
     for k=1:numel(xlk)
         ten_rank=2*(k-1);
         for m=1:ten_rank
-            max_real=max(max_real,abs(xlk{k}(ten_rank+1+m)-((-1)^m)*conj(xlk{k}(ten_rank+1-m))));
+            discrepancy=xlk{k}(ten_rank+1+m)-((-1)^m)*conj(xlk{k}(ten_rank+1-m));
+            max_real=max([max_real abs(discrepancy)],[],'includemissing');
         end
     end
     result=test_close(result,['reality condition, ' cases(n).name],max_real,0,1e-14,0,...
@@ -76,8 +91,9 @@ for n=1:numel(cases)
     % Evaluate the zero-eigenvalue condition at three orientations
     max_res=0;
     for angles=[0.4 1.1; 2.3 -0.7; 0.9 2.9]'
-        max_res=max(max_res,zero_mode(cases(n).pot_rank,cases(n).pot_proj,...
-                                      cases(n).pot_coef,dten,xlk,angles(1),angles(2)));
+        residual=zero_mode(cases(n).pot_rank,cases(n).pot_proj,...
+                           cases(n).pot_coef,dten,xlk,angles(1),angles(2));
+        max_res=max([max_res residual],[],'includemissing');
     end
     fprintf('annihilation of exp(-u/2), %s: max relative residual %.3e\n',cases(n).name,max_res);
     result=test_close(result,['zero mode, ' cases(n).name],max_res,0,1e-11,0,...
@@ -85,11 +101,15 @@ for n=1:numel(cases)
 
 end
 
-% Check that the order of the terms does not matter
-xlk_3=sle_xlk(8,cases(3).pot_rank(end:-1:1),cases(3).pot_proj(end:-1:1),...
-              cases(3).pot_coef(end:-1:1),cases(3).tau_c);
-xlk_4=sle_xlk(8,cases(3).pot_rank,cases(3).pot_proj,cases(3).pot_coef,cases(3).tau_c);
-result=test_true(result,'term order independence',isequal(xlk_3,xlk_4),...
+% Recompute the final case in reverse order without reusing its sorted cache key
+records=fullfile(cache_dir,'sle_xlk_*.mat');
+delete(records);
+if ~isempty(dir(records))
+    error('could not clear the private SLE coefficient records.');
+end
+xlk_rev=sle_xlk(pot_order,cases(end).pot_rank(end:-1:1),cases(end).pot_proj(end:-1:1),...
+                cases(end).pot_coef(end:-1:1),cases(end).tau_c);
+result=test_true(result,'term order independence',isequal(xlk_rev,xlk),...
                  'the potential is a sum, so the listing order must not change the coefficients');
 
 % Integer projection indices must not round the potential in a cache key
@@ -99,42 +119,31 @@ control=sle_xlk(4,2,0,0.3,0.721);
 result=test_true(result,'fractional coefficients',~isequal(weak,strong)&&isequal(strong,control),...
                  'different fractional strengths must remain distinct for integer projections');
 
-% Exercise disk caching only on writable installations
-cache_dir=fileparts(which('sle_xlk'));
-probe=tempname(cache_dir);
-fid=fopen(probe,'w');
-if fid~=-1
+% Use a distinct potential for the private cache checks
+coef=1;
+pot_list=[2 0 coef];
+cache_file=fullfile(cache_dir,['sle_xlk_' md5_hash({4,pot_list,inv(6*0.7*eye(3))}) '.mat']);
 
-    % Use a private key so no shared coefficient record is overwritten
-    fclose(fid);
-    delete(probe);
-    coef=1+rand();
-    pot_list=[2 0 coef];
-    cache_file=fullfile(cache_dir,['sle_xlk_' md5_hash({4,pot_list,inv(6*0.7*eye(3))}) '.mat']);
+% Compare the computed and reloaded coefficients
+xlk_calc=sle_xlk(4,2,0,coef,0.7);
+result=test_true(result,'cache record written',isfile(cache_file),...
+                 'the first call must store the coefficients in the private cache directory');
+xlk_load=sle_xlk(4,2,0,coef,0.7);
+result=test_true(result,'cache reload identical',isequal(xlk_calc,xlk_load),...
+                 'the coefficients loaded from the cache must be identical to the computed ones');
 
-    % Compare the computed and reloaded coefficients
-    xlk_calc=sle_xlk(4,2,0,coef,0.7);
-    result=test_true(result,'cache record written',isfile(cache_file),...
-                     'the first call must store the coefficients in the kernel/cache directory');
-    xlk_load=sle_xlk(4,2,0,coef,0.7);
-    result=test_true(result,'cache reload identical',isequal(xlk_calc,xlk_load),...
-                     'the coefficients loaded from the cache must be identical to the computed ones');
+% Verify a cache hit with an unmistakable marker
+xlk=cellfun(@(x)x+1,xlk_calc,'UniformOutput',false);
+save(cache_file,'xlk');
+xlk_read=sle_xlk(4,2,0,coef,0.7);
+result=test_true(result,'cache record is used',isequal(xlk_read,xlk),...
+                 'a call with a cache record present must return the record content');
 
-    % Verify a cache hit with an unmistakable marker
-    xlk=cellfun(@(x)x+1,xlk_calc,'UniformOutput',false);
-    save(cache_file,'xlk');
-    xlk_read=sle_xlk(4,2,0,coef,0.7);
-    result=test_true(result,'cache record is used',isequal(xlk_read,xlk),...
-                     'a call with a cache record present must return the record content');
-
-    % Recover from an incomplete record
-    fclose(fopen(cache_file,'w'));
-    xlk_read=sle_xlk(4,2,0,coef,0.7);
-    result=test_true(result,'incomplete cache recovery',isequal(xlk_read,xlk_calc),...
-                     'an unreadable cache must not change the coefficients');
-    delete(cache_file);
-
-end
+% Recover from an incomplete record
+fclose(fopen(cache_file,'w'));
+xlk_read=sle_xlk(4,2,0,coef,0.7);
+result=test_true(result,'incomplete cache recovery',isequal(xlk_read,xlk_calc),...
+                 'an unreadable cache must not change the coefficients');
 
 % Check the validation errors
 bad_args={{4,3,0,1,1},{4,2,1,1,1},{4,2,4,1,1},{4,2,-2,1,1},{4,2,0,1i,1},...
@@ -151,6 +160,12 @@ for n=1:numel(bad_args)
                      'inadmissible potential specifications must be rejected');
 end
 
+end
+
+% Restore function resolution before removing the private cache
+function restore_dir(start_dir,cache_dir)
+cd(start_dir);
+rmdir(cache_dir,'s');
 end
 
 % Quadrature projection of the independent operator onto D[L,0,K]

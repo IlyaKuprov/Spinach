@@ -19,6 +19,8 @@
 % the checks it had recorded before the error are recovered from
 % test_record and reported alongside the error message.
 %
+% A nonempty pattern matching no test raises an error.
+%
 % Console chatter is captured per test and shown only on failure. Progress
 % and outcomes are always printed; verbose adds individual check messages.
 % Test-created figures are invisible and deleted even after a thrown error;
@@ -56,7 +58,14 @@ if ~isempty(options.pattern)
     keep=contains({manifest.id},options.pattern)|...
          contains({manifest.name},options.pattern);
     manifest=manifest(keep);
+    if isempty(manifest)
+        error('Spinach:run_tests:noMatch','No tests match pattern: %s',strjoin(cellstr(options.pattern),', '));
+    end
 end
+
+% Run two-process fixtures before serial tests can leave a one-worker pool
+first=ismember({manifest.id},{'kernel/cce_parallel','kernel/clexpn_orientation'});
+manifest=[manifest(first) manifest(~first)];
 
 % Preallocate result array
 results=struct('id',{},'name',{},'purpose',{},'status',{},'elapsed',{},...

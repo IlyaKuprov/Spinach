@@ -34,10 +34,12 @@ result=test_cce_pycce_fixtures()
 
 - [Source file on GitHub](https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_cce_pycce_fixtures.m)
 
-The native projected and generalised experiments both request normalised detected amplitude explicitly. All raw-trace and final-complex-signal comparisons remain unchanged.
+The native projected and generalised experiments both request normalised detected amplitude explicitly.
 
 ## Native interface
 
-Uses `clexpn` with `@hahn_echo`, explicit transition support and `normalized=true` for both projected and generalised physical signals. Approximation is selected with `parameters.cce.approximation`. Separate raw/subset/final and external-only reduction assertions remain unchanged.
+Uses `clexpn` with `@hahn_echo`, explicit transition support and `normalized=true` for both projected and generalised physical signals. Approximation is selected with `parameters.cce.approximation`.
 
 Pinned external JSON traces remain unchanged. Receiver conversion is explicit: projected PyCCE Hahn traces already match the fixed physical receiver, whereas generalised pulse-rotated detection retains its conjugation. Raw-subset and final complex comparisons use the same convention.
+
+Raw and final comparisons require matching trace, validity mask, and bound dimensions, valid samples throughout, finite values, and finite non-negative bounds. The solver absolute budget is 1e-3 to allow conservative propagated bounds. Agreement with the independent reference must be within twice each sample’s own bound and within 1e-5 in absolute value. The independent reduction of the external records tests the subset algebra separately. Maximum errors are diagnostic only.

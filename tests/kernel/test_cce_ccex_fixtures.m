@@ -97,7 +97,8 @@ for f=1:numel(data)
     if fixture.pulses==1
         reference=conj(reference);
     end
-    errors(f)=max(abs(value-reference));
+
+    % Check the available cluster traces
     if isfield(fixture,'raw')
 
         % Compare individual cluster records when supplied
@@ -115,15 +116,19 @@ for f=1:numel(data)
             if fixture.pulses==1
                 ref=conj(ref);
             end
-            result=test_true(result,'CCEX raw subset',...
-                             max(abs(record.value-ref))<=max(record.abs_error_bound)+sqrt(2)*0.5e-10,...
+
+            % Allow half a printed unit in each Cartesian component
+            passed=printed_trace(record.value,ref,record);
+            result=test_true(result,'CCEX raw subset',passed,...
                              'Raw singleton and pair traces agree before expansion.');
 
         end
 
     end
-    budget=max(actual.reduction.abs_error_bound)+sqrt(2)*0.5e-10;
-    result=test_true(result,'CCEX printed curve',errors(f)<=budget,...
+
+    % Check the complete curve against its pointwise bounds
+    [passed,errors(f)]=printed_trace(value,reference,actual.reduction);
+    result=test_true(result,'CCEX printed curve',passed,...
                      'Half the last printed unit plus measured propagation/reduction bound.');
 
 end
@@ -140,6 +145,27 @@ function tensor=dipolar(r,g1,g2)
 % Convert the source point-dipole tensor into angular frequency
 distance=norm(r,2);
 tensor=1000*1.054571729*g1*g2*(eye(3)-3*(r.'*r)/distance^2)/distance^3;
+
+end
+
+% Compare complete traces without sharing error allowances between times
+function [passed,peak]=printed_trace(value,reference,record)
+
+% Reject missing samples before computing differences or maxima
+bound=record.abs_error_bound;
+passed=isequal(size(value),size(reference),size(record.valid),size(bound))&&...
+       islogical(record.valid)&&all(record.valid,'all')&&isreal(bound)&&...
+       all(isfinite(value),'all')&&all(isfinite(reference),'all')&&...
+       all(isfinite(bound)&(bound>=0),'all');
+if ~passed
+    peak=Inf;
+    return
+end
+
+% Use the maximum error for reporting only
+deviation=abs(value-reference);
+passed=all(deviation<=bound+sqrt(2)*0.5e-10,'all');
+peak=max(deviation,[],'all');
 
 end
 

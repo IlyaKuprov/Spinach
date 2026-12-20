@@ -10,6 +10,8 @@
 %
 % The test covers compact gCOSY, HMBC, HSQC, and TOCSY paths that
 % were updated during the nmr_liquids literature-alignment pass.
+% HMBC must suppress the matched coupling and retain long-range
+% transfer on a 15N partner at zero offset.
 % Each NOESY-HSQC pathway must retain finite, non-zero signal.
 % A whole-cycle TOCSY spin lock with unit decay rate gives exp(-tmix).
 %
@@ -23,7 +25,7 @@ fprintf('TESTING: NMR liquids literature-alignment probes\n');
 % State the test target
 result=new_test_result('kernel/nmr_liquids_alignment_suite',...
                        'NMR liquids literature-alignment probes',...
-                       'Updated liquid-state pulse sequence paths must produce finite non-zero compact FIDs.');
+                       'Liquid-state sequences must retain selected signals and suppress filtered couplings.');
 
 % Build a compact homonuclear system for gCOSY
 sys.magnet=9.4;
@@ -103,13 +105,27 @@ parameters.spins={'15N','1H'};
 parameters.J=90;
 parameters.delta_b=5e-3;
 
-% Run HMBC on a non-carbon heteronucleus
+% The matched filter removes the in-phase proton term
 fid_hmbc=liquid(spin_system,@hmbc,parameters,'nmr');
+result=test_close(result,'HMBC matched coupling',fid_hmbc,...
+                  zeros(parameters.npoints(2),parameters.npoints(1)),1e-10,0,...
+                  'the 90 Hz filter must suppress the 90 Hz coupling');
 
-% Check HMBC output
-result=test_close(result,'HMBC non-carbon finite',...
-                  all(isfinite(fid_hmbc(:)))&&(norm(fid_hmbc(:),2)>0),true,0,0,...
-                  'HMBC coherence selection must follow parameters.spins{1}');
+% Probe long-range transfer through the same filter
+coupling=10;
+inter.coupling.scalar{1,2}=coupling;
+long_range=test_spin_system(sys,inter,bas);
+hmbc_par=parameters;
+hmbc_par.delta_b=50e-3;
+fid_hmbc=liquid(long_range,@hmbc,hmbc_par,'nmr');
+
+% At zero offset the echo refocuses F1 and the two-spin trace is divided by four
+t2=(0:parameters.npoints(2)-1)'/parameters.sweep(2);
+transfer=cos(pi*coupling/(2*parameters.J))*sin(pi*coupling*hmbc_par.delta_b);
+fid_ref=1i*transfer*sin(pi*coupling*t2)/4;
+result=test_close(result,'HMBC long-range 15N transfer',fid_hmbc,...
+                  repmat(fid_ref,1,parameters.npoints(1)),1e-10,1e-10,...
+                  '15N coherence selection must retain the 10 Hz antiphase signal');
 
 % Set compact HSQC parameters
 parameters.decouple_f1={'1H'};

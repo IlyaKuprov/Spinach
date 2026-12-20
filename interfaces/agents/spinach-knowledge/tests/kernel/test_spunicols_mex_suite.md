@@ -1,5 +1,7 @@
 # tests/kernel/test_spunicols_mex_suite.m
 
+The test requires this checkout’s `kernel/indexing/spunicols` binary for the current platform. A MATLAB fallback or a binary elsewhere cannot establish native coverage.
+
 **Source:** [https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_spunicols_mex_suite.m](https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_spunicols_mex_suite.m)
 
 ## Purpose

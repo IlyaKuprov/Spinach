@@ -15,6 +15,13 @@
 
 function result=test_spsortrows_mex_suite()
 
+% Do not credit a fallback or a binary from another checkout
+root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+binary=fullfile(root,'kernel','indexing',['spsortrows.' mexext]);
+if ~strcmp(which('spsortrows'),binary)
+    error('Spinach:tests:wrongMex','Expected the native extension at %s.',binary);
+end
+
 % Announce the test target
 fprintf('TESTING: Sparse sortrows MEX helper\n');
 

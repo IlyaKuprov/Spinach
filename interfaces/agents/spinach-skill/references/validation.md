@@ -85,7 +85,7 @@ assert(strcmp(result.status,'PASS'));
 
 Read `tests/README.md` and `tests/run_test.m` in the checkout for the current
 interface. Select relevant tests with `list_tests`. Broader selection uses `run_tests`, for example
-`run_tests('pattern','relaxation')`. The runner throws on failed tests and
+`run_tests('pattern','relaxation')`. A nonempty pattern must match at least one test. Native sparse helper tests require the corresponding MEX binaries in this checkout. The runner throws on failed tests and
 returns `PASS` statuses on success; retain the selected test IDs and results.
 The runner prints uniform per-test progress and a summary; `verbose=true`
 adds recorded check explanations. Stray console output is captured and shown

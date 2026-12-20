@@ -15,7 +15,8 @@
 % Outputs:
 %
 %    density  - probability density cube with dimensions
-%               ordered as [X Y Z]
+%               ordered as [X Y Z], normalised by trapezoidal
+%               integration over the returned grid
 %
 %    ext      - grid extents in Angstrom, ordered as
 %               [xmin xmax ymin ymax zmin zmax]
@@ -53,8 +54,12 @@ corner_xyz=str2num(A.textdata{3}); %#ok<ST2NM>
 dxdydz=str2num(A.textdata{4}); %#ok<ST2NM>
 dx=dxdydz(1); dy=dxdydz(2); dz=dxdydz(3);
 
-% Integrate and normalise probability density
-total_prob=trapz(trapz(trapz(density)))*dx*dy*dz;
+% Padding puts every original sample inside the trapezoidal endpoints
+if pad_factor>0
+    total_prob=sum(density,'all')*dx*dy*dz;
+else
+    total_prob=trapz(trapz(trapz(density)))*dx*dy*dz;
+end
 density=density/total_prob;
 
 % Compute grid extents

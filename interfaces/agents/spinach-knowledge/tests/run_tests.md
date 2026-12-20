@@ -12,6 +12,7 @@ Runs the Spinach regression test suite ([source](https://github.com/IlyaKuprov/S
 - Adds the Spinach production directories to the path: recursively `etc`, `experiments`, `interfaces`, and `kernel` under the Spinach root (the parent of the test directory).
 - Parses options via `test_options`, obtains the test manifest via `discover_tests`.
 - If a `pattern` option is non-empty, filters the manifest to tests whose `id` or `name` contains the pattern as a substring. No match raises `Spinach:run_tests:noMatch` rather than returning an empty success.
+- The two-process CCE scheduling and orientation tests run first when selected, before serial tests can leave a one-worker pool. Each group retains identifier order.
 - Preallocates an empty result structure array with fields `id`, `name`, `purpose`, `status`, `elapsed`, `messages`, `failures`, `error`.
 - Each test runs through `test_execute`, which captures console output while preserving recorded failures, partial check messages, and thrown-error text. Elapsed time uses a dedicated timer so a test's own `tic` calls cannot reset it.
 - Progress includes the current index, selected count, test identifier, status, and elapsed time. `verbose=true` additionally prints recorded check explanations. Captured chatter is printed only for failures, including output preceding exceptions.

@@ -63,6 +63,10 @@ if ~isempty(options.pattern)
     end
 end
 
+% Run two-process fixtures before serial tests can leave a one-worker pool
+first=ismember({manifest.id},{'kernel/cce_parallel','kernel/clexpn_orientation'});
+manifest=[manifest(first) manifest(~first)];
+
 % Preallocate result array
 results=struct('id',{},'name',{},'purpose',{},'status',{},'elapsed',{},...
                'messages',{},'failures',{},'error',{});

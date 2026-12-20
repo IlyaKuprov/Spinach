@@ -30,12 +30,24 @@ function rho=coherent(spin_system,mode,alpha)
 % Check consistency
 grumble(spin_system,mode,alpha);
 
-% Fock state amplitudes up to the truncation level
+% Anchor the amplitudes at the largest retained Poisson probability
 nlev=spin_system.comp.mults(mode);
-amps=alpha.^(0:(nlev-1))./sqrt(factorial(0:(nlev-1)));
+alpha=double(alpha);
+intensity=abs(alpha)^2;
+peak=min(floor(intensity),nlev-1);
+amps=zeros(1,nlev);
+amps(peak+1)=1;
+
+% Recur outwards so that neither factorials nor large powers are needed
+for n=peak:-1:1
+    amps(n)=amps(n+1)*sqrt(n)/alpha;
+end
+for n=(peak+1):(nlev-1)
+    amps(n+1)=amps(n)*alpha/sqrt(n);
+end
 
 % Report the Poisson distribution weight lost to the truncation
-lost_weight=1-exp(-abs(alpha)^2)*sum(abs(amps).^2);
+lost_weight=gammainc(intensity,nlev,'lower');
 report(spin_system,['coherent state truncation lost ' ...
                     num2str(lost_weight,'%0.5g') ' of the norm.']);
 

@@ -182,6 +182,12 @@ observable cannot enter the discarded blocks. Permutation symmetry via
 representations and can be a large saving for methyl groups and symmetric
 aromatics.
 
+For a coherent bosonic mode in a single-substance Zeeman basis, choose the
+number of levels `N` so that the Poisson probability of occupation `n>=N`
+at mean `abs(alpha)^2` is negligible for the observable. Check the loss
+reported by `coherent`, not the mode trace: the retained state is normalised
+even when the cutoff discards substantial population.
+
 ## Choosing the context
 
 The context supplies the physical setting: it builds the Hamiltonian,

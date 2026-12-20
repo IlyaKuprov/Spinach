@@ -73,16 +73,20 @@ jac=jacobianest(vec_res,p);
 sdr=sqrt(sum_res_sq(p)/(numel(expt_pcs)-8));
 
 % Get the standard deviations
-sp=sqrt(diag((sdr^2)*inv(jac'*jac)))'; %#ok<MINV>
+C=(sdr^2)*inv(jac'*jac); %#ok<MINV>
+sp=sqrt(diag(C))';
+
+% Propagate the covariance through the tracelessness constraint
+s_zz=sqrt(C(4,4)+C(7,7)+2*C(4,7));
 
 % Return parameters and standard deviations
 mxyz=p(1:3); s_mxyz=sp(1:3); 
 chi=[p(4)     p(5)     p(6); 
      p(5)     p(7)     p(8); 
      p(6)     p(8) -p(4)-p(7)];
-s_chi=[sp(4)          sp(5)          sp(6);
-       sp(5)          sp(7)          sp(8);
-       sp(6)          sp(8)  sqrt(sp(4)^2+sp(7)^2)];
+s_chi=[sp(4) sp(5) sp(6);
+       sp(5) sp(7) sp(8);
+       sp(6) sp(8) s_zz];
 
 end
 

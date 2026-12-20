@@ -16,7 +16,7 @@ The optimiser has eight free parameters: three centre coordinates and five indep
 
 The routine minimises the sum of squared residuals `expt_pcs - ppcs(nxyz,mxyz,chi)` using `fminunc`, central finite differences, and parallel function evaluations. The fitted PCS values are returned in `pred_pcs`. A good centre-position initial guess is important because the objective is nonlinear.
 
-`jacobianest` estimates the residual Jacobian at the solution. The reported parameter standard deviations use the local least-squares covariance estimate `sdr^2 * inv(J'*J)`, where `sdr = sqrt(RSS/(N-8))`; the centre entries give `s_mxyz`. `s_chi` maps the five component estimates back onto a 3-by-3 layout, with the final diagonal estimate set to `sqrt(sp(4)^2+sp(7)^2)`. These are local linearised estimates from the fit, not independently validated confidence intervals.
+`jacobianest` estimates the residual Jacobian at the solution. The reported parameter standard deviations use the local least-squares covariance estimate `C = sdr^2 * inv(J'*J)`, where `sdr = sqrt(RSS/(N-8))`; the centre entries give `s_mxyz`. `s_chi` maps the five component estimates back onto a 3-by-3 layout, with `s_chi(3,3) = sqrt(C(4,4)+C(7,7)+2*C(4,7))` because the two diagonal fit parameters enter the trace constraint with the same sign. This requires a full-column-rank Jacobian and positive residual degrees of freedom. These are local linearised estimates from the fit, not independently validated confidence intervals.
 
 ## Outputs
 

@@ -9,13 +9,13 @@ Regression test for `rlx_split()`, the relaxation-superoperator component splitt
 ## Behaviour
 
 - Announces the target with `fprintf('TESTING: Relaxation component splitting\n')` and initialises a test result via `new_test_result()` under the identifier `kernel/dynamic_rlx_split_suite`.
-- Builds a two-spin `1H` spherical-tensor Liouville system (`bas.formalism='sphten-liouv'`, `bas.approximation='none'`, `inter.temperature=300`, zero scalar Zeeman couplings) using `test_spin_system()`.
-- Derives state-category masks from the basis with `lin2lm()`:
-  - `sso_mask`: single-spin states (`sum(logical(basis),2)==1`).
-  - `mso_mask`: multi-spin states (`sum(logical(basis),2)>1`).
+- Builds a two-spin `1H` spherical-tensor Liouville system (`bas.formalism='sphten-liouv'`, `bas.approximation={'none'}`, `inter.temperature=300`, zero scalar Zeeman couplings) using `test_spin_system()`.
+- Derives state-category masks from `B=spin_system.bas.basis{1}` and `[L,M]=lin2lm(B)`:
+  - `sso_mask`: single-spin states (`sum(logical(B),2)==1`).
+  - `mso_mask`: multi-spin states (`sum(logical(B),2)>1`).
   - `long_sso_mask`: single-spin longitudinal states (`L>0`, `M==0`).
   - `tran_sso_mask`: single-spin transverse states (`L>0`, `M~=0`).
-- Constructs a diagonal relaxation matrix `R` of dimension `size(spin_system.bas.basis,1)` with diagonal values `1:matrix_dim`, zeroed for elements outside all three category masks.
+- Constructs a diagonal relaxation matrix `R` of dimension `spin_system.bas.offsets(end)` with diagonal values `1:matrix_dim`, zeroed for elements outside all three category masks.
 - Builds reference blocks `R1_ref`, `R2_ref`, `Rm_ref` by masking `R` to the longitudinal, transverse, and multi-spin categories respectively.
 - Calls `[R1,R2,Rm]=rlx_split(spin_system,R)` and compares each block to its reference with `test_close()` using tolerances `0,0`:
   - `R1` must contain only single-spin longitudinal states.

@@ -154,9 +154,9 @@ observation that, for piecewise-defined waveforms, the gradient
 $\partial f/\partial u_{kn}$ (and, with more effort, the Hessian) can be
 computed \emph{analytically} at a cost comparable to that of the
 simulation itself, after which any standard numerical maximiser converges
-rapidly. Spinach implements first-order (LBFGS) and second-order (Newton,
-with two Hessian assembly strategies) optimisers over both integrators and
-both spaces; the derivations follow.
+rapidly. Spinach offers LBFGS and RBFGS with either integrator in both
+spaces. The exact-Hessian methods (Newton and Goodwin) require the
+rectangle integrator; the derivations follow.
 
 \subsection{Directional derivatives of the matrix exponential}
 \label{sec:dirdiff}
@@ -542,7 +542,8 @@ The assembled Hessian is symmetrised, the rows and columns of frozen
 waveform elements are cleared with unit diagonal, and the fidelity chain
 rule of Section~\ref{sec:fidelityfun} is applied. Analytic Hessians are
 available in both spaces for the rectangle integrator in ordinary
-(non-steady-state, undistorted) optimisations.
+(non-steady-state, undistorted) optimisations. With a nonempty keyhole
+entry, only \code{zeeman-hilb} supports analytic Hessians.
 
 \subsection{Ensemble optimal control}
 \label{sec:ensembles}
@@ -592,8 +593,9 @@ case list --- either a member count or a fraction --- for stochastic
 robustness at fixed cost. The bookkeeping lives in a six-column integer
 \emph{catalog} built once at problem setup by \code{ens\_catalog.m}
 (Section~\ref{sec:architecture}); the ensemble average runs over the
-catalog rows, and summation order is fixed, so results are deterministic
-and independent of the parallel pool size.
+catalog rows. The client restores fidelity values to catalog order,
+but the grouping of derivative sums depends on the worker blocks.
+Changing the pool size can therefore change round-off errors.
 
 \subsection{Penalty functionals}
 \label{sec:penalties}
@@ -739,10 +741,10 @@ Numerical hygiene points that matter in practice:
 \item Where unitary propagation is mathematically required --- Hilbert
   space, wavefunction formalism, and the Goodwin Hessian --- all
   generators are checked for Hermiticity at setup and refused otherwise.
-\item Exactly zero fidelity or an exactly zero gradient aborts the run
-  with an explanatory error: the target is unreachable from the source
-  (a symmetry is in the way), or the initial guess is pathologically
-  poor. This check has saved a great many silently useless optimisations.
+\item On the first iteration, derivative-based methods reject an
+  objective gradient whose Euclidean norm on the unfrozen coordinates
+  is strictly below $10^{-6}$. This is a local test, not a test of
+  reachability. Zero fidelity alone is allowed. HADES skips this check.
 \item The first LBFGS iteration takes a deliberately conservative step,
   $0.01\,\mathbf{g}/\max|\mathbf{g}|$, because the fidelity landscape
   near a random guess is often violently nonlinear.
@@ -944,30 +946,22 @@ once per optimisation.}
 \emph{ensemble case catalog} --- the six-column integer array of
 Section~\ref{sec:ensembles}, one row per case, produced by
 \code{ens\_catalog()} together with the dimension sizes --- and then
-publishes the complete frozen problem (the entire \code{spin\_system},
-control structure included) to the parallel pool as a
-\code{parallel.pool.Constant} held in \code{control.invariants}. The
-heavy invariant fields --- drifts, control operators, offset operators,
-the trapezium control--control commutator tables, and the Bloch--Siegert
-response operators, when present --- are then removed from the
-client-side structure, and their names are recorded in
-\code{control.frozen\_fields}. A
-\code{parallel.pool.Constant} constructs without a pool, broadcasts
-lazily to pools created later, and survives pool deletion and recreation,
-so serial runs and delayed pool startup work without special cases.
+stores the common problem without drifts in \code{control.invariants},
+a \code{parallel.pool.Constant}. A separate constant,
+\code{control.drift\_slices}, holds just the drift sequences needed by
+each worker, or all sequences in serial execution. The fields listed in
+\code{control.frozen\_fields} are removed from the client copy.
 
-Each objective evaluation calls \code{ensemble()}, which runs a
-\code{parfor} over the catalog rows. Every case fetches the
-worker-resident frozen problem (a fast local dereference), replaces its
-control structure wholesale with the live client-side one, re-attaches
-the fields named in \code{control.frozen\_fields}, assembles its
-drift (offset terms added per the catalog), applies its phase cycle and
-distortion chain, calls the serial GRAPE kernel, and returns fidelity,
-gradient, and Hessian contributions. The client sums the contributions in
-fixed order and divides by the case count. Per-case propagation is pure
-serial: the eleven interior \code{parfor} loops of the previous
-architecture are gone, along with the time-parallel strategy and all
-\code{ValueStore} traffic.
+Each objective evaluation calls \code{ensemble()}. In parallel, an
+\code{spmd} block runs \code{ens\_block()} on each worker's assigned
+cases; serial execution uses one block. The block merges live control
+fields with the common invariant data, selects each drift sequence
+separately, adds offsets, applies the phase cycle and distortion chain,
+and calls the serial GRAPE kernel. Workers accumulate weighted gradients
+and Hessians locally. \code{spmdPlus} reduces these sums to worker one.
+The client restores the active fidelities to catalog order and normalises
+the weighted results. The order of derivative additions is not fixed
+across different block partitions.
 
 The consequences, measured on a Liouville dimension 21067 problem with
 36 ensemble cases and 12 process workers: interprocess traffic fell from
@@ -1026,27 +1020,26 @@ should know:
   future.
 \end{description}
 
-Two further architectural guarantees. First, \emph{callbacks see
-everything}: prefix and suffix functions execute on the workers against
-the complete frozen problem with the live fields grafted fresh, so a
-callback that reads \code{control.parameters} --- the designated stash
-for user data, accepted by \code{optimcon()} without parsing --- or any
-other control field behaves exactly as it would client-side. Second,
-\emph{direct low-level calls keep working}: \code{grape\_liouv()} and
+Prefix and suffix callbacks can read the live user data in
+\code{control.parameters} and the restored operators. They do not see
+\code{control.drifts}; the selected drift is a separate argument.
+\code{control.freeze} is empty during propagation because freezing is
+applied after the waveform-map pullback.
+
+For direct low-level calls, \code{grape\_liouv()} and
 \code{grape\_hilb()} accept the client-side structure with explicit
 drift and control arguments, which is how the shipped regression tests
 drive them.
 
 \subsection{Parallel execution model}
 
-The module never opens or resizes pools on its own: it uses the pool
-that exists (\code{sys.parallel} at \code{create()} time, or an explicit
-\code{parpool} call), and runs serially if there is none ---
-\code{parfor} with a zero worker cap degrades gracefully. Determinism is
-worker-count-independent because summation happens client-side in
-catalog order. The \code{parallel.pool.Constant} transport is documented
-by MathWorks for process-local and cluster pools alike; local process
-pools are the measured configuration.
+Choose the pool \emph{before} calling \code{optimcon()}, using
+\code{sys.parallel} at \code{create()} time or an explicit
+\code{parpool} call. The pool must have \code{SpmdEnabled} set to true.
+Without a pool, setup and evaluation run serially. Setup records the
+pool ID (zero in serial mode); \code{ensemble()} rejects a different ID.
+Repeat setup after starting, closing, or replacing the pool, even if
+the worker count stays the same.
 
 For very large ensembles, the budget mechanism
 (Section~\ref{sec:ensembles}) bounds the per-evaluation cost; the random
@@ -1297,7 +1290,10 @@ one entry per time point, each empty or a linear idempotent function
 handle (both properties are verified numerically at setup). They
 implement engineered subspace constraints --- decoherence-protected
 manifolds, coherence-order gating --- directly in the trajectory and its
-derivatives.
+derivatives. For \code{sphten-liouv}, \code{zeeman-liouv}, and
+\code{zeeman-wavef}, any nonempty entry rules out Newton and Goodwin.
+An all-empty schedule imposes no such restriction, and
+\code{zeeman-hilb} supports projected Hessians.
 
 \emph{Prefix and suffix} (\code{control.prefix} and
 \code{control.suffix}) are function handles with the signature
@@ -1306,9 +1302,10 @@ derivatives.
 \end{center}
 applied to the initial state before the pulse and to the target state
 before the backward propagation (coded in reverse time), used for fixed
-preparation and readout blocks around the optimised segment. They execute on the parallel workers
-against the complete control structure, so they may read any control
-field, including the free-form \code{control.parameters} stash.
+preparation and readout blocks around the optimised segment. The prefix
+receives the first drift matrix of the selected case and the suffix the
+last, including offsets. Use \code{control.parameters} for user data;
+the drift ensemble is absent and \code{control.freeze} is empty.
 
 \emph{Dead time} (\code{control.dead\_time}) evolves the target backward
 under the last drift for a fixed delay, producing pulses whose outcome
@@ -1476,11 +1473,10 @@ The rules of thumb that follow from the architecture:
   setup printout shows the achievable ceiling.
 \item More workers than cases is waste; fewer, heavier cases per worker
   amortise the fixed per-evaluation costs better than many light ones.
-\item The one-off \code{optimcon()} Constant broadcast scales with the
-  size of drifts and operators; per-evaluation traffic does not. Sweep
-  drivers that re-run \code{optimcon()} in a loop pay the broadcast each
-  time --- restructure so that composition changes are outside the hot
-  loop where possible.
+\item Each \code{optimcon()} setup distributes common operators and
+  worker-specific drift slices once. Reuse the setup for changes to
+  live fields, but repeat it when the pool or ensemble composition
+  changes.
 \item Diagnostics cost real time every evaluation: switch
   \code{control.plotting} off for production runs and use
   \code{robustness} plots only while exploring.
@@ -1626,8 +1622,9 @@ besides the absorbed options: \code{ncontrols} and \code{ndrifts}
 (counts), \code{pulse\_dur}, \code{pulse\_nsteps}, \code{pulse\_ntpts}
 (timing), \code{catalog} and
 \code{ens\_sizes} (the ensemble case catalog and dimension sizes),
-\code{invariants} (the worker-resident frozen problem,
-a \code{parallel.pool.Constant}), \code{frozen\_fields} (the names of
+\code{invariants} and \code{drift\_slices} (separate constants for the
+common problem and the assigned drifts), \code{pool\_id} (zero without
+a pool), \code{worker\_cases} (case blocks), \code{frozen\_fields} (the names of
 the worker-resident invariant fields), the line search and regularisation
 constants (\code{ls\_c1}, \code{ls\_c2}, \code{ls\_tau1},
 \code{ls\_tau2}, \code{ls\_tau3}, \code{reg\_max\_iter},
@@ -1637,7 +1634,7 @@ parsed forms of every option above. The fields named in
 \code{off\_ops}, and, when present, the trapezium commutator tables
 \code{cc\_comm} and \code{cc\_comm\_idx} and the Bloch--Siegert
 response operators \code{resp\_ops} --- are \emph{absent} from the
-returned structure: they live on the workers.
+returned control structure: they are stored in the two constants.
 
 \subsection{Public functions}
 
@@ -1666,7 +1663,7 @@ returned structure: they live on the workers.
   trajectory penalty when \code{traj\_pen} is set, but none of the
   amplitude penalties; called by the wrappers, callable directly.
 \item[\code{tgrape()}] ---
-  \code{[fid,grad]=tgrape(spin\_system,drift,controls,}
+  \code{[fid,grad]=tgrape(spin\_system,drift,controls,}\\
   \code{waveform,dt\_grid,time\_unit,rho\_init,rho\_targ)}:
   fidelity and its gradient with respect to interval durations at a
   fixed waveform.
@@ -1712,7 +1709,7 @@ feature & \code{rectangle} & \code{trapezium}\\
 \midrule
 LBFGS / RBFGS            & yes & yes\\
 Newton / Goodwin Hessians & yes & no\\
-keyholes                 & yes & no\\
+keyholes                 & yes (see below) & no\\
 waveform distortions     & LBFGS/RBFGS only & LBFGS/RBFGS only\\
 Bloch--Siegert corrections & LBFGS/RBFGS only & no\\
 stroboscopic steady state & yes (see below) & no\\
@@ -1722,6 +1719,11 @@ waveform basis            & yes & yes\\
 \bottomrule
 \end{tabular}
 \end{center}
+
+A nonempty keyhole entry excludes Newton and Goodwin in
+\code{sphten-liouv}, \code{zeeman-liouv}, and \code{zeeman-wavef},
+but not in \code{zeeman-hilb}. An all-empty schedule is unrestricted
+with respect to Hessians.
 
 Steady-state mode additionally requires \code{sphten-liouv}, a
 first-order optimiser, a traceless target, and no

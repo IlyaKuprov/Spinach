@@ -4,28 +4,43 @@
 %
 % Parameters:
 %
-%   spin_system                  - spin system returned by cce_compile
+%   spin_system                                   - spin system returned by
+%                                                   cce_compile
 %
-%   parameters.observed          - physical spin IDs defining product order
+%   parameters.observed                           - physical spin IDs in product
+%                                                   order
 %
-%   parameters.transition.alpha  - first normalised state vector in observed
-%                                  product order
+%   parameters.transition.alpha                   - normalised finite double
+%                                                   column of observed dimension
 %
-%   parameters.transition.beta   - second normalised state vector orthogonal to
-%                                  alpha
+%   parameters.transition.beta                    - normalised finite double
+%                                                   column orthogonal to alpha
 %
-%   parameters.cce.approximation - must be projected for second-order
-%                                  corrections
+%   parameters.orientation                        - Euler angle row in radians
+%                                                   for the stock backend
 %
-%   parameters.cce.second_order  - set enabled to true for second order; this
-%                                  requires gap_tolerance in rad/s and
-%                                  overlap_tolerance in [0,1]
+%   parameters.cce.backend                        - Hamiltonian backend from
+%                                                   cce_options
+%
+%   parameters.cce.bath_spins                     - physical bath spin IDs
+%
+%   parameters.cce.approximation                  - 'projected' for second order
+%
+%   parameters.cce.second_order.enabled           - logical scalar, false by
+%                                                   default in cce_options
+%
+%   parameters.cce.second_order.gap_tolerance     - positive scalar in rad/s
+%
+%   parameters.cce.second_order.overlap_tolerance - scalar in [0,1)
 %
 % Outputs:
 %
 %   manifolds - alpha and beta records with vector, projector, energy,
-%               expectations, and susceptibility, together with observed-spin
-%               operators and projection metadata
+%               expectations, and susceptibility, plus projection metadata
+%
+% Supply resolved parameters, including the enabled flag. Supply both
+% tolerances only when enabled; otherwise omit both. When disabled,
+% both susceptibilities are zero.
 %
 % Note: For bath operators B_j coupled to observed operators S_j, the
 %       virtual-level correction is sum_jk susceptibility(j,k)*B_j*B_k.

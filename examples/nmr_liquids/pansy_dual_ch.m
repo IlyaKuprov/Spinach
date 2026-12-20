@@ -1,4 +1,5 @@
-% PANSY-COSY spectra of camphor with natural content of 13C isotope. 
+% PANSY-COSY spectra of camphor. The simulation sums
+% isotopomers containing exactly one 13C with equal weights.
 % Coordinates, shieldings, and J-couplings computed with DFT.
 %
 % Calculation time: seconds

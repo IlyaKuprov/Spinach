@@ -9,11 +9,9 @@
 %
 % Outputs:
 %
-%     states - states, in the Spinach BM basis index-
-%              ing convention, that contribute to the
-%              operator in question; use lin2kq() fun-
-%              ction to convert to K,Q bosonic monomi-
-%              al indices
+%     states - zero-based indices of contributing monomials,
+%              ordered by increasing K+Q, then decreasing K;
+%              use [K,Q]=lin2kq(size(A,1),states,0)
 %
 %     coeffs - coefficients with which the BMs enter
 %              the linear combination

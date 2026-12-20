@@ -4,8 +4,8 @@
 %
 % Parameters:
 %
-%   spin_system                      - compiled spin system; sys.tols.cce_mem
-%                                      limits resident raw data plus
+%   spin_system                      - compiled spin system; its tols.cce_mem
+%                                      field (bytes) limits resident data plus
 %                                      simultaneous dense worker storage
 %
 %   clusters                         - cluster records in evaluation order

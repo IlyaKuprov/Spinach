@@ -162,9 +162,11 @@ real and complex memcheck. Windows uses bundled CUDA 13.1 and is validated
 on A800. Both platforms pass the shipped sparse-product regressions.
 The wrapper retains its compute-capability 7.5 minimum.
 Missing or unloadable binaries retain native GPU multiplication; computation
-and storage-layout errors remain errors. When MATLAB cannot use any GPU,
-`create()` reports the condition and removes optional GPU acceleration, leaving
-native CPU arithmetic. Pool startup retains MATLAB's default port settings.
+and storage-layout errors remain errors. When GPU acceleration is requested
+and `gpuDeviceCount==0`, `create()` reports the condition, removes `'gpu'`
+from `spin_system.sys.enable`, and uses CPU arithmetic. If MATLAB detects a
+device but cannot initialise it, `gpuDevice` can stop construction with an
+error rather than falling back to the CPU. Pool startup retains MATLAB's default port settings.
 
 Run `run_test('kernel/cuda_product')` from the regression suite to compare the
 gateway directly with CPU products across random real and complex matrices.

@@ -10,7 +10,7 @@ This is a simulated Mims ENDOR experiment for electron-nuclear hyperfine-coupled
 
 Required inputs:
 
-- parameters.spins: working-spin labels; the source gives {'E'} as the usual spin-1/2 electron example and {'7E'} for a non-spin-1/2 electron such as gadolinium.
+- parameters.spins: one working-spin label in a cell array, normally {'E'} for spin 1/2 or {'E8'} for spin 7/2 (Gd(III), multiplicity eight).
 - parameters.electrons: indices of electron spins in sys.isotopes; these define the electron pulse and detection operators.
 - parameters.nuclei: indices of nuclei in sys.isotopes to irradiate.
 - parameters.tau: Mims interpulse delay in seconds. The source identifies 200e-9 s (200 ns) as typical.

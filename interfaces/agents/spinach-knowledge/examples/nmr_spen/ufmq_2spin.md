@@ -11,7 +11,7 @@ This is a simulated 2Q ultrafast MaxQ NMR spectrum for two coupled protons with 
 
 ## Spatial encoding and acquisition
 
-The sample is 0.015 m long with 500 spatial points and derivative setting `parameters.deriv={'period',7}`. The diffusion coefficient is 18e-10 m^2/s. Acquisition uses the 1H channel, zero offset, 6.0e-6 s dwell, 120 points, and 50 loops. The maximum k value is calculated as points divided by sample length; acquisition-gradient duration is dwell times points, and the gradient amplitude is calculated from that k value, duration, and the 1H spin factor.
+The sample is 0.015 m long with 500 spatial points and derivative setting `parameters.deriv={'period',7}`. The diffusion coefficient is 18e-10 m^2/s. Acquisition uses the 1H channel, zero offset, 6.0e-6 s dwell, 120 points, and 50 loops. The acquisition gradient amplitude follows from the 1H gyromagnetic ratio, the 720 µs readout duration, and the full gradient excursion `k_max = npoints/dims` (8000 cycles/m). After prephasing, detection precedes each negative gradient step, so the readout contribution to k is (60 − j)/0.015 cycles/m for j = 0,…,119. The peak sampled |k| is 4000 cycles/m.
 
 The encoding uses 500 pulse points and 40 WURST cycles, with Te=0.015 s, bandwidth 15000 Hz, gradient Ge=0.023 T/m, and chirp type wurst. The source sets a 0.041 s delay and calls `imaging` with `@ufmq` to produce the simulated data.
 

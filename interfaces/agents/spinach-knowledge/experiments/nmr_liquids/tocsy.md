@@ -4,7 +4,9 @@
 
 ## Purpose and sequence
 
-Amplitude-mode homonuclear TOCSY with the source's continuous-spin-lock model. Starting from `parameters.rho0`, the routine applies a `pi/2` pulse about `Lx` on the working spin, then records F1 evolution under `L = H + 1i*R + 1i*K`. During the mixing interval, it propagates two branches with `L + 2*pi*lamp*Lx` and `L + 2*pi*lamp*Ly`; these include the full Liouvillian as well as the spin-lock term. It detects with `L+` on the same spin during F2 and returns `fid.cos` and `fid.sin`, the States-quadrature components, each with shape `npoints(2) × npoints(1)` (F2 direct-time samples in rows, F1 state-stack samples in columns).
+Amplitude-mode homonuclear TOCSY with the source's continuous-spin-lock model. Starting from `parameters.rho0`, the routine applies a `pi/2` pulse about `Lx` on the working spin, then records F1 evolution under `L = H + 1i*R + 1i*K`. During the mixing interval, it propagates two branches with `L + 2*pi*lamp*Lx` and `L + 2*pi*lamp*Ly`; these include the full Liouvillian as well as the spin-lock term. It detects with `L+` on the same spin during F2 and returns `fid.cos` and `fid.sin`, the raw x-lock and y-lock acquisitions respectively, each with shape `npoints(2) × npoints(1)` (F2 direct-time samples in rows, F1 state-stack samples in columns).
+
+Receiver selection depends on the lock angle `theta=2*pi*lamp*tmix`. For an isolated resonant spin starting from `Lz` with zero free generator, the first pulse gives `-Ly`. The x lock scales its transverse component by `cos(theta)`, whereas the y lock preserves it. The two signals are proportional to `1i*cos(theta)` and `1i`. At a quarter turn, taking the imaginary part of the first direct spectrum and the real part of the second loses both centre signals; the sucrose example uses 1000 full turns.
 
 This is not an explicit MLEV, DIPSI, WALTZ, or clean-TOCSY pulse-train simulation.
 

@@ -19,8 +19,9 @@
 %
 %    parameters.coil            detection state
 %
-%    parameters.Lx              X Zeeman operator on the
-%                               quadrupolar nucleus
+%    parameters.Lx              quadrupolar RF operator along the
+%                               applied field, e.g. cos(theta)*Lz+
+%                               sin(theta)*Lx for theta=atan(sqrt(2))
 %
 %    parameters.rf_frq          pulse frequency offset from
 %                               the overtone frequency on the 
@@ -43,13 +44,14 @@
 %
 % Outputs:
 %
-%    spectrum  - the spectrum of the system with the specified
-%                starting state detected on the specified coil
-%                state within the frequency interval requested
+%    spectrum  - spectrum detected on the specified coil within
+%                the requested frequency interval
 %
-% Note: relaxation must be present in the system dynamics, or the matrix 
-%       inversion operation in the overtone_a call would fail. The rela-
-%       xation superoperator R must *not* be thermalised.
+% Note: linear acquisition (default) detects the prepared state
+%       and requires non-thermalised relaxation for the inversion.
+%       With parameters.mode='saturated', supply thermalised R and
+%       parameters.irr_powers in Hz. The steady-state spectrum is
+%       independent of the prepared state.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -138,7 +140,7 @@ elseif (~isnumeric(parameters.sweep))||(~isreal(parameters.sweep))||...
     error('parameters.sweep vector must have two real elements.');
 end
 if ~isfield(parameters,'Lx')
-    error('quadrupolar nucleus X pulse operator must be supplied in parameters.Lx field.');
+    error('supply the quadrupolar RF operator in parameters.Lx.');
 end
 if ~isfield(parameters,'rf_frq')
     error('parameters.rf_frq field is missing.');

@@ -11,7 +11,7 @@ Protein-specific HN(CA)CO, Figure 7.41 of the second edition of *Protein NMR Spe
 ## Inputs and spin labels
 
 - `spin_system` must use the `sphten-liouv` formalism. PDB atom labels such as `CA`, `C`, and `H` identify the alpha-carbon, carbonyl-carbon, and proton sites.
-- `parameters.npoints` is a three-integer vector `[n1 n2 n3]` for `[t1 t2 t3]`; `parameters.sweep` is a three-positive-real vector `[f1 f2 f3]`.
+- `parameters.npoints` is a three-integer vector `[n1 n2 n3]` for `[t1 t2 t3]`; `parameters.sweep` is a three-positive-real vector `[f1 f2 f3]` in Hz.
 - `parameters.J_nh` is the 1H-15N coupling in Hz; `parameters.T` is the indirect 15N evolution delay in seconds; `parameters.delta2` is a coherence-transfer delay in seconds. The code requires positive values and `T > 1/J_nh`.
 - `H`, `R`, and `K` are same-size matrices supplied by the context function (Hamiltonian, relaxation, and kinetics matrices). The source header exposes no isotope-cell-array option; the channels are fixed in the sequence.
 
@@ -21,9 +21,9 @@ The code initialises positive and negative 15N states to emulate the INEPT block
 
 ## Timing and output
 
-From the supplied `J_nh`, the source calculates `tau=abs(1/(4*parameters.J_nh))` and `delta=abs(1/(2*parameters.J_nh))`; J is in Hz and the resulting times are in seconds. `T` is divided into two `T/2` intervals around the N/CA inversion block. The supplied `delta2` is used for the two coherence-transfer intervals around the CO/CA pulses.
+From the supplied `J_nh`, the source calculates `tau=abs(1/(4*parameters.J_nh))` and `delta=abs(1/(2*parameters.J_nh))`; J is in Hz and the resulting times are in seconds. `T` is divided into two `T/2` intervals around the N/CA inversion block. In each half of the sequence, two `delta2` delays flank the CO/CA inversion, giving four such delays in total.
 
-The returned structure has `fid.pos_pos`, `fid.pos_neg`, `fid.neg_pos`, and `fid.neg_neg`, the four States sign combinations across F1 and F2. Each FID is permuted to `[n3 n2 n1]`, or `[t3 t2 t1]` in acquisition order.
+The returned structure has `fid.pos_pos`, `fid.pos_neg`, `fid.neg_pos`, and `fid.neg_neg`, the four States sign combinations across F1 and F2. Each FID has size `[n1 n2 n3]` given by `parameters.npoints`, in `[t1 t2 t3]` order. Dimension 3 is the detection axis.
 
 ## References
 

@@ -26,7 +26,7 @@ The frequency, amplitude, and duration lists describe successive piecewise-const
 - `method` — `'expv'` (Krylov propagation), `'expm'` (explicit exponential propagation), or `'evolution'` (Spinach evolution function).
 - `rho` — propagated state; optional `traj` — a `1 x (nsteps+1)` cell array including the initial state; optional `P` — effective pulse propagator, available with `method='expm'` and described by the source as expensive.
 
-The source warns that the sign convention for `rf_frq_list` must agree with the offsets and rotating frames in `L0`; it notes that the wrong sign can place the pulse far from the intended location.
+A positive frequency `f` in Hz rotates the RF axis towards decreasing phase: `dphi/dt=-2*pi*f`. To match the Cartesian waveform from `chirp_pulse` at slice boundaries, use its initial phase for `rf_phi` and negate its mean frequency over each slice. Using the opposite sign can move excitation far from the intended offset.
 
 ## Implicit phase differentiation
 

@@ -20,7 +20,7 @@ The basis is `sphten-liouv` with no approximation. Relaxation combines Redfield 
 
 The callable function has no arguments. It creates the system and basis, sets `rho0` to the chemical-subsystem 19F `Lz` state, and calls `liquid(spin_system,@noesy,parameters,'nmr')`. It uses offset -49000, sweep `[8000 8000]`, `npoints=[256 256]`, zero filling `[1024 512]`, and `axis_units='ppm'`. The source does not state units for the offset or sweep assignments.
 
-Both cosine and sine signal components receive squared-cosine apodisation in both dimensions. The code Fourier-transforms the components along F2, forms the States signal as `f1_cos - 1i*f1_sin`, transforms along F1, and plots the negative real spectrum. It loads `Expression1` from `glucose_expt_a.mat`, rotates the matrix by 180 degrees, divides it by 5, and applies `keep_rank(...,50)` before comparison.
+Both cosine and sine signal components receive squared-cosine apodisation in both dimensions. Transform the two channels separately along dimension 1 (F2) with `zerofill(2)` points. Apply `fftshift` along that dimension and retain only the real part of each transform. Combine these as `f1_cos-1i*f1_sin`, then Fourier transform along dimension 2 (F1) with `zerofill(1)` points and apply `fftshift` along dimension 2. The plot shows the negative real spectrum. It loads `Expression1` from `glucose_expt_a.mat`, rotates the matrix by 180 degrees, divides it by 5, and applies `keep_rank(...,50)` before comparison.
 
 ## Output and limits
 

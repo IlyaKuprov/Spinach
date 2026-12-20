@@ -67,9 +67,10 @@
 %       1e-3; Boltzmann exponents above 700 are treated as infinite.
 %
 % Note: the trace is conserved (the unit state is a left null vector
-%       of the superoperator) because X is Hermitian; the unit state
-%       itself is not stationary, the relaxation destination is the
-%       thermal equilibrium state of H at temperature T.
+%       of the superoperator), but the unit state need not be
+%       stationary. If X is diagonal in the energy basis, all
+%       populations are conserved. Mixing between levels is
+%       required for convergence to a unique Gibbs state at temperature T.
 %
 % ilya.kuprov@weizmann.ac.il
 %

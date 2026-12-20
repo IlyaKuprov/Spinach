@@ -3,6 +3,10 @@
 % superoperator accounts for every dipolar coupling and every
 % CSA tensor in the system.
 %
+% The example prints the 20 eigenvalues of R nearest +1 s^-1.
+% For a mode with eigenvalue lambda, the decay rate is
+% -real(lambda) in s^-1 because relaxation evolves as exp(R*t).
+%
 % Calculation time: seconds
 %
 % hannah.hogben@chem.ox.ac.uk
@@ -41,8 +45,8 @@ spin_system=basis(spin_system,bas);
 % Build the relaxation superoperator
 R=relaxation(spin_system);
 
-% List twenty smallest magnitude eigenvalues
-disp('Twenty smallest relaxation rates, Hz:');
+% List the 20 relaxation generator eigenvalues nearest +1 s^-1
+disp('R eigenvalues nearest +1 s^-1:');
 disp(eigs(R-speye(size(R)),20,'SM')+1);
 
 end

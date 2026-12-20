@@ -49,9 +49,11 @@
 %
 %    spectrum - the resulting spectrum
 %
-% Notes: relaxation must be present in the system dynamics, or the 
-%        matrix inversion in overtone_a function call would fail to
-%        converge. The relaxation matrix must *not* be thermalised.
+% Note: linear acquisition (default) detects the prepared state
+%       and requires non-thermalised relaxation for the inversion.
+%       With parameters.mode='saturated', supply thermalised R and
+%       parameters.irr_powers in Hz. The steady-state spectrum is
+%       independent of the prepared state.
 %
 % ilya.kuprov@weizmann.ac.il
 %

@@ -62,8 +62,11 @@
 %       luding infinite order. See the header of rotframe.m for further
 %       information.
 %
-% State-dependent reaction records require a custom pulse sequence using
-% step/iserstep; this context accepts only static kinetics matrices.
+% This context accepts only static kinetics matrices. For Liouville
+% kinetics callbacks, use a custom sequence with step or iserstep.
+% In zeeman-hilb, even fixed exchange gives a callback returning the
+% density matrix derivative. Integrate it in a custom sequence outside
+% this context; do not pass it to step or iserstep as a generator.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -104,11 +107,11 @@ else
 
 end
 
-% Reject state-dependent chemistry before static generator assembly
+% Reject kinetics callbacks before static generator assembly
 if isa(K,'function_handle')
     error('Spinach:liquid:stateDependentKinetics',...
-          ['state-dependent reaction records are not supported by liquid; ' ...
-           'use a custom pulse sequence with step/iserstep, as in ' ...
+          ['liquid requires a static kinetics matrix. ' ...
+           'Liouville state-dependent reaction records need step/iserstep; see ' ...
            'examples/kinetics/nonlinear/bimolecular_closures.m or ' ...
            'examples/microfluidics/reacting_flow_nmr.m.']);
 end

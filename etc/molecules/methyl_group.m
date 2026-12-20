@@ -6,9 +6,10 @@
 %
 %   c_xyz   - coordinates of C, row vector, Angstrom
 %
-%   cc_th   - polar theta angle of the C-C bond, radians
+%   cc_th   - polar angle from +z of the axis pointing from
+%             the neighbouring carbon to the methyl carbon, radians
 %
-%   cc_ph   - polar phi angle of the C-C bond, radians
+%   cc_ph   - azimuth of that axis from +x towards +y, radians
 %
 %   phase   - phase of the methyl group with respect to
 %             its rotation around the C-C bond, radians
@@ -17,6 +18,10 @@
 %
 %     xyz   - a column cell array of Cartesian XYZ row
 %             vectors; carbon is the first atom
+%
+% Before orienting the axis, the C-H vectors make an angle acos(1/3)
+% with +z. Their azimuths from +x towards +y are pi-phase-2*pi*k/3
+% for k=0,1,2 in output order.
 %
 % ilya.kuprov@weizmann.ac.il
 %

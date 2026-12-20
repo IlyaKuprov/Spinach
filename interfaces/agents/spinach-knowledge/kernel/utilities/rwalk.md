@@ -17,7 +17,7 @@ It composes the corresponding rotation matrices into a trajectory and returns on
 | Name | Type | Description |
 |---|---|---|
 | `npts` | positive integer scalar | Number of points in the trajectory |
-| `tau_c` | positive real scalar | Isotropic rotational correlation time, seconds |
+| `tau_c` | positive real scalar | Rank-two isotropic rotational correlation time in seconds in the small-step limit; divide a vector correlation time by three |
 | `dt` | positive real scalar | Inter-point spacing, seconds |
 | `eulers` | `npts x 3` real array | Euler angles (radians) for each trajectory point |
 

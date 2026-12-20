@@ -8,7 +8,7 @@ Generates the pulse phases, RF nutation frequency, and segment duration(s) for a
 
 ## Element construction
 
-The rotor period is `1/mas_rate` seconds, with `mas_rate` in Hz. One R element lasts `r_element_dur=n_rotor_periods/(mas_rate*n_blocks_per_period)` seconds. For `180_pulse`, the amplitude is `pi/r_element_dur`, the duration is the full element duration, and the phase for block index `q` is `(-1)^q*pi*phase_factor/n_blocks_per_period` radians. This is the phase increment written in the cited notation as `180*nu/N = 180*phase_factor/n_blocks_per_period` degrees.
+The rotor period is `1/mas_rate` seconds, with `mas_rate` in Hz. One R element lasts `r_element_dur=n_rotor_periods/(mas_rate*n_blocks_per_period)` seconds. For both element types, number the blocks `q=0,...,N-1`, where `N=n_blocks_per_period`. The base phase is `phi=pi*phase_factor/N` radians, or `180*nu/N` degrees with `nu=phase_factor`. For `180_pulse`, the amplitude is `pi/r_element_dur`, the duration is the full element duration, and the phase is `(-1)^q*phi`.
 
 For `90270_pulse`, the amplitude is `2*pi/r_element_dur`; the two durations are `r_element_dur/4` and `3*r_element_dur/4`. Each block contributes a phase and a second phase offset by `pi`, with the first phase following the same alternating formula. The generated phase list is then transformed by the selected supercycle and the resulting list is repeated `n_cycle_repeats` times.
 

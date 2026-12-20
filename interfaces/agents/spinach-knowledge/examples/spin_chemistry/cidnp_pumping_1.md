@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Builds the relaxation-and-pumping matrix used for an active-space projection. The source header says it simulates Equation 2 of the author's paper on chemically amplified NOEs and points to [DOI 10.1016/j.jmr.2004.01.011](https://doi.org/10.1016/j.jmr.2004.01.011); this records the source's citation, not an independent verification of the paper's results. Despite its directory and filename, this function does not evolve a radical pair or calculate a recombination yield.
+Builds the relaxation-and-pumping matrix used for an active-space projection. The model relates to Equation 2 of the paper on chemically amplified NOEs ([DOI 10.1016/j.jmr.2004.01.011](https://doi.org/10.1016/j.jmr.2004.01.011)). Despite its directory and filename, this function does not evolve a radical pair or calculate a recombination yield.
 
 ## Spin system and relaxation model
 
@@ -15,4 +15,6 @@ Builds the relaxation-and-pumping matrix used for an active-space projection. Th
 
 ## Matrix output
 
-The active-space columns are `[U Hz Fz -HzFz]`. The function prints `P'*R*P`, identified in the source as Kuprov's matrix in Equation 2. There is no initial density operator, field sweep, time evolution or recombination kinetics in this script; describing it as a radical-pair reaction model would go beyond the code.
+The printed matrix is the generator `G=P'*R*P` in the normalised basis `P=[U Hz Fz -HzFz]`. Equation 2 uses positive `2HzFz` and an overall minus sign before the rate matrix. In matching units the corresponding rate block is `-D*G(2:4,2:4)*D` with `D=diag([1 1 -1])`.
+
+For unit identity coefficient, `G(2:4,1)` is the affine source, including both IME thermalisation and pumping. Shifting the spin coordinates to deviations from the unpumped equilibrium `x_eq` adds `G(2:4,2:4)*x_eq` to that source before the product sign change, cancelling the equilibrium contribution. There is no initial density operator, field sweep, time evolution or recombination kinetics in this script; describing it as a radical-pair reaction model would go beyond the code.

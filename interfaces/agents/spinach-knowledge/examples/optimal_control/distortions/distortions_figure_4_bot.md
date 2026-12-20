@@ -12,7 +12,7 @@ Reconstructs the amplifier-saturation robustness calculation for the bottom pane
 
 ## Spin system and pulse design
 
-The model contains 100 non-interacting 13C spins at evenly spaced offsets from −100 to +100 ppm in a 28.18 T field. It uses Spinach's sphten-liouv formalism with IK-2 and projection level 1. The three normalised starting operators Sx, Sy and Sz target −Sz, Sy and Sx. Lx and Ly are the two quadrature controls on the 13C channel, with a common drift Hamiltonian.
+The model contains 100 non-interacting 13C spins at evenly spaced offsets from −100 to +100 ppm in a 28.18 T field. It uses Spinach's sphten-liouv formalism with IK-2 and proximity tracing depth 1 (`bas.prox_level={1}`). The three normalised starting operators Sx, Sy and Sz target −Sz, Sy and Sx. Lx and Ly are the two quadrature controls on the 13C channel, with a common drift Hamiltonian.
 
 The waveform has 125 piecewise-constant 1 μs intervals. Its last five slices are frozen as dead time; those guess samples are set to 1e−3. Nominal power levels are 50–70 kHz nutation frequency per channel (represented internally as angular frequency, 2π times Hz). The starting XY profile is read from guess.mat. optimcon, fmaxnewton and grape_xy run LBFGS-GRAPE with NS and SNS penalties weighted 0.01 and 0.10, up to 50 iterations.
 

@@ -78,7 +78,7 @@
     <xs:complexType name="rotation">
         <xs:choice minOccurs="1" maxOccurs="1">
 
-            <!-- Euler angle convention used by Spinach -->
+            <!-- Euler angles alpha, beta, gamma: radians in x2spinach, degrees in the GUI -->
             <xs:element name="euler_angles">
                 <xs:complexType>
                     <xs:attribute name="alpha" type="finite_double" use="required" />
@@ -87,7 +87,7 @@
                 </xs:complexType>
             </xs:element>
 
-            <!-- Angle-axis rotation specification -->
+            <!-- Angle-axis rotation: x2spinach reads phi in radians; the GUI reads angle element text in degrees -->
             <xs:element name="angle_axis">
                 <xs:complexType>
                     <xs:sequence>

@@ -27,7 +27,7 @@ In each selector, the token before `(x)` describes the first pair `spins(1:2)`; 
 | `T0` | `T0(x)S` | `T0(x)TU` | `T0(x)T0` | `T0(x)TD` |
 | `TD` | `TD(x)S` | `TD(x)TU` | `TD(x)T0` | `TD(x)TD` |
 
-The selector is ordered: reversing the two pair states requires using the correspondingly reversed selector and pair ordering.
+To exchange the states of the physical pairs, reverse the selector tokens or swap the two spin-index blocks, but not both.
 
 ## Construction and output
 

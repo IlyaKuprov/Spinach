@@ -2,8 +2,8 @@
 % ce. This function shows how soft pulses affect the magnetisati-
 % on of the sample. It is a hypothetical experiment where a soft
 % pulse specified by the user is performed, immediately followed
-% by an ideal pi/2 pulse on all spins followed by infinite-band-
-% width time-domain detection. Syntax:
+% by an ideal pi/2 rotation about y on parameters.spins{1} and
+% infinite-bandwidth time-domain detection. Syntax:
 %
 %      fids=deer_3p_soft_hole(spin_system,parameters,H,R,K)
 %
@@ -38,6 +38,11 @@
 %      parameters.rho0       - initial state
 %
 %      parameters.coil       - detection state
+%
+%      parameters.decouple   - cell array of isotope labels in
+%                              the system, {} for none (default
+%                              in powder); non-empty lists
+%                              require sphten-liouv
 %
 %      parameters.method     - soft puse propagation method,
 %                              'expv' for Krylov propagation,

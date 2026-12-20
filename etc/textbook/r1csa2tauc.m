@@ -5,18 +5,24 @@
 %
 % Parameters:
 %
-%    R1      - longitudinal relaxation rate, Hz
+%    R1      - rank-two longitudinal CSA rate in inverse seconds
+%              at the bare Zeeman frequency abs(B0*spin(isotope))
 %
-%    del_sq  - second rank invariant of the CSA,
-%              see blinv.m function
-%             
-%    B0      - magnetic field, Tesla
+%    del_sq  - dimensionless squared rank-two invariant, second
+%              output of blinv(1e-6*Z_ppm) for a CSA tensor in ppm
+%
+%    B0      - magnetic field in tesla; the bare Zeeman
+%              frequency must be nonzero
 %
 %    isotope - isotope specification string, e.g. '1H'
 %
 % Outputs:
 %
-%    tauc    - rotational correlation time, seconds
+%    tauc    - two correlation times in ascending order, seconds
+%              (coincident at the maximum rate)
+%
+% Unlike rlx_csa, this inversion excludes the rank-one contribution
+% and the isotropic shift of the Zeeman frequency.
 %
 % ilya.kuprov@weizmann.ac.il
 %

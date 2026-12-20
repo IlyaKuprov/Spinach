@@ -81,9 +81,9 @@ parameters.diff=0;
 % Run the simulation
 mri=imaging(spin_system,@cpmg_dec,parameters);
 
-% Plotting
+% Plot FOV2 (columns) along X and FOV1 (rows) along Y
 kfigure(); surf(abs(mri)); set(gca,'XDir','reverse');
-kxlabel('FOV1, px'); kylabel('FOV2, px'); kgrid;
+kxlabel('FOV2, px'); kylabel('FOV1, px'); kgrid;
 ktitle('Bright fat effect under CPMG echo train');
 
 end

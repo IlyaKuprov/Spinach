@@ -20,8 +20,8 @@
 %    parameters.rf_frq          RF irradiation frequency, Hz
 %
 %    parameters.rf_pwr          the multiplier (rad/s) in front 
-%                               of [Lx*cos(ωt)+Ly*sin(ωt)] in the
-%                               RF Hamiltonian
+%                               of [Lx*cos(ωt)-Ly*sin(ωt)] in the
+%                               RF Hamiltonian, ω=2*pi*rf_frq
 %
 %    parameters.rf_dur          pulse duration, seconds
 %

@@ -1,6 +1,6 @@
-% Overtone detection 14N powder NMR spectrum of glycine, computed using
-% Fokker-Planck formalism. Glycine quadrupolar tensor data comes from
-% the paper by O'Dell and Ratcliffe:
+% Static 14N overtone powder spectrum of glycine with average-Hamiltonian
+% excitation and frequency-domain detection.
+% Glycine quadrupolar tensor data come from O'Dell and Ratcliffe:
 %
 %            http://dx.doi.org/10.1016/j.cplett.2011.08.030
 %

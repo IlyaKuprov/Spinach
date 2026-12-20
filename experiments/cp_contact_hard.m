@@ -1,7 +1,6 @@
 % Cross-polarisation experiment in the rotating frame. Applies an
-% ideal pi/2 pulse using the specified operators, then evolves the
-% system with the specified spin-lock terms added to the Liovilli-
-% an. The contact curve is returned. Syntax:
+% ideal hard pulse, then evolves the system with the specified
+% spin-lock terms added to the Liouvillian. Syntax:
 %
 %   contact_curve=cp_contact_hard(spin_system,parameters,H,R,K)
 %
@@ -17,9 +16,9 @@
 %                             on each channel
 %
 %     parameters.exc_opers  - a cell array of spin operators
-%                             for the ideal pi/2 excitation 
-%                             pulse (same flip angle on all
-%                             channels)
+%                             whose sum is multiplied by pi/2
+%                             for excitation; the flip angles
+%                             depend on the operators
 %
 %     parameters.time_steps - a vector of time slice durati-
 %                             ons, seconds
@@ -37,7 +36,9 @@
 % Output:
 %
 %     contact_curve - contact curve detected on the coil
-%                     state specified in parameters.coil
+%                     state specified in parameters.coil,
+%                     sampled just after excitation at zero
+%                     contact time and after each slice
 %
 % marina.carravetta@soton.ac.uk
 % p.t.williamson@soton.ac.uk
@@ -61,7 +62,7 @@ for n=2:numel(parameters.exc_opers)
 end
 exc_oper=kron(speye(parameters.spc_dim),exc_oper);
 
-% Apply a perfect hard pi/2 excitation pulse
+% Apply the hard pulse with the summed excitation generator
 rho=step(spin_system,exc_oper,parameters.rho0,pi/2);
 
 % Preallocate contact curves

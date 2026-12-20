@@ -7,12 +7,12 @@
 %
 % Parameters:
 %
-%     Hz  -  field-dependent part of the laboratory frame Hamil-
-%            tonian operator (Hilbert space) or commutation supe-
+%     Hz  -  pre-oriented field-dependent laboratory frame
+%            Hamiltonian operator (Hilbert space) or commutation supe-
 %            roperator (Liouville space), normalised to 1 Tesla
 %
-%     Hc  -  field-independent part of the laboratory frame Hamil-
-%            tonian operator (Hilbert space) or commutation supe-
+%     Hc  -  pre-oriented field-independent laboratory frame
+%            Hamiltonian operator (Hilbert space) or commutation supe-
 %            roperator (Liouville space), containing couplings and
 %            offsets
 %
@@ -24,8 +24,14 @@
 %
 %     parameters.mw_freq  -  microwave frequency, Hz
 %
-%     parameters.orientation - three Euler angles in radians
-%                              specifying the system orientation
+%     parameters.orientation - [alpha beta gamma] in radians, required
+%                              only by the rho0 callback; these angles
+%                              do not rotate the input matrices
+%
+%     parameters.rho0     -  optional Hilbert-space density matrix or
+%                            function f(B,alpha,beta,gamma) returning
+%                            one, with B in Tesla. The default is
+%                            thermal equilibrium for Hc+B*Hz.
 %
 %     parameters.tm_tol   -  relative transition moment 
 %                            tolerance
@@ -50,7 +56,8 @@
 %
 %     tran.tw     -  vector of transition FWHMs in Tesla
 %
-%     tran.pd     -  vector of energy level population differences
+%     tran.pd     -  population differences in Hilbert space; a vector
+%                    of ones in Liouville space, not populations
 %
 %     tran.ti     -  transition identity array, one row per transition
 %

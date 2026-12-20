@@ -12,12 +12,18 @@
 %    H,R,K       - angular-frequency generators in the retained basis;
 %                  L=H+1i*R+1i*K for conventional matrix generators
 %
-% parameters.times gives elapsed times in seconds. rho0 and coil are explicit
-% observed-spin matrices, or transition selects preparation and detection.
-% preparation may contain state and detector descriptors. normalized defaults
-% to true for signals. output is signal, observable, or density; density output
-% is the column-vectorised observed density, one row per elapsed time.
-% Optional aux retains coherent spectral residuals and absolute error bounds.
+% parameters.times gives elapsed times in seconds. The transition supplies
+% the default preparation and receiver. Set parameters.rho0 for an explicit
+% observed density and parameters.coil for explicit readout via clexpn.
+% Direct retained-cluster calls also accept separate descriptors:
+% parameters.preparation (states, spins) and parameters.detection
+% (operators, spins). A detector inside preparation is ignored.
+% normalized defaults to true for signals. output is signal, observable,
+% or density; density output is the column-vectorised observed density,
+% one row per elapsed time.
+% For projected FIDs with default transition detection, aux reports
+% spectral residuals for coherent Hilbert propagation and a floating-point
+% error estimate for zeeman-liouv propagation, even without jumps.
 % This experiment has no controls. Use finite_drive for finite pulses,
 % refocusing_train for ideal trains, or hahn_echo for a Hahn experiment.
 % Caller-supplied sequence fields are rejected even when empty.

@@ -6,11 +6,13 @@
 
 ## Purpose and component order
 
-Convert coefficients of the irreducible spherical tensor operators returned by `irr_sph_ten.m` into a `3x3` Cartesian interaction tensor, using the convention matched to Equation (18) of Len Mueller’s paper. Supply components in this exact order:
+Convert spatial spherical components into a `3x3` Cartesian interaction tensor, using the convention matched to Equation (18) of Len Mueller’s paper. Supply components in decreasing q order within each rank:
 
-- `rank0`: `T(0,0)`
-- `rank1`: `T(1,1)`, `T(1,0)`, `T(1,-1)`
-- `rank2`: `T(2,2)`, `T(2,1)`, `T(2,0)`, `T(2,-1)`, `T(2,-2)`
+- `rank0`: isotropic component (q = 0)
+- `rank1`: antisymmetric part (q = 1, 0, −1)
+- `rank2`: symmetric traceless part (q = 2, 1, 0, −1, −2)
+
+For a symmetric traceless single-spin quadratic interaction, the rank-2 components directly multiply the corresponding operators from [irr_sph_ten.m](../../operators/irr_sph_ten.md). This identification does not generally hold for ranks 0 and 1.
 
 ## Inputs and checks
 

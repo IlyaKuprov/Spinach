@@ -20,4 +20,6 @@ If neither Zeeman nor susceptibility input is present, introducing a generated Z
 
 Tensor-free appended electrons also retain the standalone magnet-frequency and unit dipolar-scaling defaults when an existing Zeeman or susceptibility declaration disables create's global fallback. Only the new electron slots receive the free-electron g tensor; existing empty, scalar, eigenvalue/Euler, and matrix declarations remain unchanged, and explicitly supplied zero bath tensors remain zero.
 
+Existing `inter.r1_rates` and `inter.r2_rates` are unchanged. Before calling `create`, append one entry to each rate table per retained spin in `bath.spins` order. Supply zero explicitly for a vanishing rate.
+
 When `inter.giant` is supplied, its native `coeff` and `euler` tables gain one empty entry per appended physical spin. Existing site entries are unchanged; `create` still rotates the supplied coefficients and converts Hz to rad/s. An absent giant-spin declaration remains absent.

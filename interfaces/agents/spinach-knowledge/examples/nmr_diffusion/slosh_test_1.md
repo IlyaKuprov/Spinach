@@ -14,6 +14,6 @@ The call to `oscillator` builds the Hamiltonian and coordinate grid from a force
 
 ## Propagation and plot
 
-A fixed propagator is formed as `expm(full(-1i*H*0.001))` and applied successively for 1000 iterations. At each iteration the red curve is `abs(psi)+xgrid.^2`; the blue curve is the `xgrid.^2` reference. The axes are set to [−1, 1] m horizontally and [0, 1.5] vertically, with labels “particle coordinate, m” and “probability density, a.u.” The plotted red quantity is the source's amplitude magnitude plus the reference curve, not a separately computed squared-modulus probability density.
+A fixed propagator is formed as `expm(full(-1i*H*0.001))` and applied successively for 1000 iterations. At each iteration the red curve is `abs(psi)+xgrid.^2`; the blue curve is the `xgrid.^2` reference. The axes are set to [−1, 1] m horizontally and [0, 1.5] vertically, with labels “particle coordinate, m” and “wavefunction magnitude above blue curve, a.u.” The red curve’s height above the blue parabola is the wavefunction magnitude `abs(psi)`, not the probability density `abs(psi).^2`.
 
 The output is an on-screen animation only. The script gives no saved trajectory, normalisation check, or quantitative comparison with an analytic oscillator solution.

@@ -12,11 +12,11 @@ L-curve analysis function that locates the optimal regularisation parameter at t
 - Input consistency is enforced by an internal `grumble` subfunction: `lam`, `err` and `reg` must be row vectors of positive, real, finite numbers of equal length, with at least six elements; `lam` must be in ascending order; `mode` must be `'log'` or `'linear'`.
 - If `err` does not increase or `reg` does not decrease with `lam`, a warning is issued ("err should increase and reg should decrease with lam, inspect the sweep.") but execution continues.
 - All three vectors are converted to base-10 logarithms and resampled onto 1000 points over the sampled interval using quartic (order-five) splines (`spapi` with `optknt(...,5)` knots), then converted back to linear coordinates.
-- A two-panel figure is produced: the L-curve (`err` versus `reg`) on the left and the curvature versus `lam` on the right, both with log-scaled axes; the located optimum is marked with a red circle on both panels.
+- A two-panel figure is produced: the L-curve (`err` versus `reg`) on the left and the curvature versus `lam` on the right, with a logarithmic lam axis on the right. An accepted optimum is marked with a red circle on both panels.
 - Derivatives are computed with `fdvec` using 5-point stencils, either in logarithmic coordinates (`'log'` mode) or linear coordinates (`'linear'` mode); any other mode string raises an error.
 - The signed curvature is computed as `kappa=(xp.*ypp-yp.*xpp)./((xp.^2+yp.^2).^(3/2))`.
 - The maximum curvature is searched only away from the stencil ends, with a margin of `ceil(numel(kappa)/40)` points excluded at each end.
-- If the curvature maximum falls within `2*margin` points of either end, the function errors out with "L-curve corner is outside the regularisation parameter range, widen it." rather than returning an endpoint.
+- The search covers indices 26–975, but the range check accepts only 51–949. Even a bracketed interior maximum can trigger the range error.
 - Notes from the header: the corner is the point of greatest curvature, which for a smooth asymmetric bend is not the intersection of the asymptotes; the criterion locates the regularisation parameter to within a factor of a few and is not convergent in the zero noise limit; the answer should be treated as an order of magnitude estimate and the plotted curve inspected.
 - The function requires the Curve Fitting Toolbox.
 

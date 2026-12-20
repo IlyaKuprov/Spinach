@@ -10,7 +10,7 @@ Calculates steady-state proton signal versus XiX contact time with both electron
 
 ## Model and settings
 
-The function builds an electron–`1H` Q-band pair at `sys.magnet=1.2142` (1.2142 T), with electron Zeeman principal values `[2.00319 2.00319 2.00258]` and proton shift `[0 0 5]` (the source calls this a ppm guess). The Euler-angle triplets are `[0 10 0]` degrees, converted to radians. Spin temperature is 80 K. The basis is `sphten-liouv` with no approximation, propagator chop tolerance `1e-12`, and hygiene disabled.
+The function builds an electron–`1H` Q-band pair at `sys.magnet=1.2142` (1.2142 T), with electron Zeeman principal values `[2.00319 2.00319 2.00258]` and proton shift `[0 0 5]` (the source calls this a ppm guess). The electron and proton Euler angles are `[0 10 0]` and `[0 0 10]` degrees, respectively, converted to radians. The proton shift axis remains parallel to the electron–proton vector. Spin temperature is 80 K. The basis is `sphten-liouv` with no approximation, propagator chop tolerance `1e-12`, and hygiene disabled.
 
 The distance quadrature is `gaussleg(3.5,20,3)` (Å); the B1 quadrature is `gaussleg(10e6,20e6,5)` (Hz). For each distance node, the electron and proton coordinates are reset to `[0 0 0]` and `[0 0 r]`. Relaxation is `t1_t2`, diagonal-only, with `dibari` equilibrium; electron R1/R2 are 1000/200000 and proton R2 is 50000. Proton R1 is a distance- and orientation-dependent function handle calling `r1n_dnp(sys.magnet,inter.temperature,2.00230,1e-3,52,r(n),bet)`. Rate-value units are not annotated in the source.
 

@@ -17,6 +17,10 @@
 %
 %   sys, inter     - Spinach spin system input structures
 %
+% Supply Euler angles (alpha, beta, gamma) and the angle-axis
+% rotation (phi attribute of angle) in radians. The SpinXML GUI
+% reads degrees and uses the angle element value rather than phi.
+%
 % WARNING: this function assumes that the SpinXML file has passed
 %          the validation against the schema, which may be obtain-
 %          ed from http://spindynamics.org/SpinXML.php

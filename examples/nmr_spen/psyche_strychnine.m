@@ -40,11 +40,11 @@ parameters.spins={'1H'};
 parameters.axis_units='Hz';
 parameters.g_amp=0.015;  % T/m
 
-% Saltire chirp parameters
-parameters.beta=20;             % flip angle of the saltire chirp (degrees)
-parameters.duration=0.015;      % pulse width of saltire chirp (s)
-parameters.bandwidth=10000;     % sweep width of saltire chirp (Hz)
-parameters.pulsenpoints=1000;   % number of points in the saltire chirp
+% Two successive 15 ms smoothed chirps with opposite sweep directions
+parameters.beta=20;             % flip angle per chirp (degrees)
+parameters.duration=0.015;      % duration per chirp (s)
+parameters.bandwidth=10000;     % sweep width per chirp (Hz)
+parameters.pulsenpoints=1000;   % points per chirp
 parameters.smfactor=20;         % smoothing factor
 parameters.chirptype='smoothed'; 
 

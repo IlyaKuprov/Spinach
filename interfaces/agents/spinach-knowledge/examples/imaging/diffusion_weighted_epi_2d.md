@@ -8,7 +8,7 @@ Simulates a 2D Stejskal-Tanner spin-echo echo-planar diffusion-weighted acquisit
 
 ## Spin and image model
 
-A single 1H spin at `sys.magnet=5.9` and zero scalar Zeeman shift is combined with the `brain-medres` phantom. The example takes slice 50 of the returned R1, R2, and proton-density volumes. R1/R2 superoperators are built with `rlx_t1_t2`; relaxation is set to the diagonal representation, zero equilibrium, and rates of 1.0 for both R1 and R2 (the source gives no units for those values). Initial state is `Lz`, receiver state is `L+`, and the coil profile is uniform. The spatial diffusion tensor is constant and isotropic: `dxx=dyy=1e-4`, with zero off-diagonal components. The image size is [101 105]; grid dimensions and point counts come from the selected phantom slice, with third-order periodic derivatives.
+A single 1H spin at `sys.magnet=5.9` and zero scalar Zeeman shift is combined with the `brain-medres` phantom. The example takes slice 50 of the returned R1, R2, and proton-density volumes. R1/R2 superoperators are built with `rlx_t1_t2`; relaxation is set to the diagonal representation, zero equilibrium, and rates of 1.0 for both R1 and R2 (the source gives no units for those values). Initial state is `Lz`, receiver state is `L+`, and the coil profile is uniform. The spatial diffusion tensor is constant and isotropic: `dxx=dyy=1e-4`, with zero off-diagonal components. The image size is [101 105]; grid dimensions and point counts come from the selected phantom slice, with three-point centred finite differences with periodic boundaries.
 
 ## Encoding and output
 

@@ -12,11 +12,14 @@
 %
 % parameters.npts           number of grid points
 %
-% parameters.npoints        number of acquired points for each
-%                           gradient readout
+% parameters.npoints        number of samples on each -Ga lobe
 %
-% parameters.nloops         number of loop, where each loop consists of
-%                           a positive and a negative readout
+% parameters.nloops         number of +Ga/-Ga gradient pairs
+%
+% parameters.delay          scalar interpulse delay in seconds on
+%                           each side of the 180 degree pulse
+%
+% parameters.mqorder        integer multiple-quantum coherence order
 %
 % parameters.offset         offset, Hz
 %
@@ -38,7 +41,9 @@
 %
 % Outputs:
 %
-%  fid -  free induction decay of the ultrafast NMR spectrum.
+%  fid - npoints-by-nloops free induction decay, one column per
+%        gradient pair. The +Ga lobe is not sampled; the first
+%        row is recorded at the start of the -Ga lobe.
 %
 % mariagrazia.concilio@sjtu.edu.cn
 % jean-nicolas.dumez@univ-nantes.fr

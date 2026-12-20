@@ -1,4 +1,4 @@
-% Z magnetisation of the sample as a function of magnetic field in a
+% Total z magnetic moment of the spin system as a function of field in a
 % finite-speed magnetic field sweep experiment. Syntax:
 %
 %     [fields,z_magn]=fieldscan_magn(spin_system,parameters)
@@ -25,7 +25,7 @@
 %
 %   fields - magnetic fields in Tesla at each point in time
 %
-%   z_magn - total sample magnetisation at each point in time
+%   z_magn - total z magnetic moment in Bohr magnetons at each field
 %
 % Note: this function requires Hilbert space formalism.
 %

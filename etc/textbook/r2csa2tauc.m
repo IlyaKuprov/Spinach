@@ -1,22 +1,28 @@
 % Estimates the rotational correlation time from the transverse
 % CSA relaxation rate. Syntax:
 %
-%             tauc=r2csa2tauc(R1,del_sq,B0,isotope)
+%             tauc=r2csa2tauc(R2,del_sq,B0,isotope)
 %
 % Parameters:
 %
-%    R2      - transverse relaxation rate, Hz
+%    R2      - rank-two transverse CSA rate in inverse seconds
+%              at the bare Zeeman frequency abs(B0*spin(isotope))
 %
-%    del_sq  - second rank invariant of the CSA,
-%              see blinv.m function
-%             
-%    B0      - magnetic field, Tesla
+%    del_sq  - dimensionless squared rank-two invariant, second
+%              output of blinv(1e-6*Z_ppm) for a CSA tensor in ppm
+%
+%    B0      - magnetic field in tesla; the bare Zeeman
+%              frequency must be nonzero
 %
 %    isotope - isotope specification string, e.g. '1H'
 %
 % Outputs:
 %
-%    tauc    - rotational correlation time, seconds
+%    tauc    - three algebraic roots in seconds, including complex
+%              roots; select the physical solution separately
+%
+% Unlike rlx_csa, this inversion excludes the rank-one contribution
+% and the isotropic shift of the Zeeman frequency.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -68,7 +74,7 @@ end
 function grumble(R2,del_sq,B0,isotope)
 if (~isnumeric(R2))||(~isreal(R2))||...
    (~isscalar(R2))||(R2<=0)
-    error('R1 must be a positive real number.');
+    error('R2 must be a positive real number.');
 end
 if (~isnumeric(del_sq))||(~isreal(del_sq))||...
    (~isscalar(del_sq))||(del_sq<=0)

@@ -7,7 +7,7 @@
 
 Computes a DNP contact-time observable for the pulsed solid effect or NOVEL. The supplied context matrices are combined as `L=H+1i*R+1i*K`; `K` is the kinetics superoperator, so it is not an MRI readout or a substitute for the spin Hamiltonian. The source builds electron-spin operators from the electron raising operator.
 
-Both branches use a microwave spin-lock contact period along (-Y). With `parameters.flippulse=0`, propagation starts directly from `parameters.rho0` (the no-prepulse solid-effect branch). With `parameters.flippulse=1`, an electron (X)-axis 90-degree pulse is first applied for `parameters.pulse_dur`, then the (-Y) contact period is sampled (NOVEL). The microwave amplitude is given in Hz and multiplied by `2*pi` in the generator.
+Both branches use a microwave spin-lock contact period along (-Y). With `parameters.flippulse=0`, propagation starts directly from `parameters.rho0` (the no-prepulse solid-effect branch). With `parameters.flippulse=1`, a nominal 90-degree electron (X)-axis pulse is first applied for `parameters.pulse_dur`, then the (-Y) contact period is sampled (NOVEL). The microwave amplitude is given in Hz and multiplied by `2*pi` in the generator.
 
 ## Inputs and units
 
@@ -17,7 +17,7 @@ Both branches use a microwave spin-lock contact period along (-Y). With `paramet
 
 `contact_curve` is the single-coil observable trace from the `evolution(...,'observable')` path: the initial value followed by the values at each of `nsteps` time steps. It is an observable curve, not a polarisation measurement, FID, image, or k-space array. This function has no gradient or spatial-encoding input.
 
-Source-defined numeric choices include the 0/1 pulse switch and the 90-degree preparation followed by a 270-degree ((-Y)) spin-lock axis. The source and baseline page do not give an example parameter set or a computed numeric result.
+The switch does not set the flip angle. For positive amplitude on resonance, use `pulse_dur=1/(4*irr_powers)` for a nominal quarter turn. The drift, relaxation, and kinetics remain active during the pulse. The spin-lock phase is 270 degrees (-Y). The source and baseline page do not give an example parameter set or a computed numeric result.
 
 ## References
 

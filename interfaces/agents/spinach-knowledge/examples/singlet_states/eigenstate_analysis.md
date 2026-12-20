@@ -12,7 +12,7 @@ The source obtains a fitted `1H/13C` system from `allyl_pyruvate({'1H','13C'})`,
 
 ## Stationary-state projections
 
-For the singlet operator, the code reports its norm, applies `remncomm` using the Hamiltonian eigenvectors and eigenvalues to retain the commuting component, removes the identity component with `remtrace`, and reports that norm. It then removes the normalised `Lz–Lz` component on spins 3 and 4 and reports the remaining norm. These are reported projections; the source contains no printed numerical results here.
+For the singlet operator, the code reports its norm, applies `remncomm` using the Hamiltonian eigenvectors and eigenvalues to retain the commuting component, removes the identity component with `remtrace`, and reports the spectral norm of the traceless commuting component. In both passes the identity commutes with the Hamiltonian but is excluded from this second norm. It then removes the normalised `Lz–Lz` component on spins 3 and 4 and reports the remaining norm. These are reported projections; the source contains no printed numerical results here.
 
 The second pass sets the proton offset parameter to `2850` (the source does not state its unit) and adds the documented `1 kHz` proton spin-lock term, `2*pi*1000*Lx`, before repeating the projections. No gradients, relaxation, storage interval, or time evolution are specified.
 

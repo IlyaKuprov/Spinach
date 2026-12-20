@@ -13,12 +13,19 @@
 %
 %     parameters.npoints            [F1 F2] numbers of points
 %
-%     parameters.spins              {F1 F2} nuclei (e.g. '13C','1H')
+%     parameters.spins              distinct isotope channels {F1 F2},
+%                                   e.g. {'13C','1H'}
 %
 %     parameters.decouple_f2        [optional] nuclei to decouple
 %                                   in F2, e.g. {'15N','13C'}
 %
 %     parameters.J                  working scalar coupling, Hz
+%
+%     parameters.rho0               optional initial state column,
+%                                   default Lz on F2
+%
+%     parameters.coil               optional detection state column,
+%                                   default L+ on F2
 %
 %     H  - Hamiltonian matrix, received from context function
 %
@@ -28,8 +35,12 @@
 %
 % Outputs:
 %
-%     fid.pos,fid.neg -  two components of the States quadrature 
-%                        signal.
+%     fid.pos,fid.neg - States quadrature components, each with
+%                       parameters.npoints(2) rows (F2) and
+%                       parameters.npoints(1) columns (F1)
+%
+% Each pulse acts on all spins of its isotope channel. The constant
+% time is CT=(parameters.npoints(1)-1)/parameters.sweep(1) seconds.
 %
 % Note: natural abundance simulations should make use of the isotope
 %       dilution functionality. See dilute.m function.
@@ -73,7 +84,7 @@ Cx=operator(spin_system,'Lx',parameters.spins{1});
 Hx=operator(spin_system,'Lx',parameters.spins{2});
 Hy=operator(spin_system,'Ly',parameters.spins{2});
 
-% Pulse on I spin (1H)
+% Excitation on F2
 rho=step(spin_system,Hx,parameters.rho0,pi/2);
 
 % tau evolution
@@ -85,10 +96,10 @@ rho=step(spin_system,Hx+Cx,rho,pi);
 % tau evolution
 rho=evolution(spin_system,L,[],rho,tau,1,'final');
 
-% Y pulse on I spin 
+% Y pulse on F2
 rho=step(spin_system,Hy,rho,pi/2);
 
-% Pulse on S spin (13C) with coherence selection
+% Phase selection on F1
 rho=step(spin_system,Cx,rho,pi/2)-step(spin_system,Cx,rho,-pi/2);
 
 % Preallocate rho stack
@@ -104,13 +115,13 @@ for n=1:parameters.npoints(1)
     % Run the delay
     rho_current=evolution(spin_system,L,[],rho,(CT-t1_grid(n))/2,1,'final');
     
-    % Run the pulse on the S spin
+    % Invert the F1 channel
     rho_current=step(spin_system,Cx,rho_current,pi);
     
     % Run the delay
     rho_current=evolution(spin_system,L,[],rho_current,CT/2,1,'final');
     
-    % Run the pulse on the I spin
+    % Invert the F2 channel
     rho_current=step(spin_system,Hx,rho_current,pi);
     
     % Run the delay
@@ -121,13 +132,13 @@ for n=1:parameters.npoints(1)
     
 end
 
-% Coherence selection - SQC on 13C is transferred to 1H in remaining steps
+% Select F1 single-quantum coherence for transfer to F2
 rho_stack_pos=coherence(spin_system,rho_stack,{{parameters.spins{2}, 0},...
                                                {parameters.spins{1},+1}});
 rho_stack_neg=coherence(spin_system,rho_stack,{{parameters.spins{2}, 0},...
                                                {parameters.spins{1},-1}});
 
-% Pulses on both spins
+% Pulses on both channels
 rho_stack_pos=step(spin_system,Cx+Hx,rho_stack_pos,pi/2);
 rho_stack_neg=step(spin_system,Cx+Hx,rho_stack_neg,pi/2);
 
@@ -135,7 +146,7 @@ rho_stack_neg=step(spin_system,Cx+Hx,rho_stack_neg,pi/2);
 rho_stack_pos=evolution(spin_system,L,[],rho_stack_pos,tau,1,'final');
 rho_stack_neg=evolution(spin_system,L,[],rho_stack_neg,tau,1,'final');
 
-% Inversion pulses on both spins
+% Inversion pulses on both channels
 rho_stack_pos=step(spin_system,Cx+Hx,rho_stack_pos,pi);
 rho_stack_neg=step(spin_system,Cx+Hx,rho_stack_neg,pi);
 
@@ -147,7 +158,7 @@ rho_stack_neg=evolution(spin_system,L,[],rho_stack_neg,tau,1,'final');
 [L,rho_stack_pos]=decouple(spin_system,L,rho_stack_pos,parameters.decouple_f2);
 [L,rho_stack_neg]=decouple(spin_system,L,rho_stack_neg,parameters.decouple_f2);
 
-% Detection on I spin
+% Acquire the F2 signal
 fid.pos=evolution(spin_system,L,parameters.coil,rho_stack_pos,...
                   timestep(2),parameters.npoints(2)-1,'observable');
 fid.neg=evolution(spin_system,L,parameters.coil,rho_stack_neg,...

@@ -8,6 +8,8 @@
 
 There is no spatial-motion axis in this context: `parameters.spc_dim=1`, and `parameters.spn_dim=size(I,1)` for the Hamiltonian object `I` constructed in the selected spin basis. An orientation grid loaded from `parameters.grid` supplies `alphas`, `betas`, `gammas`, and `weights`. The three Euler angles rotate anisotropic spin-system contributions for each powder point; a function-handle initial state receives the angles in the ZYZ active convention. When `parameters.sum_up` is true, the outputs are summed with the grid weights; otherwise `answer` is a cell array with one pulse-sequence result per orientation. `sph_grid` returns the grid angles and weights.
 
+The equal weights of `icos_2ang_10242pts`, `icos_2ang_40962pts`, and `icos_2ang_163842pts` give spherical averages of 0.05642028, 0.05642225, and 0.05642277 for `P2(cos(beta))^3`, where `P2(x)=(3*x^2-1)/2`. All three are about 1.26% below the exact mean `2/35`. Check against an independent quadrature rather than relying on agreement between these refinements.
+
 ## Parameters and assumptions
 
 - `parameters.grid` is required and names a spherical grid file in `kernel/grids`.
@@ -23,7 +25,7 @@ There is no spatial-motion axis in this context: `parameters.spc_dim=1`, and `pa
 
 ## State-dependent chemistry boundary
 
-This context rejects a function handle returned by `kinetics` with `Spinach:powder:stateDependentKinetics`. Multi-reactant or callback-rate reaction records require a custom pulse sequence using `step`/`iserstep`, rather than static context assembly; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
+This context rejects a function handle returned by `kinetics` with `Spinach:powder:stateDependentKinetics`. In `zeeman-hilb`, even fixed exchange gives a callback returning the density matrix derivative. A custom sequence outside this context must integrate that derivative, not pass it as a generator to `step` or `iserstep`. In Liouville space, a custom sequence outside this context can use `1i*K(t,rho)` as the kinetics contribution to the generator for `step` or `iserstep` with multi-reactant or callback-rate reactions; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
 
 ## Explicit spherical grids
 

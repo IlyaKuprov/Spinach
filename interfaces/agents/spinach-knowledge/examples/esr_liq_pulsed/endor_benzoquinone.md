@@ -10,7 +10,7 @@ The liquid-state continuous-wave ENDOR example models the 2-methoxy-1,4-benzoqui
 
 ## Simulation and output
 
-It calls `liquid(spin_system,@endor_cw,parameters,'esr')` with offset 0, sweep `50e6`, 1024 points, zero filling to 4096, proton channel `{'1H'}`, axis units MHz, and derivative 1. It mean-centres the FID, applies Kaiser apodisation with parameter 20, Fourier-transforms it, and opens a figure plotting the negative spectrum magnitude with `plot_1d`. No output file is written by the example; the FID and spectrum are transient variables. The source estimates a calculation time of seconds.
+It calls `liquid(spin_system,@endor_cw,parameters,'esr')` with offset 0, sweep `50e6`, 1024 points, zero filling to 4096, proton channel `{'1H'}`, axis units MHz, and derivative 1. The approximate preparation in `endor_cw` normalises a sum of proton Lz terms weighted by the absolute isotropic hyperfine couplings. The example mean-centres the real FID, applies Kaiser apodisation with parameter 20, and Fourier-transforms it. With the derivative enabled, `plot_1d` displays the first derivative of the negative spectral magnitude. The ESR assumptions retain the nuclear Zeeman interaction, so the MHz axis shows laboratory proton frequencies, not offsets. No output file is written by the example; the FID and spectrum are transient variables. The source estimates a calculation time of seconds.
 
 ## Scope and caveats
 

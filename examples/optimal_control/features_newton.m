@@ -8,8 +8,10 @@
 %
 %                  http://dx.doi.org/10.1063/1.4949534
 %
-% with point-by-point variation and a penalty on the waveform exceeding
-% a user-specified power threshold. The initial guess is a random pulse.
+% with point-by-point variation from a random initial guess. NS
+% penalises the squared waveform norm (weight 0.1), and SNS penalises
+% squared excursions of each normalised Cartesian component outside
+% the default bounds of -1 and +1 (weight 100).
 %
 % Calculation time: minutes.
 %

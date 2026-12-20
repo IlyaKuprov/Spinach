@@ -8,7 +8,7 @@ Constructs a 2D phase-encoded diffusion-weighted image using a spatially varying
 
 ## Spin and image model
 
-The model is a single 1H spin with `sys.magnet=5.9` and zero scalar Zeeman shift. The domain is configured as [0.30 0.25] with a [90 108] grid and third-order periodic derivatives; requested image size is [101 105]. The example loads pattern from ../../etc/phantoms/`pattern.mat`, sets `dxx=dyy=1e-3*pattern`, and sets the off-diagonal tensor components and both in-plane flow fields to zero. Initial magnetisation is `Lz`, detection is `L+`, and both spatial profiles are uniform. No relaxation phantom is provided.
+The model is a single 1H spin with `sys.magnet=5.9` and zero scalar Zeeman shift. The domain is configured as [0.30 0.25] with a [90 108] grid and three-point centred finite differences with periodic boundaries; requested image size is [101 105]. The example loads pattern from ../../etc/phantoms/`pattern.mat`, sets `dxx=dyy=1e-3*pattern`, and sets the off-diagonal tensor components and both in-plane flow fields to zero. Initial magnetisation is `Lz`, detection is `L+`, and both spatial profiles are uniform. No relaxation phantom is provided.
 
 ## Encoding and output
 

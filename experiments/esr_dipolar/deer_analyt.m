@@ -1,5 +1,8 @@
 % Analytical expression for a DEER trace for two spins in the 
-% presence of dipolar and exchange coupling. Syntax:
+% presence of dipolar and exchange coupling. The form factor
+% is the analytical isotropic average of cos(omega*t), with
+% secular modulation frequency omega=J+D*(1-3*cos(theta)^2).
+% Syntax:
 %
 %                    deer=deer_analyt(D,J,t)
 %
@@ -7,13 +10,13 @@
 %
 %     D - dipolar coupling, angular frequency units, the
 %         coefficient in front of (1-3*cos(theta)^2)*Lz*Sz
-%         in the spin Hamiltonian
+%         in the spin Hamiltonian, positive real scalar
 %
 %     J - exchange coupling, angular frequency units, NMR
 %         convention (no factor of 2 in front), the coef- 
-%         ficient in front of L*S in the spin Hamiltonian
+%         ficient in front of L*S, real scalar
 %
-%     t - array of time points, seconds
+%     t - array of non-negative real time points, seconds
 %
 % Output:
 %

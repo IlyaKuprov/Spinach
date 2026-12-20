@@ -14,15 +14,15 @@
 %     product_table_right - structure coefficients in
 %                           N-by-4 arrays of [n m k value] rows:
 %
-%           T{n}*T{m}=...+value*T{k}+...  (left table)
+%           T{n}*E{m}=...+value*E{k}+...  (left table)
 %
-%           T{m}*T{n}=...+value*T{k}+...  (right table)
+%           E{m}*T{n}=...+value*E{k}+...  (right table)
 %
-% Indices n, m, and k are one-based. These coefficients describe the IST
-% expansion of left and right multiplicative action by T{n} on T{m}, as
-% given in Eq 7.18 of the first edition of IK's book (normalisation is
-% missing in the book, that's a typo). Numbering translation between
-% single and double indices is given by lm2lin and lin2lm functions.
+% Here E{j}=T{j}/norm(T{j},'fro'). Only the acting tensor T{n}
+% retains its original scale. Eq. 7.18 in the first edition of
+% IK's book omits this normalisation. Indices n, m, and k are
+% one-based; lm2lin and lin2lm convert between single and double
+% indices.
 %
 % Note: only nonzero coefficients are stored. Projection conservation,
 %       the rank triangle, and odd rank sums at zero projections eliminate

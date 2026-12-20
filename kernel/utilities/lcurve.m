@@ -32,9 +32,9 @@
 %        (Vogel, SIAM J. Numer. Anal. 34, 1996). Treat the answer as an
 %        order of magnitude estimate and inspect the plotted curve.
 %
-%        The curvature maximum must fall inside the sampled interval; if
-%        it falls on either end, the corner is outside the range and this
-%        function refuses to return the endpoint as an answer.
+%        On the 1000-point grid the search covers indices 26 to 975,
+%        but only maxima at indices 51 to 949 are accepted. The range
+%        check can therefore reject a bracketed interior maximum.
 %
 %        This function requires the Curve Fitting Toolbox.
 %
@@ -110,9 +110,9 @@ axis tight; kgrid;
 margin=ceil(numel(kappa)/40);
 [~,index]=max(kappa((1+margin):(end-margin))); index=index+margin;
 
-% A corner at the edge means it is outside the sampled interval
+% Reject maxima near either end of the grid
 if (index<=(2*margin))||(index>=(numel(kappa)-2*margin))
-    error('L-curve corner is outside the regularisation parameter range, widen it.');
+    error('curvature peak too near a sweep endpoint; widen the sweep.');
 end
 
 % Report the optimum point

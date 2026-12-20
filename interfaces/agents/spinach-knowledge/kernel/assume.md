@@ -27,4 +27,4 @@ The assumptions argument must be a character string, and the source accepts two 
 
 [Spin Dynamics Wiki: assume.m](https://spindynamics.org/wiki/index.php?title=assume.m)
 
-The cavity exclusions test whether longitudinal or modulation records exist, not whether their payloads have nonzero norm.
+Modulation is unsupported in the cavity approximation, not necessarily zero: the creation–annihilation and annihilation–creation products in a quadratic longitudinal Zeeman modulation survive common-frame averaging. The cavity exclusions test whether longitudinal or modulation records exist, not whether their payloads have nonzero norm.

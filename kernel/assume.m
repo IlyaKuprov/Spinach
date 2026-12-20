@@ -38,8 +38,8 @@
 %                             keeping flip-flop components only,
 %                             anharmonicity, Kerr, and dispersive
 %                             terms in full; longitudinal and modu-
-%                             lation terms are disallowed because
-%                             they average out
+%                             lation terms are unsupported. Quadratic
+%                             modulation can survive frame averaging.
 %
 %                  'spin-phonon' for spins in their usual rotating
 %                             frames with bosonic modes in the la-
@@ -666,10 +666,10 @@ switch assumptions
                 error('longitudinal couplings average to zero in this frame, use spin-phonon or labframe.');
             end
 
-            % Disallow modulation terms that average out under the RWA
+            % Reject unsupported Hamiltonian modulation terms
             if (~isempty(spin_system.inter.modes.coupling_mod))||...
                (~isempty(spin_system.inter.modes.zeeman_mod))
-                error('Hamiltonian modulation terms average to zero in this frame, use spin-phonon or labframe.');
+                error('cavity does not support modulation; use spin-phonon or labframe.');
             end
 
             % Set mode term strengths

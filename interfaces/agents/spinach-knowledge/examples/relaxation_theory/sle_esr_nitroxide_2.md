@@ -8,13 +8,13 @@ This example calculates a slow-motion ESR spectrum for a nitroxide radical. The 
 
 ## Spin model and motion
 
-The spin system is one 14N nucleus and one electron; the source sets `sys.magnet=0.3343`. Its 14N-electron hyperfine input is the matrix
+The spin system is one 14N nucleus and one electron; the source sets `sys.magnet=0.3343`. Its 14N-electron hyperfine tensor `A` in gauss is
 
 ```
 [10.00  3.544 11.70; 3.544 18.00 5.072; 11.70 5.072 30.00]
 ```
 
-passed through `gauss2mhz`. The source does not state a separate unit for the tensor entries. The electron Zeeman tensor is set to `[2.0065794 -0.0007548 -0.0032848; -0.0007548 2.0056940 -0.0006008; -0.0032848 -0.0006008 2.0048920]`; no unit is specified for this matrix in the file. The basis is `sphten-liouv` with no basis approximation.
+The assignment `inter.coupling.matrix{1,2}=1e6*gauss2mhz(A)` converts the hyperfine tensor from gauss to MHz and then to Hz. The dimensionless electron Zeeman g-tensor is `[2.0065794 -0.0007548 -0.0032848; -0.0007548 2.0056940 -0.0006008; -0.0032848 -0.0006008 2.0048920]`. The basis is `sphten-liouv` with no basis approximation.
 
 The Stochastic Liouville Equation (SLE) calculation uses maximum rank 7 and `parameters.tau_c=17e-9`. Both the initial state and detection coil are the electron raising state, `L+`; the selected spin is `E`, and the decoupling list is empty. The spectrum is generated with `gridfree` and `slowpass` in ESR mode; this script does not set a separate Bloch-Redfield relaxation model.
 

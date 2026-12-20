@@ -7,27 +7,22 @@ Computes the scalar relaxation superoperator using Redfield theory, from a backg
 ## Behaviour
 
 - Syntax: `R=rlx_scalar(spin_system,H0,H1,tau_c_array)`.
-- Validates inputs via an internal consistency check (`grumble`): `H0` and `H1` must be Hermitian square matrices of the same dimension, and `tau_c_array` must be a cell array of real 2-element vectors with non-negative correlation times.
-- Initialises `R` as a sparse zero matrix and loops over the correlation function components.
-- For each component, extracts `weight` and `tau_c`; components with zero weight or zero correlation time are skipped.
-- Sets the integration upper limit as `upper_limit=2*tau_c*log(1/spin_system.tols.rlx_integration)`, i.e. according to the accuracy goal in `spin_system.tols.rlx_integration`.
-- Removes inconsequential non-zeroes from a copy of `H0` using `clean_up(spin_system,H0,1e-2/upper_limit)`.
-- Accumulates `R=R-weight*H1*expmint(spin_system,H0c,H1',H0c+(1i/tau_c)*speye(size(H0c)),upper_limit)`, where the time integral is evaluated using the auxiliary matrix exponential technique.
-- Returns `R` as a negative definite matrix.
-- Note from the source: if `H1(t)` has a non-zero time or ensemble average value, that average must be subtracted out and placed into `H0`.
+Supply Liouville-space commutation superoperators, not Hilbert-space Hamiltonians. The routine does not construct commutators. Include any non-zero time or ensemble mean of the fluctuating interaction in `H0` and use only the fluctuations in `H1`.
+
+The Redfield integral is a weighted sum over non-zero correlation times and weights. For each time `tau_c`, the auxiliary matrix exponential method integrates up to `2*tau_c*log(1/spin_system.tols.rlx_integration)`. Modes annihilated by `H1` need not decay; for example, pure dephasing leaves populations unchanged.
 
 ## Inputs and outputs
 
 Inputs:
 
 - `spin_system` — Spinach spin system object supplying tolerances (`spin_system.tols.rlx_integration`) and cleanup parameters.
-- `H0` — background Hamiltonian; Hermitian square matrix.
-- `H1` — the stochastically modulated interaction operator multiplied by its root mean square modulation depth; Hermitian square matrix of the same dimension as `H0`.
-- `tau_c_array` — cell array of the form `{[weight_a,tau_a],[weight_b,tau_b],...}`, giving weights of the exponential components of the correlation function and the associated correlation times (e.g. `{[1.0,1e-12]}`); correlation times must be non-negative.
+- `H0` — background Hamiltonian commutation superoperator in rad/s, a Hermitian square matrix.
+- `H1` — commutation superoperator of the fluctuating interaction including its root mean square modulation depth, in rad/s; Hermitian square matrix of the same dimension as `H0`.
+- `tau_c_array` — cell array of real two-element vectors of the form `{[weight_a,tau_a],[weight_b,tau_b],...}`, giving weights of the exponential components of the correlation function and the associated correlation times (e.g. `{[1.0,1e-12]}`); correlation times must be non-negative and in seconds.
 
 Output:
 
-- `R` — relaxation superoperator, a negative definite matrix.
+- `R` — relaxation superoperator, in inverse seconds, possibly with null modes.
 
 ## References
 

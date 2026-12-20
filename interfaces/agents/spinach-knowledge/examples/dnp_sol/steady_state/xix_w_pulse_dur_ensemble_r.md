@@ -10,7 +10,7 @@ The source header estimates the calculation time as hours.
 
 ## Model and sequence
 
-The two-spin model has magnet setting `3.4`, isotopes `E` and `1H`, electron Zeeman values `[2.00319 2.00319 2.00258]`, proton shift guess `[0 0 5]` ppm, Euler angles `[0 10 0]` and `[0 0 10]` degrees, and temperature `80`. It uses the full `sphten-liouv` basis, `prop_chop=1e-12`, `t1_t2` relaxation with distance-dependent `r1n_dnp`, R1 entries `1e3`, R2 entries `200e3` and `50e3`, diagonal relaxation retention, and Di Bari equilibrium. Units not assigned in the source are left as raw parameter values.
+The two-spin model has magnet setting `3.4`, isotopes `E` and `1H`, electron Zeeman values `[2.00319 2.00319 2.00258]`, proton shift guess `[0 0 5]` ppm, Euler angles `[0 10 0]` and `[0 0 10]` degrees, and temperature `80`. It uses the full `sphten-liouv` basis, `prop_chop=1e-12`, `t1_t2` relaxation with diagonal retention and Di Bari equilibrium. Only the electron R1 is fixed at 1000 s⁻¹. The proton R1 callback `r1n_dnp` adds a dipolar term proportional to `(1−3 cos²(bet))²/r⁶` to the bulk rate of 1/52 s⁻¹. The electron and proton R2 rates are 200,000 and 50,000 s⁻¹, respectively. Units not assigned in the source are left as raw parameter values.
 
 The sequence uses phase `pi` for the second pulse, additive shift `-33e6`, and shot spacing `167e-6 - 360e-9`. For each pulse duration, the XiX block count is `round(360e-9/(2*pulse_dur))`. The offset scan is 101 points from `-230e6` to `205e6 Hz`; the duration scan is 200 points from `2e-9` to `21e-9 s`. The figure displays offset in MHz and duration in ns.
 

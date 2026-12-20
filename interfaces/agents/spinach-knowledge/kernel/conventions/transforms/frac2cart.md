@@ -15,7 +15,7 @@ Signature: `[XYZ,va,vb,vc]=frac2cart(a,b,c,alp,bet,gam,ABC)`
 - `alp,bet,gam`: numeric real scalars in degrees.
 - `ABC`: numeric real `N x 3` array of fractional coordinates.
 - `XYZ`: `N x 3` Cartesian coordinate array.
-- `va,vb,vc`: three-column lattice vectors (each is `3 x 1`).
+- `va,vb,vc`: edge vectors of the supplied unit cell (each is `3 x 1`).
 
 Validation does not require finite angles or coordinates and does not impose an angle range or a separate cell-geometry check; the values are used directly by the trigonometric formulas below.
 
@@ -29,4 +29,4 @@ and the matrix
 
 `T = [a, b*cosd(gam), c*cosd(bet); 0, b*sind(gam), c*(cosd(alp)-cosd(bet)*cosd(gam))/sind(gam); 0, 0, v/(a*b*sind(gam))]`.
 
-For each input row, the implemented mapping is `XYZ = (T*ABC')'`, equivalently `ABC*T'`. The primitive vectors are the columns of `T`: `va=T(:,1)`, `vb=T(:,2)`, and `vc=T(:,3)`.
+For each input row, the implemented mapping is `XYZ = (T*ABC')'`, equivalently `ABC*T'`. The edge vectors of the supplied unit cell are the columns of `T`: `va=T(:,1)`, `vb=T(:,2)`, and `vc=T(:,3)`.

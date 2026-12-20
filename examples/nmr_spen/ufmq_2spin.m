@@ -62,7 +62,7 @@ parameters.deltat=6e-06;  % s
 parameters.npoints=120;
 parameters.nloops=50;
 
-% Calculate maximal k-value
+% Full readout gradient excursion in k-space (cycles/m)
 k_max=parameters.npoints/parameters.dims;
 
 % Get acquisition gradient duration

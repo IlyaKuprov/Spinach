@@ -10,7 +10,9 @@ Builds a sparse spatial-motion generator on the Voronoi mesh in `spin_system.mes
 
 ## Inputs and domain
 
-`spin_system.mesh` must contain `idx` and `vor`; the implementation also uses active-cell and triangle indices, Voronoi vertices/cells/weights, mesh coordinates `x,y`, and velocity components `u,v`. `parameters.diff` is a finite, non-negative, real scalar diffusion coefficient in m^2/s; it defaults to zero. The source's `grumble` guard checks the mesh/index/Voronoi fields and diffusion value.
+`spin_system.mesh` must contain `idx` and `vor`; the implementation also uses active-cell and triangle indices, Voronoi vertices/cells/weights, mesh coordinates `x,y`, and velocity components `u,v`. `parameters.diff` is a finite, non-negative, real scalar diffusion coefficient in m^2/s; it defaults to zero. The guard checks the enclosing mesh structures and diffusion value but does not check the required cell count `mesh.vor.ncells=numel(mesh.vor.cells)`.
+
+Cell `k` uses the polygon `mesh.vor.cells{k}` and area `mesh.vor.weights(k)`. Its parent vertex is `j=mesh.idx.active(k)`: sample the coordinates at `mesh.x(j),mesh.y(j)` and the velocity at `mesh.u(j),mesh.v(j)`.
 
 ## Transfer calculation and units
 

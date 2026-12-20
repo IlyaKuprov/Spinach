@@ -1,5 +1,5 @@
 % Rotating frame transformation with respect to specified spins
-% to specified order in perturbation theory, using the formalism
+% by perturbation theory or a one-period logarithm. See the method
 % described in https://doi.org/10.1063/1.4928978 Syntax:
 %
 %           Hr=rotframe(spin_system,H0,H,isotope,order)
@@ -20,14 +20,20 @@
 %              with respect to which the transformation is
 %              being computed
 %
-%    order   - perturbation theory order in the rotating
-%              frame transformation, this may be inf
+%    order   - positive integer perturbation order, 0 for
+%              H-H0, or Inf for the one-period logarithm
 %
 % Outputs:
 %
 %    Hr      - rotating frame Hamiltonian
 %
-% Notes: the auxiliary matrix method is massively faster than
+% Notes: for the signed frame period T, intrep requires
+%        norm(expm(-1i*H0*T)-I,1)<=1e-6 and norm(H-H0,1)<=norm(H0,1).
+%        Inf uses (1i/T)*logm(expm(-1i*H*T)), not a series limit.
+%        Away from the branch cut the principal logarithm folds
+%        phases, so evolution may differ between period boundaries.
+%
+%        The auxiliary matrix method is massively faster than
 %        either commutator series or diagonalisation.
 %
 %        Numerical frames are refused for all spins under nmr

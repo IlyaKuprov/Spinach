@@ -13,14 +13,13 @@
 %    rot_mat  - 3x3 rotation matrix that satisfies
 %               rot_mat*(v_from/norm(v_from,2))=v_to/norm(v_to,2)
 %
-% Note: aligning one vector with another leaves one rotational degree of
-%       freedom around the aligned direction. If the resulting matrix is
-%       converted to ZYZ Euler angles, this freedom appears as a non-uni-
-%       que third Euler angle (the twist around the aligned axis). This
-%       implementation fixes that freedom by returning the minimum-
-%       angle alignment without any additional twist around the aligned
-%       direction. In the anti-parallel case the axis is non-unique, and
-%       the first null-space basis vector orthogonal to v_from is used.
+% Note: rot_mat gives the minimum-angle alignment. For anti-parallel
+%       vectors the axis is not unique; the first null-space basis
+%       vector orthogonal to v_from is used. All alignments have the
+%       form R_to(phi)*rot_mat, where R_to rotates about v_to. This
+%       does not generally leave the third ZYZ angle free. For a fixed
+%       matrix at beta=0 or pi, only the sum or difference of the outer
+%       angles, respectively, is determined modulo 2*pi.
 %
 % alexey.bogdanov@weizmann.ac.il
 %

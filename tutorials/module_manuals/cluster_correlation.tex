@@ -111,9 +111,15 @@ The selected receiver measures $e^{-i\phi}\Tr_C X$. Even if $H_\alpha$
 and $H_\beta$ do not commute, population transfer between observed
 states is absent. Thus an anisotropic \emph{conditional bath field} is
 compatible with projection; an observed-spin flip-flop taking the state
-out of either manifold is not. \code{cce.approximation='projected'}
-checks invariance rather than silently deleting such couplings. An
-optional coherent second-order model retains virtual transitions through
+out of either manifold breaks invariance. With
+\code{cce.approximation='projected'}, the default
+\code{cce.projection='invariant'} checks for this mixing. In contrast,
+\code{cce.projection='conditional'} in \code{gcce\_votpp.m} keeps the
+diagonal bath Hamiltonian for each selected register level and discards
+register-changing terms. It cannot propagate population transfer.
+This approximation requires a closed Hilbert-space Hahn echo with
+\code{transition.levels} and an ideal midpoint pulse. It excludes the
+separate coherent second-order model, which retains virtual transitions through
 other isolated observed levels, with denominators $E_m-E_n$ and explicit
 gap and overlap tests. It is a perturbative Hamiltonian, not a remedy for
 a near degeneracy or real population transfer.
@@ -277,21 +283,17 @@ sites. Removing a graph edge does not delete that interaction from a
 retained cluster Hamiltonian. Conversely, including an edge cannot
 restore a coupling removed from the Hamiltonian.
 
-A complete graph makes no connectivity approximation. A distance graph
-joins pairs separated by at most \code{cce.graph.radius} (\AA); a
-coupling graph joins positive scores at or above
-\code{cce.graph.threshold}. Its ordinary score is the spectral norm of
-the two-spin operator $\sum_{ab}A_{ij}^{ab} I_i^a I_j^b$ (rad/s), not
-the largest Cartesian tensor entry. A resonance score reduces this norm
-by $\sqrt{1+(\Delta_{ij}/\Delta_0)^2}$ in the denominator, using the
-declared frequency mismatch and scale. Explicit adjacency is useful when
-the investigator knows which groups to connect. A graph based only on
-bath--bath couplings is especially risky in gCCE: two nuclei with no
-mutual coupling can exchange polarisation via the same observed spin.
-The default protection adds edges between bath sites attached to the
-joint observed system in generalised dynamics and in second-order
-projection. Disabling that protection with \code{graph.approximate=true}
-is a further approximation, not a change of Hamiltonian.
+Spinach constructs the graph automatically. A pair is joined if the
+spectral norm of its retained two-spin operator
+$\sum_{ab}A_{ij}^{ab} I_i^a I_j^b$ (rad/s) is positive. This is not
+the largest Cartesian tensor entry. Bath--bath couplings alone can miss
+exchange of polarisation via an observed spin. By default,
+\code{cce.mediated=true} also joins every pair of bath sites coupled to
+the observed system in generalised dynamics without noise and in
+second-order projection. Setting it to false omits those extra edges,
+not the Hamiltonian terms. Noise calculations join all sites supporting
+the observable for disconnected moments or sampled baths. The resulting
+graph need not be complete. There is no \code{cce.graph} input.
 
 The vertices of the expansion are single spins unless the bath is
 partitioned. For groups, one physical edge between members connects the
@@ -334,7 +336,9 @@ bath sites, $d=32$: one dense complex-double $1024\times1024$
 superoperator alone occupies 16\,MiB, before work arrays, time records,
 or other concurrent clusters. These are size estimates, not timings.
 Spinach checks family storage, retained records, and simultaneous
-propagation workspaces against \code{max\_memory\_bytes}; reducing the
+propagation workspaces against \code{sys.tols.cce\_mem} (bytes).
+The default is \code{Inf}, not a fraction of free RAM. Set a finite
+budget before \code{create} to limit concurrent work. Reducing the
 number of concurrent tasks may help with workspace, but not with a
 single cluster that is too large. Interlacing adds the cost of explicitly
 enumerating the allowed product assignments for each conditioning event.
@@ -392,8 +396,8 @@ separately. An invalid mask or \code{NaN} must not become zero, or be
 dropped before fitting. For density output inspect trace, Hermiticity,
 and minimum eigenvalue; no projection onto physical densities is made.
 \item[Bath and cluster truncation.] Does the requested \emph{complex}
-observable change when the order rises, the graph threshold falls, the
-graph radius grows, or more physical sites are included? Vary one at a
+observable change when the order rises or more physical sites are
+included? Vary one at a
 time. Compare over the whole requested time interval, not only at its
 start where all normalised curves may coincide. At small size, a full
 selected bath or an independent dense propagation supplies a reference.
@@ -456,7 +460,7 @@ Here \lstinline|spin_system| is the result of \lstinline|create(sys,inter)|. Do 
 \begin{enumerate}
 \item \textbf{Resolve the request.} The context checks experiment capabilities and resolves defaults before expensive work. The observed spins and transition or explicit preparation and detection refer to physical spin IDs. Bath indices must also refer to the original Spinach system, not a renumbered list of selected sites.
 \item \textbf{Construct the ensemble.} In a sampled calculation the assignments are made before the orientation loop. Two orientations of the same sampled bath are not two independent samples. For a specified single orientation, calculation proceeds directly to one crystallite.
-\item \textbf{Select a family.} At each orientation the compiler reads the spin model; the graph and cluster routines select a family on physical bath IDs. A bath-radius cutoff selects sites; an edge cutoff decides which pairs are neighbours. They answer different questions. An omitted site may still contribute an assigned exterior mean field. A cluster that contains every retained site is complete for that selected model, not automatically for the physical sample.
+\item \textbf{Select a family.} At each orientation the compiler reads the spin model; the graph and cluster routines select a family on physical bath IDs. A bath-radius cutoff selects sites; the coupling and support rules determine which pairs are neighbours. They answer different questions. An omitted site may still contribute an assigned exterior mean field. A cluster that contains every retained site is complete for that selected model, not automatically for the physical sample.
 \item \textbf{Calculate the experiment.} The scheduler supplies each selected subsystem and state to the registered evaluator. The generator machinery builds operators for that cluster, including the observed degrees of freedom where required. This is where the exponential cost of large individual clusters enters, even if only a small fraction of the full bath is selected.
 \item \textbf{Reduce and report.} Raw records and the observed-only reference enter the contraction appropriate to the observable. The context returns a signal, density or correlation as requested, with validity flags, errors and intermediate orders in the diagnostics. For a correlation with a requested spectrum, the spectrum is a diagnostic output, not a replacement for the time-domain correlation.
 \end{enumerate}
@@ -523,10 +527,13 @@ aper=0.6*abs(omega);
 inter.zeeman.matrix={zeros(3),zeros(3)};
 inter.coupling.matrix=cell(2);
 inter.coupling.matrix{1,2}=[0 0 aper;0 0 0;0 0 apar]/(2*pi);
+sys.tols.cce_atol=1e-8;
+sys.tols.cce_rtol=1e-8;
+sys.tols.cce_mem=2^28;  % 256 MiB
 spin_system=create(sys,inter);
 \end{lstlisting}
 
-\code{create} reads the physical spin system and reports the Zeeman and coupling tensors. There are no coordinates: the hyperfine tensor above is the interaction, not a correction to a point-dipole term. The notices about missing coordinates, giant-spin terms, and relaxation are therefore consistent with the chosen model. The requested one-worker process pool is for Spinach housekeeping; it does not set the CCE order. Do \emph{not} call \code{basis(spin\_system,bas)} on the parent bath. Specify the formalism inside \code{parameters.cce.basis}; the context builds a basis only for each retained subsystem.
+\code{create} reads the physical spin system and reports the Zeeman and coupling tensors. There are no coordinates: the hyperfine tensor above is the interaction, not a correction to a point-dipole term. The notices about missing coordinates, giant-spin terms, and relaxation are therefore consistent with the chosen model. The requested one-worker process pool is for Spinach housekeeping; it does not set the CCE order. Do \emph{not} call \code{basis(spin\_system,bas)} on the parent bath. The context uses Hilbert space here and builds a basis only for each retained subsystem.
 
 \subsection{Select the experiment and acquire the echo}
 Project onto the $m_S=0,+1$ electron states at the default crystal orientation. These manifolds are invariant for this Hamiltonian; population transfer between them is excluded by the model itself. The selected transition prepares their equal superposition and detects its normalised coherence. The nucleus starts in $\mathbf{1}/2$. Order one includes the whole specified bath here because there is only one bath site. In \code{hahn\_echo}, each entry of \code{times} is the \emph{total} duration $T=2\tau$, in seconds; the ideal transition-selective $\pi_x$ pulse falls at $T/2$.
@@ -538,11 +545,6 @@ parameters.times=linspace(0,8*pi/abs(omega),101);
 parameters.cce.bath_spins=2;
 parameters.cce.order=1;
 parameters.cce.approximation='projected';
-parameters.cce.basis.formalism='zeeman-hilb';
-parameters.cce.graph.mode='complete';
-parameters.cce.bath_state.mode='mixed_product';
-parameters.cce.numerics=struct('atol',1e-8,'rtol',1e-8,...
-                               'max_memory_bytes',2^28);
 
 % Calculate the echo of the selected transition
 [echo,details]=clexpn(spin_system,@hahn_echo,parameters,'labframe');
@@ -653,7 +655,7 @@ fprintf('%s: max |change| = %.5g\n',order_info.convergence,comparison.difference
 \end{lstlisting}
 This comparison returned \code{not\_converged}: on the same valid time points, adding the pair changed the normalised echo by as much as $0.13075$. Retain order two for this particular finite bath. \code{cce\_converge} returns the \emph{original baseline}, not the most expensive refinement. It compares each trial against that baseline using the declared tolerances and the numerical errors. \code{max\_work} counts full context evaluations, including the baseline; \code{limit\_reached} means the requested checks did not all run.
 
-For a larger bath test order, bath extent, graph cutoff, and sampling separately; refining all at once does not identify which approximation mattered. Start each ladder with the actual value in the baseline. A time ladder must contain every previous time exactly; agreement at the common points does not exclude a missed oscillation between them. Use a denser trace to inspect extrema and any quantity inferred from the sampled signal.
+For a larger bath test order, bath extent, and sampling separately; refining all at once does not identify which approximation mattered. Start each ladder with the actual value in the baseline. A time ladder must contain every previous time exactly; agreement at the common points does not exclude a missed oscillation between them. Use a denser trace to inspect extrema and any quantity inferred from the sampled signal.
 
 \subsection{Polarise the bath and compare the order of averaging}
 Use the \code{pair\_system} just built, but keep only singleton clusters. In each draw a site has probabilities $(0.8,0.2)$ in the default local Zeeman basis. The string \code{'uniform'} in \code{basis} selects that basis; it does \emph{not} override the probabilities. A static mean field lets the omitted partner contribute its spin expectation to each retained Hamiltonian. An unpolarised, exactly mixed spin has zero Cartesian mean; a fixed product-state draw need not.
@@ -722,14 +724,13 @@ fprintf('Max correlation error: %.3g\n',max(abs(correlation-cos(omega*time)/4)))
 \end{lstlisting}
 The first return is the correlation versus lag, with $C(0)=0.25$; the largest deviation from the cosine was $2.78\times10^{-17}$. The spectrum is in \code{noise\_info.spectrum}, not the first return. Its peaks lie near $\pm|\omega|$; \code{omega} there is in rad~s$^{-1}$ and \code{frequency\_hz} is in Hz. The Hann window and finite acquisition determine the line shape; its width here is not a relaxation rate. Positive-time extension uses the declared stationarity and $C(-t)=C(t)^*$. Connected correlations subtract the \emph{ensemble} means; subtracting each sample's means before averaging gives a different quantity.
 
-\subsection{Choose a task axis and restart a calculation}
-Set \code{sys.parallel} \emph{before} \code{create} to size the pool; use \code{parameters.cce.parallel.mode} to choose serial, cluster, or bath-state scheduling. Do not start a separate pool. The following is a restart demonstration on one worker, not a speed comparison.
+\subsection{Set the worker budget and restart a calculation}
+Set \code{sys.parallel} \emph{before} \code{create} to size the pool; the scheduler limits concurrent tasks using \code{sys.tols.cce\_mem}. Do not start a separate pool. The following is a restart demonstration on one worker, not a speed comparison.
 \begin{lstlisting}
 % Resume one crystallite of first_echo from a private checkpoint
 
 % Write raw task records to a new file in the private scratch folder
 restart=parameters;
-restart.cce.parallel=struct('mode','clusters','batch_size',1);
 restart.cce.checkpoint=struct('file',[tempname(sys.scratch) '.mat'],...
                               'resume',false);
 original=clexpn(spin_system,@hahn_echo,restart,'labframe');
@@ -863,11 +864,13 @@ Field & Accepted values, default, and physical effect\\
 \midrule\endfoot
 \bottomrule\endlastfoot
 \code{approximation} & \code{generalized} (default): keep the observed spins in every cluster. \code{projected}: propagate the selected coherence between two conditional branches. Ordinary projection requires invariant manifolds; it is not a model of population transfer.\\
-\code{bath\_spins} & Distinct physical IDs in a row, disjoint from \code{observed}; empty is allowed. Default: all other spins. Site-indexed state and graph arrays must use this order.\\
+\code{projection} & For \code{projected}, \code{invariant} (default) checks for register mixing. \code{conditional} neglects register-changing terms without modelling population transfer. Requires \code{transition.levels}, \code{zeeman-hilb}, an ideal midpoint Hahn echo, no bath jumps, and no second-order correction.\\
+\code{mediated} & Logical, default true. Join bath sites coupled to the observed system for generalised dynamics without noise or second-order projection. Direct pair and noise-support edges are independent of this switch.\\
+\code{bath\_spins} & Distinct physical IDs in a row, disjoint from \code{observed}; empty is allowed. Default: all other spins. Site-indexed state arrays must use this order.\\
 \code{order} & Integer 0 through $B$; zero selects just the observed reference. Missing or \code{[]} resolves in \code{clexpn} to $B$, not to an automatically converged order. The cluster family is still restricted by the graph and groups. For a large bath set an order deliberately.\\
 \code{expansion}, \code{groups} & \code{standard} by default, or \code{partition} by default when \code{groups} is supplied. Groups are a nonempty cell row of nonempty bath-ID rows partitioning the bath exactly once. Order counts groups when present. \code{disjoint} forces single groups; \code{disjoint\_inter} allows pairs of groups. Nonstandard expansions need groups or a \code{partition} policy.\\
 \code{bath\_radius} & Default unlimited. Nonnegative radius in \AA{} from the nearest observed site; restricts candidate bath sites, not the definition of their exterior state. Finite radius needs coordinates.\\
-\code{interaction\_cutoff} & Default \code{Inf}. Nonnegative \emph{distance} in \AA{}; removes pair couplings beyond this separation during model compilation. A finite cutoff needs coordinates for coupled pairs. It is not the graph's coupling threshold.\\
+\code{interaction\_cutoff} & Default \code{Inf}. Nonnegative \emph{distance} in \AA{}; removes pair couplings beyond this separation during model compilation. A finite cutoff needs coordinates for coupled pairs. It changes the Hamiltonian itself.\\
 \code{meanfield}, \code{meanfield\_radius} & \code{none} (default) or \code{static}. The latter uses exterior product-state expectation values; optional nonnegative radius in \AA{} limits exterior sites by distance to the nearest observed site (default unlimited). Finite radius needs geometry. This is not an evolving exterior bath.\\
 \code{averaging} & \code{after\_expansion} (default) averages completed state expansions; \code{internal\_then\_expansion} averages cluster records, including the observed reference, first. On a summed grid the same choice controls node averaging. Internal node averaging requires identical physical bath order and cluster family; draws are shared across nodes.\\
 \code{reducer} & \code{powers} (default) evaluates integer powers of raw cluster factors; \code{direct} explicitly forms subset quotients. Noise uses additive inclusion--exclusion. A complete record on the selected domain supersedes the reconstructed final order; it does not certify the bath or time mesh.\\
@@ -875,25 +878,6 @@ Field & Accepted values, default, and physical effect\\
 \code{basis.formalism} & \code{zeeman-hilb} or \code{zeeman-liouv}, subject to the experiment. From plain \code{create} output the default is Hilbert without jumps and Liouville with nonempty jumps; an existing complete Zeeman formalism may be carried by the system. \code{basis.approximation} is admitted by the option schema but does not select a reduced basis here.\\
 \code{second\_order.enabled} & Logical, false by default. True requests a projected virtual-level correction from the isolated observed eigensystem. Explicit \code{gap\_tolerance} (rad/s) and \code{overlap\_tolerance} (dimensionless allowed loss of squared state overlap) required; use a positive gap threshold and overlap tolerance in $[0,1)$. Both are finite, nonnegative; dissipative virtual-state corrections are unsupported.\\
 \code{retain\_raw} & Logical, default false. Do not rely on this field to save memory: the context returns the scheduler's raw records in single-node diagnostics regardless.\\
-\end{longtable}
-\endgroup
-
-\begingroup\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.335\linewidth}@{\hspace{0.025\linewidth}}>{\raggedright\arraybackslash}p{0.64\linewidth}@{}}
-\toprule
-Field of \code{parameters.cce.graph} & Graph construction (not Hamiltonian pruning)\\
-\midrule\endfirsthead
-\toprule
-Field of \code{parameters.cce.graph} & Graph construction (not Hamiltonian pruning)\\
-\midrule\endhead
-\midrule\endfoot
-\bottomrule\endlastfoot
-\code{mode} & Default \code{complete} if \code{graph} is omitted. Otherwise specify \code{complete}, \code{distance}, \code{coupling}, or \code{explicit}. Matrices below are $B\times B$ in input bath order before radius restriction.\\
-\code{radius}, \code{threshold} & \code{distance} requires nonnegative \code{radius} (\AA{}, finite coordinates); keep pairs at or inside it. \code{coupling} requires nonnegative \code{threshold}; keep strictly positive scores at or above it. For coupling-norm or resonance scores the threshold is in rad/s; supplied scores define their own scale.\\
-\code{adjacency} & Required for \code{explicit}: sparse logical, symmetric, zero diagonal. Mediated or noise-support edges can still enter the effective graph.\\
-\code{score} & \code{coupling\_norm} by default: spectral norm of the pair interaction operator in rad/s. \code{resonance} attenuates this norm by $1/\sqrt{1+(\Delta/\Delta_0)^2}$; \code{supplied} uses \code{scores}.\\
-\code{mismatch}, \code{mismatch\_scale} & Required for \code{resonance}: finite real matrix $\Delta$ with symmetric absolute values, and finite positive scalar $\Delta_0$, both rad/s.\\
-\code{scores}, \code{approximate} & \code{scores} for \code{supplied}: finite real symmetric nonnegative matrix. \code{approximate} is logical, default false. True permits omission of observed-mediated links otherwise restored for generalised or second-order projected propagation. Noise has its own support edges.\\
 \end{longtable}
 \endgroup
 
@@ -955,20 +939,18 @@ Field of \code{parameters.cce.partition} & Group construction and optional local
 \begingroup\small
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.335\linewidth}@{\hspace{0.025\linewidth}}>{\raggedright\arraybackslash}p{0.64\linewidth}@{}}
 \toprule
-Field (relative to \code{parameters.cce}) & Controls and defaults\\
+Field (unless qualified, relative to \code{parameters.cce}) & Controls and defaults\\
 \midrule\endfirsthead
 \toprule
-Field (relative to \code{parameters.cce}) & Controls and defaults\\
+Field (unless qualified, relative to \code{parameters.cce}) & Controls and defaults\\
 \midrule\endhead
 \midrule\endfoot
 \bottomrule\endlastfoot
-\code{numerics.atol}, \code{numerics.rtol} & Absolute tolerance in output units and relative tolerance, both finite, nonnegative and not both zero. Each defaults in \code{clexpn} to \code{sqrt(eps)} for double precision. Arithmetic screening uses $a+r\lvert y\rvert$; these are not convergence criteria on omitted clusters.\\
-\code{numerics.zero\_policy} & \code{mask} (default): retain validity and reasons per element. \code{error}: reject an unresolved final result. There is no zero-floor option for a small denominator.\\
-\code{numerics.precision} & \code{double} only; no single-precision or GPU option.\\
-\code{numerics.max\_memory\_bytes} & Positive finite byte budget; context default is half the reported free host memory rounded down. Preflight covers retained records and concurrent workspace estimates. Setting a larger budget does not create more RAM.\\
-\code{numerics.propagator} & Optional representation-compatible preference: \code{eig} in Hilbert space; additionally \code{expm} for generalised Hilbert Hahn. In \code{zeeman-liouv} the explicit choice is \code{stock}. Omission uses the experiment's own propagation path, not a universal dense exponential.\\
-\code{parallel.mode} & Without \code{parallel}, serial. Otherwise specify \code{serial}, \code{clusters}, or \code{states}. Parallel modes require the existing pool configured via \code{sys.parallel} before \code{create}. Grid nodes are evaluated serially; when a grid runs inside a pool task, its inner cluster/state scheduler is serial.\\
-\code{parallel.batch\_size}, \code{parallel.max\_tasks} & Optional positive integers. Batch size defaults to one in serial or to the pool size in parallel. \code{max\_tasks} caps the batch size; it does not cap the total number of clusters evaluated.\\
+\code{sys.tols.cce\_atol}, \code{sys.tols.cce\_rtol} & Set before \code{create}. Absolute tolerance in output units and relative tolerance, respectively. Both are finite and nonnegative, with defaults \code{sqrt(eps)}. Arithmetic screening uses $a+r\lvert y\rvert$; these are not convergence criteria on omitted clusters.\\
+\code{zero\_policy} & \code{mask} (default): retain validity and reasons per element. \code{error}: reject an unresolved final result. There is no zero-floor option for a small denominator.\\
+\code{sys.tols.cce\_mem} & Positive byte budget set before \code{create}. Default \code{Inf}: no finite cap. Preflight checks retained records and workspace estimates; the scheduler limits concurrent tasks to fit. \code{cce.numerics} is not an input.\\
+\code{propagator} & Optional representation-compatible preference: \code{eig} in Hilbert space; additionally \code{expm} for generalised Hilbert Hahn. In \code{zeeman-liouv} the explicit choice is \code{stock}. Omission uses the experiment's own propagation path, not a universal dense exponential.\\
+\code{sys.parallel} & Configure the pool before \code{create}. The scheduler limits workers by pool size, task count, and memory budget. A single worker runs tasks serially.\\
 \code{checkpoint.file}, \code{checkpoint.resume} & No checkpoint by default. Nonempty character filename; optional logical \code{resume} (default false) to continue a compatible ledger. An existing file is not silently overwritten. One positive-weight orientation only; neither interlacing nor independent convergence runs may share this ledger.\\
 \end{longtable}
 \endgroup
@@ -985,7 +967,7 @@ Field of \code{parameters.cce.convergence} & Required refinements and acceptance
 \midrule\endfoot
 \bottomrule\endlastfoot
 \code{ladders} & Nonempty structure array of \code{field} and \code{values}. One ladder per field; a cell of at least two explicit values, first exactly equal to the baseline. Each trial changes one field and is compared with the baseline on shared times.\\
-\code{ladders.field} & Character path: \code{cce.order}, \code{cce.bath\_spins}, \code{cce.graph.threshold}, \code{cce.graph.radius}, \code{cce.bath\_state.samples}, or \code{times}. Each time refinement must contain every preceding time exactly; no interpolation.\\
+\code{ladders.field} & Character path: \code{cce.order}, \code{cce.bath\_spins}, \code{bath\_samples}, or \code{times}. Each time refinement must contain every preceding time exactly; no interpolation.\\
 \code{atol}, \code{rtol}, \code{max\_work} & Required finite nonnegative observable absolute and relative tolerances, not both zero; positive integer cap on complete context evaluations, baseline included.\\
 \code{checks} & Optional cell of scalar override structures. A sampling-count ladder requires a distinct seed check. Supply the full replacement bath-state block in that override. \code{require\_independent} is not accepted by the convergence driver; declare actual checks instead.\\
 \end{longtable}

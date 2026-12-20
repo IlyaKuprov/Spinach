@@ -1,5 +1,9 @@
-% A simulation of the matrix in Equation 2 of IK's paper on chemically
-% amplified NOEs (https://doi.org/10.1016/j.jmr.2004.01.011).
+% Relaxation and pumping generator for chemically amplified NOEs
+% (https://doi.org/10.1016/j.jmr.2004.01.011). The displayed G uses
+% normalised [U Hz Fz -HzFz] coordinates. For the positive product
+% coordinate and overall minus sign in Equation 2, the rate block
+% is -D*G(2:4,2:4)*D with D=diag([1 1 -1]). The first column includes
+% equilibrium relaxation as well as pumping.
 %
 % Calculation time: seconds.
 %
@@ -62,8 +66,8 @@ R=magpump(spin_system,R,Fz,34.0);
 % Build active space projector
 P=[U Hz Fz -HzFz];
 
-% Project the relaxation matrix into the active space
-disp('Kuprov''s matrix in Equation 2:'); disp(P'*R*P);
+% Display the generator in the normalised [U Hz Fz -HzFz] basis
+disp('G in [U Hz Fz -HzFz]:'); disp(P'*R*P);
 
 end
 

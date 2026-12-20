@@ -25,9 +25,12 @@
 %                               rho with the user-specified number of steps
 %                               and step length.
 %
-%                'total'   - returns the integral of the observable trace
-%                            from the simulation start to infinity. This
-%                            option requires the presence of relaxation.
+%                'total'   - returns the real part of the coil-detected
+%                            integral from zero to infinity, summing
+%                            real(coil'*((1i*L)\rho)) over retained
+%                            blocks. A unique solve requires nonsingular
+%                            blocks; convergence requires decay of modes
+%                            contributing to the trace.
 %
 %                'refocus' - evolves the first vector for zero steps,
 %                            second vector for one step, third vector for
@@ -50,8 +53,8 @@
 %                                 when there are multiple destinations
 %                                 to screen against.
 %
-%      coil   - the detection state, used when 'observable' is specified as
-%               the output option. If 'multichannel' is selected, the coil
+%      coil   - detection state for 'observable' and 'total'.
+%               If 'multichannel' is selected, the coil
 %               should contain multiple columns corresponding to individual
 %               observable vectors.
 %
@@ -64,15 +67,19 @@
 %
 %       coil      - observable operator (if any)
 %
-%       rho       - initial density matrix
+%       rho       - initial density matrix or, for 'final' and
+%                   'observable', a cell array of matrices;
+%                   'refocus' requires a cell array
 %
-%       timestep  - duration of a single time step (seconds)
+%       timestep  - signed time increment (seconds)
 %
 %       nsteps    - number of steps to take
 %
 %       output    - a string giving the type of evolution that is required
 %
-%                'final' - returns the final density matrix.
+%                'final' - returns the final density matrix or cell
+%                          array of matrices after two-sided evolution
+%                          P*rho*P' over timestep*nsteps seconds.
 %
 %                'trajectory' - returns a cell array of density matrices
 %                               giving the trajectory of the system star-
@@ -86,7 +93,7 @@
 %                            after a refocusing pulse.
 %
 %                'observable' - returns the time dynamics of an observable
-%                               as a vector.
+%                               with one column per initial matrix.
 %
 %       destination - this argument is ignored.
 %

@@ -25,6 +25,11 @@
 %                   indices in the augmented sys. Seeded draws use a local
 %                   stream and do not alter MATLAB's global random stream.
 %
+% Existing inter.r1_rates and inter.r2_rates are not extended.
+% Before calling create, append one rate to each table per retained
+% spin in bath.spins order. Use zero only for an absent relaxation
+% contribution.
+%
 % Native pair tensors remain in Hz; create converts them to rad/s once.
 % Local tensors_Hz are converted to native shielding/g-tensor units before
 % create. The construction formulas retain the finite-bath conventions.

@@ -1,6 +1,6 @@
 # examples/esr_sol_pulsed/endor_mims_bdpa.m
 
-Call `endor_mims_bdpa()` with no arguments. This powder Mims ENDOR example models BDPA with ideal electron pulses and is intended to reproduce Figure 10 of [the cited paper](https://doi.org/10.1007/s00723-020-01269-z). The source estimates hours of calculation and notes it is much faster on a GPU.
+Call `endor_mims_bdpa()` with no arguments. This powder Mims ENDOR example models BDPA with ideal electron pulses and gives one proton spectrum, not the coil comparison in Figure 10 of [the cited paper](https://doi.org/10.1007/s00723-020-01269-z). The source estimates hours of calculation and notes it is much faster on a GPU.
 
 ## Spin system and sequence
 

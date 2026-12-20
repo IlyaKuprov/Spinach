@@ -10,9 +10,9 @@ This zero-argument example places three proton-pair components at separate posit
 
 At 3.0 T, six 1H spins form three scalar-coupled pairs. Their assigned Zeeman scalar values are {-3, +3}, {-2, +2}, and {-1, +1}; the pair coupling values are 10, 20, and 30. The example does not state units for these values. It uses the sphten-liouv formalism, IK-2 approximation, proximity level 1, and scalar-coupling connectivity.
 
-The sample dimensions are [0.30 0.25] on a [108 90] grid. Three circular phantom masks have radius 10 grid points and centres (15,15), (30,40), and (70,80). The image grid is [101 105]. Relaxation phantom values are zero; each phantom component has its own paired-spin Lz state. The receive-coil phantom is uniform and detects total L+.
+The sample dimensions are [0.30 0.25] on a [108 90] grid. Three circular phantom masks have radius 10 grid points and centres (15,15), (30,40), and (70,80). Both the sample phantom and the active-volume map use `npts=[108 90]`, not the configured `image_size=[101 105]`. Relaxation phantom values are zero; each phantom component has its own paired-spin Lz state. The receive-coil phantom is uniform and detects total L+.
 
-The two slice-selection gradient amplitudes are 25e-3; the spatial-selection gradient amplitude is 5e-3 T/m and its duration is 5e-4 s. The PRESS callback documentation specifies T/m for slice-selection gradients, Hz for RF frequencies, rad/s for RF amplitudes, and seconds for pulse durations. The source does not label units for the sample dimensions.
+The two RF pulses use slice-selection gradients of 25 mT/m along x and y, respectively. In `press_2d`, a 0.5 ms crusher lobe of 5 mT/m on each axis precedes the refocusing pulse and another follows it. The voxel diagnostic omits both crushers. The PRESS callback documentation specifies T/m for slice-selection gradients, Hz for RF frequencies, rad/s for RF amplitudes, and seconds for pulse durations. The source does not label units for the sample dimensions.
 
 ## PRESS callback and readout
 

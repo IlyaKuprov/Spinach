@@ -4,7 +4,7 @@
 
 ## Physical model
 
-This is a conventional powder EPR field sweep for the P1 substitutional-nitrogen centre in 13C-enriched diamond. The example selects 14N and orientation 111. Its spin system contains an electron doublet (electron label `E`, S = 1/2), the 14N nucleus (I = 1), and neighbouring 13C nuclei (I = 1/2); the 14N has hyperfine and quadrupolar interactions. The builder starts with 18 13C spins, and the example retains the nitrogen plus only 13C spins whose isotropic hyperfine couplings exceed 8 MHz. The EPR transition family is selected with `parameters.spins={'E'}`; nitrogen and retained carbon hyperfine couplings shape the spectrum.
+This is a conventional powder EPR field sweep for the P1 substitutional-nitrogen centre in 13C-enriched diamond. The example selects 14N and orientation 111. Its spin system contains an electron doublet (electron label `E`, S = 1/2), the 14N nucleus (I = 1), and neighbouring 13C nuclei (I = 1/2); the 14N has hyperfine and quadrupolar interactions. The builder starts with 18 13C spins, and the example retains the nitrogen plus only 13C spins whose isotropic hyperfine couplings satisfy `|Aiso| > 8 MHz`. The EPR transition family is selected with `parameters.spins={'E'}`; nitrogen and retained carbon hyperfine couplings shape the spectrum.
 
 There is no cavity mode, Jaynes–Cummings/Tavis–Cummings or vacuum-Rabi model, cavity coupling, detuning, driven coherent evolution, or dissipation in this source. The microwave frequency sets the EPR resonance condition for a field sweep; no drive amplitude is specified. The calculation is not a device-fidelity estimate or a claim about measured defect spectra.
 

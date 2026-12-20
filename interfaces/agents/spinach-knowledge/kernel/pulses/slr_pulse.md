@@ -11,7 +11,7 @@ Designs a Shinnar–Le Roux (SLR) linear-phase selective excitation pulse as `np
 
 ## Design
 
-The implementation converts the 90-degree excitation-profile ripple targets to beta targets, estimates a transition width using the Pauly relation, and solves a continuous weighted least-squares problem in a linear-phase cosine basis. The stop-band weight is the ratio of the beta passband and stopband targets. The beta coefficients are scaled by `sin(flip_angle/2)`; the source then checks the sampled beta response and requires a positive complementary spectrum before cepstral factorisation of the minimum-phase alpha polynomial. An inverse SLR recursion recovers one slice rotation at a time.
+The implementation converts the 90-degree excitation-profile ripple targets to beta targets, estimates a transition width using the Pauly relation, and solves a continuous weighted least-squares problem in a linear-phase cosine basis. The stop-band weight is the ratio of the beta passband and stopband targets. The fit is rejected if its centre response `sum(beta)` is numerically zero. Otherwise the fitted coefficients are multiplied by `sin(flip_angle/2)/sum(beta)`. The source then checks the sampled beta response and requires a positive complementary spectrum before cepstral factorisation of the minimum-phase alpha polynomial. An inverse SLR recursion recovers one slice rotation at a time.
 
 The ripple inputs are design targets, not guaranteed minimax error bounds. For flip angles below `pi/2`, they do not specify angle-independent magnetisation error bounds.
 

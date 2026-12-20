@@ -16,7 +16,7 @@ Relaxation is secular Redfield (<code>inter.relaxation={'redfield'}</code>, <cod
 
 The electron channel is observed with <code>rho0</code> and <code>coil</code> both <code>L+</code> electron states and <code>decouple={}</code>. The source sets <code>offset=-1e7</code>, <code>sweep=2e8</code>, <code>npoints=1024</code>, <code>zerofill=4096</code>, <code>axis_units='GHz-labframe'</code>, <code>derivative=1</code>, and <code>invert_axis=1</code>. These numeric field/frequency parameters are transcribed as coded; the file does not attach units to the magnet, offset, or sweep values.
 
-It calls <code>liquid(spin_system,@acquire,parameters,'esr')</code>, applies <code>{{'none'}}</code> apodisation, takes the shifted FFT, and plots the real spectrum. The function returns no data and saves no figure or spectrum; the source estimates calculation time in minutes.
+It calls <code>liquid(spin_system,@acquire,parameters,'esr')</code>, applies <code>{{'none'}}</code> apodisation, takes the shifted FFT, and passes the real part to `plot_1d`. The plotted trace is the five-point first derivative of the real part of the shifted FFT with respect to sample index. The function returns no data and saves no figure or spectrum; the source estimates calculation time in minutes.
 
 ## Requirements and scope
 

@@ -17,9 +17,9 @@ Builds a relaxation superoperator by accumulating the terms selected in `spin_sy
 
 ## Numerical / algorithmic content
 
-The function starts with a zero superoperator and adds the enabled spin-relaxation contributions. For Redfield, it checks that rotational correlation times are nonzero and checks the stated `T1,2 >> tau_c` condition against the constructed relaxation rates. Positive bosonic-mode damping or dephasing adds thermalised GKSL terms in Liouville space; outside the supported Liouville formalisms the source reports that those mode terms are not added. When no relaxation theory is selected and no dissipative mode term is present, the result is zero even if nonzero flux rates are stored. Selecting only `'flux'` returns the point-to-point contribution; selecting it with other theories adds that contribution exactly once.
+The function starts with a zero superoperator and adds the enabled spin-relaxation contributions. For Redfield, it rejects all-zero correlation-time entries and applies a coarse screen using `T=1/max(abs(diag(R)))`. For scalar `tau_c`, this screen rejects only `T<tau_c`. Users must separately verify that both `T1` and `T2` are much longer than `tau_c`. Positive bosonic-mode damping or dephasing adds thermalised GKSL terms in Liouville space; outside the supported Liouville formalisms the source reports that those mode terms are not added. When no relaxation theory is selected and no dissipative mode term is present, the result is zero even if nonzero flux rates are stored. Selecting only `'flux'` returns the point-to-point contribution; selecting it with other theories adds that contribution exactly once.
 
-Retention by longitudinal order or base frequency uses each substance’s local descriptor. Diagonal retention and uniform damping exempt the unit coordinate of every block separately.
+Retention by longitudinal order or base frequency uses each substance’s local descriptor. In Liouville space, diagonal retention and uniform damping exempt each block’s unit direction separately. In `zeeman-hilb`, uniform damping subtracts `(rate/2)*I` from `R`. The half-rate acts on each side of the density matrix, so damping alone with zero equilibrium multiplies even the identity by `exp(-rate*t)`.
 
 Nottingham's four-level electron manifold is implemented for a single substance with exactly two electrons. `relaxation` rejects every segmented Nottingham descriptor with `Spinach:relaxation:nottinghamSubstance`, including separate two-electron substances; nucleus-only, spin-free, and split-electron partners are not assigned partial models. The existing `create` restriction of two electrons overall is unchanged.
 
@@ -39,7 +39,7 @@ The function header does not state units for the relaxation-rate or correlation-
 - [MATLAB source](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/relaxation.m)
 - [Spinach Wiki](https://spindynamics.org/wiki/index.php?title=relaxation.m)
 
-SRSK normalised source vectors use unweighted `coil_state`, so zero concentration never makes their norm vanish. Diagonal retention and uniform damping use geometric units independent of concentration. IME requests unit-concentration equilibrium shapes before adding unit-column sources; propagated populations provide the concentration weighting.
+SRSK normalised source vectors use unweighted `coil_state`, so zero concentration never makes their norm vanish. In Liouville space, diagonal retention and uniform damping use geometric units independent of concentration. IME requests unit-concentration equilibrium shapes before adding unit-column sources; propagated populations provide the concentration weighting.
 
 Normalised SRSK vectors use the three-argument unweighted `coil_state` primitive.
 

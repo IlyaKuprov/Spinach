@@ -9,8 +9,8 @@
     ],
     "contracts": [
       "control.drifts is a cell array over ensemble members, each containing a cell array over time: one generator for static drift or one per waveform point for time-dependent drift. Members have the same number of drift matrices. control.operators contains the generators multiplied by the waveform rows.",
-      "control.pulse_dt gives positive interval durations in seconds. For N intervals a rectangle waveform has N columns and a trapezium waveform has N+1 endpoint columns. Source and target lists contain square density matrices in zeeman-hilb and column vectors in the Liouville and wavefunction formalisms.",
-      "drifts() asks a context for unsummed systems and combines Hamiltonian, relaxation, and kinetics as H+1i*R+1i*K, including a supplied hydrodynamic contribution. mas_drifts() instead generates rotor-phase-resolved Hamiltonian stacks; it requires a uniformly weighted grid and does not return quadrature weights."
+      "control.pulse_dt gives positive interval durations in seconds. For N intervals a rectangle waveform has N columns and a trapezium waveform has N+1 endpoint columns. For state transfer, source and target lists contain square density matrices in zeeman-hilb and column vectors in the Liouville and wavefunction formalisms.",
+      "drifts() asks a context for unsummed systems and combines Hamiltonian, relaxation, and kinetics as H+1i*R+1i*K, including a supplied hydrodynamic contribution. mas_drifts() instead generates rotor-phase-resolved Hamiltonian stacks and a column of quadrature weights, dividing each orientation weight equally among initial rotor phases. Unequal grid weights require both outputs."
     ],
     "change_guidance": [
       "Route new control fields through optimcon(): it consumes recognised fields and rejects leftovers. Decide whether a field is live per evaluation or frozen on workers. Re-run setup after changing generators, ensemble composition, or pool.",
@@ -24,16 +24,17 @@
   },
   {
     "id": "control-ensemble",
-    "responsibility": "Turn ensemble specifications into cases, evaluate each case on the worker holding its drift, and return mean fidelity and derivatives.",
+    "responsibility": "Turn ensemble specifications into cases, evaluate each case on the worker holding its drift, and return the ensemble objective and derivatives.",
     "entry_points": [
       "kernel/optimcon/ens_catalog.m",
       "kernel/optimcon/ensemble.m",
       "kernel/optimcon/ens_block.m"
     ],
     "contracts": [
-      "Catalog columns index state pair, drift, power, offset combination, phase-cycle row, and distortion row. Correlations restrict the Cartesian product; the budget selects a reproducible subset after correlation. Cases have equal weights unless ens_weights supplies a nonnegative quadrature weight per post-budget row; zero weights suppress propagation.",
+      "Catalog columns index state pair or gate target, drift, power, offset combination, phase-cycle row, and distortion row. Correlations restrict the Cartesian product; the budget selects a reproducible subset after correlation. Use either control.ens_weights to map post-budget rows to nonnegative weights or, with a full budget, control.drift_weights to supply a nonnegative column indexed by drift (column two). With neither, cases have equal weights. Zero weights suppress propagation.",
       "optimcon() groups cases by drift index (within training strata for HADES), stores common invariants and worker-specific drift slices in parallel.pool.Constant objects, and records the pool ID. ensemble() must use that pool context; a problem to be evaluated inside an external parfor is prepared there.",
-      "ens_block() rotates channel pairs and phases the states, adds offsets in Hz via 2*pi*offset*off_op, and scales the normalised waveform by the case power in rad/s before applying distortions. ensemble() reduces derivative sums and restores case order for individually returned trajectories."
+      "ens_block() rotates channel pairs and phases the states, adds offsets in Hz via 2*pi*offset*off_op, and scales the normalised waveform by the case power in rad/s before applying distortions. ensemble() normally averages case scores and derivatives by weight and restores case order for individually returned trajectories.",
+      "For terminal 'square' state transfer with lbfgs or rbfgs and no trajectory penalties, control.gamma_groups groups drifts with the same label only when all other catalogue coordinates match. ens_block() requests 'complex' overlaps. Within each group, ensemble() forms the weighted mean m before squaring. It averages abs(m)^2 and its gradient 2*real(conj(m)*grad(m)) over groups using each group's total weight."
     ],
     "change_guidance": [
       "Keep catalog construction, worker ownership, and final reordering consistent; compare single-case and multi-case results with distinct drifts or power levels.",
@@ -48,15 +49,17 @@
   },
   {
     "id": "control-grape",
-    "responsibility": "Compute a single case's transfer fidelity and derivatives from forward states and backward costates for a prescribed physical waveform.",
+    "responsibility": "Compute a single case's state-transfer or gate fidelity and derivatives for a prescribed physical waveform.",
     "entry_points": [
       "kernel/optimcon/grape_liouv.m",
       "kernel/optimcon/grape_hilb.m",
+      "kernel/optimcon/grape_gate.m",
       "kernel/optimcon/aux_mat.m",
       "kernel/utilities/dirdiff.m"
     ],
     "contracts": [
-      "ens_block() selects grape_hilb for zeeman-hilb and grape_liouv for sphten-liouv, zeeman-liouv, and zeeman-wavef. The former evolves density matrices, the latter vectors. The target is on the conjugated side of the overlap; swapping it reverses the sign of the imaginary fidelity.",
+      "With control.gate_targets instead of state lists, ens_block() calls grape_gate to score the propagated unitary U as abs(trace(target'*U)/dim)^2, where dim is the Hilbert dimension. Gates require zeeman-hilb, rectangle integration, and lbfgs or rbfgs.",
+      "For state transfer, ens_block() selects grape_hilb for zeeman-hilb and grape_liouv for sphten-liouv, zeeman-liouv, and zeeman-wavef. Both use forward states and backward costates, with density matrices in the former and vectors in the latter. The target is on the conjugated side of the overlap; swapping it reverses the sign of the imaginary fidelity.",
       "The gradient has the waveform shape; the Hessian indexes waveform(:) in MATLAB column order. 'real', 'imag', and 'square' take the real part, imaginary part, and squared modulus of an overlap. Average fidelity uses the post-interval nodes, not an integral weighted by interval length.",
       "State-dependent trajectory penalties enter the physical fidelity and its backward costate here, not the waveform penalty list. Neither time-averaged fidelity nor trajectory penalties support Hessians. Rectangle and trapezium support first derivatives; ensemble Hessians require rectangle."
     ],

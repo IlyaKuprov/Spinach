@@ -19,7 +19,8 @@
 %   parameters.cce.partition.mode          - 'user', 'coupling', 'spatial', or
 %                                            'adaptive'
 %
-%   parameters.cce.partition.max_dimension - maximum group Hilbert dimension
+%   parameters.cce.partition.max_dimension - maximum Hilbert dimension of each
+%                                            group and each exact patch
 %
 %   parameters.cce.partition.group_count   - number of spatial groups
 %
@@ -33,6 +34,10 @@
 %                                            heldout_configs, max_rounds, and
 %                                            max_probes
 %
+%   parameters.cce.partition.patches       - nonempty cell array of nonempty
+%                                            rows of distinct bath IDs for
+%                                            adaptive partitioning
+%
 %   pulse_sequence                         - experiment handle passed to
 %                                            cce_evaluate
 %
@@ -40,6 +45,10 @@
 %
 %   partition - frozen groups of physical IDs, dimensions, completion flag,
 %               mode, and pilot and validation diagnostics
+%
+% Note: completion checks patch agreement, not sample independence.
+%       Supply separate pilot, validation, and production draws when
+%       independence is required. Deterministic records may be reused.
 %
 % See also cce_clusters, cce_graph.
 % Reference: https://doi.org/10.1103/PhysRevB.110.L220302

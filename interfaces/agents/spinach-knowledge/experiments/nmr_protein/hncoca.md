@@ -6,7 +6,7 @@
 
 This is a phase-sensitive three-dimensional HN(CO)CA sequence for 1H, 13C, and 15N-labelled proteins. The documented frequency dimensions are F1 = N, F2 = CA, and F3 = H. The source cites the reported experiment ([DOI: 10.1007/BF01874573](https://doi.org/10.1007/BF01874573)) and the bidirectional-propagation method ([DOI: 10.1016/j.jmr.2014.04.002](https://doi.org/10.1016/j.jmr.2014.04.002)).
 
-This is the HN-to-N-to-carbonyl-to-CA correlation pathway, with the final proton channel detected. In the implementation, PDB atom labels select `H`, `N`, `C` (carbonyl), and `CA`; the source comment asks that labels such as `CA` and `HA` be provided through `sys.labels`. The code uses `spin_system.comp.labels` for the atom selections, and obtains isotope-wide proton and nitrogen pulse operators with `operator(...,'L+','1H')` and `operator(...,'L+','15N')`. Carbonyl and alpha-carbon operators are selected from the `C` and `CA` label masks. These are ideal Cartesian pulses applied with `step`.
+This is the HN-to-N-to-carbonyl-to-CA correlation pathway, with the final proton channel detected. In the implementation, PDB atom labels select `H`, `N`, `C` (carbonyl), and `CA`; supply these labels through `sys.labels`. The code uses `spin_system.comp.labels` for the atom selections, and obtains isotope-wide proton and nitrogen pulse operators with `operator(...,'L+','1H')` and `operator(...,'L+','15N')`. Carbonyl and alpha-carbon operators are selected from the `C` and `CA` label masks. These are ideal Cartesian pulses applied with `step`.
 
 The routine creates an NH `Lz` initial state and NH `L+` detection state when `parameters.rho0` or `parameters.coil` is not supplied. It selects positive and negative 15N coherence in F1, then constructs the four sign combinations by stitching forward state trajectories with backward-propagated detection trajectories. This is why the return value contains four States-quadrature components rather than one ordinary spectrum.
 
@@ -25,4 +25,4 @@ The routine requires the `sphten-liouv` formalism and matching matrix dimensions
 
 ## Output
 
-`fid` contains `pos_pos`, `pos_neg`, `neg_pos`, and `neg_neg` for States quadrature. The four 3D arrays are permuted with `[3 2 1]`, giving dimension order `[t3,t2,t1]` and nominal extents `[npoints(3),npoints(2),npoints(1)]`; these correspond to H, CA, and N, respectively.
+`fid` contains `pos_pos`, `pos_neg`, `neg_pos`, and `neg_neg` for States quadrature. Each FID has size `[n1 n2 n3]` given by `parameters.npoints`, in `[t1 t2 t3]` order (N, CA, H). Dimension 3 is the detection axis.

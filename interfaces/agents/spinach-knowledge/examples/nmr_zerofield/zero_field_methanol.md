@@ -13,6 +13,6 @@ The four-spin system contains three 1H spins and one 13C spin. The field is set 
 
 ## Acquisition and processing
 
-The zero-field signal is calculated with `liquid(...,@zerofield,...,'labframe')`. The acquisition settings specify a 700 Hz sweep, 4096 points, 16384-point zero filling, a 1H channel, a π/2 flip angle, uniaxial detection, and a zero offset; the plotted axis is in Hz. The code subtracts the FID mean, applies exponential apodisation with parameter 6, Fourier transforms and shifts the result, then plots its real part. The source comment estimates calculation time as seconds; that is a source note, not a runtime measured here.
+The zero-field signal is calculated with `liquid(...,@zerofield,...,'labframe')`. The acquisition settings specify a 700 Hz sweep, 4096 points, and 16384-point zero filling; the plotted axis is in Hz. 1H is the zero-offset channel and the reference for the π/2 pulse. Excitation and uniaxial detection include all 1H and 13C nuclei, each weighted by its magnetogyric ratio relative to 1H. The code subtracts the FID mean, applies exponential apodisation with parameter 6, Fourier transforms and shifts the result, then plots its real part. The source comment estimates calculation time as seconds; that is a source note, not a runtime measured here.
 
 This is a zero-field NMR simulation, not an SPEN or ultrafast-DOSY experiment: there is no encoded spatial dimension or gradient schedule, and the source does not define a multiple-quantum selection step. It imports no experimental data.

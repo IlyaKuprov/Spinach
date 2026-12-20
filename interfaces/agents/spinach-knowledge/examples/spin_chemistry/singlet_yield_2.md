@@ -6,7 +6,7 @@ This example scans magnetic field and singlet recombination rate for a liquid-st
 
 ## Spin model and observable
 
-The isotope list is two electrons and six protons (`{'E','E','1H','1H','1H','1H','1H','1H'}`). Both electron Zeeman factors are 2.002; nuclear Zeeman factors are set to zero. The coupling matrix connects electron 1 to each of the six protons with the same 0.295 mT scalar hyperfine value; electron 2 has no listed hyperfine coupling. The basis uses `sphten-liouv`, no approximation, projection 0, and full S6 permutation symmetry over spin indices 3–8.
+The isotope list is two electrons and six protons (`{'E','E','1H','1H','1H','1H','1H','1H'}`). Both electron Zeeman factors are 2.002; all six proton chemical shifts are 0 ppm. The field sweep retains all six proton Zeeman terms. The coupling matrix connects electron 1 to each of the six protons with the same 0.295 mT scalar hyperfine value; electron 2 has no listed hyperfine coupling. The basis uses `sphten-liouv`, no approximation, projection 0, and full S6 permutation symmetry over spin indices 3–8.
 
 The shared `rydmr_exp` callback forms an electron singlet on the selected pair `[1 2]` and calculates singlet recombination yield. The script supplies no separate relaxation-rate parameter.
 

@@ -4,11 +4,11 @@
 
 ## Purpose
 
-INADEQUATE selects double-quantum coherence from coupled carbon pairs and returns a free induction decay. The source notes that at natural-abundance 13C this yields only 13C pair subspectra and recommends `dilute.m` for generating carbon-pair isotopomers. The implementation cites [this paper](https://doi.org/10.1021/ja00534a056).
+INADEQUATE selects double-quantum coherence from coupled carbon pairs and returns a free induction decay. At natural abundance, treating the spectrum as a sum of 13C pair subspectra neglects isotopomers with more than two 13C nuclei. The filter selects total coherence order on the isotope channel, not the number of labelled sites. For pair-only simulations, generate isotopomers with `dilute(spin_system,'13C',2)`. The implementation cites [this paper](https://doi.org/10.1021/ja00534a056).
 
 ## Sequence and signal
 
-The sequence starts with longitudinal magnetisation on the configured nucleus and detects that same nucleus. It uses two delays `tau=abs(1/(4*parameters.J))` around a 180-degree y pulse, followed by a 90-degree x pulse and an explicit filter retaining coherence orders +2 and -2 for the configured nucleus. A final 90-degree x pulse precedes detection. The delay is in seconds when `J` is supplied in Hz. Acquisition uses dwell time `1/parameters.sweep` and returns `fid`, a one-dimensional FID with `parameters.npoints` samples.
+The sequence starts with longitudinal magnetisation on the configured nucleus and detects that same nucleus. A 90-degree x pulse excites the configured nucleus before the first delay. The sequence uses two delays `tau=abs(1/(4*parameters.J))` around a 180-degree y pulse, followed by a 90-degree x pulse and an explicit filter retaining coherence orders +2 and -2 for the configured nucleus. A final 90-degree x pulse precedes detection. The delay is in seconds when `J` is supplied in Hz. Acquisition uses dwell time `1/parameters.sweep` and returns `fid`, a one-dimensional FID with `parameters.npoints` samples.
 
 ## Inputs
 

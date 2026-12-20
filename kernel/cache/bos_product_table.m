@@ -15,14 +15,13 @@
 %     product_table_right - structure coefficients in
 %                           the following conventions:
 %
-%      B{n}*B{m}=...+product_table_left(n,m,k)*B{k}+...
+%      B{n}*E{m}=...+product_table_left(n,m,k)*E{k}+...
 %
-%      B{m}*B{n}=...+product_table_right(n,m,k)*B{k}+...
+%      E{m}*B{n}=...+product_table_right(n,m,k)*E{k}+...
 %
-% corresponding to the expansion of the left and the right mul-
-% tiplicative action by B{n} on B{m} as given in Eq 7.18 of the
-% first edition of IK's book (normalisation is missing in the
-% book, that's a typo).
+% Here E{j}=B{j}/norm(B{j},'fro'). Only the acting monomial B{n}
+% retains its original scale. Eq. 7.18 in the first edition of
+% IK's book omits this normalisation.
 %
 % Note: these are expensive tables, a disk cache is created and
 %       used automatically.

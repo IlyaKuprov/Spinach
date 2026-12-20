@@ -10,7 +10,7 @@ This is the two-electron (“bottom row”) JDNP time-trace example, intended to
 
 The zero-argument function obtains sys, inter, bas, and parameters from system_specification(). Run it with MATLAB, Spinach, the JDNP example helper, and Spinach plotting functions on the path. The source expects the helper's three-site arrangement to support proton detection on site 1 and the two electrons at sites 2 and 3 with the electron Zeeman matrix at site 2 used to set the scalar coupling {2,3}.
 
-It sets parameters.mw_pwr=2*pi*250e3, t_step=1e-3, and nsteps=300. The field grid [0.034 0.34 3.4] is explicitly in tesla. For each field, it calculates the microwave offset from g_ref and g_trityl, and sets inter.coupling.scalar{2,3} to the isotropic electron Zeeman term plus the proton Zeeman term. It constructs the Spinach system and basis, obtains the ESR Hamiltonian and relaxation superoperator, adds the microwave terms, and evolves the proton Lz detection state from isotropic thermal equilibrium. The reported trace is the real expectation divided by coil'*rho_eq.
+It sets parameters.mw_pwr=2*pi*250e3, t_step=1e-3, and nsteps=300. The field grid [0.034 0.34 3.4] is explicitly in tesla. For each field, it calculates the microwave offset from g_ref and g_trityl, and sets inter.coupling.scalar{2,3} to the isotropic electron Zeeman term plus the proton Zeeman term. It constructs the Spinach system and basis, obtains the ESR Hamiltonian and relaxation superoperator, adds the microwave terms, and propagates the density state from isotropic thermal equilibrium. The fixed proton `Lz` detector gives the normalised trace `real(answer/(coil'*rho_eq))`.
 
 ## Output and limits
 

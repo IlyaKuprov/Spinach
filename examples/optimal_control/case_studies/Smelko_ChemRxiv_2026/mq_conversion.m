@@ -21,6 +21,10 @@
 % plied in this folder reached fidelities of 0.91 (3Q) and 0.86 (5Q)
 % after 500 iterations.
 %
+% Run in a separate working directory to preserve the supplied
+% waveforms. Saving overwrites mq_conv_3q.mat or mq_conv_5q.mat
+% in the current directory, depending on the selected order.
+%
 % Calculation time: hours on 128 cores.
 %
 % ilya.kuprov@weizmann.ac.il

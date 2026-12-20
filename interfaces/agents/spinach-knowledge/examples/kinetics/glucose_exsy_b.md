@@ -20,7 +20,7 @@ The basis is `sphten-liouv` with no approximation. The relaxation configuration 
 
 The no-argument function prepares the system and basis, sets `rho0` to the chemical-subsystem 19F `Lz` state, and calls `liquid(spin_system,@noesy,parameters,'nmr')`. Sequence values are offset -46681, sweep `[8650 8650]`, `npoints=[512 1024]`, zero filling `[1024 1024]`, and `axis_units='ppm'`. The source does not annotate the offset or sweep units.
 
-Cosine and sine signals receive squared-cosine apodisation in both dimensions. The code Fourier-transforms along F2, constructs `f1_cos - 1i*f1_sin`, transforms along F1, and plots the negative real spectrum. It loads `spec` from `glucose_expt_b.mat`, applies `atranspose`, then `keep_rank(...,25)` to prepare the experimental matrix.
+Cosine and sine signals receive squared-cosine apodisation in both dimensions. Transform the two channels separately along dimension 1 (F2) with `zerofill(2)` points. Apply `fftshift` along that dimension and retain only the real part of each transform. Combine these as `f1_cos-1i*f1_sin`, then Fourier transform along dimension 2 (F1) with `zerofill(1)` points and apply `fftshift` along dimension 2. The plot shows the negative real spectrum. It loads `spec` from `glucose_expt_b.mat`, applies `atranspose`, then `keep_rank(...,25)` to prepare the experimental matrix.
 
 ## Output and limits
 

@@ -23,4 +23,4 @@ At each step the code measures `norm(R,2)` and, when nonzero, normalises `R` by 
 - `tt` — a tensor-train object, possibly with multiple buffered trains.
 - `direct` — `+1` for left-to-right or `-1` for right-to-left orthogonalisation.
 - `tt` — the orthogonalised tensor-train object, with core and rank arrays updated in the selected direction.
-- `lognrm` — when requested, one accumulated log value per buffered train.
+- `lognrm` — when requested, one natural log scale per buffered train. A negative or complex coefficient contributes its phase to `lognrm`, not to the normalised train. For a nonzero term, `real(lognrm)` gives its log norm and multiplying by `exp(lognrm)` restores both magnitude and phase. A zero coefficient gives `-Inf`.

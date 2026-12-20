@@ -10,7 +10,7 @@ The ordered spin list is three 1H nuclei, two 13C nuclei, and one 15N nucleus. T
 
 ## Field-drop sequence and computed spectrum
 
-The calculation sets a 700 Hz sweep, 4096 acquired points, 16586 zero-fill points, zero offset, and 1H observation in Hz without axis inversion. Its drop settings are 0.1 mT final field, 10 Hz drop rate, 0.5 s drop time, and 100 drop points; the nominal flip angle is π/2 and detection is uniaxial. The script passes this configuration to liquid with zulf_abrupt in the lab frame. It subtracts the FID mean, applies exponential apodisation with parameter 6, computes fftshift(fft(fid, zerofill)), and plots the real spectrum. The script does not specify a gradient or chirp schedule.
+The calculation sets a 700 Hz sweep, 4096 acquired points, 16586 zero-fill points, and a non-inverted frequency axis in Hz. The field drops from 2.0 T to 0.1 mT in 100 steps over 0.5 s at a drop rate of 10 Hz. Acquisition takes place at zero field. 1H is the zero-offset channel and the reference for the π/2 pulse. Excitation and uniaxial detection include all six nuclei (three 1H, two 13C, and one 15N), each weighted by its magnetogyric ratio relative to 1H. The script passes this configuration to liquid with zulf_abrupt in the lab frame. It subtracts the FID mean, applies exponential apodisation with parameter 6, computes fftshift(fft(fid, zerofill)), and plots the real spectrum. The script does not specify a gradient or chirp schedule.
 
 The source header describes the calculation time as “seconds”; that is source commentary, not a timing measurement made here. No run or validation was performed for this knowledge-page update.
 

@@ -6,8 +6,9 @@
 %
 %         npts   - number of points in the trajectory
 %
-%         tau_c  - isotropic rotational correlation 
-%                  time, seconds
+%         tau_c  - rank-two isotropic rotational correlation
+%                  time in seconds in the small-step limit;
+%                  divide a vector correlation time by three
 %
 %         dt     - inter-point spacing, seconds
 %

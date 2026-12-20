@@ -15,6 +15,11 @@
 %    concs       - nvoxels-by-nsubst array of concentrations, in the
 %                  concentration units used for inter.chem.concs
 %
+% In either Zeeman formalism, each substance block must be its
+% concentration times a trace-one density matrix, vectorised in
+% Liouville space. The spherical-tensor basis uses the first
+% coordinate of each block for the concentration.
+%
 % No concentration division, clipping, or renormalisation is performed.
 %
 % ilya.kuprov@weizmann.ac.il

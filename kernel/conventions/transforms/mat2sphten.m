@@ -11,9 +11,10 @@
 % rank 1: (1,1) (1,0) (1,-1)
 % rank 2: (2,2) (2,1) (2,0) (2,-1) (2,-2)
 %
-% and are returned as coefficients in front of the corresponding irredu-
-% cible spherical tensor operators returned by irr_sph_ten.m function.
-% Syntax:
+% These are spatial components in decreasing q order, not general
+% single-spin operator coefficients. For a symmetric traceless
+% quadratic interaction, the rank 2 components directly multiply
+% the corresponding operators from irr_sph_ten. Syntax:
 %
 %                    [rank0,rank1,rank2]=mat2sphten(M)
 %
@@ -23,16 +24,11 @@
 %
 % Outputs:
 %
-%   rank0      - a single number giving the coefficient of T(0,0) in
-%                the spherical tensor expansion.
+%   rank0      - isotropic component, trace(M)/3
 %
-%   rank1      - a column vector with three numbers giving the coeffici-
-%                ents of T(1,1), T(1,0) and T(1,-1) in the spherical
-%                tensor expansion.
+%   rank1      - 3x1 antisymmetric component vector, q=1 to -1
 %
-%   rank2      - a column vector with five numbers giving the coeffici-
-%                ents of T(2,2), T(2,1), T(2,0), T(2,-1) and T(2,-2)
-%                in the spherical tensor expansion.
+%   rank2      - 5x1 symmetric traceless component vector, q=2 to -2
 %
 % ilya.kuprov@weizmann.ac.il
 %

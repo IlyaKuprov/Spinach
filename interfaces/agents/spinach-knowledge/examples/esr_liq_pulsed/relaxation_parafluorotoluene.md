@@ -14,7 +14,7 @@ The basis is <code>sphten-liouv</code> with <code>approximation='none'</code>. R
 
 The electron channel is observed, with <code>rho0</code> and <code>coil</code> both <code>L+</code> electron states and <code>decouple={}</code>. The script sets <code>offset=0</code>, <code>sweep=3e8</code>, <code>npoints=1024</code>, <code>zerofill=4096</code>, <code>axis_units='GHz-labframe'</code>, <code>derivative=1</code>, and <code>invert_axis=1</code>. The numeric magnet and sweep values are shown as coded; the file does not annotate their units.
 
-The function calls <code>liquid(spin_system,@acquire,parameters,'esr')</code>, applies <code>{{'none'}}</code> apodisation, computes a shifted FFT, and plots its real part. It returns no spectrum or FID and does not save the plotted figure. The source estimates hours of calculation and requires at least 16 GB of RAM per CPU core; plan resources accordingly.
+The function calls <code>liquid(spin_system,@acquire,parameters,'esr')</code>, applies <code>{{'none'}}</code> apodisation, computes a shifted FFT, and passes the real part to `plot_1d`. The plotted trace is the five-point first derivative of the real part of the shifted FFT with respect to sample index. It returns no spectrum or FID and does not save the plotted figure. The source estimates hours of calculation and requires at least 16 GB of RAM per CPU core; plan resources accordingly.
 
 ## Requirements and scope
 

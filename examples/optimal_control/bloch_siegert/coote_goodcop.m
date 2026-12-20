@@ -1,12 +1,13 @@
 % Reproduction of the GOODCOP pulse design logic from
-% (https://doi.org/10.1038/s41467-018-05400-4) with
-% Bloch-Siegert corrections enabled in the optimiser
-% and simulator. The pulse enforces contracted-time
-% C-alpha evolution while inverting CO. The duration,
-% the RF ceiling, the time contraction factor, and the
-% two ensemble bands are those of Table 1 and the text
-% of the paper; the 53.2 ppm carrier is the one stated
-% in Supplementary Figure 5.
+% (https://doi.org/10.1038/s41467-018-05400-4). Both
+% designs are evaluated with Bloch-Siegert shifts,
+% whether or not the optimiser accounts for them. The
+% pulse targets contracted-time C-alpha evolution and
+% CO inversion. The RF scale is nominal, not a peak
+% limit. The duration, RF scale, contraction factor,
+% and ensemble bands follow Table 1 and the text of
+% the paper; the 53.2 ppm carrier follows Supplementary
+% Figure 5.
 %
 % Calculation time: minutes
 %
@@ -156,7 +157,7 @@ kxlabel('$^{13}$C chemical shift, ppm');
 kylabel('Final $M_\textnormal{Z}$'); 
 set(gca,'XDir','Reverse'); ylim padded; kgrid;
 xregion(0,35); xregion(75,165); xregion(185,200);
-klegend({'BSS applied','BSS ignored'},'Location','Best');
+klegend({'Opt. +BSS','Opt. -BSS'},'Location','Best');
 
 end
 

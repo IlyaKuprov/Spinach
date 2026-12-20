@@ -1,12 +1,11 @@
-% Rearms the sniffer database. The sniffer checks Spinach 
-% distribution .m files for any modifications that the user
-% did since downloading Spinach. The function prints the 
-% list of files that have changed in any way since the in-
-% ternal database has been rearmed.
+% Overwrites the sniffer reference in smells.mat with fingerprints
+% of the current Spinach .m files. Syntax:
 %
-% The purpose is to catch local modifications that the user
-% may have made and forgotten about, that are causing some un-
-% intended consequences elsewhere in Spinach.
+%                         rearm()
+%
+% Run sniff('none') first to list files with unrecognised fingerprints.
+% Review local edits before calling rearm: it reports no changes and
+% makes those edits part of the new reference.
 %
 % ilya.kuprov@weizmann.ac.il
 %

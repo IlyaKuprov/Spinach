@@ -1,19 +1,16 @@
-% This function runs contiouously on one of our servers, its
-% purpose is to catch any unintended consequences before they
-% propagate too far down the development chain. Syntax:
+% Checks and runs examples continuously to catch regressions.
+% Samples at random with replacement until interrupted or an
+% error occurs. Returns no value. Syntax:
+%
+%                  patrol()
 %
 %                  patrol(test_subject)
 %
 % Parameters:
 %
-%    test_subject - a character string; if it occurs
-%                   anywhere within the example file
-%                   path, that file is included into
-%                   the patrol run
-%
-% Outputs:
-%
-%    whatever the individual examples return
+%    test_subject - optional character array matched against
+%                   example paths and file contents; the
+%                   default '' selects all examples
 % 
 % ilya.kuprov@weizmann.ac.il
 %

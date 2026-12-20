@@ -11,7 +11,10 @@
 %
 %    parameters.npoints      - number of points in the fid
 %
-%    parameters.offset       - transmitter and receiver offset, Hz
+%    parameters.coil         - detection state for acquire()
+%
+% The imaging() context has already applied parameters.offset
+% (Hz) to H before the sequence starts.
 %
 % Outputs:
 %

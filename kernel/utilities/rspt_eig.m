@@ -1,9 +1,6 @@
-% Eigensystem of sparse Hamiltonians to user-specified order in
-% RSPT with careful handling of diagonal dominance and an opti-
-% on to do exact diagonalisation (expensive). The function also
-% returns eigenvalue derivatives and transition moments between
-% eigenvectors under a user-specified operator. Parametrisation
-% matches use cases in field-swept EPR spectroscopy. Syntax:
+% Sparse Hamiltonian eigensystem from Rayleigh-Schroedinger
+% perturbation theory or exact diagonalisation for field-swept
+% EPR spectroscopy. Syntax:
 %
 %  [E,V,dE,T,LP]=rspt_eig(spin_system,parameters,Hz,Hc,Hmw,B)
 %
@@ -36,6 +33,10 @@
 %                       puted at the current temperature, ori-
 %                       entation, and magnetic field
 %
+%     parameters.orientation - Euler angles [alp bet gam] in
+%                              radians, required for the rho0
+%                              callback when requesting LP
+%
 % Outputs:
 %
 %     E    - a column vector of energies (rad/s), ascending
@@ -45,13 +46,18 @@
 %     V    - a matrix with eigenvectors in columns, sorted 
 %            left to right in the same order as the energies
 %
-%     dE   - a column vector of dE/dB derivatives, sorted in
-%            the same order as the energies
+%     dE   - field slopes real(diag(V'*Hz*V))/R in rad/s/T,
+%            in energy order, approximate at finite order
 %
-%     T    - a matrix of transition moments under Hmw
+%     T    - squared transition magnitudes abs(V'*Hmw*V).^2
 %
 %     LP   - a column vector of energy level populations, sor-
 %            ted in the same order as the energies
+%
+% Note: both the eigensystem and default equilibrium use
+%       H=(B/R)*Hz+Hc, where R=spin_system.inter.magnet.
+%       Orders 1 to 4 assume weak mixing and non-degenerate
+%       diagonal levels. Use Inf for degeneracy or strong mixing.
 %
 % ilya.kuprov@weizmann.ac.il
 %

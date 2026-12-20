@@ -5,6 +5,9 @@
 %
 % The system is pumped for 0.5 seconds, and then allowed to relax.
 %
+% The third panel shows -2 times the projection onto normalised
+% H_z F_z.
+%
 % Calculation time: seconds.
 %
 % Miguel Mompean
@@ -97,6 +100,7 @@ ktitle('$H_{\mathrm{Z}}$'); kxlabel('time, s');
 axis tight; ylim([0 1.5]);
 subplot(1,3,3); plot(x_axis,-2*HzFz'*traj); kgrid;
 ktitle('$H_{\mathrm{Z}}F_{\mathrm{Z}}$'); 
+kylabel('$-2\langle H_z F_z\rangle$');
 kxlabel('time, s'); axis tight; ylim([-1.0 0]);
 
 end

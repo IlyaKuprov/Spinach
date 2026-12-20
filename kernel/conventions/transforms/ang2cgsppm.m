@@ -1,7 +1,6 @@
 % Converts magnetic susceptibility from the Angstrom^3 units 
 % required by Spinach pseudocontact shift functionality into
-% the cgs-ppm (aka cm^3/mol) units quoted by quantum chemist-
-% ry packages. Syntax:
+% the cgs-ppm units quoted by quantum chemistry packages. Syntax:
 %
 %                  cgsppm=ang2cgsppm(ang)
 %
@@ -11,7 +10,7 @@
 %
 % Outputs:
 %
-%   cgsppm - an array of values in cgs-ppm
+%   cgsppm - an array of values in cgs-ppm (10^-6 cm^3/mol)
 %
 % ilya.kuprov@weizmann.ac.il
 %

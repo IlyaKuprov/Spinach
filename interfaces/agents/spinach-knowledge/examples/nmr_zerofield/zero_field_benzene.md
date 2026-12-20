@@ -10,7 +10,7 @@ The ordered spin list is six 1H nuclei followed by one 13C nucleus, and sys.magn
 
 ## Acquisition and processing
 
-The simulation uses a 400 Hz sweep, 8162 points, and 16586 zero-fill points; offset is zero, 1H is the selected channel, axis units are Hz, and inversion is disabled. The nominal flip angle is π/2 with uniaxial detection. The source builds the system and basis, then calls liquid with zerofield in the lab frame. It subtracts the FID mean, applies exponential apodisation with parameter 6, computes the shifted FFT at the zero-fill length, and plots the real spectrum. The header calls this a seconds-scale calculation; that is not a measured runtime here.
+The simulation uses a 400 Hz sweep, 8162 points, and 16586 zero-fill points. The frequency axis is in Hz without inversion. 1H is the zero-offset channel and the reference for the π/2 pulse. Excitation and uniaxial detection include all 1H and 13C nuclei, each weighted by its magnetogyric ratio relative to 1H. The source builds the system and basis, then calls liquid with zerofield in the lab frame. It subtracts the FID mean, applies exponential apodisation with parameter 6, computes the shifted FFT at the zero-fill length, and plots the real spectrum. The header calls this a seconds-scale calculation; that is not a measured runtime here.
 
 ## Source
 

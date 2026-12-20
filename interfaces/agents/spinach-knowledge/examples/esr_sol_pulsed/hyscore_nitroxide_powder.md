@@ -7,7 +7,7 @@
 
 ## Aim and spin interactions
 
-The example is a powder-averaged, time-domain HYSCORE simulation for a `14N` nitroxide at 0.350 T; the source says it is set up for Figure 2a of the cited paper. The two spins are nitrogen-14 ((I=1)) and an electron (`E`). The electron has scalar (g=2.0000); the nitrogen Zeeman term is set to zero. Their isotropic hyperfine coupling is (5.0×10^6) Hz. The nitrogen quadrupole tensor is made by `eeqq2nqi(2.4e6,0.5,1,[0 0 0])`: the supplied quadrupole frequency is 2.4 MHz, asymmetry is 0.5, spin is 1, and its Euler angles are zero. The calculation uses the full sphten Liouville-space basis, without approximation; trajectory-level SSR and colorbar display are disabled.
+The example is a powder-averaged, time-domain HYSCORE simulation for a `14N` nitroxide at 0.350 T; the source says it is set up for Figure 2a of the cited paper. The two spins are nitrogen-14 ((I=1)) and an electron (`E`). The electron has scalar (g=2.0000). The `14N` chemical shift is 0 ppm; its full laboratory-frame Zeeman interaction is retained. Their isotropic hyperfine coupling is (5.0×10^6) Hz. The nitrogen quadrupole tensor is made by `eeqq2nqi(2.4e6,0.5,1,[0 0 0])`: the supplied quadrupole frequency is 2.4 MHz, asymmetry is 0.5, spin is 1, and its Euler angles are zero. The calculation uses the full sphten Liouville-space basis, without approximation; trajectory-level SSR and colorbar display are disabled.
 
 ## HYSCORE timing and output
 

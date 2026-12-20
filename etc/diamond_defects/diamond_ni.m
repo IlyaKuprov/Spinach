@@ -5,8 +5,8 @@
 % W8 magnetic parameters from Isoya, Kanda, Norris, Tang, and Bowman,
 % Phys. Rev. B 41, 3905 (1990), https://doi.org/10.1103/PhysRevB.41.3905
 % The W8 quartet entry assumes zero ZFS: no ZFS parameters were
-% reported in the cited data, and off-central transitions are treated
-% as unresolved rather than explicitly modelled.
+% reported in the cited data. The full quartet is retained without
+% modelling ZFS-induced separations between transitions.
 % Other nickel-centre table values from Nadolinny et al., Crystals
 % 7, 237 (2017), https://doi.org/10.3390/cryst7080237
 % The zero-field splitting column of Table 2 of that review is in
@@ -34,10 +34,11 @@
 %                      on the [111], [1-1-1], [-11-1], and [-1-11]
 %                      nearest-neighbour bonds, so a count below
 %                      four selects one specific isotopomer rather
-%                      than an average over them. That choice is
-%                      observable: with .orientation='111' the
-%                      [111] carbon splits by 1.339 mT and each of
-%                      the other three by 0.451 mT. For other
+%                      than an average over them. For .orientation='111',
+%                      the Azz projections in free-electron field
+%                      units are 1.339 mT for the [111] carbon and
+%                      0.451 mT for each other carbon. These are
+%                      not predicted line separations. For other
 %                      isotopomers, or for a mixture, request all
 %                      four carbons and drop or weight them in the
 %                      calling script

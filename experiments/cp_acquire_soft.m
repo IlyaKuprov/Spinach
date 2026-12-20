@@ -18,7 +18,11 @@
 %
 %     parameters.cp_pwr     - nutation frequencies on the two
 %                             channels during the CP contact
-%                             time, a two-element vector, Hz
+%                             time, a two-element vector, Hz.
+%                             Positive entries give -Y and +X,
+%                             respectively; negative entries
+%                             reverse the corresponding field
+%                             and zero switches it off.
 %
 %     parameters.cp_dur     - duration of the contact time, s
 %
@@ -73,7 +77,7 @@ Cx=kron(speye(parameters.spc_dim),Cx);
 rho=step(spin_system,L+2*pi*parameters.hi_pwr*Hx,...
                      rho,1/(4*parameters.hi_pwr));
 
-% Evolve during CP contact with 1H irradiation along -Y and 13C along +X
+% Apply the signed spin-lock fields during contact
 rho=evolution(spin_system,L-2*pi*parameters.cp_pwr(1)*Hy...
                            +2*pi*parameters.cp_pwr(2)*Cx,...
               [],rho,parameters.cp_dur,1,'final');

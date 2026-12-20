@@ -39,12 +39,19 @@
 %                      (0 to pi). A potential requires this angle,
 %                      .tau_c and no spinning.
 %
+%     .needs         - cell array, default {}. The only allowed entry,
+%                      'iso_eq', replaces any supplied rho0 with the
+%                      isotropic laboratory-frame equilibrium state
+%                      before spatial embedding.
+%
 %     .add_terms     - optional cell array of {c,A} pairs adding c*A
 %                      to the isotropic Hamiltonian after offsets
 %
 % Outputs:
 %
-%     answer         - powder average of the pulse sequence output
+%     answer         - pulse sequence output, returned unchanged.
+%                      Without a potential, rank-zero detection gives
+%                      the powder average of the signal.
 %
 % The sequence receives parameters.spc_dim and parameters.spn_dim,
 % the spatial and spin dimensions.
@@ -151,11 +158,11 @@ end
 R=relaxation(spin_system); 
 K=kinetics(spin_system);
 
-% Reject state-dependent chemistry before static generator assembly
+% Reject kinetics callbacks before static generator assembly
 if isa(K,'function_handle')
     error('Spinach:gridfree:stateDependentKinetics',...
-          ['state-dependent reaction records are not supported by gridfree; ' ...
-           'use a custom pulse sequence with step/iserstep, as in ' ...
+          ['gridfree requires a static kinetics matrix. ' ...
+           'Liouville state-dependent reaction records need step/iserstep; see ' ...
            'examples/kinetics/nonlinear/bimolecular_closures.m or ' ...
            'examples/microfluidics/reacting_flow_nmr.m.']);
 end

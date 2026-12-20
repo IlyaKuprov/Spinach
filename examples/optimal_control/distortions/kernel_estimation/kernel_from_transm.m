@@ -5,10 +5,10 @@
 % obtain the amplitude). The two spikes show when the chirp
 % starts and finishes.
 %
-% The measurement has no phase information; the kernel is
-% therefore taken to be the minimum-phase kernel with the
-% measured amplitude spectrum, obtained by the real cepstrum
-% (Kramers-Kronig) construction.
+% The measurement has no phase information. The real cepstrum
+% (Kramers-Kronig) construction assumes minimum phase for the
+% measured amplitude spectrum. Truncation and spline resampling
+% need not preserve minimum phase in the saved 32-tap filter.
 %
 % Rob Hunter, Hassane el-Mkami, Graham Smith,
 % Yujie Zhao, Shebha Anandhi Jegadeesan,

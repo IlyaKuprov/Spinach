@@ -31,7 +31,10 @@
 %
 % Outputs:
 %
-%    fid - free induction decay for magnitude mode processing
+%    fid - free induction decay for magnitude mode processing,
+%          npoints(2) rows (F2) by npoints(1) columns (F1).
+%          F1 decoupling projects both the Liouvillian and the
+%          state stack before F2 acquisition.
 %
 % Note: natural abundance simulations should make use of the isotope
 %       dilution functionality. See dilute.m function.
@@ -69,7 +72,7 @@ Hx=operator(spin_system,'Lx',parameters.spins{1});
 Cx=operator(spin_system,'Lx',parameters.spins{2});
 Cy=operator(spin_system,'Ly',parameters.spins{2});
 
-% 90 degree pulse on H
+% 90 degree pulse on F1
 rho=step(spin_system,Hx,rho,pi/2);
 
 % Report the delta(1)
@@ -99,23 +102,23 @@ for n=1:parameters.npoints(1)
 
 end
 
-% Proton coherence selection
+% F1 coherence selection
 rho_stack=coherence(spin_system,rho_stack,{{parameters.spins{1},-1}});
 
-% 90 degree pulses on H and C
+% 90 degree pulses on F1 and F2
 rho_stack=step(spin_system,Hx,rho_stack,pi/2);
 rho_stack=step(spin_system,Cy,rho_stack,pi/2);
 
 % Delta evolution
 rho_stack=evolution(spin_system,L,[],rho_stack,parameters.delta2,1,'final');
 
-% Carbon coherence selection
+% F2 coherence selection
 rho_stack=coherence(spin_system,rho_stack,{{parameters.spins{2},+1}});
 
-% Proton decoupling
+% Decouple F1 in the Liouvillian and the state stack
 [L,rho_stack]=decouple(spin_system,L,rho_stack,parameters.spins(1));
 
-% Detection on C
+% Detection on F2
 fid=evolution(spin_system,L,coil,rho_stack,timestep(2),...
               parameters.npoints(2)-1,'observable');
 

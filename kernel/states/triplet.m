@@ -1,5 +1,5 @@
 % Returns the components of the two-spin triplet state; both particles
-% must be spin-1/2. Syntax:
+% must be spin-1/2 and belong to the same substance. Syntax:
 %
 %         [Tp,T0,Tm]=triplet(spin_system,spin_a,spin_b)
 %
@@ -16,6 +16,13 @@
 %   TU,T0,TD  - density matrices (Hilbert space) or
 %               state vectors (Liouville space) of 
 %               TU, T0, and TD projections
+%
+% Note: state weights the unit-trace pair projectors by the host
+%       concentration. Spectator spins in that substance carry
+%       identities; other substance blocks are zero. For unweighted
+%       detection, use the same combinations of coil_state terms.
+%
+% Note: sphten-liouv projects each state onto the chosen basis.
 %
 % ilya.kuprov@weizmann.ac.il
 %

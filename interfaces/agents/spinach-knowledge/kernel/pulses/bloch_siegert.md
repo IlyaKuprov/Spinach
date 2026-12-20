@@ -12,4 +12,6 @@ The two control arguments are cell arrays with one operator and one real coeffic
 
 For each input channel, the function builds its Bloch-Siegert response operator from the configured isotope and carrier frequency. It appends the response operators after the original operators, preserving input-channel order. The matching appended coefficient vector is the elementwise square of that channel's original real amplitude vector. Thus the number of samples and their positions in each vector are retained; this routine does not add a time grid, change pulse duration, or apply a separate phase parameter. It leaves any quadrature/channel convention to the caller's input ordering.
 
-The returned arrays are prepared for downstream `shaped_pulse_xy` / GRAPE use. This function returns augmented arrays; it does not write a waveform or export file, and the source specifies no file format.
+For replay with `shaped_pulse_xy`, use only `expv-pwc`, `expm-pwc`, or `evol-pwc`, with one duration per sample. Piecewise-linear methods interpolate the squared endpoint amplitudes, which in general differs from squaring the interpolated amplitude.
+
+The augmented arrays can also be used with GRAPE. This function returns augmented arrays; it does not write a waveform or export file, and the source specifies no file format.

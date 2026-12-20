@@ -11,7 +11,7 @@ Adds selected atoms' hyperfine-tensor visualisations to the current 3-D molecula
 - The sampled sphere uses 31 values each for `theta` and `phi` (`k=5`, `npts=2^k-1`); `ndgrid` produces 31-by-31 grids, flattened to 1-by-961 coordinate vectors and reshaped to 31-by-31 surfaces for plotting. Surface vertices are translated by the selected atom's `props.std_geom(n,:)` coordinates.
 - With `options.style='ellipsoids'`, `eig(hfc,'vector')` supplies the principal values and vectors. Each sphere coordinate is scaled by its eigenvalue and `scaling`, rotated by the eigenvectors, then translated to the atom coordinate. The ellipsoid surface is grey with face alpha 0.5. Three principal-axis lines are also drawn; positive-value lines are red and negative-value lines blue.
 - The default `options.style='harmonics'` converts the tensor with `mat2sphten` and forms a real radius from rank-0, rank-1 and rank-2 spherical-harmonic terms. The resulting spherical coordinates are multiplied by `scaling` and translated to the atom. Positive radii are shaded red and negative radii blue; surface face alpha is 0.25.
-- Hyperfine matrix entries are used as supplied (the source describes the eigenvalues in milliTesla); `scaling` controls their display size relative to the molecular coordinates. It is not a unit conversion.
+- Both styles use the supplied tensor values without conversion. Specify `scaling` in molecular coordinate units per input tensor unit (angstroms per gauss for `gparse` output).
 
 ## Options and side effects
 

@@ -15,11 +15,10 @@
 %   parameters.spins    - a cell array giving the spins that 
 %                         the offsets refer to, e.g. {'1H','13C'}
 %
-%   parameters.max_rank - maximum harmonic rank to retain in
-%                         the solution (increase till conver-
-%                         gence is achieved, approximately
-%                         equal to the number of spinning si-
-%                         debands in the spectrum)
+%   parameters.max_rank - sets 2*max_rank+1 equally spaced rotor
+%                         phases per revolution. Higher harmonics
+%                         alias rather than being filtered out.
+%                         Increase max_rank until convergence.
 %
 %   parameters.rframes  - rotating frame specification, e.g.
 %                         {{'13C',2},{'14N,3}} requests second

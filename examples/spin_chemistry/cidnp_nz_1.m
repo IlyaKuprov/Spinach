@@ -1,10 +1,9 @@
 % Field dependence of geminate CIDNP from a radical pair in a viscous
 % solvent, computed with Redfield theory and with the lifetime-shifted
-% Nakajima-Zwanzig kernel. At a rotational correlation time of 1 ns and
-% a singlet recombination rate of 3e8 Hz, the anisotropic hyperfine
-% relaxation proceeds at a fair fraction of the recombination rate, and
-% the pair drains before the bath decorrelates: the spectral densities
-% seen by the surviving pair are lifetime-broadened, which changes the
+% Nakajima-Zwanzig kernel. The singlet recombination rate of 3e8 s^-1
+% gives a pure singlet lifetime of 3.33 ns, longer than the 1 ns bath
+% correlation time. The NZ shift of 1.5e8 s^-1 broadens the spectral
+% densities for anisotropic hyperfine relaxation, which changes the
 % nuclear polarisation left in the diamagnetic product. The doubled-space
 % bookkeeping follows the cidnp_geminate.m example; the low-field regime
 % is motivated by the field-cycling CIDNP work of the Yurkovskaya and

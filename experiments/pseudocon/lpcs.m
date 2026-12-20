@@ -24,17 +24,20 @@
 %     Ilm   - {[],[]} array of numbers corresponding to 
 %             the integrals
 %
-%             Int[rho(r,theta,phi)*Y_lm(theta,phi)*r^l*d^3r]
+%             Int[rho(r,theta,phi)*conj(Y_lm(theta,phi))*r^l*d^3r]
 %
-%             for L=0 Ilm=N/2/sqrt(pi)
+%             for L=0 I00=W/sqrt(4*pi), where W is the volume
+%                     integral of rho (one for a normalised density)
 %             for L=1 Ilm=[imag(I11) I10 real(I11)]
 %             for L=2 Ilm=[imag(I22) imag(I21) I20 ...
 %                          real(I21) real(I22)]
 %             
 %             et cetera.
 %
-%     chi   - the 3x3 matrix or the five independent elements
-%             of the susceptibility tensor in cubic Angstroms
+%     chi   - finite real symmetric 3x3 susceptibility tensor in
+%             cubic Angstroms, or the finite real vector
+%             [Dxx Dxy Dxz Dyy Dyz] formed after removing the
+%             isotropic part: D=chi-trace(chi)*eye(3)/3
 %
 % Output:
 % 

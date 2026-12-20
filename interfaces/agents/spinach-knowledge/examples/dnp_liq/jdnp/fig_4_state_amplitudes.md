@@ -14,4 +14,4 @@ The 15 detection channels are ordered as [Tpa,Tpb,Tma,Tmb,T0a,T0b,Sa,Sb,SNz,TpNz
 
 ## Output and limits
 
-The function creates a three-panel figure: panel 1 plots triplet channels 1, 3, 5 (alpha) and 2, 4, 6 (beta); panel 2 plots singlet channels 7–8; panel 3 plots channel 15 (Nz). Each trace uses the real part of the corresponding returned channel. All panels plot t_axis(2:end) against answer(:,2:end), so the initial time sample is deliberately not displayed. The time grid spans zero through t_step*nsteps (701 samples), with axes labelled in seconds. No output file is written.
+The function creates a three-panel figure: panel 1 plots triplet channels 1, 3, 5 (alpha) and 2, 4, 6 (beta); panel 2 plots singlet channels 7–8; panel 3 plots longitudinal proton magnetisation (channel 15, Nz), not a state population. Each trace uses the real part of the corresponding returned channel. All panels plot t_axis(2:end) against answer(:,2:end), so the initial time sample is deliberately not displayed. The time grid spans zero through t_step*nsteps (701 samples), with axes labelled in seconds. No output file is written.

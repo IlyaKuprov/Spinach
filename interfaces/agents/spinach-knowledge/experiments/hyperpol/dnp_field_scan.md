@@ -21,7 +21,9 @@ This routine solves a steady-state DNP problem at each supplied magnetic-field o
 
 ## Calculation and output axes
 
-The routine forms the generator from H + `1i`*R + `1i`*K, adds the microwave and reference-frequency terms, and forms the source b = R*`rho0`. For each field it adds the electron Zeeman offset, solves the steady-state linear system, and projects the solution onto each detection state. The returned dnp has shape [numel(`parameters.fields`), size(`parameters.coil`,2)]: rows follow the supplied field vector and columns follow the `coil`-state stack. Values are expectation values and may be complex; the example plots their real part.
+Trace damping uses `a=mean(abs(diag(R)))`. In `sphten-liouv`, copy `R` to `Rd` and set `Rd(1,1)=-a`. In `zeeman-liouv`, use `Rd=R-(a/d)*(u*u')`, where `d=sqrt(size(R,1))` and `u` is the column-stacked identity matrix of order `d`.
+
+At each field offset `B`, the generator is `L=H+1i*Rd+1i*K+2*pi*mw_pwr*mw_oper-(2*pi*mw_frq+B*spin('E'))*ez_oper`. Both solvers use `(-1i*L)*rho=Rd*rho0` and project the solution onto each detection state. The returned dnp has shape [numel(`parameters.fields`), size(`parameters.coil`,2)]: rows follow the supplied field vector and columns follow the `coil`-state stack. Values are expectation values and may be complex; the example plots their real part.
 
 ## Model limits
 

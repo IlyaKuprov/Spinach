@@ -12,21 +12,23 @@
 %
 % Outputs:
 %
-%      r1 - a vector of longitudinal relaxation rates 
-%           for each spin
+%      r1 - initial longitudinal self-decay rates in s^-1,
+%           one entry per spin in a column vector
 %
-%      r2 - a vector of transverse relaxation rates 
-%           for each spin
+%      r2 - initial transverse self-decay rates in s^-1,
+%           one entry per spin in a column vector
 %
-%      t1 - a vector of longitudinal relaxation times 
-%           for each spin
+%      t1 - element-wise reciprocals of r1, in seconds
 %
-%      t2 - a vector of transverse relaxation times 
-%           for each spin
+%      t2 - element-wise reciprocals of r2, in seconds
 %
-%       R - complete relaxation superoperator
+%       R - relaxation superoperator returned by relaxation(),
+%           with dynamic frequency shifts governed by inter.rlx_dfs
+%           ('ignore' by default, or 'keep')
 %
-% Note: dynamic frequency shifts are dropped.
+% Note: rates use only the real part of the normalised projection
+%       of R onto Lz or L+. With cross-relaxation, the reciprocal
+%       rates need not be single-exponential decay times.
 %
 % ilya.kuprov@weizmann.ac.il
 %

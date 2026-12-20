@@ -17,7 +17,7 @@
 %    XYZ              - Cartesian atomic coordinates as
 %                       Nx3 array of numbers
 %
-%    va, vb, vc       - primitive lattice vectors
+%    va, vb, vc       - edge vectors of the supplied unit cell
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -37,7 +37,7 @@ T=[a  b*cosd(gam)  c*cosd(bet);
 % Apply the transformation matrix
 XYZ=(T*ABC')';
 
-% Get the primitive vectors
+% Get the edge vectors of the supplied unit cell
 va=T(:,1); vb=T(:,2); vc=T(:,3);
 
 end

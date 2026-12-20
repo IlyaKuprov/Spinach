@@ -1,5 +1,6 @@
 % Example of carbon hyperfine tensor visualisation for
-% pyrene cation radical. Gaussian log is parsed.
+% pyrene cation radical. Both plots use a scale of
+% 0.2 angstroms per gauss for the Gaussian tensors.
 %
 % ilya.kuprov@weizmann.ac.il
 

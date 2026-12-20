@@ -34,13 +34,14 @@
 %     Ilm    - {[],[]} cell array of numbers corresponding to the 
 %              multipole moments defined in the paper cited above:
 %              
-%                for L=0,  Ilm=N/2/sqrt(pi)
+%                for L=0,  I00=1/sqrt(4*pi) (fixed)
 %              
-%                for L=1,  Ilm=[real(I11) I10 imag(I11)]
+%                for L=1,  Ilm=[imag(I11) I10 real(I11)]
 %              
-%                for L=2,  Ilm=[real(I22) real(I21) I20 imag(I21) imag(I22)]
+%                for L=2,  Ilm=[imag(I22) imag(I21) I20 real(I21) real(I22)]
 %
-%              et cetera.
+%              For L=ranks(k) and m>0, slots L+1-m and L+1+m of
+%              Ilm{k} hold imag(I_Lm) and real(I_Lm), respectively.
 %
 %  pred_pcs  - predicted pseudocontact shift (in ppm) at each of 
 %              the nuclei.

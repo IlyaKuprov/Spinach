@@ -22,6 +22,6 @@ The implementation checks that both histories have the same number of columns, `
 
 - `H` — real symmetric `n`-by-`n` dense approximation to the negative objective Hessian. If no history pair passes the curvature filter, the result is the identity matrix.
 
-The source filters history pairs using `dg_hist(:,i)' * dx_hist(:,i) < -0.01*norm(dg_hist(:,i))*norm(dx_hist(:,i))`, also requiring nonzero increments. For the BFGS update it reverses the gradient increment, using `y=-dg_hist(:,i)`. The initial scale is based on the newest retained pair; the remaining retained pairs are applied in chronological order. Unsafe update denominators are skipped, and each completed update is made real and symmetric.
+The source filters history pairs using `dg_hist(:,i)' * dx_hist(:,i) < -0.01*norm(dg_hist(:,i))*norm(dx_hist(:,i))`, also requiring nonzero increments. For the BFGS update it reverses the gradient increment, using `y=-dg_hist(:,i)`. The initial scale is based on the newest retained pair; the update sweep considers all retained pairs from oldest to newest, including the pair used for scaling. Unsafe update denominators are skipped, and each completed update is made real and symmetric.
 
 No physical units are assigned by this routine; the increments and gradient use the caller's optimisation coordinates and objective.

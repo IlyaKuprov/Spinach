@@ -4,6 +4,9 @@
 % tes nuclear magnetisation enhancement beyond the Boltzmann le-
 % vel at both the starting and the final field.
 %
+% The third panel shows longitudinal proton magnetisation (Nz),
+% not a state population.
+%
 % Calculation time: minutes
 %
 % mariagrazia.concilio@sjtu.edu.cn
@@ -129,7 +132,7 @@ set(gca,'TickLabelInterpreter','latex'); axis tight;
 subplot(1,3,3);
 plot(time_axis,answer(15,:),'b-'); hold on;
 kxlabel('time / seconds','interpreter','latex');
-kylabel('state population','interpreter','latex');
+kylabel('$^1$H $M_z$','interpreter','latex');
 klegend({'${N_{\rm{Z}}}$'},'interpreter','latex','Location','Best');
 set(gca,'TickLabelInterpreter','latex'); kgrid; axis tight;
 

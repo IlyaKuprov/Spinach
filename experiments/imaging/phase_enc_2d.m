@@ -8,7 +8,8 @@
 %
 % Parameters: 
 %
-%  parameters.t_echo        -  echo time, seconds
+%  parameters.t_echo        -  delay on each side of the refocusing
+%                              pulse, seconds (TE=2*t_echo)
 %
 %  parameters.diff_g_amp    -  [optional] a vector of diffusion gra-
 %                              dient pair amplitudes in X,Y (T/m) to
@@ -54,14 +55,14 @@ parameters.rho0=step(spin_system,Hy,parameters.rho0,pi/2);
 % Optional diffusion encoding
 if isfield(parameters,'diff_g_amp')
     
-    % Evolve for the echo time under a diffusion gradient
+    % Evolve for TE/2 under a diffusion gradient
     parameters.rho0=step(spin_system,B+parameters.diff_g_amp(1)*G{1}+...
                                        parameters.diff_g_amp(2)*G{2},...
                                        parameters.rho0,parameters.t_echo);
 
 else
 
-    % Just evolve for the echo time
+    % Evolve for TE/2 without a diffusion gradient
     parameters.rho0=step(spin_system,B,parameters.rho0,parameters.t_echo);
 
 end
@@ -72,14 +73,14 @@ parameters.rho0=step(spin_system,Hy,parameters.rho0,pi);
 % Optional diffusion encoding
 if isfield(parameters,'diff_g_amp')
     
-    % Evolve for the echo time under a diffusion gradient
+    % Evolve for TE/2 under a diffusion gradient
     parameters.rho0=step(spin_system,B+parameters.diff_g_amp(1)*G{1}+...
                                        parameters.diff_g_amp(2)*G{2},...
                                        parameters.rho0,parameters.t_echo);
 
 else
 
-    % Just evolve for the echo time
+    % Evolve for TE/2 without a diffusion gradient
     parameters.rho0=step(spin_system,B,parameters.rho0,parameters.t_echo);
 
 end
@@ -171,7 +172,7 @@ if (~isnumeric(parameters.image_size))||(~isreal(parameters.image_size))||...
     error('parameters.image_size must be a vector of two integers greater than one.');
 end
 if ~isfield(parameters,'t_echo')
-    error('echo time must be specified in parameters.t_echo field.');
+    error('specify parameters.t_echo (TE/2, seconds).');
 end
 if (~isnumeric(parameters.t_echo))||(~isreal(parameters.t_echo))||...
    (~isscalar(parameters.t_echo))||(parameters.t_echo<=0)

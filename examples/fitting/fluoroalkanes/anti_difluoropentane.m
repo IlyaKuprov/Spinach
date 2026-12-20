@@ -1,5 +1,5 @@
-% Fitting of 1H NMR spectrum of syn-2,4-difluoropentane with
-% respect to J-couplings. See our paper for further details:
+% Joint fit of J-couplings to the 1H and 19F NMR spectra of
+% anti-2,4-difluoropentane. See our paper for further details:
 %
 %        https://doi.org/doi/10.1021/acs.joc.4c00670
 %

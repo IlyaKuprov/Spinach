@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Array clean-up utility. Drops non-zero elements with magnitude below the user-specified tolerance and converts between sparse and full storage depending on the density of non-zeroes in the array.
+Rounds real and imaginary components independently to the nearest multiple of `nonzero_tol`, with ties away from zero, and converts between sparse and full storage according to non-zero density.
 
 Source: <https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/clean_up.m>
 
@@ -27,7 +27,7 @@ Inputs:
 
 - `spin_system` — spin system object supplying `sys.disable` and `tols.small_matrix` / `tols.dense_matrix` thresholds.
 - `A` — a numerical array or a cell array thereof (also supports `polyadic` objects).
-- `nonzero_tol` — nonzero tolerance; a positive real numeric scalar.
+- `nonzero_tol` — rounding grid spacing; a positive real numeric scalar.
 
 Output:
 

@@ -1,5 +1,6 @@
-% Mims ENDOR pulse sequence on BDPA with ideal electron pulses,
-% reproducing Figure 10 from 
+% Proton Mims ENDOR spectrum of BDPA with ideal electron pulses,
+% a 200 ns delay, and a 50 microsecond RF pi pulse. For a coil
+% comparison with different pulse timings, see Figure 10 of
 %
 %           https://doi.org/10.1007/s00723-020-01269-z
 %

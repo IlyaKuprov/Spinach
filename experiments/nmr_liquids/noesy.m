@@ -23,12 +23,17 @@
 %                           by name, e.g. {'13C','1H'}, or by a list
 %                           of numbers, e.g. [1 2]
 %
-%    parameters.rho0      - initial state; skip this and specify
-%                           parameters.needs={'rho_eq'} to start
-%                           from exact thermal equilibrium
+%    parameters.rho0      - numeric initial state with as many rows
+%                           as H, required on direct calls
 %
-%    parameters.oldschool - set to 1 to disable homospoil gradient
-%                           before the mixing time
+%    parameters.needs     - set to {'rho_eq'} when calling liquid()
+%                           to have it supply the equilibrium state
+%
+%    parameters.oldschool - logical scalar, default false: retain
+%                           only longitudinal states, including
+%                           multispin order, then mix under iR+iK;
+%                           true skips the filter and mixes under
+%                           H+iR+iK
 %
 %    H - Hamiltonian matrix, received from context function
 %
@@ -45,8 +50,8 @@
 %       and nucleic acids) - its layout is optimised for minimum
 %       memory footprint rather than CPU time.
 %
-% Note: non-empty analytical decoupling is meaningful only in
-%       sphten-liouv formalism.
+% Note: both sphten-liouv and zeeman-liouv are supported, but
+%       non-empty analytical decoupling requires sphten-liouv.
 %
 % ilya.kuprov@weizmann.ac.il
 % ledwards@cbs.mpg.de
@@ -109,7 +114,7 @@ for n=1:4
 
     else
 
-        % Destroy everything except longitudinal magnetisation
+        % Retain longitudinal states, including multispin order
         rho_stack=homospoil(spin_system,rho_stack,'destroy');
 
         % Mixing time under relaxation and kinetics

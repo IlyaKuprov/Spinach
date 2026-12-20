@@ -22,8 +22,9 @@
 % Outputs:
 %
 %     waveform   - amplitude of the pulse at each interval (there
-%                  is no phase modulation), normalised to produce
-%                  a 90-degree pulse, rad/s
+%                  is no phase modulation), in rad/s, for nominal
+%                  90-degree excitation. Scaling by 2*pi/duration
+%                  does not enforce an exact pulse area.
 %
 % ilya.kuprov@weizmann.ac.il
 %

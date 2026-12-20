@@ -6,15 +6,15 @@ Source: [kernel/decouple.m](https://github.com/IlyaKuprov/Spinach/blob/main/kern
 
 ## Purpose
 
-Removes selected-spin involvement from the supplied operator and/or state data. It is an analytical decoupling operation, not a pulse-sequence simulation; after it is applied, those spins do not contribute to the dynamics until the Liouvillian is rebuilt.
+The returned generator removes interactions involving the selected spins, modelling ideal decoupling rather than simulating pulses. The returned state retains only the identity component on those spins. After a state-only call, the original generator can immediately regenerate selected-spin terms.
 
 ## Spin-system context
 
-`create(sys,inter)` constructs the `spin_system` object consumed by this routine. `decouple` reads its formalism, basis, isotope labels, spin multiplicities/count, and Liouvillian cleanup tolerance; it does not assemble or recreate the spin system. See the sibling [create.m page](create.md).
+`spin_system=create(sys,inter)` must be followed by `spin_system=basis(spin_system,bas)` for nonempty selections (see [basis](basis.md)). An empty selection returns before any basis access. `decouple` reads its formalism, basis, isotope labels, spin multiplicities/count, and Liouvillian cleanup tolerance; it does not assemble or recreate the spin system. See the sibling [create.m page](create.md).
 
 ## Inputs and outputs
 
-- `spin_system`: the created Spinach spin-system structure. The supported formalisms are `sphten-liouv`, `zeeman-liouv`, and `zeeman-hilb`; Fokker–Planck direct products are supported in the Liouville-space formalisms.
+- `spin_system`: the Spinach spin-system structure with its basis set for nonempty selections. The supported formalisms are `sphten-liouv`, `zeeman-liouv`, and `zeeman-hilb`; Fokker–Planck direct products are supported in the Liouville-space formalisms.
 - `L`: a square Liouvillian, or a Hamiltonian in `zeeman-hilb`; it may be empty. When both nonempty `L` and `rho` are supplied, the code requires the column count of `L` to equal the row count of `rho`.
 - `rho`: a state vector or a stack of state vectors in Liouville space; in `zeeman-hilb`, a density matrix or a stack of density matrices. It may be empty. The spin-space basis size is taken from `spin_system.bas.offsets(end)`; the routine treats additional Fokker–Planck coordinates as a direct-product factor.
 - `spins`: selected spins as a cell array of isotope names (for example, `{'13C','1H'}`) or numeric spin indices (for example, `[1 2]`). An empty selection returns immediately.

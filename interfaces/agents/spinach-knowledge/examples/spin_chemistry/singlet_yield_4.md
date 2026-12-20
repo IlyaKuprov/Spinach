@@ -6,7 +6,7 @@ The source comment associates this calculation with Figure 3 by Till, Timmel, Br
 
 ## Spin model and observable
 
-The isotope list is two electrons and two protons (`{'E','E','1H','1H'}`). Their Zeeman scalar values are 2.0023, 2.0044, 0, and 0. The listed scalar hyperfine couplings connect electron 1 to the two protons at 35 G and 30 G, respectively. The source selects electron spins for the field-sweep Zeeman operator (`parameters.spins={'E'}` and `parameters.needs={'zeeman_op'}`), so the plotted sweep does not add nuclear Zeeman operators. The unapproximated basis is `zeeman-hilb`.
+The isotope list is two electrons and two protons (`{'E','E','1H','1H'}`). The electron g-factors are 2.0023 and 2.0044, and both proton chemical shifts are 0 ppm. The listed scalar hyperfine couplings connect electron 1 to the two protons at 35 G and 30 G, respectively. Despite `parameters.spins={'E'}`, `liquid` builds the 1 T Zeeman operator for all spins. The example therefore sweeps both electron and proton Zeeman terms, unlike the electron-only sweep attributed to the paper. The unapproximated basis is `zeeman-hilb`.
 
 The shared `rydmr_exp` callback starts from the electron singlet selected by `[1 2]` and computes singlet recombination yield with exponential recombination kinetics. This script supplies no separate relaxation-rate parameter.
 

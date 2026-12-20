@@ -2,7 +2,7 @@
 
 ## Experiment represented
 
-This is a simulated small-field 1H NMR spectrum for acetonitrile with 13C on the methyl carbon. The source says it is set to reproduce Figure 3 of [the cited Physical Review Letters paper](https://doi.org/10.1103/PhysRevLett.107.107601). The calculation generates a signal from the stated spin model; it does not load measured data.
+This is a simulated small-field NMR spectrum for acetonitrile with 13C on the methyl carbon. The source says it is set to reproduce Figure 3 of [the cited Physical Review Letters paper](https://doi.org/10.1103/PhysRevLett.107.107601). The calculation generates a signal from the stated spin model; it does not load measured data.
 
 ## Spin model and field
 
@@ -10,7 +10,7 @@ The model contains three 1H spins and one 13C spin. The source labels the field 
 
 ## Acquisition and processing
 
-The simulation uses a 700 Hz sweep, 4096 acquired points, and 16384 zero-fill points; offset is zero, the detected channel is 1H, axis units are Hz, and axis inversion is disabled. The nominal flip angle is π/2 and detection is uniaxial. Spinach builds the system and basis, then liquid propagates it with zerofield in the lab frame. The returned FID is mean-subtracted and exponentially apodised with parameter 6; the script computes the shifted FFT at the zero-fill length and plots its real part. The source header estimates a calculation time of seconds.
+The simulation uses a 700 Hz sweep, 4096 acquired points, and 16384 zero-fill points. The frequency axis is in Hz without inversion. 1H is the zero-offset channel and the reference for the π/2 pulse. Excitation and uniaxial detection include all 1H and 13C nuclei, each weighted by its magnetogyric ratio relative to 1H. Spinach builds the system and basis, then liquid propagates it with zerofield in the lab frame. The returned FID is mean-subtracted and exponentially apodised with parameter 6; the script computes the shifted FFT at the zero-fill length and plots its real part. The source header estimates a calculation time of seconds.
 
 ## Source
 

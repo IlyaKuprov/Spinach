@@ -1,5 +1,5 @@
-% Three-dimensional echo planar imaging in the presence 
-% of realistic diffusion.
+% Slice-selective 2D echo-planar imaging in a 3D brain phantom
+% with artificially enhanced isotropic diffusion (2e-5 m^2/s).
 %
 % Simulation time: hours, faster with a Tesla V100 GPU.
 %
@@ -53,13 +53,13 @@ parameters.rf_frq_list=-5e3*ones(1,pulse_nsteps);
 % Slice selection pulse amplitude table
 parameters.rf_amp_list=2*pi*7500*pulse_shape('gaussian',pulse_nsteps);
 
-% Slice selection pulse duration table
+% The slice gradient acts during the RF pulse (0.20 ms), then reverses for 0.10 ms
 parameters.rf_dur_list=(pulse_time/pulse_nsteps)*ones(1,pulse_nsteps);
 
 % Sequence parameters
 parameters.image_size=[201 201];
 parameters.ss_grad_amp=32.0e-3;           % T/m
-parameters.ss_grad_dur=1.0e-3;
+parameters.ss_grad_dur=1.0e-3;           % Unused by epi_3d
 parameters.ro_grad_amp=5.3e-3;            % T/m
 parameters.pe_grad_amp=4.8e-3;            % T/m
 parameters.ro_grad_dur=4e-3;

@@ -28,4 +28,4 @@ A direct native interlacing request rejects cce.checkpoint, for both writes and 
 
 All six arguments are mandatory; the service accepts native ensemble records and an experiment function handle only. Its local validator checks reference indices, required native records, and checkpoint ownership before conditional enumeration.
 
-The local entry validator checks the state budget and the common reference density/assignment before recursive conditional evaluation. The recursion changes conditioning cylinders but retains that same validated reference.
+The local entry validator checks the state budget and the common reference density/assignment before recursive conditional evaluation. Subset evaluations change the cluster but retain the parent's conditioning cylinders and validated reference.

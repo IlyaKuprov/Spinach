@@ -66,13 +66,13 @@ time_axis=[0 cumsum(parameters.time_steps)];
 subplot(1,2,1); plot(time_axis(2:end),[irr_powers_a;
                                        irr_powers_b;
                                        irr_powers_c]);
-xlim tight; kgrid; kxlabel('time, seconds'); 
+xlim tight; kgrid; kxlabel('CP time, s');
 kylabel('nutation frequency, Hz'); ylim([-5e4 6e4]);
 klegend({'constant ampl.','constant ampl.',...
          'linear ramp',   'linear ramp',   ...
          'tangent ramp',  'tangent ramp'},'Location','Best');
 subplot(1,2,2); plot(time_axis,real([fid_a; fid_b; fid_c]));
-xlim tight; kgrid; kxlabel('time, seconds'); 
+xlim tight; kgrid; kxlabel('CP time, s');
 kylabel('$S_{\rm{X}}$ expectation value on $^{15}N$'); 
 klegend({'constant ampl.','linear ramp','tangent ramp'},...
         'Location','Best');

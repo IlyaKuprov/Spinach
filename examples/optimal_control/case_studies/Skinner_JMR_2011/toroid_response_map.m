@@ -11,14 +11,18 @@
 %
 %    pulse_dt   - slice durations in seconds; 3.74e-6 for Fig. 8A
 %
-%    offset_hz  - resonance offsets in Hz; Fig. 8A uses +/-1.5 kHz
+%    offset_hz  - vector of at least two resonance offsets in Hz;
+%                 Fig. 8A uses +/-1.5 kHz
 %
-%    radii_m    - sample radii in metres spanning 1-6 mm
+%    radii_m    - vector of at least two finite positive radii in
+%                 metres spanning 1-6 mm, strictly increasing or
+%                 strictly decreasing
 %
 % Outputs:
 %
 %    response   - x magnetisation by radius and offset, plus
-%                 the radial integral at each offset
+%                 the radial mean at each offset (trapezoidal
+%                 integral divided by the signed radial span)
 %
 %    fig        - offset-radius response and detected profile
 %

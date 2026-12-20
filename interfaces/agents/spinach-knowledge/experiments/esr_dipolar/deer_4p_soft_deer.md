@@ -13,8 +13,8 @@ This is the four-pulse DEER/PELDOR simulation callback. It uses Fokker–Planck 
 The required `parameters` fields are:
 
 - `pulse_frq`, `pulse_pwr`, `pulse_dur`, `pulse_phi`, and `pulse_rnk`: four values for the four soft pulses. The source documents frequencies in Hz, powers in rad/s, durations in seconds, phases in radians, and Fokker–Planck ranks.
-- `offset`: a finite real scalar in Hz. The validator requires this field although the parameter list in the source header omits it; the implementation includes it in the pulse-frequency conversion.
-- `p1_p2_gap` and `p2_p4_gap`: delays in seconds. The source describes these relative to the first, second, and third pulses; the third-pulse position is swept over the interval used by the code. The grumbler requires `p2_p4_gap` to be strictly greater than `p1_p2_gap` and the echo-window start `(parameters.p2_p4_gap-parameters.p1_p2_gap)+parameters.pulse_dur(3)-parameters.echo_time/2` to be non-negative.
+- `offset`: a finite real scalar in Hz. The implementation includes it in the pulse-frequency conversion.
+- `p1_p2_gap` and `p2_p4_gap`: timing parameters in seconds. The first is the delay from the end of pulse one to the start of pulse two. The grumbler requires `p2_p4_gap` to be strictly greater than `p1_p2_gap` and the echo-window start `(parameters.p2_p4_gap-parameters.p1_p2_gap)+parameters.pulse_dur(3)-parameters.echo_time/2` to be non-negative.
 - `p3_nsteps`: positive trajectory step count, yielding `p3_nsteps+1` third-pulse positions; `echo_time` in seconds and `echo_npts` steps, yielding `echo_npts+1` echo-window samples.
 - `rho0` (initial state), `coil` (detection state), `spins` (irradiated spins, normally `{'E'}`), and `method` (soft-pulse propagation option: `'expm'`, `'expv'`, or `'evolution'`).
 
@@ -22,7 +22,7 @@ The required `parameters` fields are:
 
 ## Sequence and signal
 
-The pulse operators are formed from the raising operator for `parameters.spins{1}`. The implementation combines `H`, `R`, and `K` into the propagator generator, adjusts the four pulse frequencies for the electron reference frequency and `offset`, then applies four shaped pulses with free evolution between them. It creates a set of states at the third-pulse positions, refocuses that set, applies the fourth pulse, and samples the echo through `coil`. The trace time is referenced to the third-pulse insertion point after the second pulse.
+The pulse operators are formed from the raising operator for `parameters.spins{1}`. The implementation combines `H`, `R`, and `K` into the propagator generator, adjusts the four pulse frequencies for the electron reference frequency and `offset`, then applies four shaped pulses with free evolution between them. It creates a set of states at the third-pulse positions, refocuses that set, applies the fourth pulse, and samples the echo through `coil`. Pulse three starts `p1_p2_gap+pulse_dur(1)/2+x` seconds after pulse two ends. The scan displacement `x` spans zero to `p2_p4_gap-p1_p2_gap` in `p3_nsteps` intervals, giving `p3_nsteps+1` columns. The full echo window spans `-echo_time/2` to `echo_time/2` in `echo_npts` intervals, giving `echo_npts+1` rows at a dwell of `echo_time/echo_npts` seconds.
 
 The returned `echo_stack` has `echo_npts+1` time-sample rows and `p3_nsteps+1` third-pulse-position columns, including the initial observation and initial trajectory state. The echo window is positioned relative to the expected second-echo location. The source cautions that simulated echoes can be sharp because the simulation does not include experimental distributions, and recommends Fourier-transforming the echo before integration.
 

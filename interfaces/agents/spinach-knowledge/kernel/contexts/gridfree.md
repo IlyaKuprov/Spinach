@@ -8,7 +8,7 @@
 
 `gridfree` builds a Fokker–Planck Liouvillian for magic-angle spinning and stochastic Liouville equation (SLE) simulations, then calls the pulse-sequence handle with `(spin_system,parameters,H,R,K)`. The sequence's return value is the context output; the context itself does not prescribe its shape.
 
-The spin subspace has dimension `spn_dim=size(H,1)`, equal to the compiled terminal offset. The SLE orientation subspace has dimension `spc_dim`, obtained from the spatial operators, and the combined Fokker–Planck dimension is `spn_dim*spc_dim`. The spatial basis is the Wigner-D-function basis used by the SLE operators, not a sampled spherical `parameters.grid` (that field is rejected here). The context reports the powder average of the pulse-sequence result. It is restricted to the Liouville formalisms `zeeman-liouv` and `sphten-liouv`. Any `parameters.rframes` field is rejected: numerical rotating-frame transformations are not supported in this SLE context. Use `singlerot()` when those corrections are required.
+The spin subspace has dimension `spn_dim=size(H,1)`, equal to the compiled terminal offset. The SLE orientation subspace has dimension `spc_dim`, obtained from the spatial operators, and the combined Fokker–Planck dimension is `spn_dim*spc_dim`. The spatial basis is the Wigner-D-function basis used by the SLE operators, not a sampled spherical `parameters.grid` (that field is rejected here). Without a potential, rank-zero detection gives a powder-averaged signal. A sequence returning the generator instead retains all spatial blocks. It is restricted to the Liouville formalisms `zeeman-liouv` and `sphten-liouv`. Any `parameters.rframes` field is rejected: numerical rotating-frame transformations are not supported in this SLE context. Use `singlerot()` when those corrections are required.
 
 ## Spin and orientation inputs
 
@@ -36,4 +36,4 @@ Additional isotropic terms are checked against `bas.offsets(end)`, the compiled 
 
 ## State-dependent chemistry boundary
 
-This context rejects a function handle returned by `kinetics` with `Spinach:gridfree:stateDependentKinetics`. Multi-reactant or callback-rate reaction records require a custom pulse sequence using `step`/`iserstep`, rather than static context assembly; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
+This context rejects a function handle returned by `kinetics` with `Spinach:gridfree:stateDependentKinetics`. In Liouville space, a custom sequence outside this context can use `1i*K(t,rho)` as the kinetics contribution to the generator for `step` or `iserstep` with multi-reactant or callback-rate reactions; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.

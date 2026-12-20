@@ -1,10 +1,8 @@
-% Two-photon transition in a four-level Duffing transmon. The
-% drive carrier is placed halfway between the 0-1 and 1-2 tran-
-% sition frequencies, where neither single-photon transition is
-% resonant, and GRAPE finds a pulse that moves the population
-% from the ground state into the second excited state through a
-% virtual intermediate state. Model and parameters from Example
-% 2 of the GRAPE_SCQ package.
+% GRAPE transfer from |0> to |2> in a four-level Duffing transmon.
+% The carrier lies halfway between the 0-1 and 1-2 transitions, at
+% two-photon resonance. The intended pathway involves a virtual |1>
+% state, but the final |2> population does not establish the pathway.
+% Model and parameters from Example 2 of the GRAPE_SCQ package.
 %
 % Calculation time: minutes
 %
@@ -83,16 +81,16 @@ for n=1:nslices
 
 end
 
-% Validate the two-photon transfer
+% Check the final population of the second excited state
 if pops(3,end)<0.99
-    error('two-photon transfer into the second excited state failed.');
+    error('final level-2 population below 0.99.');
 end
 
 % Plot the level populations under the optimal pulse
 kfigure(); plot(1e9*[0 cumsum(dts)],pops','LineWidth',1.5);
 axis tight; kgrid; kxlabel('time, ns');
 kylabel('level populations');
-ktitle('two-photon transition');
+ktitle('$|0\rangle\to|2\rangle$ transfer');
 klegend({'$|0\rangle$','$|1\rangle$','$|2\rangle$','$|3\rangle$'},...
         'Location','Best');
 

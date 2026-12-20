@@ -18,4 +18,6 @@ The sequence uses `parameters.spins={'1H'}`, no decoupling, zero offset, 48 puls
 
 The simulation call is `imaging(spin_system,@cpmg_dec,parameters)`. The source plots `surf(abs(mri))`, reverses the X direction, and labels the axes in pixels. No numerical image result is stated in the source page.
 
+The reversed X axis spans the 200 columns of FOV2 (0.25 m), and Y spans the 100 rows of FOV1 (0.30 m).
+
 The detection vector uses unweighted `coil_state`; initial magnetisation uses concentration-weighted `state`.

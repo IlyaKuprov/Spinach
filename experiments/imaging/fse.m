@@ -7,6 +7,15 @@
 %
 % Parameters: 
 %
+%  parameters.spins         -  cell array of isotope names, the first
+%                              selects the pulse channel
+%
+%  parameters.rho0          -  initial state column vector supplied by
+%                              imaging(), of length size(H,1)
+%
+%  parameters.coil          -  detection state column vector supplied
+%                              by imaging(), of length size(H,1)
+%
 %  parameters.pe_grad_amp   -  phase encoding gradient amplitude, T/m
 % 
 %  parameters.ro_grad_amp   -  readout gradient amplitude, T/m

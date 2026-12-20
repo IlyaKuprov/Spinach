@@ -30,9 +30,9 @@
 %           observed_mediated, and omitted_bath_ids. Matrix order follows
 %           bath_ids
 %
-% Note: Edges represent couplings retained by create and correlations mediated
-%       by observed spins. Noise calculations join spins supporting the noise
-%       operators.
+% Note: Direct edges require a positive operator two-norm after compilation.
+%       Observed spins may mediate additional edges. Unconnected or sampled
+%       noise also joins spins supporting the noise operators.
 %
 % See also cce_clusters, cce_partition.
 %

@@ -3,12 +3,15 @@
 Exports common native Spinach EMR outputs with
 `text=jcamp_epr(spin_system,parameters,signal,kind,info)`.
 Field sweeps use the returned `parameters.b_axis` row in tesla and
-`mw_freq` in Hz; ENDOR scans use the `n_frq` row in Hz. Both signals are
+`mw_freq` in Hz; ENDOR scans use the caller's signed `n_frq` row in Hz. Both signals are
 native rows, explicitly translated into JCAMP column traces without
 conjugation or frequency folding. The time/frequency kinds take columns
 or 2D [F2,F1] arrays. Time dimensionality comes from npoints or HYSCORE
 nsteps; spectral dimensionality comes from zerofill. Actual signal sizes
 supply axis lengths, dwell is 1/sweep, and frequency axes use ft_axis.
+Use `'time'` for the column FID from `endor_mims` and `'endor'` for row
+scans from `endor_mims_ideal` or `endor_davies`. The latter shifts the
+grid internally for its RF pulses; the exported coordinates do not shift.
 Scalar sweep/offset values apply to both dimensions.
 
 Numeric signals and named component structures are supported. The function

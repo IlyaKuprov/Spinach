@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Runs a laboratory-frame steady-state DNP calculation for a fixed crystal orientation and plots 1H and 15N longitudinal signals over two microwave-frequency windows. The source describes a single 15N-labelled urea molecule at a specified orientation and distance from one electron, identifies the calculation as single-crystal (not powder) and estimates minutes for runtime.
+Runs a steady-state DNP calculation in the electron rotating frame and the nuclear laboratory frame for a fixed crystal orientation and plots 1H and 15N longitudinal signals over two microwave offset windows. The source describes a single 15N-labelled urea molecule at a specified orientation and distance from one electron, identifies the calculation as single-crystal (not powder) and estimates minutes for runtime.
 
 ## Spin model and truncation
 
@@ -25,7 +25,7 @@ The basis is `sphten-liouv` with `IK-0`, inter-level limit `inter_level=4`, and 
 
 The sequence acts on `E`, with `mw_pwr=2*pi*100e3`, electron Lx and Lz operators, fixed orientation `[pi/4 pi/5 pi/6]`, method `lvn-backs`, prerequisite `aniso_eq`, and `g_ref=spin_system.tols.freeg`. Detection combines the 1H and 15N Lz states into two observable columns.
 
-The frequency vector concatenates two 100-point ranges: `linspace(144.0,145.5,100)` and `linspace(14.0,15.5,100)`, each multiplied by `2*pi*1e6` for `parameters.mw_frq`. The source labels the plotted horizontal coordinates in MHz. The calculation calls `crystal(spin_system,@dnp_freq_scan,parameters,'esr')`; it is therefore evaluated at the one configured orientation, rather than averaged over an orientation grid.
+The frequency vector concatenates two 100-point ranges: `linspace(144.0,145.5,100)` and `linspace(14.0,15.5,100)`, each multiplied by `2*pi*1e6` for `parameters.mw_frq`. The horizontal axes show offsets in MHz from the free-electron resonance, not absolute microwave frequencies. The laboratory-frame Hamiltonian for `aniso_eq` supplies the equilibrium state, not the steady-state generator. The calculation calls `crystal(spin_system,@dnp_freq_scan,parameters,'esr')`; it is therefore evaluated at the one configured orientation, rather than averaged over an orientation grid.
 
 ## Result and scope
 

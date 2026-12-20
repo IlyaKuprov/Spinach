@@ -9,7 +9,7 @@ Regression test suite for the tensor transform helpers in `kernel/transform_tens
 ## Behaviour
 
 - Announces the test target with `fprintf('TESTING: Tensor transform helpers\n')` and initialises a test result object via `new_test_result('kernel/transform_tensor_suite', ...)`, with the failure message `'tensor transforms must preserve their algebraic definitions and round-trips.'`.
-- **Haeberlen parametrisation (`anas2mat`):** with `iso=10`, `aniso=6`, `asym=0.25` and zero Euler angles, checks that the returned matrix equals `diag([iso-red_aniso*(1+asym)/2, iso-red_aniso*(1-asym)/2, iso+red_aniso])` where `red_aniso=2*aniso/3`, i.e. `diag([7, 9, 14])`, to tolerances `1e-15`.
+- **Haeberlen parametrisation (`anas2mat`):** with `iso=10`, `aniso=6`, `asym=0.25` and zero Euler angles, checks that the returned matrix equals `diag([iso-red_aniso*(1+asym)/2, iso-red_aniso*(1-asym)/2, iso+red_aniso])` where `red_aniso=2*aniso/3`, i.e. `diag([7.5, 8.5, 14])`, to tolerances `1e-15`.
 - **Axiality/rhombicity (`axrh2mat`, `mat2axrh`):** with `iso=4`, `ax=6`, `rh=2`, checks `axrh2mat` returns `diag([2 4 6])`; `mat2axrh` on that reference returns isotropic part 4, axiality 6 (`2*zz-(xx+yy)`), rhombicity 2 (`yy-xx`), and Mehring-ordered eigenvalues `[2;4;6]` (`xx<=yy<=zz`).
 - **Herzfeld-Berger span/skew (`spsk2mat`):** with `iso=5`, `span=6`, `skew=0.5`, checks the principal values `diag([1.5 6 7.5])`; span is `zz-xx` and skew fixes the middle eigenvalue displacement from isotropy.
 - **Zero-field splitting (`zfs2mat`):** with `D=9`, `E=2`, checks principal values `diag([-1 -5 6])` (`[-D/3+E, -D/3-E, 2D/3]`) and tracelessness of the tensor.

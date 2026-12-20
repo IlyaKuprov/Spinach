@@ -12,7 +12,7 @@ This routine simulates magic-angle-spinning DNP and returns a powder-orientation
 
 - `parameters.spins`: spin labels for microwave irradiation; the implementation uses the first label, `parameters.spins{1}`, for the microwave frequency and operator.
 - `parameters.rate`: MAS rate in Hz; `parameters.axis`: spinning-axis direction vector; `parameters.max_rank`: integer rotor-discretisation rank.
-- `parameters.mw_pwr`: microwave power in radians per second; `parameters.mw_frq`: microwave frequency in Hz; `parameters.mw_time`: irradiation/equilibration duration in seconds.
+- `parameters.mw_pwr`: microwave power in radians per second; `parameters.mw_frq`: microwave frequency in Hz; `parameters.mw_time`: irradiation duration in seconds.
 - `parameters.grid`: name of a spherical averaging grid available in the Spinach grids folder; `parameters.coil`: detection state; `parameters.verbose`: optional diagnostic-output flag (0 or 1, default 0).
 - `spin_system` must use `sphten-liouv` or `zeeman-liouv` formalism. Call `masdnp` directly, not through a context wrapper.
 
@@ -22,7 +22,7 @@ The routine builds the microwave operator from the first selected spin's `L+` an
 
 ## Model limits
 
-The source recommends increasing rotor rank and spherical-grid size until the answer stops changing, noting that both may need to be very large. No convergence is implied by the example values below. The routine requires the named spherical-grid file to be installed under the Spinach root directory.
+The source recommends increasing rotor rank and spherical-grid size until the answer stops changing, noting that both may need to be very large. Before interpreting the enhancement as a steady-state value, check convergence with increasing `parameters.mw_time` independently of both grids. No convergence is implied by the example values below. The routine requires the named spherical-grid file to be installed under the Spinach root directory.
 
 ## Source-coded numerical example and DOI
 

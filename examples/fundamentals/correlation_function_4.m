@@ -4,9 +4,12 @@
 %
 %                    G(L,k,m,p,q)=<D{L}(k,m)*D{L}(p,q)'>
 %
-% The sigma parameters refer to the rates of rotation and the four indices
-% to the Wigner functions being correlated. High-rank isotropic rotational
-% diffusion tested here.
+% The indices k, m, p, and q select the two Wigner matrix elements.
+% This example tests high-rank isotropic rotational diffusion.
+% Each sigma is the standard deviation in radians of one body-frame
+% rotation vector component per step. For a time step dt and the
+% corresponding diffusion coefficient D, sigma^2=2*D*dt matches
+% continuous diffusion in the small-step limit.
 %
 % Calculation time: minutes.
 %

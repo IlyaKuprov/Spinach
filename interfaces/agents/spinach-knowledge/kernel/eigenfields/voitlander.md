@@ -6,7 +6,7 @@
 
 ## Purpose and input data
 
-This routine integrates field-swept EPR transition contributions over the supplied spherical triangle. `triangle` has three vertices. At each vertex, `xyz` is a unit Cartesian direction column; `tf`, `tm`, `tw`, `pd`, and `tj` are real column data indexed by transitions, and `ti` carries transition identity rows. The transition counts need not be treated as a positional identity across vertices: the integrator matches roots by the two level indices in `ti` when available, then uses field continuation for roots that lack that identity information.
+This routine integrates field-swept EPR transition contributions over the supplied spherical triangle. `triangle` has three vertices. At each vertex, `xyz` is a unit Cartesian direction column; `tf`, `tm`, `tw`, `pd`, and `tj` are real column data indexed by transitions, and `ti` carries transition identity rows. Matching uses one rule per triangle, not row position. If all three `ti` arrays have at least two columns, field continuation is restricted to roots with the same ordered level pair in the first two columns at all three vertices. Otherwise field continuation alone matches roots across the entire triangle, ignoring any available pairs. There is no second pass.
 
 The spin-system and Hamiltonian inputs supply the eigensystem calculation at newly generated directions. `Ic` and `Iz` are Hermitian matrices; `Qc` and `Qz` are cell arrays of anisotropic components; `Hmw` is a perturbation operator matching the Hamiltonian dimension (or a column vector of that length). The source describes `Iz` and `Qz` as Zeeman terms normalised to 1 Tesla. The routine forms the midpoint orientation as `[0, pi/2-elev, phi]` from each Cartesian midpoint, using MATLAB spherical-coordinate angles in radians, and calls `eigenfields` there.
 
@@ -16,7 +16,7 @@ The spin-system and Hamiltonian inputs supply the eigensystem calculation at new
 
 For each matched transition, the triangle integrator takes the arithmetic mean of the three vertex linewidths `tw`. It forms the three vertex intensity products `tm * tj * pd`, discards non-finite products, and averages the remaining values for the transition amplitude. It then evaluates the Lorentzian-convolved triangle contribution on `b_axis` and multiplies it by the spherical triangle area from `sphtarea`. Thus the vertex factors are averaged over the corners and the triangle's spherical area supplies its integration weight; this routine does not divide by a grid-weight sum or by the full-sphere area. `tm`, `tj`, and `pd` are source-provided factors, not a grid generated here.
 
-A transition without partners at all three corners is retained as a vertex Lorentzian with its own width and finite `tm*tj*pd`, weighted by one third of the triangle area. An empty corner therefore removes only that corner's contribution, not the complete triangle. This conservative fallback becomes ordinary vertex quadrature when all identities are unmatched; fully matched triangles retain their existing interpolation.
+A transition without partners at all three corners is retained as a vertex Lorentzian with its own width and finite `tm*tj*pd`, weighted by one third of the triangle area. An empty corner therefore removes only that corner's contribution, not the complete triangle. This conservative fallback becomes ordinary vertex quadrature when all roots are unmatched; fully matched triangles retain their existing interpolation.
 
 
 ## Adaptive spherical subdivision

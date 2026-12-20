@@ -80,13 +80,12 @@
 %       lied as a separate propagator and only the pulse propagators
 %       are rebuilt at each carrier offset.
 %
-% Note: the rotor stack is a table of the Hamiltonian against the
-%       rotor phase, its resolution should match the time step at
-%       the fastest spinning rate used, parameters.max_rank of the
-%       context function of about 1/(2*abs(rate)*timestep) there;
-%       a finer stack costs propagators without gaining accuracy be-
-%       yond the time step, a coarser one loses rotor phase resolu-
-%       tion. At slower rates, consecutive steps reuse elements.
+% Note: for a spinning sample in Hilbert space, start with the
+%       context parameter max_rank near 1/(2*abs(rate)*timestep)
+%       at the fastest rate. A finer stack can reduce rounding
+%       of the midpoint rotor phase but not time integration
+%       error. Check convergence in stack size and time step
+%       separately. Slower spinning can reuse stack elements.
 %
 % ilya.kuprov@weizmann.ac.il
 %

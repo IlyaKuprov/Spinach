@@ -1,5 +1,10 @@
-% CW ENDOR on 2-methoxy-1,4-benzoquinone radical in liquid state. Set to
-% reproduce Figure 2 in http://dx.doi.org/10.1002/mrc.1260280313
+% Liquid-state CW ENDOR of the 2-methoxy-1,4-benzoquinone radical
+% for comparison with Figure 2 in http://dx.doi.org/10.1002/mrc.1260280313
+%
+% The approximate initial state weights proton Lz terms by the
+% absolute isotropic hyperfine couplings. The plot shows the first
+% derivative of the negative spectral magnitude against laboratory
+% proton frequency in MHz, not an offset from resonance.
 %
 % Calculation time: seconds
 %
@@ -55,6 +60,7 @@ spectrum=fftshift(fft(fid,parameters.zerofill));
 
 % Plotting
 kfigure(); plot_1d(spin_system,-abs(spectrum),parameters);
+kxlabel('$^{1}$H frequency / MHz');
 
 end
 

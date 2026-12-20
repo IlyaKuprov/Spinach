@@ -9,8 +9,8 @@
 %      parameters.pulse_frq  - frequencies for the four 
 %                              pulses, Hz
 %
-%      parameters.pulse_pwr  - power levels for the four
-%                              pulses, Hz
+%      parameters.pulse_pwr  - RF amplitudes for the four
+%                              pulses, rad/s
 %
 %      parameters.pulse_dur  - durations for the four
 %                              pulses, seconds
@@ -25,27 +25,25 @@
 %                              first and the start of the
 %                              second pulse, seconds
 %
-%      parameters.p2_p4_gap  - time between the end of the 
-%                              second the start of the third
-%                              pulse, seconds
+%      parameters.p2_p4_gap  - timing parameter in seconds,
+%                              greater than p1_p2_gap
 %
-%      parameters.p3_nsteps  - number of third pulse posi-
-%                              tions in the interval between
-%                              the first echo and the fourth
-%                              pulse, at least two
+%      parameters.p3_nsteps  - third-pulse scan intervals
+%                              (p3_nsteps+1 positions)
 %
-%      parameters.echo_time  - time to sample around the ex-
-%                              pected second echo position
+%      parameters.echo_time  - full echo window in seconds,
+%                              centred on the expected echo
 %
-%      parameters.echo_npts  - number of points in the second
-%                              echo discretisation, at least two
+%      parameters.echo_npts  - intervals across the window
+%                              (echo_npts+1 samples at a dwell
+%                              of echo_time/echo_npts seconds)
 %
 %      parameters.rho0       - initial state
 %
 %      parameters.coil       - detection state
 %
-%      parameters.offset     - receiver offset for the time
-%                              domain detection, Hz
+%      parameters.offset     - receiver offset, finite real
+%                              scalar in Hz
 %
 %      parameters.sweep      - sweep width for time domain
 %                              detection, Hz
@@ -82,8 +80,9 @@
 %       parameters. Fourier transforming the echo prior to integ-
 %       ration is recommended.
 %
-% Note: the time in the DEER trace refers to the second pulse inser-
-%       tion point, after end of first pulse.
+% The third pulse starts p1_p2_gap+pulse_dur(1)/2+x seconds after
+% pulse two ends. The scan displacement x runs from zero to
+% p2_p4_gap-p1_p2_gap, including both endpoints.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -127,7 +126,7 @@ deer_axis=1e6*linspace(0,parameters.p2_p4_gap-parameters.p1_p2_gap,parameters.p3
 % Plot the echo stack
 kfigure(); surf(deer_axis_2d,echo_axis_2d,real(echo_stack));
 ktitle('echo stack, unphased'); kylabel('echo window, ns');
-kxlabel('2nd pulse position, $\mu$s'); axis tight; kgrid;
+kxlabel('Pulse 3 shift, $\mu$s'); axis tight; kgrid;
 
 % Extract and phase the echo modulation
 [deer_echoes,deer_sigmas,deer_traces]=svd(echo_stack);
@@ -147,7 +146,7 @@ ktitle('principal components of the echo stack');
 % Plot DEER components
 kfigure(); plot(deer_axis,real(deer_traces));
 kylabel('echo, real channel'); axis tight;
-kxlabel('2nd pulse insertion point, $\mu$s');  
+kxlabel('Pulse 3 shift, $\mu$s');
 klegend({'${\bf{v}}_1\cdot\sigma_1$',...
          '${\bf{v}}_2\cdot\sigma_2$',...
          '${\bf{v}}_3\cdot\sigma_3$'}); kgrid;
@@ -243,7 +242,7 @@ if (~isnumeric(parameters.p2_p4_gap))||(~isreal(parameters.p2_p4_gap))||...
     error('parameters.p2_p4_gap must be a positive real scalar.');
 end
 if ~isfield(parameters,'p3_nsteps')
-    error('number of points in the trace must be specified in parameters.p3_nsteps field.');
+    error('specify third-pulse scan intervals in parameters.p3_nsteps.');
 end
 if (~isnumeric(parameters.p3_nsteps))||(~isreal(parameters.p3_nsteps))||...
    (~isscalar(parameters.p3_nsteps))||(parameters.p3_nsteps<2)||...
@@ -258,7 +257,7 @@ if (~isnumeric(parameters.echo_time))||(~isreal(parameters.echo_time))||...
     error('parameters.echo_time must be a positive real scalar.');
 end
 if ~isfield(parameters,'echo_npts')
-    error('number of points in the echo must be specified in parameters.echo_npts field.');
+    error('specify echo intervals in parameters.echo_npts.');
 end
 if (~isnumeric(parameters.echo_npts))||(~isreal(parameters.echo_npts))||...
    (~isscalar(parameters.echo_npts))||(parameters.echo_npts<2)||...

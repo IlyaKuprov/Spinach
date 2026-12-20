@@ -2,9 +2,11 @@
 % control.drifts variable in ensemble control optimisations.
 % Syntax:
 %
-%  [drifts,spc_dim]=drifts(spin_system,context,parameters)
+%  [drifts,spc_dim]=drifts(spin_system,context,parameters,assumptions)
 %
 % Parameters:
+%
+%     spin_system - Spinach object passed to the context
 %
 %     context     - a function handle to Spinach context
 %                   responsible for handling the ensemble
@@ -22,6 +24,12 @@
 %
 %     spc_dim     - dimension of the classical dynamics
 %                   subspace (e.g. rotor grid in MAS)
+%
+% Note: drifts do not carry powder weights. By default, retained
+%       cases have equal weight. For a full ensemble with equal
+%       replication, supply non-negative grid weights in drift
+%       order as the column control.drift_weights, or specify
+%       joint case weights in control.ens_weights instead.
 %
 % ilya.kuprov@weizmann.ac.il
 %

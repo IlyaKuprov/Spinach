@@ -5,7 +5,7 @@
 
 ## What it models and loads
 
-A two-channel PANSY-COSY simulation for camphor with natural 13C content, as identified by the source comment. The wrapper reads `../standard_systems/camphor.log`, described as vacuum-DFT input; its comment attributes coordinates, shieldings and scalar couplings to DFT. This is a computed-chemistry input, not measured NMR data. The source's estimate of seconds is a comment, not a measured run time.
+A two-channel PANSY-COSY simulation for camphor. Only isotopomers with exactly one 13C are summed, with equal weights. This approximates relative carbon signals at low abundance but omits the dominant zero-13C population from the proton COSY spectrum. The wrapper reads `../standard_systems/camphor.log`, described as vacuum-DFT input; its comment attributes coordinates, shieldings and scalar couplings to DFT. This is a computed-chemistry input, not measured NMR data. The source's estimate of seconds is a comment, not a measured run time.
 
 ## Spin system
 

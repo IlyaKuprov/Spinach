@@ -1,10 +1,12 @@
-% Basic implementation of a Frequency Robust Gate 
-% (FROG) for a single transmon, based on: 
+% Single-transmon state preparation from |0> to (|0>-i|1>)/sqrt(2)
+% at a fixed detuning of 0.5 MHz. The initial pulse is based on
+% the Frequency Robust Gate (FROG) design in:
 %
 %   https://doi.org/10.48550/arXiv.2511.22580
 %
-% Ensemble GRAPE optimisation with a distribution
-% of control powers and excess amplitude penalty.
+% GRAPE uses five control powers and an excess amplitude penalty.
+% This single transfer tests neither frequency robustness nor the
+% action of the gate on arbitrary input states.
 %
 % Calculation time: minutes
 %

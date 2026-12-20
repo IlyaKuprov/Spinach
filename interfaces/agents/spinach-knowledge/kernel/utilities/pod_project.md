@@ -1,6 +1,6 @@
 # Fixed-basis affine Galerkin projection
 
-`pod_project(basis,terms,rho,coil)` prepares a fixed family in one state ordering: reduced terms are basis'*terms{k}*basis, initial coordinates are basis'*rho and detection coordinates are basis'*coil. Hermitian detection preserves coil'*rho. Liouvillians follow L=H+1i*R+1i*K in rad/s and propagation exp(-1i*L*t), with time in seconds.
+`pod_project(basis,terms,rho,coil)` prepares a fixed family in one state ordering: reduced terms are basis'*terms{k}*basis, initial coordinates are basis'*rho and detection coordinates are basis'*coil. For `B=basis`, Hermitian detection gives `coil'*B*B'*rho` at time zero. This equals the full signal `coil'*rho` exactly when `coil'*(I-B*B')*rho=0`. Liouvillians follow L=H+1i*R+1i*K in rad/s and propagation exp(-1i*L*t), with time in seconds.
 
 Input data are power-of-two normalised in column slices bounded by reduced rank before each matrix product, then restored to physical units. Scaling does not materialise a second full dense Liouvillian. This avoids oversized intermediates when projected coordinates are finite. Nonzero components lost to normalisation and nonfinite final projected terms/states are unsupported and rejected. Finiteness checks preserve sparse implicit zeros; sparse bases use a sparse Gram identity. The dimension-dependent orthogonality budget is gamma(8*n)*r, where gamma(k)=k*eps/(1-k*eps), allowing the real/complex dot-product roundoff scale without repairing the supplied basis.
 

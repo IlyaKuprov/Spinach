@@ -18,4 +18,6 @@ The sequence uses the 1H channel, no decoupling, zero offset, 48 pulses, and `de
 
 The distinctive sequence call is `imaging(spin_system,@udd_dec,parameters)`. The script plots `surf(abs(mri))` with the X direction reversed and pixel-labelled axes, under the title 'Bright fat effect under UDD echo train'. It defines no numerical image result in the page.
 
+The reversed X axis spans the 200 columns of FOV2 (0.25 m), and Y spans the 100 rows of FOV1 (0.30 m).
+
 The detection vector uses unweighted `coil_state`; initial magnetisation uses concentration-weighted `state`.

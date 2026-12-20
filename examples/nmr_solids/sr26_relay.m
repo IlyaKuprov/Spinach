@@ -53,7 +53,7 @@ parameters.counts=0:6;
 s3_phase=deg2rad([270 450 270 90 270 90 450 270 450 270 90 270]).';
 s3_turns=repmat([1 3/4 1/4],1,4);
 
-% Both schedules have 16 rotor periods per arm, with two arms per count
+% Each count adds 16 rotor periods to each of the two arms
 time=32e3*parameters.counts/parameters.rate;
 
 % Keep only the direct link or both relay links

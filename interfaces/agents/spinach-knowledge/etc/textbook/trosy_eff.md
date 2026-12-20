@@ -15,7 +15,7 @@ The nuclei must be at least 0.25 Å apart; closer coordinates are rejected. A no
 
 ## Calculation and output
 
-The routine obtains the dipolar tensor from xyz2dd, forms the field-scaled anisotropic Zeeman tensor from the traceless part of csa, and evaluates abs(X_DD_Z/DsqZ) using blprod and blinv. eff is a non-negative relative measure: the source describes eff = 1 as the case where the linewidth is purely dipolar. The implementation returns the absolute ratio directly and does not clamp it to an interval.
+The routine obtains the dipolar tensor from xyz2dd, forms the field-scaled anisotropic Zeeman tensor from the traceless part of csa, and evaluates abs(X_DD_Z/DsqZ) using blprod and blinv. At eff = 1, DD–CSA cross-correlation cancels the first spin’s rank-two CSA broadening in the narrow component. Its linewidth is then purely dipolar only if the second spin contributes no CSA relaxation. The implementation returns the absolute ratio directly and does not clamp it to an interval.
 
 ## Scope and source
 

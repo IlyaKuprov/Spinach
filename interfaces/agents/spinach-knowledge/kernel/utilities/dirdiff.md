@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Computes directional derivatives of the matrix exponential, implementing Equation 11 of Najfeld and Havel and Equation 16 of Goodwin and Kuprov. The function returns the propagator and its derivatives with respect to perturbations of the Hamiltonian along one or more specified directions.
+Computes directional derivatives of the matrix exponential, implementing Equation 11 of Najfeld and Havel and Equation 16 of Goodwin and Kuprov. The function returns the propagator and ordered contributions to its derivatives.
 
 Source: [kernel/utilities/dirdiff.m](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/dirdiff.m)
 
@@ -12,7 +12,7 @@ The function builds an auxiliary block matrix of dimension `N` by `N` blocks, ea
 
 Before exponentiation, the propagator tolerance is tightened by setting `spin_system.tols.prop_chop` to `1e-14`. The auxiliary matrix is converted with `cell2mat` and exponentiated over time `T` using the `propagator` function, yielding `exp(-1i*A*T)` in the top-left block together with the derivative blocks.
 
-Directional derivatives are extracted from the first block row: output element `n` is `factorial(n-1)` times the block `auxmat(1:size(A,1), (1:size(A,2))+size(A,2)*(n-1))`. The result is the cell array `{D0,D1,D2,...}` of Equation 18 in Goodwin and Kuprov, where `D0` is the propagator itself and subsequent entries are its directional derivatives. Using `N=2` yields the propagator and its first derivative.
+The first block row gives `D{1}=expm(-1i*A*T)` and `D{k+1}` equal to `k!` times block `(1,k+1)` of the auxiliary propagator, using the first `k` directions in order. Identical directions give the directional derivatives of Equation 18 in Goodwin and Kuprov directly. For a mixed derivative, average `D{k+1}` over all `k!` permutations of those directions. For example, average the two third entries for `{X,Z}` and `{Z,X}` to obtain the mixed second derivative.
 
 Input consistency is enforced by an internal `grumble` subroutine, which raises errors when:
 
@@ -33,7 +33,7 @@ Input consistency is enforced by an internal `grumble` subroutine, which raises 
 
 **Outputs**
 
-- `D` — cell array of matrices `{D0,D1,D2,...}` corresponding to Equation 18 in Goodwin and Kuprov.
+- `D` — cell array of `N` matrices containing the propagator and factorial-scaled ordered blocks.
 
 ## References
 

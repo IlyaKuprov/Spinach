@@ -1,7 +1,7 @@
 % PMLG5 phase sequence as described in the paper by Vinogradova,
 % Madhu and Vega (https://doi.org/10.1016/S0009-2614(99)01174-4).
 % Syntax:
-%                            phi=spinal(n)
+%                            phi=pmlg5(n)
 %
 % Parameters:
 %

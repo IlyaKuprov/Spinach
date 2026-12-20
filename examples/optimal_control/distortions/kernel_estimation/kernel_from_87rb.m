@@ -31,7 +31,7 @@ t_start=1.11e-5;
 % Nominal carrier frequency of the 87Rb channel
 carrier_freq=131.1468520e6;
 
-% Fractional window inside each half-block, clear of the transitions
+% Window offsets from each half-block start, in full block durations
 win_start=0.32; win_end=0.48;
 
 % Read the oscilloscope record
@@ -69,7 +69,7 @@ for n=1:(2*n_blocks)
     freq_drift(n)=phase_fit(1);
 end
 
-% Refine the carrier frequency, skipping the leading transient block
+% Refine the carrier frequency, skipping the first half-block
 carrier_freq=carrier_freq-mean(freq_drift(2:end))/(2*pi);
 
 % Heterodyne the record again at the refined carrier frequency

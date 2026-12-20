@@ -1,5 +1,8 @@
 % Wavefunction magnitude sloshing around a harmonic oscillator.
 %
+% The red curve stands |psi| above the blue parabola, not
+% the probability density |psi|^2.
+%
 % Calculation time: seconds.
 %
 % ilya.kuprov@weizmann.ac.il
@@ -30,7 +33,7 @@ for n=1:1000
     plot(xgrid,abs(psi)+xgrid.^2,'r-'); hold on;
     plot(xgrid,xgrid.^2,'b-'); axis([-1 1 0 1.5]);
     kxlabel('particle coordinate, m');
-    kylabel('probability density, a.u.'); kgrid;
+    kylabel('$|\psi|$ above curve, a.u.'); kgrid;
     drawnow; hold off; pause(0.001); psi=P*psi;
 
 end

@@ -22,7 +22,7 @@ Example: `[sys,inter]=diamond_n2vm(struct('nitrogen','14N','orientation','111','
 
 ## Model and interactions
 
-The electron g principal values are `[2.00345, 2.00274, 2.00271]`. Each nitrogen has a hyperfine tensor with principal values `[3.47, 4.51, 4.09] MHz`; the second is rotated by 180° about the crystal `z` axis. For `14N` the code scales these hyperfine values by `spin('14N')/spin('15N')` and adds the reported quadrupole tensor with principal value `−5.0 MHz` in its specified frame. For `15N` no quadrupole tensor is added. The nitrogen frame includes a −3.5° rotation about `[1 −1 0]`; the two sites differ by a 180° rotation about the crystal z axis.
+The electron g principal values are `[2.00345, 2.00274, 2.00271]`. Each nitrogen has a hyperfine tensor with principal values `[3.47, 4.51, 4.09] MHz`; the second is rotated by 180° about the crystal `z` axis. For `14N` the code scales these hyperfine values by `spin('14N')/spin('15N')` and adds an axial quadrupole tensor at each site with `D = −5.0 MHz`, `E = 0`, and principal values `[5/3, 5/3, −10/3] MHz` in the site frame. For `15N` no quadrupole tensor is added. The nitrogen frame includes a −3.5° rotation about `[1 −1 0]`; the two sites differ by a 180° rotation about the crystal z axis.
 
 When `include_13c` is true, two `13C` nuclei are appended. Their hyperfine principal values are `[202.3, 202.3, 317.5] MHz`, with the second tensor rotated by 180° about `z`. Its principal-axis frame includes a +2.0° rotation about `[-1 −1 0]`. The routine constructs the crystal/principal-axis frames, rotates the electron Zeeman and nuclear couplings into the selected field orientation, and stores them in Spinach's interaction matrices.
 

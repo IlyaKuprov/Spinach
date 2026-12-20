@@ -1,6 +1,7 @@
-Spinach is a fast (polynomial complexity scaling for liquid state NMR) open-source 
-spin dynamics simulation library that supports NMR, EPR, MRI, DNP, MAS, Optimal Control,
-PHIP, singlet state NMR, and other forms of Magnetic Resonance spectroscopy. Historical
+Spinach is a fast open-source spin dynamics simulation library that supports NMR,
+EPR, MRI, DNP, MAS, Optimal Control, PHIP, singlet state NMR, and other forms of
+Magnetic Resonance spectroscopy. Spinach can achieve polynomial scaling for
+liquid-state NMR using suitable state-space restrictions. Historical
 notes on its development are published here:
 
 https://spindynamics.org/documents/spinach_history.pdf

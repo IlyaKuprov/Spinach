@@ -14,6 +14,6 @@ The oscillator parameters are a force constant of 2.00×10³ N/m, mass 1.00 kg, 
 
 ## Propagation and plot
 
-The code forms `expm(full(-1i*H*0.001))` and applies that same propagator 1000 times. Each animation frame plots `abs(psi)+xgrid.^2` in red and `xgrid.^2` in blue, with the horizontal range [−1, 1] m and vertical range [0, 1.5]. The labels identify particle coordinate in metres and probability density in arbitrary units; the red trace is the source's amplitude magnitude plus the reference curve, rather than an explicitly squared-modulus density.
+The code forms `expm(full(-1i*H*0.001))` and applies that same propagator 1000 times. Each animation frame plots `abs(psi)+xgrid.^2` in red and `xgrid.^2` in blue, with the horizontal range [−1, 1] m and vertical range [0, 1.5]. The labels identify particle coordinate in metres and wavefunction magnitude in arbitrary units. The red curve’s height above the blue parabola is the wavefunction magnitude `abs(psi)`, not the probability density `abs(psi).^2`.
 
 Only an interactive plot is produced. No saved numerical result, normalisation check, or quantitative comparison is included in the script.

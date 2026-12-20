@@ -70,12 +70,12 @@
 %       it the crystal field of a giant spin. The context must be
 %       called with the labframe assumption set, so that H and the
 %       Zeeman operator are built consistently; the powder context
-%       must be called with parameters.sum_up=false because the
-%       answer is a structure; additional rotating frames (parame-
-%       ters.rframes) and frequency offsets (parameters.offset) are
-%       not supported because the field operator is added in the
-%       laboratory frame. The temperature of the phonon bath is
-%       inter.temperature.
+%       must be called with parameters.sum_up=false to return a
+%       cell array with one structure per orientation. Additional
+%       rotating frames (parameters.rframes) and frequency offsets
+%       (parameters.offset) are not supported because the field
+%       operator is added in the laboratory frame. The temperature
+%       of the phonon bath is inter.temperature.
 %
 % Note: sys.magnet must be 1 Tesla, so that parameters.hzeeman is
 %       the Zeeman operator per Tesla; the Hamiltonian received from

@@ -7,15 +7,17 @@
 
 This example calculates a simulated 14N-overtone/proton cross-polarisation accumulation profile for glycine under MAS as contact duration changes. Its source comment calls the powder grid rough and attributes the glycine quadrupolar-tensor data to O'Dell and Ratcliffe, DOI [10.1016/j.cplett.2011.08.030](https://doi.org/10.1016/j.cplett.2011.08.030). The wrapper does not load measured spectra.
 
-The modeled system has isotopes 14N and 1H and a field of 14.10220742 T. The nitrogen quadrupolar input is passed as `eeqq2nqi(1.18e6,0.53,1,[0 0 0])`; the existing KB describes the first value as 1.18 MHz and the asymmetry as 0.53, while the wrapper itself gives the bare helper arguments. Scalar entries are `{32.4 0}` and coordinates are `[0 0 0]` and `[0 0 1]`. The previous KB described the latter as 1 A apart; this wrapper lists coordinate values but does not label their units. It likewise does not state units for the scalar entries.
+The 14N–1H pair at 14.10220742 T has shifts of 32.4 and 0 ppm and coordinates [0 0 0] and [0 0 1] Å. The nitrogen quadrupolar coupling is 1.18 MHz with asymmetry 0.53 (`eeqq2nqi(1.18e6,0.53,1,[0 0 0])`).
 
-Relaxation is damped, with diagonal retention, zero equilibrium, and `damp_rate=300` (no unit is annotated here). The basis is `sphten-liouv` with no approximation. The code disables Krylov and trajectory-level options. Its grid identifier is `rep_2ang_200pts_oct`, and the source comment describes the grid as a rough powder grid.
+Relaxation is damped, with diagonal retention, zero equilibrium, and `damp_rate=300` Hz. The basis is `sphten-liouv` with no approximation. The code disables Krylov and trajectory-level options. Its grid identifier is `rep_2ang_200pts_oct`, and the source comment describes the grid as a rough powder grid.
 
 ## MAS, RF preparation/detection, and acquisition axis
 
-The wrapper sets `theta=atan(sqrt(2))` and the rotor axis to `[sqrt(2/3) 0 sqrt(1/3)]`. It sets `rate=-19840`, max rank 7, sweep `[4.4e4 5.2e4]`, 256 acquired and zero-filled points, averaging method, and `axis_units='kHz'`. The plotting window is 44 to 52 kHz. The wrapper does not annotate units for `rate` or the sweep vector itself.
+The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf_frq` and the sweep endpoints are offsets in Hz subtracted from the signed 14N overtone frequency `−2γB₀/(2π)`. `slowpass` evaluates `npoints=256` frequencies directly, without an FFT or zero padding. To refine the spectrum, increase `npoints` and set `zerofill` to the same value for `plot_1d`.
 
-The proton initial state and 14N coil state are each built from the corresponding `Lz` and `Lx` terms weighted by the magic-angle sine and cosine; the wrapper also defines matching 14N and proton operators. RF settings are `rf_pwr=2*pi*[55.0e3 35.1e3]/sin(theta)` and `rf_frq=48e3`; their units are not documented at this call site. For each of ten iterations, `rf_dur=1e-5*n`, giving contact durations from 10 to 100 microseconds. Each iteration calls `singlerot(spin_system,@overtone_cp,parameters,'qnmr')` and plots the real spectrum in one of ten panels.
+The wrapper sets `theta=atan(sqrt(2))` and the rotor axis to `[sqrt(2/3) 0 sqrt(1/3)]`. It sets `rate=-19840` Hz, max rank 7, sweep `[4.4e4 5.2e4]`, averaging method, and `axis_units='kHz'`. The plotting window is 44 to 52 kHz.
+
+The proton initial state and 14N coil state are each built from the corresponding `Lz` and `Lx` terms weighted by the magic-angle sine and cosine; the wrapper also defines matching 14N and proton operators. RF settings are `rf_pwr=2*pi*[55.0e3 35.1e3]/sin(theta)` and `rf_frq=48e3` Hz. For each of ten iterations, `rf_dur=1e-5*n`, giving contact durations from 10 to 100 microseconds. Each iteration calls `singlerot(spin_system,@overtone_cp,parameters,'qnmr')` and plots the real spectrum in one of ten panels.
 
 ## Scope and limits
 

@@ -15,9 +15,9 @@ Fits measured PCS values to a distributed paramagnetic-centre multipole model. T
 - `mguess` — 1-by-3 initial paramagnetic-centre coordinate in Å. The source notes that a good initial centre guess is essential for a successful fit.
 - `mxyz` — fitted paramagnetic-centre coordinate, in Å.
 - `chi` — fitted magnetic-susceptibility tensor, in cubic ångströms (Å³).
-- `Ilm` — cell-array representation of the fitted multipole moments, in the ordering defined by the cited model.
+- `Ilm` — cell-array representation of the fitted multipole moments, with one cell per requested rank. For `L=ranks(k)`, slot `L+1` holds the order-zero moment. For positive `m`, slots `L+1-m` and `L+1+m` hold the imaginary and real parts of `I_Lm`, respectively. Thus ranks one and two use `[imag(I11) I10 real(I11)]` and `[imag(I22) imag(I21) I20 real(I21) real(I22)]`.
 - `pred_pcs` — PCS values predicted at the input coordinates, in ppm.
-- `s_mxyz`, `s_chi`, and `s_Ilm` — estimated standard deviations for the fitted centre, susceptibility parameters, and multipole moments. These are calculated only when more than four outputs are requested.
+- `s_mxyz`, `s_chi`, and `s_Ilm` — estimated standard deviations for the fitted centre, susceptibility parameters, and multipole moments. `s_Ilm` uses exactly the same cells and slots as `Ilm`, with zero for the fixed monopole. These are calculated only when more than four outputs are requested.
 
 The coordinates are used as Cartesian components in the same frame throughout the fit; this routine does not rotate or reorient them.
 

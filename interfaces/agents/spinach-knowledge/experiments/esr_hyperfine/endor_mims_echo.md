@@ -10,7 +10,7 @@ This routine computes a stimulated-echo diagnostic for the Mims ENDOR sequence w
 
 ## Inputs and documented values
 
-- parameters.spins: one-element cell array containing the working spin label, normally {'E'}. For a non-spin-1/2 electron, the source gives {'7E'} as a multiplicity example.
+- parameters.spins: one working-spin label in a cell array, normally {'E'} for spin 1/2 or {'E8'} for spin 7/2 (Gd(III), multiplicity eight).
 - parameters.electrons: integer indices identifying electron spins in the isotope list; these select the pulse operators, initial state, and detection state.
 - parameters.tau: positive delay in seconds between the first two elements of the ENDOR sequence. The earlier page and source document 200e-9 s as the example value.
 - parameters.n_dur: positive nuclear-pulse duration, in seconds; 50e-6 s is documented as typical. In this diagnostic it is the duration of the missing nuclear-pulse interval, not an applied RF pulse.

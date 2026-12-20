@@ -4,7 +4,7 @@
 
 ## Native role and invocation
 
-Internal physical-ID-preserving stock subsystem and basis constructor used only after bath-cluster selection.
+Binds retained physical spins and a bath configuration to the compiled model, both for observed-only transition resolution before cluster selection and for evaluation of selected clusters.
 
 Public simulations enter through `clexpn(spin_system,pulse_sequence,parameters,assumptions)` with a registered experiment.
 

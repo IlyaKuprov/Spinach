@@ -78,9 +78,9 @@ end
 % Undriven rates from the bare dispersive sensitivities, Eq. (4.95)
 rates_off=noise_amp*dwb_dphi*sqrt(2*4)*sens_c;
 
-% Locate the minima and the common operating point
+% Locate both minima and report them and the common point as -Delta_bd/(2*pi) in MHz
 [~,min_idx]=min(rates,[],2); common=round(mean(min_idx));
-disp(['rail 1 minimum at ' num2str(-detunings(min_idx(1))/1e6,'%.1f') ' MHz, rail 2 minimum at ' ...
+disp(['-Delta_bd/(2pi): min 1: ' num2str(-detunings(min_idx(1))/1e6,'%.1f') ' MHz, min 2: ' ...
       num2str(-detunings(min_idx(2))/1e6,'%.1f') ' MHz, common point ' num2str(-detunings(common)/1e6,'%.1f') ' MHz']);
 disp(['suppression factors at the common point: ' num2str(rates_off(1)/rates(1,common),'%.1f') ...
       ' and ' num2str(rates_off(2)/rates(2,common),'%.1f')]);

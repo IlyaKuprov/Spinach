@@ -9,9 +9,9 @@ The script designs a simulated transfer from 1H longitudinal magnetisation to 19
 
 ## Keyhole and controls
 
-Six x/y controls address the three nuclei. The 50 intervals are each 200 microseconds (10 ms total), and five RF-power levels span `2*pi*800` to `2*pi*1200` rad/s. At sample 20, the keyhole callback evaluates `correlation(spin_system,rho,2,'all')`, imposing an intermediate all-spin second-order-correlation condition while the final target remains the 19F longitudinal state. The source comment describes the control sequence as piecewise-linear; the code supplies 50 interval samples and does not specify a separate interpolation object.
+Six x/y controls address the three nuclei. The pulse has 100 piecewise-constant intervals of 100 microseconds each (10 ms total), and five RF levels span `2*pi*800` to `2*pi*1200` rad/s. After interval 40 (4 ms), the keyhole `correlation(spin_system,rho,2,'all')` retains only two-spin correlations across the system. The final target remains 19F longitudinal magnetisation.
 
-The optimisation uses the SNS penalty (weight 100), `lbfgs`, and a 200-iteration limit, with `fmaxnewton` and `@grape_xy`. It starts from a random 6-by-50 waveform and enables correlation-order, per-spin, x/y-control, and spectrogram plots.
+The optimisation uses the NS and SNS penalties with weights 0.1 and 100, respectively, `lbfgs`, and a 200-iteration limit. It calls `fmaxnewton` with `@grape_xy` and a random guess `randn(6,100)/3`, and enables correlation-order, per-spin, x/y-control, and spectrogram plots.
 
 ## Output and limits
 

@@ -1,6 +1,5 @@
-% Guesses a reasonable amide bond 15N CSA tensor anisotropy, and a 
-% reasonable 13C=O tensor anisotropy, given a local protein geome-
-% try. The tensors are oriented roughly according to
+% Estimates amide 15N and 1H and carbonyl 13C CSA tensors
+% from local protein geometry. Approximate orientations follow
 %
 %         https://doi.org/10.1007/s10858-006-9037-6
 %         https://doi.org/10.1021/ja00083a028
@@ -17,13 +16,13 @@
 %
 %       pdb_ids   - a cell array of PDB atom identifiers
 %
-%       coords    - a cell array of coordinate vectors
+%       coords    - a cell array of coordinate vectors in Angstrom
 %
 %       options.nh_csa - 'tcb' (default) for Tjandra, Curtis,
 %                        and Bodenhausen, 'bax' for Cornilescu
 %                        and Bax, and 'pol' for Case, Polenova,
-%                        and Gronenborn eigenvalues and orien-
-%                        tations of the CSA tensors
+%                        and Gronenborn. Selects amide 15N and
+%                        1H principal values, not tensor axes
 %
 % Outputs:
 %

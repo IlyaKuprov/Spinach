@@ -13,7 +13,7 @@ Regression test for the Floquet context when used with `acquire()`. The test ver
 3. Builds a one-spin anisotropic Liouville-space spin system:
    - `sys.magnet = 14.1` (field strength in Tesla as given in the source).
    - `sys.isotopes = {'1H'}`.
-   - `inter.zeeman.eigs = {[-2 -2 4]}` with `inter.zeeman.euler = {[0 0 0]}` (anisotropic shielding tensor).
+   - `inter.zeeman.eigs = {[-2 -2 4]}` with `inter.zeeman.euler = {[0 0 0]}` (principal values of the proton chemical-shift tensor in ppm, with zero Euler angles).
    - `bas.formalism = 'sphten-liouv'`, `bas.approximation = 'none'`, `bas.projections = {+1}`.
    - The system is assembled with `test_spin_system(sys, inter, bas)`.
 4. Sets up a tiny Floquet acquisition parameter struct:

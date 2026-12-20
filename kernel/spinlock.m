@@ -1,6 +1,6 @@
-% Analytical approximation to a spin locking process. This function oblite-
-% rates all spin-spin correlations and all magnetisation components other
-% than those along the indicated direction. Syntax:
+% Approximate spin locking by projecting onto the diagonal in a frame
+% where the lock axis lies along Z. Magnetisation along the lock axis
+% and products of such components survive. Syntax:
 %
 %               rho=spinlock(spin_system,Lx,Ly,rho,direction)
 %
@@ -40,14 +40,14 @@ switch direction
     
     case 'X'
         
-        % Destroy everything except for X magnetisation
+        % Retain diagonal order in the X lock frame
         rho=step(spin_system,Ly,rho,pi/2);
         rho=homospoil(spin_system,rho,'destroy');
         rho=step(spin_system,Ly,rho,-pi/2);
         
     case 'Y'
 
-        % Destroy everything except for Y magnetisation
+        % Retain diagonal order in the Y lock frame
         rho=step(spin_system,Lx,rho,pi/2);
         rho=homospoil(spin_system,rho,'destroy');
         rho=step(spin_system,Lx,rho,-pi/2);

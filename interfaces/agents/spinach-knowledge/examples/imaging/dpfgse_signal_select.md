@@ -8,7 +8,7 @@ Demonstrates DPFGSE signal selection for a solution of GABA in water, with gradi
 
 ## Selection and acquisition
 
-The 1D domain is configured as 0.30 with 100 points and third-order periodic derivatives. Initial magnetisation and detection use `Lz` and `L+`, with uniform profiles; relaxation phantoms/operators are empty, and flow and diffusion are explicitly zero. Gradient amplitudes are [1e-3 1.5e-3], with `g_dur=1e-3`; the source does not annotate their units. Signal selection uses a ten-step Gaussian RF table with frequency 750, amplitude scale 2*pi*340, total configured duration 10e-3, and zero RF phase; RF units are not specified in the source. Maximum rank is 2.
+The 1D domain is configured as 0.30 with 100 points and three-point centred finite differences with periodic boundaries. Initial magnetisation and detection use `Lz` and `L+`, with uniform profiles; relaxation phantoms/operators are empty, and flow and diffusion are explicitly zero. Gradient amplitudes are [1e-3 1.5e-3], with `g_dur=1e-3`; the source does not annotate their units. Signal selection uses a ten-step Gaussian RF table with frequency 750, amplitude scale 2*pi*340, total configured duration 10e-3, and zero RF phase; RF units are not specified in the source. Maximum rank is 2.
 
 Acquisition parameters are offset 800, sweep 1200, 512 points, and zero-fill to 2048; the plotted axis is configured in Hz and inverted. The source does not attach units directly to the offset/sweep values.
 

@@ -15,7 +15,7 @@
 %   parameters.npoints        number of acquired points for each
 %                             gradient readout
 %
-%   parameters.nloops         number of loop, where each loop consists of
+%   parameters.nloops         number of loops, each consisting of
 %                             a positive and a negative readout
 %
 %   parameters.Ga             acquisition gradient in T/m
@@ -34,7 +34,11 @@
 %
 %   parameters.Tp             duration of the coherence selection gradient
 %
-%   parameters.D              diffusion constant, m^2/s
+%   parameters.rho0           initial state as a joint space-spin
+%                             column vector
+%
+%   parameters.coil           detection state as a joint space-spin
+%                             column vector
 %
 %   H                         Fokker-Planck Hamiltonian
 %
@@ -48,10 +52,12 @@
 %
 % Outputs:
 %
-%   fid                       UFCOSY free induction decay 
+%   fid                       UFCOSY free induction decay, one +Ga
+%                             readout per column (npoints by nloops)
 %
 % Note: the last five parameters are built automatically by the imaging
-%       context function.
+%       context function. For isotropic diffusion, imaging uses
+%       parameters.diff (m^2/s) to build F.
 %
 % jeannicolas.dumez@cnrs.fr
 % ilya.kuprov@weizmann.ac.il

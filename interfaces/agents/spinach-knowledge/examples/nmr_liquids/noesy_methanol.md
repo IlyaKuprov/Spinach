@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Simulates a two-dimensional proton NOESY spectrum for the methanol spin system built from the vacuum-DFT log. The import selects H and C (1H and 13C in this log), then the script removes the terminal OH proton, leaving the three methyl protons and 13C. The source identifies the J-couplings as values from Pecul and Helgaker and the CSA tensors as DFT-derived; it specifically notes cross-peaks between the two 13C-coupled doublet components. The field setting is `14.1`. The example header estimates seconds for calculation time.
+Simulates a two-dimensional proton NOESY spectrum for the methanol spin system with shieldings from DFT with SMD implicit solvation in methanol. The import selects H and C (1H and 13C in this log), then the script removes the terminal OH proton, leaving the three methyl protons and 13C. The source identifies the J-couplings as values from Pecul and Helgaker and the CSA tensors as DFT-derived; it specifically notes cross-peaks between the two 13C-coupled doublet components. The field setting is `14.1`. The example header estimates seconds for calculation time.
 
 ## Spin model and sequence
 
@@ -14,7 +14,7 @@ The sequence settings are mixing time `0.5`, offset `0`, sweep `[300 300]`, `[25
 
 ## Propagation and processing
 
-`liquid(...,@noesy,...,'nmr')` propagates the NOESY sequence. The cosine and sine FIDs are each apodised with `sqcos` in both dimensions. The script forms the States signal as cosine minus `i` times sine, Fourier-transforms the indirect dimension and then the direct dimension using the specified zero-fill lengths, and plots the negative real part. The source specifically mentions cross-peaks between the 13C-coupled doublet components but supplies no numerical cross-peak intensities or cross-relaxation rates.
+`liquid(...,@noesy,...,'nmr')` propagates the NOESY sequence. The cosine and sine FIDs are each apodised with `sqcos` in both dimensions. The two FIDs are Fourier transformed separately along dimension 1 (F2) with `zerofill(2)` points. After `fftshift`, only the real part of each transform is retained. The States combination `f1_cos-1i*f1_sin` is Fourier transformed along dimension 2 (F1) with `zerofill(1)` points and shifted with `fftshift`. The plot shows the negative real part. The source specifically mentions cross-peaks between the 13C-coupled doublet components but supplies no numerical cross-peak intensities or cross-relaxation rates.
 
 ## Source
 

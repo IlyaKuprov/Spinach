@@ -10,28 +10,30 @@
 %                         in Gauss, usually out of gparse() or
 %                         something similar
 %
-%     parameters.isotopes - cell array of isotope specificati-
-%                           ons, e.g. {'1H','1H'}
+%     parameters.isotopes - cell array of isotope labels, e.g.
+%                           {'1H','1H'}, one per spin in group
+%                           order, then in order within each group
 %
-%     parameters.spin_groups - cell array of integer vectors
-%                              specifying the numbers of spins
-%                              that have each of the chemical 
-%                              shifts specified, e.g. 
-%                              {[28 22 30]; [25 33 81]}
+%     parameters.spin_groups - cell array of index vectors into
+%                              hfcs, e.g. {[28 22 30]; [25 33 81]}
 %
-%     parameters.d_shifts - a vector of unique diamagnetic che-
-%                           mical shifts, in ppm
+%     parameters.d_shifts - vector of diamagnetic shifts in ppm,
+%                           one entry per spin group
 %
-%     parameters.p_shifts - a vector of unique paramagnetic 
-%                           chemical shifts, in ppm
+%     parameters.p_shifts - vector of paramagnetic shifts in ppm,
+%                           one entry per spin group
+%
+% Different groups may have equal shifts. Only the tensors and
+% shifts are expanded over the groups; isotope labels are used
+% in the order supplied.
 %
 %     parameters.d_ambig - a cell array of integer vectors spe-
-%                          cifying the spins for which the dia-
+%                          cifying the groups for which the dia-
 %                          magnetic assignment can potentially
 %                          be swapped around.
 %
 %     parameters.p_ambig - a cell array of integer vectors spe-
-%                          cifying the spins for which the para-
+%                          cifying the groups for which the para-
 %                          magnetic assignment can potentially
 %                          be swapped around.
 %

@@ -80,7 +80,7 @@ f1_sin=fftshift(fft(fid.sin,parameters.zerofill(2),1),1);
 f1_states=real(f1_cos)+1i*real(f1_sin);
 spectrum=fftshift(fft(f1_states,parameters.zerofill(1),2),2);
 
-% Set the F1 sweep width and offset
+% Rescale the F1 sweep and reset the offset for plotting only
 parameters.sweep(1)=sqrt(3)*parameters.hi_pwr/(2*parameters.nblocks*sqrt(2/3));
 parameters.offset(1)=0;
 

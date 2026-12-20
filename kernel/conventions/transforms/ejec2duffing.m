@@ -22,11 +22,20 @@
 %
 % Outputs:
 %
-%   frq     - transition frequencies in Hz, to be placed
-%             into inter.modes.frqs
+%   frq     - numeric array of transition frequencies in Hz,
+%             the same size as ej
 %
-%   anharm  - Duffing anharmonicities in Hz, to be placed
-%             into inter.modes.anharms
+%   anharm  - numeric array of Duffing anharmonicities in Hz,
+%             the same size as ej
+%
+% For transmon n and output element k, with a carrier in Hz:
+%
+%             inter.modes.carriers{n}=carrier;
+%             inter.modes.frqs{n}=frq(k)-carrier;
+%             inter.modes.anharms{n}=anharm(k);
+%
+% For laboratory frame input omit the carrier declaration and use
+% inter.modes.frqs{n}=frq(k). Leave nonbosonic cells empty.
 %
 % Note: the asymptotic expressions are only accurate deep in the
 %       transmon regime ej/ec>>1; a warning is issued when the

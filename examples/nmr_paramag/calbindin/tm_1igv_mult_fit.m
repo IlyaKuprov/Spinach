@@ -1,7 +1,7 @@
-% Electron location and susceptibility tensor recovery from
-% experimental PCS data using a multipole model. Experi-
-% mental data kindly provided by Gottfried Otting (Australi-
-% an National University).
+% Multipole expansion centre (Angstroms) and susceptibility tensor
+% fitted to experimental PCS data kindly provided by Gottfried Otting
+% (Australian National University). The fit includes rank-one and
+% rank-two moments in addition to the fixed monopole.
 %
 % ilya.kuprov@weizmann.ac.il
 % e.suturina@bath.ac.uk
@@ -23,7 +23,7 @@ ylim([min([expt_pcs; pred_pcs]) max([expt_pcs; pred_pcs])]);
 
 % Report the parameters
 disp('Susceptibility tensor:'); disp(chi);
-disp('Point electron location:'); disp(mxyz);
+disp('Expansion centre (Å):'); disp(mxyz);
 
 end
 

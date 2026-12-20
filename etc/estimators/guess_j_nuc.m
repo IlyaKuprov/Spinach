@@ -1,5 +1,4 @@
-% RNA assignments of J-couplings from literature values and Karplus cur-
-% ves. Syntax:
+% Estimates RNA J-couplings from tabulated values. Syntax:
 %
 %           jmatrix=guess_j_nuc(nuc_num,nuc_typ,pdb_id,coords)
 %
@@ -16,6 +15,9 @@
 % Outputs:
 %
 %       jmatrix  - a cell array of J-couplings in Hz
+%
+% All tabulated Karplus coefficients A and B are zero. For a defined
+% dihedral, each matched three-bond coupling is therefore constant C.
 %
 % Database nomenclature is as follows:
 %

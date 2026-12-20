@@ -12,19 +12,20 @@ The example selects `inter.relaxation={'t1_t2','flux'}`. The T1/T2 contribution 
 
 ## Sequence and observables
 
-The NMR call selects `1H`, `15N`, and `13C`, with a 100 ms CP duration and 100 points. In the callback, the source removes Zeeman terms for these nuclei and treats H-N, N-C, and H-C couplings as strong when constructing the effective spin-lock Hamiltonian. Starting from `equilibrium(spin_system)`, it applies a `+pi/2` N-y step, destroys the remaining components with `homospoil`, then applies `+pi/2` H-y and N-y steps. The CP trajectory is propagated with `krylov` using a 1 ms time step and `cp_npt-1` steps.
+The NMR call selects `1H`, `15N`, and `13C`, with a 100 ms CP duration and 100 points. In the callback, the source removes Zeeman terms for these nuclei and treats H-N, N-C, and H-C couplings as strong when constructing the effective spin-lock Hamiltonian. Starting from `equilibrium(spin_system)`, it applies a `+pi/2` N-y step, uses `homospoil` in `'destroy'` mode to remove all coherences (including zero-quantum coherences) while retaining longitudinal order, then applies `+pi/2` H-y and N-y steps. The CP trajectory is propagated with `krylov` using a 1 ms time step and `cp_npt-1` steps.
 
 The reported observables are real projections of the trajectory onto H-z, H-x, N-z, and N-x operators for the peptide-bond H and N. Two subplots show H Z/X and N Z/X expectation values; the axis is labelled time in ms. The source header estimates seconds of calculation time, not a measured runtime.
 
 ## Scope
 
 The script supplies a simulation setup and identifies the cited figure, but no trajectory values or comparison with Figure 2. Accordingly, it does not support claims about quantitative reproduction, transfer efficiency, or a measured exchange result.
-## Reaction-record representation
 
-The peptide is one substance and every water proton has its own unit-concentration substance. An additive replacement swaps the amide proton with the nearest water proton while retaining the other peptide spins; each distinct water pair has one symmetric replacement record. Internal peptide correlations involving the departing proton decay, while no cross-molecular correlations are stored. Concentrations are invariant, permitting the sequence to freeze the additive generator once at `unit_state`. Observable vectors use unweighted `coil_state`; thermal equilibrium and IME remain concentration-aware.
+## Exchange during propagation
 
-## Thermal preparation and numerical comparison
+The peptide and water spins belong to one substance at unit concentration. The sequence receives intermolecular flux in `R`, specified by `inter.flux_rate` and `inter.flux_type`. There are no reaction records or frozen reaction generators. Adding replacement reactions for the same transfers would count exchange twice.
+
+## Separate thermal preparation comparison
+
+The following comparison concerns an alternative additive reaction model, not a calculation performed by this example. In that model the peptide and each water proton are separate unit-concentration substances. Symmetric replacement records swap the amide proton with the nearest water proton and exchange each distinct water pair. The comparison freezes the reaction generator at `unit_state` and uses unweighted detection.
 
 The represented non-unit Hamiltonian, dissipative relaxation, reaction generator, and pulse operators are identical to the former flux model. The full mapped trajectory differs by `1.0592e-8` relative. Replacing only the initial molecular thermal state by the former mapped initial state, retaining every new concentration-source column, reduces the dense-exponential trajectory discrepancy to `8.3e-12`. A complete molecular-basis dense-exponential thermal reference gives initial-state errors of `1.0804e-8` for the former preparation and `4.6898e-11` for the molecular preparation. The migration therefore improves the thermal preparation rather than changing the measured exchange generator. This measured preparation difference is documented; it is not a claim of literal `1e-10` stock-trajectory parity.
-
-Current executable example selects 'flux' explicitly in inter.relaxation and supplies top-level inter.flux_rate and inter.flux_type. Flux is appended through relaxation once; rates alone would not enable it. Preserve the example's ordinary inter.rlx_keep and inter.equilibrium configuration.

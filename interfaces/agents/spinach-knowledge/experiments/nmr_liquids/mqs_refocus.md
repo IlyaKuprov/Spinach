@@ -14,7 +14,7 @@ Starting from `rho0`, it applies a 90° x pulse, evolves for `delay_1`, applies 
 
 - `parameters.sweep`: two positive sweep widths in Hz, ordered [F1 F2]; `parameters.npoints`: two positive integer point counts in that order.
 - `parameters.spins`: two labels; the header example is `{'1H','1H'}`.
-- `parameters.angle`: flip angle in radians; `parameters.mqorder`: the two coherence orders selected at the two explicit projection steps.
+- `parameters.angle`: x mixing pulse flip angle in radians after F1 evolution and before the second selection (the later x refocusing pulse is fixed at pi); `parameters.mqorder`: the two coherence orders selected at the two explicit projection steps.
 - `parameters.delay_1` and `parameters.delay_2`: sequence delays in seconds.
 - `parameters.rho0`: initial state; `parameters.coil`: detection state.
 - `H`, `R`, and `K`: Hamiltonian, relaxation, and kinetics matrices. The source validates equal matrix dimensions and requires `sphten-liouv` formalism.

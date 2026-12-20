@@ -19,7 +19,7 @@ The code evaluates the supplied spin system and state. It does not implement fie
 - `parameters.timestep` — simulation time step in seconds; the source checks for one element.
 - `parameters.rho0` — initial state.
 - `parameters.coil` — detection state.
-- `parameters.screen` — optional screen state, documented as the Hermitian conjugate of the detection state; defaults to `[]`.
+- `parameters.screen` — optional state column for the first evolution. Omit it unless its reachable space includes every pre-pulse pathway that can contribute to detection. With coherence-order conservation during free evolution and collective transverse inversion, an `L-` column can screen for `L+` detection. This need not hold for selective inversion. Omission disables screening.
 - `parameters.pulse_op` — caller-supplied pulse operator, dimension-matched to `H`.
 - `H`, `R`, `K` — dimension-matched numeric Hamiltonian, relaxation, and kinetics matrices. The function calls `sim2liouv` as needed, then forms `L=H+1i*R+1i*K`.
 

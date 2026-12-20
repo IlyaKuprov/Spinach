@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Converts magnetic susceptibility values in cgs-ppm (described in the source as cm³/mol) to cubic angstroms for Spinach pseudocontact-shift calculations.
+Converts magnetic susceptibility values in cgs-ppm (10⁻⁶ cm³/mol) to cubic angstroms for Spinach pseudocontact-shift calculations.
 
 ## Conversion
 
@@ -16,7 +16,7 @@ The documented output has the same array size as the input and contains suscepti
 
 ## Inputs and outputs
 
-- `cgsppm`: numeric array of susceptibility values in cgs-ppm (cm³/mol as described in the source). The validator checks numeric type only; it does not impose a real-valued or finite-value condition or a particular shape.
+- `cgsppm`: numeric array of susceptibility values in cgs-ppm (10⁻⁶ cm³/mol). The validator checks numeric type only; it does not impose a real-valued or finite-value condition or a particular shape.
 - `ang`: converted susceptibility array, documented as the same size as `cgsppm`, in cubic angstroms.
 
 ## References

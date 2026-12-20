@@ -4,11 +4,11 @@
 
 ## Purpose
 
-This example sets up a powder magic-angle-spinning (MAS) trajectory calculation for isotopically labelled glycine, initially with proton L+ magnetisation and proton L+ detection; `parameters.spins={'13C'}` separately selects the rotor context’s working channel. It is useful for seeing how a full spherical-tensor Liouville-space basis, a finite orientation grid, rotor-phase averaging, and correlation-order analysis are combined in one simulation. The source describes the calculation as taking hours and notes that a GPU can make it faster.
+This example sets up a powder magic-angle-spinning (MAS) trajectory calculation for isotopically labelled glycine, initially with proton L+ magnetisation and proton L+ detection; `parameters.spins={'13C'}` separately selects the rotor context’s working channel. It is useful for seeing how a restricted spherical-tensor Liouville-space basis, a finite orientation grid, rotor-phase averaging, and correlation-order analysis are combined in one simulation. The source describes the calculation as taking hours and notes that a GPU can make it faster.
 
 ## System and state-space setup
 
-The system is read from ../standard_systems/glycine.log using gparse and g2spinach, selecting H, C, and N with shielding references [31.5 182.1 264.5]. The import returns 1H, 13C, and 14N; isoswap replaces 14N with 15N and rescales its couplings. The script sets the magnet field to 14.1 and uses sphten-liouv with approximation='none'. Its longitudinal subspace specification is {{'15N','13C'}}, and its maximum coherence rank is 17. The Krylov tolerance field is set to 1000; the source gives no interpretation of this value.
+The system is read from ../standard_systems/glycine.log using gparse and g2spinach, selecting H, C, and N with shielding references [31.5 182.1 264.5]. The import returns 1H, 13C, and 14N; isoswap replaces 14N with 15N and rescales its couplings. The script sets the magnet field to 14.1 and uses sphten-liouv with approximation='none'. The basis contains the full product of the allowed local states, with `15N` and `13C` restricted to longitudinal operators by `bas.longitudinal={{'15N','13C'}}`. The maximum rotor harmonic order is 17. The Krylov tolerance field is set to 1000; the source gives no interpretation of this value.
 
 The source configures a spinning rate of 2000, rotor axis [sqrt(2/3) 0 sqrt(1/3)], sweep 1e5, 64 points, and offset 15000. It selects the 13C spin channel and the orientation grid named rep_2ang_200pts_sph. Both the initial state and receiver are proton L+. GPU enablement appears only as a commented-out line, so the script as written does not explicitly enable GPU execution.
 

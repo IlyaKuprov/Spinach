@@ -12,10 +12,10 @@ This helper evaluates an analytical DEER form factor for a two-spin model with d
 
 ## Mathematical content
 
-The closed form uses Fresnel cosine and sine integrals with oscillatory phase set by `(D + J)t`; the prefactor and Fresnel arguments depend on `D t`. It is Kuprov's expression, cited in the source to DOI [10.1038/ncomms14842](https://doi.org/10.1038/ncomms14842). The implementation explicitly replaces the zero-time value to remove the formula's indeterminate limit.
+The form factor analytically averages `cos(omega*t)` over isotropic orientations, with secular modulation frequency `omega=J+D*(1-3*cos(theta)^2)` and `cos(theta)` uniform on [-1,1]. The closed form uses Fresnel cosine and sine integrals with oscillatory phase set by `(D + J)t`; the prefactor and Fresnel arguments depend on `D t`. It is Kuprov's expression, cited in the source to DOI [10.1038/ncomms14842](https://doi.org/10.1038/ncomms14842). The implementation explicitly replaces the zero-time value to remove the formula's indeterminate limit.
 
 ## Scope not specified by the source
 
-The helper does not define spin quantum numbers, an orientational distribution, pulse timings, acquisition settings, or a conversion between angular-frequency units and other conventions. It returns the form factor only; it does not perform powder averaging or fit experimental data.
+The helper does not define spin quantum numbers, a user-selectable orientational distribution, pulse timings, acquisition settings, or a conversion between angular-frequency units and other conventions. It returns the form factor only; it does not use a numerical powder grid or fit experimental data.
 
 Source: https://spindynamics.org/wiki/index.php?title=deer_analyt.m

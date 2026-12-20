@@ -3,7 +3,9 @@
 %
 %         http://dx.doi.org/10.1016/j.jmr.2015.07.001
 %
-% Steady state DNP simulation for a powder.
+% Powder-averaged proton enhancement after one second of
+% microwave irradiation. Convergence to a periodic steady
+% state is not tested.
 %
 % Calculation time: minutes
 %
@@ -61,7 +63,8 @@ parameters.coil=coil_state(spin_system,'Lz','1H');
 
 % Run the MAS DNP simulation
 answer=masdnp(spin_system,parameters);
-disp(['Steady state DNP enhancement: ' num2str(answer)]);
+disp(['DNP enh. at ' num2str(parameters.mw_time)...
+      ' s: ' num2str(answer)]);
 
 end
 

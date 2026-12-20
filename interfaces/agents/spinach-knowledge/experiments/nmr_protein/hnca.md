@@ -11,7 +11,7 @@ Protein-specific HNCA, Figure 7.31a of the second edition of *Protein NMR Spectr
 ## Inputs and spin labels
 
 - `spin_system` must use the `sphten-liouv` formalism. Set PDB atom labels such as `H`, `CA`, and `C` so the sequence can identify the proton, alpha-carbon, and carbonyl sites.
-- `parameters.npoints` is a three-integer vector `[n1 n2 n3]` for `[t1 t2 t3]`; `parameters.sweep` is a three-positive-real vector `[f1 f2 f3]`.
+- `parameters.npoints` is a three-integer vector `[n1 n2 n3]` for `[t1 t2 t3]`; `parameters.sweep` is a three-positive-real vector `[f1 f2 f3]` in Hz.
 - `H`, `R`, and `K` are same-size matrices supplied by the context function (Hamiltonian, relaxation, and kinetics matrices). The source header exposes no `parameters.spins` isotope-cell-array option; the isotope channels are fixed by the sequence.
 - `parameters.rho0` and `parameters.coil` may be supplied. If absent, the code builds the initial longitudinal state and proton detection state from sites labelled `H`.
 
@@ -23,7 +23,7 @@ The default initial state is on the labelled amide protons. A 1H pulse and the f
 
 The couplings are fixed in the source: `J_nh=92` and `J_nca=11.5` (Hz). The corresponding delays are `tau=abs(1/(4*J_nh))` (about 2.72 ms) and `delta=abs(1/(4*J_nca))` (about 21.74 ms). Couplings are in Hz and delays in seconds.
 
-The returned structure has `fid.pos_pos`, `fid.pos_neg`, `fid.neg_pos`, and `fid.neg_neg`, the four States sign combinations across F1 and F2. Each FID is permuted to `[n3 n2 n1]`, or `[t3 t2 t1]` in acquisition order.
+The returned structure has `fid.pos_pos`, `fid.pos_neg`, `fid.neg_pos`, and `fid.neg_neg`, the four States sign combinations across F1 and F2. Each FID has size `[n1 n2 n3]` given by `parameters.npoints`, in `[t1 t2 t3]` order. Dimension 3 is the detection axis.
 
 ## References
 

@@ -1,5 +1,5 @@
 % Returns a two-spin singlet state; both particles must be
-% spin-1/2. Syntax:
+% spin-1/2 and belong to the same substance. Syntax:
 %
 %          rho=singlet(spin_system,spin_a,spin_b)
 %
@@ -15,6 +15,15 @@
 %
 %   S       - a density matrix (Hilbert space) or
 %             a state vector (Liouville space) 
+%
+% Note: state weights the unit-trace pair projector by the host
+%       concentration. Spectator spins in that substance carry
+%       identities; other substance blocks are zero. For unweighted
+%       detection, use the same combinations of coil_state terms.
+%
+% Note: sphten-liouv projects onto the chosen basis. The complete
+%       singlet requires the identity and all contributing two-spin
+%       tensor components.
 %
 % ilya.kuprov@weizmann.ac.il
 %

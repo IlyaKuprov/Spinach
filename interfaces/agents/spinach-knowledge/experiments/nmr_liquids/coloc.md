@@ -6,7 +6,7 @@
 
 ## Purpose
 
-COLOC as shown in Fig. 1b of the cited paper, with the dashed pulses during the delta2 interval omitted. The code prepares an embedded echo in the F1 evolution period, selects proton coherence, transfers it during delta2, then detects on the second spin. The output is an FID intended for magnitude-mode processing; this description is of the implemented sequence, not a measured outcome. All sequence delays and readout evolve under `L=H+1i*R+1i*K`.
+COLOC as shown in Fig. 1b of the cited paper, with the dashed pulses during the delta2 interval omitted. The code prepares an embedded echo in the F1 evolution period, selects F1 coherence, transfers it during delta2, then detects on F2. The output is an FID intended for magnitude-mode processing; this description is of the implemented sequence, not a measured outcome. The delays use `L=H+1i*R+1i*K`. F1 decoupling projects both L and the state stack before F2 acquisition. The FID has `npoints(2)` F2 rows and `npoints(1)` F1 columns.
 
 ## Inputs and parameters
 
@@ -21,7 +21,7 @@ Signature: fid=coloc(spin_system,parameters,H,R,K)
 
 ## Sequence and readout
 
-The initial state is Lz on the first (F1) spin; the coil state is L+ on the second (F2) spin. After a 90-degree x pulse on F1, each F1 increment is embedded in an echo: evolution for half the increment, simultaneous 180-degree x pulses on both spins, and the remaining part of delta1. The source labels its selection block “Proton coherence selection”; the actual projection requests coherence order -1 on `parameters.spins{1}` (the first configured spin). A 90-degree F1 x pulse and F2 y pulse precede delta2; the code then selects order +1 on F2, decouples F1, and records the F2 observable evolution at 1/sweep(2) spacing for npoints(2) points.
+The initial state is Lz on the first (F1) spin; the coil state is L+ on the second (F2) spin. After a 90-degree x pulse on F1, each F1 increment is embedded in an echo: evolution for half the increment, simultaneous 180-degree x pulses on both spins, and the remaining part of delta1. The F1 projection selects coherence order -1 on `parameters.spins{1}` (the first configured spin). A 90-degree F1 x pulse and F2 y pulse precede delta2; the code then selects order +1 on F2, decouples F1, and records the F2 observable evolution at 1/sweep(2) spacing for npoints(2) points.
 
 For natural-abundance simulations, the source recommends isotope dilution via dilute.m.
 

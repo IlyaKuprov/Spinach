@@ -26,6 +26,11 @@
 % enhancement factors of 5.9 and 23.8, against 5.7 and 25 simulated
 % in the paper.
 %
+% The quoted efficiencies use the supplied waveforms. Run the
+% optimisers in a separate directory to avoid overwriting them.
+% For replay, keep all three pulse files in the current directory;
+% missing files may be taken from the MATLAB path.
+%
 % Calculation time: minutes on 128 cores.
 %
 % ilya.kuprov@weizmann.ac.il

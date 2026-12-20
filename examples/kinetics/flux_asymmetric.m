@@ -30,7 +30,7 @@ spin_system=basis(spin_system,bas);
 
 % Sequence parameters
 parameters.spins={'1H'};
-parameters.rho0=2e3*state(spin_system,{'L+'},{1})+...  % Initial concentrations
+parameters.rho0=2e3*state(spin_system,{'L+'},{1})+...  % Excitation weights
                 5e2*state(spin_system,{'L+'},{2});     % are specified here
 parameters.coil=coil_state(spin_system,'L+','1H');
 parameters.decouple={};

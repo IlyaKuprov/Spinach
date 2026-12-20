@@ -21,10 +21,11 @@
 % operators. Descriptors on exterior spins contribute zero in that cluster;
 % the full bath-ID selection is validated before restriction. Do not mix
 % descriptors with explicit terms. No full-bath operator is constructed.
-% parameters.times contains elapsed times in seconds. A is a column in
-% squared operator units. aux always retains moment, mean_time, and mean_zero;
-% ensemble means must be formed before connected subtraction. Fourier
-% transformation is separate: cce_spectrum uses exp(+1i*omega*t), omega in rad/s.
+% parameters.times contains elapsed times in seconds. aux.mean_time and
+% aux.mean_zero have operator units; A, aux.moment, and aux.abs_error_bound
+% have squared operator units. Form ensemble means before connected
+% subtraction. Fourier transformation is separate: cce_spectrum
+% uses exp(+1i*omega*t), omega in rad/s.
 %
 % Outputs:
 %

@@ -6,6 +6,8 @@ Regression test suite for Spinach kernel tensor, vector, distribution, and relax
 
 ## Numerical invariants
 
+Each quoted tolerance `t` sets both coefficients in `test_close`. The error norm must not exceed `t+t*max(1,norm(reference(:),2))`, using the vector 2-norm or the matrix Frobenius norm.
+
 - **Interpolation and probability:** `herm_spline` exactly reproduces a quadratic from its endpoint values and slopes (`1e-15` tolerance). At zero skew, `snormpdf` reduces to the corresponding normal density (`1e-14`).
 - **Spatial Fokker–Planck embedding:** a small phantom and spin state combine as `kron(phantom(:),spin_state)`. Projection onto the coil recovers the phantom, while spatial averaging returns `mean(phantom(:))*spin_state`; all three identities are checked at `1e-15`.
 - **Rotational correlation:** for isotropic correlation time `tau_c=2e-9` s, the first `corrfun` weight is `1/5`, its rate is `-1/tau_c`, and its species state mask is `[1;1;1;0]` (rate tolerance `1e-12`).

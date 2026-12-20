@@ -15,11 +15,13 @@ Formalism labels are: `zeeman-wavef` (Zeeman wavefunction), `zeeman-hilb` (Zeema
 For `sphten-liouv`, the approximation report is selected by `spin_system.bas.approximation`:
 
 - `IK-0`: reports `inter_level`, described as correlations of all spins up to that order within each chemical substance.
-- `IK-1`: reports `inter_level` for correlations between directly coupled spins; `prox_level` for correlations among spins within `prox_cutoff` Angstrom; and the connectivity graph plus `inter_cutoff` in Hz, below which interaction tensors are dropped by the stated criterion (2-norm).
-- `IK-2`: reports nearest-neighbour correlations on the coupling graph, the same proximity-level/distance fields, and the connectivity graph with the interaction-tensor 2-norm cutoff in Hz.
-- `IK-DNP`: reports the three entries of `inter_level` as maximum inter-electron, electron-nuclear, and inter-nuclear correlation levels; it also reports nearest neighbours on the coupling graph and the interaction-tensor 2-norm cutoff in Hz.
-- `IK-SBS`: reports the three entries of `inter_level` as maximum boson-boson, spin-boson, and spin-spin correlation levels, plus the connectivity graph and interaction-tensor 2-norm cutoff in Hz.
+- `IK-1`: connected groups of up to `inter_level` spins on the coupling graph and up to `prox_level` spins on the proximity graph.
+- `IK-2`: each spin and its nearest neighbours on the coupling graph, with the same proximity rule as `IK-1`.
+- `IK-DNP`: the three entries of `inter_level` give maximum inter-electron, electron-nuclear, and inter-nuclear correlation levels, with nearest neighbours on the coupling graph.
+- `IK-SBS`: the three entries of `inter_level` give maximum boson-boson, spin-boson, and spin-spin correlation levels. For mode edges the same strict cutoff applies to absolute scalar channel strengths, the selected tensor measure for coupling derivatives, and the 2-norm for Zeeman derivatives.
 - `none`: reports that the starting basis is complete on all spins.
+
+A chain suffices for connectivity: each proximity edge must be shorter than `prox_cutoff`, but the endpoints of the chain need not be. For a spin-pair tensor `J` in Hz, `basis` requires the selected measure to be strictly greater than `inter_cutoff` in Hz. For `IK-1`, `IK-2`, and `IK-SBS` the measure is `abs(trace(J)/3)` for `scalar_couplings` and `norm(J,2)` otherwise. `IK-DNP` always uses `norm(J,2)`.
 
 The code prints configured values; it does not calculate or validate the physical meaning of the selected approximation. Proximity is printed in Angstrom and the interaction cutoff in Hz. Correlation levels are dimensionless integers.
 

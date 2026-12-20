@@ -36,21 +36,21 @@ coil=coil_state(spin_system,'Lz',4);
 time_grid=linspace(0,3,301); dt=time_grid(2)-time_grid(1);
 traj=evolution(spin_system,H+1i*K,[],rho,dt,numel(time_grid)-1,'trajectory');
 
-% Channel populations and transported nuclear polarisation
+% Channel populations and concentration-weighted product proton Iz signal
 concs=zeros(numel(time_grid),3);
 for n=1:numel(time_grid)
     concs(n,:)=real(chem_concs(spin_system,traj(:,n)));
 end
 signal=real(coil'*traj);
 fprintf('maximum concentration-balance error %.6g\n',max(abs(sum(concs,2)-1)));
-fprintf('final product nuclear polarisation %.6g\n',signal(end));
+fprintf('final conc.-weighted product Iz %.6g\n',signal(end));
 
 % Show nuclear arrival without the unobserved electron coordinates
 kfigure(); subplot(2,1,1); plot(time_grid,concs); kgrid;
 kxlabel('time, seconds'); kylabel('concentration');
 klegend({'radical pair','singlet product','triplet sink'});
 subplot(2,1,2); plot(time_grid,signal); kgrid;
-kxlabel('time, seconds'); kylabel('product nuclear polarisation');
+kxlabel('time, seconds'); kylabel('conc.-weighted product $I_z$');
 
 end
 

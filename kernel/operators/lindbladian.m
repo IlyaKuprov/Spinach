@@ -24,6 +24,11 @@
 %                ced by the interaction A, such that
 %                <rho|R|rho>/norm(rho,2)^2 = -rlx_rate
 %
+% Note: the basis must retain intermediate states of the sided
+%       products. Calibration on rho cannot recover lost pathways
+%       for other states. If necessary, construct and calibrate R
+%       in a larger basis, then project the completed generator.
+%
 % ilya.kuprov@weizmann.ac.il
 %
 % <https://spindynamics.org/wiki/index.php?title=lindbladian.m>

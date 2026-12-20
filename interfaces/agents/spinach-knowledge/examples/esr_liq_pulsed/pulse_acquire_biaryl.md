@@ -4,7 +4,7 @@
 
 ## Call and result
 
-Call **pulse_acquire_biaryl()** with no arguments. There are no returned values: the function constructs a local FID and spectrum, then displays the real spectrum through **kfigure** and **plot_1d**; it does not save a data file. The source estimates calculation time as seconds.
+Call **pulse_acquire_biaryl()** with no arguments. There are no returned values: the function constructs a local FID and spectrum, then displays the first derivative of the real spectrum through **kfigure** and **plot_1d**; it does not save a data file. The source estimates calculation time as seconds.
 
 ## Spin system and relaxation
 
@@ -14,7 +14,7 @@ Relaxation is **'damp'** with diagonal retention, zero equilibrium, and damping 
 
 ## ESR acquisition
 
-The initial state uses **state(spin_system,'L+','E')**; detected spin is **E** and decoupling is empty. Acquisition settings are offset **0**, sweep **3e8**, 4096 points, zero-fill 16384, axis label **'GHz-labframe'**, derivative 1, and axis inversion 1. The function calls **liquid(spin_system,@acquire,parameters,'esr')**, applies no apodisation, Fourier-transforms the FID with the configured zero-fill, and plots its real part. The receiver uses the same operator description with `coil_state` instead.
+The initial state uses **state(spin_system,'L+','E')**; detected spin is **E** and decoupling is empty. Acquisition settings are offset **0**, sweep **3e8**, 4096 points, zero-fill 16384, axis label **'GHz-labframe'**, derivative 1, and axis inversion 1. The function calls **liquid(spin_system,@acquire,parameters,'esr')**, applies no apodisation, Fourier-transforms the FID with the configured zero-fill, and passes the real part to `plot_1d`. The plotted trace is the five-point first derivative of the real part of the shifted FFT with respect to sample index. The receiver uses the same operator description with `coil_state` instead.
 
 ## Dependencies and limits
 

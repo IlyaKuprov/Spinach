@@ -1,7 +1,7 @@
-% Powder averaged W-band pulsed ESR spectrum of Gd(III) DOTA 
-% complex. Ideal pulse with a large numerical powder grid is
-% used, along with the numerical second-order rotating frame
-% transformation.
+% Powder-averaged pulsed ESR spectrum of Gd(III) DOTA at 9.40 T
+% (nominal Zeeman frequency about 262 GHz). The calculation uses
+% an ideal pulse, a large powder grid, and a numerical second-order
+% rotating frame transformation.
 %
 % Calculation time: minutes
 %

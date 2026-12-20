@@ -6,13 +6,13 @@
 
 Each configuration contains its observed-only reference and retained cluster tasks. Task IDs are sorted by configuration, state, and cluster, while returned cells preserve input configuration/cluster order. Workers evaluate raw records only; reduction remains outside the worker loop. Noise moments, validity masks, and numerical bounds are retained.
 
-Tasks run on the pool that `create` starts from `sys.parallel`, and in the client when that pool has one worker or the caller is itself a worker. The worker count is reduced until resident raw data plus per-worker dense storage fit `sys.tols.cce_mem`; `cce_schedule:memory` is raised only when a single task does not fit. With a checkpoint file, a checkpoint is written after every batch of one task per worker. No GPU or nested-pool path is created.
+Tasks run on the pool that `create` starts from `sys.parallel`, and in the client when that pool has one worker or the caller is itself a worker. Set `sys.tols.cce_mem` in bytes before `create`, which validates the positive allowance (default Inf). The scheduler limits workers so that resident data and simultaneous dense workspaces fit `spin_system.tols.cce_mem`. If resident data and one task cannot fit, it raises `cce_schedule:memory`. With a checkpoint file, a checkpoint is written after every batch of one task per worker. No GPU or nested-pool path is created.
 
 ## Storage admission
 
 Before allocating the task ledger, the scheduler counts spin-system/ensemble/parameter metadata, time-by-channel raw records, observed density arrays, and noise moments. Every detector column is included. It separately reserves full observed-plus-bath Hamiltonian and spin-operator construction, including stock spherical components when needed, and each simultaneous Hilbert/Liouville propagation workspace. The active task count is bounded by the pool, batch caps, and available tasks.
 
-Master-equation records retain manifold Hamiltonians, physical spin operators, and included Lindblad-operator pairs. These arrays accumulate across completed tasks and therefore count in resident memory as well as active construction. Dissipative noise also reserves full retained Liouville construction before restriction to the bath. A small projected propagator never replaces the larger physical construction dimension. An insufficient `cce.numerics.max_memory_bytes` raises an error instead of changing the physical model or dropping tasks.
+Master-equation records retain manifold Hamiltonians, physical spin operators, and included Lindblad-operator pairs. These arrays accumulate across completed tasks and therefore count in resident memory as well as active construction. Dissipative noise also reserves full retained Liouville construction before restriction to the bath. A small projected propagator never replaces the larger physical construction dimension. An insufficient storage allowance raises an error instead of changing the physical model or dropping tasks.
 
 ## Checkpoints and interlacing
 

@@ -12,11 +12,15 @@
 %
 % Output:
 %
-%       kern - a vector that is to be used for accurate
-%              numerical differentiation of periodic real
-%              signals in the following way:
+%       kern - 1-by-npoints row of Fourier multipliers for
+%              periodic real signals. For a row signal, use
 %
 %               derivative=real(ifft(fft(signal).*kern));
+%
+%              For a column signal, use the non-conjugating
+%              transpose to preserve the sign of odd derivatives:
+%
+%               derivative=real(ifft(fft(signal).*kern.'));
 %
 % Note: periodic boundary conditions.
 %

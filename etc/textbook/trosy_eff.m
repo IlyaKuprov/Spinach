@@ -25,10 +25,11 @@
 %
 % Outputs:
 %
-%    eff      - fraction of the CSA line width
-%               that is compensated by DD-CSA
-%               cross-correlation, 1 means that
-%               the line width is purely dipolar
+%    eff      - fraction of the first spin's rank-two CSA
+%               broadening cancelled by DD-CSA cross-correlation
+%
+% At unity the narrow component has a purely dipolar linewidth
+% only if the second spin contributes no CSA relaxation.
 %
 % ilya.kuprov@weizmann.ac.il
 %

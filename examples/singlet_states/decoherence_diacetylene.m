@@ -3,6 +3,10 @@
 % superoperator accounts for every dipolar coupling and every CSA
 % tensor in the system.
 %
+% Both searches select eigenvalues of R nearest +1 s^-1. The
+% stationary identity is eligible, so the two states displayed
+% need not both decay. A mode decays at -real(lambda) in s^-1.
+%
 % Calculation time: seconds
 %
 % yesu.feng@duke.edu
@@ -42,22 +46,22 @@ spin_system=basis(spin_system,bas);
 R=relaxation(spin_system);
 disp(' '); format('long');
 
-% List the 20 smallest relaxation eigenvalues using diagonal preconditioning
-disp('20 smallest eigenvalues of the relaxation superoperator:');
+% List the 20 relaxation generator eigenvalues nearest +1 s^-1
+disp('20 R eigenvalues nearest +1 s^-1:');
 disp(eigs(R-speye(size(R)),20,'SM')+1);
 
-% Compute the self-relaxation rate of the central carbon singlet (spins 1 and 2)
+% Project the generator onto the normalised central carbon singlet
 S=singlet(spin_system,1,2); S=S/norm(S,2);
-disp('Self-relaxation rate of the two-carbon singlet:');
+disp('Singlet projection of R, s^-1:');
 disp(S'*R*S);
 
-% Find the eigenvectors corresponding to the slowly relaxing states
+% Select two eigenvectors by smallest shifted eigenvalue magnitude
 [v,~]=eigs(R-speye(size(R)),2,'SM');
 
-% Get the spherical tensor composition of the slowly relaxing states
-disp('Slowly relaxing state 1:');
+% Inspect both modes, including any stationary component
+disp('Selected R eigenvector 1:');
 stateinfo(spin_system,v(:,1),100);
-disp('Slowly relaxing state 2:');
+disp('Selected R eigenvector 2:');
 stateinfo(spin_system,v(:,2),100);
 
 end

@@ -6,7 +6,8 @@
 %
 %   parameters.rho0           initial state 
 %  
-%   parameters.coil           detection state
+%   parameters.coil           detection state; use L- on the working
+%                             isotope for the refocused echo
 %
 %   parameters.spins          nuclei on which the sequence runs  
 %

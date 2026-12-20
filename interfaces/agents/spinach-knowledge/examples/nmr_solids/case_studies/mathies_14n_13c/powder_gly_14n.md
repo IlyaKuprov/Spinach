@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Computes a static ¹⁴N powder spectrum of glycine, assuming ¹H and ¹³C decoupling. The first simulated trace uses CASTEP shielding and electric-field-gradient tensors; a second simulated trace uses the ¹⁴N quadrupolar parameters measured by O'Dell and Schurko (PCCP 2009, DOI: [10.1039/b906114b](https://doi.org/10.1039/b906114b)). The source identifies the calculation as static powder, not MAS, and notes that it uses a numerical rotating-frame transformation because the ¹⁴N quadrupolar interaction is large. Its header reports a calculation time of seconds.
+Computes a static ¹⁴N powder spectrum of glycine, assuming ¹H and ¹³C decoupling. The first simulated trace uses CASTEP shielding and electric-field-gradient tensors; a second simulated trace uses the ¹⁴N quadrupolar parameters measured by O'Dell and Schurko (PCCP 2009, DOI: [10.1039/b906114b](https://doi.org/10.1039/b906114b)). Both static powder calculations use the high-field secular approximation for the ¹⁴N quadrupolar interaction, with no numerical rotating-frame transformation. Its header reports a calculation time of seconds.
 
 ## Model and calculation
 

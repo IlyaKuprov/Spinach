@@ -8,7 +8,7 @@
 %    parameters.pulse_frq  - frequencies for the three 
 %                            pulses, Hz
 %
-%    parameters.pulse_pwr  - power levels for the three
+%    parameters.pulse_pwr  - RF amplitudes for the three
 %                            pulses, rad/s
 %
 %    parameters.pulse_dur  - durations for the three
@@ -20,18 +20,22 @@
 %    parameters.pulse_rnk  - Fokker-Planck ranks for the
 %                            three pulses
 %
-%    parameters.p1_p3_gap  - time between the first and the
-%                            third pulses, seconds
+%    parameters.offset     - receiver offset, finite real
+%                            scalar in Hz
 %
-%    parameters.p2_nsteps  - number of second pulse posi-
-%                            tions in the interval between
-%                            the first and the third pulse
+%    parameters.p1_p3_gap  - total free time before and after
+%                            pulse two, excluding its duration,
+%                            in seconds
 %
-%    parameters.echo_time  - time to sample around the ex-
-%                            pected echo position
+%    parameters.p2_nsteps  - second-pulse scan intervals
+%                            (p2_nsteps+1 positions)
 %
-%    parameters.echo_npts  - number of points in the echo
-%                            discretisation
+%    parameters.echo_time  - full echo window in seconds,
+%                            centred on the expected echo
+%
+%    parameters.echo_npts  - intervals across the window
+%                            (echo_npts+1 samples at a dwell
+%                            of echo_time/echo_npts seconds)
 %
 %    parameters.rho0       - initial state
 %

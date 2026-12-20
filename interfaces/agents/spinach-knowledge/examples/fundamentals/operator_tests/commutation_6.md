@@ -11,7 +11,7 @@ Checks Pauli-operator SU(2) relations, central-transition (CT) commutators and p
 
 The no-argument function uses the source-set tolerance `tol=1e-10`. For `pauli(mult)` at multiplicities `2, 3, 4, 7`, it checks the cyclic relations `[Sx,Sy]=i Sz`, `[Sy,Sz]=i Sx`, and `[Sz,Sx]=i Sy`, plus `S.p=S.x+i*S.y` and `S.m=S.x-i*S.y`.
 
-For `centrans(mult,...)` at multiplicities `4, 6, 8`, it checks `[CTx,CTy]=i CTz`, `[CTz,CT+]=CT+`, `[CTz,CT-]=-CT-`, and `[CT+,CT-]=2 CTz`. It also checks `CT+*CT-=CTz+P/2`, where the source constructs `P` as a diagonal support projector with ones at indices `mult/2` and `mult/2+1`. A final nested loop over those three multiplicities and CT types `x,y,z,+,-` obtains states and coefficients from `ct2ist`, reconstructs each matrix from `irr_sph_ten(mult,mult)`, and compares it with the original CT operator.
+For `centrans(mult,...)` at multiplicities `4, 6, 8`, it checks `[CTx,CTy]=i CTz`, `[CTz,CT+]=CT+`, `[CTz,CT-]=-CT-`, and `[CT+,CT-]=2 CTz`. It also checks `CT+*CT-=CTz+P/2`, where the source constructs `P` as a diagonal support projector with ones at indices `mult/2` and `mult/2+1`. A final nested loop over those three multiplicities and CT types `x,y,z,+,-` obtains states and coefficients from `ct2ist`, reconstructs each matrix from `irr_sph_ten(mult)`, and compares it with the original CT operator.
 
 ## Calling and numerical checks
 

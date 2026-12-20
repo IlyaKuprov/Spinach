@@ -12,7 +12,7 @@ Reconstructs the RLC-distortion robustness calculation for the top panel of Figu
 
 ## Model and pulse design
 
-The spin system contains 100 uncoupled 13C spins with evenly spaced offsets from −100 to +100 ppm at a 28.18 T field. Spinach uses the sphten-liouv formalism with the IK-2 approximation and projection level 1. Normalised Cartesian operators Sx, Sy and Sz are prepared as the three initial states; the desired outputs are −Sz, Sy and Sx. The same drift Hamiltonian is used for each state, while Lx and Ly drive the two quadratures of one 13C channel.
+The spin system contains 100 uncoupled 13C spins with evenly spaced offsets from −100 to +100 ppm at a 28.18 T field. Spinach uses the sphten-liouv formalism with the IK-2 approximation and proximity tracing depth 1 (`bas.prox_level={1}`). Normalised Cartesian operators Sx, Sy and Sz are prepared as the three initial states; the desired outputs are −Sz, Sy and Sx. The same drift Hamiltonian is used for each state, while Lx and Ly drive the two quadratures of one 13C channel.
 
 The control has 125 piecewise-constant intervals of 1 μs (125 μs total); the final five are frozen as dead time. Nominal channel amplitude levels span 50–70 kHz in nutation-frequency units, converted to angular frequency by multiplying by 2π. The starting waveform is loaded from guess.mat (xy_profile), with the final five samples set to zero. optimcon configures an LBFGS-GRAPE calculation via fmaxnewton and grape_xy; the run permits 25 iterations and applies the NS and SNS penalties with weights 0.01 and 0.10.
 

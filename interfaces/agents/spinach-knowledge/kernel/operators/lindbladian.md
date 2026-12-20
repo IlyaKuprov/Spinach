@@ -24,6 +24,8 @@ Here MATLAB `'` is the conjugate transpose. The routine replaces `rho` by `rho/n
 
 using the normalised `rho`. Thus the implemented calibration sets `rho'*R*rho` to `-rlx_rate` for that normalised vector. `rlx_rate` must be a finite, non-negative real scalar. This scalar constraint and the state test are the checks made here; no further physical property of the returned matrix is established by this routine.
 
+A restricted basis can discard intermediate states between the two factors of each product. The calibration identity for `rho` can then hold even when other decay rates are wrong. Retain those intermediate states during construction and calibration, then project the completed generator.
+
 ## Scope
 
 The function returns a generator matrix, not a propagator. Its source documents the inputs as product superoperators and the output as a Lindblad superoperator; no additional Hilbert-space action, vectorisation convention, or propagator construction is performed in this function.

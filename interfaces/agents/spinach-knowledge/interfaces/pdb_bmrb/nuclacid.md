@@ -13,7 +13,7 @@ Only retained atom IDs beginning with `H`, `C`, `N`, or `P` are mapped, respecti
 
 ## Missing shifts and deuteration
 
-For an unassigned retained atom, `options.noshift = 'keep'` assigns values from `linspace(-1,0,nmissing)` ppm to the missing shifts; `'delete'` removes those atoms from both the spin list and both dimensions of the coupling array. The example deuteration key is `'ADE:H2pp'`. Keys are matched as residue type, colon, and normalised atom ID (not the numeric residue index). A requested deuteration must identify a proton mapped as `1H`; otherwise the function errors. For accepted entries, the isotope becomes `2H` and the corresponding coupling row and column are scaled by `spin('2H')/spin('1H')`.
+For an unassigned retained atom, `options.noshift = 'keep'` assigns values from `linspace(-1,0,nmissing)` ppm to the missing shifts; `'delete'` removes those atoms from both the spin list and both dimensions of the coupling array. The example deuteration key is `'ADE:H2pp'`. Keys are matched as residue type, colon, and normalised atom ID (not the numeric residue index). Keys matching no retained atom are ignored. A match raises an error if the atom is not `1H`. For accepted entries, the isotope becomes `2H` and the corresponding coupling row and column are scaled by `spin('2H')/spin('1H')`.
 
 ## Outputs
 

@@ -33,7 +33,9 @@
 %                        is the original quadrature column; parameters
 %                        contains the resolved parameters
 %
-% Intensities are |<i|Sx|j>|^2 times the thermal population difference.
+% Intensities are |<i|Sx|j>|^2 times the level population
+% difference. Populations are thermal unless parameters.rho0 is supplied.
+% The intensity cutoff is applied before excitation weighting.
 % Rows approximate adjacent electron-mS manifolds using rounded <Sz>.
 % This lab-Z assignment is only meaningful in the high-field regime;
 % strongly mixed transitions can be mislabelled or omitted even when

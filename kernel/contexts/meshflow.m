@@ -10,38 +10,31 @@
 %                       experiments directory for the list of
 %                       pulse sequences that ship with Spinach.
 %
-% The following phantoms must be specified: hamiltonian, relaxation, ki-
-% netics, initial condition, detection state. Operator phantoms must be
-% specified in the following way:
+% Supply paired cell arrays of spatial maps and spin operators or
+% states. Each map has one entry per active Voronoi cell in the order
+% of mesh.idx.active, where mesh=spin_system.mesh. For vertex data v,
+% use v(mesh.idx.active).
 %
-%                   parameters.R_ph={Ph1,Ph2,...,PhN}
-%                   parameters.R_op={R1,R2,...,RN}
+%    parameters.H_ph    - Hamiltonian maps
+%    parameters.H_op    - corresponding Hamiltonians
 %
-% where PhN have the same dimension as the sample voxel grid and RN are
-% relaxation superoperators. Likewise for the following:
+%    parameters.R_ph    - relaxation maps
+%    parameters.R_op    - corresponding relaxation superoperators
 %
-%                   parameters.K_ph, parameters.K_op
-%                   parameters.H_ph, parameters.H_op
+%    parameters.K_ph    - kinetics maps
+%    parameters.K_op    - corresponding kinetics superoperators
 %
-% The initial condition phantom reflects the fact that different voxels
-% might start off in a different spin state. It must be specified in the
-% following way:
+%    parameters.rho0_ph - initial state distributions
+%    parameters.rho0_st - corresponding spin states from state()
 %
-%                 parameters.rho0_ph={Ph1,Ph2,...,PhN}
-%                 parameters.rho0_st={rho1,rho2,...,rhoN}
+%    parameters.coil_ph - detection sensitivity maps
+%    parameters.coil_st - corresponding detection states from state()
 %
-% where PhN have the same dimension as the sample voxel grid and rhoN are 
-% spin states obtained from state() function.
+% Operator maps form diagonal spatial factors. Initial and detection
+% maps form spatial columns paired with the spin state columns, e.g.
 %
-% The detection state phantom reflects the fact that different voxels mi-
-% ght be detected at different angles and with different sensitivity. It
-% must be specified in the following way:
-%
-%                 parameters.coil_ph={Ph1,Ph2,...,PhN}
-%                 parameters.coil_st={rho1,rho2,...,rhoN}
-%
-% where PhN have the same dimension as the sample voxel grid and rhoN are 
-% spin states obtained from state() function.
+%           parameters.rho0_ph={Ph1,Ph2};
+%           parameters.rho0_st={rho1,rho2};
 %
 %  parameters.*       - additional subfields may be required by your
 %                       pulse sequence - check its documentation page

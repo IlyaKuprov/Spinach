@@ -7,7 +7,8 @@
 %
 % Parameters:
 %
-%      parameters.t_echo      - echo time, seconds
+%      parameters.t_echo      - delay on each side of the 180-degree
+%                               pulse, seconds (TE=2*t_echo)
 %
 %      parameters.spiral_frq  - angular frequency of the spiral, rad/s
 %
@@ -48,13 +49,13 @@ Hy=kron(speye(prod(parameters.npts)),(Hp-Hp')/2i);
 % Apply 90-degree pulse
 rho=step(spin_system,Hy,parameters.rho0,pi/2);
 
-% Evolve the for the echo time
+% Evolve for TE/2 before refocusing
 rho=evolution(spin_system,L,[],rho,parameters.t_echo,1,'final');
 
 % Apply 180-degree pulse
 rho=step(spin_system,Hy,rho,pi);
 
-% Evolve the for the echo time
+% Evolve for TE/2 from refocusing to the echo
 rho=evolution(spin_system,L,[],rho,parameters.t_echo,1,'final');
 
 % Build the spiral
@@ -171,7 +172,7 @@ if (~isnumeric(parameters.coil))||(~iscolumn(parameters.coil))||...
     error('parameters.coil must be a state vector of the same dimension as H.');
 end
 if ~isfield(parameters,'t_echo')
-    error('echo time must be specified in parameters.t_echo field.');
+    error('specify parameters.t_echo (TE/2, seconds).');
 end
 if (~isnumeric(parameters.t_echo))||(~isreal(parameters.t_echo))||...
    (~isscalar(parameters.t_echo))||(~isfinite(parameters.t_echo))||(parameters.t_echo<=0)

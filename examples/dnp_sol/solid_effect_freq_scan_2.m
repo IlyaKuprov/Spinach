@@ -1,12 +1,12 @@
-% A scan through the microwave frequency range in a steady
-% state DNP experiment for a single 15N labelled urea mole-
-% cule at a specific orientation and a specific distance
-% from a single electron.
+% Powder-averaged steady-state DNP on a 15N-labelled urea
+% molecule at a fixed orientation and distance relative to
+% one electron. The plotted frequencies are microwave offsets
+% from the free-electron resonance, in MHz.
 %
-% Laboratory frame DNP simulation is carried out with state
-% space restriction to four-spin orders and a Weizmann DNP
-% relaxation superoperator accounting for T1 and T2 and di-
-% polar relaxation processes. Powder average calculation.
+% The electron is in a rotating frame and the nuclei are in
+% the laboratory frame. The state space is restricted to
+% four-spin orders. The Weizmann DNP relaxation superoperator
+% accounts for T1, T2, and dipolar relaxation.
 %
 % Calculation time: hours
 %
@@ -73,16 +73,16 @@ answer=powder(spin_system,@dnp_freq_scan,parameters,'esr');
 % Plotting
 kfigure(); scale_figure([1.75 1.75]);
 subplot(2,2,1); plot(linspace(144.0,145.5,100),real(answer(1:100,1))); 
-kxlabel('Microwave frequency, MHz'); kgrid; axis('tight');
+kxlabel('MW offset, MHz'); kgrid; axis('tight');
 kylabel('$S_\textrm{z}$ expectation value on $^{1}$H'); 
 subplot(2,2,2); plot(linspace(14.0,15.5,100),real(answer(101:200,1))); 
-kxlabel('Microwave frequency, MHz'); kgrid; axis('tight');
+kxlabel('MW offset, MHz'); kgrid; axis('tight');
 kylabel('$S_\textrm{z}$ expectation value on $^{1}$H'); 
 subplot(2,2,3); plot(linspace(144.0,145.5,100),real(answer(1:100,2))); 
-kxlabel('Microwave frequency, MHz'); kgrid; axis('tight');
+kxlabel('MW offset, MHz'); kgrid; axis('tight');
 kylabel('$S_\textrm{z}$ expectation value on $^{15}$N'); 
 subplot(2,2,4); plot(linspace(14.0,15.5,100),real(answer(101:200,2))); 
-kxlabel('Microwave frequency, MHz'); kgrid; axis('tight');
+kxlabel('MW offset, MHz'); kgrid; axis('tight');
 kylabel('$S_\textrm{z}$ expectation value on $^{15}$N'); 
 
 end

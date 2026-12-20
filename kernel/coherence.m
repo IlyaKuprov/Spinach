@@ -19,19 +19,21 @@
 %
 %                      ((1 OR -1 on 13C) AND (-1 on 1H))
 %
-%               instead of specific spins, it is possible to
-%               specify 'electrons', 'nuclei', and 'all'
+%               each spin selector may be an isotope name, a vector
+%               of one-based spin indices, 'electrons', 'nuclei',
+%               or 'all'
 %
 % Outputs:
 %
-%   rho     - the state vector with the undesired orders of
-%             spin correlations zeroed out
+%   rho     - same shape as the input, with unselected coherence
+%             components set to zero
 %
 % Note: this function requires sphten-liouv, zeeman-liouv, or zeeman-
 %       hilb formalism; Fokker-Planck direct products are supported
 %       in the Liouville space formalisms. In zeeman-hilb, the densi-
 %       ty matrices are stretched into Liouville space, filtered the-
-%       re, and folded back.
+%       re, and folded back. Both Zeeman formalisms require a
+%       single substance.
 %
 % ilya.kuprov@weizmann.ac.il
 % ledwards@cbs.mpg.de

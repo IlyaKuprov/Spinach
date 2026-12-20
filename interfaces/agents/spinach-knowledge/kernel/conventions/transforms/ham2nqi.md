@@ -10,9 +10,11 @@ Decomposes a single-spin Hamiltonian in the Zeeman basis into its Zeeman vector 
 
 ## Decomposition convention
 
-The returned quantities reconstruct the Hamiltonian as:
+The linear and quadratic terms give the reconstruction:
 
-`H = omega(1)*Sx + omega(2)*Sy + omega(3)*Sz + [Sx Sy Sz]*Q*[Sx Sy Sz].'`
+`HR=omega(1)*Sx+omega(2)*Sy+omega(3)*Sz+[Sx Sy Sz]*kron(Q,eye(size(Sx,1)))*[Sx;Sy;Sz];`
+
+Higher-rank components within the relative spectral-norm tolerance below are omitted, so `HR` need not equal `H` exactly.
 
 Here `Sx`, `Sy`, and `Sz` are the Cartesian operators from `pauli(mult)`; the tensor components are expressed in that same Cartesian operator basis. The function does not rotate the basis. Both `omega` and `Q` are in rad/s.
 

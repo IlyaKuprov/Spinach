@@ -6,7 +6,7 @@
 
 It recursively scans .m files below `kernel`, `interfaces`, `experiments`, and `etc`. For each included file, it appends a fingerprint formed from the file's basename and a hash of its line contents: `md5_hash([filename md5_hash(content)])`. The current exception list is empty. The fingerprints are stored as the `smells` cell array in `kernel/integrity/smells.mat`; this is a list, not a path-to-hash index. The directory path is not part of a fingerprint.
 
-Call it after establishing the source version that should count as the baseline. A later `sniff` reports fingerprints absent from that list. Because fingerprints omit directory paths and the comparison is membership-only, this scheme does not identify moved files by path, nor does it detect files that have been deleted from the scan tree.
+Run `sniff('none')` first to see the paths of files whose fingerprints are absent from the baseline. Review the edits before calling `rearm()`: it overwrites the baseline without listing changes, so subsequent checks accept those edits. Because fingerprints omit directory paths and the comparison is membership-only, this scheme does not identify moved files by path, nor does it detect files that have been deleted from the scan tree.
 
 ## Inputs and outputs
 

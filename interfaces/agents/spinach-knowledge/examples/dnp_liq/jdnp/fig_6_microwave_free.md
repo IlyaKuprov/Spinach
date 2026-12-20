@@ -18,6 +18,6 @@ The field sequence is linspace(start_field,final_field,211), with dt=1e-4. The i
 
 ## Observables and limitation
 
-The code constructs product-state operators for the alpha- and beta-manifold singlet/triplet components, additional nuclear-N_z-resolved singlet/triplet components, and the longitudinal operators of both electrons and the nucleus. It computes their real projections onto the trajectory. Three panels display the alpha/beta triplet populations, the alpha/beta singlet populations, and nuclear N_z, respectively.
+The code constructs product-state operators for the alpha- and beta-manifold singlet/triplet components, additional nuclear-N_z-resolved singlet/triplet components, and the longitudinal operators of both electrons and the nucleus. It computes their real projections onto the trajectory. Three panels display the alpha/beta triplet populations, the alpha/beta singlet populations, and longitudinal proton magnetisation (N_z), respectively. The last trace is half the difference between the total alpha and beta populations.
 
 The source header states that the field ramp and unequal singlet-alpha/singlet-beta relaxation rates produce enhancement beyond the Boltzmann level at both fields. The plotted nuclear panel is the N_z trajectory; the script does not plot an explicit Boltzmann reference curve.

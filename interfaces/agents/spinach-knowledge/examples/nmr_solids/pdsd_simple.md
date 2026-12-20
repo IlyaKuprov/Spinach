@@ -13,6 +13,8 @@ The model has two 13C and two 1H spins at the four coordinates listed in the sou
 
 ## Acquisition and processing
 
-The detected spins are 1H and 13C; the mixing-time parameter is `10e-3`. The two dimensions use 256 points each and zero-fill to 1024 each; sweep is 10000, and offsets are `[3150, 6750]`. The source does not annotate units for these acquisition values. `singlerot` returns cosine and sine signals; each receives squared-cosine apodisation in both dimensions. The code Fourier-transforms the indirect-dimension signals, forms the States combination `f1_cos - 1i*f1_sin`, transforms the direct dimension, and takes the real part for the plotted spectrum. The plotting parameters select 13C and positive contours.
+This is a 13C–13C correlation experiment. Carbon Ly evolves under proton decoupling during t1. Protons are irradiated during the 10 ms mixing period and decoupled during acquisition. The only receiver is 13C L+. Both dimensions use 256 points, a 10 kHz sweep, and zero-filling to 1024 points. The 1H and 13C offsets are 3150 and 6750 Hz, respectively.
+
+In each cosine and sine FID returned by `singlerot`, rows index direct samples and columns index indirect increments. After squared-cosine apodisation in both dimensions, the example transforms dimension 1 (F2) and takes the imaginary part of each shifted transform. It combines these as `f1_cos-1i*f1_sin` (States), transforms dimension 2 (F1), and plots positive contours of the real spectrum.
 
 Zero track elimination is explicitly enabled with `zte` in `sys.enable`.

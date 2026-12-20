@@ -6,8 +6,9 @@
 %      1. A unit sphere in a Cartesian space is scaled by 
 %         abs(Axx) in the x direction, abs(Ayy) in the y 
 %         direction and abs(Azz) in the z direction, where
-%         Axx, Ayy, Azz are the eigenvalues of the HFC ten-
-%         sor in units of milliTesla.
+%         Axx, Ayy, and Azz are the eigenvalues in the
+%         input tensor units. The scaling factor below
+%         multiplies all three semiaxes.
 %
 %      2. A set of axes is drawn inside the sphere with a 
 %         red axis for a positive eigenvalue, and a blue
@@ -41,8 +42,9 @@
 %                       fine tensors should be visuali-
 %                       sed, e.g. {'C','H'} or [1 2 5]
 %
-%             scaling - a factor to scale the tensors
-%                       by for visualisation
+%             scaling - molecular coordinate units per input
+%                       tensor unit (angstroms per gauss for
+%                       gparse output)
 %
 %           conmatrix - binary connectivity matrix, 1
 %                       if a pair of atoms should be

@@ -10,13 +10,11 @@
 %
 % parameters.spins          nuclei on which the sequence runs
 %
-% parameters.deltat         timestep for acquisition
+% parameters.deltat         sampling interval on +Ga, s
 %
-% parameters.npoints        number of acquired points for each
-%                           gradient readout
+% parameters.npoints        number of samples on each +Ga lobe
 %
-% parameters.nloops         number of loop, where each loop consists of
-%                           a positive and a negative readout
+% parameters.nloops         number of +Ga/-Ga gradient pairs
 %
 % parameters.offset         offset
 %
@@ -53,7 +51,9 @@
 %
 % Outputs:
 %
-%    fid - free induction decay
+%    fid - npoints-by-nloops free induction decay, one column per
+%          gradient pair. Only +Ga is sampled; the -Ga return lobe
+%          makes the loop dwell 2*npoints*deltat seconds.
 %
 % Note: the last five parameters are built automatically by the imaging
 %       context function.

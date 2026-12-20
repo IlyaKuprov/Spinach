@@ -36,10 +36,19 @@
 %     parameters.tm_tol    -  relative transition moment to-
 %                             lerance, 0.01 is a good start
 %
-%     parameters.rspt_order - perturbation theory order for
-%                             eigenfields calculation, 2 is
-%                             a good start; specify Inf for
-%                             exact diagonalisation
+%     parameters.rspt_order - required in all formalisms. In
+%                             Hilbert space start with order 2
+%                             or use Inf for exact diagonalisation
+%
+%     parameters.rho0       - optional Hilbert density matrix or
+%                             callback rho0(B,alpha,beta,gamma)
+%                             returning one (tesla, radians).
+%                             Energy level populations determine
+%                             line intensities; the default is
+%                             thermal equilibrium.
+%
+% In Liouville space the generalised eigenproblem ignores rho0
+% and rspt_order and uses unit population differences.
 %
 %     parameters.int_tol   -  powder integration tolerance,
 %                             a balance between speed and

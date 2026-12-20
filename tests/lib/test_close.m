@@ -22,6 +22,10 @@
 %
 %     result     - updated test result structure
 %
+% The error is the 2-norm of the vectorised difference (Frobenius norm
+% for matrices). The limit is abs_tol+rel_tol*max(1,norm(reference(:),2))
+% after conversion to double.
+%
 % A failed check is recorded in the messages and failures fields of the
 % result structure rather than thrown, so that the checks that follow it
 % in the calling test are still evaluated and the earlier passes are not

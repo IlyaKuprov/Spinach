@@ -9,7 +9,7 @@ This example simulates a six-quantum (6Q), ultrafast MaxQ NMR experiment on six 
 
 ## Spatial encoding and acquisition
 
-The imaging phantom is 0.015 m long with 300 points, uniform initial and receive phantoms, zero flow, and diffusion coefficient 18 × 10⁻¹⁰ m²/s. The initial state is 1H Lz and the receiver is 1H L+. Acquisition uses 1H, zero offset, 6 μs dwell, 120 points, and 50 loops. The maximum k value is calculated as npoints/dims; the acquisition-gradient amplitude is calculated from that k value and the 720 μs acquisition duration. The WURST encoding parameters are 500 pulse points, 40 WURST cycles, Te = 15 ms, bandwidth = 15 kHz, and encoding gradient Ge = 0.023 T/m, with a 41 ms delay. No field-drop schedule is specified in this source.
+The imaging phantom is 0.015 m long with 300 points, uniform initial and receive phantoms, zero flow, and diffusion coefficient 18 × 10⁻¹⁰ m²/s. The initial state is 1H Lz and the receiver is 1H L+. Acquisition uses 1H, zero offset, 6 μs dwell, 120 points, and 50 loops. The acquisition gradient traverses `k_max = npoints/dims` (8000 cycles/m) in 720 μs. With prephasing and detection before each negative gradient step, the readout gradient moment at sample j is (60 − j)/0.015 cycles/m for j = 0,…,119. The peak absolute value is 4000 cycles/m. The WURST encoding parameters are 500 pulse points, 40 WURST cycles, Te = 15 ms, bandwidth = 15 kHz, and encoding gradient Ge = 0.023 T/m, with a 41 ms delay. No field-drop schedule is specified in this source.
 
 ## Output and limits
 

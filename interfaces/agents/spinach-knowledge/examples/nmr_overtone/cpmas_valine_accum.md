@@ -12,12 +12,14 @@ The source comment attributes the valine quadrupolar tensor data to [DOI 10.1039
 
 ## Spin system and relaxation
 
-The isotope labels are `14N` and `1H`, and the field input is `sys.magnet=14.10220742`. The source supplies Zeeman eigenvalue arrays `[57.5,81.0,227.0]` and `[0,0,0]`, with Euler angles `[-90,-90,-17]` degrees (the code multiplies by `pi/180`); the wrapper does not label the eigenvalue units. Coordinates are `[0,0,0]` and `[1,0,0]`, without a unit stated here. Damping relaxation retains diagonal terms, uses zero equilibrium, and sets `damp_rate=2000` (unit not stated in the wrapper).
+The isotope labels are `14N` and `1H`, and the field input is `sys.magnet=14.10220742` T. The source supplies Zeeman eigenvalue arrays `[57.5,81.0,227.0]` and `[0,0,0]`, with Euler angles `[-90,-90,-17]` degrees (the code multiplies by `pi/180`). The eigenvalues are in ppm. Coordinates are `[0,0,0]` and `[1,0,0]` in Å. Damping relaxation retains diagonal terms, uses zero equilibrium, and sets `damp_rate=2000` Hz.
 
-The basis is spherical-tensor Liouville space without approximation. The source header identifies the approach as Fokker-Planck, while the visible wrapper sets `bas.formalism='sphten-liouv'` and disables `krylov` and `trajlevel`; no additional pulse-program details are specified. It sets `max_rank=9`, rotor-rate input `-19840`, and powder grid `rep_2ang_800pts_sph`.
+The basis is spherical-tensor Liouville space without approximation. The source header identifies the approach as Fokker-Planck, while the visible wrapper sets `bas.formalism='sphten-liouv'` and disables `krylov` and `trajlevel`; no additional pulse-program details are specified. It sets `max_rank=9`, rotor-rate input `-19840` Hz, and powder grid `rep_2ang_800pts_sph`.
 
 ## Contact-time sweep and readout
 
-The frequency axis spans 70-105 kHz, with 256 points and 256-point zero filling. The initial state is for `1H`; receiver and overtone operators are for `14N`. The script uses `rf_frq=86.30e3` (86.30 kHz) and an RF power vector `2*pi*[55.0e3,35.1e3]/sin(theta)`, where `theta=atan(sqrt(2))`. In a 10-panel loop it sets `rf_dur=1e-5*n` s, so the encoded contact-duration values are 10, 20, ..., 100 microseconds.
+The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf_frq` and the sweep endpoints are offsets in Hz subtracted from the signed 14N overtone frequency `−2γB₀/(2π)`. `slowpass` evaluates `npoints=256` frequencies directly, without an FFT or zero padding. To refine the spectrum, increase `npoints` and set `zerofill` to the same value for `plot_1d`.
+
+The offset axis spans 70-105 kHz. The initial state is for `1H`; receiver and overtone operators are for `14N`. The script uses `rf_frq=86.30e3` (86.30 kHz) and an RF power vector `2*pi*[55.0e3,35.1e3]/sin(theta)`, where `theta=atan(sqrt(2))`. In a 10-panel loop it sets `rf_dur=1e-5*n` s, so the encoded contact-duration values are 10, 20, ..., 100 microseconds.
 
 Each panel plots the real part of a simulated spectrum. The displayed intensity limits, from `-1.7569e-3` to `1.7569e-3`, are plotting limits set by the source, not measured bounds. The source header's “hours” is an estimate; this task did not run the example or observe experimental data.

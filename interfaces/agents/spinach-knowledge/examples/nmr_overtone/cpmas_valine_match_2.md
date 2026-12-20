@@ -10,15 +10,17 @@ The MATLAB source attributes the valine quadrupolar tensor data to https://doi.o
 
 ## Spin model and settings
 
-The source defines 14N and 1H at sys.magnet=14.10220742. The nitrogen coupling is eeqq2nqi(3.21e6,0.27,1,[0 0 0]); its Zeeman-eigenvalue input is [57.5 81.0 227.0], with Euler angles [-90 -90 -17]*(pi/180). The proton Zeeman-eigenvalue input and Euler angles are zero. Coordinates are [0.00 0.00 0.00] and [1.00 0.00 0.00], as coded. No units are added to tensor or coordinate inputs because the source does not annotate them inline.
+The source defines 14N and 1H at sys.magnet=14.10220742 T. The nitrogen coupling is eeqq2nqi(3.21e6,0.27,1,[0 0 0]); its Zeeman-eigenvalue input is [57.5 81.0 227.0], with Euler angles [-90 -90 -17]*(pi/180). The proton Zeeman-eigenvalue input and Euler angles are zero. Coordinates are [0.00 0.00 0.00] and [1.00 0.00 0.00], as coded. The quadrupolar coupling is 3.21 MHz, Zeeman eigenvalues are in ppm, Euler angles are supplied in radians, and coordinates are in Å.
 
-Relaxation is damp, retaining the diagonal terms with zero equilibrium and damp_rate=10000. The basis is sphten-liouv with no approximation. The magic angle is atan(sqrt(2)); the spectrum axis input is [sqrt(2/3) 0 sqrt(1/3)]. The overtone irradiation spin is 14N.
+Relaxation is damp, retaining the diagonal terms with zero equilibrium and damp_rate=10000 Hz. The basis is sphten-liouv with no approximation. The magic angle is atan(sqrt(2)); the spectrum axis input is [sqrt(2/3) 0 sqrt(1/3)]. The overtone irradiation spin is 14N.
 
 ## Rotor and RF scan
 
-The calculation uses max_rank=5, grid rep_2ang_200pts_oct, and axis_units=kHz. It builds 50 proton-power values from linspace(10e3,200e3,50) and 50 spinning-rate values from linspace(20e3,90e3,50). At each pair, the RF power is assigned as 2*pi*[55e3 rf_powers(n)]/sin(theta) and the local rotor-rate input is assigned -spin_rates(k). The nitrogen RF frequency input is 46.30e3-2*localpar.rate, and the local sweep is that frequency plus or minus 15e3. The spectrum uses 256 points and 256-point zero-fill; RF duration is 1e-4. The source does not state additional units for the rotor-rate or RF-frequency inputs in these assignments.
+The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf_frq` and the sweep endpoints are offsets in Hz subtracted from the signed 14N overtone frequency `−2γB₀/(2π)`. `slowpass` evaluates `npoints=256` frequencies directly, without an FFT or zero padding. The map sums the real samples; `zerofill` does not set the grid or the map dimensions.
 
-For each grid point, singlerot runs overtone_cp with qnmr; the stored value is sum(real(spectrum)). The calculation uses a parfor loop over the power-rate pairs.
+The calculation uses max_rank=5, grid rep_2ang_200pts_oct, and axis_units=kHz. The 50 proton RF settings span 10–200 kHz and the 50 spinning rates span 20–90 kHz. At each point `rf_pwr=2*pi*[55e3 rf_powers(n)]/sin(theta)` and `localpar.rate=-spin_rates(k)` in Hz. The nitrogen RF offset is `46.30e3-2*localpar.rate` Hz, with a sweep extending 15 kHz either side of that offset. The contact duration is 100 µs.
+
+For each grid point, singlerot runs overtone_cp with the `qnmr` interaction assumptions; the stored value is sum(real(spectrum)). The calculation uses a parfor loop over the power-rate pairs.
 
 ## Output and scope
 

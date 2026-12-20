@@ -5,7 +5,7 @@
 
 ## Contract and physical sequence
 
-Call from `imaging()`, which supplies `H`, `R`, `K`, `G`, and `F`. The background generator is `B=H+F+1i*R+1i*K`. The source applies a 90-degree pulse about `Ly` to `parameters.rho0`, evolves for `t_echo`, applies an ideal 180-degree pulse, then evolves for a second `t_echo`. If `diff_g_amp` is present, the same two-component gradient vector is applied during each echo interval; otherwise both intervals are free background evolution. Each phase-encode row is prepared with `G{1}`, pre-rolled under the reversed readout gradient `G{2}`, and sampled under the forward readout gradient with the coil state. Phase rows are independent and executed with `parfor`.
+Call from `imaging()`, which supplies `H`, `R`, `K`, `G`, and `F`. The background generator is `B=H+F+1i*R+1i*K`. The source applies a 90-degree pulse about `Ly` to `parameters.rho0`, evolves for `t_echo`, applies an ideal 180-degree pulse, then evolves for a second `t_echo`. If `diff_g_amp` is present, the same two-component gradient vector is applied during both half-echo delays; otherwise both intervals are free background evolution. Each phase-encode row is prepared with `G{1}`, pre-rolled under the reversed readout gradient `G{2}`, and sampled under the forward readout gradient with the coil state. Phase rows are independent and executed with `parfor`.
 
 The source uses the first named spin in `parameters.spins`. The caller provides the starting state; this function neither prepares nor measures DNP polarisation.
 
@@ -14,7 +14,7 @@ The source uses the first named spin in `parameters.spins`. The caller provides 
 - `parameters.rho0`: state vector matching `H`; `parameters.coil`: detection state vector matching `H`.
 - `parameters.spins`: nonempty cell array of character strings; `parameters.npts`: vector of positive integer voxel counts.
 - `parameters.image_size`: two odd integer counts, each at least three, ordered as phase rows and readout points; the `imaging()` context rejects even sizes.
-- `parameters.t_echo`: positive echo interval in seconds. Optional `parameters.diff_g_amp` has two real gradient amplitudes in T/m along `G{1}` and `G{2}`.
+- `parameters.t_echo`: positive delay in seconds on each side of the refocusing pulse (`TE=2*t_echo`). Optional `parameters.diff_g_amp` has two real gradient amplitudes in T/m along `G{1}` and `G{2}`.
 - `parameters.pe_grad_amp`, `parameters.ro_grad_amp`: real scalar gradient amplitudes in T/m; `parameters.pe_grad_dur`, `parameters.ro_grad_dur`: corresponding durations in seconds.
 - `G` must contain at least two operators. `H`, `R`, `K`, and `F` must be same-size matrices. The formalism must be `sphten-liouv` or `zeeman-liouv`.
 

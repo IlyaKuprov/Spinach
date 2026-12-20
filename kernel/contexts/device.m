@@ -38,16 +38,20 @@
 %                           the default is [0 0 0]
 %
 %  parameters.rframes     - numerical rotating frame specification for
-%                           spin species, e.g. {{'E',2}}, as described
-%                           in the header of rotframe.m
+%                           spin species (see rotframe.m). Use {{'E',2}}
+%                           only with 'labframe': all spins in 'cavity'
+%                           and electrons in 'spin-phonon' are already
+%                           in rotating frames.
 %
 %  parameters.needs       - a cell array of strings specifying additional
 %                           information required by the sequence:
 %
-%                           'rho_eq' - thermal equilibrium state at the
-%                           system temperature, with the Bose-Einstein
-%                           populations of the bosonic modes included;
-%                           this is placed into parameters.rho0
+%                           'rho_eq' - set parameters.rho0 to the Gibbs
+%                           state of the represented laboratory-frame
+%                           Hamiltonian at the specified nonzero system
+%                           temperature, then apply any decoupling.
+%                           Bose-Einstein populations apply to uncoupled
+%                           harmonic modes with negligible truncation.
 %
 %  parameters.*           - additional subfields may be required by
 %                           the pulse sequence - check its docs
@@ -65,8 +69,11 @@
 % Note: dissipative bosonic modes require a Liouville space formalism;
 %       coherent simulations may also use zeeman-hilb.
 %
-% State-dependent reaction records require a custom pulse sequence using
-% step/iserstep; this context accepts only static kinetics matrices.
+% This context accepts only static kinetics matrices. For Liouville
+% kinetics callbacks, use a custom sequence with step or iserstep.
+% In zeeman-hilb, even fixed exchange gives a callback returning the
+% density matrix derivative. Integrate it in a custom sequence outside
+% this context; do not pass it to step or iserstep as a generator.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -95,11 +102,11 @@ H=(H+H')/2;
 R=relaxation(spin_system,parameters.orientation);
 K=kinetics(spin_system);
 
-% Reject state-dependent chemistry before static generator assembly
+% Reject kinetics callbacks before static generator assembly
 if isa(K,'function_handle')
     error('Spinach:device:stateDependentKinetics',...
-          ['state-dependent reaction records are not supported by device; ' ...
-           'use a custom pulse sequence with step/iserstep, as in ' ...
+          ['device requires a static kinetics matrix. ' ...
+           'Liouville state-dependent reaction records need step/iserstep; see ' ...
            'examples/kinetics/nonlinear/bimolecular_closures.m or ' ...
            'examples/microfluidics/reacting_flow_nmr.m.']);
 end

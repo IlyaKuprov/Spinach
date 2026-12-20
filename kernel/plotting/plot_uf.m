@@ -19,8 +19,8 @@
 %
 %   parameters.Ga             - amplitude of the acquisition gradient, T/m
 %
-%   parameters.offset         - two transmitter offsets for the 
-%                               conventional and uf dimension, Hz                             
+%   parameters.offset         - transmitter offsets in Hz, ordered as
+%                               [ultrafast F1, conventional F2]
 %
 %   parameters.axis_units     - axis units ('ppm' or 'Hz')
 %
@@ -59,7 +59,7 @@ axis_f2=sweep_conv*(-floor(parameters.nloops/2):(ceil(parameters.nloops/2)-1))/p
 % Get the magnetogyric ratio        
 gamma=spin(parameters.spins{1}); % rad/s T
 
-% Get kmax (maximal k-value)
+% Full readout gradient excursion in k-space (cycles/m)
 k_max=gamma*parameters.Ga*Ta/(2*pi);  % m^-1
 
 % Get c from Prog. Nucl. Magn. Reson. Spectrosc. 57 (2010), 241

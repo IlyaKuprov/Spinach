@@ -38,7 +38,7 @@ Inputs:
   - `axis` — spinning axis, a normalised 3-element vector.
   - `offset` — nonempty numeric array of transmitter offsets in Hz, with one element per spin in `parameters.spins`; a cell array is rejected.
   - `spins` — cell array of the spins the offsets refer to, e.g. `{'1H','13C'}`.
-  - `max_rank` — maximum harmonic rank to retain in the solution (increase until convergence is achieved; approximately equal to the number of spinning sidebands in the spectrum).
+  - `max_rank` — sets `2*max_rank+1` equally spaced phases per revolution. Harmonics above `max_rank` alias into lower orders rather than being removed. Increase `max_rank` until convergence.
   - `rframes` — rotating frame specification, e.g. `{{'13C',2},{'14N',3}}` requests second order rotating frame transformation with respect to carbon-13 and third order with respect to nitrogen-14. When this option is used, the assumptions on the respective spins should be laboratory frame.
   - `orientation` — orientation of the spin system at rotor phase zero, a vector of three Euler angles in radians.
   - `masframe` — the frame in which the rotations are applied: `'magnet'` (initial orientation in the lab frame; three-angle powder grids required) or `'rotor'` (initial orientation in the rotor frame; two-angle powder grids required).

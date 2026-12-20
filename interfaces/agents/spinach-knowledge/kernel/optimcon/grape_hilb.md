@@ -14,7 +14,7 @@ Optional dead-time, prefix, and suffix operations are applied around the pulse p
 
 The overlap is evaluated as `hdot(rho_targ,rho_at_node)`, with the target on the conjugated side. The usual projections are its real part, imaginary part, or absolute square. For gamma grouping the engine returns the complex terminal overlap and its complex derivative so cases can interfere before squaring. Separately, `spin_system.control.fid_type` selects terminal fidelity or an average over propagated nodes 1 through `nsteps`. A backward costate sweep computes the gradient; for a trapezium waveform, an interior sample contributes through both neighbouring intervals. Zero fidelities and derivatives are valid for auxiliary costates.
 
-If `traj_pen` is configured, the routine sums the penalty operators, evaluates their real expectation over the propagated nodes, and subtracts the mean penalty from fidelity and gradient. Average-node fidelity or trajectory penalties are incompatible with the requested Hessian. Penalties combined with a nonempty `phase_cycle` are rejected. This evaluator does not apply a phase-cycle waveform mask or freeze mask.
+If `traj_pen` is configured, the routine sums the penalty operators, evaluates their real expectation over the propagated nodes, and subtracts the mean penalty from fidelity. If a gradient is requested, the routine subtracts the waveform derivative of that mean from the fidelity gradient. Average-node fidelity or trajectory penalties are incompatible with the requested Hessian. Penalties combined with a nonempty `phase_cycle` are rejected. This evaluator does not apply a phase-cycle waveform mask or freeze mask.
 
 ## Derivative outputs and constraints
 

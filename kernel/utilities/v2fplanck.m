@@ -53,6 +53,12 @@
 %       responds to a column-wise vectorisation of a 3D array
 %       with dimensions ordered as [X Y Z].
 %
+% Note: 'period' and 'fourier' form diffusion terms from first
+%       derivatives. On an axis with an even number of voxels,
+%       diffusion does not damp magnetisation that alternates
+%       in sign along that axis and is uniform on the others.
+%       The 'faces' scheme uses face fluxes instead.
+%
 % Note: Fourier/polyadic output is action-only and cannot be
 %       inflated. Disable polyadics to obtain a sparse matrix;
 %       finite-difference polyadics remain materialisable.

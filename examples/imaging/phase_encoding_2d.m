@@ -1,4 +1,6 @@
-% Simple phase-encoded 2D imaging example.
+% Simple phase-encoded 2D imaging example. The half-echo delay
+% parameters.t_echo is 0.025 s on each side of the refocusing
+% pulse, giving an echo at 50 ms before spatial encoding.
 %
 % Calculation time: seconds.
 %

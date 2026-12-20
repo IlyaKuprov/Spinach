@@ -12,7 +12,7 @@ A pedagogical finite-difference calculation of selected single-nucleon eigenstat
 
 The radius is `r_nuc = r0 * mass_number^(1/3)`, with `r0 = 1.25 fm`. The radial potential is `V(R) = -V0 / (1 + exp((R-r_nuc)/a))`, with `V0 = 50 MeV` and `a = 0.5 fm`. If called with no arguments, the function sets `mass_number = 20` and `level_number = 5`; the source has no separate defaults for a partially supplied argument list and no explicit input validation.
 
-The computational box spans `[-3*r_nuc, 3*r_nuc]` along each Cartesian axis, with 50 points per axis. The grid is constructed on the periodic grid used by `fdlap`; its last coordinate is one grid interval short of the upper box boundary. The kinetic operator is `L = premult * fdlap([50 50 50], box_sizes, 5)`, where `premult = 1e-6*1e30*hbar^2/(2*pmass*eV)`; the Hamiltonian is assembled as `H = diag(V(:)) - L`.
+The computational box spans `[-3*r_nuc, 3*r_nuc]` along each Cartesian axis, with 50 points per axis. The grid is constructed on the periodic grid used by `fdlap`; its last coordinate is one grid interval short of the upper box boundary. The kinetic operator is `L = premult * fdlap([50 50 50], box_sizes, 5)`, where `premult = 1e-6*1e30*hbar^2/(2*pmass*eV)`; the Hamiltonian is assembled as `H=spdiags(V(:),0,prod(box_npts),prod(box_npts))-L`.
 
 ## Calculation and reported output
 

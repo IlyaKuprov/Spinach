@@ -15,7 +15,7 @@ The calculation uses the full sphten-liouv basis, the NMR assumption, Redfield r
 
 The modeled sample is 0.015 m long and represented by 3000 points; spatial derivatives use `parameters.deriv={'period',7}`. A uniform flow of 1.0e-4 m/s and diffusion coefficient 8.0e-10 m^2/s are set in the source.
 
-The detected channel is 1H. The acquisition settings are 0.100 s acquisition time, 1.5e-6 s dwell, 128 points, 256 loops, a 0.52 T/m acquisition gradient, and a 3600 Hz offset. Spatial encoding uses 1000 pulse points, smfactor 0.1, Te=0.0015 s, Tau=0.0016 s, bandwidth 110000 Hz, gradient Ge=0.2535 T/m, and a smoothed chirp. The source calls `imaging` with `@spendosy`; it does not include measured data.
+The detected channel is 1H. The diffusion delay (`td`) is 100 ms. Each readout gradient lobe lasts 192 μs (128 × 1.5 μs). Acquisition uses a 1.5 μs dwell, 128 points, 256 loops, a 0.52 T/m acquisition gradient, and a 3600 Hz offset. Spatial encoding uses 1000 pulse points, smfactor 0.1, Te=0.0015 s, Tau=0.0016 s, bandwidth 110000 Hz, gradient Ge=0.2535 T/m, and a smoothed chirp. The source calls `imaging` with `@spendosy`; it does not include measured data.
 
 ## Signal processing and scope
 

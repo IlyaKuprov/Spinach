@@ -12,7 +12,7 @@ Call `fid=hmbc(spin_system,parameters,H,R,K)`. `parameters.sweep=[F1 F2]` contai
 
 ## Sequence and acquisition
 
-The initial state and detection operator are `Lz` and `L+` on F2. After a +90° F2 x-pulse, the sequence evolves for `delta_a=abs(1/(2*J))`, applies a +90° F1 x-pulse, then evolves for `parameters.delta_b`. The next F1 pulse is the difference of +90° and −90° branches, followed by explicit coherence selection of +1 on F1. During sampled F1 evolution, the sequence splits the evolution around a π F2 x-pulse; it then applies a +90° F1 x-pulse, evolves for `delta_a` again, and observes F2. The `delta_a` delays are in seconds for `J` in Hz; `delta_b` is also supplied in seconds. This records the source's selection and pulse operations without assigning a longer-range transfer mechanism beyond the code.
+The initial state and detection operator are `Lz` and `L+` on F2. After a +90° F2 x-pulse, the sequence evolves for `delta_a=abs(1/(2*J))`, applies a +90° F1 x-pulse, then evolves for `parameters.delta_b`. The next F1 pulse is the difference of +90° and −90° branches, followed by explicit coherence selection of +1 on F1. During sampled F1 evolution, the sequence splits the evolution around a π F2 x-pulse; F2 acquisition starts immediately after the final +90° F1 x-pulse. The single `delta_a` delay is in seconds for `J` in Hz; `delta_b` is also supplied in seconds. This records the source's selection and pulse operations without assigning a longer-range transfer mechanism beyond the code.
 
 ## Output
 

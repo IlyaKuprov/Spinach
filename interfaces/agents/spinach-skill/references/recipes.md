@@ -636,6 +636,8 @@ The Barros water example calls `imaging` with `@crazed_echo` for the four finite
 For phase-insensitive gate control, supply a nonempty cell vector of Hilbert-sized unitary matrices in `control.gate_targets` instead of state pairs. Use `rho_drift` for one target per drift or `rho_ens` for one per ensemble member. Rectangle slices and LBFGS or RBFGS are required. The terminal fidelity is the squared normalised trace overlap; `control.fidelity` need not be supplied. Phase and Cartesian wrappers return values and gradients, not gate Hessians.
 See `SORDOR/sordor_phase.m` for a phase-only example with an offset-specific target gate.
 
+For the 87Rb probe fit in `kernel_from_87rb`, use 50 samples per XiX half-block at 100 ns spacing. Count edges in samples: delaying the reference by even one sample at each reversal changes the causal FIR fit. The saved `kernel_87rb.mat` contains 40 complex taps with unit DC gain and the sampling interval in seconds.
+
 Use `rotor_rf` for sampled complex RF gains, with `dist_drift` to link each map to its physical drift.
 For heteronuclear rotor drifts, give `mas_drifts` ordered numerical frames. On a
 uniform grid the drift stack alone suffices; on a non-uniform grid request the
@@ -648,8 +650,6 @@ For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
 column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged
 forward trajectories, but not to ordinary waveform penalties. Do not combine drift weights with an `ens_weights` map.
-
-For the 87Rb probe fit in `kernel_from_87rb`, use 50 samples per XiX half-block at 100 ns spacing. Count edges in samples: delaying the reference by even one sample at each reversal changes the causal FIR fit. The saved `kernel_87rb.mat` contains 40 complex taps with unit DC gain and the sampling interval in seconds.
 
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 

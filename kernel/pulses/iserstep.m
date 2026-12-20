@@ -154,7 +154,7 @@ switch method
         LMA=L(t+0.5*dt,rho_mid);
         
         % Re-estimate midpoint state and generator
-        rho_mid=step(spin_system,LMA+1i*dt*(1/6)*comm(LL,LMA),rho_a,dt/2);
+        rho_mid=step(spin_system,LMA+1i*dt*(1/12)*comm(LL,LMA),rho_a,dt/2);
         LMB=L(t+0.5*dt,rho_mid);
         
         % Estimate right point state and generator

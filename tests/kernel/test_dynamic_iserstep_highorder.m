@@ -11,8 +11,8 @@
 % agreement of high-order Lie and RKMK branches against a refined DP8
 % reference on a compact Hilbert-space problem. Additional LG4A checks
 % cover constant and commuting fields, fourth-order convergence in a
-% rotating field, and a genuinely nonlinear density-matrix flow against
-% independently refined ODE references.
+% rotating field, and, for both LG4A and RKMK4, nonlinear density-matrix
+% convergence against independently refined ODE references.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -131,26 +131,34 @@ result=test_close(result,'LG4A independent nonlinear reference',ref_other(end,:)
 nonlinear_errors=zeros(size(grid_sizes));
 
 % Check full-interval nonlinear order and physical density invariants
-for n=1:numel(grid_sizes)
+methods={'LG4A','RKMK4'};
+for m=1:numel(methods)
 
-    % Evaluate state feedback at every native LG4A stage
-    time_step=1.5/grid_sizes(n);
-    rho_obs=rho;
-    for k=1:grid_sizes(n)
-        rho_obs=iserstep(spin_system,{nonlinear_fun,(k-1)*time_step,'LG4A'},rho_obs,time_step);
+    % Refine the time grid for each integrator
+    for n=1:numel(grid_sizes)
+
+        % Evaluate state feedback at every native stage
+        time_step=1.5/grid_sizes(n);
+        rho_obs=rho;
+        for k=1:grid_sizes(n)
+            rho_obs=iserstep(spin_system,{nonlinear_fun,(k-1)*time_step,methods{m}},rho_obs,time_step);
+        end
+        nonlinear_errors(n)=norm(rho_obs-rho_ref,'fro');
+        result=test_close(result,[methods{m} ' nonlinear trace ' num2str(grid_sizes(n))],...
+                          trace(rho_obs),trace(rho),1e-12,1e-12,...
+                          'the nonlinear flow must preserve density-matrix trace');
+        result=test_close(result,[methods{m} ' nonlinear spectrum ' num2str(grid_sizes(n))],...
+                          sort(eig(rho_obs)),sort(eig(rho)),1e-12,1e-12,...
+                          'unitary conjugation must preserve the density-matrix eigenvalues');
+
     end
-    nonlinear_errors(n)=norm(rho_obs-rho_ref,'fro');
-    result=test_close(result,['LG4A nonlinear trace ' num2str(grid_sizes(n))],...
-                      trace(rho_obs),trace(rho),1e-12,1e-12,...
-                      'the nonlinear flow must preserve density-matrix trace');
-    result=test_close(result,['LG4A nonlinear spectrum ' num2str(grid_sizes(n))],...
-                      sort(eig(rho_obs)),sort(eig(rho)),1e-12,1e-12,...
-                      'unitary conjugation must preserve the density-matrix eigenvalues');
+
+    % Estimate global order from successive halvings
+    nonlinear_orders=log2(nonlinear_errors(1:end-1)./nonlinear_errors(2:end));
+    result=test_close(result,[methods{m} ' nonlinear field order'],nonlinear_orders,4*ones(1,2),0.08,0,...
+                      'a genuinely state-dependent Hamiltonian must exhibit fourth-order global convergence');
 
 end
-nonlinear_orders=log2(nonlinear_errors(1:end-1)./nonlinear_errors(2:end));
-result=test_close(result,'LG4A nonlinear field order',nonlinear_orders,4*ones(1,2),0.08,0,...
-                  'a genuinely state-dependent Hamiltonian must exhibit fourth-order global convergence');
 
 end
 

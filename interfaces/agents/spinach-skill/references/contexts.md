@@ -438,6 +438,8 @@ Check the residual dephasing at the echo before interpreting the tensor.
 `rydmr_exp`), `experiments/microfluidics/simple_flow` (meshflow context),
 `experiments/rdc/`, and `experiments/pseudocon/`.
 
+For direct PCS fits with `ippcs` or `ilpcs`, use `s_chi(3,3)` for the uncertainty of the dependent diagonal element. Adding the other two variances alone misses their covariance. These local estimates require a full-column-rank residual Jacobian and positive residual degrees of freedom.
+
 ## Acquisition and processing conventions
 
 In the 2D examples below, `parameters.sweep`, `parameters.npoints`, and

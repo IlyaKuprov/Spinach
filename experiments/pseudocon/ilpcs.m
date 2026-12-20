@@ -120,15 +120,19 @@ if nargout>4
     sdr=sqrt(sum_res_sq(p)/(numel(expt_pcs)-n_mvars-8));
 
     % Get the standard deviations
-    sp=sqrt(diag((sdr^2)*inv(jac'*jac)))'; %#ok<MINV>
+    C=(sdr^2)*inv(jac'*jac); %#ok<MINV>
+    sp=sqrt(diag(C))';
+
+    % Propagate the covariance through the tracelessness constraint
+    s_zz=sqrt(C(4,4)+C(7,7)+2*C(4,7));
 
     % Get metal SD
     s_mxyz=sp(1:3); 
 
     % Get susceptibility SD
-    s_chi=[sp(4)          sp(5)          sp(6);
-           sp(5)          sp(7)          sp(8);
-           sp(6)          sp(8)  sqrt(sp(4)^2+sp(7)^2)];
+    s_chi=[sp(4) sp(5) sp(6);
+           sp(5) sp(7) sp(8);
+           sp(6) sp(8) s_zz];
        
     % Get multipole SD
     s_Ilm=multipack(ranks,[0 sp(9:end)]);

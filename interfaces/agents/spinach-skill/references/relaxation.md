@@ -111,11 +111,6 @@ requesting the unimplemented Zeeman diagonal policy.
 
 ## Redfield theory
 
-For textbook checks, supply the Zeeman frequency to `rlx_nqi` in rad/s
-and the electron–nucleus distance to `rlx_sbm` in Å. These arguments are
-converted to double precision internally; do not double integer frequencies
-or raise single-precision distances in metres to the sixth power upstream.
-
 ```matlab
 inter.relaxation={'redfield'};
 inter.tau_c={200e-12};
@@ -136,6 +131,11 @@ numerically, so the relaxation you get is whatever the anisotropic part of
 your Hamiltonian supports: dipolar terms need `inter.coordinates`, CSA needs
 `inter.zeeman.matrix` or `eigs`, quadrupolar relaxation needs the
 quadrupolar tensors. Isotropic shifts and scalar couplings give none.
+
+For textbook checks, supply the Zeeman frequency to `rlx_nqi` in rad/s
+and the electron–nucleus distance to `rlx_sbm` in Å. These arguments are
+converted to double precision internally; do not double integer frequencies
+or raise single-precision distances in metres to the sixth power upstream.
 
 Validity is checked rather than assumed: if `1/max(abs(diag(R)))` falls
 below any correlation time, the run stops with `T1,2>>tau_c validity

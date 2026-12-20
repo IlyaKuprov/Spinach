@@ -83,6 +83,8 @@ A dissipative noise estimate includes source and trace arithmetic even at zero e
 
 `sys.tols.cce_atol`, `sys.tols.cce_rtol` and `sys.tols.cce_mem` define the propagation/reduction budget; `create` fills omitted values (`sqrt(eps)`, `sqrt(eps)`, unlimited). Graph closure, state storage, retained generators, density propagation, and reduction buffers are memory consumers, not just the final answer.
 
+In `cce_evolution`, a single-precision state, active generator, or elapsed time sets the single-precision roundoff scale even when the trajectory is stored in double precision. A single-precision detector alone does not.
+
 Inspect numerical error, denominator conditioning, density validity, and sampling error separately. A converged cluster order does not prove bath-radius, coupling-cutoff, partition or sample-count convergence. For controlled comparisons, hold the bath realisation, physical spin ordering, transition phase, pulse schedule, and normalisation fixed; compare complete-bath raw responses with an independently constructed small-system calculation.
 
 `cce_analyse` fits only an explicitly declared observable, envelope, model, interval and weighting. `cce_spectrum` may be called explicitly, or requested through `parameters.spectrum` for post-processing the completed context correlation; no per-cluster Fourier transform is performed. Call `[answer,diagnostics]=cce_converge(spin_system,parameters,pulse_sequence,assumptions)` for independent native refinement ladders.

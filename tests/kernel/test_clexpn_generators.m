@@ -82,6 +82,16 @@ U=expm(-1i*(H+control)*time);
 result=test_close(result,'Finite coherent pulse',actual,U*rho*U',2e-12,2e-13,...
                   'Finite pulses add their angular-frequency control Hamiltonian.');
 
+% Check the precision before detection and trajectory storage
+d=cluster.cce.dimension;
+initial=zeros(d);
+initial(1,1)=1;
+[~,estimate]=cce_evolution(cluster,eye(d),single(full(coil)),initial,1,1,'observable');
+[~,mixed]=cce_evolution(cluster,eye(d),[],single(initial),1,1,'trajectory');
+result=test_true(result,'State roundoff precision',...
+                 mixed(1)==0&&mixed(2)==48*d^3*eps('single')&&estimate(2)==48*d^3*eps,...
+                 'Single states but not single detectors set the propagation precision.');
+
 % Compare column-major Liouville propagation and stock evolution explicitly
 liouv=cluster;
 liouv.bas.formalism='zeeman-liouv';

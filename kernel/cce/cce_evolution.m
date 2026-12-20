@@ -96,22 +96,32 @@ end
 
 % Estimate state roundoff using the CCE segment arithmetic models
 if nargout>1
+
+    % Select the frequency and operation count for this representation
     elapsed=abs(timestep)*steps(:);
     if projected&&isempty(L{3})
         frequency=norm(L{1},1)+norm(L{2},1);
-        roundoff=16*d^3*eps;
+        roundoff=16*d^3;
     elseif hilbert
         frequency=2*norm(L,1);
-        roundoff=16*d^3*eps;
+        roundoff=16*d^3;
     else
         if projected
             frequency=norm(generator,1);
         else
             frequency=norm(L,1);
         end
-        roundoff=64*d^2*eps;
+        roundoff=64*d^2;
+    end
+
+    % Match the arithmetic before detection or output storage
+    if isa(frequency,'single')||isa(elapsed,'single')||isa(rho,'single')
+        roundoff=roundoff*eps('single');
+    else
+        roundoff=roundoff*eps;
     end
     state_error=roundoff*norm(rho,'fro')*((elapsed>0)+elapsed*frequency);
+
 end
 
 % Propagate each requested state without compounding previous time samples

@@ -47,7 +47,7 @@ grumble(parameters,H,R,K);
 ovt_frq=-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi);
 
 % Convert sweep to absolute frequencies
-parameters.sweep=ovt_frq-parameters.sweep;
+parameters.sweep=double(ovt_frq)-double(parameters.sweep);
 
 % Call slowpass
 spectrum=slowpass(spin_system,parameters,H,R,K);

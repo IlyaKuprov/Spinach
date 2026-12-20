@@ -8,7 +8,7 @@ This function acquires an overtone signal in the frequency domain. Its input `sp
 
 `spectrum=overtone_a(spin_system,parameters,H,R,K)` requires `spins`, `sweep`, `npoints`, `rho0`, and `coil`, together with the context-supplied matrices `H`, `R`, and `K`. `sweep` is a two-element frequency interval in Hz around the overtone frequency, and `npoints` is the requested positive integer sample count.
 
-The source computes `ovt_frq=-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi)`, replaces the sweep with `ovt_frq-parameters.sweep`, then calls `slowpass`. Thus the frequency remapping is explicit in the code; the mapped endpoints are passed to the acquisition routine without additional pulse or tensor construction in this function.
+Each offset is subtracted from the overtone frequency `-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi)` in Hz. The subtraction uses double precision so integer saturation or single-precision rounding at the carrier does not erase the sweep. The mapped endpoints go to `slowpass` in their original order, without additional pulse or tensor construction.
 
 ## Output and limits
 

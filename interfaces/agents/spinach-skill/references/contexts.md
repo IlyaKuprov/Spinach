@@ -395,7 +395,9 @@ variants are sensitivity-improved.
 **Solids** (`experiments/nmr_solids/`) - `cn2d_dq`, `cn2d_sq`, `dante`,
 `fslghetcor`, `mqmas`, `pdsd`, `redor`, `wise`. Overtone and NQR variants are
 in `experiments/overtone/` (`overtone_a`, `overtone_cp`, `overtone_dante`,
-`overtone_pa`) and `experiments/nqr/nqr_pa.m`.
+`overtone_pa`) and `experiments/nqr/nqr_pa.m`. Give `overtone_a` two offsets
+in Hz, not absolute frequencies. It subtracts each offset from the overtone
+frequency in double precision, so increasing offsets scan down in frequency.
 
 **EPR dipolar** (`experiments/esr_dipolar/`) - `deer_3p_hard_deer`,
 `deer_3p_hard_echo`, `deer_3p_soft_deer`, `deer_3p_soft_hole`,

@@ -235,7 +235,8 @@ coordinates, `create` computes the paramagnetic shielding tensor with `xyz2pms`
 and adds it, in ppm, to that nucleus's Zeeman tensor; electrons are unaffected.
 Quantum chemistry quotes susceptibility in cgs-ppm (cm³/mol), so convert with
 `cgsppm2ang` first. `chi=g2chi(g,T,S)` is the high-temperature Curie estimate
-from a g-tensor, `T` in kelvin.
+from a g-tensor, `T` in kelvin. The electron spin `S` may be supplied in
+single precision; `g2chi` converts it to double before evaluating the Curie numerator.
 
 ## Giant spin (ligand field) terms
 

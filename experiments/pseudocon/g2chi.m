@@ -30,7 +30,8 @@ mu_b=9.274009994e-24;
 mu_0=4*pi*1e-7;
 k_b=1.38064852e-23;
 
-% Curie law prefactor
+% Prevent underflow of the Curie numerator in single precision
+S=double(S);
 prefactor=S*(S+1)*mu_0*(mu_b^2)/(3*k_b*T);
 
 % Get susceptibility tensor

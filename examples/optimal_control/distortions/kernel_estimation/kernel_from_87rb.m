@@ -91,11 +91,13 @@ cplx_bruk=cplx_bruk/max(abs(cplx_bruk));
 real_bruk=resample(real(cplx_bruk),round(1/dt_kernel),round(1/dt));
 imag_bruk=resample(imag(cplx_bruk),round(1/dt_kernel),round(1/dt));
 cplx_bruk=real_bruk+1i*imag_bruk;
-time_grid=dt_kernel*(0:(numel(cplx_bruk)-1))';
 
-% Ideal XiX waveform, silent after the last block
-xix_ideal=(-1).^floor(time_grid/(0.5*t_block));
-xix_ideal(time_grid>=n_blocks*t_block)=0;
+% Count samples from the onset to keep XiX edges on the grid
+sample=(0:(numel(cplx_bruk)-1))';
+half_block=round(0.5*t_block/dt_kernel);
+xix_ideal=(-1).^floor(sample/half_block);
+xix_ideal(sample>=2*n_blocks*half_block)=0;
+time_grid=dt_kernel*sample;
 
 % Plot the heterodyned signal and the ideal waveform
 subplot(2,2,2); plot(time_grid*1e6,xix_ideal); hold on;

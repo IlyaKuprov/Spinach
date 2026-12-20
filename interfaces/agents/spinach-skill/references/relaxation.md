@@ -139,6 +139,12 @@ numerical one; move to `lindblad`, to `gridfree` with the stochastic
 Liouville equation, or to measured rates under `t1_t2`. Evaluation is
 parallel by default; `'asyredf'` in `sys.disable` forces the serial path.
 
+For a pure rank-two CSA rate at the bare Zeeman frequency, use
+`r1csa2tauc(R1,del_sq,B0,isotope)` with the second output of
+`blinv(1e-6*Z_ppm)`. Below the peak rate `del_sq*abs(B0*spin(isotope))/15`,
+the two times lie on opposite sides of the peak; one rate cannot select
+the physical branch.
+
 ## User-supplied rates
 
 Prefer measured rates whenever they exist: Redfield theory reproduces only

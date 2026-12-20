@@ -19,9 +19,9 @@ All four arguments are required; there are no defaults.
 
 ## Calculation and output
 
-The code sets omega = -B0*spin(isotope), evaluates the plus-square-root quadratic candidate first in tauc(2) to reduce cancellation, then sets tauc(1) = 1/(omega^2*tauc(2)). The returned two-element row vector is therefore [tauc(1), tauc(2)]: the reciprocal-derived candidate is component 1 and the plus-branch candidate is component 2. The candidates are in ascending order and coincide at the maximum rate `del_sq*abs(omega)/15`. The source documents tauc in seconds.
+For `omega=abs(B0*spin(isotope))`, the maximum rate is `peak=del_sq*omega/15`. Writing the discriminant as `(peak-R1)*(peak+R1)` avoids forming the fourth power of the frequency, which overflows in single precision for protons at 20 T.
 
-The discriminant is del_sq^2*omega^4 - 225*omega^2*R1^2. The source raises its “no real solutions” error only when both computed components are non-real; it does not require both candidates individually to be real before returning.
+The plus branch gives the larger root without cancellation. The smaller follows from the root product `1/omega^2`. The two times are returned in seconds as an ascending row vector and coincide at the maximum rate. The source raises its “no real solutions” error only when both computed components are non-real; it does not require both candidates individually to be real before returning.
 
 ## Source
 

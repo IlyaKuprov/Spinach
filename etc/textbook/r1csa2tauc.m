@@ -33,11 +33,12 @@ function tauc=r1csa2tauc(R1,del_sq,B0,isotope)
 % Check consistency
 grumble(R1,del_sq,B0,isotope);
 
-% Get the Zeeman frequency
-omega=-B0*spin(isotope);
+% Express the quadratic in terms of the peak rate to avoid omega^4
+omega=abs(B0*spin(isotope));
+peak=del_sq*omega/15;
 
 % Solve the quadratic equation, larger root first to avoid cancellation
-tauc(2)=(del_sq*omega^2+sqrt(del_sq^2*omega^4-225*omega^2*R1^2))/(15*omega^2*R1);
+tauc(2)=(peak+sqrt((peak-R1)*(peak+R1)))/(omega*R1);
 tauc(1)=1/(omega^2*tauc(2));
 
 % Check for imaginary components

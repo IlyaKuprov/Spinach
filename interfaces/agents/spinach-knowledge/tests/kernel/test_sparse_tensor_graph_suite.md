@@ -1,7 +1,5 @@
 # tests/kernel/test_sparse_tensor_graph_suite.m
 
-The axial and oblique distance-five cases distinguish a strict spherical cutoff from a coordinate-wise boundary check.
-
 **Source:** https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_sparse_tensor_graph_suite.m
 
 ## Purpose

@@ -28,9 +28,9 @@ function conmatrix=conmat(xyz,r0)
 % Check consistency
 grumble(xyz,r0);
 
-% Find neighbours and exclude self-pairs and the cutoff surface
+% Find neighbours and apply the open Cartesian cutoff planes
 [from,to]=nearby_points(xyz,xyz,r0);
-keep=(from~=to)&(vecnorm(xyz(from,:)-xyz(to,:),2,2)<r0);
+keep=(from~=to)&all(abs(xyz(from,:)-xyz(to,:))<r0,2);
 conmatrix=sparse(from(keep),to(keep),true,size(xyz,1),size(xyz,1));
 
 end

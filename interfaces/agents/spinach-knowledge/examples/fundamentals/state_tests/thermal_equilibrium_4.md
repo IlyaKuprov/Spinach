@@ -15,7 +15,7 @@ Relaxation is configured as `damp`, with temperature parameter `40`, damping rat
 
 ## Procedure and check
 
-For each formalism the example builds `rho_eq` and the relaxation superoperator `R`. It constructs the lab-frame left-action Hamiltonian for the Dibari–Levitt call to `thermalize`, then also obtains an IME-thermalised superoperator. After each method, it checks `norm(Rt*rho_eq,2)` against `1e-9` and raises an error for a non-finite norm or one above that threshold.
+For each formalism the example builds `rho_eq` and the relaxation superoperator `R`. It constructs the lab-frame left-action Hamiltonian for the Dibari–Levitt call to `thermalize`, then also obtains an IME-thermalised superoperator. After each method, it checks `norm(Rt*rho_eq,2)` against `1e-9` and raises an error above that threshold.
 
 ## Output and limits
 

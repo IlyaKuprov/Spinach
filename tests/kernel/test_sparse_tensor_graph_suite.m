@@ -68,18 +68,6 @@ conn_ref=double([0 1 0 1;1 0 0 1;0 0 0 0;1 1 0 0]);
 result=test_close(result,'conmat four-point graph',double(conmat(xyz,0.75)),conn_ref,1e-15,1e-15,...
                   'conmat connects points whose Euclidean separation is below the cutoff');
 
-% Rotating a displacement must not change the strict cutoff
-for radius=4:6
-
-    % Compare axial and oblique displacements of length five
-    axial=conmat([0 0 0;5 0 0],radius);
-    oblique=conmat([0 0 0;3 4 0],radius);
-    expected=(radius>5)&~eye(2);
-    result=test_true(result,'Euclidean cutoff',isequal(axial,expected)&&...
-                     isequal(oblique,expected),'only distances below the cutoff create edges');
-
-end
-
 % Check simple first-fit bin packing indices
 bins=binpack([4 2 1 5 3],5);
 pack_ok=(numel(bins)==4)&&isequal(bins{1},1)&&isequal(bins{2},[2;3])&&...

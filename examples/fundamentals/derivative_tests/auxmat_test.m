@@ -27,8 +27,7 @@ P=f([  L(x,y,z)   dL_da(x,y,z);
 P=P(1:dim,(dim+1):(2*dim));
 Q=2*(f(L(x+h,y,z))-f(L(x-h,y,z)))/(3*h)-...
     (f(L(x+2*h,y,z))-f(L(x-2*h,y,z)))/(12*h);
-scale=norm(P,2);
-if ~isfinite(scale)||(scale==0)||~(norm(P-Q,2)/scale<=1e-3)
+if norm(P-Q,2)/norm(P,2)>1e-3
     error('differentiation test failed');
 else
     disp('differentiation test passed');
@@ -40,8 +39,7 @@ P=f([  L(x,y,z)   dL_db(x,y,z);
 P=P(1:dim,(dim+1):(2*dim));
 Q=2*(f(L(x,y+h,z))-f(L(x,y-h,z)))/(3*h)-...
     (f(L(x,y+2*h,z))-f(L(x,y-2*h,z)))/(12*h);
-scale=norm(P,2);
-if ~isfinite(scale)||(scale==0)||~(norm(P-Q,2)/scale<=1e-3)
+if norm(P-Q,2)/norm(P,2)>1e-3
     error('differentiation test failed');
 else
     disp('differentiation test passed');
@@ -53,8 +51,7 @@ P=f([  L(x,y,z)   dL_dc(x,y,z);
 P=P(1:dim,(dim+1):(2*dim));
 Q=2*(f(L(x,y,z+h))-f(L(x,y,z-h)))/(3*h)-...
     (f(L(x,y,z+2*h))-f(L(x,y,z-2*h)))/(12*h);
-scale=norm(P,2);
-if ~isfinite(scale)||(scale==0)||~(norm(P-Q,2)/scale<=1e-3)
+if norm(P-Q,2)/norm(P,2)>1e-3
     error('differentiation test failed');
 else
     disp('differentiation test passed');

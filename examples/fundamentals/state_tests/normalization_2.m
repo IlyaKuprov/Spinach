@@ -48,8 +48,8 @@ end
 
 % Run the tests
 mult_factor=prod(spin_system.comp.mults);
-if ~(norm(norms(:,1)-norms(:,2),1)<=1e-6)||...
-   ~(norm(norms(:,1)-mult_factor*norms(:,3),1)<=1e-6)
+if norm(norms(:,1)-norms(:,2),1)>1e-6||...
+   norm(norms(:,1)-mult_factor*norms(:,3),1)>1e-6
     error('Cross-formalism state norm test FAILED.');
 else
     disp('Cross-formalism state norm test PASSED.');

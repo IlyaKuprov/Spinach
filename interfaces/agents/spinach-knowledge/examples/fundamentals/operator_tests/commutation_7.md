@@ -12,7 +12,7 @@ The question is whether the coefficients returned by the expansion helpers repro
 
 ## Callable context and model
 
-Call the zero-input MATLAB function `commutation_7()` from a Spinach checkout with the project functions on the MATLAB path. It has no input or returned output; it prints a success message for each group and raises an error when a residual is non-finite or exceeds its threshold, or the relative comparison lacks a finite positive reference norm. The test uses a spin multiplicity of 5 and a bosonic truncation of 6 levels. Its matrix examples are complex random matrices of dimensions 7 and 6, respectively.
+Call the zero-input MATLAB function `commutation_7()` from a Spinach checkout with the project functions on the MATLAB path. It has no input or returned output; it prints a success message for each group and raises an error when a stated comparison exceeds its threshold. The test uses a spin multiplicity of 5 and a bosonic truncation of 6 levels. Its matrix examples are complex random matrices of dimensions 7 and 6, respectively.
 
 ## Checks encoded in the source
 

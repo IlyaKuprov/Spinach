@@ -15,4 +15,4 @@ The comparison crosses `sphten-liouv` and `zeeman-liouv` with the `dibari` and `
 
 ## Comparison and output
 
-Four relative norm differences compare the trajectories between formalisms for each method and between the two methods for each formalism. Each trajectory and each pairwise sum must have a finite, positive norm. The norm of each difference divided by the norm of the corresponding sum must be finite and at most `1e-3`; four absent recovery signals cannot establish agreement. Its output is this numerical cross-check, not a plotted spectrum. The source contains a success message, but no successful execution is claimed here.
+Four relative norm differences compare the trajectories between formalisms for each method and between the two methods for each formalism. The test's threshold is `1e-3`; exceeding it raises an error. Its output is this numerical cross-check, not a plotted spectrum. The source contains a success message, but no successful execution is claimed here.

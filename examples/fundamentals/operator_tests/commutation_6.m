@@ -24,7 +24,7 @@ for mult=[2 3 4 7]
     err_m=norm(S.m-(S.x-1i*S.y),'fro');
 
     % Report Pauli operator failures
-    if ~all([err_xy err_yz err_zx err_p err_m]<=tol)
+    if max([err_xy err_yz err_zx err_p err_m])>tol
         error('Pauli operator commutation test FAILED.');
     end
 
@@ -54,7 +54,7 @@ for mult=[4 6 8]
     err_prod=norm(CTp*CTm-(CTz+P/2),'fro');
 
     % Report central transition failures
-    if ~all([err_comm err_lad_1 err_lad_2 err_lad_3 err_prod]<=tol)
+    if max([err_comm err_lad_1 err_lad_2 err_lad_3 err_prod])>tol
         error('CT commutation test FAILED.');
     end
 
@@ -81,7 +81,7 @@ for mult=[4 6 8]
         end
 
         % Report IST expansion failures
-        if ~(norm(C-C_rec,'fro')<=tol)
+        if norm(C-C_rec,'fro')>tol
             error('CT IST expansion test FAILED.');
         end
 

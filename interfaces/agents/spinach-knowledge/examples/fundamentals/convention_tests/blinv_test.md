@@ -22,4 +22,4 @@ is compared with `(2/3)*X_AB`. These explicit index/sign patterns are the conven
 
 ## Pass criterion and scope
 
-The two self residuals are tested together, then the cross residual is tested separately; each test fails if its absolute residual is non-finite or greater than `10*eps`, otherwise it prints the corresponding passed message. There are no inputs or returned values, and the random-number generator is not seeded. Since the matrices are sampled by unconstrained `rand(3,3)`, this example checks these algebraic identities on random matrices; it does not separately impose or test symmetry, tracelessness, or any physical tensor constraints.
+The two self residuals are tested together, then the cross residual is tested separately; each test fails if its absolute residual is greater than `10*eps`, otherwise it prints the corresponding passed message. There are no inputs or returned values, and the random-number generator is not seeded. Since the matrices are sampled by unconstrained `rand(3,3)`, this example checks these algebraic identities on random matrices; it does not separately impose or test symmetry, tracelessness, or any physical tensor constraints.

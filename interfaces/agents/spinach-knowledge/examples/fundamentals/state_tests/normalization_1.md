@@ -14,6 +14,6 @@ For each species and formalism, the script computes the three pairwise differenc
 
 ## Check and output
 
-The check fails if any absolute norm difference is non-finite or exceeds 1e-6; otherwise it prints Internal norm consistency test PASSED. A failure raises Internal norm consistency test FAILED. The script reports only the pass/fail message, not the individual norms or residuals.
+The check fails if any absolute norm difference exceeds 1e-6; otherwise it prints Internal norm consistency test PASSED. A failure raises Internal norm consistency test FAILED. The script reports only the pass/fail message, not the individual norms or residuals.
 
 This is a small representation-consistency check for Cartesian state construction in the specified two-spin system. It does not test time evolution, other isotope combinations, reduced basis approximations, or physical observables.

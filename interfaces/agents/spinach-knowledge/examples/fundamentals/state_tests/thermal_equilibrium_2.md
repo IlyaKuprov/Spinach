@@ -16,4 +16,4 @@ With approximation `none`, it calculates `equilibrium(spin_system)` in each form
 
 ## Check, output, and limits
 
-The source evaluates the matrix 2-norms of the Hilbert-vs-Zeeman-Liouville and Zeeman-Liouville-vs-projected-spherical-tensor differences. Either norm being non-finite or above `1e-8` raises `Cross-formalism thermal equilibrium test FAILED.`; otherwise the function prints the corresponding PASSED message. This is one finite-temperature state-space comparison, not a quadrature test, and it does not provide independent level-population values or establish agreement beyond this specified system and the source's stated coupling caveat.
+The source evaluates the matrix 2-norms of the Hilbert-vs-Zeeman-Liouville and Zeeman-Liouville-vs-projected-spherical-tensor differences. Either norm above `1e-8` raises `Cross-formalism thermal equilibrium test FAILED.`; otherwise the function prints the corresponding PASSED message. This is one finite-temperature state-space comparison, not a quadrature test, and it does not provide independent level-population values or establish agreement beyond this specified system and the source's stated coupling caveat.

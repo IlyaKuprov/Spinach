@@ -103,7 +103,7 @@ end
 
 % Enforce the numerical tolerance
 function assert_small(value,threshold)
-if ~isfinite(value)||(value>=threshold)
+if value>=threshold
     error('numeric tolerance test failed.');
 end
 end

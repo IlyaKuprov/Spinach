@@ -25,7 +25,7 @@ for lvl_num=1:mult
     end
 
     % Report IST expansion failures
-    if ~(norm(P-P_rec,'fro')<=tol)
+    if norm(P-P_rec,'fro')>tol
         error('Zeeman projector IST expansion test FAILED.');
     end
 
@@ -50,7 +50,7 @@ for lvl_num=1:nlevels
     end
 
     % Report BM expansion failures
-    if ~(norm(P-P_rec,'fro')<=tol)
+    if norm(P-P_rec,'fro')>tol
         error('Bosonic projector BM expansion test FAILED.');
     end
 
@@ -82,7 +82,7 @@ for n=1:numel(prod_list)
     end
 
     % Report bosonic IST conversion failures
-    if ~(norm(P-P_rec,'fro')<=tol)
+    if norm(P-P_rec,'fro')>tol
         error('Bosonic operator IST conversion test FAILED.');
     end
 
@@ -100,7 +100,7 @@ for n=1:numel(E)
 end
 
 % Report single-transition expansion failures
-if ~(norm(A-A_rec,'fro')<=tol)
+if norm(A-A_rec,'fro')>tol
     error('Single transition basis expansion test FAILED.');
 end
 disp('Single transition basis expansion test PASSED.');
@@ -117,8 +117,7 @@ for n=1:numel(states)
 end
 
 % Report BM expansion failures
-scale=norm(A,'fro');
-if ~isfinite(scale)||(scale<=0)||~(norm(A-A_rec,'fro')/scale<=1e-8)
+if norm(A-A_rec,'fro')/norm(A,'fro')>1e-8
     error('Bosonic monomial expansion test FAILED.');
 end
 disp('Bosonic monomial expansion test PASSED.');

@@ -26,7 +26,7 @@ For each parameter, the auxiliary block `P` is obtained from the block matrix ex
 
 `Q = 2*(f(t+h)-f(t-h))/(3*h) - (f(t+2*h)-f(t-2*h))/(12*h)`,
 
-with the other two parameters held fixed. The test raises `differentiation test failed` unless the scale `norm(P,2)` is positive and finite and `norm(P-Q,2)/norm(P,2)<=1e-3`; otherwise it prints that parameter's pass message. The comparison is repeated separately for all three parameters.
+with the other two parameters held fixed. The test raises `differentiation test failed` when `norm(P-Q,2)/norm(P,2)>1e-3`; otherwise it prints that parameter's pass message. The comparison is repeated separately for all three parameters.
 
 ## Scope
 

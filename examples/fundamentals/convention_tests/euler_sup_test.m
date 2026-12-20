@@ -6,7 +6,7 @@ function euler_sup_test()
 
 % Identity composition test
 ang=euler_sup([0 0 0],[0 0 0]);
-if ~(norm(euler2dcm(ang)-eye(3),1)<=1e-12)
+if norm(euler2dcm(ang)-eye(3),1)>1e-12
     error('identity composition test failed.');
 end
 
@@ -24,7 +24,7 @@ for n=1:2000
     dcm_ref=euler2dcm(ang_two)*euler2dcm(ang_one);
 
     % Compare the two composite matrices
-    if ~(norm(euler2dcm(ang_cmp)-dcm_ref,1)<=1e-3)
+    if norm(euler2dcm(ang_cmp)-dcm_ref,1)>1e-3
         error('random stress test failed.');
     end
 
@@ -44,7 +44,7 @@ for n=1:500
     dcm_ref=euler2dcm(ang_two)*euler2dcm(ang_one);
 
     % Compare the two composite matrices
-    if ~(norm(euler2dcm(ang_cmp)-dcm_ref,1)<=1e-3)
+    if norm(euler2dcm(ang_cmp)-dcm_ref,1)>1e-3
         error('singular beta~0 stress test failed.');
     end
 
@@ -64,7 +64,7 @@ for n=1:500
     dcm_ref=euler2dcm(ang_two)*euler2dcm(ang_one);
 
     % Compare the two composite matrices
-    if ~(norm(euler2dcm(ang_cmp)-dcm_ref,1)<=1e-3)
+    if norm(euler2dcm(ang_cmp)-dcm_ref,1)>1e-3
         error('singular beta~pi stress test failed.');
     end
 
@@ -87,7 +87,7 @@ for n=1:500
     dcm_ref=euler2dcm(ang_two)*euler2dcm(ang_one);
 
     % Compare the two composite matrices
-    if ~(norm(euler2dcm(ang_cmp)-dcm_ref,1)<=1e-3)
+    if norm(euler2dcm(ang_cmp)-dcm_ref,1)>1e-3
         error('mrsimulator singular branch test failed.');
     end
 

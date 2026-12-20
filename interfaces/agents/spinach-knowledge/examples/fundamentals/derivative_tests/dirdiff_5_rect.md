@@ -16,7 +16,7 @@ For each modulation, the script obtains one Hessian with `control.method='newton
 
 ## Comparison and observable
 
-For each pair, the Hessian arrays are flattened and their one-norm difference is compared with the one-norm of the Newton Hessian. A zero or non-finite Newton norm or a non-finite discrepancy fails the test. For finite values with a positive scale, the script raises an error when `norm(H_newton(:)-H_goodwin(:),1) > 1e-6*norm(H_newton(:),1)`. Otherwise it prints a formalism-specific consistency message. This comparison is performed once for the phase Hessians and once for the Cartesian Hessians.
+For each pair, the Hessian arrays are flattened and their one-norm difference is compared with the one-norm of the Newton Hessian. The script raises an error when `norm(H_newton(:)-H_goodwin(:),1) > 1e-6*norm(H_newton(:),1)`. Otherwise it prints a formalism-specific consistency message. This comparison is performed once for the phase Hessians and once for the Cartesian Hessians.
 
 ## Scope
 

@@ -14,6 +14,6 @@ For every ordered pair among the four spins (12 pairs), the test constructs the 
 
 ## Check and output
 
-Both identities use the L1 norm of the residual and fail when it is non-finite or exceeds 1e-6. A failure raises a formalism-specific state construction test FAILED error. If all checks finish for a formalism, the script prints a formalism-specific state construction test PASSED message.
+Both identities use the L1 norm of the residual and fail when it exceeds 1e-6. A failure raises a formalism-specific state construction test FAILED error. If all checks finish for a formalism, the script prints a formalism-specific state construction test PASSED message.
 
 These are finite-dimensional state-construction checks for a four-proton system with zero Zeeman terms. They do not test spin dynamics, nonzero Zeeman interactions, other spin species, or whether the same identities hold under a truncated basis; all three checks explicitly use approximation='none'.

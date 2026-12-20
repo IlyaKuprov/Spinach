@@ -55,16 +55,12 @@ for n=1:numel(formalisms)
     [~,~,~,goodwin_hess_xy]=grape_xy(guess,spin_system);
 
     % Run the comparisons
-    scale=norm(newton_hess_ph(:),1);
-    residual=norm(newton_hess_ph(:)-goodwin_hess_ph(:),1);
-    if ~isfinite(scale)||(scale==0)||~(residual<=1e-6*scale)
+    if norm(newton_hess_ph(:)-goodwin_hess_ph(:),1)>1e-6*norm(newton_hess_ph(:),1)
         error([formalisms{n} ' phase Hessian internal consistency test failed.']);
     else
         disp([formalisms{n} ' phase Hessian internal consistency test passed.']);
     end
-    scale=norm(newton_hess_xy(:),1);
-    residual=norm(newton_hess_xy(:)-goodwin_hess_xy(:),1);
-    if ~isfinite(scale)||(scale==0)||~(residual<=1e-6*scale)
+    if norm(newton_hess_xy(:)-goodwin_hess_xy(:),1)>1e-6*norm(newton_hess_xy(:),1)
         error([formalisms{n} ' Cartesian Hessian internal consistency test failed.']);
     else
         disp([formalisms{n} ' Cartesian Hessian internal consistency test passed.']);

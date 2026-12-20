@@ -14,7 +14,7 @@ The source sets `sys.magnet=14.1`, isotopes `14N` and `235U`, and both scalar Ze
 
 ## Representation comparison
 
-The source builds that state in `zeeman-hilb`, `zeeman-liouv`, and `sphten-liouv`. The Zeeman-Liouville vector is reshaped to a 24-by-24 matrix. The spherical-tensor vector is first multiplied by `sphten2zeeman(spin_system)`, then reshaped to the same dimensions. The three Hilbert-space matrices are compared pairwise using the matrix 1-norm; any non-finite difference or one greater than `1e-6` triggers the failure branch.
+The source builds that state in `zeeman-hilb`, `zeeman-liouv`, and `sphten-liouv`. The Zeeman-Liouville vector is reshaped to a 24-by-24 matrix. The spherical-tensor vector is first multiplied by `sphten2zeeman(spin_system)`, then reshaped to the same dimensions. The three Hilbert-space matrices are compared pairwise using the matrix 1-norm; any difference greater than `1e-6` triggers the failure branch.
 
 ## Output and scope
 

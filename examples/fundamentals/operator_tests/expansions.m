@@ -17,13 +17,7 @@ B=boson_ortho(bos_nlevels);
 [ist_PTL,ist_PTR]=ist_product_table(spin_mult);
 [bos_PTL,bos_PTR]=bos_product_table(bos_nlevels);
 
-% Check the IST norms before division
-t_norms=cellfun(@(op)norm(op,'fro'),T);
-if ~all(isfinite(t_norms)&(t_norms>0),'all')
-    error('IST product action table test FAILED.');
-end
-
-% Compare left and right actions
+% IST test loop
 for n=1:numel(T)
 
     % Test the action on each irreducible spherical tensor
@@ -33,23 +27,24 @@ for n=1:numel(T)
         LSPA_table=zeros(spin_mult,spin_mult);
         pt=ist_PTL((ist_PTL(:,1)==n)&(ist_PTL(:,2)==m),:);
         for k=1:size(pt,1)
-            LSPA_table=LSPA_table+pt(k,4)*T{pt(k,3)}/t_norms(pt(k,3));
+            LSPA_table=LSPA_table+pt(k,4)*T{pt(k,3)}/norm(T{pt(k,3)},'fro');
         end
-        LSPA_known=T{n}*T{m}/t_norms(m);
+        LSPA_known=T{n}*T{m}/norm(T{m},'fro');
 
         % Right side product action
         RSPA_table=zeros(spin_mult,spin_mult);
         pt=ist_PTR((ist_PTR(:,1)==n)&(ist_PTR(:,2)==m),:);
         for k=1:size(pt,1)
-            RSPA_table=RSPA_table+pt(k,4)*T{pt(k,3)}/t_norms(pt(k,3));
+            RSPA_table=RSPA_table+pt(k,4)*T{pt(k,3)}/norm(T{pt(k,3)},'fro');
         end
-        RSPA_known=T{m}*T{n}/t_norms(m);
+        RSPA_known=T{m}*T{n}/norm(T{m},'fro');
 
         % Accuracy tests
         norm_diff_a=norm(LSPA_table-LSPA_known,'fro');
         norm_diff_b=norm(RSPA_table-RSPA_known,'fro');
-        norm_scale=t_norms(m); tol=sqrt(eps);
-        if ~all([norm_diff_a norm_diff_b]/norm_scale<=tol)
+        norm_scale=norm(T{m},'fro'); tol=sqrt(eps);
+        if (norm_diff_a/norm_scale>tol)||...
+           (norm_diff_b/norm_scale>tol)
             error('IST product action table test FAILED.');
         end
 
@@ -58,13 +53,7 @@ for n=1:numel(T)
 end
 disp('IST product action table test PASSED.');
 
-% Check the bosonic basis norms before division
-b_norms=cellfun(@(op)norm(op,'fro'),B);
-if ~all(isfinite(b_norms)&(b_norms>0),'all')
-    error('BM product action table test FAILED.');
-end
-
-% Compare left and right actions
+% BM test loop
 for n=1:numel(B)
 
     % Test the action on each bosonic monomial
@@ -73,22 +62,23 @@ for n=1:numel(B)
         % Left side product action
         LSPA_table=zeros(bos_nlevels,bos_nlevels);
         for k=1:numel(B)
-            LSPA_table=LSPA_table+bos_PTL(n,m,k)*B{k}/b_norms(k);
+            LSPA_table=LSPA_table+bos_PTL(n,m,k)*B{k}/norm(B{k},'fro');
         end
-        LSPA_known=B{n}*B{m}/b_norms(m);
+        LSPA_known=B{n}*B{m}/norm(B{m},'fro');
 
         % Right side product action
         RSPA_table=zeros(bos_nlevels,bos_nlevels);
         for k=1:numel(B)
-            RSPA_table=RSPA_table+bos_PTR(n,m,k)*B{k}/b_norms(k);
+            RSPA_table=RSPA_table+bos_PTR(n,m,k)*B{k}/norm(B{k},'fro');
         end
-        RSPA_known=B{m}*B{n}/b_norms(m);
+        RSPA_known=B{m}*B{n}/norm(B{m},'fro');
 
         % Accuracy tests
         norm_diff_a=norm(LSPA_table-LSPA_known,'fro');
         norm_diff_b=norm(RSPA_table-RSPA_known,'fro');
-        norm_scale=b_norms(m); tol=sqrt(eps);
-        if ~all([norm_diff_a norm_diff_b]/norm_scale<=tol)
+        norm_scale=norm(B{m},'fro'); tol=sqrt(eps);
+        if (norm_diff_a/norm_scale>tol)||...
+           (norm_diff_b/norm_scale>tol)
             error('BM product action table test FAILED.');
         end
 

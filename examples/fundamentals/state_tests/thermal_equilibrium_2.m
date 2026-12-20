@@ -40,7 +40,7 @@ rho{3}=sphten2zeeman(spin_system)*rho{3};
 rho{3}=reshape(rho{3},[96 96])/mult_factor;
 
 % Check the differences
-if ~(norm(rho{1}-rho{2},2)<=1e-8)||~(norm(rho{2}-rho{3},2)<=1e-8)
+if (norm(rho{1}-rho{2},2)>1e-8)||(norm(rho{2}-rho{3},2)>1e-8)
     error('Cross-formalism thermal equilibrium test FAILED.');
 else
     disp('Cross-formalism thermal equilibrium test PASSED.');

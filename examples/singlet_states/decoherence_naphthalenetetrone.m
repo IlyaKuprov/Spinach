@@ -43,7 +43,7 @@ spin_system=basis(spin_system,bas);
 R=relaxation(spin_system);
 
 % List the 20 relaxation generator eigenvalues nearest +1 s^-1
-disp('Relaxation generator eigenvalues nearest +1 s^-1:');
+disp('R eigenvalues nearest +1 s^-1:');
 disp(eigs(R-speye(size(R)),20,'SM')+1);
 
 end

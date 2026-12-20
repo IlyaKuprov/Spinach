@@ -132,7 +132,7 @@ set(gca,'TickLabelInterpreter','latex'); axis tight;
 subplot(1,3,3);
 plot(time_axis,answer(15,:),'b-'); hold on;
 kxlabel('time / seconds','interpreter','latex');
-kylabel('longitudinal proton magnetisation','interpreter','latex');
+kylabel('$^1$H $M_z$','interpreter','latex');
 klegend({'${N_{\rm{Z}}}$'},'interpreter','latex','Location','Best');
 set(gca,'TickLabelInterpreter','latex'); kgrid; axis tight;
 

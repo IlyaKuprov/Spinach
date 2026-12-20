@@ -45,7 +45,7 @@ fid=powder(spin_system,@cp_contact_hard,parameters,'nmr');
 time_axis=[0 cumsum(parameters.time_steps)];
 kfigure(); plot(time_axis,real(fid)); kgrid;
 kylabel('$S_{\rm{X}}$ expectation value on $^{15}N$');  
-kxlabel('CP contact time, seconds'); xlim tight;
+kxlabel('CP time, s'); xlim tight;
 
 end
 

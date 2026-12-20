@@ -23,7 +23,7 @@ ylim([min([expt_pcs; pred_pcs]) max([expt_pcs; pred_pcs])]);
 
 % Report the parameters
 disp('Susceptibility tensor:'); disp(chi);
-disp('Multipole expansion centre (Å):'); disp(mxyz);
+disp('Expansion centre (Å):'); disp(mxyz);
 
 end
 

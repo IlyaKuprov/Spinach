@@ -140,7 +140,7 @@ elseif (~isnumeric(parameters.sweep))||(~isreal(parameters.sweep))||...
     error('parameters.sweep vector must have two real elements.');
 end
 if ~isfield(parameters,'Lx')
-    error('parameters.Lx must specify the quadrupolar RF operator along the applied field.');
+    error('supply the quadrupolar RF operator in parameters.Lx.');
 end
 if ~isfield(parameters,'rf_frq')
     error('parameters.rf_frq field is missing.');

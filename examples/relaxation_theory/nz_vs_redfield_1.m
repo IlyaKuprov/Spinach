@@ -93,7 +93,7 @@ for n=1:4
     max_rates(n)=max(abs(diag(R_c)));
 
 end
-disp('Maximum absolute diagonal entry of the NZ kernel (s^-1) versus lifetime shift (Hz):');
+disp('Max |diag(NZ)| (s^-1) vs lifetime shift (Hz):');
 disp([shift_grid; max_rates]);
 
 % Plot the two trends
@@ -103,7 +103,7 @@ kxlabel('$\tau_{c}$, seconds'); kgrid;
 kylabel('rel. difference from Redfield');
 subplot(1,2,2); semilogx(shift_grid(2:end),max_rates(2:end),'-o');
 kxlabel('lifetime shift, Hz'); kgrid;
-kylabel('maximum absolute diagonal entry of the NZ kernel, $s^{-1}$');
+kylabel('max $|K_{ii}|$, s$^{-1}$');
 
 end
 

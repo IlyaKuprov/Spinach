@@ -126,7 +126,7 @@ deer_axis=1e6*linspace(0,parameters.p2_p4_gap-parameters.p1_p2_gap,parameters.p3
 % Plot the echo stack
 kfigure(); surf(deer_axis_2d,echo_axis_2d,real(echo_stack));
 ktitle('echo stack, unphased'); kylabel('echo window, ns');
-kxlabel('Third-pulse displacement from earliest insertion / $\mu$s'); axis tight; kgrid;
+kxlabel('Pulse 3 shift, $\mu$s'); axis tight; kgrid;
 
 % Extract and phase the echo modulation
 [deer_echoes,deer_sigmas,deer_traces]=svd(echo_stack);
@@ -146,7 +146,7 @@ ktitle('principal components of the echo stack');
 % Plot DEER components
 kfigure(); plot(deer_axis,real(deer_traces));
 kylabel('echo, real channel'); axis tight;
-kxlabel('Third-pulse displacement from earliest insertion / $\mu$s');
+kxlabel('Pulse 3 shift, $\mu$s');
 klegend({'${\bf{v}}_1\cdot\sigma_1$',...
          '${\bf{v}}_2\cdot\sigma_2$',...
          '${\bf{v}}_3\cdot\sigma_3$'}); kgrid;
@@ -242,7 +242,7 @@ if (~isnumeric(parameters.p2_p4_gap))||(~isreal(parameters.p2_p4_gap))||...
     error('parameters.p2_p4_gap must be a positive real scalar.');
 end
 if ~isfield(parameters,'p3_nsteps')
-    error('number of third-pulse scan intervals must be specified in parameters.p3_nsteps field.');
+    error('specify third-pulse scan intervals in parameters.p3_nsteps.');
 end
 if (~isnumeric(parameters.p3_nsteps))||(~isreal(parameters.p3_nsteps))||...
    (~isscalar(parameters.p3_nsteps))||(parameters.p3_nsteps<2)||...
@@ -257,7 +257,7 @@ if (~isnumeric(parameters.echo_time))||(~isreal(parameters.echo_time))||...
     error('parameters.echo_time must be a positive real scalar.');
 end
 if ~isfield(parameters,'echo_npts')
-    error('number of echo-window intervals must be specified in parameters.echo_npts field.');
+    error('specify echo intervals in parameters.echo_npts.');
 end
 if (~isnumeric(parameters.echo_npts))||(~isreal(parameters.echo_npts))||...
    (~isscalar(parameters.echo_npts))||(parameters.echo_npts<2)||...

@@ -83,14 +83,14 @@ end
 
 % Check the final population of the second excited state
 if pops(3,end)<0.99
-    error('final population of the second excited state is below 0.99.');
+    error('final level-2 population below 0.99.');
 end
 
 % Plot the level populations under the optimal pulse
 kfigure(); plot(1e9*[0 cumsum(dts)],pops','LineWidth',1.5);
 axis tight; kgrid; kxlabel('time, ns');
 kylabel('level populations');
-ktitle('$|0\rangle$ to $|2\rangle$ transfer with the carrier midway between 0-1 and 1-2');
+ktitle('$|0\rangle\to|2\rangle$ transfer');
 klegend({'$|0\rangle$','$|1\rangle$','$|2\rangle$','$|3\rangle$'},...
         'Location','Best');
 

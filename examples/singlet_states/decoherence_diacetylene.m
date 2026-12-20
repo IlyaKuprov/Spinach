@@ -47,21 +47,21 @@ R=relaxation(spin_system);
 disp(' '); format('long');
 
 % List the 20 relaxation generator eigenvalues nearest +1 s^-1
-disp('20 relaxation generator eigenvalues nearest +1 s^-1:');
+disp('20 R eigenvalues nearest +1 s^-1:');
 disp(eigs(R-speye(size(R)),20,'SM')+1);
 
 % Project the generator onto the normalised central carbon singlet
 S=singlet(spin_system,1,2); S=S/norm(S,2);
-disp('Signed generator projection onto the two-carbon singlet, s^-1:');
+disp('Singlet projection of R, s^-1:');
 disp(S'*R*S);
 
 % Select two eigenvectors by smallest shifted eigenvalue magnitude
 [v,~]=eigs(R-speye(size(R)),2,'SM');
 
 % Inspect both modes, including any stationary component
-disp('Selected generator eigenvector 1:');
+disp('Selected R eigenvector 1:');
 stateinfo(spin_system,v(:,1),100);
-disp('Selected generator eigenvector 2:');
+disp('Selected R eigenvector 2:');
 stateinfo(spin_system,v(:,2),100);
 
 end

@@ -157,7 +157,7 @@ kxlabel('$^{13}$C chemical shift, ppm');
 kylabel('Final $M_\textnormal{Z}$'); 
 set(gca,'XDir','Reverse'); ylim padded; kgrid;
 xregion(0,35); xregion(75,165); xregion(185,200);
-klegend({'Designed with BSS','Designed without BSS'},'Location','Best');
+klegend({'Opt. +BSS','Opt. -BSS'},'Location','Best');
 
 end
 

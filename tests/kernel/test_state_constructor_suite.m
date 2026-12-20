@@ -22,7 +22,7 @@ fprintf('TESTING: State-constructor functions\n');
 % State the state-constructor target of the test
 result=new_test_result('kernel/state_constructor_suite',...
                        'State-constructor functions',...
-                       'Check identity conventions, product-operator enumeration, projector identities, and density matrices.');
+                       'Check unit states, product operators, projectors and density matrices.');
 
 % Distinguish the Hilbert identity operator from the thermal density matrix
 sys.magnet=0;

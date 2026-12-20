@@ -67,8 +67,8 @@ parameters.coil=coil_state(spin_system,'Lz','1H');
 
 % Run the MAS DNP simulation
 answer=masdnp(spin_system,parameters);
-disp(['Proton DNP enhancement after ' num2str(parameters.mw_time)...
-      ' s of microwave irradiation: ' num2str(answer)]);
+disp(['DNP enh. at ' num2str(parameters.mw_time)...
+      ' s: ' num2str(answer)]);
 
 end
 

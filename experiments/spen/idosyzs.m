@@ -178,7 +178,7 @@ elseif numel(parameters.rf_dur)~=1
     error('parameters.rf_dur array should have exactly one element.');
 end
 if ~isfield(parameters,'rf_phi')
-    error('specify the nominal inversion flip angle in radians in parameters.rf_phi.');
+    error('specify the nominal flip angle in parameters.rf_phi (rad).');
 elseif numel(parameters.rf_phi)~=1
     error('parameters.rf_phi array should have exactly one element.');
 end

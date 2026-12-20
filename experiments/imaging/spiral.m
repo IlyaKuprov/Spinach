@@ -172,7 +172,7 @@ if (~isnumeric(parameters.coil))||(~iscolumn(parameters.coil))||...
     error('parameters.coil must be a state vector of the same dimension as H.');
 end
 if ~isfield(parameters,'t_echo')
-    error('specify parameters.t_echo in seconds on each side of the refocusing pulse (TE=2*t_echo).');
+    error('specify parameters.t_echo (TE/2, seconds).');
 end
 if (~isnumeric(parameters.t_echo))||(~isreal(parameters.t_echo))||...
    (~isscalar(parameters.t_echo))||(~isfinite(parameters.t_echo))||(parameters.t_echo<=0)

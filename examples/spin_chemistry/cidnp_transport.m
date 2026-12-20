@@ -43,14 +43,14 @@ for n=1:numel(time_grid)
 end
 signal=real(coil'*traj);
 fprintf('maximum concentration-balance error %.6g\n',max(abs(sum(concs,2)-1)));
-fprintf('final concentration-weighted product proton Iz signal %.6g\n',signal(end));
+fprintf('final conc.-weighted product Iz %.6g\n',signal(end));
 
 % Show nuclear arrival without the unobserved electron coordinates
 kfigure(); subplot(2,1,1); plot(time_grid,concs); kgrid;
 kxlabel('time, seconds'); kylabel('concentration');
 klegend({'radical pair','singlet product','triplet sink'});
 subplot(2,1,2); plot(time_grid,signal); kgrid;
-kxlabel('time, seconds'); kylabel('concentration-weighted product proton $I_z$ signal');
+kxlabel('time, seconds'); kylabel('conc.-weighted product $I_z$');
 
 end
 

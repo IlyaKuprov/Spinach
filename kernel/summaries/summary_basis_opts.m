@@ -60,9 +60,9 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
                                 ' spins on the coupling graph.']);
             report(spin_system,['IK-1 approximation - connected groups of up to ' int2str(spin_system.bas.prox_level)...
                                 ' spins on the proximity graph, edge length < ' num2str(spin_system.tols.prox_cutoff) ' Angstrom.']);
-            report(spin_system,['IK-1 approximation - spin-pair edges from ' strrep(spin_system.bas.connectivity,'_',' ') ...
+            report(spin_system,['IK-1 edges: ' strrep(spin_system.bas.connectivity,'_',' ') ...
                                 ': measure > ' num2str(spin_system.tols.inter_cutoff)...
-                                ' Hz (scalar: abs(trace(J)/3), full: norm(J,2)).']);
+                                ' Hz (scalar: |tr(J)/3|, full: 2-norm).']);
 
         case 'IK-2'
 
@@ -70,9 +70,9 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
             report(spin_system, 'IK-2 approximation - spin correlations involving all nearest neighbours of each spin on the coupling graph.');
             report(spin_system,['IK-2 approximation - connected groups of up to ' int2str(spin_system.bas.prox_level)...
                                 ' spins on the proximity graph, edge length < ' num2str(spin_system.tols.prox_cutoff) ' Angstrom.']);
-            report(spin_system,['IK-2 approximation - spin-pair edges from ' strrep(spin_system.bas.connectivity,'_',' ') ...
+            report(spin_system,['IK-2 edges: ' strrep(spin_system.bas.connectivity,'_',' ') ...
                                 ': measure > ' num2str(spin_system.tols.inter_cutoff)...
-                                ' Hz (scalar: abs(trace(J)/3), full: norm(J,2)).']);
+                                ' Hz (scalar: |tr(J)/3|, full: 2-norm).']);
 
         case 'IK-DNP'
 
@@ -81,7 +81,7 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
             report(spin_system,['IK-DNP approximation | max electron-nuclear correlation level: ' int2str(spin_system.bas.inter_level(2))]);
             report(spin_system,['IK-DNP approximation | max inter-nuclear correlation level:    ' int2str(spin_system.bas.inter_level(3))]);
             report(spin_system, 'IK-DNP approximation | with nearest neighbours on the coupling graph.');
-            report(spin_system,['IK-DNP approximation | spin-pair edges require norm(J,2) > ' num2str(spin_system.tols.inter_cutoff) ' Hz.']);
+            report(spin_system,['IK-DNP edges: norm(J,2) > ' num2str(spin_system.tols.inter_cutoff) ' Hz.']);
 
         case 'IK-SBS'
 
@@ -89,9 +89,9 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
             report(spin_system,['IK-SBS approximation | max boson-boson correlation level: ' int2str(spin_system.bas.inter_level(1))]);
             report(spin_system,['IK-SBS approximation | max spin-boson correlation level:  ' int2str(spin_system.bas.inter_level(2))]);
             report(spin_system,['IK-SBS approximation | max spin-spin correlation level:   ' int2str(spin_system.bas.inter_level(3))]);
-            report(spin_system,['IK-SBS approximation | spin-pair edges from ' strrep(spin_system.bas.connectivity,'_',' ') ...
+            report(spin_system,['IK-SBS edges: ' strrep(spin_system.bas.connectivity,'_',' ') ...
                                 ': measure > ' num2str(spin_system.tols.inter_cutoff)...
-                                ' Hz (scalar: abs(trace(J)/3), full: norm(J,2)).']);
+                                ' Hz (scalar: |tr(J)/3|, full: 2-norm).']);
 
         case 'none'
 

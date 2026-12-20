@@ -73,7 +73,7 @@ spectrum=fftshift(fft(f1_states,parameters.zerofill(1),2),2);
 kfigure(); scale_figure([1.5 2.0]);
 plot_2d(spin_system,real(spectrum),parameters,...
         20,[0.05 0.5 0.05 0.5],2,256,6,'positive');
-kylabel('F1: $^{14}$N double-quantum frequency / ppm (single-quantum reference)');
+kylabel('$^{14}$N DQ, ppm (SQ ref.)');
 
 end
 

@@ -669,7 +669,7 @@ switch assumptions
             % Reject unsupported Hamiltonian modulation terms
             if (~isempty(spin_system.inter.modes.coupling_mod))||...
                (~isempty(spin_system.inter.modes.zeeman_mod))
-                error('cavity does not support Hamiltonian modulation; some terms survive averaging. Use spin-phonon or labframe.');
+                error('cavity does not support modulation; use spin-phonon or labframe.');
             end
 
             % Set mode term strengths

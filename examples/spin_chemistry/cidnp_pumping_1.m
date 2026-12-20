@@ -67,7 +67,7 @@ R=magpump(spin_system,R,Fz,34.0);
 P=[U Hz Fz -HzFz];
 
 % Display the generator in the normalised [U Hz Fz -HzFz] basis
-disp('Generator G in the normalised basis [U Hz Fz -HzFz]:'); disp(P'*R*P);
+disp('G in [U Hz Fz -HzFz]:'); disp(P'*R*P);
 
 end
 

@@ -87,8 +87,8 @@ dressed=dressed_ens(H_hilb+2*pi*delta_bd*num_b,noise_op,drive_op,0,idx,dw);
 rates_off=noise_amp*dwb_dphi*sqrt(2*4)*abs(dressed(pairs(:,1)+1)-dressed(pairs(:,2)+1))';
 
 % Report minima and operating point as -Delta_bd/(2*pi) in MHz
-disp(['-Delta_bd/(2*pi): rate minima at ' num2str(-detunings(min_idx)/1e6,'%.0f ') ...
-      'MHz, operating point ' num2str(-delta_bd/1e6) ' MHz']);
+disp(['-Delta_bd/(2pi): minima ' num2str(-detunings(min_idx)/1e6,'%.0f ') ...
+      'MHz, set ' num2str(-delta_bd/1e6) ' MHz']);
 disp(['suppression factors at the operating detuning: ' num2str((rates_off./rates(:,op_idx))','%.1f ')]);
 
 % Validate the sweet spot window

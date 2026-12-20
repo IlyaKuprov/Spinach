@@ -112,7 +112,7 @@ margin=ceil(numel(kappa)/40);
 
 % Reject maxima near either end of the grid
 if (index<=(2*margin))||(index>=(numel(kappa)-2*margin))
-    error('curvature maximum too close to a sweep endpoint for the range check; widen the sweep.');
+    error('curvature peak too near a sweep endpoint; widen the sweep.');
 end
 
 % Report the optimum point

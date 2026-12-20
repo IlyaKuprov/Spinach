@@ -73,16 +73,16 @@ answer=powder(spin_system,@dnp_freq_scan,parameters,'esr');
 % Plotting
 kfigure(); scale_figure([1.75 1.75]);
 subplot(2,2,1); plot(linspace(144.0,145.5,100),real(answer(1:100,1))); 
-kxlabel('Microwave frequency offset from free-electron resonance (MHz)'); kgrid; axis('tight');
+kxlabel('MW offset, MHz'); kgrid; axis('tight');
 kylabel('$S_\textrm{z}$ expectation value on $^{1}$H'); 
 subplot(2,2,2); plot(linspace(14.0,15.5,100),real(answer(101:200,1))); 
-kxlabel('Microwave frequency offset from free-electron resonance (MHz)'); kgrid; axis('tight');
+kxlabel('MW offset, MHz'); kgrid; axis('tight');
 kylabel('$S_\textrm{z}$ expectation value on $^{1}$H'); 
 subplot(2,2,3); plot(linspace(144.0,145.5,100),real(answer(1:100,2))); 
-kxlabel('Microwave frequency offset from free-electron resonance (MHz)'); kgrid; axis('tight');
+kxlabel('MW offset, MHz'); kgrid; axis('tight');
 kylabel('$S_\textrm{z}$ expectation value on $^{15}$N'); 
 subplot(2,2,4); plot(linspace(14.0,15.5,100),real(answer(101:200,2))); 
-kxlabel('Microwave frequency offset from free-electron resonance (MHz)'); kgrid; axis('tight');
+kxlabel('MW offset, MHz'); kgrid; axis('tight');
 kylabel('$S_\textrm{z}$ expectation value on $^{15}$N'); 
 
 end

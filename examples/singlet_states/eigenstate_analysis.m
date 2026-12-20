@@ -45,7 +45,7 @@ report(spin_system,['Singlet state norm: ' ...
 rho_inv=remtrace(rho_inv);
 
 % Report the spectral norm of the traceless commuting component
-report(spin_system,['Traceless commuting component norm: ' ...
+report(spin_system,['Traceless commuting norm: ' ...
                      num2str(norm(full(rho_inv),2))]);
 
 % Project out the ZZ component
@@ -84,7 +84,7 @@ H=(H+ctranspose(H))/2;
 rho_inv=remtrace(rho_inv);
 
 % Report the spectral norm of the traceless commuting component
-report(spin_system,['Traceless commuting component norm: ' ...
+report(spin_system,['Traceless commuting norm: ' ...
                      num2str(norm(full(rho_inv),2))]);
 
 % Project out the ZZ component

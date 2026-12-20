@@ -90,6 +90,26 @@ result=test_close(result,'Projected actual detected reference',detector'*block,r
 result=test_true(result,'Output orientation declared',strcmp(meta.output_orientation,'time-by-detector'),...
                  'Experiments can rely on an explicit observation orientation.');
 
+% Spin-half x eigenstates are orthonormal only to working precision
+rotated=model_p;
+rotated.transition.alpha=[1;1]/sqrt(2);
+rotated.transition.beta=[-1;1]/sqrt(2);
+model=cce_compile(spin_system,rotated,{'labframe'});
+[retained,~]=cce_subsystem(model,rotated,2,struct(),[]);
+rotated.cce.approximation='projected';
+[block,detector,reference]=cce_observation(retained,rotated);
+result=test_close(result,'Transition trace detector',detector,reshape(eye(2),[],1),0,0,...
+                  'Default detection traces the projected bath block.');
+result=test_close(result,'Rotated transition reference',detector'*block,reference,10*eps,0,...
+                  'The initial coherence agrees with the full transition reference.');
+
+% Supply the same detector explicitly with a receiver phase
+rotated.coil=rotated.transition.alpha*rotated.transition.beta';
+rotated.receiver_phase=0.37;
+[block,detector,reference]=cce_observation(retained,rotated);
+result=test_close(result,'Rotated coil reference',detector'*block,reference,10*eps,0,...
+                  'The projected coil retains the complex receiver phase.');
+
 % Isotope descriptors exclude matching bath spins from the observed-only view
 same_sys=sys;
 same_sys.isotopes={'E','E'};

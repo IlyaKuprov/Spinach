@@ -86,6 +86,8 @@ The model in those examples shows how to enter interaction tables from another p
 
 For deposited BEBOP/BIBOP and universal-rotation waveforms with offset–RF maps, use `examples/optimal_control/case_studies/Kobzar_JMR_2004/bebop_bibop_profiles.m` and `examples/optimal_control/case_studies/Kobzar_JMR_2012/ur180_profiles.m`. For a physical inverse-radius RF distribution, use `examples/optimal_control/case_studies/Skinner_JMR_2011/toroid_oc_optim.m` with its numerically simulated rectangular-pulse benchmark in the same folder. The retained `Tosner_JMR_2009` scripts are illustrative variants, not numerical reproductions.
 
+For the RLC response from `restrans`, use the returned `dt` to time the output samples. The circuit grid fits the full pulse duration, so its spacing can differ from the nominal `pi/(16*omega)` before downsampling.
+
 ## Liquid-state NMR, one dimension
 
 `nmr_liquids/pa_strychnine.m` is the reference for a real molecule: spin system
@@ -648,8 +650,6 @@ For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
 column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged
 forward trajectories, but not to ordinary waveform penalties. Do not combine drift weights with an `ens_weights` map.
-
-For the RLC response from `restrans`, use the returned `dt` to time the output samples. The circuit grid fits the full pulse duration, so its spacing can differ from the nominal `pi/(16*omega)` before downsampling.
 
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 

@@ -111,6 +111,10 @@ requesting the unimplemented Zeeman diagonal policy.
 
 ## Redfield theory
 
+For a pure rank-two transverse CSA rate at the bare Zeeman frequency,
+`r2csa2tauc` evaluates the cubic in double precision even for single-precision
+inputs. Select the positive real correlation time from its three roots.
+
 ```matlab
 inter.relaxation={'redfield'};
 inter.tau_c={200e-12};

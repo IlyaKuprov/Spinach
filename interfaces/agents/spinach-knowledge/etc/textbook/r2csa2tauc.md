@@ -17,7 +17,7 @@ Finds the three algebraic rotational-correlation-time solutions of the cubic rel
 
 ## Calculation and output
 
-The code obtains `omega=-B0*spin(isotope)` and evaluates three closed-form roots of the cubic (the source identifies the expressions as Mathematica-generated). The output `tauc` is a three-element vector of algebraic solutions in seconds, including complex roots; the function does not select a single positive/physical root. For the roots, it raises an error only when all three entries fail the real-valued check, with the message “no real solutions - physically impossible case.”
+The field, rate, and invariant are promoted to double precision because even a 10 T proton frequency raised to the sixth power exceeds the single-precision range. The code obtains `omega=-B0*spin(isotope)` and evaluates three closed-form roots of the cubic (the source identifies the expressions as Mathematica-generated). The output `tauc` is a three-element vector of algebraic solutions in seconds, including complex roots; the function does not select a single positive/physical root. For the roots, it raises an error only when all three entries fail the real-valued check, with the message “no real solutions - physically impossible case.”
 
 ## Reference
 

@@ -33,6 +33,11 @@ function tauc=r2csa2tauc(R2,del_sq,B0,isotope)
 % Check consistency
 grumble(R2,del_sq,B0,isotope);
 
+% Keep high powers of the Zeeman frequency out of single precision
+B0=double(B0);
+R2=double(R2);
+del_sq=double(del_sq);
+
 % Get the Zeeman frequency
 omega=-B0*spin(isotope);
 

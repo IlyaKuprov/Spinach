@@ -8,7 +8,7 @@
 
 - B0: positive finite magnetic field in tesla.
 - nucleus: nuclear isotope label understood by Spinach's spin helper, e.g. '1H' or '13C'.
-- dist: positive finite electron–nucleus distance in Å.
+- dist: positive finite electron–nucleus distance in Å. The distance is promoted to double precision before conversion to metres because the sixth power of a molecular distance in metres underflows in single precision.
 - a_iso: finite real isotropic hyperfine coupling in rad/s.
 - e_spin: positive integer or half-integer effective electron spin quantum number.
 - g_eff: positive effective electron g-factor.

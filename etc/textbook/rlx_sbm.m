@@ -55,7 +55,7 @@ tau_c2=1/(1/tau_r+1/t2e);
 
 % Dipolar relaxation prefactor
 spin_sq=e_spin*(e_spin+1);
-dist=dist*1e-10;
+dist=double(dist)*1e-10;
 pref_dd=(mu0/(4*pi))^2*(spin(nucleus)*g_eff*muB)^2*spin_sq/dist^6;
 
 % Dipolar longitudinal relaxation rate

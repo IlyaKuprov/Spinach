@@ -111,6 +111,11 @@ requesting the unimplemented Zeeman diagonal policy.
 
 ## Redfield theory
 
+For textbook checks, supply the Zeeman frequency to `rlx_nqi` in rad/s
+and the electron–nucleus distance to `rlx_sbm` in Å. These arguments are
+converted to double precision internally; do not double integer frequencies
+or raise single-precision distances in metres to the sixth power upstream.
+
 ```matlab
 inter.relaxation={'redfield'};
 inter.tau_c={200e-12};

@@ -35,6 +35,9 @@ function [r1,r2,t1,t2]=rlx_nqi(I,omega,C_q,eta_q,tau_c)
 % Check consistency
 grumble(I,omega,C_q,eta_q,tau_c);
 
+% Avoid integer arithmetic in the harmonics and spectral densities
+omega=double(omega);
+
 % Get the quadrupolar tensor in rad/s
 Q=2*pi*eeqq2nqi(C_q,eta_q,I,[0 0 0]);
 

@@ -7,7 +7,7 @@
 ## Inputs
 
 - I: nuclear spin quantum number; the implementation requires integer or half-integer I >= 1.
-- omega: nuclear Zeeman angular frequency in rad/s.
+- omega: nuclear Zeeman angular frequency in rad/s. Conversion to double precision before frequency doubling prevents integer saturation and rounding of the spectral densities.
 - C_q: quadrupolar coupling constant e^2*q*Q/h in Hz.
 - eta_q: quadrupolar tensor asymmetry parameter. The source does not specify a unit or impose a further range.
 - tau_c: positive rotational correlation time in seconds.

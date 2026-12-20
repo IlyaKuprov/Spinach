@@ -22,7 +22,7 @@ All arguments are required; no defaults are defined.
 
 The function obtains the magnetogyric ratio and multiplicity from `spin(isotope)`, creates the spin matrices with `pauli(multiplicity)`, and forms the Zeeman Hamiltonian `H=-mg_ratio*field*S.z`. Energies are returned as `E=ħ diag(H)/(k_B temperature)`, i.e. fractions of `k_B T`. The source uses exact SI constants `ħ=6.62607015e-34/(2π) J·s` and `k_B=1.380649e-23 J/K`.
 
-To avoid overflow in the Boltzmann factors, it computes `exp(-E+min(E))` and normalises the result to obtain `P`. It returns `dP=-diff(P)`; these are signed differences for adjacent entries in the returned vector order, not absolute differences.
+To avoid overflow in the Boltzmann factors, it computes `exp(-E+min(E))` and normalises the result to obtain `P`. Each signed difference `dP(k)` is the population of level k minus that of level k+1 in the returned order. For the uniform Zeeman spacing g in units of kT, its magnitude is the larger population times `-expm1(-abs(g))`. This retains weak-field polarisation even when both populations round to the same value.
 
 - `E` — vector of energy levels in units of `k_B T`.
 - `P` — normalised vector of level populations.

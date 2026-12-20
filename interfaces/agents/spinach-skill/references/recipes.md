@@ -829,6 +829,11 @@ before apodisation removes the DC component. Related: `zero_field_benzene.m`,
 
 ## Paramagnetic NMR and partial alignment
 
+For a distributed electron density, pass the coordinates of the first and
+last samples in Å to `kpcs`, not the periodic box lengths. When padding,
+extend each limit by the number of added samples on that side times the
+original spacing, as in `nmr_paramag/point_vs_distr.m`.
+
 `nmr_paramag/simple_pcs_1.m` introduces a point susceptibility centre through
 `inter.suscept.chi` (a 3x3 tensor) and `inter.suscept.xyz` (its position in
 Angstrom), giving both a pseudocontact shift and Curie relaxation.

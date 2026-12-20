@@ -9,7 +9,7 @@
 %
 %     chi     - electron magnetic susceptibility tensor in cubic Angstroms
 %
-%     ranges  - Cartesian axis extents for the unpaired electron probability 
+%     ranges  - First and last sample coordinates of the electron probability
 %               density cube as [xmin xmax ymin ymax zmin zmax] in Angstroms
 %
 %     nxyz    - nuclear coordinates as [x y z] with multiple rows) at which
@@ -51,15 +51,19 @@ extents(1)=ranges(2)-ranges(1);
 extents(2)=ranges(4)-ranges(3);
 extents(3)=ranges(6)-ranges(5);
 
+% The first and last samples enclose one fewer interval than points
+dims=size(probden);
+spacing=extents./(dims-1);
+
 % Decide the method
 switch method
     
     case 'fft'
 
         % Generate Fourier derivative multipliers
-        [X,Y,Z]=ndgrid(fftdiff(1,size(probden,1),extents(1)/size(probden,1)),...
-                       fftdiff(1,size(probden,2),extents(2)/size(probden,2)),...
-                       fftdiff(1,size(probden,3),extents(3)/size(probden,3)));
+        [X,Y,Z]=ndgrid(fftdiff(1,dims(1),spacing(1)),...
+                       fftdiff(1,dims(2),spacing(2)),...
+                       fftdiff(1,dims(3),spacing(3)));
 
         % Get Laplace operator in Fourier space
         L=X.^2+Y.^2+Z.^2; L(L==0)=1;
@@ -74,14 +78,17 @@ switch method
        
     case 'fdiff'
         
+        % Periodic lengths include the interval across each boundary
+        periods=dims.*spacing;
+
         % Get 3-point Laplace operator
-        L=fdlap(size(probden),extents,3);
+        L=fdlap(dims,periods,3);
         
         % Get 3-point Kuprov operator
-        K=fdkup(size(probden),extents,chi,3);
+        K=fdkup(dims,periods,chi,3);
         
         % Solve Kuprov equation (in ppm)
-        pcs_cube=1e6*reshape(cgs(L,K*probden(:),1e-10,1000),size(probden));
+        pcs_cube=1e6*reshape(cgs(L,K*probden(:),1e-10,1000),dims);
         
     otherwise
         

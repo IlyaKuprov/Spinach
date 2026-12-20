@@ -74,7 +74,7 @@ for k=1:numel(vorn)
 end
 
 % Residual cosmetics
-axis square; box on; campos([0 0 10]);
+axis('square'); box on; campos([0 0 10]);
 xticks([]); yticks([]); zticks([]);
 
 end

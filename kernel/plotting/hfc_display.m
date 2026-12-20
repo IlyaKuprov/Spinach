@@ -249,7 +249,7 @@ if options.symbols
 end
 
 % Tidy up the picture
-axis square; axis tight; axis equal;
+axis('square'); axis tight; axis equal;
 set(gca,'Projection','perspective',...
         'XTickLabel',[],'YTickLabel',[],...
         'ZTickLabel',[],'TickLength',[0 0]);

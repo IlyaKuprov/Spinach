@@ -24,7 +24,7 @@ function write_movie(file_name)
 grumble(file_name);
 
 % Disable stretch-to-fill
-axis vis3d;
+axis('vis3d');
 
 % Open the video writer object
 writer_obj=VideoWriter(file_name,'MPEG-4');

@@ -683,9 +683,9 @@ end
 if ~isworkernode&&(nworkers>0)
 
     % Collect operator assembly progress on the client
-    D=parallel.pool.DataQueue;
-    afterEach(D,@(~)parfor_progr);
     terms_done=0; last_toc=0;
+    D=parallel.pool.DataQueue();
+    afterEach(D,@(~)parfor_progr);
     tic; do_diag=true;
 
 else

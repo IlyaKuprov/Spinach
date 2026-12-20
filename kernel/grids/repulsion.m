@@ -104,7 +104,7 @@ switch ndims
             kfigure(); plot3(cos(gammas).*sin(betas),...
                             sin(gammas).*sin(betas),...
                             cos(betas),'r.');
-            axis square; axis tight; kgrid; box on;
+            axis('square'); axis tight; kgrid; box on;
 
         end
     

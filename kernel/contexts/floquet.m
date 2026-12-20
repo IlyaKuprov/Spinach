@@ -223,9 +223,9 @@ end
 if ~isworkernode
 
     % Collect orientation progress on the client
-    DQ=parallel.pool.DataQueue;
-    afterEach(DQ,@(~)parfor_progr);
     orients_done=0; last_toc=0;
+    DQ=parallel.pool.DataQueue();
+    afterEach(DQ,@(~)parfor_progr);
     tic; do_diag=true;
 
 else

@@ -189,7 +189,7 @@ else
          'HorizontalAlignment','center','VerticalAlignment','middle');
 
 end
-box on; kgrid; axis square;
+box on; kgrid; axis('square');
 
 % Invert the axes
 set(gca,'XDir','reverse','YDir','reverse');

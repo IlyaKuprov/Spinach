@@ -15,6 +15,8 @@ Approximately solve `A*x=y` by alternating minimal energy (AMEn) sweeps on tenso
 
 Each matrix core is stored with left bond rank, row-mode, column-mode, and right bond rank axes; a vector core retains the singleton column mode, with dimensions `[left rank, row mode, 1, right rank]`. The implementation contracts left and right environment reductions across the TT bonds with a matrix core to form the local operator, solves for the local vector core, then moves the active site through the train. SVD truncation controls the solution ranks; residual enrichment can augment the train. If `x0` is omitted, a random TT initial guess is made using `opts.init_guess_rank` and orthogonalised. A zero right-hand side returns the zero TT immediately.
 
+A nonzero right-hand side can still project to zero on a solution interface. Likewise, a spin flip projected onto a single spin-up basis vector vanishes despite being invertible. AMEn reports breakdown before normalising either zero interface; this does not imply that the full system is singular.
+
 ## Options
 
 If `opts` is omitted or empty, fields default to: `nswp=20`, `init_guess_rank=2`, `enrichment_rank=4`, `resid_damp=2`, `rmax=Inf`, `max_full_size=500`, `local_iters=100`, `sv_floor=1e-10`, and `verb=1`. `enrichment_rank=0` disables enrichment. The direct solve is selected when the local vector block size `rx(k)*sz(k)*rx(k+1)` is below `max_full_size`; otherwise the local system uses BiCGSTAB, capped by `local_iters`. The singular-value floor and `rmax` bound SVD truncation. Sweeps continue until the measured maximum local error is below `tol` or `nswp` is reached (with the implementation completing its sweep-direction pass).

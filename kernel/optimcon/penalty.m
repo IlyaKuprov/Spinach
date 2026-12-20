@@ -148,9 +148,9 @@ switch type
             pen_grad=pen_grad/size(wf,2);
         end
 
-        % Compute the Hessian
+        % Coincident bounds give a quadratic even at the minimum
         if nargout>2
-            pen_hess=2*ch_map+2*fh_map;
+            pen_hess=2*(ch_map|fh_map|(fb==cb));
             pen_hess=diag(pen_hess(:));
             pen_hess=pen_hess/size(wf,2);
         end
@@ -194,6 +194,12 @@ switch type
 
         % Compute the Hessian
         if nargout>2
+
+            % A zero ceiling gives the Cartesian norm square even at zero amplitude
+            if cb==0
+                pen_hess(1:numel(wf)+1:end)=2/size(wf,2);
+                return
+            end
 
             % Initialise the zero phase derivatives
             pen_dp=zeros(size(amp));

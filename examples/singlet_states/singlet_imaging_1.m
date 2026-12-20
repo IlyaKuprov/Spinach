@@ -1,5 +1,9 @@
 % Singlet imaging in a system with one-dimensional 
-% diffusion and flow.
+% diffusion and flow. Selective excitation and storage use
+% the full imaging generator. Magnetisation-to-singlet
+% conversion uses the spin Hamiltonian alone between ideal
+% pulses, neglecting flow, diffusion, and relaxation during
+% conversion. Storage starts at the end of each preparation.
 %
 % Calculation time: minutes
 %

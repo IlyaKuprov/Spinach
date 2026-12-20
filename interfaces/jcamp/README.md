@@ -97,10 +97,11 @@ Kinds and native shapes:
 
 - `'field'`: `fieldsweep` row result and its **returned** `parameters.b_axis`
   row in tesla; `parameters.mw_freq` is recorded in Hz.
-- `'endor'`: `endor_davies`/`endor_mims` row result and `parameters.n_frq`
-  row in Hz. Signed RF coordinates are preserved, not absolute-value folded.
+- `'endor'`: `endor_davies`/`endor_mims_ideal` row result and `parameters.n_frq`
+  row in Hz. The exporter preserves the caller's signed scan coordinates,
+  not the shifted pulse frequencies used internally by `endor_davies`.
   Set `info.detection='PULSE'` and `info.method='ENDOR'`.
-- `'time'`: column pulse-acquire FID or `[F2,F1]` pulse array; dimensionality
+- `'time'`: column FID (including `endor_mims`) or `[F2,F1]` pulse array; dimensionality
   comes from `parameters.npoints`, or `parameters.nsteps` for HYSCORE.
   Dwell times are `1/parameters.sweep`. Set the actual method explicitly.
 - `'frequency'`: already processed column spectrum or `[F2,F1]` spectrum;

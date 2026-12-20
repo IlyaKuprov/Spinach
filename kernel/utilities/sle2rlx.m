@@ -32,7 +32,12 @@
 %               lian as 1i*R, dynamic frequency shifts are its ima-
 %               ginary part)
 %
-%    L0       - lattice-averaged Liouvillian <one|L|pi>
+%    L0       - equilibrium-weighted Liouvillian <one|L|pi>
+%
+% Note: for free diffusion in gridfree.m, use the rank-zero Wigner
+%       unit vector for both pi_vec and one_vec. With an orienting
+%       potential, use the normalised laboratory-frame ground mode
+%       of the symmetrised diffusion operator for both.
 %
 % Note: with P=|pi><one|(x)1 and Q=1-P, Nakajima-Zwanzig partitioning
 %       gives the exact spin-space resolvent [s-L0-C*(s-A)^(-1)*B]^(-1)
@@ -49,9 +54,11 @@
 %
 % Note: no frame transformation is performed: a generator built under
 %       rotating frame assumptions yields a rotating frame R, and com-
-%       parisons with relaxation.m require a lab frame generator. Any
-%       relaxation superoperator already present in L is averaged into
-%       L0 and is not a part of R.
+%       parisons with relaxation.m require a lab frame generator.
+%
+% Note: the mean relaxation already present in L enters L0 directly.
+%       Site-dependent relaxation can also contribute to R through
+%       the projected couplings B and C.
 %
 % talos@spindynamics.org
 %

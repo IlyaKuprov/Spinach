@@ -29,7 +29,7 @@ Sets the accuracy cut-offs, constants and tolerances used by the Spinach kernel.
 - Sparse algebra tolerance on dimension `small_matrix`: `200` safe default; no paranoid or cowboy branches.
 - Relative accuracy of the elements of the Redfield superoperator `rlx_integration`: `1e-6` when paranoid, `1e-2` when cowboy, `1e-4` safe default.
 - Algorithm selection for propagator derivatives `dP_method`: default string `'auxmat'`; no paranoid or cowboy branches.
-- Number of PBC images for dipolar couplings `dd_ncells`: `2` safe default; no paranoid or cowboy branches.
+- Maximum absolute integer coefficient of each periodic lattice vector for dipolar couplings `dd_ncells`: `2` safe default; no paranoid or cowboy branches.
 - Absolute tolerance on cluster expansion signals `cce_atol`: `sqrt(eps)` safe default; no paranoid or cowboy branches; must be a non-negative real number.
 - Relative tolerance on cluster expansion signals `cce_rtol`: `sqrt(eps)` safe default; no paranoid or cowboy branches; must be a non-negative real number.
 - Memory budget for cluster expansions `cce_mem` (bytes): `inf()` safe default; no paranoid or cowboy branches; must be a positive real number.

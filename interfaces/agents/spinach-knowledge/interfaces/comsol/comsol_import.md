@@ -8,18 +8,18 @@
 
 Imports and preprocesses a 2D COMSOL mesh and vertex-centred flow velocities. The required `comsol` structure contains:
 
-- `mesh_file`: character-array path to a COMSOL ASCII file with vertex coordinates and edge indices.
-- `velo_file`: character-array path to a COMSOL ASCII file with vertex-centred flow velocities.
+- `mesh_file`: character-array path to a COMSOL ASCII file with vertex coordinates followed by `edg`, `tri`, and `quad` sections in that order. Each section needs its `# type name` marker, a `number of elements` count, and one column header line, even for zero elements. Supply two, three, or four zero-based vertex indices per element, respectively.
+- `velo_file`: character-array path to a COMSOL ASCII file with vertex-centred flow velocities in [comsol_velo format](comsol_velo.md).
 - `crop`: a two-element cell array `{[xmin xmax],[ymin ymax]}`; each interval must be numeric, real, have two elements, and have its first limit below its second.
-- `inactivate`: a numeric row vector of positive integer mesh-vertex indices to deactivate.
+- `inactivate`: a numeric row vector of one-based vertex indices to deactivate, from 1 through the **cropped** vertex count. Cropping renumbers retained vertices in their original order.
 
-The validator requires a struct, both character-array paths, and all four fields. It does not check the deactivation indices against the imported mesh size in this wrapper.
+The validator requires a struct, both character-array paths, and all four fields. `mesh_inact` rejects indices above `numel(mesh.x)` after cropping.
 
 ## Processing and return value
 
 Returns a mesh structure, not a modified `comsol` input. The wrapper calls these Spinach routines in order:
 
-1. `comsol_mesh(comsol.mesh_file)` imports geometry and edge indices.
+1. `comsol_mesh(comsol.mesh_file)` imports coordinates, edges, triangles, and quadrilaterals.
 2. `comsol_velo(mesh,comsol.velo_file)` adds the vertex-centred velocity data.
 3. `mesh_crop(mesh,comsol.crop)` retains the requested rectangular region.
 4. `mesh_inact(mesh,comsol.inactivate)` deactivates the selected vertices.
@@ -30,4 +30,4 @@ The documented result contains geometry fields `.x`, `.y`, and `.idx`; velocity 
 
 ## Dependencies and guardrails
 
-The six routines above are required dependencies. Character-array rather than string-scalar path inputs are required by the local `ischar` checks. Crop bounds must be ordered as specified, and inactivation entries must be positive integers in a row vector; index-range validation is not performed here.
+The six routines above are required dependencies. Character-array rather than string-scalar path inputs are required by the local `ischar` checks. Crop bounds must be ordered as specified, and inactivation entries must be positive integers in a row vector.

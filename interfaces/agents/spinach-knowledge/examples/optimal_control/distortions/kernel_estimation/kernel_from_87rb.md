@@ -11,7 +11,7 @@ Estimates a complex transmitter/probe finite-impulse-response distortion kernel 
 
 ## Carrier and phase processing
 
-The requested kernel grid is 100 ns with 40 taps (4 μs at that sampling interval). The XiX train has eight 10 μs blocks, starts 11.1 μs into the oscilloscope record, and has a nominal 87Rb carrier of 131.1468520 MHz. Fitting windows occupy fractions 0.32–0.48 of each 5 μs half-block, away from transitions. The code heterodynes the record at the nominal carrier, unwraps the phase within each window, and uses a linear polyfit slope for each of the 16 half-blocks. It refines the carrier by subtracting the mean residual slope from all but the first window, then heterodynes again. A constant phase is removed using the mean phase of the nominally positive half-block windows, and the complex segment is peak-normalised before resampling onto the 100 ns grid.
+The requested kernel grid is 100 ns with 40 taps (4 μs at that sampling interval). The XiX train has eight 10 μs blocks, starts 11.1 μs into the oscilloscope record, and has a nominal 87Rb carrier of 131.1468520 MHz. Each fitting window spans 64–96% of a 5 μs half-block (3.2–4.8 μs from its start, rounded to the sampling grid). The code heterodynes the record at the nominal carrier, unwraps the phase within each window, and uses a linear polyfit slope for each of the 16 half-blocks. It refines the carrier by subtracting the mean residual slope from all but the first window, then heterodynes again. A constant phase is removed using the mean phase of the nominally positive half-block windows, and the complex segment is peak-normalised before resampling onto the 100 ns grid.
 
 ## FIR estimate and outputs
 

@@ -7,8 +7,9 @@
 %
 % Parameters:
 %
-%   waveform_u   -  pulse waveform in curvilinear coordinates with indi-
-%                   vidual coordinates in rows and time in columns
+%   waveform_u   -  curvilinear coordinates in rows, one column per
+%                   time sample or, with a waveform basis, one column
+%                   per row of control.basis
 %
 %   u2x          -  a handle to a function that takes a column of curvi-
 %                   linear coordinates and returns a column of coeffici-
@@ -21,6 +22,8 @@
 %                       [dx(1)_du(1) dx(2)_du(1) dx(3)_du(1) ...
 %                        dx(1)_du(2) dx(2)_du(2) dx(3)_du(2) ...
 %                           ...         ...         ...      ...]
+%
+%   spin_system  -  Spinach object returned by optimcon
 %
 % Outputs:
 %
@@ -38,8 +41,10 @@
 %                   ent is returned as an array separating penalty gra-
 %                   dients from the fidelity gradient.
 %
-% Note: penalties are computed using the rectilinear representation.
-%       control.freeze must match waveform_u; frozen gradient entries
+% Note: u2x maps each column before grape_xy expands the waveform
+%       in control.basis. Penalties use rectilinear coordinates.
+%       A nonempty control.freeze must match waveform_u and cannot
+%       be combined with control.basis. Frozen gradient entries
 %       are zeroed after the coordinate pullback, including penalties.
 %
 % ilya.kuprov@weizmann.ac.il

@@ -16,11 +16,11 @@ For `parameters.needs={'ddf'}`, the context returns the total numerical Hamilton
 
 ## Grid, transport, and units
 
-With a finite-volume mask, `parameters.deriv` selects reflecting or periodic box faces, independently of any magnetic boundary condition. The three grid counts may include singleton axes. Pass scalar or per-substance diffusivities through `parameters.diff`; `v2fplanck` assembles the spin–space generator supplied to the sequence.
+For masked diffusion use `parameters.deriv={'faces','reflecting'}` or `parameters.deriv={'faces','periodic'}` to select the box boundary independently of any magnetic boundary condition. Supply a logical `parameters.mask` of size `parameters.npts` with true entries for permeable voxels. Singleton axes are allowed. Omit flow and tensor fields. Supply nonnegative isotropic diffusivity in `parameters.diff` as a scalar or a row with one value per substance; `v2fplanck` assembles the spin–space generator supplied to the sequence.
 
 `parameters.dims` gives box lengths in metres and `parameters.npts` gives point counts along the axes. The flow fields `u`, `v`, and `w` are X-, Y-, and Z-velocity components at each sample point, in m/s. For spatially uniform diffusion, `parameters.diff` is a diffusion coefficient or 3-by-3 tensor in m^2/s. For voxel-dependent diffusion, the source documents Cartesian tensor-component fields from `dxx` through `dzz`, specified at each voxel.
 
-The documented derivative choices are `parameters.deriv={'fourier'}` for Fourier differentiation, or `parameters.deriv={'period',n}` for n-point central finite differences with periodic boundary conditions.
+The unmasked derivative choices are `parameters.deriv={'fourier'}` for Fourier differentiation, or `parameters.deriv={'period',n}` for n-point central finite differences with periodic boundary conditions.
 
 With Fourier derivatives and `sys.enable={'polyadic'}`, the spatial generator `F` contains implicit FFT actions. The pulse sequence must use exponential-action propagation; `full(F)` and `inflate(F)` cannot materialise those cores. Disable polyadics before calling `imaging` when the sequence requires explicit spatial matrices or propagators. Finite-difference polyadics retain materialisable numeric cores.
 
@@ -30,7 +30,7 @@ The Hamiltonian and kinetics are shared across voxels. Relaxation is assembled f
 
 ## Example from the source documentation
 
-For example, choose `parameters.deriv={'fourier'}` or `parameters.deriv={'period',n}` according to the requested spatial derivative scheme; the source gives these selector forms but no complete numerical imaging setup.
+See `ddf_barros_water.m` for both masked boundary choices. The `{'period',n}` scheme ignores the mask even when the box is periodic.
 
 The compiled terminal offset is the spin dimension across all substances; phantom spin operators and states must use that direct-sum ordering.
 
@@ -38,4 +38,4 @@ Imaging rejects active compiled symmetry projectors. A declared symmetry group d
 
 ## State-dependent chemistry boundary
 
-This context rejects a function handle returned by `kinetics` with `Spinach:imaging:stateDependentKinetics`. Multi-reactant or callback-rate reaction records require a custom pulse sequence using `step`/`iserstep`, rather than static context assembly; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
+This context rejects a function handle returned by `kinetics` with `Spinach:imaging:stateDependentKinetics`. In Liouville space, a custom sequence outside this context can use `1i*K(t,rho)` as the kinetics contribution to the generator for `step` or `iserstep` with multi-reactant or callback-rate reactions; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.

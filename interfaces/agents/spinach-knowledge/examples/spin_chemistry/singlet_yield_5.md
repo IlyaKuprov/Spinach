@@ -6,7 +6,7 @@ The source comment associates this calculation with Figure 5 by Timmel, Till, Br
 
 ## Spin model and observable
 
-The system contains two electrons and two protons (`{'E','E','1H','1H'}`). Both electron Zeeman factors are 2.0023 and the nuclear factors are zero. The scalar hyperfine couplings are 20 G from electron 1 to proton 1 and 20 G from electron 2 to proton 2. The source uses an unapproximated `zeeman-hilb` basis. Its `rydmr_exp` callback starts from the singlet of electrons `[1 2]` and returns singlet recombination yield using exponential recombination kinetics. The script declares no separate relaxation-rate parameter.
+The system contains two electrons and two protons (`{'E','E','1H','1H'}`). Both electron Zeeman factors are 2.0023 and both proton chemical shifts are 0 ppm. The field sweep retains both proton Zeeman terms. The scalar hyperfine couplings are 20 G from electron 1 to proton 1 and 20 G from electron 2 to proton 2. The source uses an unapproximated `zeeman-hilb` basis. Its `rydmr_exp` callback starts from the singlet of electrons `[1 2]` and returns singlet recombination yield using exponential recombination kinetics. The script declares no separate relaxation-rate parameter.
 
 ## Sweep and plot
 

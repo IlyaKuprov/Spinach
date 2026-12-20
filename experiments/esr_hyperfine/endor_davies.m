@@ -58,8 +58,9 @@
 %
 % Outputs:
 %
-%     answer - amplitude detected on the coil state for each 
-%              frequency of the nuclear pulse
+%     answer - dimensionless complex RF-on/RF-off signal ratio
+%              at each nuclear frequency, shaped like parameters.n_frq;
+%              the RF-off reference must be non-zero
 %
 % Note: Fokker-Planck ranks should be increased until convergence is 
 %       achieved in the output. The same applies to the size of the 

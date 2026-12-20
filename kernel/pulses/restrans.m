@@ -25,9 +25,9 @@
 %
 %       model     - input signal model, use 'pwc' for
 %                   piecewise-constant, and 'pwl' for
-%                   piecewise-linear input; time shift
-%                   compensation for piecewise-linear
-%                   is requested by 'pwl_tsc'
+%                   piecewise-linear input. 'pwl_tsc' advances
+%                   the plotted response by 2*Q/omega seconds
+%                   but returns the same X, Y, and dt as 'pwl'.
 %
 %       up_factor - the output waveform will have more
 %                   discretisation points than the in-

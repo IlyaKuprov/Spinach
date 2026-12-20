@@ -1,6 +1,7 @@
-% A demonstration that the nitrogen singlet state in urea is not
-% long-lived. The relaxation superoperator accounts for every di-
-% polar coupling and every CSA tensor in the system.
+% Relative initial speeds of 15N longitudinal magnetisation and
+% the 15N singlet state in urea under Redfield relaxation. The
+% superoperator includes every dipolar coupling and CSA tensor.
+% These speeds do not determine the lifetimes of the two states.
 %
 % Calculation time: seconds
 %
@@ -46,7 +47,7 @@ R=relaxation(spin_system);
 Lz=state(spin_system,'Lz','15N');
 S=singlet(spin_system,1,4);
 
-% See what remains of them under R
+% Compare relative initial speeds under relaxation
 disp(['Norm of R|Lz>: ' num2str(norm(R*Lz,2)/norm(Lz,2))]);
 disp(['Norm of R|S>:  ' num2str(norm(R*S,2)/norm(S,2))]);
 

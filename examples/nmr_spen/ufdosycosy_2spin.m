@@ -50,9 +50,11 @@ parameters.coil_st={coil_state(spin_system,'L+','1H')};
 parameters.u=zeros(parameters.npts,1);
 parameters.diff=4e-10;    % m^2/s
 
-% Acquisition parameters
+% Spin channel and diffusion delay
 parameters.spins={'1H'};
 parameters.td=0.100;      % s
+
+% Acquisition parameters
 parameters.deltat=1.5e-6; % s
 parameters.sweep=1302;
 parameters.npoints1=128;

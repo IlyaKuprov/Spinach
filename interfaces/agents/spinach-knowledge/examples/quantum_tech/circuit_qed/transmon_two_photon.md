@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Find a shaped pulse that drives a four-level Duffing transmon from its ground state to its second excited state by a two-photon transition, while the carrier is off resonance from both adjacent one-photon transitions. This is a simulated control trajectory, not a measured device transfer.
+Find a shaped pulse that drives a four-level Duffing transmon from its ground state to its second excited state with the carrier at two-photon resonance, off resonance from both adjacent one-photon transitions. This is a simulated control trajectory, not a measured device transfer.
 
 ## Hamiltonian and rotating frame
 
@@ -15,7 +15,7 @@ The example constructs `H=hamiltonian(assume(spin_system,'cavity'))` using the `
 
 ## Control sequence and objective
 
-The source and target are the normalised `BL1` and `BL3` states (ground and second excited levels in the source comments). GRAPE uses the fixed drift `H` and the two quadrature controls `Cx`, `Cy`; `fmaxnewton` optimises the pulse with `grape_xy` from a smooth 200-sample initial guess. The target is state transfer to the second excited level via the virtual intermediate state, not a resonant one-photon drive.
+The source and target are the normalised `BL1` and `BL3` states (ground and second excited levels in the source comments). GRAPE uses the fixed drift `H` and the two quadrature controls `Cx`, `Cy`; `fmaxnewton` optimises the pulse with `grape_xy` from a smooth 200-sample initial guess. The intended pathway involves a virtual intermediate state, but the pulse is not constrained to that pathway. The acceptance test requires only a final `|2>` population of at least 0.99. It does not limit transient `|1>` population or exclude sequential resonant excitation by the modulated pulse.
 
 The optimised pulse is then propagated slice by slice. The plotted observable is the population in each of the four levels versus accumulated pulse time, labelled in nanoseconds. It is the model's simulated trajectory; this script does not calculate a device readout signal or report experimental hyperpolarisation/measurement data.
 

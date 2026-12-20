@@ -11,13 +11,17 @@
 %
 % Parameters:
 %
+%    spin_system            - spin system in sphten-liouv formalism
+%
+%    parameters.spins       - {'1H','13C','1H'} in dimension order
+%
 %    parameters.npoints     - a vector of three integers giving the
 %                             number of points in the three temporal
 %                             dimensions, ordered as [t1 t2 t3].
 %
 %    parameters.sweep       - a vector of three real numbers giving
-%                             the sweep widths in the three frequen-
-%                             cy dimensions, ordered as [f1 f2 f3].
+%                             the sweep widths in Hz, ordered as
+%                             [f1 f2 f3].
 %
 %    parameters.J_cc        - 13C-13C J-coupling to be used for mag-
 %                             netisation transfer, typically 35 Hz
@@ -26,7 +30,8 @@
 %                             netisation transfer, typically 140 Hz
 %
 %    parameters.delta       - evolution delay, see the pulse sequence
-%                             diagram, typically 1.1e-3 seconds.
+%                             diagram, typically 1.1e-3 seconds;
+%                             0 < delta < 1/(8*parameters.J_cc).
 %
 %    parameters.decouple_f3 - list of spins to be decoupled during
 %                             the detection period, typically {'13C'}
@@ -40,11 +45,13 @@
 % Outputs:
 %
 %    fid - a structure with four fields: fid.pos_pos, fid.pos_neg,
-%          fid.neg_pos, fid.neg_neg that are used in the subsequ-
-%          ent States quadrature processing
+%          fid.neg_pos, and fid.neg_neg for States quadrature.
+%          Each array has size parameters.npoints in [t1 t2 t3]
+%          order, with detection along dimension 3.
 %
-% Note: spin labels must be set to PDB atom IDs ('CA', 'HA', etc.) in
-%       sys.labels for this sequence to work properly.
+% Note: use PDB atom IDs in sys.labels. Only 'C' selects carbonyl
+%       sites for the selective pulse; the other pulses act on all
+%       spins of the specified isotope.
 %
 % m.walker@soton.ac.uk
 % ilya.kuprov@weizmann.ac.il

@@ -11,7 +11,7 @@ This example simulates a 4Q ultrafast MaxQ NMR spectrum for four coupled protons
 
 ## Spatial encoding and acquisition
 
-The sample is 0.015 m long and represented by 500 spatial points, with derivative setting `parameters.deriv={'period',7}`. The diffusion coefficient is 18e-10 m^2/s. Acquisition uses the 1H channel, zero offset, 6.0e-6 s dwell, 120 points, and 50 loops. As in the two-spin example, the source computes maximum k from points divided by sample length, derives acquisition-gradient duration from dwell times points, and calculates the acquisition gradient from those values and the 1H spin factor.
+The sample is 0.015 m long and represented by 500 spatial points, with derivative setting `parameters.deriv={'period',7}`. The diffusion coefficient is 18e-10 m^2/s. Acquisition uses the 1H channel, zero offset, 6.0e-6 s dwell, 120 points, and 50 loops. The acquisition gradient amplitude follows from the 1H gyromagnetic ratio, the 720 µs readout duration, and the full gradient excursion `k_max = npoints/dims` (8000 cycles/m). After prephasing, detection precedes each negative gradient step, so the readout contribution to k is (60 − j)/0.015 cycles/m for j = 0,…,119. The peak sampled |k| is 4000 cycles/m.
 
 Encoding uses 500 pulse points and 40 WURST cycles, with Te=0.015 s, bandwidth 15000 Hz, gradient Ge=0.023 T/m, and a WURST chirp. A 0.041 s delay is set. The simulation is produced by `imaging` with `@ufmq`.
 

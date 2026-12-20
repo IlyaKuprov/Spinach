@@ -4,7 +4,7 @@
 
 ## Call and result
 
-Call **pulse_acquire_methyl()** with no arguments. It has no output arguments: it creates local FID and spectrum variables, then displays the real spectrum with **kfigure** and **plot_1d**; it does not write a data file. The source describes calculation time as seconds and identifies Figure 4 by Zhitnikov and Dmitriev as the target.
+Call **pulse_acquire_methyl()** with no arguments. It has no output arguments: it creates local FID and spectrum variables, then displays the first derivative of the real spectrum with **kfigure** and **plot_1d**; it does not write a data file. The source describes calculation time as seconds and identifies Figure 4 by Zhitnikov and Dmitriev as the target.
 
 ## Spin system and relaxation
 
@@ -14,7 +14,7 @@ The simple common-linewidth model uses relaxation **'damp'**, diagonal retention
 
 ## ESR acquisition
 
-Detected spin is **E**; the initial state uses **state(spin_system,'L+','E')**, with an empty decoupling list. Offset is **0**, sweep **5e8**, point count 256, zero-fill 1024, axis label **'GHz-labframe'**, derivative 1, and axis inversion 1. The function calls **liquid(spin_system,@acquire,parameters,'esr')**, applies **'none'** apodisation, Fourier-transforms using the zero-fill length, and plots the real spectrum. The receiver uses the same operator description with `coil_state` instead.
+Detected spin is **E**; the initial state uses **state(spin_system,'L+','E')**, with an empty decoupling list. Offset is **0**, sweep **5e8**, point count 256, zero-fill 1024, axis label **'GHz-labframe'**, derivative 1, and axis inversion 1. The function calls **liquid(spin_system,@acquire,parameters,'esr')**, applies **'none'** apodisation, Fourier-transforms using the zero-fill length, and passes the real part to `plot_1d`. The plotted trace is the five-point first derivative of the real part of the shifted FFT with respect to sample index. The receiver uses the same operator description with `coil_state` instead.
 
 ## Dependencies and limits
 

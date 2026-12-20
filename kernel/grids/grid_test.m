@@ -1,20 +1,19 @@
-% Plots grid integration quality as a function of spherical rank. The
-% quality is defined as the norm of the residual of spherical harmon-
-% ics or Wigner functions integrated using the grid provided. Syntax:
+% Tests spherical harmonic or Wigner function integration by rank.
+% Plots the profile when called without an output. Syntax:
 %
 %  grid_profile=grid_test(alphas,betas,gammas,weights,ranks,sfun)
 %
 % Parameters:
 %
 %      alphas - alpha Euler angles of the grid, in radians,
-%               zeros for single-angle grids
+%               zeros for one- and two-angle grids
 %
-%       betas - beta Euler angles of the grid, in radians
+%       betas - polar angles (beta) in radians
 %
-%      gammas - gamma Euler angles of the grid, in radians,
-%               zeros for two-angle grids
+%      gammas - gamma Euler angles in radians, azimuths for
+%               two-angle grids, zeros for single-angle grids
 %
-%     weights - point weights of the grid
+%     weights - positive point weights, used without normalisation
 %
 %       ranks - spherical ranks to consider
 %
@@ -24,7 +23,11 @@
 %
 % Outputs:
 %
-%  grid_profile - a vector of residual norms in each spherical rank
+%  grid_profile - same shape as ranks; at positive ranks the 2-norm
+%                 of the Wigner sum ('D_lmn'), the 2-norm of its
+%                 central row ('Y_lm'), or the magnitude of its
+%                 central element ('Y_l0'). At rank zero all three
+%                 give sum(weights)-1, which may be negative.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -63,7 +66,7 @@ for k=1:numel(ranks)
     
     % Update the user
     disp(['Spherical rank ' num2str(ranks(k)) ...
-          ', residual ' sfun ' norm: ' num2str(grid_profile(k))]);
+          ', ' sfun ' integration score: ' num2str(grid_profile(k))]);
     
 end
     

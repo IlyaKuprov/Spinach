@@ -61,7 +61,7 @@ parameters.dims=0.30;
 parameters.npts=500;
 parameters.deriv={'period',3};
 
-% Relaxation phantom
+% Zero weights disable relaxation; ones apply the configured rates uniformly
 parameters.rlx_ph={zeros(parameters.npts,1)};
 parameters.rlx_op={relaxation(spin_system)};
 

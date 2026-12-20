@@ -65,7 +65,7 @@ context can compute. The accepted strings differ by context:
 | `.axis` | spinning axis as a normalised three-element vector, the direction about which the rotor turns | `singlerot`, `floquet`, `gridfree` |
 | `.max_rank` | maximum rotor harmonic (or Wigner D-function) rank retained; increase to convergence, a good first guess is the number of expected sidebands | `singlerot`, `floquet`, `gridfree` |
 | `.rate_outer`, `.rate_inner`, `.axis_outer`, `.axis_inner`, `.rank_outer`, `.rank_inner` | the same three quantities for each of the two rotors | `doublerot` |
-| `.potential` | orienting energy in kT units: e.g. `struct('L',2,'K',0,'c',1)` favours molecular Z along the director. Use unique even L ≥ 2, even K from 0 to L, real c; negative K partners are implicit. Requires molecular-frame tau_c and no sample spinning. | `gridfree` |
+| `.potential` | orienting energy in kT units: e.g. `struct('L',2,'K',0,'c',1)` favours molecular Z along the director. Specify each (L,K) pair at most once, with even L ≥ 2, even K from 0 to L, and real c; negative K partners are implicit. Requires molecular-frame tau_c and no sample spinning. | `gridfree` |
 | `.director_tilt` | director-to-field angle in radians, 0 to π, required only with a potential. Increase max_rank to converge both equilibrium and spectrum; see `sle_esr_pot_psi_1`. | `gridfree` |
 | `.tau_c` | rotational diffusion correlation times in seconds; a scalar for isotropic diffusion, a 3x3 matrix for anisotropic | `gridfree` |
 | `.serial` | true disables automatic parallelisation | `powder`, `singlerot`, `doublerot`, `floquet` |
@@ -175,7 +175,7 @@ For a standalone periodic Fourier Laplacian, call `fourlap_poly(spin_system,npoi
 function fid=my_sequence(spin_system,parameters,H,R,K)
 ```
 
-Assemble the Liouvillian yourself, in this form and no other:
+For compatible linear generators, assemble the Liouvillian as follows:
 
 ```matlab
 L=H+1i*R+1i*K;
@@ -184,8 +184,12 @@ L=H+1i*R+1i*K;
 Build pulse and detection operators with `operator` and `state`, propagate
 with `evolution`, `step`, or `krylov`, and return the result. Assume nothing:
 check with `isfield` and either supply a documented default or fail. Imaging
-sequences additionally receive `G` and `F` and assemble the background
-generator as `B=H+F+1i*R+1i*K`.
+sequences additionally receive `G` and `F` and use `B=H+F+1i*R+1i*K`
+for compatible linear generators. With distant dipolar feedback, use
+`B=@(t,rho) H(t,rho)+F+1i*R+1i*K`. Add the segment-specific terms inside
+the generator handle and propagate with
+`rho=step(spin_system,{generator,time,'LG4'},rho,dt);` at each step start
+time so that each stage uses its own state, as in `ddf_sequence`.
 
 | Function | Signature |
 |---|---|
@@ -436,16 +440,16 @@ Check the residual dephasing at the echo before interpreting the tensor.
 
 ## Acquisition and processing conventions
 
-For nD experiments `parameters.sweep`, `parameters.npoints`, and
-`parameters.zerofill` become vectors ordered `[F1 F2]`, and
-`parameters.spins` lists the channels in the same order. The FID array is
+In the 2D examples below, `parameters.sweep`, `parameters.npoints`, and
+`parameters.zerofill` become vectors ordered `[F1 F2]`, but
+`parameters.spins` follows the sequence contract: `noesy_sucrose` uses
+only `{'1H'}` for both dimensions. The FID array is
 laid out with dimension 1 as F2 (direct) and dimension 2 as F1 (indirect),
 so `zerofill(2)` is used for the F2 transform and `zerofill(1)` for F1.
 
-Quadrature in the indirect dimension is arithmetic in the calling script,
-not a library function. Sequences that produce States data return `fid.cos`
-and `fid.sin`; sequences that produce echo/anti-echo data return `fid.pos`
-and `fid.neg`.
+These alternative 2D recipes combine indirect quadrature in the calling
+script. They assume `fid.cos` and `fid.sin` for States or `fid.pos` and
+`fid.neg` for echo/anti-echo.
 
 ```matlab
 % States (hypercomplex)
@@ -465,6 +469,11 @@ spectrum=fftshift(fft(fid,parameters.zerofill(1),2),2);
 
 Magnitude-mode 2D data are transformed in one call, with the argument order
 `fft2(fid,parameters.zerofill(2),parameters.zerofill(1))`.
+
+For 3D HNCO, see `examples/nmr_proteins/hnco_simple.m`. The four components
+`pos_pos`, `pos_neg`, `neg_pos`, and `neg_neg` have dimensions [t1 t2 t3].
+Transform direct F3 along dimension 3 with `parameters.zerofill(3)` before
+combining the components and processing F2 and F1.
 
 ### Apodisation
 

@@ -15,7 +15,7 @@ Hahn echo also supports generalised `output='density'`, with column-vectorised o
 Sampled assignments use configuration-indexed Threefry substreams, preserving deterministic physical state IDs independently of worker scheduling. Density-only free evolution needs an observed initial density but no receiver operator.
 Transition construction happens once, in the compiled model, and is not repeated in options validation. Coherent free-evolution raw records preserve measured spectral residuals and absolute propagation-error estimates. Exact-reference validity and budget satisfaction are distinct.
 
-The polarised-bath, two-observed-centre, and dissipative-bath examples use native hahn_echo/free_evolution calls and return [answer,diagnostics]. Sampled probability tables are rows; the 'uniform' basis selector names the standard Zeeman basis independently of the supplied probabilities. Reduced-density columns use column-major matrix ordering. Independent dense and exhaustive reference calculations are in test_cce_examples.
+The polarised-bath, two-observed-centre, and dissipative-bath examples use native hahn_echo/free_evolution calls and return [answer,diagnostics]. For sampling, omit `parameters.bath_basis` for the Zeeman basis or supply a row cell array of orthonormal square matrices, one per bath spin. Independently, `parameters.bath_probs` supplies one probability row per spin in a row cell array; omission gives equal populations. Reduced-density columns use column-major matrix ordering. Independent dense and exhaustive reference calculations are in test_cce_examples.
 
 Native noise descriptors carry physical bath-spin support without building a full-bath matrix. Graph selection uses these supports for unconnected or sampled noise, preserving cross terms. The native context computes optional parameters.spectrum only after ensemble reduction and returns diagnostics.spectrum; the Fourier convention remains explicit.
 
@@ -25,7 +25,7 @@ Bath-pumped Hahn evaluation uses `clexpn(spin_system,@bath_pumped_hahn,parameter
 
 ## Native adaptive groups and ensemble contracts
 
-parameters.cce.partition.mode=adaptive is executed through the experiment, using explicitly supplied pilot_configs and heldout_configs. The frozen production partition and convergence diagnostics are returned in diagnostics.partition. diagnostics.reduction.sampling_standard_error preserves raw full-bath Monte Carlo uncertainty under internal-first averaging; truncated internal-first and single-draw uncertainty are NaN.
+parameters.cce.partition.mode=adaptive is executed through the experiment, using explicitly supplied pilot_configs and heldout_configs. The frozen production partition and convergence diagnostics are returned in diagnostics.partition. Under internal-first sampling, `diagnostics.reduction.sampling_standard_error` uses the individual complete-bath responses only for uncentred estimates with at least two draws. Connected noise, truncated expansions, and single draws return NaN under this averaging order.
 
 For projected evolution, `parameters.cce.second_order` is included in graph construction. Enabled virtual-level corrections therefore retain observed-mediated bath pairs unless `parameters.cce.mediated` is false.
 

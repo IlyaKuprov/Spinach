@@ -9,19 +9,22 @@
 %    angles1 - Euler angles (ZYZ active) of the first grid,
 %              as [alpha beta gamma], radians
 %
-%   weights1 - weights of the first grid
+%   weights1 - n1-by-1 finite real column, one weight per row of angles1
 %
 %    angles2 - Euler angles (ZYZ active) of the second grid,
 %              as [alpha beta gamma], radians
 %
-%   weights2 - weights of the second grid
+%   weights2 - n2-by-1 finite real column, one weight per row of angles2
 %
 % Outputs:
 %
 %     angles - Euler angles (ZYZ active) of the product grid,
 %              as [alpha beta gamma], rad
 %
-%    weights - weights of the product grid
+%    weights - column of product weights
+%
+% Output row (a-1)*n2+b represents R1(a)*R2(b), with grid 2 acting
+% first, and has weight weights1(a)*weights2(b).
 %
 % ilya.kuprov@weizmann.ac.il
 %

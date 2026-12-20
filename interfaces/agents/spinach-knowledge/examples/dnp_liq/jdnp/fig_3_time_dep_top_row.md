@@ -4,7 +4,7 @@
 
 ## What it calculates
 
-This zero-argument example is the “top row” control paired with fig_3_time_dep_bot_row.m. Its source describes the intended demonstration as removal of the second electron to show the JDNP contribution absent from the corresponding two-electron case. It plots proton polarisation time traces at three fields and cites [DOI: 10.1039/d1cp04186j](https://doi.org/10.1039/d1cp04186j). That stated purpose is not a numerical result reproduced here.
+This zero-argument example is the “top row” control paired with fig_3_time_dep_bot_row.m. The one-electron top row demonstrates the loss of the JDNP enhancement present in the exchange-coupled two-electron bottom row. It plots proton polarisation time traces at three fields and cites [DOI: 10.1039/d1cp04186j](https://doi.org/10.1039/d1cp04186j). That stated purpose is not a numerical result reproduced here.
 
 ## Model edits and run setup
 

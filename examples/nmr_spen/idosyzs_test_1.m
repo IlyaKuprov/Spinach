@@ -54,8 +54,8 @@ parameters.coil_st={coil_state(spin_system,'L+','1H')};
 % Sequence parameters
 parameters.spins={'1H'};                % Working spins
 parameters.offset=2500;                 % Transmitter offset
-parameters.rf_phi=pi;                   % Phase of the inversion pulse
-parameters.filename='gaussian_1000.pk'; % Soft pulse shape
+parameters.rf_phi=pi;                   % Nominal inversion flip angle (rad)
+parameters.filename='gaussian_1000.pk'; % Zero-phase Gaussian pulse
 parameters.pulse_npoints=100;           % Number of points in the soft pulse
 parameters.rf_dur=0.045;                % Soft pulse duration
 parameters.delta_sml=0.002;             % Gradient duration

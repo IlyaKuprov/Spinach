@@ -9,8 +9,8 @@
 %     A - Hamiltonian at the reference point, corresponding
 %         to exp(-1i*A*T) propagator
 %
-%     B - differentiation direction (if a matrix) or direc-
-%         tions (if a cell array of matrices)
+%     B - one direction matrix repeated at every order or
+%         a cell array of N-1 direction matrices in order
 %
 %     T - the time to use in exp(-1i*A*T)
 %
@@ -19,9 +19,14 @@
 %
 % Outputs:
 %
-%     D - a cell array of matrices {D0,D1,D2,...} of Eq 18
-%         in Goodwin and Kuprov
-%         
+%     D - cell array of N matrices with D{1}=expm(-1i*A*T).
+%         D{k+1} is k! times block (1,k+1) of the auxiliary
+%         propagator for the first k directions.
+%
+% Note: for identical directions this gives the derivatives of
+%       Eq 18 in Goodwin and Kuprov directly. For a mixed derivative,
+%       average D{k+1} over all k! permutations of those directions.
+%
 % ilya.kuprov@weizmann.ac.il
 % david.goodwin@inano.au.dk
 %

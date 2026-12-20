@@ -1,11 +1,16 @@
-% Slices a Gaussian geometry scan log into property calculation 
-% inputs at the energy minimum geometries. The function asks for
-% the log and for a text file containing the property calcula-
-% tion header. Some paths are hard-coded; edit as appropriate.
+% Prepares Gaussian property inputs from a scan log and a header
+% file selected interactively. For each -- Stationary point found.
+% marker, uses the nearest preceding Standard orientation: block
+% without checking whether the stationary point is a minimum.
+% Edit the hard-coded Windows paths as appropriate.
 %
 % Syntax:
 %
 %                   gslice()
+%
+% Note: use a fresh working directory. Existing g16_input_N.gjf
+%       files are overwritten for the geometries exported, and
+%       compute.bat is overwritten even if no markers are found.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -79,7 +84,7 @@ fprintf(runscript,'%s\n','set GAUSS_EXEDIR=C:\G16W');
 fprintf(runscript,'%s\n','set GAUSS_SCRDIR=C:\Temp');
 for n=1:length(coord_blocks)
 
-    % Write the header and atomic coordinates for this minimum
+    % Write the header and atomic coordinates for this geometry
     g03_input=fopen(['g16_input_' num2str(n) '.gjf'],'w');
     dump(g03_input,header);
     for k=1:size(coord_blocks{n},1)

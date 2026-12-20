@@ -6,6 +6,9 @@
 % Ensemble GRAPE optimisation with a distribution of 
 % control powers and a penalty on excess power.
 %
+% The controls drive distinct transitions, not a quadrature
+% pair. The spectrogram of u1-1i*u2 is not a drive spectrum.
+%
 % Calculation time: minutes
 %
 % c.musselwhite@soton.ac.uk
@@ -70,7 +73,7 @@ control.method='goodwin';                         % Optimisation method
 control.max_iter=50;                              % Termination condition
 
 % Plots during optimisation
-control.plotting={'xy_controls','spectrogram','robustness'};
+control.plotting={'xy_controls','robustness'};
 
 % Spinach housekeeping
 spin_system=optimcon(spin_system,control);

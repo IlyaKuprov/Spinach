@@ -10,10 +10,10 @@ The model contains ¹⁵N and ¹H, with sys.magnet set to 9.394, scalar shifts s
 
 ## CP sequence and observables
 
-The initial excitation operator is ¹H Lx. The two irradiation operators are ¹H Ly and ¹⁵N Lx, and the receiver coil is ¹⁵N Lx: the reported observable is therefore the ¹⁵N transverse-x expectation following ¹H-to-¹⁵N CP. Each comparison uses 500 time steps of 2 × 10⁻⁶ seconds, giving a 1 ms CP block; the plotted acquisition time axis is labelled in seconds.
+A ¹H Lx excitation precedes simultaneous spin locks along ¹H Ly and ¹⁵N Lx. The ¹⁵N Lx coil measures Sx immediately after excitation and after each of the 500 spin-lock steps of 2 µs. Both panels show elapsed CP contact time in seconds.
 
-The fixed profile assigns 5 × 10⁴ to both irradiation channels for all 500 steps. The linear profile ramps one channel down and the other up over 500 samples. For the tangent profile, the code forms tan(linspace(−1.4, 1.4, 500)), shifts it to start at zero, normalises its maximum to one, then applies the reversed and forward profiles to the two channels at 5 × 10⁴. The source gives no physical unit for these irradiation-power values.
+The fixed profile assigns 50 kHz to both irradiation channels for all 500 steps. The linear profile ramps ¹H from 50 kHz to zero and ¹⁵N from zero to 50 kHz over 500 samples. For the tangent profile, the code forms tan(linspace(−1.4, 1.4, 500)), shifts it to start at zero, normalises its maximum to one, then applies the reversed and forward profiles to the two channels with the same 50 kHz maximum.
 
 ## Output
 
-Spinach powder simulations produce three signals. The figure plots their real time-domain signals and the corresponding ¹⁵N Sx expectation values, with separate traces for constant, linear-ramp, and tangent-ramp CP. The source does not supply measured data or a numerical comparison metric.
+The left panel shows the two applied nutation frequencies in Hz for each profile (500 samples from 2 µs to 1 ms). The two constant traces coincide. The right panel shows three real, powder-averaged ¹⁵N Sx contact curves (501 samples from zero to 1 ms). The source does not supply measured data or a numerical comparison metric.

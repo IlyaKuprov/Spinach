@@ -11,7 +11,7 @@ This driver sets up two-dimensional spiral k-space imaging. Its comment estimate
 
 The spin system is one 1H with magnetic-induction parameter 5.9 and zero chemical shift; the source does not label units for these field/shift values. It uses diagonal T1/T2 relaxation, zero equilibrium, and R1=30 and R2=70; the source supplies no units for these rates. It disables the algorithmic option named 'pt' and uses the sphten-liouv formalism without a basis approximation.
 
-The field of view is entered as dims=[0.30 0.25] and the grid as npts=[108 90]; the source does not annotate length units for dims. The acquisition settings are grad_amp=5e-2, spiral_dur=5e-3, spiral_npts=3000, spiral_frq=5e4, and t_echo=0.050. The driver does not explicitly label units for these parameter values.
+The field of view is entered as dims=[0.30 0.25] and the grid as npts=[108 90]; the source does not annotate length units for dims. The acquisition settings are grad_amp=5e-2, spiral_dur=5e-3, spiral_npts=3000, spiral_frq=5e4, and a half-echo delay of `t_echo=0.050` s. The first sample is at the echo, 100 ms after excitation.
 
 R1 and R2 operators are obtained with rlx_t1_t2(spin_system), and the corresponding phantom maps R1Ph and R2Ph are loaded from [letter_a.mat](https://github.com/IlyaKuprov/Spinach/blob/main/etc/phantoms/letter_a.mat). Initial-state and receiver-state operators are Lz and L+, with uniform phantom entries. Both flow components are zero and diffusion is zero.
 

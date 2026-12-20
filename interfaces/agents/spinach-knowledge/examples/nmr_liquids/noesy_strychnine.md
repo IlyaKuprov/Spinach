@@ -14,7 +14,7 @@ The NOESY mixing time is `0.5`; offset is `1200`; sweep is `[2500 2500]`; acquir
 
 ## Propagation and processing
 
-The script calls `liquid(...,@noesy,...,'nmr')`. It applies `sqcos` apodisation to the cosine and sine FIDs in both dimensions, combines them as the States signal, Fourier-transforms F2 and F1 with the configured zero-fill lengths, and plots the negative real spectrum. The source configures a simulated spectrum but supplies no numerical peak intensities, cross-relaxation rates, or peak-sign assignments.
+The script calls `liquid(...,@noesy,...,'nmr')`. It applies `sqcos` apodisation to the cosine and sine FIDs in both dimensions. The two FIDs are Fourier transformed separately along dimension 1 (F2) with `zerofill(2)` points. After `fftshift`, only the real part of each transform is retained. The States combination `f1_cos-1i*f1_sin` is Fourier transformed along dimension 2 (F1) with `zerofill(1)` points and shifted with `fftshift`. The plot shows the negative real part. The source configures a simulated spectrum but supplies no numerical peak intensities, cross-relaxation rates, or peak-sign assignments.
 
 ## Source
 

@@ -6,9 +6,10 @@
 % The calculation is done by brute-force time propagation and grid pow-
 % der averaging. Central transitions are used on both gadolinium ions.
 %
-% Note: gadolinium spin echo is very sharp and difficult to catch in
-%       simulations because they do not include zero-field splitting
-%       distributions found in experimental systems.
+% Note: the sharp Gd echo can be difficult to sample. In the deer-zz
+%       model, first-order zero-field splitting shifts both central
+%       levels equally, so its distribution cannot broaden this echo.
+%       Second-order shifts are not included.
 %
 % Note: flip-flop terms in the inter-electron dipolar interaction are
 %       switched off ('deer-zz') to mimic the effects of slightly dif-

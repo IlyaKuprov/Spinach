@@ -46,6 +46,10 @@
 %                               tection state vector as a function
 %                               of microwave resonance offset
 %
+% Note: the full cycle propagator must conserve each substance
+%       population separately in sphten-liouv, or the trace in
+%       single-substance zeeman-liouv.
+%
 % shebha-anandhi.jegadeesan@uni-konstanz.de
 % ilya.kuprov@weizmann.ac.il
 % guinevere.mathies@uni-konstanz.de

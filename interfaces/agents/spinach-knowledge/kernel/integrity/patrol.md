@@ -6,13 +6,13 @@ Source: [MATLAB implementation](https://github.com/IlyaKuprov/Spinach/blob/main/
 
 ## Purpose
 
-Checks MATLAB syntax and runs selected example files. The source comment describes its use as a continuous server-side safeguard, but one call to `patrol` performs a finite pass through the selected examples; the function itself does not contain a perpetual service loop.
+Continuously checks MATLAB syntax and runs examples until interrupted or an error occurs. An empty selection raises an error.
 
 ## Selection and execution
 
 The routine recursively lists `.m` files under `examples`. With the default empty subject it selects all listed files. A nonempty character-string subject selects a file when the text occurs either in the file's pathname or in one of its lines. The exception list is empty in the source.
 
-It shuffles MATLAB's random-number generator, then repeatedly chooses a remaining selected file at random. For each file it checks `checkcode`; any diagnostic opens that file in the editor and raises an error. Otherwise it changes to the file's directory and evaluates the example, then flushes the display and pauses for one second before proceeding. The example's return value is not captured by `patrol`. The routine does not restore the prior working directory or random-number-generator state in this code.
+It shuffles MATLAB's random-number generator, then samples the selected files uniformly with replacement. A file may run repeatedly before another is chosen. For each file it checks `checkcode`; any diagnostic opens that file in the editor and raises an error. Otherwise it changes to the file's directory and evaluates the example, then flushes the display and pauses for one second before proceeding. The example's return value is not captured by `patrol`. The routine does not restore the prior working directory or random-number-generator state in this code.
 
 ## Inputs, outputs, and units
 

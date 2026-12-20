@@ -17,6 +17,8 @@ The simulated order is selected as 3Q or 5Q. The sequence applies excitation, fi
 
 The hard-pulse durations for excitation, conversion, and central-transition selection are [4.2, 1.4, 9] microseconds for 3Q and [4.4, 2.4, 9] microseconds for 5Q. Their angular-frequency amplitudes are 2*pi*[100, 100, 9.3] kHz. For the optimal-control comparison, the script loads the matching order-specific excitation and conversion waveforms and the central-transition waveform from the MAT files written by the sibling examples.
 
+To reproduce the quoted comparison, use the unmodified supplied files. The optimisers overwrite files of the same name in the current directory. Run them in a separate directory and replay there with `mq_exc_<order>q.mat`, `mq_conv_<order>q.mat`, and `ct_pulse.mat` together. Each file is loaded independently by name, so a missing file can be picked up from the MATLAB path and mix runs.
+
 For each powder/rotor instance, the script propagates the density matrix through the three pulses and intervening coherence filters. It records matrix element (3,4), the central-transition single-quantum component, then defines efficiency as the modulus of the mean complex signal over the ensemble. Thus the reported quantity is not the mean of individual signal magnitudes.
 
 ## Source-stated comparison values

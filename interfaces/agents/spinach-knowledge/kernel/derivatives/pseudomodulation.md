@@ -10,7 +10,7 @@
 
 - `field`: dense floating-point, finite, real `N`-by-1 column with at least three points, uniform spacing, and non-zero sweep width. Either sweep direction is handled.
 - `spectrum`: non-empty dense floating-point `N`-by-`M` matrix with finite entries. Rows correspond to field points; each column is an independent spectrum.
-- `mod_amp`: finite, non-negative real scalar in the same field units as `field`.
+- `mod_amp`: peak-to-peak modulation amplitude, a finite, non-negative real scalar in the same field units as `field`.
 - `mod_order`: scalar harmonic order 0, 1, or 2.
 - `output`: same row and column dimensions as `spectrum`; real input spectra are returned real, while complex input may produce a complex result.
 
@@ -24,4 +24,4 @@ The routine obtains the field step, builds an angular-frequency vector in MATLAB
 - Order 1: `2i*ifft(spec_ft.*besselj(1,bessel_arg),npts,1)`.
 - Order 2: `2*ifft(spec_ft.*besselj(2,bessel_arg),npts,1)`.
 
-The field spacing supplies the reciprocal-field scale of the frequency axis; the amplitude and field must use matching units so the Bessel argument is dimensionless. The source uses the finite, uniformly spaced axis guard rather than padding or correcting irregular samples.
+The field spacing supplies the reciprocal-field scale of the frequency axis; the amplitude and field must use matching units so the Bessel argument is dimensionless. The routine checks for finite, uniformly spaced samples and applies no padding. The first and last samples are periodic neighbours, so a line near one edge can affect the opposite edge.

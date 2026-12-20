@@ -1,14 +1,12 @@
-% Converts a single-spin Hamiltonian back into the 
-% Zeeman and quadrupolar interaction parameters that
-% had been used to generate it. Syntax:
+% Extracts the Zeeman and quadrupolar terms of a
+% single-spin Hamiltonian. Syntax:
 %
 %                [omega,Q]=ham2nqi(H)
 %
 % Parameters:
 %
-%    H - single-spin Hamiltonian written in 
-%        the Zeeman basis for a spin of any
-%        multiplicity
+%    H - Hermitian, traceless Zeeman-basis Hamiltonian
+%        in rad/s, of dimension at least two
 %
 % Outputs:
 %
@@ -17,14 +15,13 @@
 %        Q - symmetric traceless quadrupolar 
 %            coupling tensor, rad/s
 %
-% The outputs are returned such that:
+% The reconstructed Hamiltonian is
 %
-%    H = omega(1)*Sx + omega(2)*Sy + omega(3)*Sz +
-%             + [Sx Sy Sz]*Q*[Sx Sy Sz].';
+%    HR=omega(1)*Sx+omega(2)*Sy+omega(3)*Sz+...
+%       [Sx Sy Sz]*kron(Q,eye(size(Sx,1)))*[Sx;Sy;Sz];
 %
-% An error is produced if the Hamilonian contains
-% any terms (for example, cubic) beyond those, or
-% if it is not Hermitian and traceless.
+% Higher-rank components are omitted. An error is raised if
+% the spectral norm of H-HR exceeds 1e-6*norm(H,2).
 %
 % ilya.kuprov@weizmann.ac.il
 %

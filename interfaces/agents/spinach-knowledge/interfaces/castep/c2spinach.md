@@ -25,4 +25,11 @@ A missing site tensor is represented by an empty cell; if no record of a tensor 
 
 Malformed atom, tensor, or coupling rows; duplicate atom keys; repeated `ms` or `efg` records for one atom; invalid block structure; unrecognised atom matches; and unsupported declared units for these record types raise errors. The argument validator checks the character-array type, while file opening and parsing are performed directly by the routine.
 
-`c2spinach` does not assign isotopes. Before passing its output to `g2spinach` for K-to-J conversion, supply `props.isotopes` as a cell array in atom order with an isotope string for each selected atom. `g2spinach` does not convert `props.efg`; use `castep2nqi` for an isotope-specific quadrupolar interaction. See `examples/nmr_solids/case_studies/mathies_14n_13c/` and `examples/nmr_solids/case_studies/mathies_carbonate/` for CASTEP inputs, `examples/visualisation/efg_silicate.m` for `efg_display`, and `tests/interfaces/test_c2spinach.m` for parser tests.
+`c2spinach` does not assign isotopes. Before passing its output to `g2spinach` for K-to-J conversion, supply `props.isotopes` as a cell array in atom order with an isotope string for each selected atom. If `props.cst` exists, every selected atom needs a 3-by-3 shielding tensor, even with zero references. Missing shielding is not zero shielding. For coupling-only import, omit the field explicitly, for example with C and N selected:
+
+```matlab
+if isfield(props,'cst'), props=rmfield(props,'cst'); end
+[sys,inter]=g2spinach(props,{'C','N'},[0 0]);
+```
+
+`g2spinach` does not convert `props.efg`; use `castep2nqi` for an isotope-specific quadrupolar interaction. See `examples/nmr_solids/case_studies/mathies_14n_13c/` and `examples/nmr_solids/case_studies/mathies_carbonate/` for CASTEP inputs, `examples/visualisation/efg_silicate.m` for `efg_display`, and `tests/interfaces/test_c2spinach.m` for parser tests.

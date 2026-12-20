@@ -10,7 +10,7 @@ The source header estimates the calculation time as hours.
 
 ## Model and sequence
 
-The model uses the same W-band electron–proton pair and spin parameters as the companion single-profile example: magnet setting `3.4`, isotopes `E` and `1H`, trityl g principal values `[2.00319 2.00319 2.00258]`, proton shift guess `[0 0 5]` ppm, Euler angles `[0 10 0]` and `[0 0 10]` degrees, and spin temperature `80`. It uses the full `sphten-liouv` basis, `prop_chop=1e-12`, `t1_t2` relaxation with `r1n_dnp`, R1 entries `1e3`, R2 entries `200e3` and `50e3`, diagonal retention, and Di Bari equilibrium.
+The model uses the same W-band electron–proton pair and spin parameters as the companion single-profile example: magnet setting `3.4`, isotopes `E` and `1H`, trityl g principal values `[2.00319 2.00319 2.00258]`, proton shift guess `[0 0 5]` ppm, Euler angles `[0 10 0]` and `[0 0 10]` degrees, and spin temperature `80`. It uses the full `sphten-liouv` basis, `prop_chop=1e-12`, `t1_t2` relaxation with diagonal retention and Di Bari equilibrium. Only the electron R1 is fixed at 1000 s⁻¹. The proton R1 callback `r1n_dnp` adds a dipolar term proportional to `(1−3 cos²(bet))²/r⁶` to the bulk rate of 1/52 s⁻¹. The electron and proton R2 rates are 200,000 and 50,000 s⁻¹, respectively.
 
 The sequence sets the second pulse phase to `pi`, the additive shift to `-33e6`, and the repetition spacing per scan point to `167e-6 - 360e-9`. For each pulse duration, the XiX block count is `round(360e-9/(2*pulse_dur))`, using the source's 360 ns contact-time numerator. The code does not annotate units for the magnet setting, temperature, coordinate, relaxation-rate entries, shot-spacing field, or additive shift; the values are therefore shown as assigned rather than converted.
 

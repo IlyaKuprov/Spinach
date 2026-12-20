@@ -15,13 +15,15 @@
 %               channel, this may include operators for spatial degrees
 %               of freedom, such as gradients and diffusion.
 %
-%  amplitudes - a cell array of control amplitude vectors in rad/s, one
-%               vector per control channel; the elements of each vector
-%               correspond to different time points.
+%  amplitudes - a cell array of amplitude vectors, one per channel,
+%               sampled at successive time points. Each amplitude
+%               times its control operator must have drift units:
+%               use rad/s for dimensionless RF operators and T/m
+%               for unit-gradient operators.
 %
 %  slice_durs - a vector containing the duration of each pulse slice,
 %               seconds. For piecewise-constant methods, the number of
-%               durations should be equal to the nuber of amplitudes.
+%               durations should be equal to the number of amplitudes.
 %               For piecewise-linear methods, there should be one ele-
 %               ment more in the amplitude array.
 %             

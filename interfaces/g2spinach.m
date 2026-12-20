@@ -59,14 +59,14 @@
 %                         lings smaller than this value will be 
 %                         ignored in the NMR mode.
 %
-%     options.min_hfc  -  hyperfine coupling threshold in Hz. Hy-
-%                         perfine tensors with a Frobenius norm 
-%                         smaller than this value will be ignored
-%                         in the EPR mode.
+%     options.min_hfc  -  threshold in Hz on each stored half of
+%                         the full EPR hyperfine tensor A in Hz.
+%                         Entries with norm(A,'fro')/2 below this
+%                         threshold are cleared; equality passes.
 %
 %     options.purge    -  if set to 'on' in EPR mode, removes the
-%                         spins with hyperfine coupling below 
-%                         options.min_hfc from the spin system.
+%                         nuclei with empty electron coupling cells
+%                         after thresholding, not numeric zeros.
 %
 %     options.no_xyz   -  if set to 1, causes the function to ig-
 %                         nore the coordinate information and
@@ -74,21 +74,19 @@
 %
 % Outputs:
 %
-%     sys.isotopes           Nspins x 1 cell array of strings
+%     sys.isotopes           1 x Nspins cell array of strings
 %
-%     inter.coordinates      Nspins x 3 dense matrix, Angstrom. Not
-%                            returned if there is an electron in the
-%                            isotope list (in the EPR case it is not
-%                            a good idea to use the molecular 
-%                            coordinates for spins).
+%     inter.coordinates      cell vector of 1x3 nuclear positions in
+%                            Angstrom, also returned by default in
+%                            EPR mode with [] for the electron.
 %
-%     inter.zeeman.matrix    Nspins x 1 cell array of 3x3 matrices,
-%                            ppm for nuclei, g-tensor for electrons.
-%                            Zero interactions have zero matrices.
+%     inter.zeeman.matrix    cell vector of 3x3 matrices, ppm for
+%                            nuclei, g-tensor for electrons. Nuclear
+%                            cells are empty in EPR mode.
 %
 %     inter.coupling.matrix  Nspins x Nspins cell array of 3x3 mat-
-%                            rices, all in Hz. Zero interactions have
-%                            zero matrices.
+%                            rices in Hz. Absent or cleared entries
+%                            may be empty rather than zero matrices.
 %
 %     inter.coupling.scalar  Nspins x Nspins cell array of scalar
 %                            couplings, all in Hz. Zero couplings are
@@ -96,6 +94,9 @@
 %
 %     inter.spinrot.matrix   spin-rotation coupling tensors for
 %                            each nucleus
+%
+% Note: create.m can add nuclear dipolar couplings from the returned
+%       coordinates. Set options.no_xyz=true to omit the geometry.
 %
 % janm@umbc.edu
 % ilya.kuprov@weizmann.ac.il

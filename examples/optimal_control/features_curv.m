@@ -94,7 +94,7 @@ CLx=cart_profile(1,:); CLy=cart_profile(2,:);
 rho=shaped_pulse_xy(spin_system,D,{Lx,Ly},{CLx,CLy},...
                     control.pulse_dt,rho_init,'expv-pwc');
 
-% Filter out the singlet state
+% Retain two-spin zero-quantum terms, including singlet order
 rho=coherence(spin_system,rho,{{'13C',0}});
 rho=correlation(spin_system,rho,2,'13C');
 

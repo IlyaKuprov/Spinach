@@ -1,19 +1,21 @@
 % Diagnostic plotting function for optimal control module. Plots
 % trajectory and control pulse analysis. Syntax:
 %
-%     ctrl_trajan(spin_system,waveform,trajectory,fidelities)
+%     ctrl_trajan(spin_system,waveform,traj_data,fidelities)
 %
 % Parameters:
 %
-%    waveform   - waveform, as supplied to a user-end
-%                 function, such as grape_xy.m
+%    waveform   - one row per control, with N rectangle values
+%                 or N+1 trapezium nodes for N intervals; only
+%                 phase, amplitude, frequency, and spectrogram
+%                 plots require successive X/Y row pairs
 %
-%    traj_data  - a cell array of trajectory data struc-
-%                 tures returned by GRAPE, one per en-
-%                 semble member
+%    traj_data  - one cell per positive-weight case, or one
+%                 cell with the weighted mean forward trajectory
+%                 computed before analysis when control.traj_opts
+%                 contains 'average'
 %
-%    fidelities - fidelities array, as returned by
-%                 user-end functions, such as grape_xy
+%    fidelities - one fidelity per positive-weight case
 %
 % Note: this function is called internally by the optimal cont-
 %       rol module, you should not be calling it directly. All
@@ -174,7 +176,7 @@ switch spin_system.control.integrator
     
     case 'rectangle'
 
-        % Piecewise-constant: maximum nutation angle in degrees
+        % Maximum absolute component integral over constant slices
         max_nut=max(abs(spin_system.control.pulse_dt.*waveform),[],'all');
         max_nut=180*average_power*max_nut/pi;
         
@@ -183,7 +185,7 @@ switch spin_system.control.integrator
 
     case 'trapezium'
         
-        % Piecewise-linear: maximum nutation angle in degrees
+        % Maximum absolute component integral over linear slices
         medians=(waveform(:,2:end)+...
                  waveform(:,1:(end-1)))/2;
         max_nut=max(abs(spin_system.control.pulse_dt.*medians),[],'all');
@@ -289,10 +291,10 @@ if ismember('xy_controls',spin_system.control.plotting)
     kylabel('nominal mean-power value, Hz');
     kgrid; kxtickfix; kytickfix;
 
-    % Report maximum nutation angle
+    % Report the maximum absolute integrated control component at mean power in degrees
     text(x_lower+0.05*(x_upper-x_lower),...
          y_lower+0.075*(y_upper-y_lower),...
-         ['$\alpha_{\textnormal{max}}$ = ' ...
+         ['Max. absolute component integral at mean power = ' ...
          num2str(max_nut,3) ' deg.'],...
          'Interpreter','latex');
 

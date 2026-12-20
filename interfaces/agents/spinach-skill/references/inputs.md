@@ -61,8 +61,8 @@ couplings). With `'polyadic'` enabled, `v2fplanck` supports scalar and voxel-wis
 conversion; cached operators and Hamiltonians remain representation-specific.
 
 `sys.tols` subfields are listed and defaulted in `tolerances.m`. The two that
-change physics rather than performance are `inter_cutoff`, below which coupling
-tensors are discarded (2-norm, in Hz), and `prox_cutoff`, which bounds the
+change physics rather than performance are `inter_cutoff`, which screens coupling
+components and assembled tensors by 2-norm (in Hz), and `prox_cutoff`, which bounds the
 distance over which spins count as proximate.
 
 Use `[sys,inter]=s2spinach(filename)` to import a single SIMPSON `spinsys` block.
@@ -148,8 +148,10 @@ are assumed and a warning is printed.
 
 All spin-spin couplings — J, dipolar, hyperfine, quadrupolar, zero-field
 splitting — live in `inter.coupling` and are all in **hertz** on input.
-The three specifications superpose, so a J-coupling and a dipolar tensor for
-the same pair simply add.
+Before adding contributions for a pair, `create` keeps only explicit entries
+whose 2-norm in Hz strictly exceeds `sys.tols.inter_cutoff`. It tests each
+scalar, Cartesian matrix, or diagonal matrix of principal values separately.
+Two subthreshold entries therefore cannot combine to pass the cutoff.
 
 ```matlab
 inter.coupling.scalar=cell(nspins,nspins);     % Hz, isotropic
@@ -166,8 +168,8 @@ inter.coupling.matrix{1,2}=A;
 
 All three are `nspins x nspins` cell arrays. `eigs` and `euler` must have the
 same dimensions and identical non-empty patterns. Only one triangle needs
-filling for a given pair; the kernel handles the rest. Couplings whose norm is
-below `sys.tols.inter_cutoff` are dropped. Exactly zero assembled tensors are
+filling for a given pair; the kernel handles the rest. The assembled tensor must have
+2-norm at least `2*pi*sys.tols.inter_cutoff` in rad/s (equality passes). Exactly zero assembled tensors are
 absent even at zero cutoff, as are all couplings involving ghost
 spins. Couplings between spins that belong to different chemical subsystems are
 a hard error.
@@ -367,8 +369,12 @@ Supply mode pair channels as particle-indexed cell arrays. In the compiled syste
 
 ## Unit conversions on the way in
 
-Spinach works in rad/s internally and converts on absorption, so every helper
-below produces a number in the units `create` expects.
+Check each helper's output units against the destination field. For example,
+`gauss2mhz` returns MHz, whereas `create` expects couplings in Hz:
+
+```matlab
+inter.coupling.scalar{1,2}=1e6*gauss2mhz(A_gauss,g);
+```
 
 | Helper | Converts |
 |---|---|
@@ -421,10 +427,13 @@ hertz, not rad/s, however large the numbers look.
   per entry in `elements`, computed at the same level of theory. The header of
   `g2spinach.m` tabulates TMS absolute shieldings for GIAO and CSGT with B3LYP
   and HF at 6-31G* and 6-311+G(2d,p). Ignored in EPR mode.
-- `options.min_j` — J-coupling threshold in Hz; `options.min_hfc` — hyperfine
-  threshold in Hz on the Frobenius norm; `options.purge='on'` removes spins
-  below `min_hfc` in EPR mode; `options.no_xyz=1` keeps only the interaction
-  tensors and discards coordinates.
+- `options.min_j` — J-coupling threshold in Hz.
+- In EPR mode each direction stores half the full hyperfine tensor `A` in Hz.
+  The entry survives if `norm(A,'fro')/2>=options.min_hfc`. Set
+  `options.min_hfc=desired_physical_cutoff/2` for a cutoff on the full norm.
+  With `options.purge='on'`, nuclei with empty electron coupling cells are removed.
+- Nuclear coordinates are returned by default even in EPR mode, so `create`
+  can add nuclear dipolar couplings. Set `options.no_xyz=true` to omit coordinates.
 
 Outputs are `sys.isotopes`, `inter.coordinates` (cell array, angstrom),
 `inter.zeeman.matrix` (ppm for nuclei, g-tensor for electrons),
@@ -722,7 +731,9 @@ For a molecule A exchanging one spin with a pool B, use an additive `A+B -> A+B`
 
 `uf6_collisions` uses two first-order records with both nuclei matched in each direction; stationary concentrations weight excitation once, and `coil_state` detects both species without another population factor.
 
-Worked replacements are `flux_asymmetric`/`flux_symmetric` and `frydman_pump_a`/`frydman_pump_b`: store each independent pool as its own substance, use one symmetric replacement per distinct pair, and use unweighted detection vectors. A one-spin pool has a complete level-one basis. Changes in thermal preparation must be checked separately from reaction-map equivalence.
+`flux_asymmetric`, `flux_symmetric`, `frydman_pump_a`, and `frydman_pump_b` use intermolecular flux in `R` with one substance at unit concentration and no reaction records. The two flux spectra use initial `L+` weights of `[2000 500]` and `[1 1]`, respectively, not substance concentrations. The pumps combine flux with T1/T2 relaxation. Do not add replacement reactions for the same transfers.
+
+In an alternative symmetric replacement model, store each independent pool as its own substance, use one symmetric replacement per distinct pair, and use unweighted detection vectors. A one-spin pool has a complete level-one basis. Changes in thermal preparation must be checked separately from reaction-map equivalence.
 
 `plain_reaction` demonstrates an entirely spin-free network: construct a ghost seed with explicit substance records, then trace it with `kill_spin` before calling `kinetics`. All five remaining coordinates are concentrations.
 

@@ -14,9 +14,14 @@
 %
 %    parameters.coil               detection state
 %
-%    parameters.screen             optional screen state (must be 
-%                                  the Hermitian conjugate of the
-%                                  detection state)
+%    parameters.screen             optional screening state column;
+%                                  omit unless its reachable space
+%                                  covers all pathways detectable
+%                                  after the refocusing pulse.
+%                                  For collective transverse pi
+%                                  inversion with coherence order
+%                                  conserved during free evolution,
+%                                  use L- for L+ detection.
 %
 %    parameters.pulse_op           pulse operator A, the propagators
 %                                  for the pulses will be exp(-i*A*pi)

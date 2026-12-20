@@ -19,13 +19,16 @@
 %    max_rank - maximum spherical rank to take into consi-
 %               deration when minimising residuals
 %
-%   max_error - maximum residual absolute error per spheri-
-%               cal function
+%   max_error - non-negative target for each positive-rank moment;
+%               the rank-zero target is 1-max_error
 %
 % Outputs:
 %
-%     weights - a vector of grid weights for each 
-%               [alpha beta gamma] point supplied.
+%     weights - column of grid weights normalised to unit sum,
+%               one per [alpha beta gamma] point
+%
+% Note: the normalised moments are not checked and may exceed
+%       max_error in magnitude at positive ranks.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -87,7 +90,7 @@ if any(weights==0)
     error('zero weights detected - increase the maximum rank.');
 end
 if any(weights<0)
-    error('negative weights detected - reduce the accuracy threshold.');
+    error('negative weights detected - try reducing max_error.');
 end
 
 end

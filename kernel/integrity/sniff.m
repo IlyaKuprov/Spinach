@@ -1,7 +1,6 @@
-% Kernel integrity control. Checks Spinach distribution .m files
-% for any modifications that the user did since downloading Spi-
-% nach. The function prints the list of files that have changed
-% in any way since the internal database has been rearmed.
+% Reports current .m files under kernel, interfaces, experiments,
+% and etc whose basename and content do not match any record saved
+% by rearm. Missing files and changes of folder are not checked.
 %
 % The purpose is to catch local modifications that the user may
 % have made and forgotten about, that are causing some unintend-

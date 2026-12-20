@@ -18,7 +18,7 @@ bas.approximation={'none'};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
-% Ortho-deuterium states from Spinach
+% Deuterium pair singlet, triplet, and quintet populations
 [S,T,Q]=deut_pair(spin_system,1,2);
 
 % Hilbert-space vectors: Eq. 1 in https://doi.org/10.1016/S0009-2614(98)00784-2
@@ -62,7 +62,7 @@ bas.approximation={'none'};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
-% Ortho-deuterium states from Spinach
+% Deuterium pair singlet, triplet, and quintet populations
 [S,T,Q]=deut_pair(spin_system,1,2);
 
 % Unit state from Spinach

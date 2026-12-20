@@ -30,7 +30,14 @@
 %     parameters.shot_spacing - delay between microwave irradiation periods
 %
 %     parameters.flippulse    - 0: Solid Effect (no flip pulse)
-%                               1: NOVEL (90-degree flip pulse)
+%                               1: NOVEL (nominal 90-degree flip)
+%
+%     parameters.pulse_dur    - positive scalar duration in seconds,
+%                               required only for flippulse=1 and
+%                               reused for the optional flipback;
+%                               use 1/(4*irr_powers) for a nominal
+%                               90-degree flip at positive amplitude
+%                               on resonance
 %
 %     parameters.flipback     - 0: NOVEL without flipback pulse
 %                               1: NOVEL with flipback pulse
@@ -74,7 +81,7 @@ for n=1:numel(parameters.el_offs)
     % Choose between NOVEL and solid-effect irradiation
     if parameters.flippulse % NOVEL
     
-        % Add microwave irradiation along X during the 90-degree flip pulse
+        % Add microwave irradiation along X during the finite flip pulse
         L_pulse=L_curr+2*pi*parameters.irr_powers*(Ex*cosd(0)+Ey*sind(0));
         
         % Add microwave irradiation along -Y during the contact pulse
@@ -88,7 +95,7 @@ for n=1:numel(parameters.el_offs)
         % Include the optional flipback pulse
         if parameters.flipback
 
-            % Add microwave irradiation along -X during the 90-degree flipback pulse
+            % Add microwave irradiation along -X during the finite flipback pulse
             L_flipback=L_curr+2*pi*parameters.irr_powers*(Ex*cosd(180)+Ey*sind(180));
 
             % Compute and clean up NOVEL w flipback propagator

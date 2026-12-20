@@ -100,8 +100,10 @@ if (fids(1)<0.95)||(fids(2)<0.95)
     error('GRAPE optimisation did not converge.');
 end
 
-% Report the Fock truncation convergence lesson
-disp(['Fidelity lost by transplanting the N=3 pulse into N=4: ' ...
+% Compare the same pulse across truncations before reporting the gain from reoptimisation
+disp(['Fidelity loss for the N=3 pulse on increasing N to 4: ' ...
+      num2str(fids(1)-fids(3))]);
+disp(['Fidelity gain from reoptimising at N=4 instead of using the N=3 pulse: ' ...
       num2str(fids(2)-fids(3))]);
 
 % Plot the fidelity comparison

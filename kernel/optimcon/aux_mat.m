@@ -22,11 +22,14 @@
 %
 %   controls - a cell array of K control generators
 %
-%cc_comm_idx - a KxK matrix of logicals indicating non-zero 
-%              commutation of controls
+%cc_comm_idx - KxK logical mask; true skips the commutator
+%              in the derivatives. optimcon sets this flag
+%              when the commutator 1-norm is below
+%              spin_system.tols.liouv_zero
 %
-%    cc_comm - a KxK cell array control commutation relarions
-%         
+%    cc_comm - KxK cell array of control commutators, with
+%              cc_comm{n,m}=C_n*C_m-C_m*C_n for C_n=controls{n}
+%
 %         dt - interval duration, seconds
 %
 %         cL - control generator coefficients at the left 

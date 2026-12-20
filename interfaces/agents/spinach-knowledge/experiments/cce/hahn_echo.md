@@ -4,7 +4,7 @@
 
 Syntax: `E=hahn_echo(spin_system,parameters,H,R,K)`
 
-Experiment owns validation, preparation, and detection through cce_observation. times gives total elapsed sequence duration in seconds. Normalised signal defaults to true and uses the actual detected preparation reference. Explicit rho0/coil or preparation descriptors override the transition preparation. One ideal transition-selective x pi pulse at half the total time.
+Experiment owns validation, preparation, and detection through cce_observation. times gives total elapsed sequence duration in seconds. Normalised signal defaults to true and uses the actual detected preparation reference. `parameters.rho0` or `parameters.preparation` overrides the initial state. `parameters.coil` overrides the receiver independently. Ideal refocusing still requires a selected transition. One ideal transition-selective x pi pulse at half the total time.
 
 GKSL relaxation follows `L=H+1i*R+1i*K`. Projected propagation acts on an alpha/beta coherence block, not a physical density. A branch-swapping pulse exchanges both Hamiltonians and the projected dissipator. Detection and normalisation remain experiment-owned.
 
@@ -38,7 +38,7 @@ Refocusing may alternatively specify axis and angle for a Cartesian physical-spi
 
 Caller-supplied parameters.sequence is rejected, including empty arrays. Use finite_drive, refocusing_train, or the appropriate named echo experiment; internal events are constructed from native physical declarations, never read from that removed field.
 
-Checkpoint capability versions distinguish the fixed physical receiver; regenerate records produced under the preceding spin-manifold-overlap convention.
+Checkpoints identify the sequence by name, not by implementation. Regenerate records made under the earlier spin-manifold-overlap convention.
 
 Projected coherent, generalised Hilbert, and master-equation propagation are explicit branches in the experiment body. The physical pulse remains fixed across direct segment propagation; receiver conventions and arithmetic bounds are unchanged.
 

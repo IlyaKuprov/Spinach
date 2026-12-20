@@ -1,8 +1,6 @@
-% Clebsch-Gordan coefficient: the coefficient in front of Y(L,M) spheri-
-% cal harmonic in the expansion of the product of Y(L1,M1) and Y(L2,M2)
-% spherical harmonics. In the more general sense, the coefficient refers
-% to the expansion coefficient of |L,M> angular momentum or spin state
-% in the product basis of |L1,M1>|L2,M2> states. Syntax:
+% Clebsch-Gordan coefficient of the product state |L1,M1>|L2,M2>
+% in the expansion of the coupled angular momentum or spin state
+% |L,M>. Syntax:
 %
 %                   cg=clebsch_gordan(L,M,L1,M1,L2,M2)
 %
@@ -16,6 +14,11 @@
 %     cg               - floating-point (double precision) 
 %                        Clebsch-Gordan coefficient
 %                                
+% Note: for orthonormal complex spherical harmonics, the coefficient
+%       of Y(L,M) in Y(L1,M1)*Y(L2,M2) is
+%
+%       cg*clebsch_gordan(L,0,L1,0,L2,0)*sqrt((2*L1+1)*(2*L2+1)/(4*pi*(2*L+1)))
+%
 % Note: only some combinations of L,M,L1,M1,L2,M2 are allowed by the pro-
 %       perties of spherical harmonics and spin states. If inadmissible
 %       indices are supplied, zero is returned.

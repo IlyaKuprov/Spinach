@@ -5,11 +5,12 @@
 %
 % Parameters:
 %
-%   spin_system           - create output with numerical tolerances in tols
+%   spin_system           - create output with validated tolerances and
+%                           spin_system.tols.cce_mem in bytes (default Inf),
+%                           set via sys.tols.cce_mem before create
 %
-%   parameters            - native settings from cce_options including resolved
-%                           tolerances, memory budget, and orientation in
-%                           radians
+%   parameters            - native settings from cce_options and the
+%                           orientation in radians
 %
 %   parameters.bath_jumps - jump operators selecting zeeman-liouv; otherwise
 %                           the existing basis formalism is kept, or

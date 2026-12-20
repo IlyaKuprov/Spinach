@@ -1,6 +1,6 @@
-% Array clean-up utility. Drops non-zero elements with magnitude below the
-% user-specified tolerance and converts between sparse and full storage de-
-% pending on the density of non-zeroes in the array. Syntax:
+% Array clean-up utility. Rounds real and imaginary parts separately
+% to the nearest multiple of nonzero_tol, with ties away from zero,
+% and selects sparse or full storage by non-zero density. Syntax:
 %
 %                 A=clean_up(spin_system,A,nonzero_tol)
 %
@@ -8,7 +8,7 @@
 %
 %            A  - a numerical array or a cell array thereof
 %
-%   nonzero_tol - nonzero tolerance
+%   nonzero_tol - rounding grid spacing
 %
 % Outputs:
 %

@@ -8,7 +8,7 @@
 %    parameters.pulse_frq  - frequencies for the four 
 %                            pulses, Hz
 %
-%    parameters.pulse_pwr  - power levels for the four
+%    parameters.pulse_pwr  - RF amplitudes for the four
 %                            pulses, rad/s
 %
 %    parameters.pulse_dur  - durations for the four
@@ -24,20 +24,21 @@
 %                            first and the start of the
 %                             second pulse, seconds
 %
-%    parameters.p2_p4_gap  - timing parameter for pulses two to four;
-%                            the third pulse scan spans p2_p4_gap
-%                            minus p1_p2_gap, seconds
+%    parameters.offset     - receiver offset, finite real
+%                            scalar in Hz
 %
-%    parameters.p3_nsteps  - number of third pulse posi-
-%                            tions in the interval between
-%                            the first echo and the fourth
-%                            pulse
+%    parameters.p2_p4_gap  - timing parameter in seconds,
+%                            greater than p1_p2_gap
 %
-%    parameters.echo_time  - time to sample around the ex-
-%                            pected second echo position
+%    parameters.p3_nsteps  - third-pulse scan intervals
+%                            (p3_nsteps+1 positions)
 %
-%    parameters.echo_npts  - number of points in the second
-%                            echo discretisation
+%    parameters.echo_time  - full echo window in seconds,
+%                            centred on the expected echo
+%
+%    parameters.echo_npts  - intervals across the window
+%                            (echo_npts+1 samples at a dwell
+%                            of echo_time/echo_npts seconds)
 %
 %    parameters.rho0       - initial state
 %
@@ -71,8 +72,9 @@
 %       parameters. Fourier transforming the echo prior to integ-
 %       ration is recommended.
 %
-% Note: the time in the DEER trace refers to the third pulse inser-
-%       tion point, after end of the second pulse.
+% The third pulse starts p1_p2_gap+pulse_dur(1)/2+x seconds after
+% pulse two ends. The scan displacement x runs from zero to
+% p2_p4_gap-p1_p2_gap, including both endpoints.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -221,7 +223,7 @@ if (~isnumeric(parameters.echo_time))||(~isreal(parameters.echo_time))||...
     error('parameters.echo_time must be a finite positive real scalar.');
 end
 if ~isfield(parameters,'echo_npts')
-    error('number of points in the echo must be specified in parameters.echo_npts field.');
+    error('number of echo-window intervals must be specified in parameters.echo_npts field.');
 end
 if (~isnumeric(parameters.echo_npts))||(~isreal(parameters.echo_npts))||...
    (~isscalar(parameters.echo_npts))||(parameters.echo_npts<1)||...
@@ -248,7 +250,7 @@ if parameters.p2_p4_gap<=parameters.p1_p2_gap
     error('parameters.p2_p4_gap must exceed parameters.p1_p2_gap.');
 end
 if ~isfield(parameters,'p3_nsteps')
-    error('number of points in the trace must be specified in parameters.p3_nsteps field.');
+    error('number of third-pulse scan intervals must be specified in parameters.p3_nsteps field.');
 end
 if (~isnumeric(parameters.p3_nsteps))||(~isreal(parameters.p3_nsteps))||...
    (~isscalar(parameters.p3_nsteps))||(parameters.p3_nsteps<1)||...

@@ -12,7 +12,7 @@ The kinetic inputs are `kplus=4` and `kminus=20`, with two directed first-order 
 
 ## Sequence, observable, and limits
 
-The concentration-aware initial state is 1H longitudinal magnetisation. The example calls `liquid` with `@noesy` in NMR mode, uses a mixing-time parameter of 0.800, 128 points and 512 zero-filled points in each dimension, and sets the displayed axes to ppm. The numeric offset and sweep are 2000 and `[4000 4000]`; their units are not specified in the source. It applies squared-cosine apodisation to both cosine and sine channels, forms the States signal, Fourier-transforms both dimensions, and passes the negative real spectrum to `plot_2d`. No numerical spectrum, cross-peak intensities, or independent reproduction result is claimed here.
+The concentration-aware initial state is 1H longitudinal magnetisation. The example calls `liquid` with `@noesy` in NMR mode, uses a mixing-time parameter of 0.800, 128 points and 512 zero-filled points in each dimension, and sets the displayed axes to ppm. The numeric offset and sweep are 2000 and `[4000 4000]`; their units are not specified in the source. It applies squared-cosine apodisation to both cosine and sine channels. Transform the two channels separately along dimension 1 (F2) with `zerofill(2)` points. Apply `fftshift` along that dimension and retain only the real part of each transform. Combine these as `f1_cos-1i*f1_sin`, then Fourier transform along dimension 2 (F1) with `zerofill(1)` points and apply `fftshift` along dimension 2. The example passes the negative real spectrum to `plot_2d`. No numerical spectrum, cross-peak intensities, or independent reproduction result is claimed here.
 
 ## Reference
 

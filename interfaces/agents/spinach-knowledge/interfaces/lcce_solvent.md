@@ -4,9 +4,14 @@
 electron sits at the unweighted **all-atom** centroid; selecting H atoms
 before taking the centroid changes the model. The radius cutoff is
 inclusive and the remaining H sites retain their original file order.
-The example boxes are unmodified copies of the AMBER and OPLS CC1 files
+The AMBER and OPLS example boxes are unmodified copies of the CC1 files
 in the [Soetbeer and Jeschke deposit](https://doi.org/10.5281/zenodo.24462323)
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+The CHARMM36 box (`glycerol_charmm_box.cc1`) was adapted from
+`TEMPO_Gly_70A.pdb` in the [coordinate supplement by Jahn, Canarie, and Stoll](https://doi.org/10.1021/acs.jpclett.2c00939.s002)
+by removing the TEMPO radical and massless TIP4P water sites. This box alone
+is licensed for non-commercial use under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
 The hyperfine tensors reconstruct the azimuthal convention used by
 `mk_cluster` in doi:10.5281/zenodo.24462323. Away from the equator the

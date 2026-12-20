@@ -8,7 +8,7 @@
 
 ## Aim and spin system
 
-This example calculates a powder-averaged pulsed ESR spectrum for a Gd(III)–DOTA complex; its source describes an ideal pulse, W-band operation, and a numerical second-order rotating-frame transformation. The model uses one `E8` electron spin at 9.40 T, isotropic Zeeman scalar `1.9918`, and an axial ZFS tensor with eigenvalues `[0.57e9, 0.57e9, -2*0.57e9]/3` and Euler angles `[0 0 0]`. The Zeeman Liouville basis is exact (`approximation='none'`), and trajectory-level SSR algorithms are disabled.
+This example calculates a powder-averaged pulsed ESR spectrum for a Gd(III)–DOTA complex using an ideal pulse and a numerical second-order rotating-frame transformation. The model uses one `E8` electron spin at 9.40 T, isotropic g factor `1.9918` (nominal Zeeman frequency about 262 GHz), and an axial ZFS tensor with eigenvalues `[0.57e9, 0.57e9, -2*0.57e9]/3` and Euler angles `[0 0 0]`. The Zeeman Liouville basis is exact (`approximation='none'`), and trajectory-level SSR algorithms are disabled.
 
 ## Acquisition protocol
 

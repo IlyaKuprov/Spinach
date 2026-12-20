@@ -18,10 +18,11 @@
 %
 %     aux - retained propagation and numerical-error diagnostics
 %
-% parameters.times contains total sequence durations in seconds. transition
-% selects the observed two-state transition; rho0/coil or preparation may
-% override the prepared density and detector. normalized defaults to true
-% and divides by the actual detected initial reference. The pump requires
+% parameters.times contains total sequence durations in seconds. The
+% selected transition is required for ideal refocusing. rho0 or preparation
+% sets the initial state; coil sets the receiver independently. The flag
+% normalized defaults to true and divides the signal by the detected
+% initial reference. The pump requires
 % pump.center, halfwidth, units (Hz or rad/s), fraction, and allow_empty;
 % optional sites/species restrict the bath.
 % Ideal refocusing acts on the selected transition about x. H,R,K are the

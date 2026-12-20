@@ -12,7 +12,7 @@ Checks two algebraic forms of an invariant associated with Equation 3 of [doi:10
 
 Run `invariants()`. In each of 100 rhombic trials the function forms a random real symmetric 3×3 matrix as `A=randn(3); A=A+A'`, takes its eigenvalues and shuffles them. With `Ax=2*D(3)-(D(1)+D(2))` and `Rh=D(1)-D(2)`, it compares `(Ax^2+3*Rh^2)/6` against `(2/3)*(sum(D.^2)-D(1)*D(2)-D(1)*D(3)-D(2)*D(3))`; the absolute difference must be at most `1e-6`.
 
-A separate 100-trial axial check starts from two random values with the third set equal to the second, subtracts the mean to make the triple zero-trace, and shuffles it. It compares `(D(1)-D(2))^2` with `sum(D.^2)-D(1)*D(2)-D(1)*D(3)-D(2)*D(3)`, again using an absolute `1e-6` tolerance. These are algebraic checks on sampled eigenvalue triples, not relaxation simulations.
+A separate 100-trial axial check starts from two random values with the third set equal to the second, subtracts the mean to make the triple zero-trace, and saves `P=(D(1)-D(2))^2` before shuffling. It then shuffles the triple and compares the saved `P` with `Q=sum(D.^2)-D(1)*D(2)-D(1)*D(3)-D(2)*D(3)`, again using an absolute `1e-6` tolerance. These are algebraic checks on sampled eigenvalue triples, not relaxation simulations.
 
 ## Observable result and scope
 

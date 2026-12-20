@@ -1,6 +1,6 @@
 # kernel/cache/wipe_cache.m
 
-- Signature: `wipe_cache(spin_system)`
+- Signatures: `wipe_cache()`, `wipe_cache(spin_system)`
 - Implementation: <https://github.com/IlyaKuprov/Spinach/blob/main/kernel/cache/wipe_cache.m>
 
 ## Contract
@@ -9,7 +9,7 @@ Requests cache cleanup using the scratch-folder settings in a Spinach system obj
 
 ## What the cleanup call does
 
-The called cache manager computes its age cutoff as `now - spin_system.tols.cache_mem`; with the zero value set here, the cutoff is the current time. It examines entries matching `spinach_*` in `spin_system.sys.scratch` and removes entries whose modification date is strictly earlier than that cutoff. Old directories are removed recursively; individual removal failures are caught quietly. The manager first tests that it can write a temporary MAT-file in the scratch directory and errors if that test fails. It reports the number of stale files and directories it removed.
+The called cache manager computes its age cutoff as `now - spin_system.tols.cache_mem`; with the zero value set here, the cutoff is the current time. It examines entries matching `spinach_*` in `spin_system.sys.scratch` and removes entries whose modification date is strictly earlier than that cutoff. Keep results outside top-level `spinach_*` entries. Only an exact directory path match to the current pool's `JobStorageLocation` is exempt. Other eligible directories are removed recursively, including files with unrelated names; individual removal failures are caught quietly. The manager first tests that it can write a temporary MAT-file in the scratch directory and errors if that test fails. It reports positive deletion counts only when reporting is enabled; the no-argument call suppresses these messages.
 
 Accordingly, `wipe_cache` requests zero-age cleanup through `cacheman`; it does not itself issue a blanket deletion of the scratch directory. The entries considered and the results are those of the cache manager's `spinach_*` scan.
 

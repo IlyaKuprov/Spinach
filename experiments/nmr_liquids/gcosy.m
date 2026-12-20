@@ -43,6 +43,11 @@
 %           with P-type fid.pos and N-type fid.neg fields in
 %           'P+N' mode
 %
+% Note: grad_sandw assumes negligible diffusion and linear gradients
+%       antisymmetric about the sample midpoint. Both effective gradient
+%       operators G must satisfy cheap_norm(L*G-G*L)<=1e-6. Spatial
+%       averaging precludes later refocusing of dephased magnetisation.
+%
 % Note: the default P-type pathway uses opposite gradient signs
 %       and is less sensitive to mixing pulse phase errors. The
 %       N-type pathway uses equal gradient signs.

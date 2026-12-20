@@ -12,7 +12,7 @@ projection is not a direct-sum projector, including when regularisation is used.
 
 ## Numerical method and sampling regime
 
-The zero-mean stochastic superoperators in `H1` are correlated across the molecular-dynamics trajectory while `H0` supplies the coherent propagator. A trapezium-rule lag integral over the estimated correlation time `tau_est` is averaged across trajectory stripes to form the real symmetric laboratory-frame Redfield relaxation superoperator. The unit-state component is protected from damping; optional `reg` regularises very small rates, and requesting `dR` returns an elementwise uncertainty of the mean across stripes. The result retains non-secular terms: any secular approximation is the caller’s responsibility.
+The zero-mean stochastic superoperators in `H1` are correlated across the molecular-dynamics trajectory while `H0` supplies the coherent propagator. Each complete stripe of `M=5*ceil(tau_est/dt)` points contributes one trapezium-rule integral over lags from zero to `(M-1)*dt`. The mean over `floor(numel(H1)/M)` stripes gives the real symmetric laboratory-frame Redfield superoperator before regularisation. Any incomplete stripe is discarded. Optional damping leaves the unit state unaffected; `dR` measures the elementwise uncertainty of the mean across stripes. The result retains non-secular terms: any secular approximation is the caller’s responsibility.
 
 This numerical estimate requires resolved dynamics rather than merely positive input values: at least 50 MD time steps per shortest `H0` period (`2*pi/normest(H0)`), at least 10 steps per `tau_est`, and a trajectory lasting at least 200 correlation-time estimates. A coarser step or shorter trajectory is rejected before integration.
 
@@ -24,8 +24,8 @@ This numerical estimate requires resolved dynamics rather than merely positive i
 - `H0` — static laboratory-frame Hamiltonian commutation superoperator acting in the background, a matrix.
 - `H1` — stochastic part (zero mean) of the laboratory-frame Hamiltonian commutation superoperator, a cell array of matrices, one for each step of the MD trajectory.
 - `dt` — time step of the MD trajectory, seconds.
-- `tau_est` — `H1` autocorrelation time estimate for internal safety control, seconds.
-- `reg` — optional overall relaxation rate added to every eigenvalue of the resulting matrix to prevent very small relaxation rates (e.g. singlets) from jumping into positive due to integration accuracy limits and then causing problems.
+- `tau_est` — `H1` autocorrelation time estimate in seconds, used for sampling checks and to set the stripe length and lag window.
+- `reg` — optional damping rate in inverse seconds. It adds `-reg*(I-U*U')` to `R`, where `U` is the normalised unit state, to counter spurious growth of slowly relaxing modes such as singlets due to integration error.
 
 **Outputs**
 

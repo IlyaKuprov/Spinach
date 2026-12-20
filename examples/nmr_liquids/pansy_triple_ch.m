@@ -1,6 +1,6 @@
-% Triple-channel PANSY experiment on glycine with natural 
-% content of 13C isotope. Coordinates, shieldings, and J-
-% couplings computed with DFT.
+% Triple-channel PANSY spectra of 15N-labelled glycine. The simulation sums
+% isotopomers containing exactly one 13C with equal weights.
+% Coordinates, shieldings, and J-couplings computed with DFT.
 %
 % Calculation time: seconds
 %

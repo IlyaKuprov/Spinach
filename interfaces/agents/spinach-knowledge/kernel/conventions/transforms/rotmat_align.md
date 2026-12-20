@@ -30,4 +30,4 @@ S = [ 0  -a3   a2;
 rot_mat = eye(3) + sin_ang*S + (1-cos_ang)*(S*S)
 ```
 
-This is Rodrigues rotation. The source documents a minimum-angle alignment without an extra twist; in the anti-parallel case the axis is non-unique and the implementation selects one null-space basis vector. Output shape is `3x3`.
+This is Rodrigues rotation. The source documents a minimum-angle alignment without an extra twist; in the anti-parallel case the axis is non-unique and the implementation selects one null-space basis vector. Output shape is `3x3`. A further rotation about `v_to` preserves alignment when applied on the left. Varying the third ZYZ angle instead rotates the input about z before alignment and need not preserve the result.

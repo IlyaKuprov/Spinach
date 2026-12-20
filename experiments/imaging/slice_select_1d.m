@@ -1,18 +1,23 @@
-% Slice selection diagnostics function. Executes a shaped pulse on
-% the user-supplied 1D phantom and records a 1D image. Syntax:
+% Slice selection on a 1D phantom. After the shaped pulse and
+% rephasing, basic_1d_hard applies a hard 90-degree y pulse and
+% a hard 180-degree x pulse for spin echo readout. Syntax:
 %
 %       fid=slice_select_1d(spin_system,parameters,H,R,K,G,F)
 %
 % This sequence must be called from the imaging() context, which
-% would provide H,R,K,G, and F. 
+% supplies H,R,K,G, and F and applies parameters.offset (Hz)
+% to H before slice selection. Supply parameters.rho0 and
+% parameters.coil directly or let imaging() build each from
+% paired phantom and spin state cells (rho0_ph and rho0_st,
+% coil_ph and coil_st, respectively).
 %
 % Parameters:
 %
 %    parameters.ss_grad_amp - the amplitude of slice selection 
 %                             gradient,T/m
 %
-%    parameters.rf_frq_list - a vector of RF frequencies at each
-%                             pulse slice, Hz
+%    parameters.rf_frq_list - RF frequencies in Hz relative to
+%                             the offset frame of H
 %
 %    parameters.rf_amp_list - a vector of RF amplitudes at each
 %                             pulse slice, rad/s
@@ -20,7 +25,11 @@
 %    parameters.rf_dur_list - a vector of pulse slice durations,
 %                             in seconds
 %
-%    parameters.rf_phi      - pulse phase at time zero
+%    parameters.rf_phi      - pulse phase at time zero, radians
+%
+%    parameters.ro_grad_amp - readout gradient amplitude, T/m
+%    parameters.sweep       - readout sweep width, Hz
+%    parameters.npoints     - number of acquired points
 %
 %    parameters.max_rank    - maximum rank in the Fokker-Planck
 %                             pulse operator (2 is usually enough)

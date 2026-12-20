@@ -11,13 +11,17 @@
 %       spectrum  - N-by-M spectrum matrix; rows are field samples,
 %                   and columns are independent spectra
 %
-%       mod_amp   - non-negative modulation amplitude in field units
+%       mod_amp   - non-negative peak-to-peak modulation amplitude
+%                   in field units
 %
 %       mod_order - modulation harmonic order: 0, 1, or 2
 %
 % Outputs:
 %
 %       output    - N-by-M pseudomodulated spectrum matrix
+%
+% The FFT treats the first and last field samples as periodic
+% neighbours, so a line near one edge can affect the other.
 %
 % The implementation follows Eqs. 5-7 of Hyde et al., J. Magn.
 % Reson. 96, 1-13 (1992). After phase-sensitive detection, the

@@ -10,7 +10,7 @@ Applies a Cartesian shaped pulse on supplied control operators while the drift L
 
 ## Slice construction
 
-For piecewise-constant quadrature, each slice uses `drift + sum(amplitudes{k}(n)*controls{k})`. For piecewise-linear quadrature, the source uses the left- and right-edge amplitude values for each control and combines the edge generators with `isergen`, its two-point, second-order Lie quadrature. Slice durations are in seconds; control-amplitude values are in radians per second. Each amplitude vector has one entry per slice for piecewise-constant quadrature and one extra entry for piecewise-linear quadrature.
+For piecewise-constant quadrature, each slice uses `drift + sum(amplitudes{k}(n)*controls{k})`. For piecewise-linear quadrature, the source uses the left- and right-edge amplitude values for each control and combines the edge generators with `isergen`, its two-point, second-order Lie quadrature. Slice durations are in seconds. Each amplitude times its control operator must have the units of the drift. Use rad/s for dimensionless RF operators and T/m for unit-gradient operators. Each amplitude vector has one entry per slice for piecewise-constant quadrature and one extra entry for piecewise-linear quadrature.
 
 The propagation options are `'expv-pwc'`, `'expv-pwl'`, `'expm-pwc'`, `'expm-pwl'`, `'evol-pwc'`, and `'evol-pwl'`. Here `expv` is the Krylov method, `expm` uses explicit matrix exponentiation, and `evol` calls Spinach evolution; the source advises against `evol` unless there is a specific reason. The `PWL` suffix selects the two-point quadrature; `PWC` uses a constant slice operator.
 

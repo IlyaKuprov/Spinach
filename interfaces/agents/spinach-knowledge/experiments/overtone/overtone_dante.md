@@ -14,4 +14,6 @@ The pulse offset in the average-Hamiltonian call is `2*pi*(ovt_frq-rf_frq)`. `ra
 
 Required fields: `spins` (one-element cell array), `spc_dim` (positive integer), `Lx`, `rf_frq` (offset in Hz), `rate` (non-zero real scalar in Hz), `npoints` (positive integer), `rho0`, `coil`, `sweep` (two-element real acquisition range in Hz), `pulse_dur` (positive duration in seconds), `pulse_amp` (rad/s), `pulse_num` (positive integer pulses per rotor period), and `n_periods` (positive integer active rotor periods). The consistency check requires `H`, `R`, and `K` to be numeric matrices with matching dimensions. The DANTE timing check additionally requires `pulse_dur <= abs(1/rate)/pulse_num`.
 
+In the default `parameters.mode='linear'`, acquisition detects the DANTE-prepared state with `parameters.coil` and requires relaxation with non-thermalised `R` for the matrix inversion. In `'saturated'` mode, `slowpass` requires thermalised `R` and `parameters.irr_powers` (nutation frequency in Hz) and returns a steady-state spectrum independent of `rho0`.
+
 The returned `spectrum` is passed through from `overtone_a`; the wrapper supplies the acquisition sweep and point count but does not reshape the helper output.

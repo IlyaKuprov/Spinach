@@ -15,19 +15,20 @@ Computes a simulated field-swept powder EPR spectrum by locating spin transition
 - parameters.window: two-element field interval [Bmin Bmax] in tesla.
 - parameters.npoints: number of field samples.
 - parameters.tm_tol: relative transition-moment tolerance; 0.01 is the source's suggested starting value.
-- parameters.rspt_order: perturbation-theory order for eigenfields; 2 is suggested, while Inf requests exact diagonalisation.
+- parameters.rspt_order: required in all formalisms. In Hilbert space start with order 2 or use Inf for exact diagonalisation.
+- parameters.rho0: optional Hilbert-space density matrix or callback `rho0(B,alpha,beta,gamma)` returning one (field in tesla, Euler angles in radians). The diagonal in the energy eigenbasis gives the populations whose differences weight the lines. The default is thermal equilibrium. Both Liouville formalisms solve a generalised eigenproblem, ignore rho0 and rspt_order, and use unit population differences.
 - parameters.int_tol: powder-integration tolerance; the source gives no numeric setting.
 - Spinach system field: set the system magnetic field to 1 tesla, irrespective of the sweep window, as required by the source.
 
 ## Calculation and returned axes
 
-The function obtains coupling and Zeeman Hamiltonian terms, constructs the unweighted microwave Lx operator vector with `coil_state` for the selected spin, obtains the named or explicit spherical grid, and forms its convex hull. It builds parameters.b_axis as linspace(window(1),window(2),npoints). At each grid vertex it calls eigenfields for the specified microwave frequency and orientation; it then integrates contributions triangle by triangle with the recursive Voitlander integrator and sums the triangle spectra. The source describes the line shape as Lorentzian.
+The function obtains coupling and Zeeman Hamiltonian terms, constructs the unweighted microwave Lx operator (Hilbert matrix or Liouville vector) with `coil_state` for the selected spin, obtains the named or explicit spherical grid, and forms its convex hull. It builds parameters.b_axis as linspace(window(1),window(2),npoints). At each grid vertex it calls eigenfields for the specified microwave frequency and orientation; it then integrates contributions triangle by triangle with the recursive Voitlander integrator and sums the triangle spectra. The source describes the line shape as Lorentzian.
 
 The first output spec is the field-sampled spectrum, with its field coordinates in the returned parameters.b_axis (tesla). The second output is the updated parameter structure, including that axis; the source signature does not return b_axis as a separate first or second output.
 
 ## Scope and limitations
 
-This is a computational powder integration over a finite spherical grid, with a potentially expensive eigenfields calculation. The source's example settings are starting points, not validated accuracy guarantees; increase grid density or adjust tolerances as required by convergence. Use rspt_order=Inf when exact diagonalisation is desired instead of the suggested perturbative order 2. The function must be called directly, without an experiment context.
+This is a computational powder integration over a finite spherical grid, with a potentially expensive eigenfields calculation. The source's example settings are starting points, not validated accuracy guarantees; increase grid density or adjust tolerances as required by convergence. In Hilbert space use rspt_order=Inf when exact diagonalisation is desired instead of the suggested perturbative order 2. The function must be called directly, without an experiment context.
 
 Source: https://github.com/IlyaKuprov/Spinach/blob/main/experiments/fieldsweep.m
 

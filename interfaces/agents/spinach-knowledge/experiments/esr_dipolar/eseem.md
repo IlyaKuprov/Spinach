@@ -19,7 +19,7 @@ This is a single spin-dynamics sequence, not a field sweep, DNP or other hyperpo
 - `parameters.timestep` — sampling time step in seconds; the source checks that it has one element.
 - `parameters.rho0` — initial state.
 - `parameters.coil` — detection state.
-- `parameters.screen` — optional screen state, documented as the Hermitian conjugate of the detection state; omitted values default to `[]`.
+- `parameters.screen` — optional state column for the first evolution. Omit it unless its reachable space includes every pre-pulse pathway that can contribute to detection. With coherence-order conservation during free evolution and collective transverse inversion, an `L-` column can screen for `L+` detection. This need not hold for selective inversion. Omission disables screening.
 - `parameters.pulse_op` — caller-supplied pulse operator, dimension-matched to `H`. Its flip-angle arguments below are in radians.
 - `H`, `R`, `K` — dimension-matched numeric matrices supplied by the context: Hamiltonian, relaxation, and kinetics contributions. After `sim2liouv` conversion as needed, the routine forms `L=H+1i*R+1i*K`.
 

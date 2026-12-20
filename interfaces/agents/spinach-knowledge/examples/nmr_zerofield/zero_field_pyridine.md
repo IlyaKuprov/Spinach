@@ -13,6 +13,6 @@ The spin list is five 1H nuclei followed by one 15N nucleus, with the magnetic f
 
 ## Acquisition and processing
 
-The FID is calculated by `liquid(...,@zerofield,...,'labframe')`. The settings give a 60 Hz sweep, 512 acquired points, 1024-point zero filling, zero offset, 1H excitation, a π/2 flip angle, uniaxial detection, and an axis in Hz. The code subtracts the FID mean, applies exponential apodisation with parameter 12, Fourier transforms and shifts the signal, then plots the real spectrum. The source comment estimates calculation time as seconds; that is a source note, not a runtime measured here.
+The FID is calculated by `liquid(...,@zerofield,...,'labframe')`. The settings give a 60 Hz sweep, 512 acquired points, 1024-point zero filling, and an axis in Hz. 1H is the zero-offset channel and the reference for the π/2 pulse. Excitation and uniaxial detection include all 1H and 15N nuclei, each weighted by its magnetogyric ratio relative to 1H. The code subtracts the FID mean, applies exponential apodisation with parameter 12, Fourier transforms and shifts the signal, then plots the real spectrum. The source comment estimates calculation time as seconds; that is a source note, not a runtime measured here.
 
 This is a zero-field NMR simulation, not SPEN, ultrafast DOSY, or a multiple-quantum experiment: the source has no spatial encoding or gradient schedule and no explicit multiple-quantum selection. It imports no experimental data.

@@ -4,13 +4,15 @@
 
 ## Purpose
 
-Transforms the laboratory-frame Hamiltonian `H=H0+H1` into a rotating frame referenced to the selected isotope, to the requested perturbation order. The source cites the formalism in [doi:10.1063/1.4928978](https://doi.org/10.1063/1.4928978).
+Transforms the laboratory-frame Hamiltonian `H=H0+H1` into a rotating frame referenced to the selected isotope, using a finite order or a one-period logarithm. The source cites the formalism in [doi:10.1063/1.4928978](https://doi.org/10.1063/1.4928978).
 
 ## Physical / mathematical content
 
-`H0` is the carrier Hamiltonian defining the frame; `H` is the laboratory-frame Hamiltonian `H0+H1`. The selected isotope is a character string such as `'1H'`, and `order` is the perturbation-theory order, which may be `inf`. The source computes the period from the isotope gyromagnetic ratio and field: `T=-2*pi/(spin(isotope)*spin_system.inter.magnet)` for Liouville-space formalisms and `T=-4*pi/(spin(isotope)*spin_system.inter.magnet)` for Hilbert-space formalisms.
+`H0` is the carrier Hamiltonian defining the frame; `H` is the laboratory-frame Hamiltonian `H0+H1`. The selected isotope is a character string such as `'1H'`, and `order` is the positive integer perturbation order, `0` for `H-H0`, or `Inf` for the one-period logarithm. The source computes the period from the isotope gyromagnetic ratio and field: `T=-2*pi/(spin(isotope)*spin_system.inter.magnet)` for Liouville-space formalisms and `T=-4*pi/(spin(isotope)*spin_system.inter.magnet)` for Hilbert-space formalisms.
 
 ## Numerical / algorithmic content
+
+For every order, including `0` and `Inf`, `intrep` requires `norm(expm(-1i*H0*T)-I,1)<=1e-6` and `norm(H-H0,1)<=norm(H0,1)`. The stroboscopic generator `(1i/T)*logm(expm(-1i*H*T))` at `Inf` uses the principal logarithm away from its branch cut, not the limit of the perturbation series. It reproduces the one-period propagator without unwrapping phases; intermediate-time evolution can differ.
 
 After validating the inputs, the wrapper passes `H0`, `H`, the selected period, and `order` to `intrep`. Both Hamiltonians must be Hermitian, assumption metadata must be present, and the selected isotope must still be in the laboratory frame under those assumptions.
 
@@ -22,7 +24,7 @@ Numerical frames are refused for all spins under `nmr` and `cavity`, electrons u
 - `H0` — carrier Hamiltonian defining the rotating frame.
 - `H` — laboratory-frame Hamiltonian to transform.
 - `isotope` — character string identifying spins used to compute the transformation, for example `'1H'`.
-- `order` — perturbation-theory order; may be `inf`.
+- `order` — positive integer perturbation order, `0` for subtraction, or `Inf` for the stroboscopic generator.
 
 ## Outputs
 

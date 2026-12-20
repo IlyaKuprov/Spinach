@@ -22,6 +22,10 @@ Magnetic-property fields are conditional on the printed sections: `hfc.iso` and 
 
 For Link1/multi-job logs, the parser processes the occurrences in the text and retains the latest occurrence of each parsed property rather than returning one structure per job. It reads geometries and the Gaussian isotope table, and constructs atomic symbols from the atomic numbers. The anisotropic spin-dipole part of the HFC is normalised by `multiplicity-1` before it is combined with the isotropic Fermi-contact term; closed-shell HFC sections are ignored. If an anisotropic HFC section appears without multiplicity, parsing stops with an error.
 
-The parser checks the HFC unit columns using the factor `2.802495`, checks g-tensor eigenvalues against printed g shifts referenced to `g_e=2.0023193043`, and checks shielding trace/3 against the printed isotropic value (tolerance `1e-3`). Disagreements raise errors rather than silently returning the inconsistent tensor. Gaussian error-termination markers set `props.error`; normal termination sets `props.complete`. An incomplete log without a detected error produces a warning, so inspect these fields before downstream use.
+The parser checks the HFC unit columns using the factor `2.802495`. When it recognises the printed g-shift heading, it compares the eigenvalues of the symmetric part of the g tensor with `2.0023193043 + 1e-6 * shift_ppm` (absolute tolerance `1e-6`). With `'g_nosymm'`, the returned eigensystem is that of the original tensor and may have complex eigenvalues.
+
+A finite discrepancy greater than `1e-3` ppm between the shielding trace divided by three and the printed isotropic shielding raises an error. Gaussian overflow asterisks become `NaN`, which can defeat this check. Verify that the tensor entries and printed isotropic values are finite.
+
+Both flags start at zero. A line beginning with `Error termination` or `Erroneous write.` sets `props.error` to one. `Normal termination` sets `props.complete` to one and `Entering Gaussian System` resets it to zero. An interrupted log may leave both flags at zero, producing a warning. These flags describe the log as a whole: check normal termination and the requested properties for each job separately.
 
 [Spinach Wiki: gparse.m](https://spindynamics.org/wiki/index.php?title=gparse.m)

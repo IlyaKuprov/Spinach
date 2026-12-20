@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Permutation symmetry treatment. Compiles character tables of composite symmetry groups, builds the permutation table for each spin state in the basis, and builds projectors into the irreducible representations of the direct product symmetry group.
+Permutation symmetry treatment. Compiles character tables of composite symmetry groups, builds the permutation table for each spin state in the basis, and builds bases for the symmetry sectors of the direct product symmetry group.
 
 ## Behaviour
 
@@ -19,8 +19,8 @@ Permutation symmetry treatment. Compiles character tables of composite symmetry 
 - If exactly one symmetry group is declared, it is lifted from the `perm_group` database and the corresponding spin list from `sym_spins` is used.
 - If no symmetry group is declared, the function reports that no symmetry information is available.
 - When a group is available, the permutation table over all group operations is computed with a `parfor` loop; for the `zeeman-liouv` formalism the permutation is extended to include the adjoint spin indices (`group_element+nspins`). Row indexing of the permuted basis uses `spsortrows`.
-- In the fully symmetric (`sym_a1g_only` true) mode, only the A1g irrep is retained: the permutation table is pruned to unique sorted rows, a coefficient matrix is built, normalised, and returned as the projector with its dimension.
-- In the full symmetry treatment mode, the function loops over all irreducible representations. For each irrep it builds a sparse transformation matrix from the permutation table and the character table (skipping zero characters), removes sign ambiguity, cleans up using `spin_system.tols.liouv_zero`, removes zero and identical columns (`spunicols`), and then either orthogonalises multi-dimensional irreps (using `scomponents` to find non-orthogonal subspaces and `orth` to orthogonalise them) or normalises the SALCs for one-dimensional irreps. Zero-dimensional irreps are removed at the end.
+- In the fully symmetric (`sym_a1g_only` true) mode, only the A1g irrep is retained: the permutation table is pruned to unique sorted rows, a coefficient matrix is built, normalised, and returned transposed as the sector basis with its column count.
+- In the full symmetry treatment mode, the function loops over all irreducible representations. For each irrep it builds a sparse transformation matrix from the permutation table and the character table (skipping zero characters), removes sign ambiguity, cleans up using `spin_system.tols.liouv_zero`, removes zero and identical columns (`spunicols`), and then either orthogonalises multi-dimensional irreps (using `scomponents` to find non-orthogonal subspaces and `orth` to orthogonalise them) or normalises the SALCs for one-dimensional irreps. Empty sectors are removed at the end.
 - Progress and diagnostics are reported to the user via `report`, including the number of irreps, their dimensions, the number of symmetry operations in the group direct product, and the number of states per irrep.
 
 ## Inputs and outputs
@@ -36,8 +36,8 @@ Permutation symmetry treatment. Compiles character tables of composite symmetry 
 
 **Outputs**
 
-- `spin_system.bas.sym_fact.irr_projectors{n}` — projector matrices into each irreducible representation.
-- `spin_system.bas.sym_fact.irr_dimensions(n)` — dimension of each irreducible representation.
+- `spin_system.bas.sym_fact.irr_projectors{n}` — matrix `P` embedding sector coordinates in the local basis. `P'` restricts to the sector and `P*P'` projects onto it.
+- `spin_system.bas.sym_fact.irr_dimensions(n)` — number of columns of `P`, the retained sector size including multiplicity, not the irrep degree.
 - The function also populates `spin_system.comp.sym_group`, `spin_system.comp.sym_spins` and `spin_system.comp.sym_a1g_only`.
 
 ## References

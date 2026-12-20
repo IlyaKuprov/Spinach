@@ -20,6 +20,10 @@
 % forms supplied in this folder reached fidelities of 0.72 (3Q) and
 % 0.65 (5Q) after 500 iterations.
 %
+% Run in a separate working directory to preserve the supplied
+% waveforms. Saving overwrites mq_exc_3q.mat or mq_exc_5q.mat
+% in the current directory, depending on the selected order.
+%
 % Calculation time: hours on 128 cores.
 %
 % ilya.kuprov@weizmann.ac.il

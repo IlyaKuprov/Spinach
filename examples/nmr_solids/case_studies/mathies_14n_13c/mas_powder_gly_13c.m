@@ -1,9 +1,10 @@
 % 13C MAS spectrum of glycine powder (assuming decoupling of 1H),
 % computed using the Fokker-Planck MAS formalism and a spherical
 % grid. The field dependence of the line shape of 13CA due to the
-% presence of the quadrupolar 14N nucleus is shown. The calcula-
-% tion is performed in the rotating frame with respect to 13C and
-% the laboratory frame with respect to 14N.
+% presence of the quadrupolar 14N nucleus is shown. Before acquisition, the
+% laboratory-frame Hamiltonian undergoes first-order 13C and
+% second-order 14N rotating-frame transformations. The maximum
+% rotor harmonic rank is 5.
 %
 % Calculation time: seconds.
 %

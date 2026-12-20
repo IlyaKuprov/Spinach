@@ -10,7 +10,7 @@ Returns the ordinary, non-conjugating transpose of the matrix represented by a p
 
 ## Factor and operator order
 
-For every buffered term, the method applies MATLAB `transpose` to each stored core matrix in place in the nested cell representation; it does not reverse the core-factor cell order. It reverses the boundary chains while transposing their members: the new prefix is the reversed old suffix with each factor transposed, and the new suffix is the reversed old prefix with each factor transposed. This implements the product rule `(AB)^T = B^T A^T` for those ordered boundary products. The represented matrix dimensions are therefore exchanged.
+For every buffered term, the method applies MATLAB `transpose` to each explicit core matrix in place in the nested cell representation; it does not reverse the core-factor cell order. It reverses the boundary chains while transposing their members: the new prefix is the reversed old suffix with each factor transposed, and the new suffix is the reversed old prefix with each factor transposed. This implements the product rule `(AB)^T = B^T A^T` for those ordered boundary products. The represented matrix dimensions are therefore exchanged.
 
 ## Inputs and output
 
@@ -20,4 +20,4 @@ For every buffered term, the method applies MATLAB `transpose` to each stored co
 
 ## Materialisation
 
-Each stored core and boundary factor is transformed eagerly, but the factorised representation is retained; no full matrix is formed.
+For an implicit core with forward action `f` and adjoint action `g`, the new forward action is `conj(g(conj(x)))` and the new adjoint is `conj(f(conj(x)))`. The stored dimensions are reversed immediately, but the callbacks run only when the corresponding action is applied. No full matrix is formed.

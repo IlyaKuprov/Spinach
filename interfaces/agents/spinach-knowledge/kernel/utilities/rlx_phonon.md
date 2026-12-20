@@ -8,7 +8,7 @@ Computes spin-phonon relaxation in the generalised Lindblad form of Saito, Miyas
 
 ## Behaviour
 
-- The dissipator is `d(rho)/dt = -pi*([X,R*rho]+[X,R*rho'])`, where the thermally dressed coupling operator `R` is built in the eigenbasis of the current Hamiltonian from the transition frequencies `w_kn=(E_k-E_n)`:
+- The dissipator is `d(rho)/dt = -pi*([X,R*rho]+[X,R*rho]')`, where the thermally dressed coupling operator `R` is built in the eigenbasis of the current Hamiltonian from the transition frequencies `w_kn=(E_k-E_n)`:
   `<k|R|n> = <k|X|n> * (I(w_kn)-I(-w_kn))/(exp(hbar*w_kn/kT)-1)`.
 - The square of the coupling constant `lambda` of the original papers is absorbed into the spectral density prefactor `I0`.
 - If `H` is diagonal, its diagonal entries are used as eigenvalues, `X` is taken as already supplied in that eigenbasis, and diagonalisation is skipped; otherwise `H` is diagonalised with `eig` and `X` is transformed into the eigenbasis and Hermitised as `(XE+XE')/2`.
@@ -19,7 +19,7 @@ Computes spin-phonon relaxation in the generalised Lindblad form of Saito, Miyas
 - The dressed operator is returned in the basis in which `H` and `X` are supplied: `R=V*(XE.*phi)*V'`.
 - For `'liouv'`, the Liouville space dissipator is built for the column-stretched density matrix convention as `R=-pi*(kron(unit,X*R)-kron(X.',R)+kron((R'*X).',unit)-kron(conj(R),X))`, to be added to the Liouvillian as `L=H_comm+1i*R`.
 - The dissipator depends on the Hamiltonian and must be rebuilt whenever the field changes; `pulsed_field.m` does this at every stair of the field profile, supplying `H` as the diagonal matrix of its eigenvalues and `X` in the same eigenbasis.
-- The trace is conserved (the unit state is a left null vector of the superoperator) because `X` is Hermitian; the unit state itself is not stationary — the relaxation destination is the thermal equilibrium state of `H` at temperature `T`.
+- The trace is conserved (the unit state is a left null vector of the superoperator), but the unit state need not be stationary. Convergence to a unique Gibbs state of `H` at temperature `T` requires mixing between levels. For example, a coupling diagonal in the energy basis preserves every population even when it damps coherences.
 - Input validation (via the internal `grumble` function) requires: `H` a Hermitian matrix with finite elements; `X` a Hermitian matrix of the same dimension as `H` with finite elements; `I0` a non-negative real scalar; `alpha` a real scalar not smaller than 1 (sub-Ohmic baths make the zero-frequency limit diverge and are not supported); `T` a positive real scalar; `form` either `'hilb'` or `'liouv'`.
 
 ## Inputs and outputs

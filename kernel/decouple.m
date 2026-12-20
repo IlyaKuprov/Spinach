@@ -1,11 +1,11 @@
-% Obliterates all interactions and populations in the subspace of states
-% that involve the specified spins in any way. The specified spins would
-% not contribute to the system dynamics until the Liouvillian is rebuilt
-% from scratch. Syntax:
+% Projects selected spins onto their identity components in the
+% supplied generator, state, or both. Syntax:
 %
 %                 [L,rho]=decouple(spin_system,L,rho,spins)
 %
 % Parameters:
+%
+%     spin_system - output of basis() for nonempty spin selections
 %
 %     L     - Liouvillian superoperator or, in zeeman-hilb,
 %             the Hamiltonian; this may be left empty
@@ -19,14 +19,17 @@
 %
 % Outputs:
 %
-%     rho   - state vector(s) with all populations of the 
-%             states involving the target spins set to zero
+%     L     - projected Liouvillian or Hamiltonian with interactions
+%             involving the selected spins removed
 %
-%     L     - Liouvillian superoperator with all terms in-
-%             volving the target spins set to zero 
+%     rho   - projected state(s) retaining only the identity component
+%             on each selected spin
 %
-% Note: this function is an analytical equivalent of a perfect decoup-
-%       ling pulse sequence on the specified spins.
+% Note: the projected generator models ideal decoupling, not a pulse
+%       sequence. Projecting the state alone does not prevent the
+%       original generator from recreating selected-spin terms.
+%
+% Note: Zeeman filtering is limited to a single substance.
 %
 % Note: this function requires sphten-liouv, zeeman-liouv, or zeeman-
 %       hilb formalism; Fokker-Planck direct products are supported in

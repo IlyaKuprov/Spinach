@@ -5,17 +5,16 @@
 %
 % Parameters: 
 %
-%     chi     - magnetic susceptibility tensor in cubic Angstroms
-%               as a 3x3 matrix, or its five unique components 
-%               ordered as
-%                 
-%                [chi(1,1) chi(1,2) chi(1,3) chi(2,2) chi(2,3)]
-%
 %     nxyz    - nuclear coordinates as [x y z] with multiple rows,
 %               at which PCS is to be evaluated, in Angstroms.
 %
 %     sxyz    - susceptibility centre coordinates as [x y z], in 
 %               Angstroms.
+%
+%     chi     - real symmetric 3x3 susceptibility tensor in cubic
+%               Angstroms, or the real vector [Dxx Dxy Dxz Dyy Dyz]
+%               formed after removing the isotropic part:
+%               D=chi-trace(chi)*eye(3)/3
 %
 % Output:
 % 

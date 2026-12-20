@@ -16,7 +16,7 @@ Regression test for the scalar unit-conversion helper functions used across Spin
 
 The function announces the test target with `fprintf('TESTING: Unit-conversion functions\n')` and initialises a regression test result object via `new_test_result` with the identifier `kernel/unit_conversion_suite`, the description `Unit-conversion functions`, and the requirement that `unit conversion helpers must implement their defining physical constants.`
 
-Each check is performed with `test_close`, which compares the function output against a reference computed from the defining physical constants, using element-wise relative and absolute tolerances:
+For each conversion, `test_close` compares the output vector with a reference derived from the physical constants. The 2-norm of the difference must not exceed `abs_tol+rel_tol*max(1,norm(reference,2))`. Tolerances below are listed in absolute, then relative order:
 
 - `hartree2joule`: input `[0 1 2.5]` is compared against `2625499.62*hartree` with tolerances `1e-10` and `1e-15`; the message states that one Hartree is 2625499.62 J/mol in the Spinach convention.
 - `icm2hz`: input `[0 1 12.5]` is compared against `100*299792458*icm` with tolerances `1e-6` and `1e-15`; the message states that one inverse centimetre is `c*100` Hz.

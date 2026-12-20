@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Applies the source-described analytical approximation to spin locking: it removes spin-spin correlations and magnetisation components other than those along the selected X or Y direction. It returns the transformed state rho; it is not a time-dependent pulse simulation.
+Approximates spin locking by retaining only the diagonal in the rotated frame. Magnetisation along the lock axis survives, as do correlations such as `IxSx` for an X lock or `IySy` for a Y lock on both spins. It returns the transformed state rho; it is not a time-dependent pulse simulation.
 
 ## Operation
 

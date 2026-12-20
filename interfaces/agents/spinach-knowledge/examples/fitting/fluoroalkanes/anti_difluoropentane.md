@@ -6,7 +6,7 @@
 
 ## Purpose and naming caveat
 
-The source header describes a fit of the 1H spectrum of **syn**-2,4-difluoropentane, but the callable function and all three experimental-data filenames use **anti**. The source code does not resolve which stereoisomer the measurements represent, so retain both labels rather than silently choosing one. The header cites [the associated paper](https://doi.org/10.1021/acs.joc.4c00670) and estimates hours of calculation time.
+The example fits J-couplings jointly to two 1H spectral regions and one 19F spectrum of **anti**-2,4-difluoropentane. The header cites [the associated paper](https://doi.org/10.1021/acs.joc.4c00670) and estimates hours of calculation time.
 
 ## Data and model
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Regression test suite for Spinach state-constructor helper functions. It verifies that unit, thermal, singlet/triplet, partner, deuteron-pair, four-spin, and zero-field triplet state constructors produce correctly normalised physical density objects, using projector and normalisation identities.
+Regression test suite for Spinach state-constructor helper functions. It checks the identity operator in each formalism, the maximally mixed thermal state at zero Hamiltonian, and the enumeration of partner product operators containing `L+`. It also checks singlet/triplet, deuteron-pair, and four-spin projector identities and verifies unit trace and Hermiticity of the zero-field triplet density matrix.
 
 Source: https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_state_constructor_suite.m
 

@@ -10,7 +10,7 @@
 
 Supply `references` as a numeric vector with one value per entry of `elements`; these are absolute shielding values in ppm chosen to put each reference substance at zero chemical shift. Use reference calculations with the same method as the molecule. Zero values correspond to bare-nucleus referencing. `options` is optional; supported fields are `no_xyz`, `min_j`, `min_hfc`, and `purge` (the latter is relevant to EPR).
 
-By default, selected standard-geometry rows are returned as per-spin coordinate cells in `inter.coordinates`; `options.no_xyz` suppresses them. The EPR electron coordinate is empty. This mapping assumes parser atom order and symbols are the desired atom identities; the routine does not use atom labels to disambiguate repeated elements.
+By default, selected standard-geometry rows are returned as per-spin coordinate cells in `inter.coordinates`; `options.no_xyz` suppresses them. The empty EPR electron coordinate excludes only pairs involving the electron from the dipolar calculation in `create`. Set `options.no_xyz=true` to avoid geometry-derived nuclear dipolar couplings as well. This mapping assumes parser atom order and symbols are the desired atom identities; the routine does not use atom labels to disambiguate repeated elements.
 
 ## Ambiguous input
 
@@ -31,13 +31,13 @@ For scalar couplings, `k_couplings` takes precedence when present: the isotope-i
 
 ## EPR import
 
-The electron's `props.g_tensor.matrix` is the only nonzero Zeeman tensor. Nuclear shifts and offsets are ignored. Each selected nucleus is coupled to the electron using its full hyperfine tensor for the isotope in the log. Half the tensor is converted from Gauss to Hz with `gauss2mhz` and stored in each direction. There is no isotope rescaling on import.
+The electron's `props.g_tensor.matrix` is the only nonzero Zeeman tensor. Nuclear Zeeman cells are empty; nuclear shifts and offsets are ignored. Each selected nucleus is coupled to the electron using its full hyperfine tensor for the isotope in the log. Half the tensor is converted from Gauss to Hz with `gauss2mhz` and stored in each direction. There is no isotope rescaling on import.
 
-`options.min_hfc` clears each stored coupling whose Frobenius norm is below the threshold. With `options.purge='on'`, nuclei with no remaining coupling to the electron are removed from the isotope, Zeeman, coupling, and coordinate data. Without purge, these entries remain in the returned system.
+`options.min_hfc` clears each stored coupling whose Frobenius norm is below the threshold. For a full tensor `A` in Hz, retention requires `norm(A,'fro')/2>=options.min_hfc`. With `options.purge='on'`, nuclei with empty electron coupling cells (not numeric zero matrices) are removed from the isotope, Zeeman, coupling, and coordinate data. Without purge, these entries remain in the returned system.
 
 ## Outputs and reference values
 
-`sys.isotopes` lists the selected isotope strings (and the appended electron in EPR mode). `inter` uses cells: `zeeman.matrix` holds one 3-by-3 tensor per spin; `coupling.matrix` is an N-by-N cell array of 3-by-3 tensors; `coupling.scalar` is an N-by-N cell array of scalar values; and coordinates and spin-rotation tensors are stored per spin. These fields are conditional on the applicable import path and available `props` fields. Scalar couplings and converted EPR hyperfine tensors are in Hz.
+`sys.isotopes` lists the selected isotope strings (and the appended electron in EPR mode). `inter` uses cells: `zeeman.matrix` holds one 3-by-3 tensor per spin; `coupling.matrix` is an N-by-N cell array of 3-by-3 tensors; `coupling.scalar` is an N-by-N cell array of scalar values; and coordinates and spin-rotation tensors are stored per spin. Tensor cells can be empty when data are absent or cleared by thresholding. These fields are conditional on the applicable import path and available `props` fields. Scalar couplings and converted EPR hyperfine tensors are in Hz.
 
 Inspect `sys.isotopes` before substituting an isotope. After import, `isoswap(sys,inter,spins,new_iso)` scales each selected spin's bilinear matrix, eigensystem, and scalar couplings by the new-to-old magnetogyric ratio. It rescales a nuclear quadrupolar coupling by the ratio of `Q/(2I(2I-1))` between the two isotopes, wipes with a warning the quadratic couplings it cannot transfer and all higher-order couplings, and refuses a source isotope with zero magnetogyric ratio.
 

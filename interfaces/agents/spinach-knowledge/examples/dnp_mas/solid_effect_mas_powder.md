@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Call the no-argument function `solid_effect_mas_powder()` to calculate and print a steady-state MAS DNP enhancement for a powder. The example follows Fred Mentink-Vigier's treatment; the source notes that Spinach's rotation conventions differ ([paper](https://doi.org/10.1016/j.jmr.2015.07.001)). Its header estimates minutes.
+Call the no-argument function `solid_effect_mas_powder()` to calculate and print the proton MAS DNP enhancement for a powder after one second of microwave irradiation. The example follows Fred Mentink-Vigier's treatment; the source notes that Spinach's rotation conventions differ ([paper](https://doi.org/10.1016/j.jmr.2015.07.001)). Its header estimates minutes.
 
 ## Model and spin-dynamics settings
 
@@ -14,4 +14,4 @@ The calculation sets the MAS rate to `12.5e3`, rotor axis to `[sqrt(2/3) 0 sqrt(
 
 ## Output and scope
 
-The returned scalar is displayed with the label “Steady state DNP enhancement”. This is the powder calculation; unlike the companion energy-level example, it returns an enhancement rather than plotting rotor-phase eigenvalues.
+The printed scalar averages the next rotor period and the powder orientations. The calculation does not test convergence to a periodic steady state. This is the powder calculation; unlike the companion energy-level example, it returns an enhancement rather than plotting rotor-phase eigenvalues.

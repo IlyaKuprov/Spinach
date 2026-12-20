@@ -39,9 +39,14 @@
 %                        rentiation matrices; {'period',n}
 %                        requests n-point central finite-
 %                        difference matrices with periodic
-%                        boundary conditions. Masked face diffusion
-%                        uses the voxel mask and boundary supplied
-%                        to v2fplanck().
+%                        boundary conditions. Both ignore the mask.
+%                        For masked diffusion use {'faces','reflecting'}
+%                        or {'faces','periodic'} with isotropic diff
+%                        (scalar or one value per substance in a row)
+%                        and no flow or tensor fields.
+%
+%   parameters.mask    - logical array of size parameters.npts for
+%                        face diffusion; true voxels are permeable
 %
 % Three types of phantoms must be specified. The relaxation theory phantom
 % contains relaxation superoperators and their coefficients in each voxel,
@@ -86,8 +91,8 @@
 %       responds to a column-wise vectorisation of a 3D array
 %       with dimensions ordered as [X Y Z].
 %
-% State-dependent reaction records require a custom pulse sequence using
-% step/iserstep; this context accepts only static kinetics matrices.
+% This context accepts only static kinetics matrices. For Liouville
+% kinetics callbacks, use a custom sequence with step or iserstep.
 %
 % a.j.allami@soton.ac.uk
 % ilya.kuprov@weizmann.ac.il
@@ -114,11 +119,12 @@ H=frqoffset(spin_system,H,parameters);
 % Call Spinach to build kinetics superoperator
 K=kinetics(spin_system);
 
-% Reject state-dependent chemistry before static generator assembly
+% Reject kinetics callbacks before static generator assembly
 if isa(K,'function_handle')
     error('Spinach:imaging:stateDependentKinetics',...
-          ['state-dependent reaction records are not supported by imaging; ' ...
-           'use a custom pulse sequence with step/iserstep, as in ' ...
+          ['imaging requires a static kinetics matrix. ' ...
+           'For state-dependent reaction records in Liouville space, ' ...
+           'use a custom sequence with step/iserstep, as in ' ...
            'examples/kinetics/nonlinear/bimolecular_closures.m or ' ...
            'examples/microfluidics/reacting_flow_nmr.m.']);
 end

@@ -1,6 +1,4 @@
-% A basic hydrodynamics infrastructure provider, returns first
-% derivative operators with respect to the three sample coordi-
-% nates. Syntax:
+% Returns -1i times the first spatial derivatives. Syntax:
 %
 %              [Fx,Fy,Fz]=hydrodynamics(spin_system,parameters)
 %
@@ -22,13 +20,14 @@
 %
 % Outputs:
 %
-%   Fx, Fy, Fz         - derivative matrices, SI units
-% 
-% Note: the direct product order is Z(x)Y(x)X(x)Spin, this cor-
-%       responds to a column-wise vectorisation of a 3D array
-%       with dimensions ordered as [X Y Z].
+%   Fx, Fy, Fz         - -1i times the x, y, and z derivatives
+%                        in m^-1, empty for absent axes
 %
-% Note: polyadic objects are returned. Fourier derivatives with
+% Note: the spatial product order is Z(x)Y(x)X, omitting absent
+%       axes, for column-wise vectorisation of an [X Y Z] array.
+%       v2fplanck adds the spin identity separately.
+%
+% Note: polyadic objects are returned when enabled. Fourier derivatives with
 %       polyadics enabled are action-only and cannot be inflated;
 %       disable polyadics to retain materialisable numeric cores.
 %

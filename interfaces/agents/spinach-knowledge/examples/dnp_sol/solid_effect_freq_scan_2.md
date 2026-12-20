@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Scans the microwave frequency in a powder-averaged, laboratory-frame steady-state DNP calculation for a single `15N-labelled` urea spin system coupled to one electron. The example compares two widely separated frequency windows and observes longitudinal polarisation on both proton and nitrogen channels. The source estimates a calculation time of hours.
+Scans the microwave offset from free-electron resonance in a powder-averaged steady-state DNP calculation for a single `15N-labelled` urea spin system coupled to one electron. The electron is in a rotating frame and the nuclei are in the laboratory frame. The laboratory-frame Hamiltonian requested by `aniso_eq` supplies the equilibrium state. The example compares two widely separated frequency windows and observes longitudinal polarisation on both proton and nitrogen channels. The source estimates a calculation time of hours.
 
 ## Spin system and model
 
@@ -15,8 +15,8 @@ The basis uses `sphten-liouv`, `IK-0`, interaction level 4, and projections [-2,
 
 ## Scan and computation
 
-The function builds the spin system and basis with `create` and `basis`, then calls `powder(spin_system,@dnp_freq_scan,parameters,'esr')`. The electron channel, microwave power `2*pi*100e3`, two longitudinal detection operators (1H and 15N), the electron microwave and Zeeman operators, and `g_ref=spin_system.tols.freeg` are supplied in the parameters. The 200-point frequency vector concatenates 100 points from 144.0 to 145.5 MHz and 100 points from 14.0 to 15.5 MHz. Powder averaging uses `rep_2ang_100pts_sph`, method `lvn-backs`, and the `aniso_eq` requirement. The callback is Spinach's [`dnp_freq_scan`](https://github.com/IlyaKuprov/Spinach/blob/main/experiments/hyperpol/dnp_freq_scan.m).
+The function builds the spin system and basis with `create` and `basis`, then calls `powder(spin_system,@dnp_freq_scan,parameters,'esr')`. The electron channel, microwave power `2*pi*100e3`, two longitudinal detection operators (1H and 15N), the electron microwave and Zeeman operators, and `g_ref=spin_system.tols.freeg` are supplied in the parameters. The 200-point offset vector concatenates 100 points from 144.0 to 145.5 MHz and 100 points from 14.0 to 15.5 MHz. Powder averaging uses `rep_2ang_100pts_sph`, method `lvn-backs`, and the `aniso_eq` requirement. The callback is Spinach's [`dnp_freq_scan`](https://github.com/IlyaKuprov/Spinach/blob/main/experiments/hyperpol/dnp_freq_scan.m).
 
 ## Result and scope
 
-The returned array is plotted in four panels: 1H then 15N longitudinal expectation values over each of the two frequency windows, using the real parts of the corresponding result column and frequency block. The axes are labelled microwave frequency in MHz; no output array or figure is saved by the function. The source supplies no computed polarisation values or performance result beyond its hours estimate.
+The returned array is plotted in four panels: 1H then 15N longitudinal expectation values over each of the two frequency windows, using the real parts of the corresponding result column and frequency block. The horizontal axes show microwave frequency offsets from free-electron resonance in MHz; no output array or figure is saved by the function. The source supplies no computed polarisation values or performance result beyond its hours estimate.

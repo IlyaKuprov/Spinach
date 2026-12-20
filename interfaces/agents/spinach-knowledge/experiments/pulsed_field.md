@@ -17,10 +17,18 @@ Simulates magnetisation dynamics under a time-dependent laboratory-frame Z field
 - `parameters.coil` is one Hermitian Hilbert-space observable or a cell array of them. `parameters.phonon_x`, `parameters.phonon_i0`, and `parameters.phonon_alpha` provide the spin-phonon coupling operator and spectral-density parameters; the exponent must be at least 1. The phonon-bath temperature is `spin_system.rlx.temperature`.
 - The signature also accepts `R` and `K`, but this implementation does not use them; it constructs its own spin-phonon dissipator.
 
-The calculation requires the `zeeman-hilb` formalism and a context call with the `labframe` assumption. Crystal and powder contexts supply the anisotropic Hamiltonian; the liquid context omits it. Use `parameters.sum_up=false` for the powder context so the result remains a structure. Additional rotating frames and frequency offsets are unsupported.
+The calculation requires the `zeeman-hilb` formalism and a context call with the `labframe` assumption. Crystal and powder contexts supply the anisotropic Hamiltonian; the liquid context omits it. Use `parameters.sum_up=false` for the powder context to obtain a column cell array of per-orientation structures, even for one orientation. Additional rotating frames and frequency offsets are unsupported.
 
 ## Propagation and output
 
 The initial density matrix is thermal equilibrium of the field-free Hamiltonian obtained by removing the 1-T Zeeman term, with populations proportional to `exp(-hbar*(E-min(E))/(kbol*T))`.  On each stair the routine diagonalises the instantaneous Hamiltonian, builds the phonon relaxation superoperator in that eigenbasis, applies an exact coherent half-stair phase, a second-order Taylor step for the dissipator, and the second coherent half-stair phase. The dissipator-times-stair-width must remain small; the coherent part is treated exactly for any stair width. The implementation uses Hilbert-space matrix products, with cubic cost in Hilbert-space dimension.
 
-The returned `answer` structure contains `t` (record times in seconds), `field` (profile values in Tesla at those times), and `obs` (real observable expectations, one column per coil). Records are made every `nout` stairs, so the allocated number is `floor(nsteps/nout)`.
+The sequence returns a structure, passed through by `crystal` and stored as `answers{n}` by `powder` for orientation `n`. Each structure contains `t` (record times in seconds), `field` (profile values in Tesla at those times), and `obs` (real observable expectations, one column per coil). Records are made every `nout` stairs, so the allocated number is `floor(nsteps/nout)`. Average the observables using the returned grid weights:
+
+```matlab
+[answers,sph_grid]=powder(spin_system,@pulsed_field,parameters,'labframe');
+obs=zeros(size(answers{1}.obs));
+for n=1:numel(answers)
+    obs=obs+sph_grid.weights(n)*answers{n}.obs;
+end
+```

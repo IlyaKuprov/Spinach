@@ -25,13 +25,14 @@
 %
 % Outputs:
 %
-%    spectrum  - the spectrum of the system with the specified
-%                starting state detected on the specified coil
-%                state within the frequency interval requested
+%    spectrum  - spectrum detected on the specified coil within
+%                the requested frequency interval
 %
-% Note: relaxation must be present in the system dynamics, or the matrix 
-%       inversion operation in the slowpass call would fail. The relaxa-
-%       tion superoperator R must *not* be thermalised.
+% Note: linear acquisition (default) detects the prepared state
+%       and requires non-thermalised relaxation for the inversion.
+%       With parameters.mode='saturated', supply thermalised R and
+%       parameters.irr_powers in Hz. The steady-state spectrum is
+%       independent of the prepared state.
 %
 % ilya.kuprov@weizmann.ac.il
 %

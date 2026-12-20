@@ -1,12 +1,13 @@
 % Reproduction of BADCOP-style selective decoupling logic
-% from (https://doi.org/10.1038/s41467-018-05400-4) with
-% Bloch-Siegert corrections enabled in the optimiser and
-% simulator. Durations, RF ceilings, the contraction
-% factor, and the inversion bands are those of Table 1
-% and the text of the paper, and the 53.2 ppm carrier is
-% the one stated in Supplementary Figure 5. Only BADCOP2
-% and BADCOP3 are asked to preserve C-beta magnetisation
-% outside their inversion band.
+% from (https://doi.org/10.1038/s41467-018-05400-4).
+% Both designs are evaluated with Bloch-Siegert shifts,
+% whether or not the optimiser accounts for them. The
+% RF scales are nominal, not peak limits. Durations,
+% RF scales, the contraction factor, and the inversion
+% bands follow Table 1 and the text of the paper. The
+% 53.2 ppm carrier follows Supplementary Figure 5. Only
+% BADCOP2 and BADCOP3 are asked to preserve C-beta
+% magnetisation outside their inversion band.
 %
 % Calculation time: minutes
 %

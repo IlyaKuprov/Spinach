@@ -15,15 +15,16 @@
 %      .n_13c        - number of reported nearest-neighbour 13C
 %                      hyperfine couplings, between 0 and 6.
 %                      Carbons are added by cycling through the
-%                      three dangling-bond lines [1-1-1], [-11-1],
-%                      and [-1-11], which carry two carbons each,
-%                      so a count below six selects one specific
-%                      isotopomer rather than an average over
-%                      them. With .orientation='111' the three
-%                      lines are equivalent and the choice is
-%                      immaterial, but with '110' one of them
-%                      splits by 54.2 MHz against 30.2 MHz for
-%                      the other two. For other isotopomers, or
+%                      three lines [1 -1 -1], [-1 1 -1], and
+%                      [-1 -1 1] in that order, twice for six
+%                      sites. A partial count selects one
+%                      placement without averaging. For '111'
+%                      the single-site Azz values coincide, but
+%                      multi-site tensor sets need not be
+%                      equivalent. For '110' the laboratory
+%                      Azz values are 30.2, 30.2, and 54.2 MHz,
+%                      not necessarily the EPR splittings.
+%                      For other isotopomers, or
 %                      for a mixture, request all six carbons and
 %                      drop or weight them in the calling script
 %

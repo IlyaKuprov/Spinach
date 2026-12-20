@@ -34,10 +34,10 @@
 %       event at frequency f is therefore on resonance with such a
 %       spin and nutates it about the axis at the angle phi from X.
 %       The opposite sign of the Y row puts the field at the angle
-%       phi-2*pi*freq*t, off-resonance by 2*f; its effect on the
-%       spin averages out to the extent that 2*f exceeds the nuta-
-%       tion frequency. At f=0 both signs give a static field, and
-%       differ only in reflecting the nutation axis into -phi.
+%       -2*pi*freq*t-phi modulo 2*pi, detuned by 2*abs(f) Hz.
+%       Its effect averages out when this detuning greatly exceeds
+%       the nutation frequency. At f=0 both signs give a static
+%       field, differing only by reflection of the axis to -phi.
 %
 % ilya.kuprov@weizmann.ac.il
 %

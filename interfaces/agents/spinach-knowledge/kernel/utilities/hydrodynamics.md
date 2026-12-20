@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A basic hydrodynamics infrastructure provider that returns first derivative operators with respect to the three sample coordinates ([source](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/hydrodynamics.m)).
+Returns `-1i` times the first spatial derivatives ([source](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/hydrodynamics.m)).
 
 ## Behaviour
 
@@ -12,11 +12,11 @@ A basic hydrodynamics infrastructure provider that returns first derivative oper
   - `'period'`: n-point central finite-difference matrices with periodic boundary conditions, obtained from `fdmat(...)` and divided by the grid spacing `parameters.dims(k)/parameters.npts(k)` for each dimension.
   - `'fourier'`: Fourier differentiation matrices from `fourdif(spin_system,...)`, scaled by `2*pi/parameters.dims(k)` for each dimension; with polyadics enabled, `fourdif` supplies the same action without storing dense derivative cores.
   - Any other value raises the error `'unrecognized derivative operator type.'`.
-- The 1D derivative matrices are combined into full-space operators via `polyadic`, with identity matrices from `opium(...)` in the other dimensions, and multiplied by `-1i`:
+- The 1D derivative matrices are combined into spatial operators via `polyadic`, with identity matrices from `opium(...)` in the other dimensions, and multiplied by `-1i`:
   - 1D: `Fx=-1i*polyadic({{Dx}})`.
   - 2D: `Fx=-1i*polyadic({{opium(parameters.npts(2),1),Dx}})` and `Fy=-1i*polyadic({{Dy,opium(parameters.npts(1),1)}})`.
   - 3D: `Fx=-1i*polyadic({{opium(parameters.npts(3),1),opium(parameters.npts(2),1),Dx}})`, `Fy=-1i*polyadic({{opium(parameters.npts(3),1),Dy,opium(parameters.npts(1),1)}})`, and `Fz=-1i*polyadic({{Dz,opium(parameters.npts(2),1),opium(parameters.npts(1),1)}})`.
-- The direct product order is Z(x)Y(x)X(x)Spin, corresponding to a column-wise vectorisation of a 3D array with dimensions ordered as [X Y Z].
+- The direct product order is Z(x)Y(x)X (omit absent axes), corresponding to a column-wise vectorisation of a 3D array with dimensions ordered as [X Y Z].
 - With Fourier derivatives and polyadics enabled, the outputs are action-only: neither `inflate()` nor `full()` can materialise their implicit FFT cores. Disable polyadics to obtain sparse numeric operators. Finite-difference polyadics remain materialisable.
 
 ## Inputs and outputs
@@ -30,7 +30,7 @@ Inputs:
 
 Outputs:
 
-- `Fx`, `Fy`, `Fz` — derivative operators, SI units. Outputs for dimensions absent from the grid remain empty (`[]`).
+- `Fx`, `Fy`, `Fz` — spatial operators `-1i*d/dx`, `-1i*d/dy`, and `-1i*d/dz` in m⁻¹. `v2fplanck` adds the spin identity separately. Outputs for dimensions absent from the grid remain empty (`[]`).
 
 ## References
 

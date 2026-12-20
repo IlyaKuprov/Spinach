@@ -10,7 +10,8 @@ The function constructs rotating-frame drift Hamiltonians for one or more isotop
 
 | Field | Meaning and source-side constraint |
 |---|---|
-| `spins` | One-element cell array containing the isotope string for the nucleus (the source example is `{'27Al'}`); it must identify an isotope in `spin_system`. |
+| `spins` | Required only without `rframes`: one isotope present in the system, e.g. `{'27Al'}`, for a second-order transformation. |
+| `rframes` | Nonempty ordered cell vector of `{isotope,order}` pairs for distinct isotopes present in the system. Each order is a non-negative integer or `Inf`. Overrides `spins` even for one frame, e.g. `{{'15N',1}}` gives first order. |
 | `grid` | Name of a two-angle powder grid. It may also be an explicit grid structure. Request the second output for nonuniform weights. |
 | `axis` | Non-zero three-element row vector giving the direction of the spinning axis. |
 | `n_ticks` | Number of discrete rotor-phase ticks per rotor period. |

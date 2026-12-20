@@ -14,13 +14,13 @@ The spatial subspace has dimension one: the sequence receives `parameters.spc_di
 
 ## Inputs and conventions
 
-- `pulse_sequence` must be a function handle. `assumptions` is a character string passed to `assume.m` before the Hamiltonian is built, so the operator basis/frame is the one requested by that assumption.
+- `pulse_sequence` must be a function handle. `assumptions` is a character string passed to `assume.m` to select interaction and frame approximations. The preceding `basis` call sets the operator basis and formalism.
 - `parameters.spins` lists channel species, for example `{'1H','13C'}`; `parameters.offset` gives the corresponding transmitter offsets in Hz. Missing offsets default to zero.
 - `parameters.rframes` selects rotating-frame transformations by species and order. The source example uses second order for carbon-13 and third order for nitrogen-14; when using these transformations, the assumptions for those spins should be laboratory frame. Arbitrary order, including infinite order, is supported by the called rotating-frame routine.
 - Put `'zeeman_op'` in `parameters.needs` to receive the laboratory-frame Zeeman Hamiltonian in `parameters.hzeeman`. Put `'aniso_eq'` there to recompute thermal equilibrium with the full anisotropic Hamiltonian at this orientation and receive it as `parameters.rho0`.
 - Missing `decouple` and `rframes` fields default to empty; missing channel offsets default to zero. Other sequence-specific parameter fields pass through.
 
-The source states the angle and offset units explicitly: radians for orientation, hertz for transmitter offsets. The Hamiltonian is assembled by Spinach's `hamiltonian` and `orientation` routines in the formalism selected through the spin-system assumptions; this context adds no separate unit conversion for the spin-system Hamiltonian.
+The source states the angle and offset units explicitly: radians for orientation, hertz for transmitter offsets. The Hamiltonian is assembled by Spinach's `hamiltonian` and `orientation` routines in the formalism selected by `basis`; this context adds no separate unit conversion for the spin-system Hamiltonian.
 
 ## Source-supported examples
 
@@ -28,4 +28,4 @@ Use a single orientation such as `[0 0 0]` for the input orientation. The header
 
 ## State-dependent chemistry boundary
 
-This context rejects a function handle returned by `kinetics` with `Spinach:crystal:stateDependentKinetics`. Multi-reactant or callback-rate reaction records require a custom pulse sequence using `step`/`iserstep`, rather than static context assembly; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
+This context rejects a function handle returned by `kinetics` with `Spinach:crystal:stateDependentKinetics`. In `zeeman-hilb`, even fixed exchange gives a callback returning the density matrix derivative. A custom sequence outside this context must integrate that derivative, not pass it as a generator to `step` or `iserstep`. In Liouville space, a custom sequence outside this context can use `1i*K(t,rho)` as the kinetics contribution to the generator for `step` or `iserstep` with multi-reactant or callback-rate reactions; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.

@@ -69,8 +69,14 @@
 %   props.el_dip_std       - electric dipole moment, Debye
 %   props.multiplicity     - overall multiplicity
 %   props.filename         - log file name
-%   props.error            - true if the calculation
-%                            contains an error of any type
+%   props.error            - 1 if a line starts with 'Error termination'
+%                            or 'Erroneous write.', otherwise 0
+%
+%   props.complete         - initially 0, set to 1 by 'Normal termination'
+%                            and reset to 0 by 'Entering Gaussian System'
+%
+% Check normal termination and the requested properties for each
+% job separately. An interrupted log may have both flags set to 0.
 %
 % Notes: the following keywords must be added to the route
 %        section of the Gaussian input file to produce a

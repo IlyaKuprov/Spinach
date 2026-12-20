@@ -9,7 +9,7 @@
 
 function noesy_methanol()
 
-% Spin system properties (vacuum DFT calculation)
+% Shieldings from DFT with SMD implicit solvation in methanol
 [sys,inter]=g2spinach(gparse('../standard_systems/methanol.log'),...
                       {'H','C'},[31.8 182.4],[]);
 

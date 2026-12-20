@@ -77,7 +77,7 @@ arrays, each with its own exactly-worded message.
 | `sweep width should be specified in parameters.sweep variable.` | Set `parameters.sweep` in Hz. |
 | `number of points should be specified in parameters.npoints variable.` | Set `parameters.npoints`. |
 | `initial state must be specified in parameters.rho0 variable.` | Build with `state()` after `basis()`. |
-| `detection state must be specified in parameters.coil variable.` | Build with `state()` after `basis()`. |
+| `detection state must be specified in parameters.coil variable.` | Build with `coil_state()` after `basis()`; `state()` already weights the initial Liouville state by concentration. |
 | `spherical averaging grid must be specified in parameters.grid variable.` | Powder context only; e.g. `parameters.grid='rep_2ang_6400pts_sph'`. |
 | `list of decoupled spins (or an empty cell array) should be supplied in parameters.decouple variable.` | Set `parameters.decouple={}` when calling `acquire` directly; contexts default it with a logged warning. |
 | `transition moment tolerance must be specified in parameters.tm_tol variable.` | `fieldsweep` also needs `rspt_order` and `int_tol`; copy values from the nearest example. |
@@ -89,20 +89,23 @@ example rather than reading the whole stack.
 ### Basis specification
 
 ```
-basis specification in bas.formalism is required.
-unrecognized formalism - see the basis preparation section of the manual.
+a supported bas.formalism string is required.
+bas.approximation must be a cell array with one element per chemical substance.
 unrecognized approximation - see the basis preparation section of the manual.
 ```
 
-Both `bas.formalism` and `bas.approximation` are mandatory strings. The IK
-approximations then have their own required fields and cross-rules:
+Use a character vector for `bas.formalism`. Every other basis field is a cell
+array with one entry per substance, even for one substance, for example
+`bas.approximation={'IK-1'}`, `bas.inter_level={4}`, `bas.prox_level={3}`,
+and `bas.connectivity={'scalar_couplings'}`. The following rules apply within
+each substance:
 
 | Message | Meaning |
 |---|---|
 | `connectivity tracing depth must be specified in bas.inter_level variable.` | IK-0, IK-1, IK-DNP, and IK-SBS need `bas.inter_level` (IK-DNP and IK-SBS as a 1x3 vector); IK-2 does not use it. |
 | `connectivity type must be specified in bas.connectivity variable.` | IK-1/2 and IK-SBS need `'scalar_couplings'` or `'full_tensors'`. |
 | `proximity tracing depth must be specified in bas.prox_level variable.` | IK-1/2 need `bas.prox_level`. |
-| `bas.inter_level is only applicable to IK-0,1,2,DNP,SBS basis sets.` | Do not set IK fields with `approximation='none'`; the same rule exists for `bas.prox_level` (IK-1/2 only) and `bas.connectivity` (IK-1/2 and IK-SBS only). |
+| `bas.inter_level is only applicable to IK-0,1,2,DNP,SBS basis sets.` | Do not set IK fields with `bas.approximation={'none'}`; the same rule exists for `bas.prox_level` (IK-1/2 only) and `bas.connectivity` (IK-1/2 and IK-SBS only). |
 | `bas.approximation should be set to 'none' in zeeman-hilb formalism.` | Hilbert space is always complete. |
 | `IK-DNP approximation requires both electrons and nuclei.` | IK-DNP is for electron-nuclear systems only. |
 | `IK-1 and IK-2 basis sets are for spin-only systems, use IK-SBS when bosonic modes are present.` | Any `C`, `V`, or `T` particle in `sys.isotopes` rules out IK-1 and IK-2; use IK-SBS or `none`. |
@@ -150,16 +153,11 @@ forbids R2 < 0.5*R1 on thermodynamic grounds.` (hard bound on input rates);
 
 ### State and spin specification
 
-```
-the requested state is not present in the basis.
-```
-
-The state you asked `state()` for was excluded by the basis restriction -
-typically a spin-correlation order outside `bas.inter_level`, or a projection
-excluded by `bas.projections`. Raise the restriction or fix the state
-specification. Related messages: `spins and operators cell arrays should have
-the same number of elements.`, `parameters.spins refers to a spin that is not
-present in the system.`.
+`physically impossible state requested in opspec.` means that the requested
+operator is incompatible with the spin multiplicity. For `spins and operators
+cell arrays should have the same number of elements.`, pair each operator
+with its spin. For `parameters.spins refers to a spin that is not present in
+the system.`, check the isotope labels.
 
 Spin indices always refer to positions in `sys.isotopes`. After importing a
 system (from `g2spinach` or similar), print `sys.isotopes` and confirm which
@@ -187,18 +185,21 @@ a millitesla value not converted with `mt2hz`; degrees instead of radians in
 Euler angles, which distorts powder patterns smoothly - no crash, wrong
 lineshape.
 
+**Basis projection.** In a restricted spherical tensor basis, `state()` and
+`coil_state()` silently omit components outside the basis. The result can
+even be zero. Check the retained components against a less restricted basis,
+especially after limiting correlation order or coherence projections.
+
 **Doubled couplings.** `create` adds `inter.coupling.scalar{i,j}` and
 `inter.coupling.scalar{j,i}` independently into the coupling matrix.
 Specifying the same coupling in both triangles doubles it. Enter each coupling
 once; import scripts that fill both directions must halve the values.
 
-**Wrong assumptions string.** The `assumptions` argument decides which
-Hamiltonian terms survive the rotating-frame treatment. `'nmr'` applied to an
-electron-nuclear problem silently discards the electron physics; `'labframe'`
-omitted where needed silently keeps the rotating-frame approximation. The log
-prints the full assumption set applied (e.g. "generic high-field NMR
-assumption set" followed by the retained terms) - read it and check it matches
-the physics intended.
+**Wrong assumptions string.** For an electron-nuclear pair, `'nmr'` retains
+secular electron Zeeman offsets and longitudinal (zz) hyperfine coupling,
+but drops transverse hyperfine terms. Use `'labframe'` when the rotating-frame
+approximation is inappropriate. Check the retained terms in the log against
+the intended physics.
 
 **Sign of the Liouvillian.** The convention is `L=H+1i*R+1i*K` propagated as
 `exp(-1i*L*t)`. Flipping either sign turns dissipation into exponential
@@ -206,19 +207,19 @@ growth. Symptom: a FID whose magnitude grows with time, or relaxation that
 heats instead of cools. Contexts get this right; hand-assembled Liouvillians
 in custom sequences are where it goes wrong.
 
-**Aliasing.** Signals outside the window `parameters.offset ± sweep/2` fold
-back into the spectrum at wrong positions - peaks at plausible but incorrect
-shifts, often mirrored about a window edge. The log prints the applied offset
-per channel and each Zeeman term in Hz; every printed frequency must lie
-inside ±sweep/2 after the offset is applied.
+**Aliasing.** In each sampled dimension, check that all observable transition
+frequencies relative to the carrier lie in `[-sweep/2,sweep/2)`. Include
+splittings, not just the logged Zeeman offsets. Complex sampling wraps
+out-of-window frequencies modulo the sweep width.
 
 **Warnings that are really defaults.** Spinach logs `WARNING` lines whenever
 it assumes something: `WARNING - spin temperature not specified, assuming 298
 Kelvin`, `WARNING - no relaxation theory specified`, `WARNING - no coordinates
-given, point dipolar interactions assumed to be zero.` Each is a physical
-assumption - a solid-state simulation without coordinates has no dipolar
-couplings at all and happily produces a liquid-like spectrum. Grep the log
-for `WARNING` and justify every line.
+given, point dipolar interactions assumed to be zero.` Missing coordinates
+disable automatic point-dipole generation, but explicit coupling tensors
+can still contain dipolar interactions. Check `inter.coupling.matrix` and
+`inter.coupling.eigs` before concluding otherwise. Grep the log for `WARNING`
+and justify every line.
 
 **Axis conventions in plotting.** `plot_1d` defaults `parameters.axis_units`
 to `'ppm'` and `parameters.invert_axis` to the NMR tradition (axis reversed)
@@ -242,10 +243,10 @@ The Liouville-space dimension grows as 4^N for N spin-1/2 particles (2^N in
 Hilbert space). A complete `sphten-liouv` basis is practical to roughly ten
 spins; beyond that, the basis restriction is the tool, not a bigger machine:
 
-- `IK-1`/`IK-2` handles large organic molecules routinely. For `IK-1`, converge
-  by incrementing `bas.inter_level` and, when relevant, `bas.prox_level`; for
-  `IK-2`, `bas.inter_level` does not control basis construction, so increment
-  `bas.prox_level` instead until the spectrum stops changing.
+- `IK-1` and `IK-2` suit large organic molecules. For substance `s`,
+  converge `IK-1` by incrementing `bas.inter_level{s}`
+  and, when relevant, `bas.prox_level{s}`. For `IK-2`, only the latter
+  controls the proximity depth; increase it until the spectrum stops changing.
 - `bas.longitudinal` and `bas.projections` are physical approximations, not
   free reductions: the former deletes transverse states on selected spins,
   while the latter deletes total-coherence blocks that are not retained. Use
@@ -294,7 +295,8 @@ Run every unattended simulation through this pattern:
    % ... simulation ...
    fprintf('FID length: %d\n',numel(fid));
    fprintf('FID max abs: %.6e\n',max(abs(fid)));
-   fprintf('FID finite: %d\n',all(isfinite(fid)));
+   fprintf('FID finite: %d\n',all(isfinite(fid(:))));
+   assert(all(isfinite(fid(:))),'Non-finite FID');
    disp('SPINACH_SMOKE_OK');
    ```
 
@@ -304,9 +306,9 @@ Run every unattended simulation through this pattern:
    matlab -batch "run('/path/to/probe.m')" > probe.log 2>&1
    ```
 
-3. Judge success on two conditions together: the unique marker is present in
-   the log, and the log contains no error text. Exit status alone is not
-   evidence - MATLAB can exit zero after a partial run.
+3. Require a successful exit, the unique marker in the log, and no error
+   text. Failed invariants must abort the script before the marker; printing
+   a false value is not enough.
 
 4. Read the log as physics, not as noise. Spinach narrates the entire
    construction: every Zeeman and coupling tensor with its trace and
@@ -330,33 +332,33 @@ is faster.
 
 The four checks from the main skill file, as concrete procedures:
 
-**1. Positions match theory.** Compute expected peak positions by hand before
-looking at the spectrum: shift in ppm times the Larmor frequency in MHz gives
-the offset in Hz; multiplet splittings must equal the input J values exactly;
-for EPR, the centre field follows from the g-value and microwave frequency.
-Then read positions off the axis vector and compare numerically, not
-visually. The log's per-spin Zeeman terms in Hz are the same numbers from the
-other end and must agree.
+**1. Positions match theory.** Predict the observable transitions before
+looking at the spectrum. For an isolated proton, multiply the shift in ppm
+by the base frequency in MHz to get the offset in Hz. A resolved first-order
+doublet has separation `abs(J)`; only for pure electron Zeeman resonance
+does the effective g-value alone set the field at a given microwave frequency.
+Compare numerically using tolerances that account for linewidth, acquisition
+time, and FFT bin spacing. Logged Zeeman terms are not multiplet positions.
 
-**2. Invariants are intact.** `all(isfinite(fid))` must be true. A detected FID
+**2. Invariants are intact.** `all(isfinite(fid(:)))` must be true. A detected FID
 is not generally monotonic: coherent transfer, J modulation, echoes, and an
 observable initially orthogonal to the state can make its magnitude grow even
 with dissipative relaxation. Require bounded or monotonic decay only when the
 specific dynamics guarantee it; thermal states must have positive populations,
-and in Hilbert-space formalisms the density matrix trace is conserved. Print
-these checks in the script so they are run every time, not once.
+and trace-preserving evolution must conserve the density matrix trace.
+Assert the applicable checks before printing the success marker.
 
 **3. The result is converged.** Rerun with the active basis restriction
-parameter incremented (`bas.inter_level` for `IK-1`, `bas.prox_level` for `IK-2`),
+parameter incremented (`bas.inter_level{s}` for `IK-1`, `bas.prox_level{s}` for `IK-2`),
 the powder grid one rank finer, and the time step halved, one factor at a time,
 and compare spectra numerically - `norm(s1-s2)/norm(s1)` below a stated
 tolerance, not "looks the same". A converged result stops moving under
 refinement; an unconverged one can look entirely reasonable.
 
-**4. A limiting case reproduces a known answer.** A single spin must give one
-line at its offset; all J set to zero must collapse multiplets to singlets;
-weak coupling must give first-order patterns with Pascal's-triangle
-intensities. Best practice: run the nearest `examples/` file unchanged first
+**4. A limiting case reproduces a known answer.** An isolated Zeeman spin
+gives one line at its offset. Removing J collapses a multiplet if J is its
+only splitting. Expect Pascal's-triangle intensities for a resolved first-order
+multiplet split by equivalent spin-1/2 partners. Run the nearest `examples/` file unchanged first
 and confirm its documented output, then introduce changes one at a time -
 when something breaks, the cause is in the last change.
 

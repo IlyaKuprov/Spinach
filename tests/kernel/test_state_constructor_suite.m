@@ -7,9 +7,10 @@
 %
 %     result  - regression test result with explanatory messages
 %
-% The test checks unit, thermal, singlet/triplet, partner, deuteron-pair,
-% four-spin, and zero-field triplet state constructors using projector and
-% normalisation identities.
+% The test checks formalism-specific identity conventions, the thermal
+% state at zero Hamiltonian, partner product-operator enumeration, and
+% singlet/triplet, deuteron-pair, and four-spin projector identities.
+% The zero-field triplet density matrix must be Hermitian with unit trace.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -21,9 +22,9 @@ fprintf('TESTING: State-constructor functions\n');
 % State the state-constructor target of the test
 result=new_test_result('kernel/state_constructor_suite',...
                        'State-constructor functions',...
-                       'state constructors must produce correctly normalised physical density objects.');
+                       'Check identity conventions, product-operator enumeration, projector identities, and density matrices.');
 
-% One-spin Hilbert and Liouville unit states have known forms
+% Distinguish the Hilbert identity operator from the thermal density matrix
 sys.magnet=0;
 sys.isotopes={'1H'};
 inter.zeeman.scalar={0};
@@ -31,7 +32,7 @@ inter.temperature=300;
 bas.formalism='zeeman-hilb'; bas.approximation={'none'};
 spin_h=test_spin_system(sys,inter,bas);
 result=test_close(result,'unit_state zeeman-hilb',unit_state(spin_h),speye(2),1e-15,1e-15,...
-                  'Hilbert-space unit state is the sparse unit density matrix');
+                  'Hilbert-space unit state is the sparse identity operator');
 result=test_close(result,'equilibrium zero Hamiltonian',equilibrium(spin_h,zeros(2)),speye(2)/2,1e-14,1e-14,...
                   'a zero Hamiltonian has the maximally mixed thermal state at finite temperature');
 bas.formalism='zeeman-liouv';

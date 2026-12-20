@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Constructs the three triplet projectors for two distinct spin-1/2 particles. The spin indices must be distinct positive integers within the spin system, and both selected spins must have multiplicity 2. Pair operators are built in the caller's `spin_a,spin_b` order.
+Constructs the three triplet projectors for two distinct spin-1/2 particles. The spin indices must be distinct positive integers within the spin system, and both selected spins must have multiplicity 2 and belong to the same substance. Pair operators are built in the caller's `spin_a,spin_b` order.
 
 ## Construction and normalisation
 
@@ -14,7 +14,9 @@ The function obtains identity, single-spin z, and pairwise Cartesian operators f
 - `T0=EE/4+XX+YY-ZZ` (middle projection)
 - `TD=EE/4-(ZE+EZ)/2+ZZ` (down projection)
 
-In Hilbert space each selected two-spin factor is a unit-trace triplet projector; the function applies no further rescaling. Any other spins retain their identity factors. In Liouville space each output is a state vector representing the corresponding operator in the configured basis, not a wavefunction.
+Each bare pair projector has unit trace. In Hilbert space the host block is `c*kron(P,eye(d))` up to spin order, where `P` is the pair projector, `c` is the host concentration, and `d` is the Hilbert-space dimension of the spectator spins in that substance. Its trace is `c*d`; all other substance blocks are zero. For unweighted detection, form the same combinations with `coil_state` instead of `state`.
+
+Liouville vectors represent concentration-weighted operators, not wavefunctions. In `sphten-liouv` only components present in the chosen basis survive.
 
 ## Outputs
 

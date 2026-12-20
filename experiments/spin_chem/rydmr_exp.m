@@ -3,9 +3,9 @@
 %
 %            A=rydmr_exp(spin_system,parameters,H,R,K)
 %
-% where H is the Hamiltonian commutation superoperator in zero ex-
-% ternal field, R is the relaxation superoperator and K is the che-
-% mical kinetics superoperator.
+% H is the full Hamiltonian at 1 T (its commutation superoperator
+% in Liouville space), including parameters.hzeeman. R and K are
+% the relaxation and chemical kinetics superoperators, respectively.
 %
 % Parameters:
 %
@@ -23,6 +23,9 @@
 %                         instruction to the kernel to provide a
 %                         separate Zeeman operator for field sweep 
 %                         purposes
+%
+%    parameters.hzeeman - Zeeman part of H at 1 T, supplied by
+%                         the context for the field sweep
 %
 % Outputs:
 %

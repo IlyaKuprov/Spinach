@@ -5,7 +5,7 @@
 
 ## Purpose and model
 
-Implements the large-scale solid-effect DNP model cited below. The source documents a system with one electron and one nuclear spin type, potentially with many nuclei, and accepts the `sphten-liouv` or `zeeman-liouv` formalism. It constructs the `H+`, `H0`, and `H-` Hamiltonian sectors, adds the electron microwave terms and the electron/nuclear Zeeman terms, then selects an exact or average-Hamiltonian treatment. These are spin-dynamics observables; this function does not acquire an MRI image or FID. Call `solid_effect(spin_system,parameters)` directly: it constructs its own Liouvillian and is not a callback for `liquid`, `powder`, or another context wrapper.
+Implements the large-scale solid-effect DNP model cited below. The source documents a system with one electron and one nuclear spin type, potentially with many nuclei, and accepts the `sphten-liouv` or `zeeman-liouv` formalism. It constructs the `H+`, `H0`, and `H-` Hamiltonian sectors, including the electron microwave terms. Only `theory='exact'` adds `+nuclear_frq*Lz(nuclei)-nuclear_frq*Lz(E)` to the sector sum. The averaged methods pass the three sectors to `average` with `nuclear_frq` as the rotating-frame frequency in rad/s. These are spin-dynamics observables; this function does not acquire an MRI image or FID. Call `solid_effect(spin_system,parameters)` directly: it constructs its own Liouvillian and is not a callback for `liquid`, `powder`, or another context wrapper.
 
 ## Inputs and numerical choices
 

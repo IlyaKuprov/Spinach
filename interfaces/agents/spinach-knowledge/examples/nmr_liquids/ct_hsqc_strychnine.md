@@ -10,6 +10,6 @@ The system comes from the built-in strychnine model with 13C and 1H spins, at 5.
 
 ## Acquisition and display
 
-The configured F1/F2 sweep widths are 10000/3000 Hz, transmitter offsets 4000/1000 Hz, and acquired matrix 256 x 256 points. Zero filling expands both dimensions to 512 points. Squared-cosine apodisation is applied separately to both quadrature FIDs; after the F1 transforms they are combined as a States signal, then Fourier transformed along F1. The plotted quantity is the real spectrum, with axes in ppm and the plot call requesting negative contours.
+The configured F1/F2 sweep widths are 10000/3000 Hz, transmitter offsets 4000/1000 Hz, and acquired matrix 256 x 256 points. Zero filling expands both dimensions to 512 points. Squared-cosine apodisation is applied separately to both quadrature FIDs. The script Fourier transforms the two channels separately along F2, forms the States signal `f1_pos+conj(f1_neg)`, and Fourier transforms the sum along F1. The plotted quantity is the real spectrum, with axes in ppm and the plot call requesting negative contours.
 
 The source labels the expected calculation time as hours. No peak assignments or comparison with experimental data are supplied by this example, so the simulated contour plot should be read as a model output, not an experimental match.

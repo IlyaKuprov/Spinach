@@ -15,7 +15,8 @@
 %
 %     parameters.offset      -  one or two transmitter offsets, Hz
 %
-%     parameters.axis_units  -  axis units ('ppm','Hz','Gauss')
+%     parameters.axis_units  -  axis units ('ppm', 'Hz', 'kHz', 'MHz',
+%                                'Gauss', or 'points')
 %
 %     ncont     - the number of contours, a reasonable value is 20
 %
@@ -40,14 +41,17 @@
 %     signs   - can be set to 'positive', 'negative' or 'both' - this
 %               will cause the corresponding contours to be plotted.
 %
-%     filename  - the name of the interval file. If this file does not
-%                 exist, the integration intervals are saved into this
-%                 file. If it does exist, the function prints the in-
-%                 tegrals over the ontervals found in this file.
+%     filename  - interval file storing ranges{n,1} for X (F2) and
+%                 ranges{n,2} for Y (F1) in click order, without units
 %
 % Outputs:
 %
-%     this function creates a figure and writes the interval file
+%     this function plots the spectrum. For a new file it saves
+%     the selected bounds and reports ranges and integrals. For an
+%     existing file it reports only the integrals after a heading.
+%
+% Note: convert saved bounds before changing axis units. Integrals
+% scale with the product of the two coordinate scale factors.
 %
 % Note: the following functions are used to compute contour levels:
 %

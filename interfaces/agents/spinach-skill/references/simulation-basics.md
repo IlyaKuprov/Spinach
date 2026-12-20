@@ -63,7 +63,7 @@ inter.coupling.scalar{1,2}=7.0;
 
 % Basis set
 bas.formalism='sphten-liouv';
-bas.approximation='none';
+bas.approximation={'none'};
 
 % Spinach housekeeping
 spin_system=create(sys,inter);
@@ -72,7 +72,7 @@ spin_system=basis(spin_system,bas);
 % Sequence parameters
 parameters.spins={'1H'};
 parameters.rho0=state(spin_system,'L+','1H');
-parameters.coil=state(spin_system,'L+','1H');
+parameters.coil=coil_state(spin_system,'L+','1H');
 parameters.decouple={};
 parameters.offset=300;
 parameters.sweep=300;
@@ -98,10 +98,14 @@ mean anything, because they return objects expressed in that basis. Calling
 `state` before `basis` is the single most common beginner error and produces
 `basis set information is missing, run basis() before calling this function`.
 
+Use `state` for preparation and `coil_state` for detection: in Liouville
+space, `state` already weights each substance by its initial concentration.
+
 On output, the frequency axis is `ft_axis(parameters.offset,parameters.sweep,
 parameters.zerofill)` and runs in absolute frequency: after `fftshift(fft(...))`
-of an `L+`-detected signal, a spin with chemical shift delta lands at
-delta times the base frequency, in a window centred at `parameters.offset`.
+of an `L+`-detected signal, the isolated proton Zeeman frequency is the shift
+in ppm times the base frequency in MHz. Couplings split or shift transitions;
+the window is centred at `parameters.offset`.
 Query the base frequency from Spinach itself rather than external constants:
 `[gamma,~]=spin('1H')` returns the magnetogyric ratio in rad/(s*T), so
 `gamma*sys.magnet/(2e6*pi)` is the Hz-per-ppm conversion factor. In the
@@ -114,8 +118,8 @@ harness in `references/pitfalls.md`.
 ## Units on input
 
 Getting these wrong produces a plausible spectrum that is quantitatively wrong,
-which is far more dangerous than a crash. Spinach converts everything to rad/s
-internally, but the *input* units are fixed by convention:
+which is far more dangerous than a crash. Spinach uses rad/s for Hamiltonian
+frequencies. Do not multiply relaxation or reaction rates by 2π. Input units:
 
 | Quantity | Field | Unit on input |
 |---|---|---|
@@ -126,7 +130,7 @@ internally, but the *input* units are fixed by convention:
 | Coordinates | `inter.coordinates` | angstrom |
 | Correlation time | `inter.tau_c` | seconds |
 | Temperature | `inter.temperature` | kelvin |
-| Relaxation rates | `inter.r1_rates`, `inter.r2_rates` | hertz |
+| Relaxation rates | `inter.r1_rates`, `inter.r2_rates` | s⁻¹ |
 | Reaction rate constants | `inter.chem.reactions{n}.rate` | inverse seconds for first order; concentration^(1-m)/s for order m |
 | Offsets, sweeps, J in sequences | `parameters.offset/sweep/J` | hertz |
 | Euler angles | `inter.*.euler`, `parameters.orientation` | radians |
@@ -151,16 +155,21 @@ much of it to keep. Together they decide whether a simulation is feasible.
 | `zeeman-liouv` | Liouville space in the Zeeman basis; occasional diagnostic and dissipative work. |
 | `zeeman-wavef` | Wavefunction (state-vector) dynamics; no relaxation. |
 
-| `bas.approximation` | Meaning |
+Only `bas.formalism` is a character vector at the top level. Supply every
+other field as a cell array with one element per substance, for example
+`bas.approximation={'none','none'}` for two substances. The table describes
+the contents of cell `s` for substance `s`.
+
+| `bas.approximation{s}` | Meaning |
 |---|---|
 | `none` | Complete basis. Correct by construction, but the state space grows as 4^N for spin-1/2 in Liouville space; practical to roughly ten spins. |
 | `IK-0` | Keeps all states up to a given spin correlation order (`bas.inter_level`), irrespective of distance. |
 | `IK-1` | Correlation order `bas.inter_level` on the coupling graph plus correlation order `bas.prox_level` on the proximity graph; needs `bas.connectivity`. The workhorse for large molecules. Spin-only: refuses systems with bosonic modes. |
 | `IK-2` | Uses direct coupling connectivity with proximity subgraphs controlled by `bas.prox_level`; standard for strychnine-class organic molecules. Spin-only: refuses systems with bosonic modes. |
 | `IK-DNP` | Tailored to electron-nuclear DNP systems. |
-| `IK-SBS` | Spin-boson systems: separate correlation levels `bas.inter_level=[bb sb ss]` on the boson-boson, spin-boson, and spin-spin coupling graphs; needs `bas.connectivity`; requires both spins and bosonic modes. |
+| `IK-SBS` | Spin-boson systems: separate correlation levels `bas.inter_level={[bb sb ss]}` on the boson-boson, spin-boson, and spin-spin coupling graphs; needs `bas.connectivity`; requires both spins and bosonic modes. |
 
-`bas.connectivity` is `'scalar_couplings'` or `'full_tensors'`. The filters
+`bas.connectivity{s}` is `'scalar_couplings'` or `'full_tensors'`. The filters
 `bas.longitudinal` and `bas.projections` are physical approximations:
 `bas.longitudinal` deletes transverse states on selected spins, while
 `bas.projections` deletes total-coherence blocks that are not retained. Both
@@ -224,20 +233,23 @@ exponential without forming it.
 A simulation that runs is not a simulation that is right. Before reporting a
 result, check what physics says it must satisfy.
 
-- Does the spectrum appear where theory puts it? Chemical shifts should land at
-  their known positions, multiplet splittings should equal the input couplings
-  in hertz, and EPR lines should sit at the field the g-value implies.
+- Compare predicted transitions with measured peaks, allowing for linewidth,
+  acquisition time, and FFT bin spacing. Here 7 Hz is not an integer multiple
+  of 300/4096 Hz. Check J directly only for resolved first-order splittings;
+  the g-value alone predicts the field at fixed microwave frequency only
+  for pure electron Zeeman resonance.
 - Are the invariants intact? Populations should be positive, the trace of a
   density matrix preserved where it must be, and the signal finite everywhere;
   a detected FID need not be monotonic or bounded by its initial magnitude
   when coherent transfer contributes.
-- Does it converge? Increase the active basis restriction (`bas.inter_level` and,
-  when relevant, `bas.prox_level` for `IK-1`; `bas.prox_level` for `IK-2`),
+- Does it converge? Increase the active basis restriction (`bas.inter_level{s}` and,
+  when relevant, `bas.prox_level{s}` for `IK-1`; `bas.prox_level{s}` for `IK-2`),
   refine the grid, and halve the time step; a converged result stops moving.
   An unconverged simulation can look entirely reasonable.
-- Does a limiting case reproduce a known answer? Weak coupling should give
-  first-order multiplets, a single spin should give one line, and a
-  well-studied system should reproduce its published spectrum.
+- Does a limiting case reproduce a known answer? An isolated Zeeman spin gives
+  one line. Equivalent spin-1/2 partners give Pascal's-triangle intensities
+  in a resolved first-order multiplet. Compare a well-studied system with
+  its published spectrum.
 
 Run MATLAB non-interactively for unattended work, and require a unique success
 marker at the end of the script rather than trusting exit status alone.

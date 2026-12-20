@@ -29,7 +29,12 @@
 %                             tact curve
 %
 %     parameters.flippulse  - 0: Solid Effect (no flip pulse)
-%                             1: NOVEL (90-degree flip pulse) 
+%                             1: NOVEL (nominal 90-degree flip)
+%
+%     parameters.pulse_dur  - positive scalar duration in seconds,
+%                             required only for flippulse=1; use
+%                             1/(4*irr_powers) for a nominal 90-degree
+%                             flip at positive amplitude on resonance
 %
 % Output:
 %
@@ -53,13 +58,13 @@ Ex=(Ep+Ep')/2; Ey=(Ep-Ep')/2i;
 % Compose the Liouvillian
 L=H+1i*R+1i*K;
 
-% 90-degree flip pulse
+% Nominal 90-degree flip pulse
 if parameters.flippulse
     
-    % Add microwave irradiation along X during the 90-degree flip pulse
+    % Add microwave irradiation along X during the finite flip pulse
     L_pulse=L+2*pi*parameters.irr_powers*(Ex*cosd(0)+Ey*sind(0));
     
-    % Apply the 90-degree flip pulse
+    % Apply the finite flip pulse
     rho=evolution(spin_system,L_pulse,[],parameters.rho0,...
                                          parameters.pulse_dur,1,'final');
 

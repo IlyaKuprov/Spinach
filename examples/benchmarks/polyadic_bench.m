@@ -1,4 +1,6 @@
-% A benchmark for the polyadic object.
+% Benchmark of polyadic and standard matrix-vector products.
+% Each timing summary gives the sample mean and its estimated
+% standard error (SEM), both in milliseconds.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -86,14 +88,14 @@ for n=1:n_stats
 end
 
 % Print statistics
-disp(['Average polyadic, full: ' num2str(mean(runtimes_full_poly)), ...
-      ', stdev: ' num2str(std(runtimes_full_poly)/sqrt(n_stats))]);
-disp(['Average standard, full: ' num2str(mean(runtimes_full_flat)), ...
-      ', stdev: ' num2str(std(runtimes_full_flat)/sqrt(n_stats))]);
-disp(['Average polyadic, sparse: ' num2str(mean(runtimes_sparse_poly)), ...
-      ', stdev: ' num2str(std(runtimes_sparse_poly)/sqrt(n_stats))]);
-disp(['Average standard, sparse: ' num2str(mean(runtimes_sparse_flat)), ...
-      ', stdev: ' num2str(std(runtimes_sparse_flat)/sqrt(n_stats))]);
+disp(['polyadic, full, mean (ms): ' num2str(mean(runtimes_full_poly)), ...
+      ', SEM (ms): ' num2str(std(runtimes_full_poly)/sqrt(n_stats))]);
+disp(['standard, full, mean (ms): ' num2str(mean(runtimes_full_flat)), ...
+      ', SEM (ms): ' num2str(std(runtimes_full_flat)/sqrt(n_stats))]);
+disp(['polyadic, sparse, mean (ms): ' num2str(mean(runtimes_sparse_poly)), ...
+      ', SEM (ms): ' num2str(std(runtimes_sparse_poly)/sqrt(n_stats))]);
+disp(['standard, sparse, mean (ms): ' num2str(mean(runtimes_sparse_flat)), ...
+      ', SEM (ms): ' num2str(std(runtimes_sparse_flat)/sqrt(n_stats))]);
         
 end
 

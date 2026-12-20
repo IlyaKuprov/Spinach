@@ -11,11 +11,11 @@ This driver simulates a one-dimensional spin echo under a gradient, with diffusi
 
 The system is a single 1H with magnetic-induction parameter 5.9 and chemical-shift value 1.0; the source does not label units for these values. The basis uses sphten-liouv with no approximation. The source does not specify a T1/T2 relaxation model for this example.
 
-The spatial model has dims=0.30 and 100 sample points; dims has no unit annotation in the source. The gradient amplitude is 5e-6, applied for 200 steps of 2e-4 seconds each. The gradient-amplitude unit is not stated. The spatial derivative option is {'period',3}. Initial magnetisation and receiver sensitivity use uniform phantoms with Lz preparation and L+ detection operators. The relaxation phantom is zero, with relaxation(spin_system) supplied as its operator. Flow is set to 1 at every point and diffusion to 1e-6; the driver does not state their units.
+The spatial model has dims=0.30 and 100 sample points; dims has no unit annotation in the source. The same 5e-6 T/m x gradient acts for 40 ms before the 180-degree pulse and for 80 ms during acquisition (200 and 400 steps of 0.2 ms, respectively). The spatial derivative option is {'period',3}. Initial magnetisation and receiver sensitivity use uniform phantoms with Lz preparation and L+ detection operators. The relaxation phantom is zero, with relaxation(spin_system) supplied as its operator. Flow is set to 1 at every point and diffusion to 1e-6; the driver does not state their units.
 
 ## Computation and observable
 
-The driver invokes imaging(spin_system,@spin_echo,parameters) and plots the real echo signal. Its plot constructs a 401-point time axis, `(0:400)*g_step_dur`, which spans 0 to 0.08 seconds, and labels the vertical axis as echo intensity in arbitrary units. This describes the requested plot, not a reported numerical echo trace; no simulation was run for this page.
+The driver invokes imaging(spin_system,@spin_echo,parameters) and plots the real echo signal. Its plot constructs a 401-point time axis, `(0:400)*g_step_dur`, which spans 0 to 80 ms from the end of the refocusing pulse, and labels the vertical axis as echo intensity in arbitrary units. This describes the requested plot, not a reported numerical echo trace; no simulation was run for this page.
 
 ## Scope
 

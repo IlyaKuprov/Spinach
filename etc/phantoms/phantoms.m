@@ -19,6 +19,10 @@
 %
 %    npts   - row vector of three cube dimensions, points
 %
+% Brain phantom rates are in reciprocal units of the stored T1 and T2.
+% To obtain rates in inverse seconds, divide by the duration in seconds
+% of one stored time unit.
+%
 % ilya.kuprov@weizmann.ac.il
 %
 % <https://spindynamics.org/wiki/index.php?title=phantoms.m>

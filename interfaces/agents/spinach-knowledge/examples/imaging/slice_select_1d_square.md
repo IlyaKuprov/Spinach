@@ -15,7 +15,7 @@ The sample geometry is entered as dims=0.30 with 100 points; the source does not
 
 The rectangular RF pulse is represented by 50 segments over a total pulse_time of 0.5e-4. The source sets the pulse frequency to +100e3, pulse power to `2*pi*3000`, and RF phase to pi/2, without annotating units for frequency or power. It supplies segment-wise frequency, amplitude, and duration lists, and sets max_rank=3.
 
-The initial-state and coil phantoms are uniform, with Lz preparation and L+ detection operators. The relaxation phantom is zero and uses relaxation(spin_system) as its operator.
+The initial-state and coil phantoms are uniform, with Lz preparation and L+ detection operators. Zero spatial weights disable relaxation in every voxel. Replacing `zeros` with `ones` in `parameters.rlx_ph` would apply the configured rates uniformly.
 
 ## Computation and observable
 

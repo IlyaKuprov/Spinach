@@ -27,8 +27,9 @@
 % N.B. Euler angles are not uniquely defined for the orientati-
 %      on of axial interactions (gamma angle can be anything).
 %
-% N.B. free-particle magnetogyric ratios are used, use xyz2hfc.m
-%      if you have electrons in the system.
+% N.B. Free-particle magnetogyric ratios are used for dipolar
+%      couplings in rad/s. For a point electron-nucleus hyperfine
+%      tensor in gauss, use xyz2hfc.m.
 %
 % ilya.kuprov@weizmann.ac.il
 %

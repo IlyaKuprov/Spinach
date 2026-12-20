@@ -1,6 +1,6 @@
-% 1H-1H-15N NOESY-HSQC spectrum of 15N-labelled ubiquitin at 900
-% MHz with 65 ms mixing time. It is assumed that the protein is 
-% not 13C-labelled. 
+% 1H-15N-1H NOESY-HSQC spectrum of 15N-labelled ubiquitin at 900
+% MHz with 65 ms mixing time. It is assumed that the protein is
+% not 13C-labelled. Sites without shift assignments are omitted.
 %
 % Calculation time: hours.
 %

@@ -32,8 +32,14 @@
 %
 % Outputs:
 %
-%      fid.cos, fid.sin   -  sine and cosine components
-%                            of the States quadrature
+%      fid.cos, fid.sin   -  raw FIDs after x and y spin locks,
+%                            respectively (F2 rows, F1 columns)
+%
+% Note: choose receiver quadratures for the lock angle
+%       theta=2*pi*parameters.lamp*parameters.tmix. For an
+%       isolated resonant spin starting from Lz without decay
+%       or exchange, L+ signals are proportional to 1i*cos(theta)
+%       and 1i, not a fixed pair of States quadratures.
 %
 % Note: this is an ideal continuous-spin-lock TOCSY, not an
 %       explicit MLEV, DIPSI, WALTZ, or clean-TOCSY composite

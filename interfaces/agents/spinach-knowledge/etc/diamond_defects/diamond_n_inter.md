@@ -36,4 +36,4 @@ For `15N` these A values are used directly. For `14N` the hyperfine tensor is mu
 - `sys.isotopes` identifies the electron (`'E'`) and selected nitrogen isotope.
 - `inter.zeeman.matrix{1}` holds the rotated electron g tensor; `inter.coupling.matrix{1,2}` holds the rotated A tensor.
 
-The War10 tensor is anisotropic and has a negative second principal value; it should not be read as an isotropic positive coupling. The code creates no additional nuclei or NQI terms.
+The War10 hyperfine tensor is anisotropic for both isotopes. In table order, the negative principal value is the second for `15N` and the first for `14N` because the gyromagnetic ratios have opposite signs. The code creates no additional nuclei or NQI terms.

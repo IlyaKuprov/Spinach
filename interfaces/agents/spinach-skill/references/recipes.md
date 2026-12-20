@@ -102,7 +102,7 @@ and re-place `parameters.offset` and `parameters.sweep`; everything after
 `nmr_liquids/noesy_strychnine.m`, `cosy90_strychnine.m`, `tocsy_sucrose.m`,
 `roesy_strychnine.m`. NOESY starts from thermal equilibrium and so carries
 `parameters.needs={'rho_eq'}` with `inter.equilibrium='IME'` and a temperature;
-COSY does not. NOESY also needs `bas.prox_level=3` rather than `1`, because
+COSY does not. NOESY also needs `bas.prox_level={3}` rather than `{1}`, because
 cross peaks come from through-space correlations that scalar-coupling
 connectivity does not reach. States quadrature reconstruction:
 
@@ -126,6 +126,7 @@ States quadrature, and a split into natural-abundance isotopomers.
 ```matlab
 spin_system=create(sys,inter);
 subsystems=dilute(spin_system,'13C');
+spectrum=zeros(parameters.zerofill(2),parameters.zerofill(1),'like',1i);
 parfor n=1:numel(subsystems)
     subsystem=basis(subsystems{n},bas);          % basis inside the loop
     fid=liquid(subsystem,@hsqc,parameters,'nmr');
@@ -137,7 +138,8 @@ parfor n=1:numel(subsystems)
 end
 ```
 
-`basis` must be inside the loop because isotopomers differ in spin count.
+By default, `dilute` retains one carbon-13 per subsystem. The spin counts
+are equal, but the coupling graphs can differ, so build each basis in the loop.
 `parameters.spins` is ordered `{<F1 channel>,<F2 channel>}` and `parameters.J`
 is the working one-bond coupling in hertz that sets the INEPT delays. Siblings:
 `hmqc_strychnine.m`, `hmbc_sucrose.m`, `hetcor_strychnine.m`,
@@ -150,7 +152,7 @@ is the working one-bond coupling in hertz that sets the INEPT delays. Siblings:
 `options.pdb_mol` is the model index, `options.noshift='delete'` drops spins
 with no assigned shift, and `options.select` (`'backbone-hsqc'` and similar) is
 what makes a protein tractable by discarding spins the experiment cannot see.
-The basis is `IK-1` with `bas.connectivity='scalar_couplings'`;
+The basis is `IK-1` with `bas.connectivity={'scalar_couplings'}`;
 `sys.tols.inter_cutoff` (Hz) and `sys.tols.prox_cutoff` (Angstrom) prune weak
 couplings. Triple-resonance sequences come in pairs, a minimal four-spin
 version and a full-protein version: `hnco_simple.m` and `hnco_ubiquitin.m`,
@@ -361,10 +363,10 @@ to the static context. Average the complex echoes over orientations and carrier
 offsets before taking the plotted quadrature.
 
 Two-dimensional correlation is `hyscore_nitroxide_powder.m` and echoes are
-`hpa_nitroxide_powder.m`. ENDOR files
-(`endor_davies_nox_powder.m`, `endor_mims_nox_powder.m`) are brute-force
-simulations with explicit soft pulses and orientation selection, and are
-expensive; start from `endor_davies_nox_crystal.m` and get line positions right
+`hpa_nitroxide_powder.m`. The Mims ENDOR powder average
+(`endor_mims_nox_powder.m`) uses ideal hard pulses. The Davies powder average
+(`endor_davies_nox_powder.m`) models orientation selection with explicit soft
+pulses and is expensive; start from `endor_davies_nox_crystal.m` and get line positions right
 before paying for a grid.
 
 Echo-detected EPR under magic angle spinning is `esr_sol_pulsed/mas_diamond_p1.m`
@@ -407,15 +409,20 @@ matched to `zeeman-hilb`.
 ## DEER
 
 `esr_sol_pulsed/hard_3_pulse_deer_no.m` is the minimal two-label calculation.
-The distance enters through `inter.coordinates`, not through a coupling:
-Spinach computes the dipolar tensor from geometry, including the orientation
-dependence of the g-tensors. The assumptions string is `'deer'`.
+Spinach computes the anisotropic point-dipole tensor from the displacement
+in `inter.coordinates`. The example uses no spin-orbit correction. To include
+the approximate g-tensor correction, set `sys.enable={'sodd'}` before
+`create`. The assumptions string is `'deer'`.
 
 ```matlab
 sys.isotopes={'E','E'};
 inter.zeeman.eigs{1}=[<gxx> <gyy> <gzz>];  inter.zeeman.euler{1}=[<a> <b> <g>];
 inter.zeeman.eigs{2}=[<gxx> <gyy> <gzz>];  inter.zeeman.euler{2}=[<a> <b> <g>];
 inter.coordinates={[0.00 0.00 0.00]; [<x> <y> <z>]};   % Angstrom
+bas.formalism='zeeman-hilb';
+bas.approximation={'none'};
+spin_system=create(sys,inter);
+spin_system=basis(spin_system,bas);
 parameters.rho0=state(spin_system,'Lz','E');
 parameters.coil_prob=state(spin_system,{'L-'},{1});
 parameters.ex_prob=operator(spin_system,{'Lx'},{1});
@@ -582,7 +589,7 @@ parameters.deriv={'period',3};
 [R1,R2]=rlx_t1_t2(spin_system);
 parameters.rlx_ph={<R1 phantom>,<R2 phantom>};  parameters.rlx_op={R1,R2};
 parameters.rho0_ph={<phantom>}; parameters.rho0_st={state(spin_system,'Lz','1H')};
-parameters.coil_ph={<phantom>}; parameters.coil_st={state(spin_system,'L+','1H')};
+parameters.coil_ph={<phantom>}; parameters.coil_st={coil_state(spin_system,'L+','1H')};
 mri=imaging(spin_system,@phase_enc_2d,parameters);
 ```
 
@@ -772,17 +779,18 @@ err=norm(spec_expt-spec_theo)^2;
 
 Four things make this work. `sys.output='hush'` and `sys.disable={'hygiene'}`
 stop Spinach flooding the console and repeating consistency checks on every
-function evaluation. Linewidth and amplitude are always fitted parameters, not
-fixed. The `interp1(...,'pchip')` resampling onto the experimental axis is what
+function evaluation. The fumarate fit varies linewidth and amplitude for
+each nucleus. The `interp1(...,'pchip')` resampling onto the experimental axis is what
 makes a pointwise residual meaningful. Relative weighting between datasets
 comes from the pre-fit normalisation constants and nothing else; there is no
 regularisation anywhere in the shipped examples. Variants worth copying:
 disjoint spectral windows concatenated into one residual and integral-normalised
 to their proton counts (`fitting/fluoroalkanes/syn_difluorobutane.m`);
-parameters as offsets from literature values, rates fitted in log space
-(`fitting/nmr_kinetics/glucose_exsy_b.m`, which needs `'UseParallel'` and an
-`if ~isworkernode` guard around the live plot, and ships with `'MaxIter',10` so
-it will not converge as supplied).
+coupling offsets from literature values in `fitting/nmr_kinetics/glucose_exsy_b.m`.
+The glucose EXSY fit uses linear exchange rates (parameters 1, 2, 15, and 16)
+and log10 rotational correlation times in seconds (17 and 18). It sets
+`'UseParallel'`, guards the live plot with `if ~isworkernode`, and limits
+`fminsearch` to ten iterations for demonstration.
 
 Two fits need no optimiser. `fitting/nmr_rdc/saupe_example.m` reads coordinates
 with `read_pdb_pro`, matches them to measured couplings, and gets the Saupe

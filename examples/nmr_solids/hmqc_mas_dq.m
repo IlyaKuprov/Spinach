@@ -1,7 +1,9 @@
 % Powder magic angle spinning CN2D experiment (rotor-synchronised de-
 % tection) on a 14N-1H spin pair using 1D Fokker-Planck equation and
 % a spherical grid. The calculation accounts for the second-order qu-
-% adrupolar shift and lineshape.
+% adrupolar shift and lineshape. F1 is the 14N double-quantum
+% frequency in ppm on the single-quantum reference, not a
+% single-quantum chemical shift.
 %
 % Calculation time: hours on CPU, minutes with a Tesla V100 GPU.
 %
@@ -71,6 +73,7 @@ spectrum=fftshift(fft(f1_states,parameters.zerofill(1),2),2);
 kfigure(); scale_figure([1.5 2.0]);
 plot_2d(spin_system,real(spectrum),parameters,...
         20,[0.05 0.5 0.05 0.5],2,256,6,'positive');
+kylabel('F1: $^{14}$N double-quantum frequency / ppm (single-quantum reference)');
 
 end
 

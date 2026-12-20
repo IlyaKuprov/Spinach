@@ -1,11 +1,12 @@
-% Overtone detection 14N powder NMR spectrum of glycine, computed using
-% Fokker-Planck formalism. Glycine quadrupolar tensor data comes from
-% the paper by O'Dell and Ratcliffe:
+% Static 14N overtone spectrum of glycine with direct T2,-2 preparation
+% and frequency-domain detection on a fixed-azimuth powder grid.
+% Glycine quadrupolar tensor data come from O'Dell and Ratcliffe:
 %
 %            http://dx.doi.org/10.1016/j.cplett.2011.08.030
 %
-% This simulation demonstrates that the spin state that gives rise to
-% the overtone signal in a static sample is the T2,-2 coherence.
+% The grid fixes alpha at zero. The same T2,-2 state at every
+% orientation gives a signal at this azimuth that cancels on
+% isotropic powder averaging.
 %
 % Calculation time: seconds
 %

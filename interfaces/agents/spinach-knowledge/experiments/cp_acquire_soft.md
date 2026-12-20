@@ -11,7 +11,7 @@ A rotating-frame cross-polarisation transfer followed by time-domain FID acquisi
 - `parameters.spins`: two isotope names, high-gamma first and low-gamma second (for example, `{'1H','13C'}`).
 - `parameters.rho0`: initial state; the low-gamma spin state is wiped before the transfer.
 - `parameters.hi_pwr`: high-gamma excitation nutation frequency in Hz. The routine applies a +X 90-degree excitation of duration `1/(4*hi_pwr)` seconds.
-- `parameters.cp_pwr`: two nutation frequencies in Hz, ordered by `parameters.spins`, for the CP contact. During contact, the high-gamma channel is irradiated along -Y and the low-gamma channel along +X.
+- `parameters.cp_pwr`: two nutation frequencies in Hz, ordered by `parameters.spins`, for the CP contact. Positive entries give -Y on the high-gamma channel and +X on the low-gamma channel. A negative entry reverses that channel’s field; zero switches it off.
 - `parameters.cp_dur`: contact duration in seconds.
 - `parameters.coil`: detection state; `parameters.sweep` is FID sweep width in Hz and `parameters.npoints` is its positive integer point count.
 - `H`, `R`, and `K`: same-sized Hamiltonian, relaxation, and kinetics matrices supplied by the context function; the routine combines them as `H+1i*R+1i*K`.

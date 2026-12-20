@@ -5,7 +5,7 @@
 
 ## Purpose and model
 
-A simulated multiple-quantum NMR experiment for the source's seven-proton propanol spin system; the source estimates seconds of calculation time. The field parameter is 14.1. The chemical-shift entries are `[3.438, 3.438, 1.429, 1.429, 0.775, 0.775, 0.775]`. The 2J coupling assignments are 7.5 for pairs (1,3), (1,4), (2,3), and (2,4), and 7.0 for (3,5), (3,6), (3,7), (4,5), (4,6), and (4,7). The 3J assignments are 0.5 for each pair of spins 1 or 2 with spins 5, 6, and 7. The source does not annotate units for these entries. The full `sphten-liouv` basis uses no approximation and exploits `S2`, `S2`, and `S3` permutation groups on spin sets `[1 2]`, `[3 4]`, and `[5 6 7]`.
+A simulated multiple-quantum NMR experiment for the source's seven-proton propanol spin system; the source estimates seconds of calculation time. The field parameter is 14.1. The chemical-shift entries are `[3.438, 3.438, 1.429, 1.429, 0.775, 0.775, 0.775]`. The three-bond (³J) couplings are 7.5 Hz for pairs (1,3), (1,4), (2,3), and (2,4), and 7.0 Hz for (3,5), (3,6), (3,7), (4,5), (4,6), and (4,7). The four-bond (⁴J) couplings are 0.5 Hz for each pair of spins 1 or 2 with spins 5, 6, and 7. The source does not annotate units for these entries. The full `sphten-liouv` basis uses no approximation and exploits `S2`, `S2`, and `S3` permutation groups on spin sets `[1 2]`, `[3 4]`, and `[5 6 7]`.
 
 ## Coherence experiment and processing
 

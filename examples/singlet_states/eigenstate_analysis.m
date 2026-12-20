@@ -1,6 +1,6 @@
 % Stationary state analysis for the spin system of allyl pyruvate,
-% finding out which component of the singlet state commutes with
-% the drift Hamiltonian.
+% measuring the traceless part of the singlet component that
+% commutes with the drift or spin-locked Hamiltonian.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -44,8 +44,8 @@ report(spin_system,['Singlet state norm: ' ...
 % Remove the unit part
 rho_inv=remtrace(rho_inv);
 
-% Report the norm
-report(spin_system,['...of which commutes with H: ' ...
+% Report the spectral norm of the traceless commuting component
+report(spin_system,['Traceless commuting component norm: ' ...
                      num2str(norm(full(rho_inv),2))]);
 
 % Project out the ZZ component
@@ -83,8 +83,8 @@ H=(H+ctranspose(H))/2;
 % Remove the unit part
 rho_inv=remtrace(rho_inv);
 
-% Report the norm
-report(spin_system,['...of which commutes with H: ' ...
+% Report the spectral norm of the traceless commuting component
+report(spin_system,['Traceless commuting component norm: ' ...
                      num2str(norm(full(rho_inv),2))]);
 
 % Project out the ZZ component

@@ -6,4 +6,6 @@ Gate targets reject enabled Bloch–Siegert corrections and nonzero dead time. E
 
 Fidelity-only calls stream the running gate product without retaining slice histories. Gradient calls retain the histories needed by the backward sweep.
 
-For direct calls, supply a real numeric waveform with controls in rows and dwells in columns. Pass the drifts and control operators in separate cell arrays; each matrix must match the square target, even for a static drift. For a multidimensional target, use a zero matrix rather than a scalar zero for an absent drift.
+For direct calls, supply a real numeric waveform in rad/s with controls in rows and dwells in columns. Unlike the relative Cartesian coefficients supplied to `grape_xy`, these samples must already include the ensemble member's power scaling and any waveform distortion.
+
+Use a unitary target and Hermitian slice Hamiltonians for a fidelity bounded by one. Unlike `optimcon`, the direct evaluator checks the target's type and shape but not its unitarity. Pass the drifts and control operators in separate cell arrays; each matrix must match the square target, even for a static drift. For a multidimensional target, use a zero matrix rather than a scalar zero for an absent drift.

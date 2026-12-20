@@ -16,7 +16,7 @@ The 3D sequence simulation calls `liquid(...,@hncoca,...,'nmr')` with declared s
 
 ## Processing and output
 
-Each of the four phase-cycle components receives squared-cosine apodisation. The code Fourier-transforms the four components in F3, combines conjugate components into positive and negative signals, transforms those in F2 and combines them again, then Fourier-transforms F1. The plotted 3D output is `-real(spectrum)`.
+The four coherence-selected States channels are `pos_pos`, `pos_neg`, `neg_pos`, and `neg_neg`. The first sign gives the nitrogen coherence order (±1) and the second the Cα coherence order (±1). After squared-cosine apodisation, the code Fourier-transforms each channel separately in F3, combines conjugate components into positive and negative signals, transforms those in F2 and combines them again, then Fourier-transforms F1. The plotted 3D output is `-real(spectrum)`.
 
 Protein structure, shift, and CSA inputs (where used) are loaded from
 `examples/standard_systems/proteins`, resolved relative to the example file.

@@ -7,18 +7,18 @@
 %
 % Parameters:
 %
-%     R       - symmetric negative definite relaxation super-
-%               operator that drives the system towards the
-%               zero state vector; this may be obtained from
-%               relaxation.m if inter.equilibrium is 'zero'
+%     R       - symmetric negative semidefinite bare relaxation
+%               superoperator with the identity in its kernel;
+%               available from relaxation.m with
+%               inter.equilibrium set to 'zero'
 %
-%     HLSPS   - lab frame Hamiltonian left side product super-
-%               operator, available from hamiltonian.m (also
-%               call orientation.m if necessary); this is not
-%               required for IME formalism (pass empty array)
+%     HLSPS   - lab-frame left multiplication superoperator,
+%               HLSPS(X)=Hlab*X in rad/s, from hamiltonian.m
+%               (also call orientation.m if necessary); pass
+%               an empty array for IME
 %
-%     T       - absolute temperature, not required for the 
-%               IME formalism (pass empty array)
+%     T       - absolute temperature in kelvin; pass an empty
+%               array for IME
 %
 %     rho_eq  - unit-concentration target in each substance block,
 %               from equilibrium with chem.concs set to ones; not required for

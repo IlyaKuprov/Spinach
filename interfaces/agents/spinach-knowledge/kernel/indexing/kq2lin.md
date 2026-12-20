@@ -19,7 +19,7 @@ This is a matrix-index conversion, not a Hamiltonian, interaction, or state/oper
 
 ## Numerical / algorithmic content
 
-The function constructs `S=serpentine(N,idx_base)`, then performs a direct lookup at `S(K,Q)` for base 1 or `S(K+1,Q+1)` for base 0. Each output is the index assigned to that matrix coordinate, and `I` has the same array shape as `K` and `Q`.
+The function constructs `S=serpentine(N,idx_base)`, then performs one lookup per coordinate pair: `I(n)=S(K(n),Q(n))` for base 1 or `I(n)=S(K(n)+1,Q(n)+1)` for base 0. Each output is the index assigned to that matrix coordinate, and `I` has the same array shape as `K` and `Q`.
 
 ## Syntax
 

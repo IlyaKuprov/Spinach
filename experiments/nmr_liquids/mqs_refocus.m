@@ -17,8 +17,11 @@
 %     parameters.spins              {F1 F2} nuclei, in this case: 
 %                                   {'1H','1H'} 
 %
-%     parameters.angle              flip angle for the final 
-%                                   pulse, radians  
+%     parameters.angle              x mixing pulse flip angle in
+%                                   radians after F1 evolution and
+%                                   before the second coherence
+%                                   selection. The subsequent x
+%                                   refocusing pulse is fixed at pi.
 %
 %     parameters.mqorder            coherence orders to select,
 %                                   a two-element integer array
@@ -93,7 +96,7 @@ rho=coherence(spin_system,rho,{{parameters.spins{1},parameters.mqorder(1)}});
 rho=evolution(spin_system,L,[],rho,1/parameters.sweep(1),...
               parameters.npoints(1)-1,'trajectory');
 
-% Apply third pulse
+% Apply the x mixing pulse
 rho=step(spin_system,Lx,rho,parameters.angle);
 
 % Select the second requested coherence order

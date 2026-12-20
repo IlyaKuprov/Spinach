@@ -1,7 +1,7 @@
 % Permutation symmetry treatment. Compiles character tables of 
 % composite symmetry groups, builds the permutation table for
-% each spin state in the basis, and builds projectors into the
-% irreducible representations of the direct product symmetry 
+% each spin state in the basis, and builds bases for the
+% irreducible symmetry sectors of the direct product symmetry
 % group. Syntax:
 %
 %             spin_system=symmetry(spin_system,bas)
@@ -18,10 +18,13 @@
 %
 % Outputs:
 %
-%    spin_system.bas.sym_fact.irr_projectors - cell of local
-%                    state-by-irrep projector matrices
+%    spin_system.bas.sym_fact.irr_projectors - cell of matrices P
+%                    embedding sector coordinates in the local
+%                    basis; P' restricts and P*P' projects onto
+%                    the sector
 %
-%    spin_system.bas.sym_fact.irr_dimensions - irrep dimensions
+%    spin_system.bas.sym_fact.irr_dimensions - retained sector
+%                    sizes including multiplicity
 %
 % Note: this is a service function of the Spinach kernel that
 %       should not be called directly; basis.m calls it on one

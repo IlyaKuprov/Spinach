@@ -2,6 +2,8 @@
 % Reconstructs the seed-1 nuclear configuration used for
 % Fig. 4(c) of Onizhuk and Galli, doi:10.1002/adts.202100254, using
 % mixed nuclear states and 40 Angstrom bath and 8 Angstrom pair cutoffs.
+% Only 13 of the 754 sites have non-zero hyperfine tensors in the
+% supplied table. No point-dipole tail is added.
 %
 % Calculation time: about 3 minutes on one Xeon Platinum 8270 worker.
 %
@@ -28,7 +30,7 @@ axial=1.334e9;
 transverse=18.4e6;
 inter.coupling.matrix{1,1}=diag([-axial/3+transverse -axial/3-transverse 2*axial/3]);
 
-% Full hyperfine interactions
+% Tabulated hyperfine interactions
 for n=1:height(sites)
 
     % PyCCE stores nuclear index before electronic index

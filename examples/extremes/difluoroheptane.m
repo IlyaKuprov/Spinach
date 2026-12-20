@@ -1,4 +1,4 @@
-% 19F NMR spectrum of anti-3,4-difluoroheptane (16 spins) by
+% 19F NMR spectrum of anti-3,5-difluoroheptane (16 spins) by
 % explicit time-domain evolution in Liouville space.
 %
 % WARNING: needs 32 CPU cores, 128 GB of RAM and

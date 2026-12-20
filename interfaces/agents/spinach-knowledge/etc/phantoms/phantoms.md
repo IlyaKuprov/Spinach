@@ -40,7 +40,7 @@ The following source-assigned values are for the `boob` phantom; the source labe
 | +3.2 | Fatty, medium fat | 0.50 | 2.67 | 16.54 |
 | +3.3 | Fatty, high fat | 0.45 | 2.61 | 18.39 |
 
-`R1Ph`, `R2Ph`, and `PDPh` are returned as cubes in MATLAB array layout. For the brain data, the input MAT file's T1/T2 units are inherited by the reciprocals; the source does not specify a unit conversion. Infinite rates are zeroed, but the implementation does not otherwise sanitise the arrays.
+`R1Ph`, `R2Ph`, and `PDPh` are returned as cubes in MATLAB array layout. For the brain data, the rates have reciprocal units of the stored T1 and T2. To obtain rates in s⁻¹, divide by the duration in seconds of one stored time unit (e.g. divide by 0.001 for milliseconds). Infinite rates are zeroed, but the implementation does not otherwise sanitise the arrays.
 
 ## Source link
 

@@ -14,18 +14,26 @@
 %
 % Parameters:
 %
+%      spin_system          - spin system in sphten-liouv formalism
+%
 %      parameters.npoints   - a vector of three integers giving the
 %                             number of points in the three temporal
 %                             dimensions, ordered as [t1 t2 t3].
 %
 %      parameters.sweep     - a vector of three real numbers giving
-%                             the sweep widths in the three frequen-
-%                             cy dimensions, ordered as [f1 f2 f3].
+%                             the sweep widths in Hz, ordered as
+%                             [f1 f2 f3].
 %
 %      parameters.tau       - the four delays required for the ope-
 %                             ration of the sequence (see the paper)
 %                             in seconds. Reasonable values are
 %                             [2.25e-3, 2.75e-3, 8.00e-3, 7.00e-3]
+%
+%      parameters.rho0      - optional initial state vector, default
+%                             Lz on amide protons labelled 'H'
+%
+%      parameters.coil      - optional detection state vector, default
+%                             L+ on amide protons labelled 'H'
 %
 %    H   - Hamiltonian matrix, received from context function
 %
@@ -36,10 +44,11 @@
 % Outputs:
 %
 %    fid - a structure with four fields: fid.pos_pos, fid.pos_neg,
-%          fid.neg_pos, fid.neg_neg that are used in the subsequ-
-%          ent States quadrature processing
+%          fid.neg_pos, and fid.neg_neg for States quadrature.
+%          Each array has size parameters.npoints in [t1 t2 t3]
+%          order, with detection along dimension 3.
 %
-% Note: spin labels must be set to PDB atom IDs ('CA', 'HA', etc.) in
+% Note: spin labels must be set to PDB atom IDs ('H', 'N', 'C', 'CA') in
 %       sys.labels for this sequence to work properly.
 %
 % ledwards@cbs.mpg.de

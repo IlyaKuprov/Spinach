@@ -16,7 +16,7 @@ Construct the bath connectivity that defines the clusters.
 
 ## Behaviour
 
-- Joins two bath spins when `create` kept a coupling between them, in stable bath-ID order; the connectivity therefore follows `sys.tols.prox_cutoff`, `sys.tols.inter_cutoff` and the supplied couplings.
+- Preserves bath-ID order. A direct edge requires a positive spectral norm of the pair operator built from the compiled bare tensor. A coupling retained by `create` can still be removed by numerical screening or `parameters.cce.interaction_cutoff` during compilation.
 - Uses the spectral norm of the spin-operator pair interaction, built from stock `pauli` matrices, as the pair norm and the cluster ranking score.
 - In generalised expansions without noise, and in second-order projected expansions, also joins bath spins that are each coupled to an observed spin, unless `parameters.cce.mediated=false`.
 - Keeps disconnected vertices available to singleton clusters.
@@ -47,9 +47,9 @@ Native noise descriptors carry physical bath-spin support without building a ful
 
 This table describes the retained graph engine input, not an additional public context signature.
 
-| Field at the engine parameter root | Meaning |
-|---|---|
-| `bath_radius` | Maximum distance in Angstrom from an observed spin for retaining a bath site; default Inf. |
+| Field | Name within `parameters.cce` | Meaning |
+|---|---|---|
+| `parameters.cce.bath_radius` | `bath_radius` | Maximum distance in Angstrom from an observed spin for retaining a bath site; default Inf. |
 
 Validation is local to this service and its consumed numerical records. Public experiment and approximation options are validated by `cce_options` before native context dispatch.
 

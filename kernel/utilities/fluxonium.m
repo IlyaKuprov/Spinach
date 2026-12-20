@@ -7,10 +7,10 @@
 %    H=4*ec*n^2-ej*cos(phi-phi_e)+(el/2)*phi^2,   [phi,n]=1i
 %
 % where ec is the charging energy, ej is the Josephson energy,
-% el=(Phi_0/2*pi)^2/L is the inductive energy of the shunt in-
-% ductance L (Eq. 2.31, the factor 1/2 is explicit in the po-
-% tential and is not absorbed into el), and phi_e=2*pi*Phi_e/
-% Phi_0 is the reduced external flux (Eq. 2.32). Eq. 2.30 has
+% and el=(Phi_0/(2*pi))^2/(L*h) is the inductive energy in Hz
+% for shunt inductance L and Planck constant h (Eq. 2.31).
+% The factor 1/2 is explicit in the potential. The reduced
+% external flux is phi_e=2*pi*Phi_e/Phi_0 (Eq. 2.32). Eq. 2.30 has
 % the inductive term as (el/2)*(phi+phi_e)^2 and the Josephson
 % term as -ej*cos(phi); the form above is its image under the
 % translation of the phase origin to the minimum of the induc-

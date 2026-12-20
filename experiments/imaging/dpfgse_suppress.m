@@ -9,11 +9,14 @@
 %
 %    parameters.g_dur       - gradient duration, seconds
 %
-%    parameters.rf_frq_list - soft pulse parameters that will
-%    parameters.rf_amp_list   be passed to shaped_pulse_af
-%    parameters.rf_dur_list   function
-%    parameters.rf_phi
-%    parameters.max_rank
+%    parameters.rf_frq_list - RF frequencies in Hz on the same
+%                             scale as parameters.offset
+%    parameters.rf_amp_list - RF amplitudes, rad/s
+%    parameters.rf_dur_list - time slice durations, seconds
+%    parameters.rf_phi      - initial phase, radians
+%    parameters.max_rank    - maximum pulse operator rank
+%
+% Both calls to shaped_pulse_af use rf_frq_list-offset in Hz.
 %
 %    parameters.sweep       - detection sweep width, Hz
 %

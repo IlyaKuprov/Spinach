@@ -6,7 +6,7 @@ Reference: Len Mueller, Equation (22), [DOI: 10.1002/cmr.a.20224](https://doi.or
 
 ## Purpose and convention
 
-Converts a real 3x3 interaction matrix into coefficients of irreducible spherical tensor operators: one rank-0, three rank-1, and five rank-2 components. The convention follows Equation (22) of Len Mueller. Components are ordered by decreasing q within each rank: rank 1 as T(1,1), T(1,0), T(1,-1), and rank 2 as T(2,2), T(2,1), T(2,0), T(2,-1), T(2,-2). No coordinate rotation is applied; the matrix indices are consumed in the supplied ordering. The outputs are coefficients for the irreducible spherical-tensor operators returned by [irr_sph_ten.m](../../operators/irr_sph_ten.md).
+Converts a real 3x3 interaction matrix into spatial spherical components in decreasing q order within each rank, following Equation (22) of Len Mueller. No coordinate rotation is applied. For a symmetric traceless single-spin quadratic interaction, the rank-2 components directly multiply the corresponding operators from [irr_sph_ten.m](../../operators/irr_sph_ten.md). This identification does not generally hold for ranks 0 and 1.
 
 ## Syntax
 
@@ -20,9 +20,9 @@ Converts a real 3x3 interaction matrix into coefficients of irreducible spherica
 
 ## Outputs
 
-- `rank0` is the scalar coefficient of T(0,0): `trace(M)/3`.
-- `rank1` is a 3x1 column vector containing the coefficients of T(1,1), T(1,0), and T(1,-1), in that order.
-- `rank2` is a 5x1 column vector containing the coefficients of T(2,2), T(2,1), T(2,0), T(2,-1), and T(2,-2), in that order.
+- `rank0` is the isotropic component `trace(M)/3`.
+- `rank1` is a 3x1 column for the antisymmetric part (q = 1, 0, −1).
+- `rank2` is a 5x1 column for the symmetric traceless part (q = 2, 1, 0, −1, −2).
 
 For input elements M(i,j), the components are computed as:
 

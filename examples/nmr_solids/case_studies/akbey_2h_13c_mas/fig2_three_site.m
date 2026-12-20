@@ -1,6 +1,6 @@
 % Three-site position exchange for a deuterium nucleus. The sites
-% differ in the orientation of the quadru-
-% polar tensor; no chemical shift difference is specified.
+% differ in quadrupolar tensor orientation, not chemical shift.
+% Direct 2H acquisition uses a 2.5 microsecond dwell at 8.5 kHz MAS.
 % Set to reproduce Figure 2 in:
 %
 %            https://doi.org/10.1016/j.jmr.2021.106974

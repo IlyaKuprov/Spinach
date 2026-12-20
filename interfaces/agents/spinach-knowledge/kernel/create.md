@@ -11,7 +11,7 @@ The kernel entry point constructs the `spin_system` object used by the rest of S
 
 - `sys` — spin-system and instrument specification structure. The source requires isotope labels and a scalar magnet field; consult the Spin System Specification section of the manual for the complete input specification.
 - `inter` — interaction specification structure. It may be omitted; the executable code then uses an empty scalar structure before installing the single-substance defaults and validating input.
-- `spin_system` — assembled system object, including system, component, interaction, chemistry, and relaxation data. For `N=numel(sys.isotopes)`, particle metadata is held per particle and pairwise couplings in `N-by-N` cells, with populated spin-coupling entries represented by `3x3` tensors.
+- `spin_system` — assembled system object, including system, component, interaction, chemistry, and relaxation data. For `N=numel(sys.isotopes)`, the coupling inputs are `N-by-N` cell arrays. The compiled `spin_system.inter.coupling.matrix` is a three-column cell array with one `{from,to,tensor}` row per retained ordered pair and a `3x3` tensor in the third column.
 
 For dipolar imaging, `inter.magnetisation` is a signed equilibrium density in A/m for each isotope-list site. It is stored in `spin_system.inter.magnetisation`; it neither rescales chemical populations nor supplies a receive coil.
 
@@ -22,13 +22,13 @@ For dipolar imaging, `inter.magnetisation` is a signed equilibrium density in A/
 3. Optional bosonic-mode specifications populate per-mode frequency, carrier, anharmonicity, damping, thermal occupation, and dephasing data, then pair-coupling and modulation data. If modes are present without mode interaction data, the source reports that zero couplings are assumed.
 4. One-particle magnetic terms are assembled from susceptibility contributions (each point-dipole paramagnetic shift tensor `D*chi` from `xyz2pms` is added transposed, because Spinach applies Zeeman tensors as `B*Z*S`) and the supplied Zeeman eigenvalue/Euler-angle, matrix, or scalar forms; electron g-tensors and nuclear ppm shifts are converted using the base frequencies. Giant-spin coefficients are absorbed where present.
 5. Chemistry, concentrations, exchange/flux settings, and order matrices are absorbed, with defaults where the source specifies them.
-6. Coordinates and optional periodic-boundary vectors are absorbed and passed to `dipolar` for dipolar couplings. If coordinates are absent, the source assumes zero point-dipolar interactions and initialises an identity proximity matrix. User-specified pair couplings are then added.
+6. Coordinates and optional periodic-boundary vectors are absorbed and passed to `dipolar` for dipolar couplings. `spin_system.inter.proximity` stores `{from,to,displacements}` rows, grouping the retained image displacement vectors by ordered pair. Without coordinates, point-dipolar interactions are zero and the proximity table is `cell(0,3)`. User-specified pair couplings are then added.
 7. Relaxation and radical-pair recombination specifications are absorbed and reported.
 8. The final `inter.ignore` processing drops the listed coupling tensors, and leftover unparsed `sys` fields are reported as an error.
 
 ## Couplings, decoupling, and guards
 
-`inter.ignore` is specifically a coupling drop list: for each listed pair the source clears both `{i,j}` and `{j,i}` entries after assembly. It does not remove spins or other interaction families. Exactly zero assembled pair tensors are cleared even at zero cutoff; nonzero assembled tensors are cleared if their norm is strictly below the configured cutoff; couplings involving multiplicity-one ghost spins are also cleared. A populated coupling between different chemical subsystems is rejected with `Spinach:create:crossSubstanceCoupling`.
+`inter.ignore` is specifically a coupling drop list: for each listed pair `create` deletes rows keyed by either `(i,j)` or `(j,i)` after assembly. It does not remove spins or other interaction families. Exactly zero assembled pair tensors are cleared even at zero cutoff; nonzero assembled tensors are cleared if their norm is strictly below the configured cutoff; couplings involving multiplicity-one ghost spins are also cleared. A populated coupling between different chemical subsystems is rejected with `Spinach:create:crossSubstanceCoupling`.
 
 Field validation is delegated substantially to `grumble` and the helper routines. The source checks the required isotope/magnet inputs and applies field-specific checks for modes, tensors, coordinates and periodic boundaries, chemistry, relaxation, recombination, and ignore-pair indices. In particular, damped bosonic modes require an explicit `inter.temperature`; bosonic particle combinations are restricted for mode couplings and modulation; and an unconsumed system option is an error. This function assembles the model specification; it does not solve an eigenfield problem or compute numerical derivatives.
 
@@ -46,11 +46,11 @@ Zero track elimination is off by default. Add `'zte'` to `sys.enable` to opt in;
 
 ## Substance defaults
 
-Absent `inter.chem.parts` defaults to a single block containing all spins. A single substance defaults to concentration 1. Empty parts are accepted as spin-free substances; non-empty parts must be numeric vectors, and spin lists are sorted in the compiled object. Chemistry summaries and reaction reporting format column memberships without changing stored inputs. Basis settings are supplied subsequently to `basis`, which validates their per-substance cell cardinality.
+If both `inter.chem.parts` and `inter.chem.reactions` are absent, all spins form a single block. A single substance defaults to concentration 1. Empty parts are accepted as spin-free substances; non-empty parts must be numeric vectors, and spin lists are sorted in the compiled object. Chemistry summaries and reaction reporting format column memberships without changing stored inputs. Basis settings are supplied subsequently to `basis`, which validates their per-substance cell cardinality.
 
 ## Explicit reaction records
 
-`inter.chem` accepts `parts`, `concs`, and `reactions`. Each reaction is a scalar structure with row-vector `reactants` and `products`, a two-column global-spin `matching` table, and a finite non-negative scalar `rate` or time function handle. Repeated substance indices encode stoichiometry; empty products encode untracked loss. Matched spins must belong to the declared sides, have identical isotopes, and appear at most once per matching column. Unmatched source spins are traced out and unmatched product spins arrive unpolarised when the generator is compiled.
+`inter.chem` accepts `parts`, `concs`, and `reactions`. Supplying `inter.chem.reactions`, even as `{}`, requires explicit `inter.chem.parts`. Each reaction is a scalar structure with row-vector `reactants` and `products`, a two-column global-spin `matching` table, and a finite non-negative scalar `rate` or time function handle. Repeated substance indices encode stoichiometry; empty products encode untracked loss. Matched spins must belong to the declared sides, have identical isotopes, and appear at most once per matching column. Unmatched source spins are traced out and unmatched product spins arrive unpolarised when the generator is compiled.
 
 `closure` is `additive` by default or `product`. Optional selectors apply to a single first-order reactant: a named singlet/triplet (including Jones–Hore channel variants) with two distinct electron indices, or a pair of finite square product superoperators of equal size. Their basis dimensions are resolved by generator compilation, not by create. Legacy `rates`, `rp_theory`, `rp_rates`, and `rp_electrons` inputs raise `Spinach:create:retiredChemistry` naming the replacement record format.
 
@@ -68,7 +68,7 @@ With GPU arithmetic enabled, `create` sets the selected GPU's `CachePolicy` to `
 
 ## ValueStore cache preservation
 
-When reusing a parallel pool, `create` clears its ValueStore only if none of `op_cache`, `ham_cache`, or `prop_cache` is enabled in `sys.enable`. Enabling any of these options preserves the entire existing store across spin-system construction.
+When reusing a parallel pool, `create` preserves its entire ValueStore if at least one of `op_cache`, `ham_cache`, or `prop_cache` remains enabled after `tolerances` runs. Otherwise it removes every key, including unrelated entries. The `paranoia` switch disables all three caches even when explicitly requested.
 
 ## Client start-up side effects
 

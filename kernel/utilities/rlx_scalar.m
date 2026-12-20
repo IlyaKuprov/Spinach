@@ -4,10 +4,12 @@
 %
 % Parameters:
 %
-%     H0 - background Hamiltonian
+%     H0          - background Hamiltonian commutation super-
+%                   operator in Liouville space, rad/s
 %
-%     H1 - the stochastically modulated interaction operator
-%          multiplied by its root mean square modulation depth
+%     H1          - commutation superoperator of the fluctuating
+%                   interaction in the same basis, including the
+%                   root mean square modulation depth, rad/s
 %
 %     tau_c_array - a cell array of the following format:
 %
@@ -15,11 +17,13 @@
 %
 %                   giving weights of the exponential components
 %                   of the correlation function and the associa-
-%                   ted correlation times, e.g. {[1.0,1e-12]}
+%                   ted correlation times in seconds, e.g.
+%                   {[1.0,1e-12]}
 %
 % Outputs:
 %
-%     R  - relaxation superoperator, a negative definite matrix
+%     R  - relaxation superoperator, in inverse seconds; null modes
+%          are possible
 %
 % Note: if H1(t) has a non-zero time or ensemble average value,
 %       that average must be subtracted out and placed into H0

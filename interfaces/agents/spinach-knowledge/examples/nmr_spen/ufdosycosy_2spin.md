@@ -13,7 +13,7 @@ This example simulates an ultrafast three-dimensional DOSY-COSY data set for a c
 
 The sample length is 0.015 m with 3000 spatial points and derivative setting `parameters.deriv={'period',7}`. Flow is set to zero at all points; the diffusion coefficient is 4.0e-10 m^2/s.
 
-The detected channel is 1H. Acquisition settings are 0.100 s acquisition time, 1.5e-6 s dwell, sweep parameter 1302, 128 points in dimension 1, 64 in dimension 2, 256 loops, acquisition gradient 0.52 T/m, and offset 600 Hz. Under the third-dimension comment, the source assigns the same sweep value, 1302 Hz. Encoding uses 1000 pulse points, smfactor 0.1, Te=0.0015 s, Tau=0.0016 s, bandwidth 110000 Hz, Ge=0.2535 T/m, and a smoothed chirp.
+The detected channel is 1H. The diffusion delay (`td`) is 100 ms. Each readout gradient lobe lasts 192 μs (128 × 1.5 μs). Acquisition uses a 1.5 μs dwell, sweep parameter 1302, 128 points in dimension 1, 64 in dimension 2, 256 loops, acquisition gradient 0.52 T/m, and offset 600 Hz. Under the third-dimension comment, the source assigns the same sweep value, 1302 Hz. Encoding uses 1000 pulse points, smfactor 0.1, Te=0.0015 s, Tau=0.0016 s, bandwidth 110000 Hz, Ge=0.2535 T/m, and a smoothed chirp.
 
 The source also sets diffusion scale dscale=1.0e-10, FOV limits -0.0041 and +0.0041 (units are not stated there), Hamming apodisation, a sine window, and the keeler_corr fitting model. These are simulation/model settings, not evidence of a fit to imported measurements. The source calls `imaging` with `@spendosycosy`.
 

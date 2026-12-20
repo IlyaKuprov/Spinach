@@ -8,7 +8,7 @@
 
 Expands a numeric square matrix `A` into the bosonic-monomial operator basis for `n=size(A,1)`. The basis generator [`boson_mono.m`](boson_mono.md) constructs `B(k,q)=(A.c^k)*(A.a^q)` for `k,q=0,...,n-1`, using the creation and annihilation matrices returned by [`weyl.m`](weyl.md). In the struct returned by `weyl`, the ladder entries carry square-root occupation factors; its source records `A.c*A.a=A.n`, `[A.n,A.c]=A.c`, `[A.n,A.a]=-A.a`, and `[A.a,A.c]=A.u` except at the truncated edge, where that commutator's edge element is `1-n`. The monomials obey `[N,B(k,q)]=(k-q)*B(k,q)`. `oper2bm` adds no further scaling to these monomials.
 
-There are `n^2` basis matrices, each `n×n`. The cell array is populated as `BM{k+1,q+1}`; MATLAB column-major linear indexing therefore varies `k` fastest, then `q`. The output index vector is the zero-based linear position `0,...,n^2-1` in that list. Use [`lin2kq.m`](../indexing/lin2kq.md) to convert these Spinach BM indices to `K,Q` indices.
+There are `n^2` basis matrices, each `n×n`. After filling the cells at `{k+1,q+1}`, `boson_mono` sorts the monomials by increasing `k+q` and, within ties, decreasing `k`. The returned `states` are zero-based positions in this serpentine order. For `n=3`, the first four pairs are `(0,0), (1,0), (0,1), (2,0)`. Use [`lin2kq.m`](../indexing/lin2kq.md) as `[K,Q]=lin2kq(n,states,0)` to recover the exponents.
 
 ## Coefficients
 

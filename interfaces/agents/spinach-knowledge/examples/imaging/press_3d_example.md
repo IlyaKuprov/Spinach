@@ -10,7 +10,7 @@ This zero-argument example computes and plots a three-dimensional PRESS excitati
 
 The 3.0 T model contains two 1H spins with Zeeman scalar values 1.5 and 3.7 and scalar coupling value 10; the example does not state units for these values. It uses the sphten-liouv formalism without a basis approximation, disables path tracing, and enables the polyadic option (the adjacent GPU option is commented out).
 
-The uniform-density phantom has dimensions [0.30 0.25 0.27] and a [108 90 111] point spatial grid; the image grid is [101 103 105]. Three slice-selection gradients are set to 25e-3, and the spatial-selection gradient is 5e-3 T/m for 5e-4 s. The three gradient angles are [pi/3, pi/4, pi/5]. The plotted field-of-view axes are labelled in metres, while the example does not separately annotate the units of its dimensions parameter.
+The uniform-density phantom has dimensions [0.30 0.25 0.27] and shares its grid with the excitation map: `npts=[108 90 111]`. The configured `image_size=[101 103 105]` does not set the map dimensions. Each of the three slice-selection gradients is 25 mT/m. The example runs only `press_voxel_3d`, which ignores the crusher settings (5 mT/m, 0.5 ms). The three gradient angles are [pi/3, pi/4, pi/5]. The plotted field-of-view axes are labelled in metres, while the example does not separately annotate the units of its dimensions parameter.
 
 ## Excitation-profile calculation
 

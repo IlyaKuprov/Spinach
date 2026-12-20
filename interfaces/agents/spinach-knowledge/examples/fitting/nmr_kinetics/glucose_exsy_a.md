@@ -29,7 +29,7 @@ No units are assigned here to rate, shift, coupling, concentration-offset, or re
 
 The field is 9.4; the 16 fluorines are partitioned into those four chemical subsystems. The basis is `sphten-liouv` with no approximation. Relaxation is configured as Redfield plus `t1_t2`, with zero equilibrium and secular retention. The NOESY sequence uses mixing-time value 0.5, offset -49000, sweep [8000 8000], [256 256] points, [1024 512] zero fill, ppm axes, and a chemical-equilibrium `Lz` initial state. The source does not state a unit for the mixing-time value.
 
-`fminsearch` uses the hard cap `MaxIter=10`, `MaxFunEvals=Inf`, iterative display, and `UseParallel=true`. Each objective call simulates the two quadrature FIDs, applies squared-cosine apodisation in both dimensions, performs the 2D transforms, takes the negative scaled real spectrum, and returns the scaled sum of squared matrix residuals. The loaded experimental matrix is transformed before objective evaluation; no plot-only denoising is shown for this dataset.
+`fminsearch` uses the hard cap `MaxIter=10`, `MaxFunEvals=Inf`, iterative display, and `UseParallel=true`. Each objective call simulates the two quadrature FIDs, applies squared-cosine apodisation in both dimensions, performs the 2D transforms, takes the negative scaled real spectrum, and returns the scaled sum of squared matrix residuals. The fit uses `expt_spec=rot90(Expression1,2)/5` before filtering. Only the experimental plot uses rank-50 SVD denoising via `keep_rank(expt_spec,50)`.
 
 ## Entry-point output
 

@@ -8,7 +8,7 @@
 
 Converts frequency-amplitude-phase-time pulse events to a two-row single-frequency-origin waveform for GRAPE. Each `fapt` cell contains a real five-element vector `[frequency, amplitude, phase, start_time, end_time]`: Hz, rad/s, radians, seconds, seconds. Amplitude must be nonnegative and end time must be strictly greater than start time. Events are active at grid ticks satisfying `start_time <= t <= end_time`; overlapping events add.
 
-For an event at frequency `f`, amplitude `a`, and phase `phi`, the X and Y rows accumulate `a*cos(2*pi*f*t+phi)` and `a*sin(2*pi*f*t+phi)` respectively. This is the documented anticlockwise rotation convention. With a drift offset `2*pi*f*Lz`, an event at `f` is on resonance; reversing the Y sign gives the opposite sense and an offset of `2*f` for nonzero `f`. At `f=0`, the sign change reflects the nutation axis to `-phi`.
+For an event at frequency `f`, amplitude `a`, and phase `phi`, the X and Y rows accumulate `a*cos(2*pi*f*t+phi)` and `a*sin(2*pi*f*t+phi)` respectively. This is the documented anticlockwise rotation convention. With a drift offset `2*pi*f*Lz`, an event at `f` is on resonance; reversing the Y sign reflects the angle to `-2*pi*f*t-phi` modulo `2*pi`, giving a detuning of `2*abs(f)` Hz. At `f=0`, the sign change reflects the nutation axis to `-phi`.
 
 ## Time grid and outputs
 

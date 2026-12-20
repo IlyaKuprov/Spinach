@@ -87,6 +87,11 @@
 %   sph_grid -  powder averaging grid data structure with three 
 %               Euler angles and weights for each point
 %
+% Note: the equal weights of icos_2ang_10242pts, icos_2ang_40962pts,
+%       and icos_2ang_163842pts underestimate the spherical mean of
+%       P2(cos(beta))^3 by about 1.26% on all three grids. Agreement
+%       between these grids alone does not establish convergence.
+%
 % Note: THIS IS FOR STATIC POWDERS - use singlerot for MAS simulations.
 %
 % Note: arbitrary order rotating frame transformation is supported, inc-
@@ -97,8 +102,11 @@
 %       buted Computing Toolbox - different system orientations are eva-
 %       luated on different labs.
 %
-% State-dependent reaction records require a custom pulse sequence using
-% step/iserstep; this context accepts only static kinetics matrices.
+% This context accepts only static kinetics matrices. For Liouville
+% kinetics callbacks, use a custom sequence with step or iserstep.
+% In zeeman-hilb, even fixed exchange gives a callback returning the
+% density matrix derivative. Integrate it in a custom sequence outside
+% this context; do not pass it to step or iserstep as a generator.
 %
 % ledwards@cbs.mpg.de
 % ilya.kuprov@weizmann.ac.il
@@ -166,11 +174,14 @@ spin_system=assume(spin_system,assumptions);
 % Get kinetics superoperator
 K=kinetics(spin_system);
 
-% Reject state-dependent chemistry before static generator assembly
+% Reject kinetics callbacks before static generator assembly
 if isa(K,'function_handle')
     error('Spinach:powder:stateDependentKinetics',...
-          ['state-dependent reaction records are not supported by powder; ' ...
-           'use a custom pulse sequence with step/iserstep, as in ' ...
+          ['powder requires a static kinetics matrix. ' ...
+           'In zeeman-hilb, even fixed exchange returns a density matrix ' ...
+           'derivative; integrate it in a custom sequence outside this context. ' ...
+           'For state-dependent reaction records in Liouville space, ' ...
+           'use a custom sequence with step/iserstep, as in ' ...
            'examples/kinetics/nonlinear/bimolecular_closures.m or ' ...
            'examples/microfluidics/reacting_flow_nmr.m.']);
 end

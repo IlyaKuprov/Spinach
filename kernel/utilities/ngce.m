@@ -14,15 +14,13 @@
 %
 %  dt - time step of the MD trajectory, seconds
 %
-%  tau_est - H1 autocorrelation time estimate for internal 
-%            safety control, seconds
+%  tau_est - H1 autocorrelation time estimate in seconds, used
+%            for sampling checks and to set the stripe length
+%            M=5*ceil(tau_est/dt) in trajectory points
 %
-%  reg - optional overall relaxation rate, this is added to 
-%        every eigenvalue of the resulting matrix to prevent
-%        very small relaxation rates (e.g. singlets) from 
-%        jumping into positive due to integration accuracy
-%        limits and then causing problems
-%           
+%  reg     - optional damping rate in inverse seconds; adds
+%            -reg*(I-U*U') to R for normalised unit state U
+%
 % Outputs:
 %
 %  R  - laboratory frame relaxation superoperator
@@ -31,6 +29,9 @@
 %
 % Note: only a single chemical substance is supported. Segmented
 %       input raises Spinach:ngce:segmentedSubstances.
+%
+% Note: the lag integral runs from zero to (M-1)*dt in each
+%       complete stripe. Any trailing partial stripe is ignored.
 %
 % Note: enough trajectory points must be present to converge 
 %       the ensemble averages and Redfield's integral.

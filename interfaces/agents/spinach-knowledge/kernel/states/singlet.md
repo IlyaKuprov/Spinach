@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Constructs the singlet projector for two distinct spin-1/2 particles. The spin indices must be distinct positive integers within the spin system, and both selected spins must have multiplicity 2.
+Constructs the singlet projector for two distinct spin-1/2 particles. The spin indices must be distinct positive integers within the spin system, and both selected spins must have multiplicity 2 and belong to the same substance.
 
 ## Construction
 
@@ -12,7 +12,9 @@ The function obtains pair operators from `state` in the caller's `spin_a,spin_b`
 
 `S=EE/4-(XX+YY+ZZ)`
 
-where `EE`, `XX`, `YY`, and `ZZ` are the identity, x-, y-, and z-operator products on that pair. In Hilbert space the selected two-spin factor is the unit-trace singlet projector; the function applies no additional rescaling. Any other spins retain their identity factors. In Liouville space, `S` is the state vector representing the same operator, with coordinates in the configured basis rather than a wavefunction amplitude vector.
+where `EE`, `XX`, `YY`, and `ZZ` are the identity, x-, y-, and z-operator products on that pair. Each bare pair projector has unit trace. In Hilbert space the host block is `c*kron(P,eye(d))` up to spin order, where `P` is the pair projector, `c` is the host concentration, and `d` is the Hilbert-space dimension of the spectator spins in that substance. Its trace is `c*d`; all other substance blocks are zero. For unweighted detection, form the same combinations with `coil_state` instead of `state`.
+
+Liouville vectors represent concentration-weighted operators, not wavefunctions. In `sphten-liouv` only components present in the chosen basis survive. The complete singlet requires the identity and all contributing two-spin tensor components. If only single-spin terms and the identity are available, only `EE/4` remains.
 
 ## Output
 

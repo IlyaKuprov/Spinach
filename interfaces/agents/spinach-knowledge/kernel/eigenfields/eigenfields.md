@@ -21,7 +21,8 @@ In the Hilbert-space calculation, Hermite midpoint predictions retain the eigens
 - `Hmw`: observable operator (Hilbert space) or observable vector (Liouville space), without the amplitude prefactor.
 - `parameters.window`: two real magnetic-field endpoints in Tesla. The implementation uses their minimum and maximum; the input order does not affect the window.
 - `parameters.mw_freq`: microwave frequency in Hz; the code converts it to angular frequency as `omega=2*pi*mw_freq`.
-- `parameters.orientation`: three Euler angles in radians specifying system orientation.
+- `parameters.orientation`: `[alpha beta gamma]` in radians, required only for the density matrix callback. Supply `Hz` and `Hc` already oriented; these angles do not rotate the matrices.
+- `parameters.rho0`: optional Hilbert-space density matrix or function `f(B,alpha,beta,gamma)` returning one, with `B` in Tesla. If omitted, populations come from thermal equilibrium for `Hc+B*Hz`.
 - `parameters.tm_tol`: relative transition-moment threshold.
 - `parameters.pp_tol`: peak-position tolerance in Tesla, intended to be much smaller than a typical line width.
 - `parameters.fwhm`: positive transition full width at half maximum in Tesla.

@@ -32,6 +32,14 @@
 %  parameters.ro_grad_dur   -  the duration of the readout gradient,
 %                              seconds
 %
+%  parameters.npts          -  row of three integer voxel counts,
+%                              at least two per axis for display and
+%                              ten per axis for 'period' or 'fourier'
+%
+%  parameters.dims          -  row of three positive sample extents
+%                              in metres, used for gradient operators
+%                              and display
+%
 %  parameters.image_size    -  number of points in each dimension of
 %                              the resulting image
 %

@@ -13,9 +13,9 @@
 %    H,R,K       - conventional angular-frequency generators, or the
 %                  projected branch pair in H
 %
-% transition selects the observed two-state transition. rho0/coil or
-% preparation may override the prepared density and detector. normalized
-% defaults to true and divides by the detected initial reference.
+% The selected transition is required for ideal refocusing. rho0 or
+% preparation sets the initial state; coil sets the receiver independently.
+% normalized defaults to true and divides by the detected initial reference.
 % Ideal refocusing acts on the selected transition about x. Odd projected
 % inversion counts restore the physical coherence before detection.
 %

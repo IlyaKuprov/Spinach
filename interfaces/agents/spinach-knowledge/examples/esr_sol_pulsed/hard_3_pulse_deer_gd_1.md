@@ -19,7 +19,7 @@ The DEER time axis uses 80 intervals of `1e-7` s, i.e. 100 ns per step and 8 μs
 
 The figure has four panels: the frequency-swept spectrum; the excitation profile labelled for the probe spin; the excitation profile labelled for the pump spin; and `-imag(deer.deer_trace)` versus time in seconds. Frequency axes are labelled as offset frequency in Hz. The script creates a figure and does not write spectrum, trace, or image files.
 
-The source cautions that the Gd spin echo is very sharp and difficult to capture because zero-field-splitting distributions found in experimental systems are not included. The calculation-time note in the source is “minutes.”
+The sharp Gd echo can be difficult to sample. In the DEER trace, pump and probe pulses address central transitions only. The secular zero-field splitting shifts the m = ±1/2 levels equally, so a distribution of first-order splittings cannot broaden this echo. Second-order shifts are absent. The separate non-selective FID also probes satellite transitions. The calculation-time note in the source is “minutes.”
 
 ## Source
 

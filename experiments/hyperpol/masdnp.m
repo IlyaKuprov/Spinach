@@ -1,5 +1,5 @@
-% Magic angle spinning DNP simulation, returning the rotor period 
-% averaged steady state magnetisation. This function takes a lot
+% Magic angle spinning DNP simulation returning the rotor- and
+% powder-averaged enhancement. This function takes a lot
 % of inspiration from the code donated by Fred Mentink, please ci-
 % te Fred's papers if you are using it. Syntax:
 %
@@ -19,9 +19,8 @@
 %
 %     parameters.mw_frq    -  microwave frequency, Hz
 %
-%     parameters.mw_time   -  microwave irradiation duration 
-%                             before the average magnetistion
-%                             is computed, seconds
+%     parameters.mw_time   -  microwave irradiation time before
+%                             rotor averaging, seconds
 %
 %     parameters.grid      -  the name of the spherical avera-
 %                             ging grid
@@ -33,8 +32,13 @@
 %
 % Outputs:
 %
-%     dnp - enhancement of the user-specified state relative to
-%           the thermal equilibrium
+%     dnp - dimensionless ratio of the rotor-averaged signal
+%           to its thermal equilibrium value, averaged over
+%           powder orientations
+%
+% Note: before assuming steady state, increase parameters.mw_time
+%       until the enhancement converges independently of grid
+%       refinement. The function does not check this.
 %
 % Note: increase the rotor rank and the spherical grid size until
 %       the answer stops changing. You will likely need huge values
@@ -109,7 +113,7 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     % Effective rotor period Liouvillian
     L_eff=1i*localpar.rate*logm(P);
 
-    % Evolve for the equilibration time
+    % Irradiate for the specified duration
     rho_st=evolution(spin_system,L_eff,[],rho_eq,parameters.mw_time,1,'final');
 
     % Rotor period trajectory

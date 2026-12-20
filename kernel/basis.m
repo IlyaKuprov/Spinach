@@ -293,11 +293,6 @@ b_idx=ismember(spin_system.comp.types,{'C','V','T'});
 % Report back to the user
 summary_basis_opts(spin_system);
 
-% Remind the user about the amplitude cut-off
-report(spin_system,['coupling tensors with norm below ' ...
-                    num2str(spin_system.tols.inter_cutoff) ...
-                    ' Hz will be ignored.']);
-
 % Process spherical tensor basis sets
 if strcmp(spin_system.bas.formalism,'sphten-liouv')
 

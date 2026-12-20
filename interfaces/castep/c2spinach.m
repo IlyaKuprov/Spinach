@@ -42,6 +42,10 @@
 % as in gparse.m; when a file has both K(A,B) and K(B,A) records,
 % their isotropic parts are averaged.
 %
+% If props.cst is present, g2spinach requires a 3-by-3 shielding
+% tensor for every selected atom, even with zero references. For
+% couplings alone, pass rmfield(props,'cst') when that field exists.
+%
 % Notes: CASTEP glues the atom label and the atom index into one
 %        token when the index has three or more digits, for example
 %        "ms O100"; such records are resolved against the atom list,

@@ -12,7 +12,7 @@ The example bootstraps a Spinach system and evaluates `expmint2(spin_system,A,B,
 
 ## Reference and decision rule
 
-The reference nests two array-valued calls to MATLAB's `integral`. Its inner integrand is `exp(1i*C*x)*D*exp(-1i*E*x)`, with the inner result left-multiplied by `exp(-1i*C*t)`. The outer integrand is `exp(1i*A*t)*B*int_inner(t)`, and its integral is left-multiplied by `exp(-1i*A*T)`. Both integrations run from zero to their current upper variable, and the final reference is evaluated at `T = ul`.
+The reference nests two array-valued calls to MATLAB's `integral`. Its inner integrand is `expm(1i*C*x)*D*expm(-1i*E*x)`, with the inner result left-multiplied by `expm(-1i*C*t)`. The outer integrand is `expm(1i*A*t)*B*int_inner(t)`, and its integral is left-multiplied by `expm(-1i*A*T)`. Both integrations run from zero to their current upper variable, and the final reference is evaluated at `T = ul`.
 
 The test forms the Frobenius-norm difference between the two outputs and divides it by the Spinach output's Frobenius norm. The comparison scale is written as the maximum of that same Spinach norm twice, so it reduces to that norm. The test raises an error only when this relative discrepancy is greater than `10*n*eps('double')`; otherwise it prints a pass message. That is the source's criterion, not a result reported here.
 

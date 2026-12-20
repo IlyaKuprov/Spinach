@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Build a Redfield relaxation superoperator for the four-proton para-benzoquinone spin system (256-dimensional Liouville space) from vacuum-DFT spin data, then request its 20 smallest-magnitude relaxation eigenvalues.
+Build a Redfield relaxation superoperator for the four-proton para-benzoquinone spin system (256-dimensional Liouville space) from vacuum-DFT spin data, then request the 20 generator eigenvalues nearest +1 s⁻¹.
 
 ## Spin system and relaxation model
 
@@ -12,7 +12,7 @@ The source imports coordinates, chemical shifts, J couplings and chemical-shift-
 
 ## Observable and limits
 
-The script constructs `R` and evaluates `eigs(R-speye(size(R)), 20, 'SM')+1`, labelled in the source as the twenty smallest relaxation rates in Hz. It reports rates only; it does not select or identify a singlet eigenmode, prepare or store a singlet state, or compute a lifetime, image or gradient-encoded signal.
+The shifted search minimises `abs(lambda-1)` and adds the shift back, so the 20 numbers displayed are eigenvalues of `R` nearest +1 s⁻¹. A mode evolves as `exp(lambda*t)` and its decay rate is `-real(lambda)` in s⁻¹. The example does not select or identify a singlet eigenmode, prepare or store a singlet state, or compute a lifetime, image or gradient-encoded signal.
 
 The source comment gives a calculation time of seconds.
 

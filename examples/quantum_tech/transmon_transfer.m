@@ -4,6 +4,9 @@
 % distribution control powers and transmon offsets with
 % a penalty on excess power.
 %
+% The controls drive distinct transmons, not a quadrature
+% pair. The spectrogram of u1-1i*u2 is not a drive spectrum.
+%
 % Calculation time: minutes.
 %
 % c.musselwhite@soton.ac.uk
@@ -80,7 +83,7 @@ control.method='rbfgs';                                % Optimisation method
 control.max_iter=200;                                  % Termination condition
 
 % Plots during optimisation
-control.plotting={'xy_controls','spectrogram','robustness'};
+control.plotting={'xy_controls','robustness'};
 
 % Spinach housekeeping
 spin_system=optimcon(spin_system,control);

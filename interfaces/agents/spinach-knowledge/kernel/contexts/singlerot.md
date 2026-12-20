@@ -45,7 +45,7 @@ When GPU execution is requested, the assembled polyadic generator is uploaded on
 
 ## State-dependent chemistry boundary
 
-This context rejects a function handle returned by `kinetics` with `Spinach:singlerot:stateDependentKinetics`. Multi-reactant or callback-rate reaction records require a custom pulse sequence using `step`/`iserstep`, rather than static context assembly; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
+This context rejects a function handle returned by `kinetics` with `Spinach:singlerot:stateDependentKinetics`. In `zeeman-hilb`, even fixed exchange gives a callback returning the density matrix derivative. A custom sequence outside this context must integrate that derivative, not pass it as a generator to `step` or `iserstep`. In Liouville space, a custom sequence outside this context can use `1i*K(t,rho)` as the kinetics contribution to the generator for `step` or `iserstep` with multi-reactant or callback-rate reactions; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
 
 ## Explicit spherical grids
 

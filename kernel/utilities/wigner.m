@@ -2,7 +2,8 @@
 %
 %       D=expm(-1i*Lz*alp)*expm(-1i*Ly*bet)*expm(-1i*Lz*gam);
 %
-% where Lx, Ly, Lz are Pauli matrices. Syntax:
+% where Ly and Lz are dimensionless spin-l angular momentum
+% generators (Pauli matrices divided by two for l=1/2). Syntax:
 %
 %                      D=wigner(l,alp,bet,gam)
 %
@@ -21,8 +22,9 @@
 %
 % Outputs: 
 %
-%       D    - Wigner D matrix with rows and columns sorted
-%              by descending ranks, for example (l=2):
+%       D    - Wigner D matrix of fixed rank l. Row and column
+%              projections m' and m both run from l to -l in
+%              unit steps, for example (l=2):
 %    
 %                      [D( 2,2)  ...  D( 2,-2)
 %                         ...    ...    ...  
@@ -77,7 +79,7 @@ elseif l==2
     
 else
 
-    % Get Pauli matrices
+    % Get angular momentum generators
     L=pauli(2*l+1);
     
     % Compute Wigner matrix (Brink & Satchler, Eq 2.13)

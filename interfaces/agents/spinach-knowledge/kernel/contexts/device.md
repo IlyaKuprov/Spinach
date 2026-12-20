@@ -18,11 +18,11 @@ The system includes spin and bosonic particles. The context accepts spin-channel
 
 `parameters.mode_offset` supplies one detuning in Hz per bosonic mode, in declaration order. For mode `n`, the context subtracts `2*pi*mode_offset(n)*N_n` from `H`, where `N_n` is that mode's number operator; a positive detuning therefore lowers the mode frequency. The default mode offsets are zero. The context's orientation and offsets have these explicit units; other Hamiltonian terms retain the units and operator basis supplied by Spinach's system and Hamiltonian construction.
 
-`assumptions` must select one of `'labframe'`, `'cavity'`, or `'spin-phonon'`; the context applies it through `assume.m` before constructing operators. `parameters.rframes` requests rotating frames for spin species (the source example is `{{'E',2}}`); it does not rotate bosonic terms. `parameters.decouple` selects spin decoupling and defaults to empty.
+`assumptions` must select one of `'labframe'`, `'cavity'`, or `'spin-phonon'`; the context applies it through `assume.m` before constructing operators. `parameters.rframes` requests rotating frames for spin species without rotating bosonic terms. Use `parameters.rframes={{'E',2}}` only with `'labframe'`. All spins under `'cavity'` and electrons under `'spin-phonon'` are already in rotating frames. `parameters.decouple` selects spin decoupling and defaults to empty.
 
 ## Optional equilibrium state and formalism
 
-Put `'rho_eq'` in `parameters.needs` to calculate the thermal equilibrium state at the system temperature, including Bose-Einstein populations of the bosonic modes; it is passed as `parameters.rho0`. Dissipative bosonic modes require a Liouville-space formalism. Coherent simulations may also use `zeeman-hilb`, as stated in the source header.
+Put `'rho_eq'` in `parameters.needs` to initialise `parameters.rho0` with the Gibbs state of the represented laboratory-frame Hamiltonian before detuning. Specify a nonzero `inter.temperature` in kelvin. Any requested decoupling is applied afterwards. Bose-Einstein populations apply in the limit of uncoupled harmonic modes with negligible truncation. Dissipative bosonic modes require a Liouville-space formalism. Coherent simulations may also use `zeeman-hilb`, as stated in the source header.
 
 ## Source-supported example
 
@@ -30,4 +30,4 @@ A spin-channel list may be `{'E'}`. For a system with multiple modes, provide on
 
 ## State-dependent chemistry boundary
 
-This context rejects a function handle returned by `kinetics` with `Spinach:device:stateDependentKinetics`. Multi-reactant or callback-rate reaction records require a custom pulse sequence using `step`/`iserstep`, rather than static context assembly; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
+This context rejects a function handle returned by `kinetics` with `Spinach:device:stateDependentKinetics`. In `zeeman-hilb`, even fixed exchange gives a callback returning the density matrix derivative. A custom sequence outside this context must integrate that derivative, not pass it as a generator to `step` or `iserstep`. In Liouville space, a custom sequence outside this context can use `1i*K(t,rho)` as the kinetics contribution to the generator for `step` or `iserstep` with multi-reactant or callback-rate reactions; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.

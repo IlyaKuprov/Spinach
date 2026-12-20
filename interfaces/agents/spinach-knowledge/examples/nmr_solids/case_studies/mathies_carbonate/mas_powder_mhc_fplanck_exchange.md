@@ -9,7 +9,7 @@ Simulates the MAS 1H NMR spectrum of water protons in monohydrocalcite with posi
 
 ## Spin and exchange model
 
-The code reads the CASTEP-derived `mhc.magres` file and removes C, O, and Ca. It builds two two-proton endpoints from proton sites at positions 1 and 4, with the site order reversed in the second endpoint; all four spins are 1H. Their shielding tensors are `29.25*eye(3)-cst` using the corresponding source tensors, and the coordinates are selected from those two positions. The kinetic parts are `[1 2]` and `[3 4]`, with initial concentrations `[1 1]` in arbitrary units. The population generator of the two exchange records is `2,000*[-1 1; 1 -1]` Hz. The field setting is `sys.magnet=9.4`, labelled 400 MHz NMR in the source; the basis is `sphten-liouv` with no approximation.
+The code reads the CASTEP-derived `mhc.magres` file and removes C, O, and Ca. It builds two two-proton endpoints from proton sites at positions 1 and 4, with the site order reversed in the second endpoint; all four spins are 1H. Their chemical-shift tensors (ppm) are `29.25*eye(3)-cst` using the corresponding source tensors, and the coordinates are selected from those two positions. The kinetic parts are `[1 2]` and `[3 4]`, with initial concentrations `[1 1]` in arbitrary units. The population generator of the two exchange records is `2,000*[-1 1; 1 -1]` Hz. The field setting is `sys.magnet=9.4`, labelled 400 MHz NMR in the source; the basis is `sphten-liouv` with no approximation.
 
 ## MAS and pulse-acquire settings
 

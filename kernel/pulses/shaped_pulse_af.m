@@ -56,10 +56,10 @@
 %       supplied with sufficiently fine time discretisation to pro-
 %       perly reproduce the waveform.
 %
-% Note: make it dead certain that your freqiency has the correct
-%       sign; wrong sign means that the pulse hits very far away
-%       from your intended location. This is the principal source
-%       of bugs when using this function.
+% Note: a frequency f in Hz gives dphi/dt=-2*pi*f. To match the
+%       Cartesian chirp phase at slice boundaries, set rf_phi to
+%       the starting phase and negate the mean chirp frequency
+%       over each slice. The wrong sign reverses the sweep.
 %
 % With polyadics enabled, expv and evolution use an implicit FFT
 % phase derivative. The expm method retains an explicit phase

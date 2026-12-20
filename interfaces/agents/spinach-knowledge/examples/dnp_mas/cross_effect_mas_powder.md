@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Calculates the steady-state cross-effect DNP enhancement for a powder under MAS with Spinach's `masdnp` routine, following [Mentink-Vigier et al.](https://doi.org/10.1016/j.jmr.2015.07.001). The source notes that Spinach rotation conventions differ from the paper and estimates a runtime of minutes.
+Calculates the cross-effect proton DNP enhancement after one second of microwave irradiation for a powder under MAS with Spinach's `masdnp` routine, following [Mentink-Vigier et al.](https://doi.org/10.1016/j.jmr.2015.07.001). The source notes that Spinach rotation conventions differ from the paper and estimates a runtime of minutes.
 
 ## Spin system and relaxation
 
@@ -16,4 +16,4 @@ Nottingham relaxation is specified by `nott_r1e=1/0.3e-3`, `nott_r1n=1/4.0`, `no
 
 ## Powder calculation and output
 
-The call `masdnp(spin_system,parameters)` uses electron spins `{'E'}`, rotor axis `[sqrt(2/3) 0 sqrt(1/3)]`, rate `12.5e3`, and `max_rank=800`. Microwave settings are `mw_pwr=2*pi*0.85e6`, `mw_frq=-263.366e9`, and `mw_time=1.0`; powder orientations use `'rep_2ang_100pts_sph'`. The proton detection coil is set to `coil_state(spin_system,'Lz','1H')`. The returned value is printed as the steady-state DNP enhancement. The example reports a powder enhancement rather than a plotted rotor-period trajectory.
+The call `masdnp(spin_system,parameters)` uses electron spins `{'E'}`, rotor axis `[sqrt(2/3) 0 sqrt(1/3)]`, rate `12.5e3`, and `max_rank=800`. Microwave settings are `mw_pwr=2*pi*0.85e6`, `mw_frq=-263.366e9`, and `mw_time=1.0`; powder orientations use `'rep_2ang_100pts_sph'`. The proton detection coil is set to `coil_state(spin_system,'Lz','1H')`. The printed enhancement averages the next rotor period and the powder orientations. The calculation does not test convergence to a periodic steady state.

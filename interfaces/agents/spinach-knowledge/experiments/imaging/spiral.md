@@ -10,7 +10,7 @@
 
 The function receives `H`, `R`, `K`, `G`, and `F` from `imaging()` and forms `L=H+F+1i*R+1i*K`. Its sequence-specific fields are:
 
-- `parameters.t_echo`: echo time in seconds, used for each of the two free-evolution delays.
+- `parameters.t_echo`: delay in seconds on each side of the refocusing pulse. The first sample is at the echo, `TE=2*t_echo`.
 - `parameters.spiral_frq`: spiral angular frequency in rad/s.
 - `parameters.spiral_dur`: spiral duration in seconds.
 - `parameters.spiral_npts`: number of time samples along the trajectory.

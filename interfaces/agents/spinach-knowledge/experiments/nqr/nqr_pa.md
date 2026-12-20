@@ -8,7 +8,7 @@ This is a nuclear-quadrupole-resonance soft-pulse/acquire sequence. Acquisition 
 
 `spectrum=nqr_pa(spin_system,parameters,H,R,K)` requires `sweep` (two frequency-window limits in Hz, in ascending order), scalar positive-integer `npoints`, `rho0`, `coil`, RF operators `Lx` and `Ly`, `rf_frq` (Hz), `rf_pwr` (the multiplier in rad/s for the RF Hamiltonian), `rf_dur` (seconds), and `spc_dim`. `H`, `R`, and `K` are context-supplied matrices of matching dimensions. For a `zeeman-hilb` input, the function converts the system to Liouville space and converts `Lx` and `Ly` to commutation superoperators; it then extends them using `spc_dim`.
 
-The pulse call uses `H+1i*R+1i*K`, both RF operators, `rho0`, and the specified frequency, amplitude, and duration. It passes the resulting state to `slowpass` for the requested frequency-domain acquisition. The output is a spectrum with `npoints` samples in the supplied window; the function does not itself construct a field-orientation or MAS sweep.
+The pulse call uses `H+1i*R+1i*K`, both RF operators, `rho0`, and the specified frequency, amplitude, and duration. With zero initial phase, the RF term is `rf_pwr*(Lx*cos(ωt)-Ly*sin(ωt))`, where `ω=2*pi*rf_frq`. It passes the resulting state to `slowpass` for the requested frequency-domain acquisition. The output is a spectrum with `npoints` samples in the supplied window; the function does not itself construct a field-orientation or MAS sweep.
 
 ## Relaxation requirement
 

@@ -10,7 +10,7 @@ Design a deuterium pulse that prepares magnetisation in alanine's `-CD3` group f
 
 ## Powder and robustness ensemble
 
-The drift Liouvillians are built in the lab frame for the 100-orientation powder grid `rep_2ang_100pts_sph`. The settings specify no decoupled spins, zero central offset, and rotating frames `{{'2H',2}}`. RF power levels are `2*pi*[46,48,50,52,54]*1e3` rad/s (46–54 kHz when expressed as cycles per second), while five offset samples span −1 to +1 kHz. This tests the requested B1 and transmitter-offset spread across powder orientations.
+At each of the 100 orientations in `rep_2ang_100pts_sph`, `powder` starts from the laboratory-frame Hamiltonian and applies a second-order deuterium rotating-frame transformation (`parameters.rframes={{'2H',2}}`) before `drifts` captures the rotating-frame generator. The settings specify no decoupled spins and zero central offset. RF power levels are `2*pi*[46,48,50,52,54]*1e3` rad/s (46–54 kHz when expressed as cycles per second), while five offset samples span −1 to +1 kHz. This tests the requested B1 and transmitter-offset spread across powder orientations.
 
 ## Pulse design
 

@@ -8,6 +8,6 @@ This example simulates two-site position exchange of a deuterium nucleus. The co
 
 This is a simulated one-dimensional rotor-synchronised ²H acquisition, not a measured spectrum supplied as input. The initial and detected operators are both ²H L+ coherence; acquisition is delegated to the single-rotor routine. The rotor parameter is 8500, the rotor axis is [sqrt(2/3) 0 sqrt(1/3)], and the powder grid is rep_2ang_800pts_sph with maximum rank 25. The spectral setup uses offset 0, a 0.4e6 sweep input, 1024 acquired and zero-filled points, and an axis labelled in kHz; the axis is inverted. No explicit RF pulse is set by this driver, and units for the sweep and rotor rate are not annotated.
 
-No apodisation is applied; the plotted signal is the real part of the Fourier-transformed simulated FID. The source cites Figure 2 of Umit Akbey et al., Journal of Magnetic Resonance (2021), DOI: https://doi.org/10.1016/j.jmr.2021.106974.
+The `'none'` window halves the first FID sample without tapering the signal; the plotted signal is the real part of the Fourier-transformed simulated FID. The source cites Figure 2 of Umit Akbey et al., Journal of Magnetic Resonance (2021), DOI: https://doi.org/10.1016/j.jmr.2021.106974.
 
 The exchange network is declared as directed first-order reaction records, one for each ordered pair of distinct sites, with rate `1e4` and a one-spin atom match. Initial coherence uses concentration-weighted `state`; detection uses unweighted `coil_state`.

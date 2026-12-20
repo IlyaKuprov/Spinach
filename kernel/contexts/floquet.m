@@ -77,8 +77,8 @@
 %       buted Computing Toolbox - different system orientations are eva-
 %       luated on different labs.
 %
-% State-dependent reaction records require a custom pulse sequence using
-% step/iserstep; this context accepts only static kinetics matrices.
+% This context accepts only static kinetics matrices. For Liouville
+% kinetics callbacks, use a custom sequence with step or iserstep.
 %
 % ledwards@cbs.mpg.de
 % ilya.kuprov@weizmann.ac.il
@@ -145,11 +145,12 @@ parameters.spc_dim=spc_dim; parameters.spn_dim=spn_dim;
 % Get relaxation and kinetics
 R=relaxation(spin_system); K=kinetics(spin_system);
 
-% Reject state-dependent chemistry before static generator assembly
+% Reject kinetics callbacks before static generator assembly
 if isa(K,'function_handle')
     error('Spinach:floquet:stateDependentKinetics',...
-          ['state-dependent reaction records are not supported by floquet; ' ...
-           'use a custom pulse sequence with step/iserstep, as in ' ...
+          ['floquet requires a static kinetics matrix. ' ...
+           'For state-dependent reaction records in Liouville space, ' ...
+           'use a custom sequence with step/iserstep, as in ' ...
            'examples/kinetics/nonlinear/bimolecular_closures.m or ' ...
            'examples/microfluidics/reacting_flow_nmr.m.']);
 end

@@ -5,9 +5,8 @@
 %
 % Parameters:
 %
-%    comsol.mesh_file - name of an ASCII file with 
-%                       vertex coordinates and edge 
-%                       index produced by COMSOL
+%    comsol.mesh_file - COMSOL ASCII mesh with coordinates and
+%                       edg, tri, and quad sections, in that order
 %
 %    comsol.velo_file - name of an ASCII file with
 %                       vertex-centred flow veloci-
@@ -16,8 +15,8 @@
 %    comsol.crop      - {[xmin xmax],[ymin ymax]} 
 %                       region of the mesh to retain
 %
-%    comsol.inactivate - a row vector with mesh vertex
-%                        indices to deactivate
+%    comsol.inactivate - row vector of one-based indices to deactivate,
+%                        from 1 to the cropped vertex count
 %
 % Outputs:
 %
@@ -34,6 +33,7 @@
 %          ▸ comsol_mesh()      – mesh import
 %          ▸ comsol_velo()      – velocity import
 %          ▸ mesh_crop()        – region trimming
+%          ▸ mesh_inact()     – vertex deactivation
 %          ▸ mesh_vorn()        – Voronoi tessellation
 %          ▸ mesh_preplot()     – plotting accelerators
 %

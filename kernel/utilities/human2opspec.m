@@ -22,10 +22,9 @@
 %
 %       [opspecs,coeffs]=human2opspec(spin_system,'Lz',[1 2 4])
 %
-% the function returns a list of single-spin opspecs for all spins with the
-% specified number. In the example above, the list of Lz operator specifica-
-% tions for all 13C nuclei in the system would be returned. Valid labels for
-% operators are the same as in Item 1 above.
+% the function returns single-spin opspecs for the specified indices.
+% The example gives the sum of Lz operators on spins 1, 2, and 4,
+% irrespective of isotope. Valid operator labels are as in Item 1.
 %
 % 3. If the two inputs are a cell array of strings and a cell array of num-
 %    bers, a product operator specification is produced

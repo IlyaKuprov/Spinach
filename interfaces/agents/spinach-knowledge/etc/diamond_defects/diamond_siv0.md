@@ -18,7 +18,7 @@ All three fields are required. The source validates the orientation against thos
 
 The electron label is `E3`; the principal `g` values are `[2.0035, 2.0035, 2.0042]`, and the axial ZFS is passed to `zfs2mat` as `1000e6`. For `'29Si'`, the source adds an anisotropic tensor with principal values `[78.9e6, 78.9e6, 76.3e6]`. The source does not annotate units for these numerical arguments, so they are reported here as coded rather than relabelled.
 
-For requested carbons, each tensor has coded principal values `[30.2e6, 30.2e6, 66.2e6]`, oriented along one of three split-vacancy dangling-bond directions. Selection cycles through those three directions with `mod(n-1,3)+1`; counts 4–6 therefore reuse the direction sequence. Orientation rotations are applied to the electron tensors and the resulting Zeeman/ZFS matrices are placed in `inter`.
+For requested carbons, each tensor has coded principal values `[30.2e6, 30.2e6, 66.2e6]`, oriented along one of three split-vacancy dangling-bond directions. The directions are `[1 -1 -1]`, `[-1 1 -1]`, and `[-1 -1 1]`, repeated in that order for sites 4–6. A partial count selects one placement, not an isotopomer average. Along [111] the three single-site longitudinal projections coincide, but two carbons on one line need not be equivalent to two on different lines. Along [110] the laboratory-frame Azz values are 30.2, 30.2, and 54.2 MHz, respectively. The full tensors retain transverse components, so these projections need not equal spectral splittings. Orientation rotations are applied to the electron tensors and the resulting Zeeman/ZFS matrices are placed in `inter`.
 
 ## Outputs and limits
 

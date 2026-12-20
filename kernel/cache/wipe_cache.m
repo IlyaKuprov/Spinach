@@ -1,19 +1,20 @@
-% Forces a wipe of the Spinach cache folder. Syntax:
-% 
+% Requests immediate cache cleanup. Syntax:
+%
+%                   wipe_cache()
 %                   wipe_cache(spin_system)
 %
 % Parameters:
 %
-%     spin_system - Spinach object with information (stored
-%                   in spin_system.sys.scratch) about the
-%                   cache folder location, use bootstrap()
-%                   to get the default object
+%     spin_system - Spinach object specifying the scratch directory
+%                   in spin_system.sys.scratch; defaults to the
+%                   object returned by bootstrap('hush')
 %
-% Output:
-%
-%     an attempt is made to delete all all Spinach-specific
-%     files in spin_system.sys.scratch; this would fail qui-
-%     etly if file system permissions are insufficient
+% Note: keep results outside top-level spinach_* entries in scratch.
+%       Entries modified before the current time are targeted for
+%       deletion, including all contents of matching directories.
+%       Only an exact directory path match to the current pool's
+%       JobStorageLocation is exempt. A failed scratch write test
+%       raises an error; individual deletion failures are silent.
 %
 % ilya.kuprov@weizmann.ac.il
 %

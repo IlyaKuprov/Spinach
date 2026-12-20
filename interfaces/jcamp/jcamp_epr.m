@@ -31,10 +31,11 @@
 %    text - complete JCAMP character row, also written when requested
 %
 % Frequencies follow ft_axis and array lengths, not plot-unit conversions.
-% Acquisition times are relative to the first simulated sample. Scanned
-% fields and RF frequencies are used exactly as returned by Spinach;
-% their row storage is explicitly translated into JCAMP column traces.
-% ENDOR n_frq is the applied RF coordinate; no absolute-value folding is
+% Acquisition times are relative to the first simulated sample. Field
+% and ENDOR rows become JCAMP column traces. ENDOR uses the caller's
+% signed n_frq grid, not the pulse frequencies computed internally by
+% endor_davies. Use 'time' for endor_mims FIDs and 'endor' for row
+% scans from endor_mims_ideal or endor_davies. No frequency folding is
 % performed. Use jcamp_signal for explicit DEER/ESEEM delays, arbitrary
 % echo trajectories, non-uniform sampling, or other array layouts.
 %

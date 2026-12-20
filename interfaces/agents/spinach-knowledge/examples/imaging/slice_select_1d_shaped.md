@@ -8,7 +8,7 @@ This zero-argument example models one-dimensional slice selection with a Gaussia
 
 ## Spin, relaxation, and spatial model
 
-The spin system is one 1H at 5.9 T with zero chemical shift. It uses diagonal T1/T2 relaxation, zero equilibrium, and rate values r1=30 and r2=70; the example does not attach units to these rates. The basis uses sphten-liouv without an approximation.
+The spin system is one 1H at 5.9 T with zero chemical shift. It configures diagonal T1/T2 relaxation, zero equilibrium, and rate values r1=30 and r2=70; the example does not attach units to these rates. Zero spatial weights disable relaxation in every voxel. Replacing `zeros` with `ones` in `parameters.rlx_ph` would apply the configured rates uniformly. The basis uses sphten-liouv without an approximation.
 
 The sample extent is 0.30 on a 500-point grid, and the signal uses 128 points. The example sets both slice-selection and readout gradient amplitudes to 30e-3; the sequence callback documentation specifies T/m for the slice-selection gradient. The source does not label the sample-extent unit. The initial-state and receive-coil spatial profiles are uniform, with Lz initial state and L+ detection for 1H.
 

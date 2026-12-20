@@ -24,8 +24,6 @@ The trajectory is projected onto H, N, and carbonyl-C longitudinal and transvers
 
 This is a forward sequence simulation with source-specified relaxation and exchange inputs. The page does not infer a fitted rate or quote a trajectory value not printed by the source. See the [MATLAB source](https://github.com/IlyaKuprov/Spinach/blob/main/examples/kinetics/frydman_pump_b.m) for the complete setup and pulse implementation.
 
-## Reaction-record representation
+## Exchange during propagation
 
-The peptide is one substance and every water proton has its own unit-concentration substance. An additive replacement swaps the amide proton with the nearest water proton while retaining the other peptide spins; each distinct water pair has one symmetric replacement record. Internal peptide correlations involving the departing proton decay, while no cross-molecular correlations are stored. Concentrations are invariant, permitting the sequence to freeze the additive generator once at `unit_state`. Observable vectors use unweighted `coil_state`; thermal equilibrium and IME remain concentration-aware.
-
-Current executable example selects 'flux' explicitly in inter.relaxation and supplies top-level inter.flux_rate and inter.flux_type. Flux is appended through relaxation once; rates alone would not enable it. Preserve the example's ordinary inter.rlx_keep and inter.equilibrium configuration.
+The peptide and water spins belong to one substance at unit concentration. The sequence receives intermolecular flux in `R`, specified by `inter.flux_rate` and `inter.flux_type`. There are no reaction records or frozen reaction generators. Adding replacement reactions for the same transfers would count exchange twice.

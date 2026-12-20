@@ -19,8 +19,8 @@
 %                             dimensions, ordered as [t1 t2 t3].
 %
 %    parameters.sweep       - a vector of three real numbers giving
-%                             the sweep widths in the three frequen-
-%                             cy dimensions, ordered as [f1 f2 f3].
+%                             the sweep widths in Hz, ordered as
+%                             [f1 f2 f3].
 %
 %    parameters.tau         - the three delays required for the ope-
 %                             ration of the sequence (see the paper)
@@ -39,8 +39,9 @@
 % Outputs:
 %
 %    fid - a structure with four fields: fid.pos_pos, fid.pos_neg,
-%          fid.neg_pos, fid.neg_neg that are used in the subsequ-
-%          ent States quadrature processing
+%          fid.neg_pos, and fid.neg_neg for States quadrature.
+%          Each array has size parameters.npoints in [t1 t2 t3]
+%          order, with detection along dimension 3.
 %
 % Note: spin labels must be set to PDB atom IDs ('CA', 'HA', etc.) in
 %       sys.labels for this sequence to work properly.

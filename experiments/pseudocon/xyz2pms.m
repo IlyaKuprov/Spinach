@@ -5,27 +5,28 @@
 %
 % Parameters: 
 %
-%     chi     - magnetic susceptibility tensor in cubic Angstroms
-%               as a 3x3 matrix, or its five unique components 
-%               ordered as
-%                 
-%                [chi(1,1) chi(1,2) chi(1,3) chi(2,2) chi(2,3)]
-%
 %     nxyz    - coordinates as [x y z] at which the paramagnetic
 %               shielding tensor is to be evaluated, in Angstroms.
 %
 %     sxyz    - susceptibility centre coordinates as [x y z], in 
 %               Angstroms.
 %
-% Output:
+%     chi     - susceptibility tensor in cubic Angstroms, as a
+%               full 3x3 matrix or, for symmetric traceless
+%               tensors only, five components ordered as
+%               [chi(1,1) chi(1,2) chi(1,3) chi(2,2) chi(2,3)]
+%
+% Outputs:
 % 
 %  pms_tensor - predicted paramagnetic shielding tensor, ppm.
 %
-% Note: the full susceptibility tensor must be supplied, not just 
-%       the anisotropic part.
+% Note: the five-component form sets chi(3,3)=-chi(1,1)-chi(2,2).
+%       Use the full matrix for nonzero isotropic susceptibility.
 %
-% Note: the Zeeman Hamiltonian in Spinach has magnetic field on
-%       the left, hence the operand order in D*chi
+% Note: D*chi maps a column field B to the dipolar response via
+%       the induced moment proportional to chi*B. For Spinach's
+%       field-on-left Zeeman convention, add pms_tensor.' to
+%       inter.zeeman.matrix{n}, as create() does.
 %
 % ilya.kuprov@weizmann.ac.il
 % e.suturina@bath.ac.uk

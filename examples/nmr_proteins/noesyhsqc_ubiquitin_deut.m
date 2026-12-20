@@ -1,7 +1,8 @@
-% 1H-1H-15N NOESY-HSQC spectrum of 15N-labelled ubiquitin at 900
+% 1H-15N-1H NOESY-HSQC spectrum of 15N-labelled ubiquitin at 900
 % MHz with 90 ms mixing time. It is assumed that the protein is
-% not 13C-labelled. Specific positions are deuterated, and deu-
-% terium nuclei are simulated explicitly as spin-1 particles.
+% not 13C-labelled. Sites without shift assignments are
+% omitted. Retained protons matching the deuteration list are
+% replaced by explicit spin-1 deuterons.
 %
 % Calculation time: a week on 32 cores, needs 512 GB of RAM.
 %

@@ -8,13 +8,13 @@ A two-spin 1H–13C C–H system is used to simulate a CLIP-HSQC spectrum in a l
 
 ## Model and parameters
 
-The spin system is set at `sys.magnet=5.9`, with chemical shifts `5.0` and `65.0`, a scalar coupling of `140`, and the order matrix `diag([1e-3 2e-3 -3e-3])`. The source does not annotate units for the field or coupling values. It uses the `sphten-liouv` formalism with no basis approximation.
+At 5.9 T, the 1H and 13C shifts are 5.0 and 65.0 ppm, respectively, and the scalar coupling is 140 Hz. The displacement from 1H to 13C is `[0.6 0.7 0.8]` Å. The order matrix `diag([1e-3 2e-3 -3e-3])` projects the dipolar tensor calculated from this displacement to give the residual dipolar coupling. It uses the `sphten-liouv` formalism with no basis approximation.
 
 The CLIP-HSQC call uses `parameters.J=140`, sweeps `[3000 1000]`, offsets `[4250 1200]`, `128` points per dimension and zero-fills to `[512 512]`; the displayed axis units are ppm. The selected spin order is `13C`, then `1H`.
 
 ## Calculation and observable
 
-`liquid(spin_system,@clip_hsqc,parameters,'nmr')` produces positive and negative phase-cycle FIDs. Each is apodised with squared-cosine windows, Fourier transformed along F2, combined as `f1_pos+conj(f1_neg)` for States processing, then Fourier transformed along F1. The plotted observable is the real part of the resulting 2D spectrum.
+`liquid(spin_system,@clip_hsqc,parameters,'nmr')` returns two FIDs. The phase-cycled States components `fid.pos` and `fid.neg` select 13C coherence orders +1 and −1, respectively. Both use the same 1H receiver. After squared-cosine apodisation and separate F2 transforms, the example Fourier transforms the sum `f1_pos+conj(f1_neg)` along F1. The plotted observable is the real part of the resulting 2D spectrum.
 
 ## Scope
 

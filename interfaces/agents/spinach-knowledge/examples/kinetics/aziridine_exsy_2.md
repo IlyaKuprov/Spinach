@@ -12,7 +12,7 @@ Both kinetic rates are `1.2e3`; the source uses two directed first-order reactio
 
 ## Sequence, observable, and limits
 
-A concentration-aware 1H longitudinal-magnetisation state is propagated by `liquid` with `@noesy` in NMR mode. The mixing-time parameter is 0.800; acquisition uses 128 points and 512 zero-filled points per dimension, with axes requested in ppm. Offset and sweep are 2000 and `[4000 4000]`; the source does not state their units. The cosine and sine channels receive squared-cosine apodisation, are combined as a States signal, and are Fourier-transformed in both dimensions. The negative real spectrum is plotted by `plot_2d`. The page does not report numerical peak positions/intensities or claim that the target paper figures were independently reproduced.
+A concentration-aware 1H longitudinal-magnetisation state is propagated by `liquid` with `@noesy` in NMR mode. The mixing-time parameter is 0.800; acquisition uses 128 points and 512 zero-filled points per dimension, with axes requested in ppm. Offset and sweep are 2000 and `[4000 4000]`; the source does not state their units. The cosine and sine channels receive squared-cosine apodisation. Transform the two channels separately along dimension 1 (F2) with `zerofill(2)` points. Apply `fftshift` along that dimension and retain only the real part of each transform. Combine these as `f1_cos-1i*f1_sin`, then Fourier transform along dimension 2 (F1) with `zerofill(1)` points and apply `fftshift` along dimension 2. The example passes the negative real spectrum to `plot_2d`. The page does not report numerical peak positions/intensities or claim that the target paper figures were independently reproduced.
 
 ## Reference
 

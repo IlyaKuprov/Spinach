@@ -6,7 +6,7 @@
 
 ## Purpose and provenance
 
-This example calculates a powder 14N overtone NMR spectrum of glycine with Spinach's Fokker–Planck formalism. The source attributes the glycine quadrupolar tensor data to O'Dell and Ratcliffe: https://doi.org/10.1016/j.cplett.2011.08.030. That is the stated provenance of the input data; the code is a simulation, not a claim to reproduce an experiment. The source identifies T2,-2 as the coherence responsible for the overtone signal in a static sample and estimates a calculation time of seconds.
+This static 14N overtone calculation for glycine illustrates coherence transfer from a directly prepared `T2,-2` state with frequency-domain detection. The powder grid fixes the laboratory azimuth (alpha) at zero for all 6400 orientations. With the same initial coherence at every orientation, the response of the Lz/Lx receiver cancels on averaging over azimuth; the plotted response is not an isotropic powder spectrum. The source attributes the glycine quadrupolar tensor data to O'Dell and Ratcliffe: https://doi.org/10.1016/j.cplett.2011.08.030. That is the stated provenance of the input data; the code is a simulation, not a claim to reproduce an experiment. The estimated calculation time is seconds.
 
 ## Spin system and model
 
@@ -16,4 +16,4 @@ The system contains 14N at `sys.magnet=14.1`. Its quadrupolar interaction is set
 
 The source sets the magic angle to `atan(sqrt(2))`, initialises `rho0` as the 14N `T2,-2` state, and uses a coil operator formed from `cos(theta)*Lz + sin(theta)*Lx`. The powder grid is `rep_2ang_6400pts_sph`; the sweep is `[0e3 15e3]`, with 256 points and 256-point zero filling. The selected spin is 14N and the plotted axis units are kHz. The spectrum call is `powder(spin_system,@overtone_a,parameters,'qnmr')`; the plot displays its real part through `plot_1d`.
 
-The header describes a static-sample spectrum. This script specifies no MAS or DOR rotor rate, RF pulse sequence, or contact-time parameter. No experimental comparison or fitted spectrum is produced by this file.
+`overtone_a` calls `slowpass` to solve for the response at each frequency. This script specifies no MAS or DOR rotor rate, RF pulse sequence, or contact-time parameter. No experimental comparison or fitted spectrum is produced by this file.

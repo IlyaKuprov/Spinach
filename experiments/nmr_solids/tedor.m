@@ -24,9 +24,12 @@
 %    parameters.npoints   - positive integer acquisition length
 %                           (direct only)
 %
-%    parameters.rho0      - lifted starting column state
+%    parameters.rho0      - lifted starting column state, normally on the
+%                           first isotope
 %
-%    parameters.coil      - lifted detection column state
+%    parameters.coil      - lifted detection column state, normally on the
+%                           second isotope for direct detection and on
+%                           the first for either ZF sequence
 %
 %    parameters.spc_dim   - spatial dimension supplied by singlerot
 %

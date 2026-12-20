@@ -19,13 +19,11 @@
 %
 %   parameters.rate_inner - inner rotor spinning rate in Hz
 %
-%   parameters.axis_outer - spinning axis of the outer rotor,
-%                           given as a normalised 3-element
-%                           vector
+%   parameters.axis_outer - direction of the outer rotor axis,
+%                           a real numeric 1-by-3 row vector
 %
-%   parameters.axis_inner - spinning axis of the inner rotor,
-%                           given as a normalised 3-element
-%                           vector
+%   parameters.axis_inner - direction of the inner rotor axis,
+%                           a real numeric 1-by-3 row vector
 %
 %   parameters.rank_outer - maximum harmonic rank to retain in
 %                           the solution (increase till conver-
@@ -41,8 +39,14 @@
 %                           debands in the spectrum) for the
 %                           inner rotor
 %
+%   parameters.spins    - nonempty cell array of isotope character
+%                         vectors present in the system
+%
+%   parameters.offset   - one numeric transmitter offset in Hz per
+%                         entry in parameters.spins, default zero
+%
 %   parameters.rframes  - rotating frame specification, e.g.
-%                         {{'13C',2},{'14N,3}} requests second
+%                         {{'13C',2},{'14N',3}} requests second
 %                         order rotating frame transformation
 %                         with respect to carbon-13 and third
 %                         order rotating frame transformation
@@ -102,8 +106,10 @@
 %       luding infinite order. See the header of rotframe.m for further
 %       information.
 %
-% Note: the state projector assumes a powder -- single crystal DOR is not
-%       currently supported.
+% Note: in Liouville space, parameters.grid='single_crystal' places
+%       rho0 at the first rotor phase pair only. All other grids,
+%       including explicit grid structures, distribute rho0 uniformly
+%       over the rotor phase pairs.
 %
 % Note: the function supports parallel processing via Matlab's Distri-
 %       buted Computing Toolbox - different system orientations are eva-
@@ -113,8 +119,11 @@
 %       and retains Hamiltonian, relaxation, and kinetics factors.
 %       The sequence must support implicit exponential actions.
 %
-% State-dependent reaction records require a custom pulse sequence using
-% step/iserstep; this context accepts only static kinetics matrices.
+% This context accepts only static kinetics matrices. For Liouville
+% kinetics callbacks, use a custom sequence with step or iserstep.
+% In zeeman-hilb, even fixed exchange gives a callback returning the
+% density matrix derivative. Integrate it in a custom sequence outside
+% this context; do not pass it to step or iserstep as a generator.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -225,11 +234,14 @@ end
 % Get relaxation and kinetics 
 R=relaxation(spin_system); K=kinetics(spin_system);
 
-% Reject state-dependent chemistry before static generator assembly
+% Reject kinetics callbacks before static generator assembly
 if isa(K,'function_handle')
     error('Spinach:doublerot:stateDependentKinetics',...
-          ['state-dependent reaction records are not supported by doublerot; ' ...
-           'use a custom pulse sequence with step/iserstep, as in ' ...
+          ['doublerot requires a static kinetics matrix. ' ...
+           'In zeeman-hilb, even fixed exchange returns a density matrix ' ...
+           'derivative; integrate it in a custom sequence outside this context. ' ...
+           'For state-dependent reaction records in Liouville space, ' ...
+           'use a custom sequence with step/iserstep, as in ' ...
            'examples/kinetics/nonlinear/bimolecular_closures.m or ' ...
            'examples/microfluidics/reacting_flow_nmr.m.']);
 end

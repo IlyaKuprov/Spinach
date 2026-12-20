@@ -18,5 +18,4 @@ Fifteen smoothing values are defined by `10.^linspace(-1.5,1.0,15)`. In a `parfo
 
 This is a parameter-selection workflow, not a reported numerical conclusion: the source contains no selected value or claim of fit agreement. It does not update the saved susceptibility tensor. The script gives no units or sign convention for the PCS, coordinates, or `chi`, so none are inferred here.
 
-Protein structure, shift, and CSA inputs (where used) are loaded from
-`examples/standard_systems/proteins`, resolved relative to the example file.
+Run from `examples/nmr_paramag/calbindin` to use the supplied `1igv_processed.pdb`, `tm_1igv_pcs.mat`, and `tm_1igv_chi_eff.mat`. The filenames are bare, not resolved relative to the script. Run the scan in the same folder as the fit to pick up the updated tensor.

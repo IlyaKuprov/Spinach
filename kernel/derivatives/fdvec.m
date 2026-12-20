@@ -1,7 +1,6 @@
-% Performs arbitrary-order finite-difference differentiation of a
-% user-supplied row or column vector. Uses central finite-differe-
-% nce stencils in the middle and sided stencils of the same order 
-% of accuracy on the sides. Syntax:
+% Differentiates uniformly sampled data by finite differences.
+% Sided stencils at the ends use as many points as the central
+% stencil but may be less accurate. Syntax:
 %
 %                     dx=fdvec(x,npoints,order)
 %
@@ -16,7 +15,9 @@
 %
 % Outputs:
 %
-%    dx      - column or row vector with the derivative
+%    dx      - derivative with respect to sample index, same
+%              shape as x. For uniform physical spacing h,
+%              divide dx by h^order.
 %
 % ilya.kuprov@weizmann.ac.il
 %

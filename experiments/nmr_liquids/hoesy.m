@@ -22,11 +22,11 @@
 %
 %     parameters.tmix      mixing time, seconds
 %
-%     parameters.rho0      initial state
+%     parameters.rho0      numeric initial state with as many rows
+%                          as H, required on direct calls
 %
-%     parameters.needs     should be set to {'rho_eq'}, this
-%                          sequence needs the thermal equili-
-%                          brium state
+%     parameters.needs     set to {'rho_eq'} when calling liquid()
+%                          to have it supply the equilibrium state
 %
 %     H - Hamiltonian matrix, received from context function
 %

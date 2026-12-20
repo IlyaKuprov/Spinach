@@ -25,7 +25,7 @@ Wigner symbol checks:
 
 Wigner D matrix checks:
 
-- `wigner(1,0,pi/2,0)` is compared elementwise to the 3-by-3 reference matrix `[1/2 -1/sqrt(2) 1/2; 1/sqrt(2) 0 -1/sqrt(2); 1/2 1/sqrt(2) 1/2]` (tolerances `1e-14`), the Brink-Satchler closed form for the rank-one Wigner matrix at `beta=pi/2`.
+- `wigner(1,0,pi/2,0)` is compared to the 3-by-3 reference matrix `[1/2 -1/sqrt(2) 1/2; 1/sqrt(2) 0 -1/sqrt(2); 1/2 1/sqrt(2) 1/2]`, the Brink-Satchler closed form for the rank-one Wigner matrix at `beta=pi/2`. With absolute and relative tolerances both `1e-14`, the Frobenius norm of the difference must not exceed `1e-14+1e-14*sqrt(3)`.
 - `wigner(2,0,0,0)` is compared to `eye(5)` (tolerances `1e-14`), because zero Euler angles give the identity Wigner D matrix.
 - For `D=wigner(2,0.2,0.4,0.7)`, the product `D'*D` is compared to `eye(5)` (tolerances `1e-13`), verifying that Wigner D matrices are unitary rotation representations.
 

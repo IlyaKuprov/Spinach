@@ -6,7 +6,9 @@
 %
 %    mesh  - mesh object produced by comsol_mesh()
 %
-%    file_name    - a character string
+%    file_name    - character array naming the ASCII export with
+%                   four lines after % Nodes: N, then N numeric
+%                   rows in mesh order (x, y, ignored value, u, v)
 %
 % Outputs:
 %

@@ -6,7 +6,7 @@
 %
 %     parameters.spins  - working spins, normally {'E'}; spe-
 %                         cify multiplicity if electron spin
-%                         is not 1/2, for example {'7E'} for
+%                         is not 1/2, for example {'E8'} for
 %                         gadolinium
 %
 %     parameters.electrons - a vector of integers specifying 

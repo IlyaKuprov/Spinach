@@ -12,6 +12,6 @@ The source computes `ovt_frq=-2*spin(parameters.spins{1})*spin_system.inter.magn
 
 ## Output and limits
 
-`spectrum` is the frequency-domain signal for the supplied starting state and detection coil, with `npoints` samples. The source notes that relaxation must be present for the `slowpass` matrix inversion and that `R` should not be thermalised. It does not specify a field-orientation or MAS sweep here.
+`spectrum` contains `npoints` frequency samples. In the default `parameters.mode='linear'`, acquisition detects the supplied state with `parameters.coil` and requires relaxation with non-thermalised `R` for the matrix inversion. In `'saturated'` mode, `slowpass` requires thermalised `R` and `parameters.irr_powers` (nutation frequency in Hz) and returns a steady-state spectrum independent of `rho0`. The wrapper still requires `rho0` in both modes. It does not specify a field-orientation or MAS sweep here.
 
 https://spindynamics.org/wiki/index.php?title=overtone_a.m

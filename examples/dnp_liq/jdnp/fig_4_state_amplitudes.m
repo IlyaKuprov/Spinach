@@ -6,6 +6,9 @@
 %
 %               https://doi.org/10.1039/d1cp04186j
 %
+% The third panel shows longitudinal proton magnetisation (Nz),
+% not a state population.
+%
 % Calculation time: seconds
 %
 % mariagrazia.concilio@sjtu.edu.cn
@@ -121,7 +124,7 @@ xlim tight; ylim padded;
 subplot(1,3,3);
 plot(t_axis(2:end),real(answer(15,2:end)),'b-'); hold on;
 kxlabel('time / seconds','interpreter','latex');
-kylabel('state population','interpreter','latex');
+kylabel('longitudinal proton magnetisation','interpreter','latex');
 klegend({'${N_{\rm{Z}}}$'},'interpreter','latex','Location','Best');
 kgrid; xlim tight; ylim padded;
 

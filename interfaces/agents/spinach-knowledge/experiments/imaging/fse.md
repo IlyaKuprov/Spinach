@@ -7,12 +7,12 @@
 
 Call from `imaging()`, which supplies `H`, `R`, `K`, `G`, and `F`. The background generator is `B=H+F+1i*R+1i*K`. The first spin named in `parameters.spins` defines the transverse pulse operator. The code applies a 90-degree pulse about `Ly`, moves to the left edge of readout k-space with `G{2}`, and for each phase-encode row applies a 180-degree pulse, encodes with `G{1}`, samples the readout trajectory under `G{2}` through the coil state, then rewinds the phase gradient. In this implementation there is one 180-degree refocusing pulse and one readout per phase-encode row; it reconstructs after acquiring the rows.
 
-The initial state `parameters.rho0` is caller-supplied. This is an MRI sequence, not a DNP preparation or polarisation measurement; no measured signal magnitude is reported.
+Supply full vectors to `imaging()` or, independently for each missing vector, supply matching cell arrays of spatial phantoms and spin states: `rho0_ph` and `rho0_st` for preparation, `coil_ph` and `coil_st` for detection. The context sums `kron(phantom(:),state)` over each set of pairs. This is an MRI sequence, not a DNP preparation or polarisation measurement; no measured signal magnitude is reported.
 
 ## Parameters and units
 
 - `parameters.rho0`: input state vector; `parameters.coil`: detection state vector. Both must match the dimension of `H`.
-- `parameters.spins`: nonempty cell array of character strings; the first entry selects the observed spin.
+- `parameters.spins`: nonempty cell array of character strings; `parameters.spins{1}` selects the pulse channel, not the detector.
 - `parameters.npts`: vector of positive integer spatial sample counts; `parameters.image_size`: two odd integer counts, each at least three, [phase rows, readout points]; the `imaging()` context rejects even sizes.
 - `parameters.pe_grad_amp`, `parameters.ro_grad_amp`: real scalar phase/readout gradient amplitudes in T/m along `G{1}` and `G{2}`.
 - `parameters.pe_grad_dur`, `parameters.ro_grad_dur`: corresponding gradient durations in seconds.

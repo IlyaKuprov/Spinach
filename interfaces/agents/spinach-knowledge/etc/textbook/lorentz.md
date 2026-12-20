@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Constructs the direct-sum (L,0) plus (0,L) matrix representation of the Lorentz group with inversion. Use it when explicit rotation and boost generators are needed; request only two outputs if the Killing form is not needed.
+Constructs Lorentz algebra generators for (L,0) plus (0,L). They exponentiate to a representation of SL(2,C), the double cover of the proper orthochronous Lorentz group. A full turn gives −I for half-odd-integer L, so only integer L descends to the ordinary group. Both blocks are invariant under the generators. Adjoining spatial parity, which exchanges the blocks and preserves J while reversing K, makes the representation irreducible. No parity matrix is returned. Use it when explicit rotation and boost generators are needed; request only two outputs if the Killing form is not needed.
 
 ## Input
 

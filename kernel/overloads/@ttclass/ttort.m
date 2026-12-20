@@ -12,15 +12,15 @@
 %
 % Outputs:
 %
-%    tt     - tensor train object with all terms in the buffe-
-%             red sum has all of them orthogonalised in the 
-%             direction requested
+%    tt     - tensor train object with each buffered term
+%             orthogonalised in the requested direction
 %
-%    lognrm - if this output is present, all buffered trains 
-%             are also normalised, and natural logs of their
-%             norms returned in the vector lognrm. Use this
-%             option if the tensor norm is likely to exceed
-%             realmax()=1.7977e+308.
+%    lognrm - natural log of the scale factor for each buffered
+%             train. With two outputs, nonzero trains are normalised
+%             and the coefficient sign or phase enters lognrm, which
+%             may be complex. Multiply each returned train by its
+%             exp(lognrm) factor to restore the original term. Use
+%             this option for norms that may exceed realmax().
 %
 % Note: normally you should not call this subroutine directly.
 %
@@ -35,7 +35,7 @@ function [tt,lognrm]=ttort(tt,direct)
 sz=tt.sizes; rnk=tt.ranks;
 d=tt.ncores; N=tt.ntrains;
 
-% Compute logs of norms
+% Include the coefficient phase in the logarithmic scale
 if (nargout>1)
     lognrm=log(tt.coeff);
     tt.coeff=ones(1,N);

@@ -1,6 +1,6 @@
-% Reads the coordinates of all atoms from the user-specified PDB file
-% and returns, for each atom, the residue number, the residue type, the
-% PDB label and the Cartesian coordinates. Syntax:
+% Reads nucleic acid coordinates from PDB ATOM records for which
+% all ten space-delimited fields are read successfully. HETATM
+% records are ignored. Syntax:
 %
 %     [res_num,res_typ,pdb_id,coords]=read_pdb_nuc(pdb_file_name)
 %
@@ -24,9 +24,10 @@
 %     coords   - nspins x 1 cell array of 3-vectors giving 
 %                Cartesian coordinates of each spin in Angstrom
 %
-% Note: All atoms in the file are read, make sure the PDB only contains
-%       one model and one chain. Chain identifiers are accepted but not
-%       returned, files with more than one chain are refused.
+% Note: nspins counts accepted ATOM records. If none are accepted,
+%       all four outputs are 0 x 0. Use a single model: models are
+%       not separated. Chain identifiers are not returned; distinct
+%       identifiers among accepted records cause an error.
 %
 % ilya.kuprov@weizmann.ac.il
 %

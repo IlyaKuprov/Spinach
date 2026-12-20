@@ -37,4 +37,4 @@ Mixed identity/non-identity expansions, including level projectors, retain the h
 
 The public wrapper validates its formalism, method, and state/spin descriptions locally before delegating unweighted construction to `coil_state`.
 
-Storage-only `zeeman-wavef` kets remain unweighted: their squared norm is a probability, not a concentration coordinate. Density matrices and Liouville states retain concentration weighting.
+In `zeeman-wavef`, squared amplitudes give basis probabilities within each normalised substance ket. The unweighted stack returned by `coil_state` is storage, not a normalised mixture: its squared norm equals the number of substances. Density matrices and Liouville states retain concentration weighting.

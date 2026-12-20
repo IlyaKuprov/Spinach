@@ -5,6 +5,14 @@
 % This sequence must be called from the imaging() context, which
 % would provide H,R,K,G, and F. Parameters:
 %
+%  parameters.npts          -  row of three integer voxel counts,
+%                              at least two per axis for display and
+%                              ten per axis for 'period' or 'fourier'
+%
+%  parameters.dims          -  row of three positive sample extents
+%                              in metres, used for gradient operators
+%                              and display
+%
 %  parameters.image_size    -  number of points in each dimension of
 %                              the resulting image
 %
@@ -19,12 +27,12 @@
 %
 %  parameters.ro_grad_dur   -  readout gradient duration, s
 %
-%  parameters.diff_g_amp    -  [optional] a three-element vector of
-%                              diffusion gradient pair amplitudes in
-%                              X,Y,Z (T/m) to be active during the
-%                              echo time
+%  parameters.diff_g_amp    -  optional vector of three amplitudes
+%                              in T/m along the possibly rotated G
+%                              axes, applied during both delays
 %
-%  parameters.t_echo        -  echo time after slice selection, seconds
+%  parameters.t_echo        -  duration of each delay flanking the
+%                              refocusing pulse, seconds
 %
 % Outputs:
 %

@@ -6,7 +6,7 @@
 % of two 2D simulations. Syntax:
 %
 %   fid=stitch(spin_system,L,rho_stack,coil_stack,...
-%                                  mtp_oper,mtp_time,t1,t2,t3)
+%                                  mec_oper,mec_time,t1,t2,t3,tdir)
 %
 % Parameters:
 %
@@ -21,8 +21,10 @@
 %      mec_oper - cell array of operators in the midpoint event
 %                 chain, e.g. {Lx,L,Sy}
 %
-%      mec_time - cell array of durations of each event at the
-%                 midpoint of the t2 evolution period
+%      mec_time - cell array of midpoint event parameters:
+%                 radians for dimensionless rotation generators,
+%                 seconds for generators in rad/s. HCCH-COSY
+%                 pairs {COx,L,Hx} with {pi,parameters.delta,pi}.
 %
 %     t1.nsteps - number of time steps in t1
 %

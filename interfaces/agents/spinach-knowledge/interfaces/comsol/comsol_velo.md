@@ -8,7 +8,7 @@
 
 ## Accepted input and transformation
 
-`file_name` must satisfy `ischar`. The file must contain a `% Nodes:` readout-count line followed by that many numeric rows with five columns. For each row, columns 1 and 2 are read as x and y coordinates, columns 4 and 5 as the two velocity components; column 3 is ignored. The routine compares the file's coordinate vectors with `mesh.x` and `mesh.y` in their existing order. It raises an error if either vector's 1-norm difference exceeds `1e-6`; it does not reorder or interpolate the readouts.
+`file_name` must satisfy `ischar`. The file must contain a `% Nodes: N` line, exactly four intervening lines (skipped without inspection), then `N` numeric rows of five columns in mesh order. For each row, columns 1 and 2 are read as x and y coordinates, columns 4 and 5 as the two velocity components; column 3 is ignored. The routine compares the file's coordinate vectors with `mesh.x` and `mesh.y` in their existing order. It raises an error if either vector's 1-norm difference exceeds `1e-6`; it does not reorder or interpolate the readouts.
 
 ## Output and units
 

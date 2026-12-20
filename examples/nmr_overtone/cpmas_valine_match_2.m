@@ -87,10 +87,10 @@ parfor nk=1:numel(rf_powers)*numel(spin_rates)
     % Spinning rate
     localpar.rate=-spin_rates(k);
     
-    % RF frequency on nitrogen OT
+    % RF offset from the signed 14N overtone frequency in Hz
     localpar.rf_frq=46.30e3-2*localpar.rate;
     
-    % Sweep width
+    % Sweep endpoints in Hz relative to the same overtone
     localpar.sweep=[localpar.rf_frq-15e3 ...
                     localpar.rf_frq+15e3];
     

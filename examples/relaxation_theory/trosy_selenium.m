@@ -8,7 +8,7 @@
 
 function trosy_selenium()
 
-% Read 3-fluorotyrosine DFT calculation
+% Read the ethylselenol DFT calculation
 props=gparse('../standard_systems/ethylselenol.out');
 
 % Name the selenium isotope, Gaussian has no magnetic one

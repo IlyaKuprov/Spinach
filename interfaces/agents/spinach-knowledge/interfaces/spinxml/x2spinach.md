@@ -18,7 +18,9 @@ The first pass reads each spin element's ID and isotope, and its optional label 
 
 A second pass reads interaction elements, including their kind, spin IDs, units, labels, references, tensor/scalar specification, and optional orientation. The value forms handled in the source are tensor, scalar, eigenvalues, aniso_asymm, axiality_rhombicity, and span_skew. Recognised interaction kinds are hfc, shielding, shift, dipolar, quadrupolar, jcoupling, gtensor, zfs, exchange, and spinrotation.
 
-For absolute shielding, the supplied isotope reference is used to form the chemical-shift tensor as reference * I - shielding; the interaction must be nuclear and the reference for that isotope must be supplied. Chemical shifts and shieldings require ppm; gtensor requires bohr. The frequency-valued hfc, dipolar, quadrupolar, jcoupling, zfs, exchange, and spinrotation branches accept Hz, kHz, MHz, or GHz; hfc also accepts gauss. The source rejects unsupported units and incompatible spin assignments.
+Supply Euler angles (`alpha`, `beta`, `gamma`) and the angle-axis rotation (`angle/@phi`) in radians. The SpinXML GUI reads degrees and expects the rotation angle as element text rather than a `phi` attribute.
+
+For absolute shielding, the supplied isotope reference is used to form the chemical-shift tensor as reference * I - shielding; the interaction must be nuclear and the reference for that isotope must be supplied. Chemical shifts and shieldings require ppm; gtensor requires bohr. J-couplings (`jcoupling`) require Hz. The frequency-valued hfc, dipolar, quadrupolar, zfs, exchange, and spinrotation branches accept Hz, kHz, MHz, or GHz; hfc also accepts gauss. The source rejects unsupported units and incompatible spin assignments.
 
 ## Returned fields and dimensions
 

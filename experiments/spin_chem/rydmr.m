@@ -4,9 +4,10 @@
 %
 %             A=rydmr(spin_system,parameters,H,R,K)
 %
-% where H is the Hamiltonian commutation superoperator in zero ex-
-% ternal field, R is the relaxation superoperator and K is the che-
-% mical kinetics superoperator. Parameters:
+% where H is the Hamiltonian commutation superoperator at the field
+% of interest, including any applicable Zeeman terms, R is the
+% relaxation superoperator, and K is the chemical kinetics super-
+% operator. Parameters:
 %
 %     parameters.tol     -  BICG solver tolerance,
 %                           1e-2 is generally good
@@ -19,7 +20,9 @@
 %
 % Outputs:
 %
-%     A - fractional singlet yield
+%     A - fractional singlet yield. For an unmixed initial singlet,
+%         the yield is unity if the positive-rate singlet sink is
+%         the only process draining that state.
 %
 % ilya.kuprov@weizmann.ac.il
 % h.j.hogben@chem.ox.ac.uk

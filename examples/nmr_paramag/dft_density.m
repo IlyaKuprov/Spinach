@@ -6,9 +6,8 @@
 %
 %                    http://dx.doi.org/10.1039/C4CP03106G
 %
-% One outlier point is due to the presence of contact shift due to the isotro-
-% pic hyperfine coupling being non-zero for that particular nucleus. Point mo-
-% del and Kuprov equation do not include contact shifts.
+% All three estimates exclude the isotropic contact shift. The comparison
+% does not establish the cause of the outlier.
 %
 % g.t.p.charnock@oerc.ox.ac.uk
 % ilya.kuprov@weizmann.ac.il

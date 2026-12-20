@@ -25,7 +25,9 @@ A second stage adds a spectator cavity mode (`C3`, frequency `1e9`, lifetime `0.
 - The combined spin-plus-mode generator equals spin thermalisation followed by a single mode dissipator, i.e. SRSK recursion excludes mode dissipation before outer thermalisation.
 - The no-SRSK production path with analytically augmented spin rates reproduces the same spin-boson generator.
 
-All comparisons use `test_close` with tolerances `1e-8` (absolute) and `1e-12` (relative), or `1e-10` for mode trace checks.
+Generator comparisons use absolute and relative tolerances of `1e-8` and `1e-12`, respectively. Equilibrium and spin-only or combined trace checks use only an absolute tolerance of `1e-8`; mode-only trace and unitality checks use only `1e-10`.
+
+The spin tests require `norm(imag(H),'fro')>1` and `norm(R*H-H*R,'fro')>1`. With amplitude damping, the mode tests require `norm(mode_diss*unit,2)>1` and `norm(mode_diss-rlx_modes(cold),'fro')>1`, where `cold` has zero temperature.
 
 ## Inputs and outputs
 

@@ -17,7 +17,7 @@ For Liouville calculations the documented `operator_type` values are `left`, `ri
 ## Output and guards
 
 - `format='csc'` (default) returns a sparse square matrix. Its dimension is `bas.offsets(end)`, the compiled direct-sum dimension.
-- `format='xyz'` returns the nonzero entries as `[row,column,value]` triplets, with row and column indices from MATLAB `find`.
+- `format='xyz'` returns additive `[row,column,value]` contributions with one-based indices. Values may be zero. Sum repeated coordinates as MATLAB `sparse` does; contributions can cancel, so the row count need not equal the assembled nonzero count.
 - It requires basis information, nonempty spin selections, and unique positive integer spin indices; paired cell arrays must have matching lengths and character operator labels. The format must be `csc` or `xyz`. The local guard requires `operator_type` to be a character string; the downstream superoperator/conversion routines handle its meaning.
 - Product specifications must lie within one substance, including explicitly specified identity factors. Isotope and numeric-vector requests remain sums of single-spin operators. Zeeman tensor products are built only from the hosting substance's spins and offset into its Hilbert or Liouville block; other blocks remain zero. Isotope and numeric selections sum these local operators without inter-species coherences.
 - Explicit `E` and `T0,0` requests act only in the selected block: left/right actions give its identity, anticommutation gives twice that identity, and commutation gives zero. Local products contribute once; numeric and isotope selections retain one contribution per selected spin. This applies to both output formats.

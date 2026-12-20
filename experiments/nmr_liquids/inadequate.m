@@ -1,7 +1,8 @@
 % INADEQUATE pulse sequence. Selects double-quantum coherence from
 % coupled carbon pairs, then converts it back into observable single-
-% quantum magnetisation. At natural abundance 13C, this produces only
-% 13C pair subspectra. Implemented as described in:
+% quantum magnetisation. At natural abundance, the 13C pair approximation
+% neglects isotopomers with more than two 13C nuclei. The coherence
+% filter does not exclude them. Implemented as described in:
 %
 %                https://doi.org/10.1021/ja00534a056
 %
@@ -31,7 +32,7 @@
 %
 %    fid  - free induction decay
 %
-% Note: use dilute.m to generate carbon pair isotopomers.
+% Note: use dilute(spin_system,'13C',2) for pair-only simulations.
 % 
 % b.macaulay@soton.ac.uk 
 % ilya.kuprov@weizmann.ac.il

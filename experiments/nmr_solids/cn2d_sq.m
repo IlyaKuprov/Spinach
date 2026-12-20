@@ -9,9 +9,9 @@
 %  
 % Parameters:
 %
-%        parameters.spins    - isotopes to which the sequence is
-%                              applied, specified as a cell array
-%                              with 14N first, and 13C second
+%        parameters.spins    - two-entry cell array: 14N first, then
+%                              the refocused partner (13C in the
+%                              paper, 1H in the MAS examples)
 %
 %        parameters.spc_dim  - Fokker-Planck spatial dimension
 %
@@ -21,17 +21,27 @@
 %
 %        parameters.rho0     - initial state
 %
-%        parameters.coil     - detection state
+%        parameters.coil     - supplied detection state for F2
 %
 %        parameters.rf_pwr   - RF power on 14N, Hz
 %
 %        parameters.rf_dur   - RF pulse duration on 14N, seconds
 %
+%        H                   - square Hamiltonian matrix, rad/s
+%
+%        R                   - relaxation matrix of the same size, 1/s
+%
+%        K                   - kinetics matrix of the same size, 1/s
+%
 % Outputs:
 %
-%        fid.sin
-%        fid.cos             - sine and cosine components
-%                              of the States quadrature
+%        fid.sin             - States sine component, F2 rows, F1 columns
+%
+%        fid.cos             - States cosine component, F2 rows, F1 columns
+%
+% Note: each indirect time comprises two equal delays under
+%       H+1i*R+1i*K separated by an ideal x inversion of the
+%       partner. A finite 14N x pulse precedes acquisition.
 %
 % ilya.kuprov@weizmann.ac.il
 % p.t.williamson@soton.ac.uk
@@ -66,7 +76,7 @@ rho_sin=evolution(spin_system,L+2*pi*parameters.rf_pwr*Ny,[],parameters.rho0,par
 rho_cos=coherence(spin_system,rho_cos,{{parameters.spins{2},[-1 1]},{parameters.spins{1},[-1 1]}});
 rho_sin=coherence(spin_system,rho_sin,{{parameters.spins{2},[-1 1]},{parameters.spins{1},[-1 1]}});
 
-% Run F1 evolution and 13C pulse
+% Refocus the partner at the midpoint of F1 evolution
 rho_stack_cos=evolution(spin_system,L,[],rho_cos,timestep(1)/2,parameters.npoints(1)-1,'trajectory');
 rho_stack_sin=evolution(spin_system,L,[],rho_sin,timestep(1)/2,parameters.npoints(1)-1,'trajectory');
 rho_stack_cos=step(spin_system,Cx,rho_stack_cos,pi); rho_stack_sin=step(spin_system,Cx,rho_stack_sin,pi);

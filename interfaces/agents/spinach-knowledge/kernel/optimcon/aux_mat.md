@@ -16,8 +16,8 @@ The left-edge and right-edge generators as `expm(-1i*((HL+HR)/2+(1i*dt/12)*[HL,H
 
 - `drifts` — cell array containing exactly two square numeric generator matrices, for the left and right interval edges in that order. They must have the same dimensions.
 - `controls` — cell array of `K` square numeric control-generator matrices, each with the drift-matrix dimensions.
-- `cc_comm_idx` — logical `K`-by-`K` commutation mask used with `cc_comm` to gate control-control terms.
-- `cc_comm` — `K`-by-`K` cell array of numeric square commutation matrices, each with the drift-matrix dimensions.
+- `cc_comm_idx` — logical `K`-by-`K` mask. A true entry skips the corresponding commutator in the derivatives. `optimcon` sets it when `norm(cc_comm{n,m},1)<spin_system.tols.liouv_zero`.
+- `cc_comm` — `K`-by-`K` cell array of control commutators with the drift-matrix dimensions: `cc_comm{n,m}=C_n*C_m-C_m*C_n`, where `C_n=controls{n}`.
 - `dt` — positive real numeric scalar interval duration, in seconds.
 - `cL` and `cR` — real numeric arrays with one coefficient per control, at the left and right edges. The source checks their element counts, not a particular vector orientation.
 - `k` — positive integer control index from `1` through `K`; differentiation is with respect to this control.
@@ -29,6 +29,6 @@ The left-edge and right-edge generators as `expm(-1i*((HL+HR)/2+(1i*dt/12)*[HL,H
 
 ## Construction
 
-The code combines each drift with its edge-specific control coefficients, then forms `G=(G_L+G_R)/2 + 1i*dt*(G_L*G_R-G_R*G_L)/12`. The selected control's left- and right-edge directional generator derivatives occupy the first upper off-diagonal block in the corresponding output. With `j=0`, the diagonal contains three copies of `G` and the lower block is zero. With a second index, a 3-by-3 block arrangement also carries the second control's edge derivative for mixed-derivative calculations. The commutation index and cell array provide the control-control terms used in those derivatives.
+The code combines each drift with its edge-specific control coefficients, then forms `G=(G_L+G_R)/2 + 1i*dt*(G_L*G_R-G_R*G_L)/12`. The selected control's left- and right-edge directional generator derivatives occupy the first upper off-diagonal block in the corresponding output. With `j=0`, the diagonal contains two copies of `G` and the lower block is zero. With a second index, a 3-by-3 block arrangement also carries the second control's edge derivative for mixed-derivative calculations. The commutation index and cell array provide the control-control terms used in those derivatives.
 
 Only `dt` has a unit stated by the source (seconds); the source does not prescribe independent units for control coefficients or generator matrices.

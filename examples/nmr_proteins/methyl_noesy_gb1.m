@@ -1,7 +1,7 @@
-% 1H-1H NOESY spectrum of GB1 with everything deuterated except 
-% methyl groups. Deuteria are kept in the spin system because
-% they are a part of the coupling network; methyl group rotati-
-% on is not accounted for in this simulation.
+% 1H-1H NOESY spectrum of GB1. Sites without shift assignments
+% are omitted. Non-methyl protons at retained sites are replaced
+% by deuterons, which remain in the coupling network. Methyl
+% group rotation is not modelled.
 %
 % Calculation time: hours.
 %

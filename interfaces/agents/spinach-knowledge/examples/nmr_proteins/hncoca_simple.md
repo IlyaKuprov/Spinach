@@ -16,4 +16,4 @@ The sequence call is `liquid(...,@hncoca,...,'nmr')`, with declared sequence spi
 
 ## Processing and output
 
-All four phase-cycle components receive squared-cosine apodisation. The code Fourier-transforms the four components in F3, combines conjugate components into positive and negative signals, transforms those in F2 and combines them again, then Fourier-transforms F1. It plots `-real(spectrum)` as a 3D spectrum.
+The four coherence-selected States channels are `pos_pos`, `pos_neg`, `neg_pos`, and `neg_neg`. The first sign gives the nitrogen coherence order (±1) and the second the Cα coherence order (±1). After squared-cosine apodisation, the code Fourier-transforms each channel separately in F3, combines conjugate components into positive and negative signals, transforms those in F2 and combines them again, then Fourier-transforms F1. It plots `-real(spectrum)` as a 3D spectrum.

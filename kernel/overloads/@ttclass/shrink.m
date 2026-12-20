@@ -8,8 +8,13 @@
 %
 % Outputs:
 %
-%    ttrain - compressed tensor train object with 
-%             left-to-right orthogonalisation
+%    ttrain - tensor train recompressed from right to left after
+%             left-to-right orthogonalisation, or a numeric scalar
+%             if the train is nonzero and all physical modes are
+%             singletons
+%
+% Note: a zero train requires equal row and column sizes at each
+% core and returns a zero tensor train without recompression.
 %
 % d.savostyanov@soton.ac.uk
 % ilya.kuprov@weizmann.ac.il

@@ -11,7 +11,7 @@ frq    = sqrt(8*ej.*ec) - ec
 anharm = -ec
 ~~~
 
-Both inputs are energy divided by Planck's constant, in Hz. frq is in Hz for inter.modes.frqs; anharm is in Hz for inter.modes.anharms. The expressions are applied elementwise, so both outputs have the common input size. The source states that the approximation is accurate only deep in the transmon regime ej/ec >> 1; a warning is issued if any element has ej/ec < 20.
+Both inputs are energy divided by Planck's constant, in Hz. Both outputs are numeric arrays in Hz. For transmon `n` and output element `k`, set `inter.modes.carriers{n}=carrier` in Hz, `inter.modes.frqs{n}=frq(k)-carrier`, and `inter.modes.anharms{n}=anharm(k)`. For laboratory-frame input omit the carrier declaration and use `inter.modes.frqs{n}=frq(k)`. Leave nonbosonic cells empty. The expressions are applied elementwise, so both outputs have the common input size. The source states that the approximation is accurate only deep in the transmon regime ej/ec >> 1; a warning is issued if any element has ej/ec < 20.
 
 ## Inputs and constraints
 

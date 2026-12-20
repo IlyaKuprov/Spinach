@@ -77,7 +77,7 @@ L=H+1i*R+1i*K;
 % Isotropic thermal equilibrium
 rho=equilibrium(spin_system);
 
-% Polarise the water 100%
+% Fully polarise the exchange-coupled water protons
 Wz=coil_state(spin_system,'Lz',11:20);
 rho=rho-Wz*(Wz'*rho)/norm(Wz,2)^2+Wz;
 

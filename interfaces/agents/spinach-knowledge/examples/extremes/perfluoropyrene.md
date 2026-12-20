@@ -15,7 +15,7 @@ Relaxation is configured as `{'damp'}`, with diagonal relaxation operators, zero
 
 The observed spin is `E` (electron), with `L+` initial state and receiver, no decoupled spins, and offset `0`. The sweep is `3e8`, with `2048` points and zero-fill to `4096`; the axis is `GHz-labframe`, the derivative parameter is `1`, and the axis is inverted. The script does not give units for offset, sweep or damping rate beyond the axis label.
 
-It runs `liquid(spin_system,@acquire,parameters,'esr')`, applies no apodisation (`{'none'}`), Fourier-transforms the FID and plots the real spectrum. It defines no explicit pulse-duration or pulse-amplitude table; the sequence is the acquisition callback invoked by the ESR-mode engine.
+It runs `liquid(spin_system,@acquire,parameters,'esr')`, applies no apodisation (`{'none'}`), Fourier-transforms the FID and passes the real part to `plot_1d`. The plotted trace is the five-point first derivative of the real part of the shifted FFT with respect to sample index. It defines no explicit pulse-duration or pulse-amplitude table; the sequence is the acquisition callback invoked by the ESR-mode engine.
 
 ## Practical limit
 

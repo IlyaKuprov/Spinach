@@ -10,7 +10,7 @@ The source header estimates the calculation time as hours.
 
 ## Model and sequence
 
-The two-spin model uses magnet setting `3.4`, isotopes `E` and `1H`, electron Zeeman values `[2.00319 2.00319 2.00258]`, proton shift guess `[0 0 5]` ppm, Euler angles `[0 10 0]` and `[0 0 10]` degrees, and temperature `80`. It uses the full `sphten-liouv` basis, `prop_chop=1e-12`, `t1_t2` relaxation, `r1n_dnp` with the sampled distance, R1 entries `1e3`, R2 entries `200e3` and `50e3`, diagonal retention, and Di Bari equilibrium. As in the source, units are not assigned to the magnet, temperature, distance-quadrature arguments, relaxation entries, or additive shift.
+The two-spin model uses magnet setting `3.4`, isotopes `E` and `1H`, electron Zeeman values `[2.00319 2.00319 2.00258]`, proton shift guess `[0 0 5]` ppm, Euler angles `[0 10 0]` and `[0 0 10]` degrees, and temperature `80`. It uses the full `sphten-liouv` basis, `prop_chop=1e-12`, `t1_t2` relaxation with diagonal retention and Di Bari equilibrium. Only the electron R1 is fixed at 1000 s⁻¹. The proton R1 callback `r1n_dnp` adds a dipolar term proportional to `(1−3 cos²(bet))²/r⁶` to the bulk rate of 1/52 s⁻¹. The electron and proton R2 rates are 200,000 and 50,000 s⁻¹, respectively. As in the source, units are not assigned to the magnet, temperature, distance-quadrature arguments, or additive shift.
 
 The pulse sequence uses second-pulse phase `pi`, additive shift `-33e6`, and shot spacing `167e-6 - 360e-9`. At each pulse duration it sets `nloops=round(360e-9/(2*pulse_dur))`. The offset scan has 101 points from `-230e6` to `205e6 Hz` (plotted in MHz); the duration scan has 200 points from `2e-9` to `21e-9 s` (plotted in ns).
 

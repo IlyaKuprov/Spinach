@@ -61,7 +61,7 @@ parameters.grid='rep_2ang_800pts_sph';
 parameters.irr_powers=15e6;                        % Electron nutation frequency [Hz]
 parameters.contact_dur=500e-9;                     % Contact pulse duration, seconds
 parameters.pulse_dur=1/(4*parameters.irr_powers);  % 90-degree pulse duration, seconds
-parameters.flippulse=1;                            % 1 for NOVEL, 0 for Solid Effect
+parameters.flippulse=1;                            % The flipback comparison requires flippulse=1
 parameters.addshift=-3.3e6;
 parameters.el_offs=0e6;
 

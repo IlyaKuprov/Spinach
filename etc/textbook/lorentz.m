@@ -1,12 +1,10 @@
-% The (L,0)(+)(0,L) irreducible matrix representation of the
-% Lorentz group with inversion. Syntax:
+% Lorentz algebra generators in (L,0) plus (0,L). Syntax:
 %
 %                    [J,K,Kil]=lorentz(L)
 %
 % Parameters:
 %
-%     L    -   irreducible representation 
-%              rank, e.g. 1/2
+%     L    -   integer or half-integer rank, L>=1/2
 %
 % Outputs:
 %
@@ -15,6 +13,12 @@
 %     K    -   three boost generators
 %
 %     Kil  -   Killing form (expensive)
+%
+% The generators preserve both blocks and exponentiate to a
+% representation of SL(2,C), the double cover of the proper
+% orthochronous Lorentz group. Only integer L gives a single-valued
+% representation of that group. Adjoining spatial parity, which
+% exchanges the blocks, makes the representation irreducible.
 %
 % ilya.kuprov@weizmann.ac.il
 %

@@ -6,7 +6,9 @@
 % mon through the dispersive shift. The in-phase drive is ramped
 % with a Gaussian leading edge from zero to the dynamical sweet-
 % spot amplitude of Eq. (4.22), and the DRAG-type quadrature of
-% Eqs. (F.14)-(F.16) cancels the leading nonadiabatic coupling.
+% Eqs. (F.14)-(F.16) cancels the leading weak-drive nonadiabatic
+% coupling for the cavity vacuum. With one photon the dispersive
+% shift changes the detuning, leaving a residual coupling.
 % The state preparation infidelity of Eq. (F.18) is computed for
 % the bare |g,0> and |g,1> states as a function of the ramp time
 % for several drive detunings, reproducing the closed-system part

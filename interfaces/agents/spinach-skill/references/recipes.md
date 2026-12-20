@@ -649,6 +649,8 @@ column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged
 forward trajectories, but not to ordinary waveform penalties. Do not combine drift weights with an `ens_weights` map.
 
+For the RLC response from `restrans`, use the returned `dt` to time the output samples. The circuit grid fits the full pulse duration, so its spacing can differ from the nominal `pi/(16*omega)` before downsampling.
+
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,

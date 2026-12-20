@@ -40,7 +40,9 @@
 %              y(t)exp(+i*omega*t)dt|^2 in seconds squared
 %
 % Note: Reality and evenness are tested with dimensionless residuals for each
-%       correlation column separately.
+%       correlation column separately. For one-sided integration against
+%       spectrum.value, spectrum.frequency_weights includes both adjacent
+%       half intervals at zero on the mirrored frequency grid.
 %
 % See also noise_correlation.
 %
@@ -77,14 +79,18 @@ for k=1:numel(omega)
     values(k,:)=exp(1i*omega(k)*times.')*weighted;
 end
 
-% Fold only real even spectra into a one-sided spectral density
+% Fold the spectrum and retain both half intervals at the undoubled DC point
+freq_weights=quadrature(omega,'trapezoid');
 if strcmp(s.sidedness,'one-sided')
     values(omega>0,:)=2*values(omega>0,:);
+    if (omega(1)==0)&&(numel(omega)>1)
+        freq_weights(1)=omega(2);
+    end
 end
 spectrum=struct('omega',omega,'frequency_hz',omega/(2*pi),'value',values,...
                 'convention',s.convention,'sidedness',s.sidedness,...
                 'window',window,'time_weights',weights,'times',times,...
-                'frequency_weights',quadrature(omega,'trapezoid'),...
+                'frequency_weights',freq_weights,...
                 'normalization','C(0)=integral S(omega)domega/(2*pi)',...
                 'units','correlation_units*seconds');
 

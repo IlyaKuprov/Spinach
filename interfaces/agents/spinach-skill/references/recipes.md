@@ -649,6 +649,8 @@ column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged
 forward trajectories, but not to ordinary waveform penalties. Do not combine drift weights with an `ens_weights` map.
 
+For root-sigmoidal amplifier compression, use `@(w)amp_root(w,sat_lvls,s)` with one saturation level in rad/s and one positive integer sharpness per X,Y pair. Check sharp transitions at the knee: the tangential gain is `2^(-1/s)` and the radial gain is half that, independent of the saturation level.
+
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,

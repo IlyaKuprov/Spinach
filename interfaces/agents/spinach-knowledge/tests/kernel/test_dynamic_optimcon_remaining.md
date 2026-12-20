@@ -17,7 +17,7 @@ The test function takes no arguments and returns a regression test result object
    - `spf`: single-pole filter with pole `0.35+0.15i`, compared to the causal recurrence `filtered(k) = (1-pole)*signal(k) + pole*filtered(k-1)`.
    - `szf`: single-zero filter with zero `0.20+0.10i`, compared to the causal recurrence `filtered(k) = (signal(k) - zero*signal(k-1))/(1-zero)`.
    - `amp_tanh`: hyperbolic-tangent amplifier compression at saturation level 2.0; phase is preserved, amplitudes stay below the saturation level.
-   - `amp_root`: root-sigmoidal compression at saturation level 2.0 with shape 4; radial amplitudes are not increased.
+   - `amp_root`: root-sigmoidal compression at saturation level 2.0 with shape 4; radial amplitudes are not increased. Sharp transitions also check the 1:2 radial-to-tangential gain ratio at the knee and the limiting waveform and gains in deep saturation.
    - `kernelest`: causal FIR kernel recovery of `h_ref = [0.60; -0.20; 0.10]` from `x = [1; 0; -1; 2; 1; -2; 3]` using the `backslash`, `pinv`, and `svd` methods (tolerance 1e-12), a Tikhonov-regularised call with regularisation parameter 1e-12 (tolerance 1e-8), and a `same`-alignment estimation using central Toeplitz convolution rows.
    - All Jacobians are verified by comparing `J*probe` against centred finite differences with a normalised sine probe and step size 1e-6 (tolerances 1e-9, or 1e-8 for the amplifier Jacobians).
 

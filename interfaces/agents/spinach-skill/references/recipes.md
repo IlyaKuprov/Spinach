@@ -649,6 +649,8 @@ column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged
 forward trajectories, but not to ordinary waveform penalties. Do not combine drift weights with an `ens_weights` map.
 
+When comparing a recorded pulse with its ideal control in `pulse_heterodyne`, use the scope clock for the measured traces. After delay-compensated resampling by 1/20,000, the last output sample need not coincide with the end of the recording.
+
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,

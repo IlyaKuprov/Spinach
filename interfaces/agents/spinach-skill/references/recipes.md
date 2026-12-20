@@ -675,9 +675,9 @@ spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
 
-For one-sided `SNS` penalties, set `control.l_bound=-Inf` or `control.u_bound=Inf` on the unconstrained side. For `SNSA`, only the scalar ceiling limits amplitude; `Inf` leaves it unconstrained.
-
 For terminal squared overlap, supply `control.gamma_groups` as a row of positive integer drift labels (for example, `[3 3]` for two drifts in one group). In contrast, optional `control.drift_weights` is a column (for example, `[1;2]`). Cases interfere only when the label and all non-drift catalogue coordinates match. Grouped objectives support first-derivative methods, not Hessians or trajectory penalties. Cooperative impurity gradients still use linear auxiliary overlaps. Diagnostic plots display individual squared overlaps, not complex amplitudes.
+
+For one-sided `SNS` penalties, set `control.l_bound=-Inf` or `control.u_bound=Inf` on the unconstrained side. For `SNSA`, only the scalar ceiling limits amplitude; `Inf` leaves it unconstrained.
 
 For tied pulse repetitions, initialise the full timing and drift sequence
 with `optimcon`, then call `fmaxnewton(spin_system,@grape_repeat,guess)` with

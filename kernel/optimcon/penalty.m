@@ -136,6 +136,12 @@ switch type
         spill_hi(wf<=cb)=0;
         spill_lo(wf>=fb)=0;
 
+        % Retain strict edge tests for the curvature
+        if nargout>2
+            ch_map=(wf>cb);
+            fh_map=(wf<fb);
+        end
+
         % Compute the penalty
         pen_term=sum(sum(spill_hi.^2))+sum(sum(spill_lo.^2));
         pen_term=pen_term/size(wf,2);
@@ -148,7 +154,7 @@ switch type
 
         % Compute the Hessian
         if nargout>2
-            pen_hess=2*(wf>cb)+2*(wf<fb);
+            pen_hess=2*ch_map+2*fh_map;
             pen_hess=diag(pen_hess(:));
             pen_hess=pen_hess/size(wf,2);
         end

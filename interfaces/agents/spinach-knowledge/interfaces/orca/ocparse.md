@@ -11,7 +11,7 @@ Parses an ORCA cube file in the documented 3-D simple format and returns an abso
 
 ## Outputs and units
 
-- `density`: padded array in `[X Y Z]` axis order. The parser takes `abs(A.data)` and normalises the unpadded array by three trapezoidal integrations multiplied by `dx*dy*dz`; zero padding is then applied. The code does not separately guard against a zero or non-finite normalisation integral.
+- `density`: padded array in `[X Y Z]` axis order. The absolute density is normalised by trapezoidal integration on the returned grid. Without padding the endpoints carry half weight along each axis. With padding every original sample is interior, so the integral is the sum of the absolute samples times `dx*dy*dz`, evaluated before adding the zeros. The code does not separately guard against a zero or non-finite normalisation integral.
 - `ext`: six coordinate values in the order `[xmin xmax ymin ymax zmin zmax]`. Before padding, each pair is computed from the corresponding corner coordinate, point count, and grid step. Padding expands the pair by `npoints*step*pad_factor` on each side.
 - `dx`, `dy`, `dz`: the three grid-step components read from the cube metadata, in Angstrom. The coordinate extents are also in Angstrom. Density units are not separately declared by the function; its normalisation uses the numerical grid-step product.
 

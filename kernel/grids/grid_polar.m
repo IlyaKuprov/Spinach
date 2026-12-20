@@ -70,8 +70,13 @@ if nargout>2
         L(tri(n,2),tri(n,3))=1/norm([x(tri(n,2))-x(tri(n,3)) y(tri(n,2))-y(tri(n,3))],2)^2;
     end
 
-    % Symmetrise, set the diagonal, normalise, and store sparsely
-    L=L+transpose(L); L=L-diag(sum(L,1)); L=-L/norm(L,2); L=sparse(L);
+    % Count each undirected edge once, even when both orientations occur
+    L=max(L,transpose(L));
+
+    % Set the diagonal, normalise, and store sparsely
+    L=L-diag(sum(L,1));
+    L=-L/norm(L,2);
+    L=sparse(L);
 
 end
     

@@ -15,6 +15,13 @@
 
 function result=test_spunicols_mex_suite()
 
+% Do not credit a fallback or a binary from another checkout
+root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+binary=fullfile(root,'kernel','indexing',['spunicols.' mexext]);
+if ~strcmp(which('spunicols'),binary)
+    error('Spinach:tests:wrongMex','Expected the native extension at %s.',binary);
+end
+
 % Announce the test target
 fprintf('TESTING: Sparse unique-column MEX helper\n');
 

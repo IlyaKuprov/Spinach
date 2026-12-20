@@ -72,14 +72,20 @@ for n=1:numel(formalisms)
 
 end
 
+% Require a recovery signal from each formalism and method
+signals=cellfun(@norm,traj);
+if ~all(isfinite(signals)&(signals>0),'all')
+    error('Thermalisation formalism-method cross-check FAILED.');
+end
+
 % Differences between formalisms and methods
-a=norm(traj{1,1}-traj{2,1},2)/norm(traj{1,1}+traj{2,1},2); 
-b=norm(traj{1,2}-traj{2,2},2)/norm(traj{1,2}+traj{2,2},2);
-c=norm(traj{1,1}-traj{1,2},2)/norm(traj{1,1}+traj{1,2},2); 
-d=norm(traj{2,1}-traj{2,2},2)/norm(traj{2,1}+traj{2,2},2);
+diffs=[norm(traj{1,1}-traj{2,1},2) norm(traj{1,2}-traj{2,2},2),...
+       norm(traj{1,1}-traj{1,2},2) norm(traj{2,1}-traj{2,2},2)];
+scales=[norm(traj{1,1}+traj{2,1},2) norm(traj{1,2}+traj{2,2},2),...
+        norm(traj{1,1}+traj{1,2},2) norm(traj{2,1}+traj{2,2},2)];
 
 % Report the test result
-if max([a b c d])>1e-3
+if ~all(isfinite(scales)&(scales>0))||~all(diffs./scales<=1e-3)
     error('Thermalisation formalism-method cross-check FAILED.');
 else
     disp('Thermalisation formalism-method cross-check PASSED.');

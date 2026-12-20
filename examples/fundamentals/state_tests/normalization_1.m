@@ -44,7 +44,7 @@ for n=1:numel(formalisms)
 end
 
 % Display the answers
-if any(abs(norm_diffs)>1e-6,'all')
+if ~all(abs(norm_diffs)<=1e-6,'all')
     error('Internal norm consistency test FAILED.');
 else
     disp('Internal norm consistency test PASSED.');

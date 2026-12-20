@@ -85,6 +85,11 @@ parameters.gate_time=1/delta;
 % Run the gate through the device context in the frame of the force drive
 answer=device(spin_system,@gate_sequence,parameters,'spin-phonon');
 
+% Check every normalised sample before taking endpoints and extrema
+if ~allfinite(answer.sigma_x)||~allfinite(answer.stretch_pop)||~allfinite(answer.parity)
+    error('non-finite geometric phase gate observables.');
+end
+
 % Validate the spectator ion and the closure of the motional loop
 if abs(answer.sigma_x(2,end)-answer.sigma_x(2,1))>1e-2
     error('spectator ion coherence is not preserved.');

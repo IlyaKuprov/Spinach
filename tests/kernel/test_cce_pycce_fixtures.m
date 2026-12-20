@@ -41,7 +41,9 @@ for f=1:numel(fixtures)
     sys.output='hush';
     sys.disable={'hygiene'};
     sys.parallel={'local',1};
-    sys.tols.cce_atol=1e-5;
+
+    % Allow conservative propagation bounds up to 1e-3; parity is tested at 1e-5 or better
+    sys.tols.cce_atol=1e-3;
     sys.tols.cce_rtol=1e-5;
     sys.tols.cce_mem=2^29;
     inter.zeeman.matrix=repmat({zeros(3)},1,nb+1);
@@ -124,20 +126,20 @@ for f=1:numel(fixtures)
         end
         record=actual.raw{1}(index);
         reference=expected.real+1i*convention*expected.imag;
-        discrepancy=max(abs(record.value-reference));
+
+        % Check each time point before summarising the errors
+        [passed,discrepancy]=pycce_trace(record.value,reference,record);
         raw_errors(f)=max(raw_errors(f),discrepancy);
-        bound=max(record.abs_error_bound);
-        bounds(f)=max(bounds(f),bound);
-        result=test_true(result,'PyCCE raw subset',discrepancy<=2*bound,...
+        bounds(f)=max(bounds(f),max(record.abs_error_bound,[],'all'));
+        result=test_true(result,'PyCCE raw subset',passed,...
                          'Two eigensolvers plus exact decimal input serialization bounds.');
 
     end
 
     % Preserve external signal-column labels and the documented phase convention
     reference=fixture.coherence_real+1i*convention*fixture.coherence_imag;
-    final_errors(f)=max(abs(value-reference));
-    result=test_true(result,'PyCCE final signal',...
-                     final_errors(f)<=2*max(actual.reduction.abs_error_bound),...
+    [passed,final_errors(f)]=pycce_trace(value,reference,actual.reduction);
+    result=test_true(result,'PyCCE final signal',passed,...
                      'Complex amplitude and phase are compared without clipping.');
 
     % Isolate the subset algebra using only the externally supplied raw traces
@@ -174,6 +176,27 @@ metrics.maximum_raw_bounds=bounds;
 
 % Report the measured metrics
 disp(metrics);
+
+end
+
+% Compare complete traces without sharing error allowances between times
+function [passed,peak]=pycce_trace(value,reference,record)
+
+% Reject missing samples before computing differences or maxima
+bound=record.abs_error_bound;
+passed=isequal(size(value),size(reference),size(record.valid),size(bound))&&...
+       islogical(record.valid)&&all(record.valid,'all')&&isreal(bound)&&...
+       all(isfinite(value),'all')&&all(isfinite(reference),'all')&&...
+       all(isfinite(bound)&(bound>=0),'all');
+if ~passed
+    peak=Inf;
+    return
+end
+
+% Use the maximum error for reporting only
+deviation=abs(value-reference);
+passed=all(deviation<=min(2*bound,1e-5),'all');
+peak=max(deviation,[],'all');
 
 end
 

@@ -15,7 +15,7 @@ There is no spin-system specification, basis, Hamiltonian, or physical unit in t
 
 ## Use and checks
 
-Run `polyadic_test_2()` with Spinach on the MATLAB path. The no-argument function checks the constructor, `full`, `inflate`, and `validate`; prefix/suffix composition, size and emptiness; addition, subtraction, scalar scaling, and matrix products; Kronecker products; transpose and conjugate transpose; finiteness and nonzero counts; a zero-row matrix; and nested-object simplification. It includes products with dense and sparse operands. Most numerical comparisons use the one-norm error threshold `1e-12`; the GPU comparison uses `1e-10`.
+Run `polyadic_test_2()` with Spinach on the MATLAB path. The no-argument function checks the constructor, `full`, `inflate`, and `validate`; prefix/suffix composition, size and emptiness; addition, subtraction, scalar scaling, and matrix products; Kronecker products; transpose and conjugate transpose; finiteness and nonzero counts; a zero-row matrix; and nested-object simplification. It includes products with dense and sparse operands. Numerical differences must be finite and strictly below their thresholds. Most numerical comparisons use the one-norm error threshold `1e-12`; the GPU comparison uses `1e-10`.
 
 The GPU conversion comparison is conditional on `gpuDeviceCount>0`; otherwise the source prints that this branch was skipped. The source's assertions and messages describe intended checks, not an observed run or pass result.
 

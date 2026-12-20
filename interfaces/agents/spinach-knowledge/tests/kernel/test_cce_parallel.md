@@ -8,6 +8,8 @@ Serial, one/two workers, common samples, and resource caps.
 
 ## Behaviour
 
+Run in a fresh Matlab session or with an existing two-worker process pool. The test closes only the pool it starts; it constructs spin systems on a worker when borrowing a pool so that client-side `create` cannot replace it.
+
 Checks the following named assertions in the source:
 
 - `one-worker raw identity`.

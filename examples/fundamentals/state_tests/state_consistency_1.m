@@ -38,7 +38,7 @@ for n=1:numel(Fs)
     parfor k=1:numel(combos) %#ok<*PFBNS>
         S=singlet(spin_system,combos{k}(1),combos{k}(2));
         [TU,T0,TD]=triplet(spin_system,combos{k}(1),combos{k}(2));
-        if norm(S+TU+T0+TD-U,1)>1e-6
+        if ~(norm(S+TU+T0+TD-U,1)<=1e-6)
             error([Fs{n} ': state construction test FAILED.']);
         end
     end
@@ -62,7 +62,7 @@ for n=1:numel(Fs)
           four_spin_states(spin_system,combos{k},'TU(x)TD')+...
           four_spin_states(spin_system,combos{k},'T0(x)TD')+...
           four_spin_states(spin_system,combos{k},'TD(x)TD');
-        if norm(S-U,1)>1e-6
+        if ~(norm(S-U,1)<=1e-6)
             error([Fs{n} ': state construction test FAILED.']); 
         end
     end

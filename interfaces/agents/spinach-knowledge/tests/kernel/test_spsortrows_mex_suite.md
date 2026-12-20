@@ -1,5 +1,7 @@
 # tests/kernel/test_spsortrows_mex_suite.m
 
+The test requires this checkout’s `kernel/indexing/spsortrows` binary for the current platform. A MATLAB fallback or a binary elsewhere cannot establish native coverage.
+
 ## Purpose
 
 Regression test suite for the sparse sortrows MEX helper `spsortrows`, verifying that it returns the same row permutation as MATLAB's built-in `sortrows` on sparse real double matrices.

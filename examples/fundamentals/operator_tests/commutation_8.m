@@ -28,7 +28,7 @@ err_comm=norm(L_comm*R_vec-reshape(HR-RH,[],1),2);
 err_acomm=norm(L_acomm*R_vec-reshape(HR+RH,[],1),2);
 
 % Report Hilbert-Liouville conversion failures
-if max([err_left err_right err_comm err_acomm])>tol
+if ~all([err_left err_right err_comm err_acomm]<=tol)
     error('Hilbert-Liouville conversion test FAILED.');
 end
 disp('Hilbert-Liouville conversion test PASSED.');
@@ -48,7 +48,7 @@ for mult=[2 3 5 8]
     err_y=norm(O_1m1-L.y,'fro');
 
     % Report first-rank Stevens failures
-    if max([err_z err_x err_y])>tol
+    if ~all([err_z err_x err_y]<=tol)
         error('Stevens first-rank mapping test FAILED.');
     end
 

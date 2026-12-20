@@ -210,7 +210,7 @@ isotope2)` returns the dipolar coupling constant and tensor in **rad/s** from
 coordinates in angstrom, using free-particle magnetogyric ratios;
 `A=xyz2hfc(exyz,nxyz,isotope)` returns a point-dipole hyperfine tensor in
 **gauss** and is the one to use when an electron is involved. `conmat(xyz,r0)`
-builds a sparse logical connectivity matrix; `nearest_spin` and `dihedral` are geometry
+connects distinct sites at Euclidean distances strictly below `r0`; `nearest_spin` and `dihedral` are geometry
 helpers.
 
 For a distant dipolar imaging experiment, `inter.magnetisation` is a

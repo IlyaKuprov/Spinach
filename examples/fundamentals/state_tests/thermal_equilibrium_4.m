@@ -55,13 +55,13 @@ for n=1:numel(formalisms)
     Rt=thermalize(spin_system,R,HLSPS,inter.temperature,rho_eq,'dibari');
 
     % Check the norm of the action
-    if norm(Rt*rho_eq,2)>1e-9, error('R*rho_eq action test FAILED.'); end
+    if ~(norm(Rt*rho_eq,2)<=1e-9), error('R*rho_eq action test FAILED.'); end
 
     % Thermalise using inhomogeneous master equation
     Rt=thermalize(spin_system,R,[],[],rho_eq,'IME');
 
     % Check the norm of the action
-    if norm(Rt*rho_eq,2)>1e-9, error('R*rho_eq action test FAILED.'); end
+    if ~(norm(Rt*rho_eq,2)<=1e-9), error('R*rho_eq action test FAILED.'); end
 
 end
 

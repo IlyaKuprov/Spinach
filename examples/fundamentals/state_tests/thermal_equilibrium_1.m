@@ -52,7 +52,7 @@ eq_mags_textbook(3)=P(1)-P(3);
 eq_mags_textbook(4)=0.5*P(1)-0.5*P(2);
 
 % Display the answers
-if any(abs(eq_mags_spinach-eq_mags_textbook)>1e-5,'all')
+if ~all(abs(eq_mags_spinach-eq_mags_textbook)<=1e-5,'all')
     error('Cross-formalism thermal equilibrium test FAILED.');
 else
     disp('Cross-formalism thermal equilibrium test PASSED.');

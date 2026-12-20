@@ -57,10 +57,11 @@ for n=1:numel(formalisms)
     expt_b_textbook=0.5*PH(1)-0.5*PH(2);
     expt_c_textbook=0.5*PH(1)-0.5*PH(2);
 
-    % Test for differences
-    if (abs((expt_a_spinach-expt_a_textbook)/expt_a_textbook)>1e-3)||...
-       (abs((expt_b_spinach-expt_b_textbook)/expt_b_textbook)>1e-3)||...
-       (abs((expt_c_spinach-expt_c_textbook)/expt_c_textbook)>1e-3)
+    % Compare with the non-zero textbook polarisations
+    reference=[expt_a_textbook expt_b_textbook expt_c_textbook];
+    observed=[expt_a_spinach expt_b_spinach expt_c_spinach];
+    if ~all(isfinite(reference)&(abs(reference)>0))||...
+       ~all(abs((observed-reference)./reference)<=1e-3)
         error('Thermodynamic equilibrium test FAILED.');
     end
 

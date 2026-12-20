@@ -15,17 +15,18 @@ acc=10*nlevels*eps('double');
 A=weyl(nlevels);
 
 % Product test
-err=norm(A.c*A.a-A.n,'fro')/norm(A.n,'fro');
-if err>acc
+scale=norm(A.n,'fro');
+err=norm(A.c*A.a-A.n,'fro');
+if ~isfinite(scale)||(scale<=0)||~(err/scale<=acc)
     error('Bosonic operator product test FAILED.');
 else
     disp('Bosonic operator product test PASSED.');
 end
 
 % Exact commutator test
-err_a=norm(comm(A.n,A.c)-A.c,'fro')/norm(A.c,'fro');
-err_b=norm(comm(A.n,A.a)+A.a,'fro')/norm(A.a,'fro');
-if (err_a>acc)||(err_b>acc)
+scales=[norm(A.c,'fro') norm(A.a,'fro')];
+errs=[norm(comm(A.n,A.c)-A.c,'fro') norm(comm(A.n,A.a)+A.a,'fro')];
+if ~all(isfinite(scales)&(scales>0))||~all(errs./scales<=acc)
     error('Bosonic operator commutation test 1 FAILED.');
 else
     disp('Bosonic operator commutation test 1 PASSED.');
@@ -33,8 +34,9 @@ end
 
 % Boundary commutator test
 C=comm(A.a,A.c); C(end,end)=1;
-err=norm(C-A.u,'fro')/norm(A.u,'fro');
-if err>acc
+scale=norm(A.u,'fro');
+err=norm(C-A.u,'fro');
+if ~isfinite(scale)||(scale<=0)||~(err/scale<=acc)
     error('Bosonic operator commutation test 2 FAILED.');
 else
     disp('Bosonic operator commutation test 2 PASSED.');
@@ -50,8 +52,9 @@ for n=1:numel(B)
     [k,q]=lin2kq(nlevels,n,1);
 
     % Deviation norm testing
-    err=norm(comm(A.n,B{n})-(k-q)*B{n},'fro')/norm(B{n},'fro');
-    if err>acc
+    scale=norm(B{n},'fro');
+    err=norm(comm(A.n,B{n})-(k-q)*B{n},'fro');
+    if ~isfinite(scale)||(scale<=0)||~(err/scale<=acc)
         error('Bosonic operator commutation test 3 FAILED.');
     end
 

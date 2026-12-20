@@ -13,7 +13,7 @@ The example uses a three-spin trityl/proton system: one electron and two `1H` sp
 
 ## Use and comparison
 
-The basis uses `approximation='none'` and successively tests `zeeman-hilb`, `zeeman-liouv`, and `sphten-liouv`. For each, it forms `equilibrium(spin_system)`, evaluates each spin's longitudinal expectation value (`Lz`),, and compares those values with expressions built from `levelpop` for `E` and `1H`. The stated relative-error limit is `1e-3`; a larger discrepancy triggers an error.
+The basis uses `approximation='none'` and successively tests `zeeman-hilb`, `zeeman-liouv`, and `sphten-liouv`. For each, it forms `equilibrium(spin_system)`, evaluates each spin's longitudinal expectation value (`Lz`),, and compares those values with expressions built from `levelpop` for `E` and `1H`. Each textbook polarisation must be finite and non-zero, and each relative error must be finite and at most `1e-3`.
 
 ## Output and limits
 

@@ -27,10 +27,10 @@ disp(['15N phase: ' num2str(ph_n,'%.9f') ...
       ' rad, analytic ' num2str(ph_na,'%.9f') ' rad']);
 
 % Check the phases and the sign flip
-if abs(ph_c-ph_ca)/abs(ph_ca)>1e-6
+if ~isfinite(ph_ca)||(ph_ca==0)||~(abs(ph_c-ph_ca)/abs(ph_ca)<=1e-6)
     error('13C phase disagrees with the Ramsey formula.');
 end
-if abs(ph_n-ph_na)/abs(ph_na)>1e-6
+if ~isfinite(ph_na)||(ph_na==0)||~(abs(ph_n-ph_na)/abs(ph_na)<=1e-6)
     error('15N phase disagrees with the Ramsey formula.');
 end
 if sign(ph_c)==sign(ph_n)
@@ -42,7 +42,7 @@ disp('phases match the Ramsey formula, sign flip confirmed');
 ph_c2=shift_phases(14.1,2*pi*50e3);
 disp(['amplitude doubling phase ratio: ' ...
       num2str(ph_c2/ph_c,'%.8f') ' (analytic: 4)']);
-if abs(ph_c2/ph_c-4)>1e-5
+if ~(abs(ph_c2/ph_c-4)<=1e-5)
     error('Ramsey shift is not quadratic in the drive amplitude.');
 end
 
@@ -50,7 +50,7 @@ end
 ph_ch=shift_phases(14.1/2,2*pi*25e3);
 disp(['field halving phase ratio: ' ...
       num2str(ph_ch/ph_c,'%.8f') ' (analytic: 2)']);
-if abs(ph_ch/ph_c-2)>1e-5
+if ~(abs(ph_ch/ph_c-2)<=1e-5)
     error('Ramsey shift is not inverse in the magnet field.');
 end
 disp('Ramsey shift physics confirmed');

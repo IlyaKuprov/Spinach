@@ -13,6 +13,6 @@ The no-argument function chooses `nlevels=5+randi(20)`, so the cutoff is a rando
 
 ## Calling and numerical checks
 
-Call `commutation_5()` in MATLAB with the cited Spinach functions available. Relative Frobenius-norm errors are compared with `acc=10*nlevels*eps('double')`. The source reports separate success messages for the Weyl product, the number-operator and boundary commutators, and the monomial commutators; an error is raised for a group whose error exceeds `acc`. These are conditional source-defined outcomes, not a report that the function was run.
+Call `commutation_5()` in MATLAB with the cited Spinach functions available. Relative Frobenius-norm errors are compared with `acc=10*nlevels*eps('double')`. The source reports separate success messages for the Weyl product, the number-operator and boundary commutators, and the monomial commutators; each reference norm must be finite and positive, and each relative error must be finite and at most `acc`. These are conditional source-defined outcomes, not a report that the function was run.
 
 The checks concern the finite matrices produced at one randomly selected cutoff per call. In particular, the explicit final-diagonal correction is part of the boundary test; the source does not test an untruncated oscillator or a range of user-specified cutoffs in one call.

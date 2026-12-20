@@ -64,7 +64,8 @@ end
 
 % Allow 100 ulps for the finite matrix sums and symbolic-to-double conversion
 bound=100*eps(max(1,norm(Fa_exact,'fro')));
-assert(max(errors)<bound,'Symbolic and production coefficients disagree.');
+assert(allfinite(errors)&&all(errors<bound),...
+       'Symbolic and production coefficients disagree.');
 fprintf('Exact Magnus/Fourier identities passed; numerical error %.3g.\n',...
         max(errors));
 

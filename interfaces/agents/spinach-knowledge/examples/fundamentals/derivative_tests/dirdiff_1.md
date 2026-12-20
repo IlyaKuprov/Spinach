@@ -16,7 +16,7 @@ With step `1e-3` and propagator argument `1`, the first numerical derivative is 
 
 `(propagator(spin_system,H+1e-3*A,1)-propagator(spin_system,H-1e-3*A,1))/(2e-3)`.
 
-It is compared in the spectral norm with the second cell returned by `dirdiff(spin_system,H,A,1,2)`. The relative error is `norm(D_num-D_anl{2},2)/norm(D_num,2)`; a value above `1e-5` raises `first derivative test failed`.
+It is compared in the spectral norm with the second cell returned by `dirdiff(spin_system,H,A,1,2)`. Both derivative comparisons require a finite, nonzero numerical derivative norm and a finite discrepancy. The first relative error is `norm(D_num-D_anl{2},2)/norm(D_num,2)`; a value above `1e-5` raises `first derivative test failed`.
 
 ## Mixed second derivative
 

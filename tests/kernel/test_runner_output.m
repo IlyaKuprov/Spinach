@@ -59,6 +59,16 @@ result=test_true(result,'unwinding cleanup',isequal(findall(groot,'Type','figure
                  isequal(get(groot,'CurrentFigure'),user_figure),...
                  'an exception restores the graphics state without an explicit clear');
 
+% A misspelt filter must not report a successful empty run
+pattern='kernel/pauli_spin_half_algebraa';
+rejected=false;
+try
+    run_tests('pattern',pattern);
+catch err
+    rejected=strcmp(err.identifier,'Spinach:run_tests:noMatch')&&contains(err.message,pattern);
+end
+result=test_true(result,'unmatched pattern',rejected,'the runner must identify an unmatched pattern');
+
 % Check the public reporter without recursively selecting this test
 text=evalc('observed=run_tests(''pattern'',''kernel/pauli_spin_half_algebra'');');
 result=test_true(result,'uniform progress',contains(text,'[1/1]')&&...

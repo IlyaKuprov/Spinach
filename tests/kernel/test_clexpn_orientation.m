@@ -27,14 +27,16 @@ inter.coupling.matrix{2,2}=diag([-1 -1 2])*2e5;
 sys.tols.cce_atol=1e-6;
 sys.tols.cce_rtol=1e-6;
 
-% Construct the system on two workers, keeping a pool of that size
+% Borrow two processes without letting client-side create replace the caller's pool
 pool=gcp('nocreate');
-if isempty(pool)||(pool.NumWorkers~=2)
-    delete(pool);
+if isempty(pool)
     spin_system=create(sys,inter);
     pool=gcp('nocreate');
-else
+    pool_cleanup=onCleanup(@()delete(pool));
+elseif isa(pool,'parallel.ProcessPool')&&(pool.NumWorkers==2)
     spin_system=fetchOutputs(parfeval(pool,@create,1,sys,inter));
+else
+    error('test_clexpn_orientation:pool','Two worker processes required; run in a fresh Matlab session.');
 end
 
 % Compute the expansion-first reference serially on one worker

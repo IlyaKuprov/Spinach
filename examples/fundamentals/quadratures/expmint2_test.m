@@ -35,8 +35,8 @@ int_matlab=int_outer(ul);
 
 % Test the error norm
 norm_diff=norm(int_spinach-int_matlab,'fro');
-norm_comp=max([norm(int_spinach,'fro') norm(int_spinach,'fro')]);
-if norm_diff/norm_comp>10*n*eps('double')
+norm_comp=norm(int_spinach,'fro');
+if ~isfinite(norm_comp)||(norm_comp==0)||~(norm_diff/norm_comp<=10*n*eps('double'))
     error('double exponential integral test FAILED.');
 else
     disp('double exponential integral test PASSED.');

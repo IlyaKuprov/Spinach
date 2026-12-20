@@ -16,8 +16,8 @@ Call the zero-input MATLAB function `commutation_8()` from a Spinach checkout wi
 
 ## Checks encoded in the source
 
-- Forms `L_left=hilb2liouv(H,'left')`, `L_right=hilb2liouv(H,'right')`, `L_comm=hilb2liouv(H,'comm')`, `L_acomm=hilb2liouv(H,'acomm')`, and `R_vec=hilb2liouv(R,'statevec')`. The actions are compared respectively with `H*R`, `R*H`, `H*R-R*H`, and `H*R+R*H`, represented as column vectors. Each residual is a 2-norm; the maximum must be at most `1e-10`.
-- For multiplicities `[2 3 5 8]`, compares `stevens(mult,1,0)`, `stevens(mult,1,1)`, and `stevens(mult,1,-1)` with `pauli(mult)`'s `z`, `x`, and `y` operators, respectively. The maximum of the three Frobenius-norm differences must be at most `1e-10`.
+- Forms `L_left=hilb2liouv(H,'left')`, `L_right=hilb2liouv(H,'right')`, `L_comm=hilb2liouv(H,'comm')`, `L_acomm=hilb2liouv(H,'acomm')`, and `R_vec=hilb2liouv(R,'statevec')`. The actions are compared respectively with `H*R`, `R*H`, `H*R-R*H`, and `H*R+R*H`, represented as column vectors. Each 2-norm residual must be finite and at most `1e-10`.
+- For multiplicities `[2 3 5 8]`, compares `stevens(mult,1,0)`, `stevens(mult,1,1)`, and `stevens(mult,1,-1)` with `pauli(mult)`'s `z`, `x`, and `y` operators, respectively. Each of the three Frobenius-norm differences must be finite and at most `1e-10`.
 
 ## Assumptions and limits
 

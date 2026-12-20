@@ -30,7 +30,8 @@ for n=1:numel(formalisms)
     D_anl=dirdiff(spin_system,H,A,1,2);
 
     % Test the first derivative
-    if norm(D_num-D_anl{2},2)/norm(D_num,2)>1e-5
+    scale=norm(D_num,2);
+    if ~isfinite(scale)||(scale==0)||~(norm(D_num-D_anl{2},2)/scale<=1e-5)
         error('first derivative test failed');
     else
         disp('first derivative test passed');
@@ -48,7 +49,8 @@ for n=1:numel(formalisms)
     D_anl=(P{3}+Q{3})/2;
 
     % Test the second derivative
-    if norm(D_num-D_anl,2)/norm(D_num,2)>1e-3
+    scale=norm(D_num,2);
+    if ~isfinite(scale)||(scale==0)||~(norm(D_num-D_anl,2)/scale<=1e-3)
         error('second derivative test failed');
     else
         disp('second derivative test passed');

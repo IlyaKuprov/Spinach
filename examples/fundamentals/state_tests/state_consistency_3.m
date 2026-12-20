@@ -34,23 +34,23 @@ Qm=(1/sqrt(2))*(kron(bet,gam)+kron(gam,bet));
 Qmm=kron(gam,gam);
 
 % Test singlet state
-if norm(S-S0*S0',1)>1e-6
+if ~(norm(S-S0*S0',1)<=1e-6)
     error('State construction test FAILED.');
 end
 
 % Test triplet states
-if (norm(T{1}-Tp*Tp',1)>1e-6)||...
-   (norm(T{2}-T0*T0',1)>1e-6)||...
-   (norm(T{3}-Tm*Tm',1)>1e-6)
+if ~(norm(T{1}-Tp*Tp',1)<=1e-6)||...
+   ~(norm(T{2}-T0*T0',1)<=1e-6)||...
+   ~(norm(T{3}-Tm*Tm',1)<=1e-6)
     error('State construction test FAILED.');
 end
 
 % Test quintet states
-if (norm(Q{1}-Qpp*Qpp',1)>1e-6)||...
-   (norm(Q{2}-Qp*Qp',1)>1e-6)||...
-   (norm(Q{3}-Q0*Q0',1)>1e-6)||...
-   (norm(Q{4}-Qm*Qm',1)>1e-6)||...
-   (norm(Q{5}-Qmm*Qmm',1)>1e-6)
+if ~(norm(Q{1}-Qpp*Qpp',1)<=1e-6)||...
+   ~(norm(Q{2}-Qp*Qp',1)<=1e-6)||...
+   ~(norm(Q{3}-Q0*Q0',1)<=1e-6)||...
+   ~(norm(Q{4}-Qm*Qm',1)<=1e-6)||...
+   ~(norm(Q{5}-Qmm*Qmm',1)<=1e-6)
     error('State construction test FAILED.');
 end
 
@@ -69,7 +69,7 @@ spin_system=basis(spin_system,bas);
 U=state(spin_system,{'E','E'},{1 2});
 
 % Summation into the unit state test
-if norm(S+T{1}+T{2}+T{3}+Q{1}+Q{2}+Q{3}+Q{4}+Q{5}-U,1)>1e-6
+if ~(norm(S+T{1}+T{2}+T{3}+Q{1}+Q{2}+Q{3}+Q{4}+Q{5}-U,1)<=1e-6)
     error('State construction test FAILED.');
 end
 

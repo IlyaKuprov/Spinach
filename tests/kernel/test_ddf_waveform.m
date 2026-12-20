@@ -102,5 +102,13 @@ expected=-1i*real(z'*z)*[1 0 -1 0];
 result=test_close(result,'raw refocused phase cycle',shots,repmat(expected,2,1),1e-10,0,...
                   'at zero gradient the four raw shots cancel in the DQ channel');
 
+% Acquire immediately after refocusing when both free delays vanish
+parameters.pulse_dur=1e-4;
+parameters.t1=parameters.grad_dur+parameters.pulse_dur;
+parameters.echo_times=2*(parameters.grad_dur+parameters.t1)+parameters.pulse_dur;
+shots=imaging(s,@crazed_echo,parameters);
+result=test_close(result,'minimum CRAZED delays',shots,expected,1e-10,0,...
+                  'the last pulse ends at the acquisition time');
+
 end
 

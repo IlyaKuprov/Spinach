@@ -629,7 +629,7 @@ The waveform regression switches this term on separately.
 
 Use `ddf_regularised` for the BlochDDFGalerkin centre-quadrature comparison, not the cell-integrated cavity. The `ddf_sphere_decay` example compares the second radial Neumann mode with the archived sphere traces.
 
-The Barros water example calls `imaging` with `@crazed_echo` for the four finite-pulse transients. For the water/acetone scan, `@maxcrazed` returns the two acquisition dimensions for one delay; the example scans delays, performs the Fourier transforms and compares the peaks to Table I.
+The Barros water example calls `imaging` with `@crazed_echo` for the four finite-pulse transients. For the earliest possible acquisition, set `parameters.echo_times=2*(parameters.grad_dur+parameters.t1)+parameters.pulse_dur` with `parameters.t1>=parameters.grad_dur+parameters.pulse_dur`. For the water/acetone scan, `@maxcrazed` returns the two acquisition dimensions for one delay; the example scans delays, performs the Fourier transforms and compares the peaks to Table I.
 
 ## Optimal control
 

@@ -40,9 +40,9 @@ shots=zeros(numel(parameters.echo_times),4);
 for n=1:numel(parameters.echo_times)
 
     % Include relaxation, diffusion, and feedback during both lobes and all pulses
-    tau=(parameters.echo_times(n)-2*delta-2*t1)/2;
-    parameters.duration=[pulse;delta;t1-delta-pulse;pulse;2*delta;...
-                         2*t1+tau-pulse/2;pulse;tau-pulse/2];
+    free_time=(parameters.echo_times(n)-(2*(delta+t1)+pulse))/2;
+    parameters.duration=[pulse;delta;t1-(delta+pulse);pulse;2*delta;...
+                         2*t1+free_time;pulse;free_time];
     parameters.steps=max(1,ceil(parameters.duration/parameters.max_step));
 
     % Advance the first pulse phase by a quarter turn per transient

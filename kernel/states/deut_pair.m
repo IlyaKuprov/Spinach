@@ -102,8 +102,10 @@ for n=1:numel(IST)
                 
             case {'zeeman-liouv','sphten-liouv'}
 
-                % Liouville space
-                rho=rho/norm(full(rho),2);
+                % Omit tensor products projected out of the basis
+                rho_norm=norm(full(rho),2);
+                if rho_norm==0, continue; end
+                rho=rho/rho_norm;
 
             otherwise
 

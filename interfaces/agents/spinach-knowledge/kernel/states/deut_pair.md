@@ -19,7 +19,7 @@ The source constructs these labelled population states:
 - T order is [T+,T0,T-]: T+ = (alpha x beta - beta x alpha)/sqrt(2); T0 = (alpha x gamma - gamma x alpha)/sqrt(2); T- = (beta x gamma - gamma x beta)/sqrt(2).
 - Q order is [Q++,Q+,Q0,Q-,Q--]: Q++ = alpha x alpha; Q+ = (alpha x beta + beta x alpha)/sqrt(2); Q0 = (alpha x gamma + 2 beta x beta + gamma x alpha)/sqrt(6); Q- = (beta x gamma + gamma x beta)/sqrt(2); Q-- = gamma x gamma.
 
-For 'zeeman-hilb', each generated state rho is normalised by its Frobenius norm. For 'zeeman-liouv' and 'sphten-liouv', the full state is normalised by its 2-norm. Other formalisms raise an unsupported-formalism error. The source cautions that the labelled states are not irreducible spherical tensors.
+For 'zeeman-hilb', each generated state rho is normalised by its Frobenius norm. For 'zeeman-liouv' and 'sphten-liouv', each nonzero product state is normalised by its 2-norm. Products absent from a restricted spherical tensor basis contribute zero, without rescaling the retained expansion. Other formalisms raise an unsupported-formalism error. The source cautions that the labelled states are not irreducible spherical tensors.
 
 ## Inputs
 

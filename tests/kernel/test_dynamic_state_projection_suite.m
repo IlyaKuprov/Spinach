@@ -74,6 +74,15 @@ Hz=operator(spin_d,'Lz',1)+2*operator(spin_d,'Lz',2);
 result=test_close(result,'inequivalent singlet stationarity',Hz*Sd-Sd*Hz,0*Sd,1e-12,1e-12,...
                   'local dephasing must also remove zero-quantum coherences between inequivalent spins');
 
+% All nine population projectors have zero total coherence order
+bas.formalism='sphten-liouv';
+bas.projections={0};
+spin_zq=test_spin_system(sys,inter,bas);
+[S,T,Q]=deut_pair(spin_zq,1,2);
+pops=[S T{:} Q{:}];
+result=test_close(result,'zero-quantum populations',pops'*pops,eye(9),1e-12,0,...
+                  'the zero-quantum basis must preserve all nine orthonormal population projectors');
+
 % Build a spherical-tensor system for captured stateinfo() output
 sys_s.magnet=0;
 sys_s.isotopes={'1H'};

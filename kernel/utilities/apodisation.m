@@ -182,18 +182,20 @@ for n=1:numel(rel_dims)
 
         case 'bad-z2'
 
-            % Well burn my papers and call me a teaching fellow: turns out we need this too, you sloppy muppets
-            x=linspace(0,1,npts); x=transpose(x(2:end));
-            x=sqrt(x*winfuns{n}{2}); wf=zeros(size(x));
+            % The normalised Fresnel integral is unity at zero argument
+            wf=ones(npts,1);
+            if winfuns{n}{2}~=0
 
-            % Symbolic toolbox is slow
-            parfor k=1:numel(x)
-                wf(k)=(fresnelc(x(k))+1i*fresnels(x(k)))/x(k);
+                % Scale the time axis by the Z2 shim strength
+                x=sqrt(linspace(0,1,npts)*winfuns{n}{2});
+
+                % Evaluate the Fresnel quotient away from the origin
+                parfor k=2:npts
+                    wf(k)=(fresnelc(x(k))+1i*fresnels(x(k)))/x(k);
+                end
+
             end
 
-            % Avoid the singularity
-            wf=[1; wf]; %#ok<AGROW>
-            
         otherwise
 
             % Complain and bomb out

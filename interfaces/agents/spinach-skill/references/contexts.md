@@ -501,7 +501,7 @@ the same dimension in sequence, so the first point is halved only once.
 | `'gauss',k` | exp(-k*x^2), x in [0,1] |
 | `'kaiser',k` | `kaiser(npts,k)`, sidelobe attenuation |
 | `'bad-z1',k` | misset Z1 shim (sinc); k=10 is a reasonable 1H 600 MHz guess |
-| `'bad-z2',k` | misset Z2 shim (Fresnel); k=40 is a reasonable guess |
+| `'bad-z2',k` | misset Z2 shim (Fresnel); k=40 is a reasonable guess; k=0 leaves only the optional first-point halving |
 
 The five parameterised windows must be given as `{'name',k}` with `k` a
 finite real scalar; the other six error if handed a parameter.

@@ -24,6 +24,8 @@ The source accepts 2, 4, or 8 inputs. Supply r and p for the waveform conversion
 
 The Cartesian components are x=r.*cos(p) and y=r.*sin(p); the quadrature order is cosine/X first and sine/Y second. First derivatives transform as Dx=Dr.*cos(p)-Dp.*sin(p)./r and Dy=Dr.*sin(p)+Dp.*cos(p)./r. The second-derivative outputs are ordered Dxx,Dxy,Dyx,Dyy, for X/X, X/Y, Y/X, and Y/Y respectively.
 
+In each Hessian block the first coordinate labels rows and the second labels columns. For example, `Drp(i,j)` couples amplitude at sample i to phase at sample j. For a smooth objective `Dxy=Dyx.'`, but the two blocks need not be equal.
+
 ## Validation and scope
 
 The implementation checks input types and compatible vector or matrix dimensions. The derivative formulas contain divisions by r and r.^2; the source does not add a zero-amplitude special case. The function has no time-grid, timing, phase-cycle, plotting, or file-export argument: it is a coordinate/derivative conversion utility.

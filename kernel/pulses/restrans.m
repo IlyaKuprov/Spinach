@@ -59,7 +59,7 @@ function [X,Y,dt]=restrans(X_user,Y_user,dt_user,omega,Q,model,up_factor)
 % Check consistency
 grumble(X_user,Y_user,dt_user,omega,Q,model,up_factor)
 
-% 16 x Nyquist oversampling
+% Target 16 x Nyquist oversampling
 dt=pi/(16*omega);
 
 % Signal model
@@ -133,7 +133,8 @@ Y=2*lowpass(out_signal.*cos(omega*circuit_time_grid),...
 
 % Downsample the rotating frame waveform
 down_factor=numel(X)/(up_factor*numel(X_user));
-down_factor=floor(down_factor); dt=dt*down_factor;
+down_factor=floor(down_factor);
+dt=down_factor*circuit_time_grid(2);
 X=X(1:down_factor:end); Y=Y(1:down_factor:end);
 circuit_time_grid=circuit_time_grid(1:down_factor:end);
 

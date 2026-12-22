@@ -636,6 +636,8 @@ The Barros water example calls `imaging` with `@crazed_echo` for the four finite
 For phase-insensitive gate control, supply a nonempty cell vector of Hilbert-sized unitary matrices in `control.gate_targets` instead of state pairs. Use `rho_drift` for one target per drift or `rho_ens` for one per ensemble member. Rectangle slices and LBFGS or RBFGS are required. The terminal fidelity is the squared normalised trace overlap; `control.fidelity` need not be supplied. Phase and Cartesian wrappers return values and gradients, not gate Hessians.
 See `SORDOR/sordor_phase.m` for a phase-only example with an offset-specific target gate.
 
+For the 87Rb probe fit in `kernel_from_87rb`, use 50 samples per XiX half-block at 100 ns spacing. Count edges in samples: delaying the reference by even one sample at each reversal changes the causal FIR fit. The saved `kernel_87rb.mat` contains 40 complex taps with unit DC gain and the sampling interval in seconds.
+
 Use `rotor_rf` for sampled complex RF gains, with `dist_drift` to link each map to its physical drift.
 For heteronuclear rotor drifts, give `mas_drifts` ordered numerical frames. On a
 uniform grid the drift stack alone suffices; on a non-uniform grid request the

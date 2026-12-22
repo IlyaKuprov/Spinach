@@ -9,7 +9,7 @@
 %
 % The test checks active ZYZ Euler rotations, Euler/DCM inversion, rotation
 % composition, angle-axis normalisation, quaternion round-trips, Wigner
-% identity rotation, and minimum-angle vector alignment.
+% identity and near-pole rotations, and minimum-angle vector alignment.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -115,6 +115,13 @@ result=test_close(result,'dcm2wigner identity',D,eye(5),1e-15,1e-15,...
                   'the identity rotation leaves every second-rank tensor component unchanged');
 result=test_close(result,'dcm2wigner unitarity',D'*D,eye(5),1e-15,1e-15,...
                   'Wigner rotation matrices are unitary representations of rotations');
+
+% Check first-order tensor mixing on approach to both Euler poles
+for bet=[4e-7 pi-4e-7]
+    D=dcm2wigner(euler2dcm(0.2,bet,0.3));
+    result=test_close(result,'dcm2wigner near pole',D,wigner(2,0.2,bet,0.3),1e-14,1e-14,...
+                      'small tilts must preserve the sign and phase of rank-two mixing');
+end
 
 % Align two non-zero vectors and check the proper rotation properties
 v_from=[2;0;0];

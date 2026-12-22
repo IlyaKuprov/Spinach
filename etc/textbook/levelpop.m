@@ -55,8 +55,25 @@ E=h_bar*diag(H)/(k_bol*temperature);
 % Preconditioned exp
 P=exp(-E+min(E));
 
-% Normalise and diff
-P=P/sum(P); dP=-diff(P);
+% Normalise the populations
+P=P/sum(P);
+
+% Use the common Zeeman gap to avoid subtracting nearly equal populations
+if nargout>2
+
+    % Signed separation of adjacent levels in units of kT
+    gap=h_bar*(mg_ratio*field)/(k_bol*temperature);
+
+    % Scale the larger population so the exponential cannot overflow
+    if multipl==1
+        dP=diff(P);
+    elseif gap>=0
+        dP=-expm1(-gap)*P(1:end-1);
+    else
+        dP=expm1(gap)*P(2:end);
+    end
+
+end
 
 end
 

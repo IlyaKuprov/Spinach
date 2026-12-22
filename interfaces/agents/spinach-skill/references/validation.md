@@ -61,6 +61,7 @@ requested accuracy, numerical precision, or experimental resolution.
 | Dissipative propagation | Expected decay and stationary state; do not demand norm conservation |
 | Coupled-spin spectrum | Zero-coupling limit or a small full-basis calculation |
 | Restricted basis | Increase correlation order/connectivity range and compare the requested observable |
+| Polar grid Laplacian | Check inverse-square weight ratios for shared and boundary edges of `grid_polar`; a constant nullspace alone cannot detect duplicate edge weights |
 | Powder or rotor calculation | Independently refine orientation grid, rotor ranks, and time discretisation as applicable |
 | Spectral processing | Check frequency sign, carrier, sweep, FFT dimension, and the acquisition observable |
 | Optimal control | Independently propagate the final waveform over the stated ensemble; objective improvement alone is insufficient |

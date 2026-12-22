@@ -18,6 +18,8 @@ The bath density is the retained product state in physical-ID order. Generalised
 
 The named preparation `transverse` is available for exactly one observed spin one-half and constructs `(identity+2*Lx)/2`. It does not require a transition when detection is supplied separately, and is rejected for multiple observed spins or higher spin. Explicit state descriptors, transition preparation, and expert densities are also supported.
 
+In projected mode the native transition detector is the bath identity times the receiver phase factor. For a supplied detector D and transition operator B, the coefficient is the Hilbert–Schmidt overlap of B with D divided by the squared Frobenius norm of B. This accounts for transition states normalised only to working precision. The residual must still vanish to working precision.
+
 The default transition reference is evaluated in the bilinear order `exp(-1i*receiver_phase)*(alpha'*rho_observed*beta)`. This preserves the numerical convention of the selected-transition signal. Explicit coils or detection descriptors instead use `trace(coil'*rho_observed)`. The two forms represent the same detection convention but need not have identical floating-point rounding.
 
 Receiver cells may be row or column vectors. Linear cell order defines output-channel order; references and normalisation divisors are always rows. Each normalisation decision uses only that detector's own scale.

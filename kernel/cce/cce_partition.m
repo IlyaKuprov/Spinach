@@ -453,11 +453,9 @@ function [objective,errors,used,valid]=patches(candidate,spin_configs,used)
 
             else
 
-                % Reduce the restricted cluster family
-                request=evaluation;
-                request.cce.groups=local.cce.groups;
-                request.cce.bath_spins=sites;
-                reduced=cce_reduce(spin_system,{[baseline records]},family,request);
+                % Score unresolved trials as infinite errors before production
+                local.cce.zero_policy='mask';
+                reduced=cce_reduce(spin_system,{[baseline records]},family,local);
 
             end
 

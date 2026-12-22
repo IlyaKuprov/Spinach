@@ -130,21 +130,25 @@ switch type
         
     case 'SNS'   % Spillout norm square
         
-        % Build ceiling hole inventory
-        ch_map=(wf>cb); ch_actual=wf.*ch_map; ch_wanted=cb.*ch_map;
-        
-        % Build floor hole inventory
-        fh_map=(wf<fb); fh_actual=wf.*fh_map; fh_wanted=fb.*fh_map;
-        
+        % Exclude inactive bounds before squaring the deviations
+        spill_hi=wf-cb;
+        spill_lo=wf-fb;
+        spill_hi(wf<=cb)=0;
+        spill_lo(wf>=fb)=0;
+
+        % Retain strict edge tests for the curvature
+        if nargout>2
+            ch_map=(wf>cb);
+            fh_map=(wf<fb);
+        end
+
         % Compute the penalty
-        pen_term=pen_term+sum(sum((ch_actual-ch_wanted).^2))+...
-                          sum(sum((fh_actual-fh_wanted).^2));
+        pen_term=sum(sum(spill_hi.^2))+sum(sum(spill_lo.^2));
         pen_term=pen_term/size(wf,2);
-        
+
         % Compute the gradient
         if nargout>1
-            pen_grad=2*(ch_actual-ch_wanted)+...
-                     2*(fh_actual-fh_wanted);
+            pen_grad=2*spill_hi+2*spill_lo;
             pen_grad=pen_grad/size(wf,2);
         end
 
@@ -166,21 +170,24 @@ switch type
             [amp(n,:),phi(n,:)]=cartesian2polar(wf(2*n-1,:),wf(2*n,:));
         end
         
-        % Build the amplitude hole inventory
-        ch_map=(amp>cb); ch_actual=amp.*ch_map; ch_wanted=cb.*ch_map;
+        % Keep only the amplitude excess above the ceiling
+        inactive=(amp<=cb);
+        spill_hi=amp-cb;
+        spill_hi(inactive)=0;
         
         % Keep inactive amplitudes away from the polar singularity
-        amp_safe=amp; amp_safe(~ch_map)=1;
+        amp_safe=amp;
+        amp_safe(inactive)=1;
         
         % Compute the penalty
-        pen_term=sum(sum((ch_actual-ch_wanted).^2));
+        pen_term=sum(sum(spill_hi.^2));
         pen_term=pen_term/size(wf,2);
 
         % Compute the gradient
         if nargout>1
 
             % Differentiate with respect to amplitude and phase
-            pen_dr=2*(ch_actual-ch_wanted);
+            pen_dr=2*spill_hi;
             pen_dr=pen_dr/size(wf,2);
             pen_dp=zeros(size(amp));
 
@@ -203,7 +210,7 @@ switch type
             for n=1:size(wf,1)/2
 
                 % Transform the radial curvature to Cartesian coordinates
-                pen_drr=diag(2*ch_map(n,:)/size(wf,2));
+                pen_drr=diag(2*(amp(n,:)>cb)/size(wf,2));
                 [~,~,~,~,Dxx,Dxy,Dyx,Dyy]=...
                     polar2cartesian(amp_safe(n,:),phi(n,:),pen_dr(n,:),pen_dp(n,:),...
                                     pen_drr,pen_drp,pen_dpr,pen_dpp);

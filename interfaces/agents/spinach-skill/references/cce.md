@@ -101,6 +101,8 @@ Use parameters.cce.partition for bounded adaptive partitions, with separate nati
 
 Default projected free evolution uses the two conditional bath eigensystems, preserves the branch-product order and treats zero elapsed time exactly. Its residual-derived propagation bounds use the bath dimension. Default generalised Hahn detection evaluates `alpha'*rho_observed*beta`; the preparation reference uses that same bilinear ordering and the declared receiver phase. Explicit coils and detection descriptors retain their Hilbert–Schmidt traces and operator norms. Do not replace one arithmetic ordering with an algebraically equivalent one when bitwise regression identity is required.
 
+For projected master-equation free evolution, rescaling the receiver does not change the normalised signal or its floating-point estimate. The raw estimate scales with the magnitude of the detected initial coherence, so do not apply the receiver gain again.
+
 Nonprojected free evolution takes the partial trace before applying observed-spin detectors. Liouville signal, observable, and density outputs retain the same propagation action and arithmetic-error estimate, with detector and normalisation scaling where appropriate. Set `spin_system.bas.formalism='zeeman-liouv'` on the system passed to `clexpn` when testing a zero-rate master-equation limit: an empty jump list alone does not select that representation.
 
 Projected second-order graph controls are forwarded from `parameters.cce.second_order`; an observed-mediated pair is retained unless `parameters.cce.mediated=false`. Sampling and projected-pair regression tests use native numeric answers and separate diagnostics, with unchanged registered IDs.

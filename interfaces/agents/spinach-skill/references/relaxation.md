@@ -27,6 +27,9 @@ Use the `step`/`iserstep` generator-handle route, or a custom sequence that
 evaluates the handle at the required stage time and state; passing such a
 network to a standard linear sequence is not supported. For example, a
 chemistry-only step uses `{ @(t,eta)1i*K(t,eta), t, 'RKMK4' }`.
+For smooth nonlinear kinetics, let RKMK4 evaluate the two midpoint states
+separately. Reusing a rate matrix just because the stage times coincide
+can destroy fourth-order convergence.
 The Euler angles are optional and used only
 by theories supporting relaxation anisotropy: `powder` recomputes `R` at
 every grid orientation and `crystal` passes `parameters.orientation`, but

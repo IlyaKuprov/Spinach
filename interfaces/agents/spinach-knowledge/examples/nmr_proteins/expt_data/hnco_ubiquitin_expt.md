@@ -8,7 +8,7 @@ Processes and plots a three-dimensional experimental HNCO spectrum of human ubiq
 
 ## Data processing
 
-The code truncates the first FID dimension to 64 points and applies cosine apodisation in all three dimensions. It Fourier-transforms F3 to 256 points and applies a phase factor of `exp(-1i*0.75)`. For F2 it recombines alternating real components as `real(odd) + 1i*real(even)` before a 256-point transform; F1 uses `real(odd) - 1i*real(even)` before its 256-point transform. It permutes dimensions to `[3 2 1]`, shifts each dimension, subtracts `spectrum(end,end,end)` as a baseline, and zeros indices 1 through 40 in the third array dimension. The result is plotted as its real part; no output spectrum file is written.
+The code truncates the first FID dimension to 64 points and applies cosine apodisation to all three time axes. Each indirect axis stores 40 increments as 80 alternating records. Separating the two component indices from the time indices gives both partners the same weight, including first-point halving. The original record order is restored before Fourier transformation. It Fourier-transforms F3 to 256 points and applies a phase factor of `exp(-1i*0.75)`. For F2 it recombines alternating real components as `real(odd) + 1i*real(even)` before a 256-point transform; F1 uses `real(odd) - 1i*real(even)` before its 256-point transform. It permutes dimensions to `[3 2 1]`, shifts each dimension, subtracts `spectrum(end,end,end)` as a baseline, and zeros indices 1 through 40 in the third array dimension. The result is plotted as its real part; no output spectrum file is written.
 
 ## Axes and display
 

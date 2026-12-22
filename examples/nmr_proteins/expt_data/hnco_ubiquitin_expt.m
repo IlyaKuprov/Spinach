@@ -9,8 +9,11 @@ function hnco_ubiquitin_expt()
 load('hnco_ubiquitin_expt.mat','fid'); 
 fid=fid(1:64,:,:); 
 
-% Apodisation
-fid=apodisation([],fid,{{'cos'},{'cos'},{'cos'}});
+% Window evolution times, leaving each quadrature pair intact
+dims=size(fid);
+fid=reshape(fid,dims(1),2,dims(2)/2,2,dims(3)/2);
+fid=apodisation([],fid,{{'cos'},{},{'cos'},{},{'cos'}});
+fid=reshape(fid,dims);
 
 % F3 processing
 fid=fft(fid,256,1); fid=fid*exp(-1i*0.75);

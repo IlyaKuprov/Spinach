@@ -66,6 +66,11 @@ result=test_close(result,'penalty SNS gradient',grad_sns,grad_sns_ref,1e-14,1e-1
 result=test_close(result,'penalty SNS Hessian',hess_sns,hess_sns_ref,1e-14,1e-14,...
                   'SNS penalty Hessian is diagonal on points outside the bounds');
 
+% Contrast coincident bounds with ordinary spillout edges
+[~,~,hess_sns]=penalty([0 1 -1 2],'SNS',[0 -1 -1 0],[0 1 1 0]);
+result=test_close(result,'SNS coincident bounds',hess_sns,diag([0.5 0 0 0.5]),0,0,...
+                  'a zero-width interval retains quadratic curvature at its minimum');
+
 % Check the derivative norm-square gradient by finite differences
 [pen_dns,grad_dns,hess_dns]=penalty(waveform,'DNS',-10,10);
 grad_dns_ref=local_finite_grad(@(x)local_penalty_term(x,size(waveform),'DNS',-10,10),...
@@ -112,6 +117,11 @@ result=test_close(result,'penalty SNSA gradient',grad_snsa,grad_snsa_ref,1e-14,1
                   'SNSA penalty gradient must match the Cartesian radial projection');
 result=test_close(result,'penalty SNSA Hessian finite diff',hess_snsa,hess_snsa_ref,1e-6,1e-6,...
                   'SNSA penalty Hessian must match centred finite differences of its gradient');
+
+% Check the norm-square limit at zero and non-zero amplitude
+[~,~,hess_snsa]=penalty([0 3;0 4],'SNSA',-1,0);
+result=test_close(result,'SNSA zero ceiling',hess_snsa,eye(4),0,0,...
+                  'a zero ceiling gives norm-square curvature in both quadratures');
 
 % Check trapezium derivative matrices against centred finite differences
 S=pauli(2);

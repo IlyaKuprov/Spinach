@@ -85,6 +85,13 @@ result=test_close(result,'oscillator coordinate operator',diag(X_oscl),xgrid,1e-
 result=test_close(result,'oscillator hermiticity',H_oscl-H_oscl',zeros(11),1e-15,1e-15,...
                   'the finite-difference oscillator Hamiltonian must be Hermitian');
 
+% Check the five-point kinetic energy of a Dirichlet sine mode
+mode=sinpi((0:10)'/10);
+kinetic=(H_oscl-2*X_oscl^2)*mode;
+q=sinpi(1/20)^2;
+result=test_close(result,'oscillator walls',kinetic,q*(1+q/3)*mode,1e-14,1e-14,...
+                  'the kinetic stencil must preserve the sine mode up to both walls');
+
 % Check one-dimensional hydrodynamic derivative construction
 hydro_spin_system.sys.enable={'polyadic'};
 hydro_params.dims=10;

@@ -82,17 +82,15 @@ for n=1:(size(w,1)/2)
         % Get Cartesian components
         x=w(2*n-1,k); y=w(2*n,k);
 
-        % Get radial amplitude
-        amp=sqrt(x^2+y^2);
-
-        % Compute radial scale and curvature
-        if amp==0
-            scale=1; curv=0;
+        % Raise only the smaller-to-larger amplitude ratio to the power s
+        amp=hypot(x,y);
+        if amp<=sat_lvls(n)
+            power_ratio=(amp/sat_lvls(n))^s(n);
+            scale=(1+power_ratio)^(-1/s(n));
         else
-            amp_pwr=(amp/sat_lvls(n))^s(n);
-            scale=(1+amp_pwr)^(-1/s(n));
-            curv=-(amp^(s(n)-2))/(sat_lvls(n)^s(n))*...
-                 (1+amp_pwr)^(-1/s(n)-1);
+            ratio=sat_lvls(n)/amp;
+            power_ratio=ratio^s(n);
+            scale=ratio*(1+power_ratio)^(-1/s(n));
         end
 
         % Apply radial compression
@@ -102,11 +100,30 @@ for n=1:(size(w,1)/2)
         % Fill the Cartesian Jacobian block
         if nargout>1
 
-            % Differentiate the two quadratures at this sample
+            % Resolve radial and tangential gains in the Cartesian frame
+            if amp==0
+
+                % The origin has unit gain in every direction
+                jac_vals=[1; 0; 0; 1];
+
+            else
+
+                % Differentiate the compressed radius on either side of the knee
+                radial=scale/(1+power_ratio);
+                if amp>sat_lvls(n), radial=radial*power_ratio; end
+
+                % Rotate the diagonal gain matrix
+                ux=x/amp;
+                uy=y/amp;
+                cross_gain=(radial-scale)*ux*uy;
+                jac_vals=[radial*ux^2+scale*uy^2; cross_gain; ...
+                          cross_gain; radial*uy^2+scale*ux^2];
+
+            end
+
+            % Locate the sample in the vectorised waveform
             idx_x=2*n-1+size(w,1)*(k-1);
             idx_y=2*n+size(w,1)*(k-1);
-            jac_vals=[scale+curv*x^2; curv*x*y; ...
-                      curv*x*y; scale+curv*y^2];
 
             % Keep the sparse Jacobian triplets in host memory
             if isa(jac_vals,'gpuArray')

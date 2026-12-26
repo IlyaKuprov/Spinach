@@ -313,7 +313,7 @@ Choose a nearby example from the same scientific family as the starting point, t
 
 - **Review for subtraction before delivery.** Apply the minimalism rules above while keeping the scientific calculation locally understandable; compactness is not code golf. Compare against the original to preserve scientific content and established behaviour. Run MATLAB `checkcode` and the applicable validation on every changed MATLAB file. Also run `exorcise('offline',file_name)` on each changed MATLAB file outside `examples/` and `tests/`. Both trees are out of scope for `exorcise`, including single-file checks; the house style still applies to both. Style compliance does not prove numerical correctness.
 
-- **Run the tests that matter.** Run the registered tests that exercise the code you changed, with `run_tests('pattern',...)`, and report which ran and how many passed. Add a regression test when you fix a bug or add functionality that no registered test reaches. Run the full suite only when the user asks.
+- **Run the tests that matter.** Run the registered tests that exercise the code you changed, with `run_tests('pattern',...)`, and report which ran and how many passed. Add a regression test when you fix a bug or add functionality that no registered test reaches. Do not write tests for example files under `examples/`. Run the full suite only when the user asks.
 
 - **Final review question:** Can a Spinach scientist see the model, the algorithm, and the numerical costs directly, without mentally dismantling software scaffolding? If not, simplify the design before polishing its formatting.
 

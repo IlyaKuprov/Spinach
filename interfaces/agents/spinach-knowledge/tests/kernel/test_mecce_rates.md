@@ -13,6 +13,7 @@ Checks the following named assertions in the source:
 - `C7 numerical check`.
 - `C7 contract check`.
 - `Zero-rate limit`.
+- Projected receiver estimates: half gain leaves the normalised estimate unchanged and gives a raw estimate of one quarter for initial coherence 1/2.
 - `Evolving exterior refusal`.
 
 The test uses `new_test_result`, `test_true` and/or `test_close`; numerical tolerances and independent reference calculations are defined in the linked source.

@@ -64,7 +64,9 @@
 % Note: Master-equation generators retain dense arithmetic. GKSL relaxation
 %       uses stock exponential action with the estimate
 %       64*eps*n*(1+norm(L,1)*time), scaled by the detector and reference.
-%       Finite Liouville drives sum this over nonzero intervals.
+%       Projected master evolution uses unit scale for normalised signals
+%       and the initial signal magnitude for raw signals. Finite Liouville
+%       drives sum the estimate over nonzero intervals.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -300,10 +302,9 @@ if liouville||driven_liouville
     scale=ones(1,size(answer,2));
     if projected_me
 
-        % Use the projected bath receiver norm
-        scale=norm(reshape(full(coil),spin_system.cce.bath_dimension,[]),2);
+        % The projected reference already includes the receiver gain
         if ~meta.normalized
-            scale=scale*abs(meta.initial_signal);
+            scale=abs(meta.initial_signal);
         end
 
     elseif ~density

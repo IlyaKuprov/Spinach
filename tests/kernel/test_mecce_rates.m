@@ -140,6 +140,25 @@ p.bath_jumps=struct('support',2,'operator',[0 1;0 0],'rate',1);
 p.cce.order=1;
 model_p=cce_options(bath_system,p,@cce_compile,'labframe');
 model=cce_compile(bath_system,model_p,'labframe');
+
+% Compare receiver scales on the same dissipative bath
+local=cce_subsystem(model,model_p,2,struct(),[]);
+[H,R,K,local]=cce_generators(local,model_p,[]);
+q=model_p;
+q.normalized=true;
+[~,unit]=free_evolution(local,q,H,R,K);
+q.coil=[0 0.5;0 0];
+[~,normalised]=free_evolution(local,q,H,R,K);
+q.normalized=false;
+[~,raw]=free_evolution(local,q,H,R,K);
+result=test_close(result,'Projected normalised receiver estimate',...
+                  normalised.abs_error_bound,unit.abs_error_bound,0,0,...
+                  'Normalisation cancels the receiver gain.');
+result=test_close(result,'Projected raw receiver estimate',...
+                  raw.abs_error_bound,unit.abs_error_bound/4,0,0,...
+                  'Half gain and half coherence give a quarter of the unit signal.');
+
+% Freeze the exterior for the rejection check
 model_p.cce.meanfield='static';
 refused=false;
 try

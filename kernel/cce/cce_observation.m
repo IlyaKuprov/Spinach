@@ -97,6 +97,7 @@ if ~isnumeric(observed)||~isequal(size(observed),[dc dc])||any(~isfinite(observe
 end
 
 % Compile non-Hermitian coils with the same Hilbert-Schmidt convention
+transition_detector=false;
 if isfield(parameters,'coil')
     detectors=parameters.coil;
 elseif isfield(parameters,'detection')&&isstruct(parameters.detection)
@@ -104,6 +105,7 @@ elseif isfield(parameters,'detection')&&isstruct(parameters.detection)
     detectors=cce_operator(local,spec.operators,spec.spins);
 else
     detectors=spin_system.cce.transition.alpha*spin_system.cce.transition.beta';
+    transition_detector=true;
 end
 if ~iscell(detectors)
     detectors={detectors};
@@ -131,12 +133,24 @@ if projected
     % Resolve the detector on the selected transition
     alpha=spin_system.cce.transition.alpha;
     beta=spin_system.cce.transition.beta;
-    basis_detector=alpha*beta';
-    coefficient=trace(basis_detector'*detectors{1});
-    if norm(detectors{1}-coefficient*basis_detector,'fro')>...
-       dc*eps*norm(detectors{1},'fro')
-        error('cce_observation:projected','The detector must select the propagated transition block.');
+    if ~transition_detector
+
+        % Project supplied detectors without assuming exact unit norms
+        basis_detector=alpha*beta';
+        coefficient=(basis_detector(:)'*detectors{1}(:))/(basis_detector(:)'*basis_detector(:));
+        if norm(detectors{1}-coefficient*basis_detector,'fro')>...
+           dc*eps*norm(detectors{1},'fro')
+            error('cce_observation:projected','The detector must select the propagated transition block.');
+        end
+
+    else
+
+        % Transition detection already selects this block
+        coefficient=exp(1i*phase);
+
     end
+
+    % Vectorise the prepared coherence and its trace detector
     rho0=(alpha'*observed*beta)*bath;
     rho0=rho0(:);
     coil=coefficient*eye(db);

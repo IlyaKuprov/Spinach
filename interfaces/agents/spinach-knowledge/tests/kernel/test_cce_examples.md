@@ -8,7 +8,6 @@ Check compact CCE application models against independent small-system references
 
 ## Behaviour
 
-- Discovers public MATLAB functions in `examples/cce` and checks that each takes no arguments and returns no results. Private helpers are excluded and the figure calculations are not run.
 - Executes CCE, gCCE, ME-CCE, and partitioned-CCE regression fixtures without plotting or needing the public examples on the MATLAB path.
 - Checks finite numerical results and validity against independently evaluated references.
 - Uses observed-spin density matrices and selected-transition signals with the same contracts as the CCE kernel.

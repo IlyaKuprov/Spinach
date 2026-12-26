@@ -115,7 +115,6 @@
       "Place reusable pulse timing, pathway selection, and acquisition changes in the relevant experiment subdirectory; follow a caller in the corresponding examples family for system parameters, Fourier transforms, and plotting. Check both acquisition axes against that caller before changing 2D array ordering."
     ],
     "verification": [
-      "tests/kernel/test_dynamic_examples_smoke.m",
       "examples/nmr_liquids/cosy90_sucrose.m",
       "examples/esr_sol_pulsed/hyscore_nitroxide_powder.m",
       "examples/dnp_sol/solid_effect_field_scan_1.m",

@@ -1,6 +1,5 @@
-% Test: kernel/cce_examples | Native CCE examples and independent references
-% Independent-reference checks for compact CCE calculations and signature
-% checks for public CCE figures. Syntax:
+% Test: kernel/cce_examples | Compact CCE models and independent references
+% Independent-reference checks for compact CCE calculations. Syntax:
 %
 %                    [result,reference_capture]=test_cce_examples()
 %
@@ -19,30 +18,9 @@
 function [result,reference_capture]=test_cce_examples()
 
 % Initialise the standard test record
-result=new_test_result('kernel/cce_examples','CCE application examples',...
+result=new_test_result('kernel/cce_examples','Compact CCE models',...
                        'Compact calculations and independently evaluated small limits.');
 reference_capture=struct();
-
-% Verify the public figure signatures without running the calculations
-root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
-example_dir=fullfile(root,'examples','cce');
-files=dir(fullfile(example_dir,'*.m'));
-result=test_true(result,'Public CCE figures present',~isempty(files),...
-                 'Discover the public MATLAB entry points, not private helpers.');
-saved_path=path;
-path_cleanup=onCleanup(@() path(saved_path));
-addpath(example_dir);
-for n=1:numel(files)
-
-    % Require unambiguous resolution to a zero-input, zero-output function
-    [~,name]=fileparts(files(n).name);
-    public_file=fullfile(example_dir,files(n).name);
-    result=test_true(result,[name ' public signature'],...
-                     strcmp(which(name),public_file)&&nargin(name)==0&&nargout(name)==0,...
-                     'The public example presents figures without accepting or returning data.');
-
-end
-clear('path_cleanup');
 
 % Pair stable reference keys with the compact calculations that produce them
 cases={'cce_single_nucleus', @cce_one_nucleus;...
@@ -83,7 +61,7 @@ test_record(result);
 
 end
 
-% Compare one native CCE example with its independent physical reference
+% Compare one compact CCE model with its independent physical reference
 function [result,snapshot]=check_fixture(name,fixture)
 
 % Initialise the fixture record

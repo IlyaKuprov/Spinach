@@ -74,6 +74,12 @@ result=test_close(result,'grid_polar Laplacian size',size(L_pol),[npnts npnts],0
 result=test_close(result,'grid_polar constant nullspace',L_pol*ones(npnts,1),zeros(npnts,1),1e-12,1e-12,...
                   'the discrete Laplacian of a constant function should vanish');
 
+% Compare the five unit spokes with a pentagon side
+[~,~,L_pent]=grid_polar(2,1);
+result=test_close(result,'grid_polar edge weights',full(L_pent(1,2:6))/L_pent(2,3),...
+                  4*sin(pi/5)^2*ones(1,5),1e-14,1e-14,...
+                  'each spoke must carry one inverse-square weight despite belonging to two triangles');
+
 % Check Fibonacci grid unit vectors and normalised Voronoi weights
 [alps,bets,gams,whts]=grid_fibon('fib',3);
 xyz=[sin(bets).*cos(gams) sin(bets).*sin(gams) cos(bets)];

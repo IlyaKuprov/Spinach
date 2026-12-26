@@ -602,6 +602,18 @@ at all; use it to verify a spatial discretisation before adding magnetisation.
 finite-element mesh, coupling flow, diffusion, reaction and NMR. Ultrafast
 experiments are `nmr_spen/ufcosy_2spin.m` and `ufdosy_1spin.m`.
 
+For complex samples rather than a reconstructed image, use
+`parameters.seq=pulseq_read(filename)` on a Pulseq 1.4.1 text file.
+Keep the grid and phantoms, use explicit Liouville matrices, set
+`parameters.spins={'1H'}` and `parameters.offset=0`, and use an
+`L-` coil instead of the `L+` coil above to detect M+. Supply a positive
+`parameters.max_step` in seconds and call
+`out=imaging(spin_system,@pulseq_acquire,parameters)`. Compare `out.fid`
+at fixed dwell centres (`out.t`, seconds) while decreasing the ramp step.
+The reader stores half-nanosecond ticks. It accepts resonant default-raster
+or two-point constant RF, trapezoids, delays and a resonant ADC, not
+arbitrary gradients, frequency offsets or extensions.
+
 For an analytic check on a stationary 1D sample,
 `examples/imaging/field_profile_echo.m` separates the uniform offset phase from
 the gradient echo and compares the latter with the discrete voxel sum rather

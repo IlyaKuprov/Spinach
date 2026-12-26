@@ -82,6 +82,13 @@ result=local_check_jacobian(result,'spf Jacobian',...
                             @(x)spf(reshape(x,size(waveform)),pole),...
                             waveform,J_spf,1e-9);
 
+% A zero pole must pass every sample without mixing time slices
+[wave_spf,J_spf]=spf(waveform,0);
+result=test_close(result,'spf zero pole',wave_spf,waveform,0,0,...
+                  'a zero pole must leave the waveform unchanged');
+result=test_close(result,'spf zero pole Jacobian',J_spf,speye(numel(waveform)),0,0,...
+                  'a zero pole must give the identity Jacobian');
+
 % Check the single-zero filter recurrence and Jacobian
 zero=0.20+0.10i;
 [wave_szf,J_szf]=szf(waveform,zero);

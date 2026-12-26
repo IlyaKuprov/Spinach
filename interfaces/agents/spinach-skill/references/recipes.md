@@ -657,6 +657,8 @@ For root-sigmoidal amplifier compression, use `@(w)amp_root(w,sat_lvls,s)` with 
 
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 
+For single-pole filtering with `@(w)spf(w,p)`, supply one stable pole per X,Y pair. A zero pole passes that pair unchanged, so it can leave one channel unfiltered while the others ring down.
+
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,
 normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise

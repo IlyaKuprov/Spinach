@@ -78,13 +78,13 @@ for n=1:nchannels
     % Build complex input signal
     x=inp(2*n-1,:)+1i*inp(2*n,:);
 
-    % Build the filter matrix
-    [I,J]=ndgrid(1:ncols,1:ncols);             % Index arrays
-    A=(J==1).*p(n).^(I-1);                     % First element unchanged
-    B=((J>=2)&(I>=J)).*(1-p(n)).*p(n).^(I-J);  % The rest is filtered
+    % The first sample sets the initial condition
+    lags=0:ncols-1;
+    A=toeplitz(p(n).^lags,double(lags==0));
+    A(:,2:end)=(1-p(n))*A(:,2:end);
 
     % Apply the filter
-    y=(A+B)*transpose(x);
+    y=A*transpose(x);
 
     % Assign back to w_dist
     w_dist(2*n-1,:)=real(y);

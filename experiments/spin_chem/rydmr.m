@@ -55,9 +55,15 @@ if ismember('gpu',spin_system.sys.enable)
     L=gpuArray(L); S=gpuArray(S);
 end
 
+% Require convergence before projecting the resolvent solution
+[x,flag,relres]=bicg(L,S,parameters.tol,numel(S));
+if flag~=0
+    error('Spinach:rydmr:solverFailure',...
+          'BiCG failed (flag %d, relative residual %g).',flag,relres);
+end
+
 % Compute singlet yield
-A=reaction.rate*...
-  imag(S'*bicg(L,S,parameters.tol,numel(S)));
+A=reaction.rate*imag(S'*x);
 
 % Gather from GPU if needed
 if ismember('gpu',spin_system.sys.enable)

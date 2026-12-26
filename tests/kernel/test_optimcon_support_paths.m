@@ -49,6 +49,18 @@ result=test_close(result,'penalty NS gradient',grad_ns,grad_ns_ref,1e-14,1e-14,.
 result=test_close(result,'penalty NS Hessian',hess_ns,hess_ns_ref,1e-14,1e-14,...
                   'NS penalty Hessian is a scaled identity matrix');
 
+% Leave opposite sides open at successive time points
+[pen_sns,grad_sns,hess_sns]=penalty([2 -3],'SNS',[-Inf -1],[1 Inf]);
+result=test_true(result,'SNS open bounds',pen_sns==2.5&&isequal(grad_sns,[1 -2])&&...
+                 isequal(hess_sns,eye(2)),...
+                 'Only the finite ceiling and floor contribute to the spillout');
+
+% Leave the amplitude unconstrained
+[pen_snsa,grad_snsa,hess_snsa]=penalty([3;4],'SNSA',0,Inf);
+result=test_true(result,'SNSA open ceiling',pen_snsa==0&&all(grad_snsa==0,'all')&&...
+                 all(hess_snsa==0,'all'),...
+                 'An infinite amplitude ceiling gives zero penalty and derivatives');
+
 % Check the spillout penalty against explicit clipping residuals
 [pen_sns,grad_sns,hess_sns]=penalty(waveform,'SNS',-1,1);
 spill_hi=max(waveform-1,0);

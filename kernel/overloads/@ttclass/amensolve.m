@@ -539,6 +539,7 @@ interface=interface.';
 % Extract the interface norm when requested
 if (nargout>1)
     nrm=norm(interface,'fro');
+    if nrm==0, error('AMEn breakdown: zero operator interface.'); end
     interface=interface/nrm;
 end
 
@@ -565,6 +566,7 @@ interface=interface*wc'; % size rx1, rw1
 % Extract the interface norm when requested
 if (nargout>1)
     nrm=norm(interface,'fro');
+    if nrm==0, error('AMEn breakdown: zero right-hand side interface.'); end
     interface=interface/nrm;
 end
 end

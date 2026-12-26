@@ -218,6 +218,32 @@ opts=struct('nswp',2,'verb',0,'enrichment_rank',0,'max_full_size',10);
 solution=amensolve(lhs,rhs,1e-12,opts,init);
 result=test_close(result,'ttclass amensolve scalar system',full(solution),3,1e-10,1e-10,...
                   'AMEn solve must recover the exact scalar solution for a one-core system');
+
+% Project onto an orthogonal right-hand side or a spin flip with zero diagonal
+identity=ttclass(1,{eye(2);eye(2)},0);
+flip_op=ttclass(1,{eye(2);[0 1;1 0]},0);
+init=ttclass(1,{[1;0];[1;0]},0);
+rhs=ttclass(1,{[1;0];[0;1]},0);
+try
+    amensolve(identity,rhs,1e-8,opts,init);
+    error('FAILED: AMEn accepted a zero right-hand side interface.');
+catch err
+    result=test_true(result,'AMEn orthogonal right-hand side',...
+                     contains(err.message,'AMEn breakdown: zero right-hand side interface'),...
+                     'AMEn must report a vanishing right-hand side projection');
+end
+
+% The full spin flip is invertible even though its projection vanishes
+try
+    amensolve(flip_op,init,1e-8,opts,init);
+    error('FAILED: AMEn accepted a zero operator interface.');
+catch err
+    result=test_true(result,'AMEn projected spin flip',...
+                     contains(err.message,'AMEn breakdown: zero operator interface'),...
+                     'AMEn must report a vanishing operator projection');
+end
+
+% Reject a non-tensor right-hand side
 try
     mldivide(T,3);
     error('FAILED: direct mldivide() accepted a non-tensor right-hand side.');

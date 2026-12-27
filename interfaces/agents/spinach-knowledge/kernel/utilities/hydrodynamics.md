@@ -37,4 +37,4 @@ Outputs:
 - Source code: [kernel/utilities/hydrodynamics.m](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/hydrodynamics.m)
 - Spinach Wiki: [hydrodynamics.m](https://spindynamics.org/wiki/index.php?title=hydrodynamics.m)
 
-The implicit Fourier route preserves the first-derivative zero Nyquist convention on even grids. In `v2fplanck` and `imaging`, flow and diffusion inherit these actions; diffusion remains composed from the original first-derivative products rather than silently substituting a different second derivative. The finite-difference route is unchanged. Upload a resulting polyadic once with `gpuArray` when GPU actions are needed.
+The implicit Fourier route preserves the first-derivative zero Nyquist convention on even grids. For both periodic finite differences and Fourier grids, `v2fplanck` uses direct second derivatives for constant diagonal diffusivities, including constant voxel fields. Flow, mixed terms, and spatially varying diagonal terms retain first derivatives. Upload a resulting polyadic once with `gpuArray` when GPU actions are needed.

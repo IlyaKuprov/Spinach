@@ -53,11 +53,10 @@
 %       responds to a column-wise vectorisation of a 3D array
 %       with dimensions ordered as [X Y Z].
 %
-% Note: 'period' and 'fourier' form diffusion terms from first
-%       derivatives. On an axis with an even number of voxels,
-%       diffusion does not damp magnetisation that alternates
-%       in sign along that axis and is uniform on the others.
-%       The 'faces' scheme uses face fluxes instead.
+% Note: Constant diagonal diffusivities use direct second
+%       derivatives. Mixed and variable terms use products
+%       of first derivatives, which annihilate alternating
+%       modes on even periodic grids.
 %
 % Note: Fourier/polyadic output is action-only and cannot be
 %       inflated. Disable polyadics to obtain a sparse matrix;
@@ -119,33 +118,53 @@ else
     
 end
 
-% Uniform X diffusion
-if isfield(parameters,'diff')
+% Diagonal diffusion along each active axis
+directions={Fx,Fy,Fz};
+fields={'dxx','dyy','dzz'};
+for n=1:numel(parameters.npts)
 
-    % Diffusion type
-    if isscalar(parameters.diff)
-
-        % Add isotropic diffusion on X
-        F=F-1i*parameters.diff*Fx*Fx;
-        
+    % Read the corresponding tensor component
+    if isfield(parameters,'diff')
+        if isscalar(parameters.diff)
+            coeff=parameters.diff;
+        else
+            coeff=parameters.diff(n,n);
+        end
+    elseif isfield(parameters,fields{n})
+        coeff=parameters.(fields{n});
     else
-
-        % Add anisotropic diffusion on X
-        F=F-1i*parameters.diff(1,1)*Fx*Fx;
-        
+        continue
     end
-    
+
+    % Retain the flux form for spatially varying diffusivity
+    if ~all(coeff(:)==coeff(1))
+        F=F-1i*directions{n}*spdiags(coeff(:),0,nvoxels,nvoxels)*directions{n};
+        continue
+    end
+
+    % Differentiate twice directly to retain the Nyquist mode
+    count=parameters.npts(n);
+    extent=parameters.dims(n);
+    if strcmp(parameters.deriv{1},'period')
+        D=fdmat(count,parameters.deriv{2},2)*(count/extent)^2;
+    else
+        [~,D]=fourdif(spin_system,count,2);
+        D=(2*pi/extent)^2*D;
+    end
+
+    % Lift the derivative in Z, Y, X order
+    cores=cell(1,numel(parameters.npts));
+    for k=1:numel(cores)
+        cores{k}=opium(parameters.npts(k),1);
+    end
+    cores{n}=D;
+    D=polyadic({fliplr(cores)});
+    if ~ismember('polyadic',spin_system.sys.enable), D=inflate(D); end
+    F=F+1i*coeff(1)*D;
+
 end
 
-% Non-uniform X diffusion
-if isfield(parameters,'dxx')
-
-    % Add non-uniform diffusion on X
-    F=F-1i*Fx*spdiags(parameters.dxx(:),0,nvoxels,nvoxels)*Fx;
-    
-end
-
-% When sample has Y dimension
+% Include the second spatial dimension
 if numel(parameters.npts)>1
 
     % Default is no flow on Y
@@ -165,33 +184,18 @@ if numel(parameters.npts)>1
         
     end
     
-    % Uniform diffusion in XY
-    if isfield(parameters,'diff')
-
-        % Diffusion type
-        if isscalar(parameters.diff)
-
-            % Add isotropic diffusion on Y
-            F=F-1i*parameters.diff*Fy*Fy;
-            
-        else
-
-            % Update anisotropic diffusion to XY
-            F=F-1i*parameters.diff(1,2)*Fx*Fy;
-            F=F-1i*parameters.diff(2,1)*Fy*Fx;
-            F=F-1i*parameters.diff(2,2)*Fy*Fy;
-            
-        end
-        
+    % Mixed diffusion terms in XY
+    if isfield(parameters,'diff')&&(~isscalar(parameters.diff))
+        F=F-1i*parameters.diff(1,2)*Fx*Fy;
+        F=F-1i*parameters.diff(2,1)*Fy*Fx;
     end
-    
+
     % Non-uniform diffusion in XY 
     if all(isfield(parameters,{'dxx','dxy','dyx','dyy'}))
 
         % Update non-uniform diffusion to XY
         F=F-1i*(Fx*spdiags(parameters.dxy(:),0,nvoxels,nvoxels)*Fy+...
-                Fy*spdiags(parameters.dyx(:),0,nvoxels,nvoxels)*Fx+...
-                Fy*spdiags(parameters.dyy(:),0,nvoxels,nvoxels)*Fy);
+                Fy*spdiags(parameters.dyx(:),0,nvoxels,nvoxels)*Fx);
     
     end
     
@@ -217,28 +221,17 @@ if numel(parameters.npts)>2
         
     end
     
-    % Uniform diffusion in XYZ
-    if isfield(parameters,'diff')
+    % Mixed diffusion terms in XYZ
+    if isfield(parameters,'diff')&&(~isscalar(parameters.diff))
 
-        % Diffusion type
-        if isscalar(parameters.diff)
+        % Couple Z to both in-plane directions
+        F=F-1i*parameters.diff(1,3)*Fx*Fz;
+        F=F-1i*parameters.diff(3,1)*Fz*Fx;
+        F=F-1i*parameters.diff(2,3)*Fy*Fz;
+        F=F-1i*parameters.diff(3,2)*Fz*Fy;
 
-            % Add isotropic diffusion on Z
-            F=F-1i*parameters.diff*Fz*Fz;
-            
-        else
-
-            % Update anisotropic diffusion to XYZ
-            F=F-1i*parameters.diff(1,3)*Fx*Fz;
-            F=F-1i*parameters.diff(2,3)*Fy*Fz;
-            F=F-1i*parameters.diff(3,3)*Fz*Fz;
-            F=F-1i*parameters.diff(3,2)*Fz*Fy;
-            F=F-1i*parameters.diff(3,1)*Fz*Fx;
-            
-        end
-        
     end
-            
+
     % Non-uniform diffusion in XYZ
     if all(isfield(parameters,{'dxx','dxy','dxz',...
                                'dyx','dyy','dyz',...
@@ -248,8 +241,7 @@ if numel(parameters.npts)>2
         F=F-1i*(Fx*spdiags(parameters.dxz(:),0,nvoxels,nvoxels)*Fz+...
                 Fy*spdiags(parameters.dyz(:),0,nvoxels,nvoxels)*Fz+...
                 Fz*spdiags(parameters.dzx(:),0,nvoxels,nvoxels)*Fx+...
-                Fz*spdiags(parameters.dzy(:),0,nvoxels,nvoxels)*Fy+...
-                Fz*spdiags(parameters.dzz(:),0,nvoxels,nvoxels)*Fz);
+                Fz*spdiags(parameters.dzy(:),0,nvoxels,nvoxels)*Fy);
     
     end
     

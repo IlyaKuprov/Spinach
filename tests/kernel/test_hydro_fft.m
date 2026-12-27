@@ -82,6 +82,35 @@ for npts={11,[10 11],[10 11 12]}
 
 end
 
+% Test alternating and constant magnetisation at unit spacing
+states=kron([(-1).^(1:10)' ones(10,1)],[1;2i]);
+schemes={{'period',3},{'fourier'}};
+rates=[4 pi^2];
+for n=1:2
+
+    % Check both representations against independent eigenvalues
+    for mode={{},{'polyadic'}}
+
+        % Supply the same diffusivity as a scalar and a voxel field
+        spin_system.sys.enable=mode{1};
+        for data={struct('diff',1),struct('dxx',ones(10,1))}
+
+            % Only the alternating mode should decay
+            parameters=data{1};
+            parameters.npts=10;
+            parameters.dims=10;
+            parameters.deriv=schemes{n};
+            F=v2fplanck(spin_system,parameters);
+            result=test_close(result,'uniform diffusion modes',-1i*(F*states),...
+                              states*diag([-rates(n) 0]),1e-11,1e-11,...
+                              'uniform diffusion damps alternating but not constant states');
+
+        end
+
+    end
+
+end
+
 % Confirm that finite-difference representations are unchanged
 parameters=struct('npts',10,'dims',1,'deriv',{{'period',5}});
 spin_system.sys.enable={}; [reference,~,~]=hydrodynamics(spin_system,parameters);

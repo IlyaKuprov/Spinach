@@ -116,7 +116,7 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     % Irradiate for the specified duration
     rho_st=evolution(spin_system,L_eff,[],rho_eq,parameters.mw_time,1,'final');
 
-    % Sample the left endpoint of each rotor interval
+    % Rotor period trajectory
     rho=zeros([numel(rho_eq) nsteps],'like',1i); rho(:,1)=rho_st;
     for k=2:nsteps
         rho(:,k)=step(spin_system,H{k-1}+localpar.mw_pwr*Hmw+1i*R,rho(:,k-1),dt);

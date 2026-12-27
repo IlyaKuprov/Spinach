@@ -158,6 +158,8 @@ Retained services validate their own consumed records; `cce_options` owns public
 
 The legacy entry points `cce`, `cce_bath`, `cce_cluster`, `cce_master`, `cce_noise`, `cce_observe`, `cce_prepare`, `cce_sequence`, and `cce_validate` are removed, with no adapters or alternate parameter forms. Use `clexpn` and the registered experiments; construct baths with `spin_bath`. Lower-level work uses the native compilation, subsystem, generator, and observation services described above.
 
+For `spin_bath`, give one Cartesian centre per row of `selection.centres_A`. The inclusive shells form a union, so use `remove_ids` to exclude specific sites even when another shell contains them.
+
 ## Source-pinned physical fixtures
 
 Use [sys,inter,fixture]=cce_fixture('nv_four_c13','6f7282b6') for the fixed four-13C NV input dataset. It supplies full physical tensors, source metadata, coordinates as metadata, and the original 41-point total-time row through 0.5 ms. Apply observed-Sz projection explicitly in the example; select the transition, bath state, order, numerical policy, and execution resources separately. Do not replace this fixed bath with an isotope-abundance sample or shorten its grid when reproducing the fixture.

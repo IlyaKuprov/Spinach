@@ -459,6 +459,10 @@ only `{'1H'}` for both dimensions. The FID array is
 laid out with dimension 1 as F2 (direct) and dimension 2 as F1 (indirect),
 so `zerofill(2)` is used for the F2 transform and `zerofill(1)` for F1.
 
+For ASCII export, pass each numeric FID component to `fid2ascii` with a
+separate filename. Arrays with more than three dimensions are rejected
+before the file is opened; supported inputs overwrite the destination.
+
 These alternative 2D recipes combine indirect quadrature in the calling
 script. They assume `fid.cos` and `fid.sin` for States or `fid.pos` and
 `fid.neg` for echo/anti-echo.

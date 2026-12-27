@@ -57,7 +57,7 @@ elseif ismatrix(fid)
         
     end
     
-elseif ndims(fid)==3
+else
     
     % Write out the fid
     for m=1:size(fid,3)
@@ -77,11 +77,6 @@ elseif ndims(fid)==3
 
     end
     
-else
-    
-    % Complain and bomb out
-    error('unsupported data dimensionality.');
-    
 end
         
 % Close the file
@@ -92,6 +87,7 @@ end
 % Consistency enforcement
 function grumble(fid)
 if ~isnumeric(fid), error('fid must be numeric.'); end
+if ndims(fid)>3, error('unsupported data dimensionality.'); end
 end
 
 % To be a - I don't know if this phrase is an oxymoron - but to be a sensible

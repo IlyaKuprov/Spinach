@@ -15,7 +15,7 @@ Values use the `%12.8E` numeric format. This is an ASCII point-index/value excha
 ## Inputs and guardrails
 
 - `file_name`: destination passed to `fopen(file_name,'w')`; the function does not validate its type or check the returned file identifier.
-- `fid`: any numeric vector, matrix, or 3-D numeric array. The only explicit input guard is `isnumeric(fid)`; values are not checked for finiteness, and no shape/size consistency checks are made. Other dimensionalities raise `unsupported data dimensionality.`
+- `fid`: a numeric vector, matrix, or 3-D array. The exporter rejects non-numeric inputs and arrays with `ndims(fid)>3` before opening the destination, preserving any existing file. The latter raise `unsupported data dimensionality.` Trailing singleton dimensions do not count. No finiteness or further size checks are made.
 
 The function writes the file and returns no value. The existing author contact is ilya.kuprov@weizmann.ac.il.
 

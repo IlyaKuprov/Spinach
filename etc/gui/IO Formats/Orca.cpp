@@ -119,6 +119,7 @@ bool Orca::LoadFile()
     auto sites=gcnew List<OrcaSite^>();
     auto inputSites=gcnew List<OrcaSite^>();
     auto nuclear=gcnew SortedDictionary<int,NuclearProperties^>();
+    List<OrcaSite^>^ shieldingSites=nullptr;
     auto shielding=gcnew SortedDictionary<int,::Matrix3x3^>();
     auto pairs=gcnew Dictionary<Tuple<int,int>^,double>();
     ::Matrix3x3^ g=nullptr;
@@ -157,7 +158,7 @@ bool Orca::LoadFile()
                 if(input->StartsWith("!") && Regex::IsMatch(input,"(?i)\\bbohrs?\\b")) inputBohr=true;
                 if(Regex::IsMatch(input,"(?i)^\\*\\s*xyz\\s+"))
                 {
-                    inputSites->Clear();
+                    inputSites=gcnew List<OrcaSite^>();
                     while(!ReadingFile->EndOfStream)
                     {
                         line=ReadLine();
@@ -201,7 +202,12 @@ bool Orca::LoadFile()
             else if(line->StartsWith("ZERO-FIELD-SPLITTING TENSOR"))
             { section=Section::ZFS; zfs=nullptr; }
             else if(line=="CHEMICAL SHIFTS" || line->StartsWith("CHEMICAL SHIELDINGS"))
-            { section=Section::NMR; shielding->Clear(); atom=-1; }
+            {
+                section=Section::NMR; shielding->Clear(); atom=-1;
+
+                // Retain the ordered geometry for this section, including non-spin sites
+                shieldingSites=sites->Count ? sites : inputSites;
+            }
             else if(line->StartsWith("ELECTRIC AND MAGNETIC HYPERFINE STRUCTURE"))
             { section=Section::Hyperfine; nuclear->Clear(); atom=-1; }
             else if(line->StartsWith("NMR SPIN-SPIN COUPLING CONSTANTS"))
@@ -271,6 +277,21 @@ bool Orca::LoadFile()
     if(!recognised) return false;
     if(!sites->Count) sites=inputSites;
     if(!sites->Count) throw gcnew FormatException("ORCA output contains no Cartesian geometry.");
+
+    // Compare only the selected frames: an optimisation may return to an earlier geometry
+    if(shielding->Count && shieldingSites!=sites)
+    {
+        ShieldingOmitted=shieldingSites->Count!=sites->Count;
+        for(int n=0; n<sites->Count && !ShieldingOmitted; ++n)
+        {
+            OrcaSite^ a=shieldingSites[n];
+            OrcaSite^ b=sites[n];
+            ShieldingOmitted=!String::Equals(a->symbol,b->symbol,StringComparison::OrdinalIgnoreCase) ||
+                             a->x!=b->x || a->y!=b->y || a->z!=b->z;
+        }
+        if(ShieldingOmitted) shielding->Clear();
+    }
+
     int atomCount=0;
     for each(OrcaSite^ site in sites) if(IsPhysicalSite(site)) ++atomCount;
     AtomsDictionary::CheckAtomCount(atomCount);

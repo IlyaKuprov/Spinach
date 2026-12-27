@@ -2263,6 +2263,12 @@ System::Void SpinachGUI::MainForm::ImportbackgroundWorker_RunWorkerCompleted(Sys
 		IOSpinSystem^ source=(IOSpinSystem^)e->Result;
 		Model^ incoming=source->SystemModel;
 
+		// Report discarded shielding on the UI thread before displaying the final geometry
+		Orca^ orca=dynamic_cast<Orca^>(source);
+		if(orca!=nullptr && orca->ShieldingOmitted)
+			MessageBox::Show("ORCA shielding was omitted because its geometry could not be matched "
+			                 "to the imported coordinates.", "Warning", MessageBoxButtons::OK, MessageBoxIcon::Warning);
+
 		//Filtering
 		if(incoming->InteractionCollection->InterKindCount[InteractionKind::HFC]>0 ||
 			incoming->InteractionCollection->InterKindCount[InteractionKind::Jcoupling]>0 ||

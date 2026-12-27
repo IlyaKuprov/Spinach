@@ -7,6 +7,7 @@ public ref class Orca : IOSpinSystem
 {
 public:
     Orca(String^ filename, Model^% model);
+    property bool ShieldingOmitted;
     virtual bool LoadFile() override;
 
 private:

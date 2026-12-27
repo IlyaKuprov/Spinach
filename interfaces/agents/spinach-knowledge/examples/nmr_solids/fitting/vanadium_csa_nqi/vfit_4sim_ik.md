@@ -14,7 +14,7 @@ Each trial uses one ⁵¹V spin at 14.1 T with an `sphten-liouv` basis, no appro
 - `cs_iso+0.5*cs_aniso*(cs_eta-1)`
 - `cs_iso+cs_aniso`
 
-The optimiser starts from [-669.0, 564.0, 0.255, 82.0, 180.0, 19.0, 3.72, 0.62], giving initial principal values [−315.09, −459.09, −1233.00] ppm. The chemical-shift Euler angles in entries 4–6 are converted from degrees to radians. For spin 7/2, `eeqq2nqi` takes the quadrupolar coupling `params(7)*1e6` in Hz and asymmetry `params(8)`.
+The optimiser starts from [-669.0, 564.0, 0.255, 82.0, 180.0, 19.0, 3.72, 0.62], giving initial principal values [−315.09, −458.91, −1233.00] ppm. The chemical-shift Euler angles in entries 4–6 are converted from degrees to radians. For spin 7/2, `eeqq2nqi` takes the quadrupolar coupling `params(7)*1e6` in Hz and asymmetry `params(8)`.
 
 Each measured ppm axis is converted to Hz at the model field. Its sample 2049 sets the carrier, and its mean step multiplied by 4096 sets the sweep. This aligns the shifted FFT bins with the measured samples without recentering the tensor.
 

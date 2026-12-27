@@ -42,18 +42,28 @@ mesh=spin_system.mesh; ncells=mesh.vor.ncells;
 A_forw=spdiags(mesh.vor.weights,0,ncells,ncells);
 A_back=spdiags(1./mesh.vor.weights,0,ncells,ncells);
 
-% Preserve the domain boundary and any internal COMSOL constraints
-points=[mesh.x(:) mesh.y(:)];
-domain=triangulation(mesh.idx.triangles,points);
-walls=freeBoundary(domain);
-if isfield(mesh.idx,'edges')
-    walls=unique(sort([walls; mesh.idx.edges],2),'rows');
-end
+% Identify candidate links before restricting them to the active cells
+if size(mesh.idx.triangles,1)==1
 
-% Recover Voronoi neighbours without crossing walls or filling holes
-links=edges(delaunayTriangulation(points,walls));
-midpoints=(points(links(:,1),:)+points(links(:,2),:))/2;
-links=links(~isnan(pointLocation(domain,midpoints)),:);
+    % A single triangle has no interior diagonal to flip
+    links=nchoosek(mesh.idx.triangles,2);
+
+else
+
+    % Preserve the domain boundary and any internal COMSOL constraints
+    points=[mesh.x(:) mesh.y(:)];
+    domain=triangulation(mesh.idx.triangles,points);
+    walls=freeBoundary(domain);
+    if isfield(mesh.idx,'edges')
+        walls=unique(sort([walls; mesh.idx.edges],2),'rows');
+    end
+
+    % Recover Voronoi neighbours without crossing walls or filling holes
+    links=edges(delaunayTriangulation(points,walls));
+    midpoints=(points(links(:,1),:)+points(links(:,2),:))/2;
+    links=links(~isnan(pointLocation(domain,midpoints)),:);
+
+end
 
 % Index both directions of each active link
 [~,links]=ismember(links,mesh.idx.active);

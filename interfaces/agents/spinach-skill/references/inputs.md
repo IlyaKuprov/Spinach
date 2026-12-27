@@ -586,7 +586,9 @@ and delay lists when present.
 
 For `flow_gen`, preserve the triangle domain and list internal wall edges in
 `mesh.idx.edges`: shared Voronoi faces can carry transport across ordinary
-triangle diagonals but not through walls. `mesh=comsol_import(comsol)` imports a COMSOL 2D
+triangle diagonals but not through walls. For a single triangle the edges
+are fixed, so `flow_gen` needs no coordinates for inactive corners.
+`mesh=comsol_import(comsol)` imports a COMSOL 2D
 mesh for the `meshflow` context from `comsol.mesh_file` and `comsol.velo_file`,
 with `comsol.crop` and `comsol.inactivate` controlling the retained region.
 `conc_plot(spin_system,conc,obs)` then draws concentrations on that mesh as

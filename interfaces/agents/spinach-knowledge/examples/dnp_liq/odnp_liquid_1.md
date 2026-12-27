@@ -13,7 +13,7 @@ Demonstrates liquid-phase Overhauser DNP with continuous on-resonance CW electro
 
 There are two 1H spins and one electron, with sys.magnet=3.4. The proton Zeeman matrices are both diagonal with entries [5,5,5], and the electron matrix has diagonal entries [2.0023,2.0025,2.0027]. Coordinates are given in Å: proton 1 at [0,0,0], proton 2 at [0,2,0], and the electron at [0,0,1.5]. The complete basis uses sphten-liouv with no approximation.
 
-Relaxation is {'redfield'}, equilibrium is dibari, the retained relaxation terms are secular, temperature is set to 298, and tau_c={10e-12}. The experiment requests electron spin E and rho_eq, and detects longitudinal Lz states for spins 1, 2, and 3. The electron microwave operator is Lx, its longitudinal operator is Lz, the offset is zero, and the microwave-power parameter is 2*pi*1e6. The time-step and step-count settings are 1e-6 and 1e3.
+Relaxation is {'redfield'}, equilibrium is dibari, the retained relaxation terms are secular, temperature is set to 298, and tau_c={10e-12}. The experiment requests electron spin E and rho_eq, and detects longitudinal Lz states for spins 1, 2, and 3. The microwave drive is 1 MHz along Lx. The isotropic g value of 2.0025 places the resonance about 8.60 MHz above the free-electron frequency at 3.4 T. The example supplies this positive difference in rad/s as `parameters.mw_off` so that `dnp_time_dep` cancels the electron Lz term. The time-step and step-count settings are 1e-6 and 1e3.
 
 ## Simulation output
 

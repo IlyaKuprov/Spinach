@@ -47,7 +47,8 @@ parameters.coil=[coil_state(spin_system,{'Lz'},{1})...
                  coil_state(spin_system,{'Lz'},{2})...
                  coil_state(spin_system,{'Lz'},{3})];
 parameters.mw_pwr=2*pi*1e6;
-parameters.mw_off=0;
+parameters.mw_off=trace(spin_system.inter.zeeman.matrix{3})/3-...
+                        spin_system.inter.basefrqs(3);
 parameters.mw_oper=operator(spin_system,'Lx','E');
 parameters.ez_oper=operator(spin_system,'Lz','E');
 parameters.dt=1e-6;

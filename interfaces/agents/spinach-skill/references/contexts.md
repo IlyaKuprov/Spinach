@@ -574,7 +574,8 @@ convention above comes out the right way round. In `slice_2d`, clicking a point 
 `stack_2d(spin_system,spectrum,parameters,stack_dim,alpha_fun)`, `slice_2d`
 and `int_2d` (as `plot_2d`, `int_2d` with a trailing filename), `plot_uf`,
 and `mri_2d_plot(mri,parameters,method)` with `method` in
-`{'image','phantom','k-space'}`. Cropping is
+`{'image','phantom','k-space'}`. In `int_2d`, either diagonal gives the same
+signed peak volume, including when replaying saved bounds. Cropping is
 `[spec,parameters]=crop_2d(spin_system,spec,parameters,crop_ranges)` with
 `crop_ranges={[f1_min f1_max],[f2_min f2_max]}` in ppm only. Figures use the
 house wrappers `kfigure`, `ktitle`, `kgrid`, `kxlabel`, `kylabel`, `kzlabel`,

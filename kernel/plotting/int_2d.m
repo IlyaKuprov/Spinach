@@ -50,6 +50,9 @@
 %     the selected bounds and reports ranges and integrals. For an
 %     existing file it reports only the integrals after a heading.
 %
+% Either diagonal defines the same box. The spectrum determines
+% the sign of the integral, regardless of click order.
+%
 % Note: convert saved bounds before changing axis units. Integrals
 % scale with the product of the two coordinate scale factors.
 %
@@ -105,8 +108,8 @@ if ~exist(filename,'file')
         fhandle=@(x,y)S_int(x,y);
         
         % Compute the integral
-        I=integral2(fhandle,ranges{n,1}(1),ranges{n,1}(2),...
-                            ranges{n,2}(1),ranges{n,2}(2),'RelTol',1e-3,'AbsTol',1e-3);
+        I=integral2(fhandle,min(ranges{n,1}),max(ranges{n,1}),...
+                            min(ranges{n,2}),max(ranges{n,2}),'RelTol',1e-3,'AbsTol',1e-3);
         
         % Report to the user
         report(spin_system,['recorded X range: ' num2str(min(ranges{n,1})) ...
@@ -139,8 +142,8 @@ else
         fhandle=@(x,y)S_int(x,y);
         
         % Compute the integral
-        I=integral2(fhandle,ranges{n,1}(1),ranges{n,1}(2),...
-                            ranges{n,2}(1),ranges{n,2}(2),'RelTol',1e-3,'AbsTol',1e-3);
+        I=integral2(fhandle,min(ranges{n,1}),max(ranges{n,1}),...
+                            min(ranges{n,2}),max(ranges{n,2}),'RelTol',1e-3,'AbsTol',1e-3);
         
         % Report to the user
         report(spin_system,num2str(I));

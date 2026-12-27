@@ -61,11 +61,6 @@ sys.enable={'zte'};
 
 % sys.enable={'zte','gpu'};
 
-% Data dimensions
-sf_mhz=157.7815; nrpointsb=4096;
-swppm=A35(nrpointsb)-A35(1);
-swhz=swppm*sf_mhz;
-
 % Absorb parameters
 cs_iso=params(1);
 cs_aniso=-params(2);
@@ -87,7 +82,7 @@ sys.magnet=14.1;
 csa_a=cs_iso-0.5*cs_aniso*(cs_eta+1.0);
 csa_b=cs_iso+0.5*cs_aniso*(cs_eta-1.0);
 csa_c=cs_iso+cs_aniso;
-inter.zeeman.eigs={[csa_a csa_b csa_c]+456.818};
+inter.zeeman.eigs={[csa_a csa_b csa_c]};
 inter.zeeman.euler={[csa_eul_a csa_eul_b csa_eul_c]};
 
 % Quadrupolar couplings
@@ -102,14 +97,18 @@ bas.projections={+1};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
+% Match the carrier and FFT spacing to each measured ppm axis
+nrpointsb=numel(A35);
+freq=ppm2hz([A35 A33 A31 A29],sys.magnet,'51V');
+offset=freq(nrpointsb/2+1,:);
+sweep=nrpointsb*(freq(end,:)-freq(1,:))/(nrpointsb-1);
+
 % Parameters
 parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
 parameters.max_rank=30;
 parameters.grid='rep_2ang_200pts_oct';
-parameters.sweep=swhz;
 parameters.npoints=nrpointsb;
 parameters.zerofill=nrpointsb;
-parameters.offset=0.5*(A31(nrpointsb)+A31(1));
 parameters.spins={'51V'};
 parameters.decouple={};
 parameters.axis_units='ppm';
@@ -118,6 +117,8 @@ parameters.rho0=state(spin_system,'L+','51V');
 parameters.coil=coil_state(spin_system,'L+','51V');
 
 % Simulation A
+parameters.offset=offset(1);
+parameters.sweep=sweep(1);
 parameters.rate=41000;
 fida=singlerot(spin_system,@acquire,parameters,'nmr');
 fida=apodisation(spin_system,fida,{{'gauss',lw}});
@@ -125,6 +126,8 @@ sim_speca=fftshift(fft(fida, parameters.zerofill));
 sim_speca=sim_speca/max(abs(sim_speca));
 
 % Simulation B
+parameters.offset=offset(2);
+parameters.sweep=sweep(2);
 parameters.rate=38500;
 fidb=singlerot(spin_system,@acquire,parameters,'nmr');
 fidb=apodisation(spin_system,fidb,{{'gauss',lw}});
@@ -132,6 +135,8 @@ sim_specb=fftshift(fft(fidb,parameters.zerofill));
 sim_specb=sim_specb/max(abs(sim_specb));
 
 % Simulation C
+parameters.offset=offset(3);
+parameters.sweep=sweep(3);
 parameters.rate=36000;
 fidc=singlerot(spin_system,@acquire,parameters,'nmr');
 fidc=apodisation(spin_system,fidc,{{'gauss',lw}});
@@ -139,6 +144,8 @@ sim_specc=fftshift(fft(fidc,parameters.zerofill));
 sim_specc=sim_specc/max(abs(sim_specc));
 
 % Simulation D
+parameters.offset=offset(4);
+parameters.sweep=sweep(4);
 parameters.rate=34000;
 fidd=singlerot(spin_system,@acquire,parameters,'nmr');
 fidd=apodisation(spin_system,fidd,{{'gauss',lw}});

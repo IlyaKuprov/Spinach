@@ -119,6 +119,19 @@ for n=2:3
 
 end
 
+% Periodic images are absent from the coordinate differences
+periodic=inter;
+periodic.pbc={[100 0 0]};
+periodic_system=create(sys,periodic);
+rejected=false;
+try
+    clexpn(periodic_system,@hahn_echo,parameters,'labframe');
+catch exception
+    rejected=strcmp(exception.identifier,'clexpn:analyticalHahn');
+end
+result=test_true(result,'Periodic bath rejected',rejected,...
+                 'Periodic images must not be silently omitted.');
+
 % Opposite explicit hyperfine tensors cancel the native electron dipole
 mixed=inter;
 mixed.coupling.matrix=cell(numel(sys.isotopes),numel(sys.isotopes));

@@ -6,6 +6,9 @@ its irreducible correlation once, as does any extra pair inside the inclusive
 distance cutoff. This is not a connected-subgraph expansion: adding a
 short pair need not add a triple containing it.
 
+Neighbourhoods and cutoff pairs use direct distances, so periodic systems
+(nonempty `inter.pbc`) are rejected.
+
 For each retained set S the raw-echo power is
 `1 − sum(power(T) for strict supersets T)`. Descending size therefore
 removes many exact cancellations before doing any quantum dynamics.

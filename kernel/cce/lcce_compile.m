@@ -110,6 +110,9 @@ if ~isstruct(spin_system)||~isfield(spin_system,'comp')||...
    ~isempty(spin_system.rlx.theories)||~isscalar(spin_system.chem.parts)
     error('one located electron and a located proton bath without relaxation or exchange are required.');
 end
+if ~isempty(spin_system.inter.pbc)
+    error('lcce_compile:periodic','Local CCE requires an isolated spin system with empty inter.pbc.');
+end
 if ~isnumeric(order)||~isreal(order)||~isscalar(order)||~ismember(order,2:8)||...
    order>=spin_system.comp.nspins
     error('order must be an integer from 2 to 8 not exceeding the proton count.');

@@ -90,11 +90,14 @@ for n=1:parameters.image_size(1)
     
 end
 
+% Undo the sign reversal of Lx at each y refocusing pulse
+fid(1:2:end,:)=-fid(1:2:end,:);
+
 % Apodisation
 fid=apodisation(spin_system,fid,{{'sqsin'},{'sqsin'}});
  
 % Fourier transform
-mri=-real(fftshift(fft2(ifftshift(fid)),2));
+mri=real(fftshift(fft2(ifftshift(fid))));
 
 end
 

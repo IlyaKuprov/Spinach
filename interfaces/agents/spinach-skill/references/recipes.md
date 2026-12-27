@@ -124,6 +124,11 @@ For a double-quantum F1 and single-quantum F2 on the same channel, as in `crazed
 
 ## Liquid-state NMR, heteronuclear 2D
 
+For an echo/antiecho pair exported by `fid2pipe`, run
+`interfaces/nmrpipe/proc_hsqc.com file_root output.ft2` with NMRPipe on the
+path. Concurrent runs can share the input files but must name different
+outputs: scratch directories are private, whereas the final write overwrites.
+
 `nmr_liquids/hsqc_strychnine.m` differs in two ways: echo/antiecho rather than
 States quadrature, and a split into natural-abundance isotopomers.
 

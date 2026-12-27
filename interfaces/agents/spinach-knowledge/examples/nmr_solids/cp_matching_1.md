@@ -8,7 +8,7 @@ The file describes a Hartmann–Hahn cross-polarisation (CP) matching test betwe
 
 ## MAS and CP scan
 
-The example passes rate 10000, rotor-axis vector [sqrt(2/3), 0, sqrt(1/3)], max_rank 3, and powder grid rep_2ang_200pts_oct to the experiment call. It starts from the ¹H Lx state, detects with the ¹⁵N Lx coil, sets zero excitation operators, and uses ten time steps each set to 4e-5. The contact experiment defines the time-step values in seconds, giving 400 µs total contact time; the example does not state units for rate or the second irradiation setting.
+The example passes rate 10000, rotor-axis vector [sqrt(2/3), 0, sqrt(1/3)], max_rank 3, and powder grid rep_2ang_200pts_sph to the experiment call. It starts from the ¹H Lx state, detects with the ¹⁵N Lx coil, sets zero excitation operators, and uses ten time steps each set to 4e-5. The contact experiment defines the time-step values in seconds, giving 400 µs total contact time; the example does not state units for rate or the second irradiation setting.
 
 It samples 120 ¹H irradiation settings from 20e3 to 80e3, holding the ¹⁵N irradiation setting at 50e3. The scan runs in a parfor loop. The plot converts the scanned values by 1e3 and labels the horizontal axis as ¹H spin-lock RF power in kHz, so the displayed range is 20–80 kHz. At each setting the code calls singlerot with cp_contact_hard, stores real(fid(end)), and plots that final contact-curve ¹⁵N signal in a.u. against the scanned ¹H power.
 

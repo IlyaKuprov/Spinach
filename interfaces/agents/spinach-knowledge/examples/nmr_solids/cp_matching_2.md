@@ -8,7 +8,7 @@ This is a Hartmann–Hahn ¹H–¹⁵N cross-polarisation matching test without 
 
 ## MAS and power sweep
 
-The model passes rate 10000, axis [sqrt(2/3), 0, sqrt(1/3)], max_rank 3, and grid rep_2ang_200pts_oct. The initial state is ¹H Lx, the detection coil is ¹⁵N Lx, excitation operators are zero, and the time grid contains ten entries of 4e-5. The contact experiment defines the time-step values in seconds, giving 400 µs total contact time; the example does not state units for rate or the fixed ¹⁵N irradiation value.
+The model passes rate 10000, axis [sqrt(2/3), 0, sqrt(1/3)], max_rank 3, and grid rep_2ang_200pts_sph. The initial state is ¹H Lx, the detection coil is ¹⁵N Lx, excitation operators are zero, and the time grid contains ten entries of 4e-5. The contact experiment defines the time-step values in seconds, giving 400 µs total contact time; the example does not state units for rate or the fixed ¹⁵N irradiation value.
 
 A parfor loop scans fifty ¹H irradiation settings from 0e3 to 30e3; ¹⁵N is held at 1e3. The plotted x-axis divides the scanned values by 1e3 and is labelled ¹H spin-lock RF power in kHz, giving a displayed range of 0–30 kHz. For each setting, singlerot is called with cp_contact_hard; the stored observable is real(fid(end)), plotted as ¹⁵N signal in a.u. The opposite-phase reflection description is the source comment about the intended/illustrated pattern, not an independently measured or validated spectrum.
 

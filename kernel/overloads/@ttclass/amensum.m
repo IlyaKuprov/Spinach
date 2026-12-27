@@ -296,10 +296,15 @@ end
 % Contract the CP sum and the solution in a common orthogonal basis
 function [residual,x_norm,power,bound]=sum_error(X,coeff,cores,scales)
 
-% Separate powers of two to prevent overflow or underflow across modes
+% Scale by components because a finite complex coefficient can have infinite modulus
 d=numel(X);
 N=numel(coeff);
-[weights,powers]=log2([abs(coeff) 1]);
+peaks=max(abs(real(coeff)),abs(imag(coeff)));
+[weights,powers]=log2([peaks 1]);
+peaks(peaks==0)=1;
+coeff=coeff./peaks;
+
+% Separate powers of two to prevent overflow or underflow across modes
 for k=1:d
 
     % Keep each CP column near unit norm and carry its exponent separately
@@ -324,7 +329,7 @@ power=max(powers(weights~=0));
 if isempty(power), power=0; end
 active=(weights~=0);
 weights=pow2(weights,powers-power);
-coeff=sign(coeff).*weights(1:N);
+coeff=coeff.*weights(1:N);
 
 % Label identical suffixes so their prefixes can be added before factorisation
 suffix=cell(d,1);

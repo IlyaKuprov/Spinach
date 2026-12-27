@@ -197,6 +197,17 @@ result=test_true(result,'AMEn scaled comparison',...
                  all(isfinite(full(summed)))&&strcmp(warn_id,'spinach:amensum:accuracy'),...
                  'overflow in the absolute norm must not conceal a rank-limited result');
 
+% Small factors compensate a complex coefficient whose modulus overflows
+small=num2cell(1e-154*eye(3),1);
+buffer=ttclass(repmat(complex(1.3e308,1.3e308),1,3),[small;small],zeros(1,3));
+lastwarn('','');
+summed=amensum(buffer,1e-8,sum_opts);
+[~,warn_id]=lastwarn;
+rel_err=norm(full(summed)/complex(1.3,1.3)-reshape(eye(3),[],1),2)/sqrt(3);
+result=test_true(result,'AMEn complex coefficient scaling',...
+                 isfinite(rel_err)&&(rel_err>=sqrt(2/3)-1e-12)&&strcmp(warn_id,'spinach:amensum:accuracy'),...
+                 'coefficient overflow must not conceal a rank-limited result');
+
 % Two opposite terms leave a small but resolved component outside the trial space
 left=num2cell(eye(4),1);
 right=num2cell(eye(6),1);

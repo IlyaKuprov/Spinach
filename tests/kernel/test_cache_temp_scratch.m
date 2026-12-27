@@ -38,7 +38,7 @@ spin_system.tols.cache_mem=365;
 % Ensure cacheman() uses a small process pool instead of auto-starting a large one
 current_pool=gcp('nocreate');
 if isempty(current_pool)
-    parpool('Processes',1);
+    current_pool=parpool('Processes',1);
 end
 
 % Create Spinach and non-Spinach scratch files
@@ -70,6 +70,36 @@ spin_system.tols.cache_mem=0;
 cacheman(spin_system);
 result=test_true(result,'cacheman removes Spinach directory',exist(spinach_dir,'dir')==0,...
                  'cacheman() must remove matching out-of-date Spinach cache directories');
+
+% Isolate the no-argument call from the installation's real scratch folder
+cache_dir=fullfile(scratch,'kernel','cache');
+default_dir=fullfile(scratch,'scratch');
+mkdir(cache_dir); mkdir(default_dir);
+copyfile(which('wipe_cache'),cache_dir);
+probe_file=fullfile(default_dir,'spinach_probe.mat');
+keep_file=fullfile(default_dir,'ordinary.mat');
+save(probe_file,'payload'); save(keep_file,'payload');
+
+% Mark the existing pool without overwriting any user data
+store=current_pool.ValueStore;
+key=tempname;
+store(key)=payload;
+key_cleanup=onCleanup(@()store.remove(key));
+
+% Run the public entry point from the isolated installation
+start_dir=pwd;
+dir_cleanup=onCleanup(@()cd(start_dir));
+cd(cache_dir);
+assert(strcmp(which('wipe_cache'),fullfile(cache_dir,'wipe_cache.m')));
+wipe_cache();
+clear dir_cleanup
+
+% Verify pool identity, stored data, and selective disk cleanup
+result=test_true(result,'default wipe preserves pool',isvalid(current_pool)&&...
+                 isequal(current_pool,gcp('nocreate'))&&isKey(store,key)&&isequal(store(key),payload),...
+                 'wipe_cache() must preserve the current pool and its ValueStore');
+result=test_true(result,'default wipe selects cache files',~isfile(probe_file)&&isfile(keep_file),...
+                 'wipe_cache() must remove only the matching file in the default scratch folder');
 
 % Locate the shipped kernel cache directory
 cache_root=fileparts(which('cacheman'));

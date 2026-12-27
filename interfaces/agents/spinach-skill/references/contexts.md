@@ -563,6 +563,11 @@ All nine `plot_2d` arguments are mandatory. `delta` is a four-vector
 plot_2d(spin_system,real(spectrum),parameters,20,[0.02 0.2 0.02 0.2],2,256,6,'both');
 ```
 
+For homonuclear multiple-quantum spectra, keep the simulation offsets
+equal. In a plotting copy of `parameters`, multiply the F1 offset by the
+coherence order evolving during the indirect period (see `mqs_propanol`).
+Leave the single-quantum F2 offset unchanged.
+
 `plot_2d` transposes internally and reverses both axes, so the F2-in-dimension-1
 convention above comes out the right way round. In `slice_2d`, clicking a point selects a row for the F1 trace and a column for the F2 trace. Related plotters:
 `plot_3d(spin_system,spectrum,parameters,nsurf,delta,k,signs)`,

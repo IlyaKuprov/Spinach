@@ -69,6 +69,10 @@ tau_max=[0.0333 0.0710 0.5000];
 % Coherence to select
 parameters.mqorder=+3;
 
+% Reference F1 to the selected multiple-quantum frequency
+plot_par=parameters;
+plot_par.offset(1)=parameters.mqorder*parameters.offset(1);
+
 % Get a figure going
 kfigure(); scale_figure([2.5 1.5]);
 
@@ -90,7 +94,7 @@ for n=1:numel(tau_max)
                         
     % Get subplots for different tau values
     subplot(1,3,n); 
-    plot_2d(spin_system,abs(spectrum),parameters,20,...
+    plot_2d(spin_system,abs(spectrum),plot_par,20,...
             [0.02 0.2 0.02 0.2],2,256,6,'both'); 
     title(['\tau = ' num2str(parameters.delay) ' s']);          
     drawnow(); 

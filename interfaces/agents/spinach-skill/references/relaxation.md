@@ -114,6 +114,12 @@ requesting the unimplemented Zeeman diagonal policy.
 
 ## Redfield theory
 
+For a symbolic check, evaluate the input cells of
+`examples/dnp_liq/ccdnp/analytical_en.nb` in order. Its `spinAdjoint` uses
+the notebook's real interaction parameters when conjugating the evolving
+Hamiltonian. Use that adjoint inside the derivation rather than adding
+reality assumptions to the kernel's `Conjugate`.
+
 ```matlab
 inter.relaxation={'redfield'};
 inter.tau_c={200e-12};

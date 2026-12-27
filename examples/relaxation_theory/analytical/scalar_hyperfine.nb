@@ -5,7 +5,6 @@
 
 (* CreatedBy='Mathematica 11.1' *)
 
-(*CacheID: 234*)
 (* Internal cache information:
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
@@ -58,16 +57,6 @@ Cell[BoxData[
  ShowGroupOpener->True,ExpressionUUID->"7b0547b6-51e9-41dd-9ea3-37a3c47f65af"],
 
 Cell[BoxData[{
- RowBox[{
-  StyleBox[
-   RowBox[{"Off", "[", 
-    RowBox[{"General", "::", "spell1"}], "]"}],
-   FontSize->12], 
-  StyleBox[";",
-   FontSize->12], 
-  RowBox[{"ClearAttributes", "[", 
-   RowBox[{"Conjugate", ",", "Protected"}], "]"}], 
-  ";"}], "\[IndentingNewLine]", 
  StyleBox[
   RowBox[{
    RowBox[{"Id", "=", 
@@ -118,7 +107,7 @@ Cell[BoxData[{
      RowBox[{"A_", ",", "B_"}], "]"}], ":=", 
     RowBox[{"Tr", "[", 
      RowBox[{"A", ".", 
-      RowBox[{"ConjugateTranspose", "[", "B", "]"}]}], "]"}]}], ";"}],
+      RowBox[{"spinAdjoint", "[", "B", "]"}]}], "]"}]}], ";"}],
   FontSize->12], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
@@ -254,26 +243,21 @@ Cell[BoxData[{
      "\"\<\!\(\*SubsuperscriptBox[\(\[Tau]\), \(c\), \(L\)]\)\>\"", ",", 
       "\[Tau]"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
+  RowBox[{"spinAdjoint", "[", "A_", "]"}], ":=",
   RowBox[{
-   RowBox[{"Conjugate", "[", 
-    RowBox[{"A_", " ", "B__"}], "]"}], ":=", 
-   RowBox[{
-    RowBox[{"Conjugate", "[", "A", "]"}], " ", 
-    RowBox[{"Conjugate", "[", 
-     RowBox[{"Times", "[", "B", "]"}], "]"}]}]}], 
-  ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"Conjugate", "[", 
-    RowBox[{"A_", "+", "B__"}], "]"}], ":=", 
-   RowBox[{
-    RowBox[{"Conjugate", "[", "A", "]"}], "+", 
-    RowBox[{"Conjugate", "[", 
-     RowBox[{"Plus", "[", "B", "]"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"Conjugate", "[", "A_", "]"}], ":=", 
-  RowBox[{"A", "/;", 
-   RowBox[{"A", "\[Element]", "Parameters"}]}]}], "\[IndentingNewLine]", 
+   RowBox[{"ConjugateTranspose", "[", "A", "]"}], "//.",
+   RowBox[{"{",
+    RowBox[{
+     RowBox[{
+      RowBox[{"HoldPattern", "[", RowBox[{"Conjugate", "[", "u_Times", "]"}], "]"}], ":>",
+      RowBox[{"Conjugate", "/@", "u"}]}], ",",
+     RowBox[{
+      RowBox[{"HoldPattern", "[", RowBox[{"Conjugate", "[", "u_Plus", "]"}], "]"}], ":>",
+      RowBox[{"Conjugate", "/@", "u"}]}], ",",
+     RowBox[{
+      RowBox[{"HoldPattern", "[", RowBox[{"Conjugate", "[", "u_", "]"}], "]"}], ":>",
+      RowBox[{"u", "/;", RowBox[{"u", "\[Element]", "Parameters"}]}]}]}],
+    "}"}]}]}], "\[IndentingNewLine]",
  RowBox[{
   RowBox[{
    RowBox[{"BRWIntegrate", "[", 
@@ -392,7 +376,7 @@ Cell[BoxData[{
       RowBox[{"Hdn", "[", "0", "]"}], ",", 
       RowBox[{"Comm", "[", 
        RowBox[{
-        RowBox[{"ConjugateTranspose", "[", 
+        RowBox[{"spinAdjoint", "[",
          RowBox[{
           RowBox[{"MatrixExp", "[", 
            RowBox[{"\[ImaginaryI]", " ", "Hst", " ", "\[Tau]"}], "]"}], ".", 
@@ -479,6 +463,7 @@ da13417551b6"]
 }, Open  ]]
 },
 CellGrouping->Manual,
+CellContext->Notebook,
 WindowSize->{1447, 923},
 WindowMargins->{{Automatic, 529}, {271, Automatic}},
 PrintingCopies->1,

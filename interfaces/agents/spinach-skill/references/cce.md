@@ -69,7 +69,7 @@ Generalised observables and density matrices require entrywise handling with the
 
 For sampled bath states, one global product assignment is shared by every cluster of a sample. Choose `cce.averaging=after_expansion` to reduce each assignment before averaging, or `internal_then_expansion` to average raw records, including the empty reference, before reduction. These estimators need not agree. Static exterior fields must use that same assignment. Interlaced sampling averages explicit neighbour configurations at the appropriate irreducible-cluster stage; it is an advanced engine operation, not a new public experiment handle.
 
-Partitioned CCE counts complete groups, not individual sites; subset closure must not split a group. Hybrid families combine group clusters with cross-group monomer clusters under the selected policy. Partition pilot scores are construction evidence, not a certificate of physical convergence. Refine graph thresholds, bath extent, cluster/group order, and state samples independently.
+Partitioned CCE counts complete groups, not individual sites; subset closure must not split a group. Hybrid families combine group clusters with cross-group monomer clusters under the selected policy. Keep `cce.zero_policy='error'` for strict production reduction: unresolved adaptive trials score infinity without aborting the merge search. Partition pilot scores are construction evidence, not a certificate of physical convergence. Refine graph thresholds, bath extent, cluster/group order, and state samples independently.
 
 ## Pulses, dissipation and noise
 

@@ -564,6 +564,8 @@ reduces the affected J-couplings; `options.noshift` behaves as above.
 columns for standard ATOM records and accepts historical space-delimited
 records. Resolve alternate locations before BMRB matching: the reader retains
 the alternate-location character as a prefix on the residue label.
+For nucleic acids, select the desired conformer before import: `read_pdb_nuc`
+keeps each alternate location but omits its code from the atom name.
 
 `[sys,inter]=gissmo2spinach(filename,subsystem)` reads a GISSMO XML file and
 returns a ready-to-use liquid-state NMR spin system. GISSMO supplies only

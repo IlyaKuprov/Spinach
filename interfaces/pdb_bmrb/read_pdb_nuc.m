@@ -28,6 +28,8 @@
 %       all four outputs are 0 x 0. Use a single model: models are
 %       not separated. Chain identifiers are not returned; distinct
 %       identifiers among accepted records cause an error.
+%       Alternate locations are retained as separate records
+%       without the location code in the atom name.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -56,6 +58,11 @@ while ~feof(file_id)
     chain_id=' ';
     if numel(data_line)>=22
         chain_id=data_line(22); data_line(22)=' ';
+    end
+
+    % Separate the atom and residue names on fixed-column records
+    if numel(data_line)>=22&&startsWith(data_line,'ATOM  ')&&data_line(12)==' '
+        data_line(17)=' ';
     end
 
     % Parse non-empty atom records

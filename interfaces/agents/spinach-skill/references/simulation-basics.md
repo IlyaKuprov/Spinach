@@ -100,6 +100,8 @@ mean anything, because they return objects expressed in that basis. Calling
 
 Use `state` for preparation and `coil_state` for detection: in Liouville
 space, `state` already weights each substance by its initial concentration.
+This applies even when preparing and detecting the same operator, as in
+the longitudinal `Lz` profile returned by `press_voxel_1d`.
 
 On output, the frequency axis is `ft_axis(parameters.offset,parameters.sweep,
 parameters.zerofill)` and runs in absolute frequency: after `fftshift(fft(...))`

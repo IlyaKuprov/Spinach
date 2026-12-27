@@ -922,7 +922,10 @@ J=15/2. The field-scan drivers are called directly, without a context, and
 exception is `giant_spin/case_studies`, where the pulsed-field magnetometry
 scripts run `pulsed_field` through `crystal` and `powder` with the `labframe`
 assumption set, `parameters.needs={'zeeman_op'}`, and `parameters.sum_up=false`
-under `powder`. Those scripts take spin operators from the spin system
+under `powder`. Internal splitting steps resolve phonon-coupled precession
+without resampling the field. Check convergence by reducing `timestep` and
+increasing `nsteps` and `nout` proportionally to preserve recording times.
+Those scripts take spin operators from the spin system
 (`operator(spin_system,'Lz','E17')`, never `stevens` matrices, whose basis
 ordering is an assumption) and draw the equilibrium magnetisation at a field
 other than `sys.magnet` from the kernel: build `H=H0+B*Z` with `H0` the

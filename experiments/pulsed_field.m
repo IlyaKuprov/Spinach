@@ -4,13 +4,15 @@
 % field profile is replaced by a staircase; on each stair the Hamil-
 % tonian is constant, the spin-phonon dissipator is rebuilt in the
 % eigenbasis of that Hamiltonian, and the density matrix is propa-
-% gated in that eigenbasis by a symmetric split: exact coherent
-% phases for half a stair, the dissipative step to second order in
-% the dissipator times the stair width, and the phases again. The
-% dissipator times the stair width must be small; the coherent part
-% is treated exactly for any stair width. The dissipator is applied
-% as Hilbert space matrix products (see rlx_phonon.m), so the cost
-% of a stair is cubic in the dimension of the Hilbert space. Syntax:
+% gated in that eigenbasis by symmetric split steps. Each step
+% applies exact coherent half-step phases around a second-order
+% dissipative Taylor step. The dissipator times the step duration
+% must be small. To avoid sampling relaxation at a fixed precession
+% phase, internal steps also resolve the beating of transitions
+% coupled by the phonon operator. Check convergence by reducing
+% the stair width. Each internal step uses Hilbert space matrix
+% products (see rlx_phonon.m), with cubic cost in the dimension
+% of the Hilbert space. Syntax:
 %
 %          answer=pulsed_field(spin_system,parameters,H,R,K)
 %
@@ -121,8 +123,9 @@ for n=1:parameters.nsteps
     end
     H_curr=H+field*parameters.hzeeman; H_curr=full((H_curr+H_curr')/2);
 
-    % Eigensystem of the stair Hamiltonian and the coherent half-stair phases
-    [V,E]=eig(H_curr,'vector'); phases=exp(-1i*(E-E.')*dt/2);
+    % Eigensystem of the stair Hamiltonian and its transition frequencies
+    [V,E]=eig(H_curr,'vector');
+    omega=E-E.';
 
     % Spin-phonon coupling operator and its thermally dressed form in the eigenbasis
     XE=V'*parameters.phonon_x*V; XE=(XE+XE')/2;
@@ -131,10 +134,28 @@ for n=1:parameters.nsteps
     % Dissipator as matrix products in the eigenbasis
     dissip=@(rho)-pi*(XE*(RE*rho)-(RE*rho)*XE+rho*(RE'*XE)-(XE*rho)*RE');
 
-    % Symmetric split step in the eigenbasis
-    rho_eig=phases.*(V'*rho*V); drho=dissip(rho_eig);
-    rho_eig=rho_eig+dt*drho+(dt^2/2)*dissip(drho);
-    rho=V*(phases.*rho_eig)*V';
+    % Two coupling factors can beat at up to twice the largest active frequency
+    nsub=1;
+    if nnz(RE)>0
+        nsub=1+floor(2*dt*max(abs(omega(XE~=0)))/pi);
+    end
+
+    % Resolve that beat below the Nyquist frequency of the internal grid
+    sub_dt=dt/nsub;
+    phases=exp(-1i*omega*sub_dt/2);
+    rho_eig=V'*rho*V;
+    for k=1:nsub
+
+        % Symmetric split step at the fixed midpoint field
+        rho_eig=phases.*rho_eig;
+        drho=dissip(rho_eig);
+        rho_eig=rho_eig+sub_dt*drho+(sub_dt^2/2)*dissip(drho);
+        rho_eig=phases.*rho_eig;
+
+    end
+
+    % Return to the laboratory basis
+    rho=V*rho_eig*V';
 
     % Record the field at the end of the stair, the observables, and the progress
     if mod(n,parameters.nout)==0

@@ -518,7 +518,9 @@ for normalisation and the real sweep is `parameters.fields` in tesla, alongside
 `parameters.needs={'zeeman_op'}`. The basis carries `bas.projections={0}` and
 permutation symmetry on equivalent protons via `bas.sym_spins`/`bas.sym_group`,
 and ZTE must remain off (do not add `'zte'` to `sys.enable`) because the singlet start state is not
-the thermal one. For Haberkorn or Jones-Hore kinetics use `@rydmr` with
+the thermal one. For a single pair in Hilbert space, changing the positive
+initial concentration does not change the normalised yield; set the lifetime
+through `parameters.rates`. For Haberkorn or Jones-Hore kinetics use `@rydmr` with
 explicit `inter.chem.reactions` loss records with named singlet/triplet
 selectors (or their `jones-hore-` variants), electron indices, and numeric
 rates. Exactly one singlet-selector record defines the initial pair and

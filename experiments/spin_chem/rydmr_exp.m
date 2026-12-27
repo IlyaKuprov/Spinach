@@ -96,8 +96,8 @@ switch spin_system.bas.formalism
         % Normalise the singlet
         S=S/norm(S,'fro');
         
-        % Get the unit operator
-        Id=unit_state(spin_system);
+        % Use the unweighted identity for projection and recombination
+        Id=speye(size(S,1));
 
         % Unit state component of the singlet, exempt from damping
         S_unit=(trace(S)/size(S,1))*Id;

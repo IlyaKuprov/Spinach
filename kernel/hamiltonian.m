@@ -1105,6 +1105,18 @@ if isfield(spin_system.inter,'modes')
                 % Distinguish mode-mode and spin-mode pairs
                 if ismember(xr,mode_list)&&ismember(xc,mode_list)
 
+                    % Static exchange requires equal effective frame frequencies
+                    if strcmp(mstr.frqs,'offset')&&(xj~=0)
+
+                        % Undeclared carriers use the connected spin reference
+                        frames=modes.carriers([xr xc])+mode_refs([xr xc]);
+                        if abs(diff(frames))>spin_system.tols.liouv_zero*max(frames)
+                            error(['exchange between modes ' int2str(xr) ' and ' int2str(xc)...
+                                   ' requires a common carrier; specify detunings in that frame.']);
+                        end
+
+                    end
+
                     % Inform the user
                     report(spin_system,['flip-flop exchange coupling for modes ' num2str(xr) ',' num2str(xc) '...']);
                     report(spin_system,['           (CrAn+AnCr) x ' num2str(xj/(2*pi)) ' Hz']);

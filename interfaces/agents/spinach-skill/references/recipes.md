@@ -1000,6 +1000,11 @@ files for basis-truncation behaviour. `extremes/high_symmetry_1.m` needs tens
 of cores and over a hundred gigabytes; `nmr_stochastic/snmr_strychnine.m`
 requires a GPU.
 
+For `quantum_tech/transmon_cavity_swap.m` with unequal resonance frequencies,
+use a common `inter.modes.carriers` value for both modes and put their
+detunings in `inter.modes.frqs` (Hz). Different rotating frames would make
+the exchange term time dependent.
+
 ## Periodic high-frequency effective generators
 
 For a finite Fourier series `H(t)=sum H_n*exp(1i*n*omega*t)`, use

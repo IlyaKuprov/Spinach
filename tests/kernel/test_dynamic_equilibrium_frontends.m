@@ -94,6 +94,24 @@ rho_obs=steady(spin_system,P,[],'squaring');
 result=test_close(result,'steady squaring solver',rho_obs,rho_ss,1e-10,1e-10,...
                   'steady() squaring mode must converge to the same fixed point');
 
+% A short cycle changes little even far from its fixed point
+d=4e-9;
+P=(1-d)*eye(dim)+d*rho_ss*[1 0 0 0];
+try
+
+    % Only an accurate steady state may be returned
+    rho_obs=steady(spin_system,P,[],'squaring');
+    accurate=norm(rho_obs-rho_ss,2)<=spin_system.tols.stst_tol;
+
+catch err
+
+    % The squaring limit may preclude resolution of this slow mode
+    accurate=strcmp(err.identifier,'Spinach:steady:convergence');
+
+end
+result=test_true(result,'steady slow relaxation',accurate,...
+                 'small changes between powers must not certify a distant steady state');
+
 end
 
 % Check residual interactions in a heteronuclear system

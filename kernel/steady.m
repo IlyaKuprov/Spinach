@@ -19,8 +19,8 @@
 %
 %    method - 'newton' (default) for the Newton-Raphson
 %             steady state solver, 'squaring' for propa-
-%             gator squaring (much more expensive, but
-%             unconditionally numerically stable)
+%             gator squaring with a trace-constrained
+%             convergence check (more expensive)
 %
 % Outputs:
 %
@@ -66,8 +66,12 @@ switch method
 
     case 'squaring'
 
+        % Keep the original cycle Jacobian for the convergence check
+        J=P-speye(size(P));
+
         % Iteration stats
-        cheap_diff=1; n_iter=1;
+        cheap_diff=Inf;
+        n_iter=1;
 
         % Trace functional of the stretched density matrix
         if strcmp(spin_system.bas.formalism,'zeeman-liouv')
@@ -94,8 +98,21 @@ switch method
 
         end
         
-        % Compute the state
+        % Compute the candidate state and its trace constraints
         rho=P*rho;
+        if strcmp(spin_system.bas.formalism,'sphten-liouv')
+            units=spin_system.bas.offsets(1:end-1)+1;
+            traces=sparse(1:numel(units),units,1,numel(units),size(P,2));
+        else
+            traces=u0';
+        end
+
+        % Small changes between powers can also indicate slow relaxation
+        r=[J*rho; traces*rho-spin_system.chem.concs(:)];
+        du=-[J traces'; traces sparse(size(traces,1),size(traces,1))]\r;
+        if ~(norm(du(1:numel(rho)),2)<=spin_system.tols.stst_tol)
+            error('Spinach:steady:convergence','steady state convergence failure.');
+        end
 
     case 'newton'
 

@@ -280,6 +280,11 @@ the adjoint solve and requires a traceless target in each substance.
 including targets spanning several substances, and rejects unit-state pumping
 in every block.
 
+For short dissipative cycles, a small change between propagator powers need
+not imply equilibrium. The `squaring` method of `steady` checks the state
+correction against the original cycle with a trace-constrained linear solve.
+If that check fails, try a longer cycle made of complete repeats.
+
 DiBari-Levitt is more expensive but better behaved in exotic regimes; it
 demands a positive real temperature and refuses the high-temperature
 approximation (`inter.temperature=0`), and `equilibrium.m` refuses absolute

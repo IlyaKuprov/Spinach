@@ -95,6 +95,8 @@ Each orientation constructs its own tensors, transition, graph, pump selection, 
 
 ## Native adaptive and sampling controls
 
+For interlaced sampling, choose a fixed partition. Neither adaptive mode nor `partition.adaptive=true` supports the conditioned bath states required for interlaced reduction.
+
 Use parameters.cce.partition for bounded adaptive partitions, with separate native pilot_configs and heldout_configs. clexpn supplies the experiment to each exact patch calculation and returns the frozen groups in diagnostics.partition. Internal-first sampled full-bath uncertainty is computed from individual unaveraged exact responses; truncated internal-first, connected-noise internal-first, and single-draw estimates are NaN. Interlacing rejects a reference density inconsistent with its declared local basis assignment using cce:spin_config and dimension^2*eps, independently of propagation tolerances.
 
 ## Selected-transition numerical conventions

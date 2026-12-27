@@ -159,6 +159,29 @@ result=test_true(result,'Adaptive pilot and held-out gates',...
                  ~isempty(a.diagnostics.heldout_error),...
                  'Freeze a pilot-selected exact group before held-out testing.');
 
+% Reject interlaced sampling before scoring ordinary adaptive patch records
+q=parameters;
+q.bath_samples=1;
+q.bath_seed=31;
+q.cce.interlaced=struct('max_states',16,'reference_state',1);
+refused=false;
+try
+    clexpn(spin_system,@hahn_echo,q,'labframe');
+catch exception
+    if ~strcmp(exception.identifier,'cce_partition:interlaced')
+        rethrow(exception);
+    end
+    refused=true;
+end
+result=test_true(result,'Interlaced adaptive partition rejected',refused,...
+                 'Adaptive patch records lack conditioned bath states.');
+
+% Keep the same interlaced bath with fixed groups
+q.cce.partition.adaptive=false;
+fixed=cce_partition(model,graph,q,model_sequence);
+result=test_true(result,'Fixed interlaced partition',fixed.complete&&isequal(fixed.groups,{2,3,4}),...
+                 'Fixed groups need no pilot reduction.');
+
 % Bound diagnostics for both pilot and held-out configuration arrays
 for field={'pilot_configs','heldout_configs'}
 

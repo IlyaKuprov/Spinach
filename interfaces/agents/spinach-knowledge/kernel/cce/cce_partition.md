@@ -16,6 +16,7 @@ Freeze bounded physical spin groups for partitioned CCE.
 
 ## Behaviour
 
+- Interlaced sampling requires fixed groups. Adaptive pilots generate ordinary patch records, not the conditioned records required for interlaced reduction, so the combination is rejected before scoring (`cce_partition:interlaced`).
 - `sys.tols.cce_mem` bounds partition graph/candidate storage, resident pilot/held-out configurations and patch diagnostic vectors, and retained patch cluster records before allocation (`cce_partition:memory`). Pilot and held-out configurations remain caller-supplied arrays.
 - Supports user groups, deterministic coupling/spatial grouping, and pilot-based adaptive regrouping; the resulting groups are frozen before production. Pilot and held-out patch evaluations omit production checkpoint options; a fresh or resumed production ledger remains owned by `cce_schedule`.
 - Enforces physical size and Hilbert-dimension bounds without imposing graph-edge thresholds on strongly coupled members within a group.

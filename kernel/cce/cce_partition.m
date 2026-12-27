@@ -32,7 +32,8 @@
 %                                            requires patches, patch_atol,
 %                                            patch_rtol, pilot_configs,
 %                                            heldout_configs, max_rounds, and
-%                                            max_probes
+%                                            max_probes. Interlaced sampling
+%                                            requires a fixed partition.
 %
 %   parameters.cce.partition.patches       - nonempty cell array of nonempty
 %                                            rows of distinct bath IDs for
@@ -575,6 +576,9 @@ if strcmp(p.mode,'spatial')
     end
 end
 if strcmp(p.mode,'adaptive')||(isfield(p,'adaptive')&&p.adaptive)
+    if isfield(parameters,'interlaced')
+        error('cce_partition:interlaced','Adaptive partitioning does not support interlaced sampling.');
+    end
     needed={'patch_atol','patch_rtol','max_rounds','max_probes','patches',...
             'pilot_configs','heldout_configs'};
     if ~all(isfield(p,needed))||~tolerance(p.patch_atol)||~tolerance(p.patch_rtol)||...

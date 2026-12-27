@@ -23,6 +23,7 @@ Checks the following named assertions in the source:
 - `Deterministic strongest-edge grouping`.
 - `Deterministic spatial grouping`.
 - `Adaptive pilot and held-out gates`.
+- `Interlaced adaptive partition rejected` and `Fixed interlaced partition` distinguish unsupported pilot scoring from fixed grouping.
 - `Probe ceiling is incomplete`.
 - `Exact patch dimension ceiling is incomplete`.
 - `Round ceiling is incomplete`.

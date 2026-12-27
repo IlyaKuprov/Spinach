@@ -4,7 +4,7 @@
 
 ## Purpose and input format
 
-Parses an ORCA cube file in the documented 3-D simple format and returns an absolute, numerically normalised density array and grid metrics. It imports the file with four header lines and interprets the text metadata as grid point counts, corner coordinates, and three grid-step components. The numeric cube data are reshaped and permuted to `[X Y Z]` order.
+Parses an ORCA cube file in the documented 3-D simple format and returns an absolute, numerically normalised density array and grid metrics. It imports the file with four header lines and interprets the text metadata as grid point counts, corner coordinates, and three grid-step components. ORCA lists samples with Z varying fastest, then Y, then X. MATLAB therefore reads the stream as `[nz ny nx]` before reversing the axes to `[X Y Z]` order.
 
 - `filename`: nonempty character string naming an existing file. The guard checks existence, but does not validate that the file is a readable ORCA cube or that its header and data are internally consistent.
 - `pad_factor`: nonnegative real integer scalar. No padding is added at zero. At a positive value, each side of each dimension receives `pad_factor` times that dimension's point count in zeros, so the padded array shape is `(1+2*pad_factor)*[nx ny nz]`.

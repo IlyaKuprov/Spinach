@@ -10,11 +10,13 @@ Applies the action of an exponential for one time step without generally forming
 
 A single `L` gives the one-point, piecewise-constant rule. A two-matrix cell `{L_left,L_right}` uses the piecewise-linear rule; a three-matrix cell `{L_left,L_mid,L_right}` uses the piecewise-quadratic rule. For a manually assembled generator, the source documents `L=H+1i*R+1i*K`, where `H`, `R`, and `K` are the Hamiltonian commutation, relaxation, and kinetics superoperators. A three-element cell whose first entry is a function handle is passed to [`iserstep.m`](pulses/iserstep.md) for state-dependent evolution; the source header identifies `L{2}` as the current time and `L{3}` as the `iserstep` method.
 
-The vector-action form is used for `sphten-liouv`, `zeeman-liouv`, and `zeeman-wavef`; other formalisms use left and right action on a density matrix. Small density matrices (below `spin_system.tols.small_matrix`) use an explicit propagator `P=expm(-1i*L*time_step)` and the update `P*rho*P'`. Larger density matrices use a commutator series with `ceil(cheap_norm(L)*abs(time_step)/2)` substeps.
+The vector-action form is used for `sphten-liouv`, `zeeman-liouv`, and `zeeman-wavef`; other formalisms use left and right action on a density matrix. Small density matrices (below `spin_system.tols.small_matrix`) use an explicit propagator after combining any samples with `isergen`, giving `P*rho*P'` with `P=expm(-1i*L*time_step)`. Larger density matrices use a commutator series. Numeric states or cells of states are accepted; stack processing may use `parfor`.
 
-Vector propagation uses a Taylor series with `max(1,ceil(norm_mat/2))` substeps, where `norm_mat` is the largest generator norm estimate across the quadrature nodes times `abs(time_step)`. A polyadic generator can annihilate the norm probes without annihilating the state. The minimum of one substep prevents skipped evolution but cannot correct an underestimated scale. Numeric states or cells of states are accepted; stack processing may use `parfor`.
+Vector action uses Taylor subdivision even for small matrices. The nominal count is `ceil(norm_mat/2)`, where the scale for a single generator is `cheap_norm(L)*abs(time_step)`. For quadrature the starting scale is the largest scaled sample norm.
 
 ## Reporting and side effects
+
+A polyadic generator can annihilate the norm probes without annihilating the state. The vector path takes at least one substep, using `max(1,ceil(norm_mat/2))`. This prevents skipped evolution but cannot correct an underestimated scale.
 
 The function normally returns the propagated state without a numeric progress summary. It calls `report` with an all-zero-state warning and returns early for a zero state; when more than 100 substeps are required it reports the substep count and suggests `evolution()`. More than `1e4` substeps raises an error. The Taylor-times-vector routine also calls MATLAB `warning` if its Taylor index exceeds 32. These messages carry counts but no physical units.
 

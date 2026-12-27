@@ -51,6 +51,6 @@ This context rejects a function handle returned by `kinetics` with `Spinach:sing
 
 `parameters.grid` also accepts a scalar structure containing `alphas`, `betas`, `gammas`, and `weights`. These must be non-empty, finite, real numeric vectors with equal element counts; angles are in radians. Row and column vectors are accepted. Weights are used exactly as supplied, without normalisation or a positivity restriction. This permits orientation selection and non-isotropic quadrature. The character-grid path retains its existing behaviour.
 
-The supplied grid is returned as `sph_grid`. For rotor contexts, the special rotor-localised initial state remains associated only with the character name `single_crystal`; an explicit grid retains the powder initial-state convention.
+The supplied grid is returned as `sph_grid`. In Liouville space, only the filenames `single_crystal` and `single_crystal.mat` localise the initial state at the first rotor phase. An explicit grid retains the powder initial-state convention.
 
 `test_ctx_custom_grids_hilbert` compares a loaded 100-orientation three-angle grid with the explicit structure in both rotor contexts. It checks every 2-by-2 Hilbert Hamiltonian in the rotor stack, short transverse-density propagation, non-isotropic signed weights, and column-vector layouts.

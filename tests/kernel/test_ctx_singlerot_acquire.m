@@ -51,6 +51,17 @@ parameters.verbose=0;
 % Run the production single-rotor context
 fid=singlerot(spin_system,@acquire,parameters,'nmr');
 
+% Check the initial rotor phase before the coil sums over phases
+parameters.sum_up=false;
+expected=kron([1;0;0],parameters.rho0);
+for k={'single_crystal','single_crystal.mat'}
+    parameters.grid=k{1};
+    projected=singlerot(spin_system,@(~,p,~,~,~)p.rho0,parameters,'nmr');
+    result=test_close(result,['initial rotor phase: ' parameters.grid],...
+                      projected{1},expected,0,0,...
+                      'a single crystal must start at the first rotor phase');
+end
+
 % Check the number of acquired points
 result=test_close(result,'singlerot FID length',numel(fid),parameters.npoints,0,0,...
                   'acquire() should return one point for each requested time sample');

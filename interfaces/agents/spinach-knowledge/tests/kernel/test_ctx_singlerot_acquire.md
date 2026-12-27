@@ -6,6 +6,8 @@ Source: [https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_ctx_s
 
 Regression test for the single-rotor context (`singlerot()`) when used with `acquire()`. It runs a tiny anisotropic one-spin MAS calculation and checks the returned time-domain trace for basic physical and dimensional invariants.
 
+The test also inspects the projected state before detection for both `single_crystal` and `single_crystal.mat`. Only the first of three rotor phases may carry the initial state; the zero-time coil overlap alone cannot distinguish this from uniform averaging.
+
 ## Behaviour
 
 - Announces the test target with `fprintf('TESTING: Single-rotor acquire path\n')`.

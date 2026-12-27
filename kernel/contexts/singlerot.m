@@ -208,7 +208,8 @@ switch spin_system.bas.formalism
         R=kron(speye([spc_dim spc_dim]),R); K=kron(speye([spc_dim spc_dim]),K);
 
         % Project the initial state into the FP space
-        if isfield(parameters,'rho0')&&ischar(parameters.grid)&&strcmp(parameters.grid,'single_crystal')
+        if isfield(parameters,'rho0')&&ischar(parameters.grid)&&...
+           any(strcmp(parameters.grid,{'single_crystal','single_crystal.mat'}))
     
             % Single crystal simulations start at 12 o'clock
             space_part=zeros(parameters.spc_dim,1); space_part(1)=1;

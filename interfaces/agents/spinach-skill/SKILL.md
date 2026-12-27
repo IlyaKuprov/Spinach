@@ -155,15 +155,15 @@ and skip the R2026b-layout CUDA target.
 
 The sparse output uses a fixed-offset R2026b native factory with MATLAB-owned
 CSR buffers and native reference-counted cleanup, without COO construction.
-Before touching private storage the gateway checks the loaded library's
-Windows CodeView or Linux GNU build identity. An unverified build raises
+Before touching private storage the gateway requires R2026b Update 4
+(26.2.0.3491903) and the corresponding Windows CodeView or Linux GNU
+build identity of the loaded GPU library. Any other build raises
 `Spinach:cuda_sparse_by_sparse_mex:unsupportedBuild` on a direct call.
 The wrapper then uses native multiplication. Positive-tolerance native
 dropping requires fewer than 2^30 product triplets. MATLAB's measured
 32-bit sparse storage limit still applies on the accelerated path.
-The Linux gateway uses CUDA 13.1; the direct factory path is validated on Linux H200, including
-real and complex memcheck. Windows uses bundled CUDA 13.1 and is validated
-on A800. Both platforms pass the shipped sparse-product regressions.
+The Linux and Windows gateways use CUDA 13.1. Earlier Linux H200 memcheck
+results apply to the earlier factory offsets, not to a new MATLAB build.
 The wrapper retains its compute-capability 7.5 minimum.
 Missing or unloadable binaries retain native GPU multiplication; computation
 and storage-layout errors remain errors. When GPU acceleration is requested
@@ -174,6 +174,7 @@ error rather than falling back to the CPU. Pool startup retains MATLAB's default
 
 Run `run_test('kernel/cuda_product')` from the regression suite to compare the
 gateway directly with CPU products across random real and complex matrices.
+On other builds the test checks direct rejection and wrapper fallback.
 Read its messages: GPUs below compute capability 7.5, missing GPU/gateway coverage, and the specific
 `MATLAB:mex:ErrInvalidMEXFile` loader error are reported as skipped, not as
 numerical validation. All other CUDA errors and wrong results remain failures.

@@ -142,7 +142,7 @@ Before adding a field or an argument:
 
 For GPU `propagator` work, two-sparse-operand Taylor and squaring products
 use custom low-level CUDA CSR arithmetic when `cuda_sparse_by_sparse_mex`
-is available on a verified GPU library build. Missing or unloadable binaries
+is available on the verified R2026b Update 4 GPU library. Missing or unloadable binaries
 and unverified builds retain native GPU multiplication; storage-layout,
 computation, and validation failures propagate. Verify all private entry
 points and CSR layouts before accepting another build identity. Recompiling

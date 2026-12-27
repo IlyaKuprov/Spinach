@@ -42,7 +42,7 @@ rng(19);
 
 % Exercise square, rectangular, and wider sparse products
 shapes=[32 32 32;47 61 29;96 80 112];
-native=false;
+update_four=strcmp(version,'26.2.0.3491903 (R2026b) Update 4');
 for n=1:size(shapes,1)
 
     % Exercise all four real and complex operand combinations
@@ -60,13 +60,14 @@ for n=1:size(shapes,1)
 
         % Call the gateway directly and form the independent CPU reference
         gpu_a=gpuArray(host_a); gpu_b=gpuArray(host_b);
+        native=false;
         try
             gpu_c=cuda_sparse_by_sparse_mex(gpu_a,gpu_b,0);
         catch exception
             if strcmp(exception.identifier,'MATLAB:mex:ErrInvalidMEXFile')
                 result.messages{end+1}='SKIP: CUDA sparse-product gateway cannot be loaded.';
                 return;
-            elseif strcmp(exception.identifier,'Spinach:cuda_sparse_by_sparse_mex:unsupportedBuild')
+            elseif (~update_four)&&strcmp(exception.identifier,'Spinach:cuda_sparse_by_sparse_mex:unsupportedBuild')
                 native=true;
                 gpu_c=cuda_sparse_by_sparse(gpu_a,gpu_b,0);
             else
@@ -81,6 +82,8 @@ for n=1:size(shapes,1)
         gamma=2*roundoff/(1-roundoff);
         tolerance=gamma*norm(abs(host_a)*abs(host_b),'fro');
         label=sprintf('shape %d, complexity %d',n,k);
+        result=test_true(result,[label ' dispatch'],...
+                         native~=update_four,'only Update 4 uses private GPU storage');
         result=test_close(result,label,observed,reference,tolerance,0,...
                           'independent sparse CPU and CUDA dot products agree within roundoff');
         result=test_true(result,[label ' storage'],...
@@ -92,7 +95,7 @@ for n=1:size(shapes,1)
 end
 
 % Distinguish verified gateway coverage from the native fallback
-if native
+if ~update_four
     result.messages{end+1}='Unverified GPU library: direct call rejected, native wrapper tested.';
 end
 

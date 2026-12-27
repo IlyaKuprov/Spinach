@@ -25,11 +25,11 @@
 % values written directly into its owned CSR buffers without COO staging.
 % Positive tolerances count survivors before allocation and recompute their
 % values in bounded shared memory; retained values are not rounded.
-% Only verified GPU library builds use private R2026b offsets. A layout
+% Only verified R2026b Update 4 builds use private GPU offsets. A layout
 % mismatch is an error, not a fallback to a potentially unsafe GPU product.
-% Unknown builds, missing or unloadable binaries, and GPUs below compute
-% capability 7.5 retain native multiplication. Rebuild with the running MATLAB release
-% after a CUDA major-version change; the Linux binary uses CUDA 13.
+% Other builds, missing or unloadable binaries, and GPUs below compute
+% capability 7.5 retain native multiplication. Rebuild with the running
+% MATLAB release after a CUDA major-version change; Linux uses CUDA 13.
 %
 % ilya.kuprov@weizmann.ac.il
 %

@@ -986,9 +986,11 @@ with `parameters.orientation` set to `'111'`, `'110'`, or `'100'`. Set
 `parameters.centre` to `'np8'` for one 31P nucleus or `'np9'` for two
 inequivalent 31P nuclei, ordered by decreasing hyperfine strength.
 
+Under `cavity`, spins exchanging excitations must share a signed carrier
+even if only one spin couples to the mode.
+
 `quantum_tech/jaynes_cummings_a.m` couples a spin to a cavity mode with a
-finite photon-number ladder. Under `cavity`, spins exchanging excitations must share a signed
-carrier even if only one spin couples to the mode. The directory also covers Tavis-Cummings, Purcell
+finite photon-number ladder; the directory also covers Tavis-Cummings, Purcell
 decay, vacuum Rabi splitting, transmons, STIRAP and NV centres
 (`quantum_tech/diamond_defects`). `fundamentals` is where to look when a method
 rather than an experiment is in question: `strong_coupling.m` and

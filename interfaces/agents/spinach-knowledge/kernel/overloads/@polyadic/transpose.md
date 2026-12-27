@@ -21,3 +21,5 @@ For every buffered term, the method applies MATLAB `transpose` to each explicit 
 ## Materialisation
 
 For an implicit core with forward action `f` and adjoint action `g`, the new forward action is `conj(g(conj(x)))` and the new adjoint is `conj(f(conj(x)))`. The stored dimensions are reversed immediately, but the callbacks run only when the corresponding action is applied. No full matrix is formed.
+
+Boundary factors follow MATLAB linear indexing, even in column or multidimensional cells. Each exchanged chain retains its cell dimensions while its product order reverses.

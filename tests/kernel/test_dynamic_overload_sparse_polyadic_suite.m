@@ -191,6 +191,16 @@ result=test_close(result,'polyadic simplify',full(simplify(prefix(speye(4),suffi
 result=test_close(result,'polyadic inflate',inflate(P),p_ref,1e-15,1e-15,...
                   'polyadic inflate must produce the opened dense representation');
 
+% Reverse noncommuting column-cell products on both sides of the cores
+chain=complex_poly;
+chain.prefix={diag(1:4);circshift(eye(4),1)};
+chain.suffix={circshift(eye(4),-1);diag(4:-1:1)};
+validate(chain);
+result=test_close(result,'column-chain transpose',full(chain.'),full(chain).',0,0,...
+                  'transpose must reverse both boundary products');
+result=test_close(result,'column-chain adjoint',full(chain'),full(chain)',0,0,...
+                  'adjoint must reverse and conjugate both boundary products');
+
 % Exercise guarded polyadic GPU dispatch when a GPU is available
 if local_have_gpu()
     gpu_poly=gpuArray(P);

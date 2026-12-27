@@ -35,12 +35,12 @@ for n=1:numel(p.cores)
 
 end
 
-% Process prefix and suffix
-new_prefix=fliplr(p.suffix);
+% Exchange the chains and reverse their linear product order
+new_prefix=reshape(p.suffix(end:-1:1),size(p.suffix));
 for n=1:numel(new_prefix)
     new_prefix{n}=transpose(new_prefix{n});
 end
-new_suffix=fliplr(p.prefix);
+new_suffix=reshape(p.prefix(end:-1:1),size(p.prefix));
 for n=1:numel(new_suffix)
     new_suffix{n}=transpose(new_suffix{n});
 end

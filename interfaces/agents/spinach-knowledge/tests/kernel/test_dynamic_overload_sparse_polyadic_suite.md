@@ -8,6 +8,8 @@ Source: [tests/kernel/test_dynamic_overload_sparse_polyadic_suite.m](https://git
 
 ## Behaviour
 
+The polyadic transpose and adjoint checks include noncommuting column-cell products on both sides of a complex Kronecker product.
+
 The function announces the test target with `fprintf`, initialises a test result via `new_test_result` under the identifier `kernel/dynamic_overload_sparse_polyadic_suite`, and then runs assertion groups:
 
 - **RCV construction and conversion**: builds deterministic sparse matrices `A` and `B`, wraps them as `rcv` objects, and checks `sparse(ra)`, `full(ra)`, `size(ra)`, and `size(ra,1)` against the source matrices with tolerances `1e-15` (exact match, tolerance zero, for size checks).

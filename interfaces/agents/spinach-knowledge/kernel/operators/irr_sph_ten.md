@@ -12,11 +12,9 @@ With one input, `irr_sph_ten(mult)` recursively gathers all ranks `k=0,...,mult-
 
 ## Construction and normalisation
 
-For rank zero the sole tensor is `speye(mult)`, with no division by `sqrt(mult)`. For positive rank, `L=pauli(mult)` supplies the raising and lowering matrices. The highest-projection tensor is initialised exactly as `T{1}=((-1)^k)*(2^(-k/2))*L.p^k`. Subsequent components are generated for `n=2,...,2*k+1` by setting `q=k-n+2` and applying
+For rank zero the sole tensor is `speye(mult)`, with no division by `sqrt(mult)`. For positive rank, `L=pauli(mult)` supplies the raising and lowering matrices. The highest-projection tensor is initialised exactly as `T{1}=((-1)^k)*(2^(-k/2))*L.p^k`. Its Frobenius norm fixes the scale of the whole rank. For spin `j=(mult-1)/2`, the row with magnetic quantum number `m` on superdiagonal `q` has coefficient `(-1)^(j-m+q) <j,m; j,q-m | k,q>` times this scale. The phase comes from the time-reversed bra. Negative projections follow from `T(k,-q)=(-1)^q T(k,q)'`.
 
-`T{n}=(L.m*T{n-1}-T{n-1}*L.m)/sqrt((k+q)*(k-q+1))`.
-
-Thus the phase and scale of the top component and each ladder normalisation are explicit in the source; no further normalisation is applied afterward. This routine constructs matrix operators; it does not exponentiate them into propagators.
+This preserves the ladder identity `[L.m,T(k,q)]=sqrt((k+q)*(k-q+1))*T(k,q-1)` without repeatedly lowering, which can amplify higher-rank roundoff components. This routine constructs matrix operators; it does not exponentiate them into propagators.
 
 ## Inputs
 

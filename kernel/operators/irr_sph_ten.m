@@ -70,9 +70,28 @@ elseif nargin==2
         % Get the top state
         T{1}=((-1)^k)*(2^(-k/2))*L.p^k;
         
-        % Apply sequential lowering using Racah's commutation rule
-        for n=2:(2*k+1)
-            q=k-n+2; T{n}=(1/sqrt((k+q)*(k-q+1)))*(L.m*T{n-1}-T{n-1}*L.m);
+        % Fix the common tensor norm from the highest projection
+        scale=norm(T{1},'fro');
+        spin_qn=(double(mult)-1)/2;
+        T{end}=(-1)^k*T{1}';
+
+        % Couple the ket and time-reversed bra without repeated lowering
+        for q=0:(k-1)
+
+            % Projection q selects the q-th superdiagonal
+            rows=1:(mult-q);
+            vals=zeros(size(rows));
+            for n=rows
+                m=spin_qn-n+1;
+                vals(n)=(-1)^(n+q-1)*clebsch_gordan(k,q,spin_qn,m,spin_qn,q-m);
+            end
+
+            % Recover negative projections by spherical conjugation
+            T{k+1-q}=sparse(rows,rows+q,scale*vals,mult,mult);
+            if q>0
+                T{k+1+q}=(-1)^q*T{k+1-q}';
+            end
+
         end
 
     end

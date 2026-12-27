@@ -597,7 +597,8 @@ Complete ready-made systems live in `etc/molecules/` (`strychnine(spins)`,
 `fatty_acid(nprotons)`, `dac_reaction()`) and `etc/diamond_defects/` (fifteen
 `[sys,inter]=<name>(parameters)` builders for NV, P1 and related centres).
 In `cyprinol()`, the 150 Hz one-bond C–H couplings (including C3–H3) are
-model estimates, not measurements. The HSQC and HMQC parameter `parameters.J`
+model estimates, not measurements. Both C2 protons use 1.64 ppm; retain
+both spins when selecting sites by chemical shift. The HSQC and HMQC parameter `parameters.J`
 sets the transfer delay, not the couplings in `inter`.
 
 `guess_j_pro`, `guess_j_nuc` and `guess_csa_pro` are the estimators `protein`

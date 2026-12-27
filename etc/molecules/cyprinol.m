@@ -12,6 +12,8 @@
 %
 %    bas   - Spinach basis set description structure
 %
+% Both C2 protons use the single reported shift of 1.64 ppm.
+%
 % Note: if you are looking for a test spin system, strychnine.m is a
 %       more complete alternative.
 %
@@ -23,20 +25,20 @@
 function [sys,inter,bas]=cyprinol()
 
 % Hydrogen atoms
-H_iso=cell(1,42); H_iso(:)={'1H'}; numH=numel(H_iso);
+H_iso=cell(1,43); H_iso(:)={'1H'}; numH=numel(H_iso);
 
 % Shorthands for human-readable coupling designations below
-H1a=1;   H1b=2;   H2=4;    H3=3;    H4a=5;   H4b=6;   H5=7;    H6a=8;   
+H1a=1;   H1b=2;   H2a=4;   H3=3;    H4a=5;   H4b=6;   H5=7;    H6a=8;
 H6b=9;   H7=10;   H8=11;   H9=12;   H11a=13; H11b=14; H12=15;  H14=16;  
 H15a=17; H15b=18; H16a=19; H16b=20; H17=21;  H18a=22; H19a=23; H20=24;  
 H21a=25; H22a=26; H22b=27; H23a=28; H23b=29; H24a=30; H24b=31; H25=32;  
 H26a=33; H26b=34; H27a=35; H27b=36; H18b=37; H18c=38; H19b=39; H19c=40; 
-H21b=41; H21c=42;
+H21b=41; H21c=42; H2b=43;
 
 % Proton chemical shifts
 H_CS=cell(1,numH);
 H_CS{H1a}= 1.42;  H_CS{H17}= 1.85;  H_CS{H1b}= 1.42;  H_CS{H18a}=0.72;
-H_CS{H2}=  1.64;  H_CS{H19a}=0.82;  H_CS{H3}=  3.99;  H_CS{H20}= 1.40;
+H_CS{H2a}= 1.64;  H_CS{H19a}=0.82;  H_CS{H3}=  3.99;  H_CS{H20}= 1.40;
 H_CS{H4a}= 1.51;  H_CS{H21a}=1.02;  H_CS{H4b}= 1.32;  H_CS{H22a}=1.46;
 H_CS{H5}=  2.15;  H_CS{H22b}=1.11;  H_CS{H6a}= 1.42;  H_CS{H23a}=1.48;
 H_CS{H6b}= 1.35;  H_CS{H23b}=1.31;  H_CS{H7}=  3.79;  H_CS{H24a}=1.35;
@@ -45,7 +47,7 @@ H_CS{H11a}=1.68;  H_CS{H26a}=4.05;  H_CS{H11b}=1.57;  H_CS{H26b}=4.00;
 H_CS{H12}= 3.95;  H_CS{H27a}=3.60;  H_CS{H14}= 1.94;  H_CS{H27b}=3.56;
 H_CS{H15a}=1.77;  H_CS{H18b}=0.72;  H_CS{H15b}=1.12;  H_CS{H18c}=0.72;
 H_CS{H16a}=1.89;  H_CS{H19b}=0.82;  H_CS{H16b}=1.28;  H_CS{H19c}=0.82;
-H_CS{H21b}=1.02;  H_CS{H21c}=1.02;
+H_CS{H21b}=1.02;  H_CS{H21c}=1.02;  H_CS{H2b}= 1.64;
 
 % TODO: proton J-couplings
 
@@ -110,7 +112,7 @@ CC_J{19,6}=0.3;  CC_J{19,8}=0.3;
 
 % Carbon-proton J-coupling estimates
 CH_J=cell(numC,numH);
-CH_J{1,H1a}=150;   CH_J{1,H1b}=150;   CH_J{2,H2}=150;    CH_J{4,H4a}=150;
+CH_J{1,H1a}=150;   CH_J{1,H1b}=150;   CH_J{2,H2a}=150;   CH_J{4,H4a}=150;
 CH_J{4,H4b}=150;   CH_J{5,H5}=150;    CH_J{6,H6a}=150;   CH_J{6,H6b}=150;
 CH_J{7,H7}=150;    CH_J{8,H8}=150;    CH_J{9,H9}=150;    CH_J{11,H11a}=150;
 CH_J{11,H11b}=150; CH_J{12,H12}=150;  CH_J{14,H14}=150;  CH_J{15,H15a}=150;
@@ -121,11 +123,11 @@ CH_J{21,H21b}=150; CH_J{21,H21c}=150; CH_J{22,H22a}=150; CH_J{22,H22b}=150;
 CH_J{23,H23a}=150; CH_J{23,H23b}=150; CH_J{24,H24a}=150; CH_J{24,H24b}=150;
 CH_J{25,H25}=150;  CH_J{26,H26a}=150; CH_J{26,H26b}=150; CH_J{27,H27a}=150;
 CH_J{27,H27b}=150;
-CH_J{3,H3}=150;
+CH_J{3,H3}=150;    CH_J{2,H2b}=150;
 
 % Carbon-proton J-couplings estimated at 40 Hz
-CH_J{1,H2}=40;     CH_J{2,H1a}=40;    CH_J{2,H1b}=40;    CH_J{2,H3}=40;
-CH_J{3,H2}=40;     CH_J{3,H4a}=40;    CH_J{3,H4b}=40;    CH_J{4,H3}=40;
+CH_J{1,H2a}=40;    CH_J{2,H1a}=40;    CH_J{2,H1b}=40;    CH_J{2,H3}=40;
+CH_J{3,H2a}=40;    CH_J{3,H4a}=40;    CH_J{3,H4b}=40;    CH_J{4,H3}=40;
 CH_J{4,H5}=40;     CH_J{5,H4a}=40;    CH_J{5,H4b}=40;    CH_J{5,H6a}=40;
 CH_J{5,H6b}=40;    CH_J{6,H5}=40;     CH_J{6,H7}=40;     CH_J{7,H6a}=40;
 CH_J{7,H6b}=40;    CH_J{7,H8}=40;     CH_J{8,H7}=40;     CH_J{8,H9}=40;
@@ -143,6 +145,7 @@ CH_J{22,H23b}=40;  CH_J{23,H22a}=40;  CH_J{23,H22b}=40;  CH_J{23,H24a}=40;
 CH_J{23,H24b}=40;  CH_J{24,H23a}=40;  CH_J{24,H23b}=40;  CH_J{24,H25}=40;
 CH_J{25,H24a}=40;  CH_J{25,H24b}=40;  CH_J{25,H26a}=40;  CH_J{25,H26b}=40;
 CH_J{25,H27a}=40;  CH_J{25,H27b}=40;  CH_J{26,H25}=40;   CH_J{27,H25}=40;
+CH_J{1,H2b}=40;    CH_J{3,H2b}=40;
 
 % Carbon-proton J-couplings estimated at 2 Hz
 CH_J{1,H3}=2;      CH_J{1,H5}=2;      CH_J{1,H9}=2;      CH_J{1,H19a}=2;

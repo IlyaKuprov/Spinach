@@ -11,7 +11,7 @@ Builds a sparse linear operator that interpolates a stretched PCS density cube a
 
 - `cube_dims` — three integer grid sizes in [X Y Z] order; each must be at least 4.
 - `ranges` — real six-element vector [xmin xmax ymin ymax zmin zmax] in ångströms (Å), with each minimum less than its corresponding maximum.
-- `xyz` — N-by-3 array of real Cartesian coordinates in Å where PCS values are requested; every point must lie inside the supplied ranges.
+- `xyz` — N-by-3 matrix of real Cartesian coordinates in Å where PCS values are requested; every point must lie inside the supplied ranges.
 - `P` — sparse N-by-product(cube_dims) interpolation matrix. Acting on the vectorised cube, it returns one interpolated PCS value per row of `xyz`.
 
 ## Interpolation construction

@@ -9,7 +9,7 @@ Fits measured PCS values to a distributed paramagnetic-centre multipole model. T
 
 ## Inputs and outputs
 
-- `nxyz` — N-by-3 array of nuclear coordinates, in ångströms (Å), at the PCS observation sites.
+- `nxyz` — N-by-3 matrix of nuclear coordinates, in ångströms (Å), at the PCS observation sites.
 - `expt_pcs` — real N-by-1 column of experimental PCS values, in ppm; N must match the number of rows of `nxyz`.
 - `ranks` — row vector of unique non-negative integer multipole ranks, beginning with 0.
 - `mguess` — 1-by-3 initial paramagnetic-centre coordinate in Å. The source notes that a good initial centre guess is essential for a successful fit.

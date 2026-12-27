@@ -448,6 +448,8 @@ Check the residual dephasing at the echo before interpreting the tensor.
 `rydmr_exp`), `experiments/microfluidics/simple_flow` (meshflow context),
 `experiments/rdc/`, and `experiments/pseudocon/`.
 
+Pass one geometry per call to `ppcs`, `lpcs`, `kpcs`, `interpmat`, `ilpcs`, and `ipcs`. Each row is one site; coordinate stacks are rejected, not averaged. This applies to both `xyz` and `xyz_all` in `ipcs`.
+
 For direct PCS fits with `ippcs` or `ilpcs`, use `s_chi(3,3)` for the uncertainty of the dependent diagonal element. Adding the other two variances alone misses their covariance. These local estimates require a full-column-rank residual Jacobian and positive residual degrees of freedom.
 
 ## Acquisition and processing conventions

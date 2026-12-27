@@ -62,7 +62,7 @@ end
 
 % Consistency enforcement
 function grumble(nxyz,sxyz,chi)
-if (~isnumeric(nxyz))||(size(nxyz,2)~=3)||(~isreal(nxyz))
+if (~isnumeric(nxyz))||(~ismatrix(nxyz))||(size(nxyz,2)~=3)||(~isreal(nxyz))
     error('nxyz must be a real matrix with three columns.');
 end
 if (~isnumeric(sxyz))||(size(sxyz,2)~=3)||(size(sxyz,1)~=1)||(~isreal(sxyz))

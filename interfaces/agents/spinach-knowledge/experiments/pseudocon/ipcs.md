@@ -8,7 +8,7 @@ Reconstructs either the unpaired-electron probability density or a Poisson-equat
 
 ## Inputs and spatial model
 
-Call as `[source_cube,ranges,pred_pcs,err_ls,reg_a,reg_b] = ipcs(parameters,npoints,lambda)`. `parameters.xyz` is an N-by-3 array of PCS-bearing nuclear coordinates in Å, paired row-for-row with the real N-element column `parameters.expt_pcs` in ppm. `parameters.xyz_all` supplies all molecular atom coordinates as M-by-3 Å values. `parameters.chi` is a real symmetric 3-by-3 magnetic-susceptibility tensor in Å³.
+Call as `[source_cube,ranges,pred_pcs,err_ls,reg_a,reg_b] = ipcs(parameters,npoints,lambda)`. `parameters.xyz` is an N-by-3 matrix of PCS-bearing nuclear coordinates in Å, paired row-for-row with the real N-element column `parameters.expt_pcs` in ppm. `parameters.xyz_all` supplies all molecular atom coordinates as an M-by-3 matrix in Å. `parameters.chi` is a real symmetric 3-by-3 magnetic-susceptibility tensor in Å³.
 
 `parameters.equation` selects `kuprov` (recover probability density) or `poisson` (recover the Poisson right-hand side). `parameters.box_cent` and `parameters.box_size` specify the centre and three side lengths in Å of the rectangular source-support box. The six `parameters.margins` extend the measured-nucleus bounding box on its lower and upper x, y, and z faces to define the returned grid `ranges`. `parameters.confine` gives two Å radii for excluding source points close to atoms and limiting support to the surrounding molecular region. These choices form a hard voxel mask; values outside the accepted region are fixed at zero.
 

@@ -106,7 +106,8 @@ end
 
 % Consistency enforcement
 function grumble(nxyz,mxyz,L,Ilm,chi)
-if (~isnumeric(nxyz))||(~isreal(nxyz))||any(~isfinite(nxyz(:)))||(size(nxyz,2)~=3)
+if (~isnumeric(nxyz))||(~isreal(nxyz))||(~ismatrix(nxyz))||...
+   any(~isfinite(nxyz(:)))||(size(nxyz,2)~=3)
     error('nxyz must be an Nx3 array of finite real atomic coordinates.');
 end
 if (~isnumeric(mxyz))||(size(mxyz,2)~=3)||(size(mxyz,1)~=1)||...

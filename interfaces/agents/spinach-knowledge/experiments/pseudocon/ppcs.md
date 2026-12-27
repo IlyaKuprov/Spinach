@@ -10,7 +10,7 @@ Calculates the point-centre pseudocontact shift at one or more nuclear coordinat
 
 ## Inputs and coordinate convention
 
-- `nxyz` is a real numeric `N×3` array of nuclear coordinates `[x y z]`, in Angstroms.
+- `nxyz` is a real numeric `N×3` matrix of nuclear coordinates `[x y z]`, in Angstroms.
 - `sxyz` is one real numeric centre coordinate `[x y z]`, in Angstroms. The displacement used is `nxyz-sxyz`.
 - `chi` is the magnetic-susceptibility tensor in cubic Angstroms: either a real symmetric `3×3` matrix or five real components `[Dxx Dxy Dxz Dyy Dyz]`. Before packing, remove the isotropic part: `D=chi-trace(chi)*eye(3)/3`. The symmetric traceless reconstruction uses `Dzz=-Dxx-Dyy`.
 

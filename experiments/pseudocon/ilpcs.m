@@ -143,7 +143,7 @@ end
 
 % Consistency enforcement
 function grumble(nxyz,expt_pcs,L,mguess)
-if (~isnumeric(nxyz))||(~isreal(nxyz))||(size(nxyz,2)~=3)
+if (~isnumeric(nxyz))||(~isreal(nxyz))||(~ismatrix(nxyz))||(size(nxyz,2)~=3)
     error('nxyz must be an Nx3 array of atomic coordinates.');
 end
 if (~isnumeric(expt_pcs))||(size(expt_pcs,2)~=1)||(~isreal(expt_pcs))

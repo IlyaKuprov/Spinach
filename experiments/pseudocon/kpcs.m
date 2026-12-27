@@ -110,7 +110,7 @@ end
 
 % Consistency enforcement
 function grumble(probden,chi,ranges,nxyz)
-if (~isnumeric(nxyz))||(size(nxyz,2)~=3)||(~isreal(nxyz))
+if (~isnumeric(nxyz))||(~ismatrix(nxyz))||(size(nxyz,2)~=3)||(~isreal(nxyz))
     error('nxyz parameter should be a real matrix with three columns.');
 end
 if (~isnumeric(chi))||(size(chi,1)~=3)||(size(chi,2)~=3)||(~isreal(chi))

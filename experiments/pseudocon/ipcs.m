@@ -597,7 +597,8 @@ if (~islogical(parameters.gpu))||(~isscalar(parameters.gpu))
 end
 if ~isfield(parameters,'xyz')
     error('coordinates of PCS active nuclei must be provided in parameters.xyz field.');
-elseif (~isnumeric(parameters.xyz))||(~isreal(parameters.xyz))||(size(parameters.xyz,2)~=3)
+elseif (~isnumeric(parameters.xyz))||(~isreal(parameters.xyz))||...
+       (~ismatrix(parameters.xyz))||(size(parameters.xyz,2)~=3)
     error('parameters.xyz must be an Nx3 array of atomic coordinates.');
 end
 if ~isfield(parameters,'expt_pcs')
@@ -607,7 +608,8 @@ elseif (~isnumeric(parameters.expt_pcs))||(size(parameters.expt_pcs,2)~=1)||(~is
 end
 if ~isfield(parameters,'xyz_all')
     error('coordinates of all atoms in the molecule must be provided in parameters.xyz_all field.');
-elseif (~isnumeric(parameters.xyz_all))||(~isreal(parameters.xyz_all))||(size(parameters.xyz_all,2)~=3)
+elseif (~isnumeric(parameters.xyz_all))||(~isreal(parameters.xyz_all))||...
+       (~ismatrix(parameters.xyz_all))||(size(parameters.xyz_all,2)~=3)
     error('parameters.xyz_all must be an Nx3 array of atomic coordinates.');
 end
 if size(parameters.xyz,1)~=size(parameters.expt_pcs,1)

@@ -8,7 +8,7 @@ Computes theoretical pseudocontact shifts from multipole moments of the paramagn
 
 ## Inputs and moment convention
 
-Call as `theo_pcs = lpcs(nxyz,mxyz,ranks,Ilm,chi)`. `nxyz` is a finite real N-by-3 array of nuclear coordinates in Å; `mxyz` is a finite real 1-by-3 paramagnetic-centre coordinate in Å. `ranks` is a vector of finite non-negative integer multipole ranks. `Ilm` is a cell array with one finite real vector of length `2*L+1` for each rank `L`.
+Call as `theo_pcs = lpcs(nxyz,mxyz,ranks,Ilm,chi)`. `nxyz` is a finite real N-by-3 matrix of nuclear coordinates in Å; `mxyz` is a finite real 1-by-3 paramagnetic-centre coordinate in Å. `ranks` is a vector of finite non-negative integer multipole ranks. `Ilm` is a cell array with one finite real vector of length `2*L+1` for each rank `L`.
 
 For rank `L`, the supplied coefficients are spherical-harmonic moments: integrate the probability density times `conj(Y_Lm)` and `r^L` over volume. At rank zero, `I00=W/sqrt(4*pi)`, where `W` is the volume integral of the density (one for a normalised probability density), not the number of nuclei. Rank one is `[imag(I11), I10, real(I11)]`; rank two is `[imag(I22), imag(I21), I20, real(I21), real(I22)]`. Higher-rank vectors follow the corresponding real/imaginary component ordering.
 

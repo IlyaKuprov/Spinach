@@ -104,7 +104,7 @@ if (~isnumeric(cube_dims))||(~isreal(cube_dims))||...
     error('cube_dims must contain three positive integer elements.');
 end
 if any(cube_dims<4), error('too few points in the cube.'); end
-if (~isnumeric(xyz))||(~isreal(xyz))||(size(xyz,2)~=3)
+if (~isnumeric(xyz))||(~isreal(xyz))||(~ismatrix(xyz))||(size(xyz,2)~=3)
     error('xyz must be an Nx3 array of atomic coordinates.');
 end
 if (~isnumeric(ranges))||(~isreal(ranges))||(numel(ranges)~=6)

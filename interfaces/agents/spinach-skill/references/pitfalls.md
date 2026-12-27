@@ -181,8 +181,6 @@ missing.
 These produce a finished, plausible-looking spectrum. Check for them by
 construction, not by inspection of the output alone.
 
-For `tikhoind`, supply one regulariser column per unknown. Use `speye(n)` for a unit penalty on all n components and a single row of ones to penalise only their sum.
-
 **Unit mistakes.** Chemical shifts are ppm, all couplings are Hz, Euler angles
 are radians, times are seconds (full table in the main skill file). Classic
 slips: a shift entered in Hz into `inter.zeeman.scalar`; a hyperfine coupling
@@ -236,6 +234,8 @@ to `'ppm'` and `parameters.invert_axis` to the NMR tradition (axis reversed)
 when unset, and logs that it did. A mirrored spectrum, or peaks at the
 negatives of the expected shifts, is usually an axis convention mismatch, not
 a physics error - fix the plot parameters before touching the simulation.
+
+For `tikhoind`, supply one regulariser column per unknown. Use `speye(n)` for a unit penalty on all n components and a single row of ones to penalise only their sum.
 
 **Unconverged results.** An insufficient `bas.inter_level`, a too-coarse powder
 grid, or a too-long timestep does not crash; it produces a smooth, wrong

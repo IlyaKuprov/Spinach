@@ -78,8 +78,8 @@ fid=imaging(spin_system,@dosy_oneshot,parameters);
 % Apodisation
 fid=apodisation(spin_system,fid,{{'exp',5}});
 
-% Fourier transform
-spectrum=fftshift(fft(fid,parameters.zerofill));
+% Conjugate the L- signal for the conventional chemical shift axis
+spectrum=fftshift(fft(conj(fid),parameters.zerofill));
 
 % Plotting
 kfigure(); plot_1d(spin_system,-real(spectrum),parameters);

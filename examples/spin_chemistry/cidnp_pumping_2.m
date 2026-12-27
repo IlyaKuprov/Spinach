@@ -33,7 +33,7 @@ inter.coupling.scalar{1,2}=50;
 inter.relaxation={'redfield'};
 inter.rlx_keep='secular';
 inter.tau_c={110e-12};
-inter.equilibrium='IME';
+inter.equilibrium='zero';
 inter.temperature=298;
 
 % Formalism and basis
@@ -59,15 +59,16 @@ Fz=state(spin_system,{'Lz'},{2});
 HzFz=state(spin_system,{'Lz','Lz'},{1,2});
 coil=[Fz -HzFz Hz];
 
+% Include additional proton relaxation in the dark
+R=R-3.0*(Hz*Hz');
+
+% Set unit longitudinal magnetisations in relative dark-state units
+rho0=unit_state(spin_system)+2*Hz+2*Fz;
+R=thermalize(spin_system,R,[],[],rho0,'IME');
+
 % Add pumping terms
 R=magpump(spin_system,R,2*Hz,1.3);
 R=magpump(spin_system,R,2*Fz,34.0);
-
-% Proton also has other relaxation
-R=R-3.0*(Hz*Hz');
-
-% Start at equilibrium
-rho0=unit_state(spin_system)+2*Hz+2*Fz;
 
 % Run the evolution
 answer=evolution(spin_system,H+1i*R,coil,rho0,0.1,40,'multichannel');

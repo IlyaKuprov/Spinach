@@ -278,7 +278,10 @@ Steady-state GRAPE dressing likewise removes every conserved unit direction from
 the adjoint solve and requires a traceless target in each substance.
 `magpump` likewise sources each target block through its own unit coordinate,
 including targets spanning several substances, and rejects unit-state pumping
-in every block.
+in every block. In `cidnp_pumping_2`, use `inter.equilibrium='zero'` to avoid
+automatic Boltzmann thermalisation. Apply `thermalize` to the complete dark
+relaxation matrix with the relative initial state as the IME target before
+adding pumps. Applying IME afterwards would cancel the pumping source.
 
 DiBari-Levitt is more expensive but better behaved in exotic regimes; it
 demands a positive real temperature and refuses the high-temperature

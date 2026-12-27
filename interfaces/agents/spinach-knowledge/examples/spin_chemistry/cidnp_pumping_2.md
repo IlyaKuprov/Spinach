@@ -10,8 +10,8 @@ Evolves three coupled proton/fluorine detection channels with relaxation and pum
 ## Spin system and evolution
 
 - The two spins are `1H` and `19F` at `sys.magnet=14.1` T. The shifts are zero; the source labels the fluorine CSA values `[-47 -16 63]` as DFT, the coordinates `[0 0 0]` and `[0 2.60 0]` as DFT, and the scalar coupling `50` Hz as experimental. The source does not specify units for the CSA entries or coordinates.
-- It builds a Redfield relaxation matrix with secular terms, `tau_c=110e-12` s, equilibrium `IME` and temperature value `298`; the Hamiltonian is obtained with the `nmr` assumption. The initial operator is `unit_state + 2*Hz + 2*Fz`.
-- Pumping terms are applied to `2*Hz` and `2*Fz` with strengths `1.3` and `34.0`, respectively, and an additional proton relaxation term `-3.0*(Hz*Hz')` is subtracted from `R`. The three detected channels are `[Fz -HzFz Hz]`, propagated with `evolution(...,0.1,40,'multichannel')`.
+- It builds a Redfield relaxation matrix with secular terms, `tau_c=110e-12` s, equilibrium `zero` and temperature value `298`; the Hamiltonian is obtained with the `nmr` assumption. After including the additional proton loss `-3.0*(Hz*Hz')`, IME sets the dark target to the initial state `unit_state + 2*Hz + 2*Fz`. Both longitudinal magnetisations are thus unity in relative units and remain stationary without illumination.
+- Pumping terms are applied to `2*Hz` and `2*Fz` with strengths `1.3` and `34.0`, respectively. The three detected channels are `[Fz -HzFz Hz]`, propagated with `evolution(...,0.1,40,'multichannel')`.
 
 ## Visualisation
 

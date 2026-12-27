@@ -186,11 +186,12 @@ inter.coupling.matrix{1,1}=eeqq2nqi(1.18e6,0.53,1,[0 0 0]);   % C_q, eta, I, eul
 inter.coupling.matrix{2,2}=zfs2mat(D,E,alp,bet,gam);          % D, E in Hz
 ```
 
-`get_coupling(spin_system,n,n)` returns this tensor once in rad/s. For
-distinct spins the getter sums contributions from both spin orders.
-
 `inter.ignore` is a cell array of two-element index vectors; each listed pair
 has its coupling tensor deleted after all other processing.
+
+
+`get_coupling(spin_system,n,n)` returns this tensor once in rad/s. For
+distinct spins the getter sums contributions from both spin orders.
 
 ## Coordinates, dipolar couplings, periodic boundaries
 

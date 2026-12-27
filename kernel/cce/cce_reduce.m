@@ -96,7 +96,7 @@ if isfield(parameters,'cce')
     % Locate the complete bath in the canonical family
     bath=sort(options.bath_spins(:));
     sites=[{[]} {clusters.sites}];
-    complete=find(cellfun(@(ids)isequal(sort(ids(:)),bath),sites),1);
+    canonical=find(cellfun(@(ids)isequal(sort(ids(:)),bath),sites),1);
     interlaced=isfield(options,'interlaced');
     sampled=isfield(parameters,'bath_samples')&&~interlaced;
 
@@ -111,7 +111,7 @@ if isfield(parameters,'cce')
 
             % Locate the exact reference in the original gather
             if n==1
-                complete_record=find([raw{n}.full_bath],1);
+                complete=find([raw{n}.full_bath],1);
             end
 
         else
@@ -120,7 +120,7 @@ if isfield(parameters,'cce')
             [~,indices]=ismember(ids,[raw{n}.cluster_id]);
             raw{n}=raw{n}(indices);
             if n==1
-                complete_record=indices(complete);
+                complete=indices(canonical);
             end
 
         end
@@ -192,12 +192,12 @@ if isfield(parameters,'cce')
 
         % Estimate sampling error where a complete record is available
         sampling_error=NaN(size(records(1).value));
-        if ~isempty(complete)&&~(additive&&isfield(parameters,'noise')&&parameters.noise.connected)
+        if ~isempty(canonical)&&~(additive&&isfield(parameters,'noise')&&parameters.noise.connected)
 
             % Estimate the sampling standard error from the complete records
             values=[];
             for n=1:count
-                values=cat(3,values,raw{n}(complete).value);
+                values=cat(3,values,raw{n}(canonical).value);
             end
             sampling_error=sqrt(sum(abs(values-mean(values,3)).^2,3)/(count*(count-1)));
 
@@ -222,10 +222,10 @@ if isfield(parameters,'cce')
         end
 
         % Use the exact final order if available
-        if ~isempty(complete)&&~flagged(n)
+        if ~isempty(canonical)&&~flagged(n)
 
             % Copy the exact record and its diagnostics
-            exact=raw{n}(complete);
+            exact=raw{n}(canonical);
             parts{n}.value=exact.value;
             parts{n}.valid=exact.valid;
             parts{n}.abs_error_bound=exact.abs_error_bound;
@@ -283,7 +283,7 @@ if isfield(parameters,'cce')
 
     % A finite exact reference remains valid even above the requested error budget
     reduced.valid=reduced.valid&isfinite(reduced.value);
-    if isempty(complete)&&~all(flagged)
+    if isempty(canonical)&&~all(flagged)
         reduced.valid=reduced.valid&reduced.abs_error_bound<=spin_system.tols.cce_atol+...
                                   spin_system.tols.cce_rtol*abs(reduced.value);
     end
@@ -303,7 +303,7 @@ if isfield(parameters,'cce')
     % Retain ensemble records and estimate error for uniform-weight samples
     reduced.samples=parts;
     reduced.weights=weights;
-    reduced.complete_record=complete_record;
+    reduced.complete_record=complete;
     reduced.sampling_standard_error=zeros(size(reduced.value));
     if sampled
         reduced.sampling_standard_error(:)=NaN;
@@ -323,7 +323,7 @@ if isfield(parameters,'cce')
             values=cellfun(@(part)part.value,parts,'UniformOutput',false);
             reduced.sampling_standard_error=std(cat(3,values{:}),0,3)/sqrt(count);
         end
-        if all(flagged)
+        if any([raw{1}.full_bath])
             reduced.sampling_standard_error(:)=0;
         end
 

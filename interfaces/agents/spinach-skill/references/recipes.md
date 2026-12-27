@@ -480,15 +480,16 @@ show build-up at fixed detuning and terminal transfer versus detuning.
 Use Cartesian RF amplitudes in rad/s and slice durations in seconds; the
 first signal entry is before irradiation.
 
+In the single-crystal `*_steady.m` examples,
+the fixed point of `U_N ... U_1` precedes interval 1. For a period mean,
+sample before each step, starting with that fixed point; applying `U_N`
+should close the orbit, not contribute another sample.
+
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
 steady-state enhancement directly (`dnp_mas/solid_effect_mas_powder.m`), with
 `*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
 physics; these use `inter.equilibrium='dibari'`, the correct treatment for a
-strongly polarised electron. In the single-crystal `*_steady.m` examples,
-the fixed point of `U_N ... U_1` precedes interval 1. For a period mean,
-sample before each step, starting with that fixed point; applying `U_N`
-should close the orbit, not contribute another sample.
-MAS-DNP diagnostics are quiet by default;
+strongly polarised electron. MAS-DNP diagnostics are quiet by default;
 set `parameters.verbose=1` only when debugging. Liquid-phase Overhauser DNP is
 `dnp_liq/odnp_liquid_1.m`, running `liquid` with `@dnp_time_dep` and `'esr'`
 assumptions; transfer comes from Redfield dipolar cross-relaxation, so geometry

@@ -50,10 +50,10 @@
 %     the selected bounds and reports ranges and integrals. For an
 %     existing file it reports only the integrals after a heading.
 %
-% Both corners must lie within the sampled axes, including endpoints.
-%
 % Note: convert saved bounds before changing axis units. Integrals
 % scale with the product of the two coordinate scale factors.
+%
+% Both corners must lie within the sampled axes, including endpoints.
 %
 % Note: the following functions are used to compute contour levels:
 %

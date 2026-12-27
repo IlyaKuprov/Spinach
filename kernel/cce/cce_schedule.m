@@ -326,5 +326,9 @@ end
 if isfield(parameters.cce,'interlaced')&&~isfield(parameters,'bath_samples')
     error('cce_schedule:interlaced','Interlaced expansion needs sampled states.');
 end
+if isfield(parameters.cce,'interlaced')&&isfield(parameters.cce.interlaced,'raw_only')&&...
+   parameters.cce.interlaced.raw_only
+    error('cce_schedule:rawOnly','Interlaced raw_only=true is restricted to direct cce_interlace calls.');
+end
 end
 

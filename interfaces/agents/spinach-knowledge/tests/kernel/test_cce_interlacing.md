@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Check unique configurations, conditional weights, and shared denominator K.
+Check unique configurations, conditional weights, and shared denominator K. Both truncated and complete expansions must reject raw-only scheduling.
 
 ## Behaviour
 

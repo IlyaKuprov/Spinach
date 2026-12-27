@@ -59,6 +59,24 @@ schedule=@free_evolution;
 % Select the free evolution sequence
 pulse_sequence=@free_evolution;
 
+% Reject undivided averages on both truncated and complete scheduler paths
+q=p;
+q.cce.interlaced.raw_only=true;
+for n=2:3
+
+    % Require rejection before the scheduler dispatches any cluster
+    q.cce.order=n;
+    refused=false;
+    try
+        clexpn(spin_system,@free_evolution,q,'labframe');
+    catch exception
+        refused=strcmp(exception.identifier,'cce_schedule:rawOnly');
+    end
+    result=test_true(result,sprintf('Raw-only scheduling at order %d',n),refused,...
+                     'Raw conditional averages are not tagged reduction records.');
+
+end
+
 % Refuse count-scaled storage before constructing conditioning assignments
 q=p;
 q.times=0;

@@ -22,6 +22,7 @@
 %
 % Note: if sys.output names a file, close it after the last report
 %       with fclose(spin_system.sys.output). Do not close the console.
+%       If construction fails, create closes its own report file.
 %
 % Note: inter.magnetisation gives the signed equilibrium magnetisation
 %       density attributable to each spin site, as a row in A/m. This
@@ -114,8 +115,12 @@ if isfield(sys,'output')
         
     else
     
-        % Print to a user-specified file
-        spin_system.sys.output=fopen(sys.output,'a');
+        % Close the new report if construction fails
+        report_id=fopen(sys.output,'a');
+        spin_system.sys.output=report_id;
+        if report_id>2
+            report_guard=onCleanup(@()fclose(report_id));
+        end
         
     end
     
@@ -1466,6 +1471,9 @@ if ~isempty(unparsed)
     end
     error('unrecognised options in sys');
 end
+
+% Transfer ownership of the open report to the caller
+if exist('report_guard','var'), cancel(report_guard); end
 
 end
 

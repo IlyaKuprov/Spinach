@@ -72,7 +72,7 @@ When reusing a parallel pool, `create` preserves its entire ValueStore if at lea
 
 ## Client start-up side effects
 
-Creating a system leaves caller files and earlier systems’ reports open. When `sys.output` names a file, `create` opens it for appending. After the last report, call `fclose(spin_system.sys.output)` for that file only, never for the console or `'hush'`.
+Creating a system leaves caller files and earlier systems’ reports open. When `sys.output` names a file, `create` opens it for appending and closes that stream if construction fails. After the last report, call `fclose(spin_system.sys.output)` for that file only, never for the console or `'hush'`.
 
 On the client, but not on parallel workers, `create` reseeds the random number generator with `rng('shuffle')`. Every call reseeds from the clock, so a script that needs reproducible random numbers must set its seed after the last `create` call.
 

@@ -1,5 +1,5 @@
 % Test: kernel/create_streams | Report and caller file ownership
-% Checks that creating a second system preserves open files. Syntax:
+% Checks stream ownership on success and failure. Syntax:
 %
 %                  result=test_create_streams()
 %
@@ -24,6 +24,26 @@ log_id=spin_system.sys.output;
 log_guard=onCleanup(@()remove_file(log_id,log_file));
 data_id=fopen(data_file,'w');
 data_guard=onCleanup(@()remove_file(data_id,data_file));
+
+% Repeated late failures must release only the newly opened report
+streams=openedFiles;
+sys.unknown=true;
+for n=1:2
+
+    % Require the error after the report has been opened
+    rejected=false;
+    try
+        create(sys);
+    catch err
+        rejected=strcmp(err.message,'unrecognised options in sys');
+    end
+
+    % Check the complete set of open streams
+    result=test_true(result,'failed construction',rejected&&isequal(openedFiles,streams),...
+                     'an unknown option leaves no extra report open');
+
+end
+sys=rmfield(sys,'unknown');
 
 % Construct another system without opening a new report
 sys.output='hush'; create(sys);

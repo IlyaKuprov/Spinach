@@ -327,6 +327,7 @@ Run every unattended simulation through this pattern:
 
 `create` leaves open files alone. When `sys.output` names a file, call
 `fclose(spin_system.sys.output)` after the last report from that system.
+If construction fails, `create` closes its own report stream.
 Never close the console or pass `'hush'` to `fclose`.
 
 On the client, `create` reseeds the random number generator from the clock.

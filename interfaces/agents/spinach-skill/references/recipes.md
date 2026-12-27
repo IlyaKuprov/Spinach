@@ -206,7 +206,8 @@ Cross polarisation is `cp_powder_static_nh.m` and
 `pdsd_simple.m`.
 For static PISEMA, `pisema_tilt.m` compares aligned and tilted nitrogen–proton
 pairs with `crystal(spin_system,@pisema_trace,parameters,'nmr')`. Set
-`parameters.spins={'15N','1H'}`, supply the unrotated state and nitrogen
+`parameters.spins={'15N','1H'}` regardless of system order, supply the
+unrotated state and nitrogen
 RF amplitude in Hz, and let the sequence apply the tilt and both FSLG
 segments. The proton receiver samples at time zero and after each cycle.
 Use `sr26_relay.m` for signed direct versus relayed transfer under SR26 and S3.

@@ -69,7 +69,19 @@ tol=4*size(H,1)*norm(1:parameters.npoints)*eps*...
 result=test_close(result,'cycle boundary samples',fid,reference,tol,0,...
                   'the nitrogen tilt precedes both signed FSLG segments');
 
+% Reject proton-first channels even when they match the system order
+parameters.spins={'1H','15N'};
+try
+    pisema_trace(spin_system,parameters,H,[],[]);
+    rejected=false;
+catch err
+    rejected=strcmp(err.message,'parameters.spins must specify nitrogen first and 1H second.');
+end
+result=test_true(result,'reversed channels',rejected,...
+                 'the preparation and switched offset act on nitrogen');
+
 % Reject a non-positive segment duration
+parameters.spins={'15N','1H'};
 parameters.pulse_time=0;
 try
     pisema_trace(spin_system,parameters,H,[],[]);

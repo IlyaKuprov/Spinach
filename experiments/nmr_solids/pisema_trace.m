@@ -84,8 +84,9 @@ if (~isfield(parameters,'spins'))||(~iscell(parameters.spins))||...
    (~all(cellfun(@ischar,parameters.spins)))
     error('parameters.spins must be a row cell array of two isotope names.');
 end
-if strcmp(parameters.spins{1},parameters.spins{2})
-    error('parameters.spins must specify two different isotopes.');
+if isempty(regexp(parameters.spins{1},'^[0-9]+N$','once'))||...
+   (~strcmp(parameters.spins{2},'1H'))
+    error('parameters.spins must specify nitrogen first and 1H second.');
 end
 if any(~ismember(parameters.spins,spin_system.comp.isotopes))
     error('parameters.spins contains an isotope absent from the system.');

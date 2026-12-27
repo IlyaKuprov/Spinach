@@ -4,7 +4,7 @@
 
 `smack()` is a MATLAB environment-recovery utility for problems involving MATLAB Distributed Computing Server (MDCS), not a spin-dynamics calculation. Its source comment says to use it from the command line; the function does not enforce that restriction.
 
-The function deletes the current parallel pool, deletes jobs belonging to the `Processes` cluster, closes all open MATLAB file handles, clears the workspace, and resets each device counted by `gpuDeviceCount`. These are broad session side effects, not a selective cleanup of a particular job or GPU.
+The function deletes the current parallel pool, closes all open MATLAB file handles, clears the workspace, and resets each device counted by `gpuDeviceCount`. It does not enumerate or delete stored cluster jobs. The default `Processes` store may contain unrelated results, whereas `create` assigns a separate `spinach_job_*` directory to the cluster used to start a pool.
 
 ## Inputs and outputs
 

@@ -18,6 +18,8 @@ then scaling and memory, then the recommended validation procedure.
 
 ## Crash catalogue
 
+After a pool crash, `smack()` resets the MATLAB session but does not remove orphaned jobs. To investigate one, open its original cluster profile and set `JobStorageLocation` to the original pool directory before inspecting `Jobs`. Confirm the job identity and failure before deleting that job alone. The default profile may hold unrelated results.
+
 ### Calling things in the wrong order
 
 ```

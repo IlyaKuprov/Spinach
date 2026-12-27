@@ -3,10 +3,12 @@
 %
 %                        smack()
 % 
-% This function shuts down the parallel pool, clears the
-% workspace, clears the GPUs, and makes sure there are no
-% crashed MDCS jobs left over. This function should only
-% be used from the command line.
+% Run from the command line to shut down the current pool,
+% close files, clear the workspace, and reset the GPUs.
+%
+% Note: to remove an orphaned job, use its original cluster
+%       profile and job storage directory. Verify the job's
+%       identity and failure before deleting it.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -16,10 +18,6 @@ function smack()
 
 % Kill the parallel pool
 delete(gcp('nocreate'));
-
-% Clear out crashed jobs
-myCluster=parcluster('Processes');
-delete(myCluster.Jobs);
 
 % Close all handles
 fclose('all');

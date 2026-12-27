@@ -8,7 +8,7 @@
 
 ## Parameter provenance and model limits
 
-The source cites [10.1002/mrc.4782](https://doi.org/10.1002/mrc.4782) for isotropic chemical shifts and J couplings, then explicitly says values absent from that report were estimated by “tossing a twenty-sided coin.” Treat those missing-data values as placeholders, not validated physical estimates. The implementation uses repeated heuristic coupling constants (including 40, 3, and 0.3 in the C–C block and 150 and 2 in the C–H block); the source does not state their units or provide a calibration procedure. Numeric shifts are included in the source, but it does not explain how individual assignments map to the cited paper.
+The source cites [10.1002/mrc.4782](https://doi.org/10.1002/mrc.4782) for isotropic chemical shifts and J couplings, then explicitly says values absent from that report were estimated by “tossing a twenty-sided coin.” Treat those missing-data values as placeholders, not validated physical estimates. The implementation uses repeated heuristic coupling constants (including 40, 3, and 0.3 in the C–C block and 150, 40, and 2 Hz in the C–H block); the source provides no calibration procedure. Each proton has one 150 Hz one-bond estimate, including C3–H3 at `inter.coupling.scalar{45,3}`. Numeric shifts are included in the source, but it does not explain how individual assignments map to the cited paper.
 
 Three proton triplets are declared as `S3` symmetry sets in `bas.sym_spins`: `H21a/H21b/H21c`, `H18a/H18b/H18c`, and `H19a/H19b/H19c`. These are the model's explicit permutation-symmetry instructions; they are not a claim that all sites in the molecule are equivalent under every experimental condition. For a richer test spin system, the source recommends `strychnine.m`.
 

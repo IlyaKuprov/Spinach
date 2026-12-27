@@ -29,6 +29,9 @@
 %    Dpp  - matrix of second derivatives of the function with respect
 %           to the waveform phases.
 %
+% Supply matching row or column vectors. Vector outputs retain
+% that orientation; Hessian rows and columns index RF samples.
+%
 % Outputs:
 %
 %    x    - vector of waveform amplitudes along X
@@ -86,25 +89,29 @@ end
 % Transform second derivatives
 if (nargin>4)&&(nargout>4)
     
+    % Form column factors for the sample-by-sample Jacobian outer products
+    c=cos(p(:)); s=sin(p(:));
+    cr=c./r(:); sr=s./r(:);
+
     % Differentiate the x component with respect to x
     Dxx=+diag(((sin(p).^2)./r).*Dr)+diag((sin(2*p)./(r.^2)).*Dp)...
-        +(cos(p')*cos(p)).*Drr+((sin(p)./r)'*(sin(p)./r)).*Dpp...
-        -(cos(p')*(sin(p)./r)).*Drp-((sin(p)./r)'*cos(p)).*Dpr;
+        +(c*c.').*Drr+(sr*sr.').*Dpp...
+        -(c*sr.').*Drp-(sr*c.').*Dpr;
     
     % Form the xy block of the Hessian
     Dxy=-diag((sin(2*p)./(2*r)).*Dr)+diag(((1-2*(cos(p).^2))./(r.^2)).*Dp)...
-        +(cos(p')*sin(p)).*Drr-((sin(p)./r)'*(cos(p)./r)).*Dpp...
-        +(cos(p')*(cos(p)./r)).*Drp-((sin(p)./r)'*sin(p)).*Dpr;
+        +(c*s.').*Drr-(sr*cr.').*Dpp...
+        +(c*cr.').*Drp-(sr*s.').*Dpr;
     
     % Form the yx block of the Hessian
     Dyx=-diag((sin(2*p)./(2*r)).*Dr)-diag(((1-2*(sin(p).^2))./(r.^2)).*Dp)...
-        +(sin(p')*cos(p)).*Drr-((cos(p)./r)'*(sin(p)./r)).*Dpp...
-        -(sin(p')*(sin(p)./r)).*Drp+((cos(p)./r)'*cos(p)).*Dpr;
+        +(s*c.').*Drr-(cr*sr.').*Dpp...
+        -(s*sr.').*Drp+(cr*c.').*Dpr;
     
     % Differentiate the y component with respect to y
     Dyy=+diag(((cos(p).^2)./r).*Dr)-diag((sin(2*p)./(r.^2)).*Dp)...
-        +(sin(p')*sin(p)).*Drr+((cos(p)./r)'*(cos(p)./r)).*Dpp...
-        +(sin(p')*(cos(p)./r)).*Drp+((cos(p)./r)'*sin(p)).*Dpr;
+        +(s*s.').*Drr+(cr*cr.').*Dpp...
+        +(s*cr.').*Drp+(cr*s.').*Dpr;
     
 end
 

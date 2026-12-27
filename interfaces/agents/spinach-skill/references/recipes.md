@@ -709,7 +709,8 @@ normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise
 with `fmaxnewton`.
 
-When transforming a coupled RF Hessian with `polar2cartesian`, pass amplitude-row,
+For `polar2cartesian`, supply waveform and gradient vectors all as rows or all
+as columns. In a coupled RF Hessian, pass amplitude-row,
 phase-column derivatives as `Drp` and the reverse as `Dpr`. Place `Dxy` in X rows
 and Y columns. Check with unequal phases and a cross-sample coupling: symmetry
 of the full Hessian alone cannot detect an exchange of the mixed blocks.

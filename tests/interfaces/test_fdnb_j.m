@@ -63,5 +63,14 @@ J=cell2mat(inter.coupling.scalar);
 result=test_true(result,'printed J cutoff',isequal(J(4,1:2),[-1.5 0],J(1:2,4)'),...
                  'retain equality with its sign and reject smaller magnitudes');
 
+% Test unequal contributions at, below, and above the pair threshold
+props.j_couplings(10,7:9)=[-5 8 1];
+props.j_couplings(7:9,10)=[-1; -4; 7];
+[~,inter]=g2spinach(props,{'H','F'},[32.0 270.0],options);
+J=cell2mat(inter.coupling.scalar);
+result=test_true(result,'asymmetric pair cutoff',...
+                 isequal(J(4,1:3),[-2.5 0 0.5])&&isequal(J(1:3,4),[-0.5; 0; 3.5]),...
+                 'keep or erase both entries according to the magnitude of their sum');
+
 end
 

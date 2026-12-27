@@ -13,7 +13,6 @@ load('scope_readout.mat','time_grid','expt_data');
 
 % Convert to double precision
 time_grid=double(time_grid);
-scope_end=time_grid(end);
 expt_data=double(expt_data);
 
 % Plot the raw scope readout
@@ -33,6 +32,7 @@ dt=time_grid(2)-time_grid(1);
 stride=20000;
 real_bruk=resample(real_bruk,1,stride);
 imag_bruk=resample(imag_bruk,1,stride);
+scope_end=time_grid(end);
 time_grid=time_grid(1:stride:end);
 cplx_bruk=real_bruk+1i*imag_bruk;
 ampl_bruk=abs(cplx_bruk);

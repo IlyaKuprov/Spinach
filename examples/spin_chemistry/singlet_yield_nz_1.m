@@ -123,8 +123,8 @@ rho0=(EE-S)/3;
 L=H+1i*R+1i*K;
 x=bicg(L,rho0,1e-8,numel(rho0));
 
-% Convention-free fractional singlet yield
-yield=real((k_cage/2)*imag(S'*x)/(k_cage*imag(EE'*x)));
+% The common cage drain rate cancels in the singlet fraction
+yield=imag(S'*x)/imag(EE'*x);
 
 end
 

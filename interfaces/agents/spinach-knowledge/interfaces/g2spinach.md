@@ -29,9 +29,13 @@ When no electron is requested, an available shielding tensor `props.cst` becomes
 
 For scalar couplings, `k_couplings` takes precedence when present: the isotope-independent K values are converted to isotope-specific J values using both selected nuclei's gyromagnetic ratios and the source prefactor, and the code's factor of one-half. Otherwise `j_couplings` is selected directly with a factor of one-half. In either case, `options.min_j` is an inclusive lower bound on the magnitude of the full pair coupling in Hz. Sum the two signed off-diagonal entries before taking the absolute value. Below the threshold both entries are erased; otherwise both are retained unchanged. The returned scalar matrix is a cell array in Hz.
 
+## ORCA Zeeman convention
+
+For ORCA, a supplied `props.g_tensor.zeeman` replaces the default electron tensor described below. It preserves the full field–spin matrix without rotating the hyperfine frame. An empty `zeeman` field requires the caller to resolve the convention; only an absent field selects the default.
+
 ## EPR import
 
-The electron supplies the only nonzero Zeeman tensor. ORCA’s `props.g_tensor.zeeman` preserves the full field–spin matrix without rotating the hyperfine frame. An empty field requires the caller to resolve the convention. Inputs without that field retain the `props.g_tensor.matrix` route. Nuclear Zeeman cells are empty; nuclear shifts and offsets are ignored. Each selected nucleus is coupled to the electron using its full hyperfine tensor for the isotope in the log. Half the tensor is converted from Gauss to Hz with `gauss2mhz` and stored in each direction. There is no isotope rescaling on import.
+The electron's `props.g_tensor.matrix` is the only nonzero Zeeman tensor. Nuclear Zeeman cells are empty; nuclear shifts and offsets are ignored. Each selected nucleus is coupled to the electron using its full hyperfine tensor for the isotope in the log. Half the tensor is converted from Gauss to Hz with `gauss2mhz` and stored in each direction. There is no isotope rescaling on import.
 
 `options.min_hfc` clears each stored coupling whose Frobenius norm is below the threshold. For a full tensor `A` in Hz, retention requires `norm(A,'fro')/2>=options.min_hfc`. With `options.purge='on'`, nuclei with empty electron coupling cells (not numeric zero matrices) are removed from the isotope, Zeeman, coupling, and coordinate data. Without purge, these entries remain in the returned system.
 

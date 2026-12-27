@@ -8,7 +8,7 @@
  *Entries with magnitude below tol are dropped before allocation; numeric
  *values are written directly to MATLAB storage without a numeric copy.
  *A native factory allocates CSR buffers with MATLAB ownership.
- *Layout offsets are undocumented and checked before use. Input/output storage
+ *Only verified GPU library builds may use the private offsets. Input/output storage
  *uses MATLAB's int32 ABI; all offsets,task sizes,and host sums use int64.
  *Sources:Gustavson (1978),DOI 10.1145/355791.355796; Davis et al.,Sparse
  *Direct Methods,Algorithm 2.2; GraphBLAS GB_AxB_saxpy3.c; spECK HashSpGEMM.
@@ -563,8 +563,44 @@ __global__ void numeric(MatlabCsr a,MatlabCsr b,Task *tasks,int n_tasks,int dens
     }
 }
 
+// Identify the loaded image before following private pointers or calling private functions
+static const char *verified_library()
+{
+#ifdef _WIN32
+    // R2026b Windows: match the mapped CodeView signature, build GUID, and age
+    const auto base=reinterpret_cast<const char*>(GetModuleHandleA("gpu.dll"));
+    if (!base)
+        return nullptr;
+    const auto dos=reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+    const auto pe=reinterpret_cast<const IMAGE_NT_HEADERS*>(base+dos->e_lfanew);
+    if ((pe->FileHeader.TimeDateStamp!=0x221ff86b)||(pe->OptionalHeader.SizeOfImage!=0xdfe000))
+        return nullptr;
+    const unsigned char expected[]={'R','S','D','S',0xdb,0x6d,0x0f,0x67,0x65,0xcd,0xca,0x0d,
+                                    0x8d,0x00,0x53,0xd3,0x48,0x01,0x80,0x17,1,0,0,0};
+    unsigned char actual[sizeof(expected)];
+    if (ReadProcessMemory(GetCurrentProcess(),base+0xaef2f8,actual,sizeof(actual),nullptr)&&
+        !std::memcmp(actual,expected,sizeof(expected)))
+        return base;
+#else
+    // R2026b Linux: both validated images carry the GNU build ID in the first mapped page
+    Dl_info info;
+    if (!dladdr(reinterpret_cast<void*>(mxGPUCreateGPUArray),&info))
+        return nullptr;
+    const auto base=static_cast<const char*>(info.dli_fbase);
+    const unsigned char note[]={4,0,0,0,20,0,0,0,3,0,0,0,'G','N','U',0};
+    const unsigned char builds[][20]={
+        {0xa0,0x4d,0x7f,0x46,0x9d,0x8e,0x27,0x40,0xf7,0xb9,0x57,0x7f,0x45,0x76,0xcf,0x37,0x5d,0x29,0xc3,0x77},
+        {0xb2,0xbc,0x03,0x5f,0x1d,0xd6,0x32,0x9a,0x47,0x5b,0x2f,0x7f,0x98,0x0b,0xc4,0xd6,0xb8,0x8b,0x5f,0x22}};
+    if (base&&host_readable(base,0x334)&&!std::memcmp(base+0x310,note,sizeof(note)))
+        for (const auto &build:builds)
+            if (!std::memcmp(base+0x320,build,sizeof(build)))
+                return base;
+#endif
+    return nullptr;
+}
+
 // Native factory allocation with MATLAB ownership and device registration
-static mxArray *allocate_csr(int64_t m,int64_t n,int64_t nnz,bool complex,MatlabCsr &c)
+static mxArray *allocate_csr(const char *base,int64_t m,int64_t n,int64_t nnz,bool complex,MatlabCsr &c)
 {
     using Owner=std::shared_ptr<void>;
     struct Impl
@@ -574,15 +610,8 @@ static mxArray *allocate_csr(int64_t m,int64_t n,int64_t nnz,bool complex,Matlab
     };
     static_assert(sizeof(Impl)==32,"Unexpected sparse implementation ABI.");
 #ifdef _WIN32
-    const auto base=reinterpret_cast<char*>(GetModuleHandleA("gpu.dll"));
-    if (!base)
-        throw LayoutMismatch("MATLAB GPU library is not loaded.");
     const size_t env_offset=0x6a1aa0,ctor_offset=0x666780;
 #else
-    Dl_info info;
-    if (!dladdr(reinterpret_cast<void*>(mxGPUCreateGPUArray),&info))
-        throw LayoutMismatch("MATLAB GPU library could not be located.");
-    const auto base=static_cast<char*>(info.dli_fbase);
     const size_t env_offset=0xbe68b0,ctor_offset=0xba32a0;
 #endif
     const auto env=reinterpret_cast<Owner (*)()>(base+env_offset)();
@@ -645,7 +674,7 @@ static mxArray *allocate_csr(int64_t m,int64_t n,int64_t nnz,bool complex,Matlab
 }
 
 // Host driver: validate, count, allocate, and fill one native output
-static void product(const mxArray *array_a,const mxArray *array_b,double tol,mxArray **result)
+static void product(const char *base,const mxArray *array_a,const mxArray *array_b,double tol,mxArray **result)
 {
     const GpuInput gpu_a(array_a),gpu_b(array_b);
     if ((!mxGPUIsSparse(gpu_a.get()))||(!mxGPUIsSparse(gpu_b.get()))||(mxGPUGetClassID(gpu_a.get())!=mxDOUBLE_CLASS)||
@@ -662,7 +691,7 @@ static void product(const mxArray *array_a,const mxArray *array_b,double tol,mxA
     MatlabCsr c;
     if ((!a.nnz)||(!b.nnz)||(!a.rows)||(!b.cols))
     {
-        *result=allocate_csr(a.rows,b.cols,0,false,c);
+        *result=allocate_csr(base,a.rows,b.cols,0,false,c);
         return;
     }
 
@@ -787,7 +816,7 @@ static void product(const mxArray *array_a,const mxArray *array_b,double tol,mxA
                 }
                 for (int64_t row=0; row<a.rows; row++)
                     offsets[row+1]+=offsets[row];
-                *result=allocate_csr(a.rows,b.cols,nnz,complex,c);
+                *result=allocate_csr(base,a.rows,b.cols,nnz,complex,c);
                 check_cuda(cudaMemcpy(const_cast<int32_t*>(c.offsets),offsets.data(),offsets.size()*sizeof(int32_t),
                                       cudaMemcpyHostToDevice),"output offsets");
                 if (!nnz)
@@ -806,7 +835,7 @@ static void product(const mxArray *array_a,const mxArray *array_b,double tol,mxA
     if (nnz>INT_MAX)
         throw std::runtime_error("MATLAB gpuArray sparse storage uses 32-bit indices; the product has "+
                                  std::to_string(nnz)+" structural nonzeros (limit 2147483647).");
-    *result=allocate_csr(a.rows,b.cols,nnz,complex,c);
+    *result=allocate_csr(base,a.rows,b.cols,nnz,complex,c);
     if (!nnz)
         return;
 
@@ -880,7 +909,11 @@ void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxArray *prhs[])
             throw std::invalid_argument("Inputs must be gpuArrays.");
         if (mxInitGPU()!=MX_GPU_SUCCESS)
             throw std::runtime_error("GPU API initialisation failed.");
-        product(prhs[0],prhs[1],mxGetScalar(prhs[2]),plhs);
+        const auto base=verified_library();
+        if (!base)
+            mexErrMsgIdAndTxt("Spinach:cuda_sparse_by_sparse_mex:unsupportedBuild",
+                               "Unverified MATLAB GPU library. Use cuda_sparse_by_sparse for native multiplication.");
+        product(base,prhs[0],prhs[1],mxGetScalar(prhs[2]),plhs);
     }
     catch (const LayoutMismatch &err)
     {

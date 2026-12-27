@@ -155,8 +155,12 @@ and skip the R2026b-layout CUDA target.
 
 The sparse output uses a fixed-offset R2026b native factory with MATLAB-owned
 CSR buffers and native reference-counted cleanup, without COO construction.
-Factory and storage layouts are assumed backward-compatible, without build-ID
-pinning; MATLAB's measured 32-bit sparse storage limit still applies.
+Before touching private storage the gateway checks the loaded library's
+Windows CodeView or Linux GNU build identity. An unverified build raises
+`Spinach:cuda_sparse_by_sparse_mex:unsupportedBuild` on a direct call.
+The wrapper then uses native multiplication. Positive-tolerance native
+dropping requires fewer than 2^30 product triplets. MATLAB's measured
+32-bit sparse storage limit still applies on the accelerated path.
 The Linux gateway uses CUDA 13.1; the direct factory path is validated on Linux H200, including
 real and complex memcheck. Windows uses bundled CUDA 13.1 and is validated
 on A800. Both platforms pass the shipped sparse-product regressions.

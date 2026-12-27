@@ -3,7 +3,8 @@
 `test_cuda_product()` returns a standard Spinach regression result and is
 registered as `kernel/cuda_product` in the main unit test suite. It compares
 `cuda_sparse_by_sparse_mex` directly with CPU multiplication of the gathered
-operands, rather than the wrapper that can fall back to native multiplication.
+operands. Only a specific unsupported-build refusal switches those comparisons
+to the native wrapper; a separate message identifies this coverage.
 Three square/rectangular shapes cover all four real/complex operand pairings,
 with independently generated imaginary components and a reproducible random
 stream that is restored on exit.

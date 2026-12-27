@@ -118,16 +118,16 @@ for n=1:numel(rows)
         D=A*[1-3*ort(1)*ort(1)   -3*ort(1)*ort(2)   -3*ort(1)*ort(3);
               -3*ort(2)*ort(1)  1-3*ort(2)*ort(2)   -3*ort(2)*ort(3);
               -3*ort(3)*ort(1)   -3*ort(3)*ort(2)  1-3*ort(3)*ort(3)];
-          
+
+        % Remove roundoff from the traceless spatial tensor before scaling
+        D=D-eye(3)*trace(D)/3;
+
         % Optional approximate spin-orbit correction
         if ismember('sodd',spin_system.sys.enable)
             D=spin_system.inter.zeeman.ddscal{rows(n)}'*D*...
               spin_system.inter.zeeman.ddscal{cols(n)};
         end
-      
-        % Clean up numerical noise
-        D=D-eye(3)*trace(D)/3;
-        
+
         % Add to the total
         tensors{n,3}=tensors{n,3}+D;
 

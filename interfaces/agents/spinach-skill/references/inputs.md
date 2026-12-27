@@ -202,6 +202,9 @@ dipolar coupling from geometry — so coordinates and explicit dipolar tensors
 for the same pair will double-count. Without coordinates, a warning is printed
 and point dipolar interactions are taken as zero.
 
+With `sys.enable={'sodd'}`, anisotropic g tensors can generate an isotropic
+component of the dipolar coupling even though the spatial tensor is traceless.
+
 `inter.pbc` is a cell array of lattice translation row vectors in angstrom;
 supplying it makes the dipolar module apply periodic boundary conditions with
 lattice summation. An empty cell array means a standalone system.

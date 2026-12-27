@@ -159,7 +159,14 @@ switch ismember('E',elements)
         
         % All Zeeman tensors are zero except for electron g-tensor
         inter.zeeman.matrix=cell(1,nspins);
-        inter.zeeman.matrix{nspins}=props.g_tensor.matrix;
+        if isfield(props.g_tensor,'zeeman')
+            if isempty(props.g_tensor.zeeman)
+                error('unknown ORCA g-matrix convention: supply props.g_tensor.zeeman in B.g.S order.');
+            end
+            inter.zeeman.matrix{nspins}=props.g_tensor.zeeman;
+        else
+            inter.zeeman.matrix{nspins}=props.g_tensor.matrix;
+        end
         disp('WARNING: nuclear chemical shifts were set to zero.');
         disp('WARNING: offset specification has been ignored.');
         

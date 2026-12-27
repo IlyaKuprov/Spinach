@@ -47,6 +47,25 @@ result=test_close(result,'g-tensor xy',props.g_tensor.matrix(1,2),-0.0000004,5e-
 result=test_close(result,'hyperfine xy',proton_hfc(1,2),-0.0245,5e-5,0,...
                   'the proton hyperfine tensor retains its printed xy component in MHz');
 
+% Replace the methyl g block with the same asymmetric tensor in both conventions
+lines=readlines(props.filename);
+row=find(strip(lines)=="The g-matrix:")+(1:3);
+file_name=[tempname '.out'];
+cleanup=onCleanup(@()delete(file_name));
+lines(row)=["0 -2 0";"3 0 0";"0 0 4"];
+writelines(lines,file_name);
+[~,inter]=g2spinach(oparse(file_name),{'E'},0);
+result=test_true(result,'field first',isequal(inter.zeeman.matrix{1},[0 -2 0; 3 0 0; 0 0 4]),...
+                 'the full BgS matrix fixes both splittings and the electron spin frame');
+
+% Older logs specify the field axes through the eigensystem of gT*g
+lines(row)=["0 3 0";"-2 0 0";"0 0 4"];
+lines(contains(lines,'BgS'))=[];
+writelines(replace(lines,'g*gT','gT*g'),file_name);
+[~,other]=g2spinach(oparse(file_name),{'E'},0);
+result=test_true(result,'spin first',isequal(other.zeeman.matrix,inter.zeeman.matrix),...
+                 'transposing the printed SgB matrix restores the same field and spin indices');
+
 % Copper porphyrin, hyperfine tensors printed for the protons only
 props=oparse(fullfile(root_dir,'examples','visualisation','porphyrine.out'));
 tensor_atoms=find(~cellfun(@isempty,props.hfc.full.matrix));

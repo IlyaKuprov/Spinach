@@ -23,6 +23,8 @@
 %   props.mulliken_chg      - Mulliken atomic charges, natoms x 1
 %   props.mulliken_spin     - Mulliken spin populations, natoms x 1
 %   props.g_tensor.raw      - g-matrix as printed by ORCA
+%   props.g_tensor.zeeman   - full g in B.g.S order, empty if the
+%                             printed convention is ambiguous
 %   props.g_tensor.matrix   - symmetrised g-matrix
 %   props.g_tensor.eigvals  - eigenvalues of the symmetrised g-matrix
 %   props.g_tensor.eigvecs  - eigenvectors of the symmetrised g-matrix
@@ -269,6 +271,18 @@ if ~isempty(sect)
             props.g_tensor.eigvals=diag(eigvals);
             props.g_tensor.eigvecs=eigvecs;
             disp('ORCA import: found the g-tensor.');
+
+            % Identify the field index from the convention or the principal axes
+            notes=log_lines(matrix_idx(1):last);
+            bgs=any(contains(notes,{'"BgS"','g*gT'}));
+            sgb=any(contains(notes,{'"SgB"','gT*g'}));
+            if issymmetric(g_matrix)||(bgs&&~sgb)
+                props.g_tensor.zeeman=g_matrix;
+            elseif sgb&&~bgs
+                props.g_tensor.zeeman=g_matrix.';
+            else
+                props.g_tensor.zeeman=[];
+            end
 
         end
 

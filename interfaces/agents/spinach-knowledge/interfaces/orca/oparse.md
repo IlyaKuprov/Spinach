@@ -17,6 +17,7 @@ The parser keeps the last Cartesian coordinate table and the last occurrence of 
 - `dip_moment`: three-component electric dipole moment in atomic units.
 - `mulliken_chg`, `mulliken_spin`: atomic charge and spin-population vectors (natoms x 1); the spin field is present only when spin populations are printed.
 - `g_tensor.raw`, `g_tensor.matrix`, `g_tensor.eigvals`, `g_tensor.eigvecs`: the printed g matrix, its symmetrised matrix, and that matrix's eigenvalues/eigenvectors.
+- `g_tensor.zeeman`: full dimensionless g in field–spin order. The BgS convention or axes of g gᵀ identify field rows; SgB or axes of gᵀ g identify field columns and require transposition. A symmetric matrix needs no distinction. For a nonsymmetric matrix with absent or conflicting evidence this field is empty. The eigenvalues of the legacy symmetric part need not equal the principal g values (singular values).
 - `zfs.matrix`, `zfs.eigvals`, `zfs.eigvecs`: zero-field-splitting tensor data; matrix/eigenvalues are in cm^-1.
 - `hfc.full.matrix`, `hfc.full.eigvals`, `hfc.full.eigvecs`: per-atom hyperfine tensors and decompositions in Gauss, stored in natoms-length cell arrays. `hfc.iso` contains isotropic hyperfine couplings in Gauss and uses NaN where not printed.
 - `efg`, `nqi`: per-atom cell arrays for electric-field-gradient tensors (a.u.^-3) and quadrupolar tensors (Hz).

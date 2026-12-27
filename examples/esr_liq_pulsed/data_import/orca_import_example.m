@@ -13,7 +13,10 @@ sys.isotopes={'E','1H','1H','1H'};
 
 % Zeeman interactions
 inter.zeeman.matrix=cell(1,4);
-inter.zeeman.matrix{1}=props.g_tensor.matrix;
+if isempty(props.g_tensor.zeeman)
+    error('unknown ORCA g-matrix convention.');
+end
+inter.zeeman.matrix{1}=props.g_tensor.zeeman;
 
 % Hyperfine couplings
 inter.coupling.matrix=cell(4,4);

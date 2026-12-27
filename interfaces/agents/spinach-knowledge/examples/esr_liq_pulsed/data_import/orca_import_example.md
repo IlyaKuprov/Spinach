@@ -8,7 +8,7 @@
 
 ## Input and imported system
 
-The function expects `orca_methyl_radical.out` to be accessible to `oparse`. It reads the ORCA properties, defines one electron and three protons (`{'E','1H','1H','1H'}`), and assigns the electron g tensor from `props.g_tensor.matrix`. The three electron–proton coupling entries are populated from `props.hfc.full.matrix{2}`, `{3}`, and `{4}` using the source expression `1e6*gauss2mhz(...)`. This is the literal conversion used by the example; the page does not reinterpret its resulting unit. The magnet setting is `sys.magnet=0.339`, with no unit stated in the source.
+The function expects `orca_methyl_radical.out` to be accessible to `oparse`. It reads the ORCA properties, defines one electron and three protons (`{'E','1H','1H','1H'}`), and assigns the electron g tensor from `props.g_tensor.zeeman` in field–spin order, rejecting an unknown convention rather than discarding the antisymmetric part. The three electron–proton coupling entries are populated from `props.hfc.full.matrix{2}`, `{3}`, and `{4}` using the source expression `1e6*gauss2mhz(...)`. This is the literal conversion used by the example; the page does not reinterpret its resulting unit. The magnet setting is `sys.magnet=0.339`, with no unit stated in the source.
 
 ## ESR model and acquisition
 

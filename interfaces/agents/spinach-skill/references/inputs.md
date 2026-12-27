@@ -490,6 +490,7 @@ Options `'g_nosymm'`, `'cst_nosymm'`, and `'hfc_nosymm'` disable tensor symmetri
 `oparse(file_name)` reads ORCA 2.6–6.1 text output: `std_geom` in angstrom,
 energy in hartree, ZFS in cm⁻¹, `hfc` in gauss, `efg` in a.u.⁻³, `nqi` in Hz,
 `cst` in ppm, J-couplings in Hz, `chi` in cm³·K/mol with `chi_temps` in kelvin.
+For EPR use `props.g_tensor.zeeman` (field rows, spin columns), not the symmetric part `matrix`. Resolve an empty `zeeman` from the printed convention before import.
 Its `props` can be handed to `g2spinach` or mined directly, as in
 `props=oparse('cu_porph_hfc.out'); hfcs=props.hfc.full.matrix(26:37);`.
 `ocparse(filename,pad_factor)` reads ORCA spin-density cube files in "3D simple

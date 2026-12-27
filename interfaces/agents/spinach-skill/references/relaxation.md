@@ -334,6 +334,8 @@ P=sparse(1,1,1,sle.spc_dim,1);
   those blocks are negligible. Higher ranks add further coupling paths.
 - Example: `examples/relaxation_theory/sle2rlx_vs_redfield.m`; test:
   `tests/kernel/test_sle2rlx.m`.
+  For the nitroxide, `g2spinach` appends the electron after the nitrogen,
+  so E+Nz places `L+` on spin 2 and `Lz` on spin 1.
 
 
 ## Chemical kinetics

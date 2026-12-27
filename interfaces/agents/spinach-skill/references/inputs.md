@@ -530,6 +530,11 @@ broken-symmetry singlet/triplet pair of DFT logs using the Yamaguchi equation
 with the convention H = -2J(Sa·Sb). `karplus_fit(dir_path,atoms)` fits a
 Karplus curve to a Gaussian dihedral scan.
 
+To prepare Gaussian property jobs from a relaxed scan, run `gslice()` in a
+fresh directory. Each stationary point needs its own complete standard
+orientation since the previous point. Check the Windows paths in the
+generated `compute.bat` before running it.
+
 ## Importing structures and databases
 
 `[sys,inter,aux]=protein(pdb_file,bmrb_file,options)` builds a protein spin

@@ -204,6 +204,10 @@ Set `op_cache`, `ham_cache`, or `prop_cache` in `sys.enable` to preserve the
 existing parallel pool's ValueStore across `create` calls. With none of these
 options enabled, `create` clears the ValueStore when reusing the pool.
 
+For disk cleanup, `wipe_cache()` targets the installation's scratch folder
+without replacing an existing process pool. For a custom scratch location,
+use `wipe_cache(spin_system)`. Keep results outside top-level `spinach_*` entries.
+
 ## Native cluster-expansion input services
 
 The clexpn interface uses canonical sys/inter, physical IDs in parameters.observed, descriptive transition selectors, experiment-owned controls, and approximation/ensemble/reduction options in parameters.cce. Read references/cce.md and the cce_options, cce_transition and spin_bath knowledge leaves before using these services. The legacy entry points have been removed; there is no legacy translator. Use the registered five-argument experiments through the four-argument context.

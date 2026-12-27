@@ -5,7 +5,7 @@
 
 ## Contract
 
-Requests cache cleanup using the scratch-folder settings in a Spinach system object. If called without an argument, the implementation obtains one with `bootstrap('hush')`. It then checks that `spin_system.sys.scratch` is present and names an existing directory, reports the request, sets `spin_system.tols.cache_mem = 0`, and calls `cacheman(spin_system)`. The function has no explicit return value.
+Requests cache cleanup using the scratch-folder settings in a Spinach system object. Without an argument it uses the installation's scratch directory without initialising a simulation or replacing an existing process pool. It returns immediately if that directory is absent. It then checks that `spin_system.sys.scratch` is present and names an existing directory, reports the request, sets `spin_system.tols.cache_mem = 0`, and calls `cacheman(spin_system)`. The function has no explicit return value.
 
 ## What the cleanup call does
 
@@ -15,7 +15,7 @@ Accordingly, `wipe_cache` requests zero-age cleanup through `cacheman`; it does 
 
 ## Input
 
-- `spin_system` — Spinach object whose `sys.scratch` field identifies an existing scratch directory. The no-argument path uses `bootstrap('hush')`.
+- `spin_system` — Spinach object whose `sys.scratch` field identifies an existing scratch directory.
 
 ## Reference
 

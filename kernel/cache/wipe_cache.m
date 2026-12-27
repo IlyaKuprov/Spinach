@@ -6,8 +6,9 @@
 % Parameters:
 %
 %     spin_system - Spinach object specifying the scratch directory
-%                   in spin_system.sys.scratch; defaults to the
-%                   object returned by bootstrap('hush')
+%                   in spin_system.sys.scratch. With no argument,
+%                   the installation's scratch folder is used
+%                   silently if it exists.
 %
 % Note: keep results outside top-level spinach_* entries in scratch.
 %       Entries modified before the current time are targeted for
@@ -24,7 +25,15 @@ function wipe_cache(spin_system)
 
 % Defaults for command line calls
 if ~exist('spin_system','var')
-    spin_system=bootstrap('hush');
+
+    % Locate the default scratch folder without reconfiguring the pool
+    root_dir=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    spin_system.sys.scratch=fullfile(root_dir,'scratch');
+    spin_system.sys.output='hush';
+
+    % Nothing to clean before the folder is created
+    if ~isfolder(spin_system.sys.scratch), return; end
+
 end
 
 % Check consistency

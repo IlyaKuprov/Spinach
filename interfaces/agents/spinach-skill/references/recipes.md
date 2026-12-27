@@ -981,6 +981,11 @@ automatic bonding at a 1.6 Angstrom cutoff. The scaling factor is a display
 convenience with no physical meaning, and differs by orders of magnitude
 between tensor types because their eigenvalues do. Examples: `cst_strychnine.m`, `efg_silicate.m`, `hfc_pyrene.m`.
 
+For `quantum_tech/transmon_cavity_swap.m` with unequal resonance frequencies,
+use a common `inter.modes.carriers` value for both modes and put their
+detunings in `inter.modes.frqs` (Hz). Different rotating frames would make
+the exchange term time dependent.
+
 For phosphorus defects in diamond, use `[sys,inter]=diamond_p(parameters)`
 with `parameters.orientation` set to `'111'`, `'110'`, or `'100'`. Set
 `parameters.centre` to `'np8'` for one 31P nucleus or `'np9'` for two
@@ -999,11 +1004,6 @@ and back. See the symmetry and state-space restriction
 files for basis-truncation behaviour. `extremes/high_symmetry_1.m` needs tens
 of cores and over a hundred gigabytes; `nmr_stochastic/snmr_strychnine.m`
 requires a GPU.
-
-For `quantum_tech/transmon_cavity_swap.m` with unequal resonance frequencies,
-use a common `inter.modes.carriers` value for both modes and put their
-detunings in `inter.modes.frqs` (Hz). Different rotating frames would make
-the exchange term time dependent.
 
 ## Periodic high-frequency effective generators
 

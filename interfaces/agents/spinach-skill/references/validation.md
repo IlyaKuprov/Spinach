@@ -57,6 +57,7 @@ requested accuracy, numerical precision, or experimental resolution.
 
 | Calculation | Useful independent check |
 |---|---|
+| Finite-difference sensitivity | For a narrow response, compare `jacobianest` with a local analytical slope and an even control. Identical coarse samples can give a zero residual even when finer steps resolve a nonzero derivative. |
 | Closed-system propagation | Norm/trace conservation in the applicable representation; a single-spin precession limit |
 | Dissipative propagation | Expected decay and stationary state; do not demand norm conservation |
 | Coupled-spin spectrum | Zero-coupling limit or a small full-basis calculation |

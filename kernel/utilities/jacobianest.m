@@ -97,9 +97,10 @@ for k=1:nx
         % Extrapolate to zero step size
         [der_romb,errest]=rombextrap(step_ratio,derest(j,:),[2 4]);
 
-        % Trim off 3 estimates at each end of the scale
+        % Trim off up to three estimates at each end of the scale
         nest=length(der_romb);
-        trim=[1:3, nest+(-2:0)];
+        ntrim=min(3,floor((nest-1)/2));
+        trim=[1:ntrim, nest-ntrim+1:nest];
         [der_romb,tags]=sort(der_romb);
         der_romb(trim)=[];
         tags(trim)=[];
@@ -141,6 +142,16 @@ rmat(4,2:3)=srinv.^(3*rombexpon);
 % This does the extrapolation to a zero step size
 ne=length(der_init);
 rhs=vec2mat(der_init,nexpon+2,ne-(nexpon+2));
+
+% Discard leading zero slopes only if the finest fit resolves a common slope
+if all(rhs(:,1)==0)
+    fine=rhs(:,end);
+    if max(abs(fine-fine(end)))<abs(fine(end))
+        rhs=rhs(:,find(rhs(1,:)~=0,1):end);
+    end
+end
+
+% Fit the retained windows
 rombcoefs=rromb\(qromb'*rhs);
 der_romb=rombcoefs(1,:)';
 

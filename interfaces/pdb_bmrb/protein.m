@@ -334,24 +334,23 @@ if isnumeric(options.select)
     % Import atoms with user-specified PDB serial numbers
     subset=ismember(pdb_ser,options.select);
 
-elseif strcmp(options.select,'backbone')
+elseif ismember(options.select,{'backbone','backbone-hsqc'})
     
     % Import backbone up to CB and HB
     subset=ismember(pdb_atom_id,{'H','N','C','CA','HA','HA2','HA3',...
                                  'CB','HB','HB1','HB2','HB3'});
-    
+
+    % Include side-chain amides only on asparagine and glutamine
+    if strcmp(options.select,'backbone-hsqc')
+        subset=subset|(strcmp(pdb_aa_typ,'ASN')&ismember(pdb_atom_id,{'CG','ND2','HD21','HD22'}))...
+                     |(strcmp(pdb_aa_typ,'GLN')&ismember(pdb_atom_id,{'CD','NE2','HE21','HE22'}));
+    end
+
 elseif strcmp(options.select,'backbone-minimal')
     
     % Import minimal backbone
     subset=ismember(pdb_atom_id,{'H','N','C','CA','HA','HA2','HA3'});
     
-elseif strcmp(options.select,'backbone-hsqc')
-    
-    % Import backbone up to CB and HB and also ASN and GLN amide groups
-    subset=ismember(pdb_atom_id,{'H','N','C','CA','HA','HA2','HA3','NE2',...
-                                 'HE21','HE22','CD','CG','ND2','HD21',...
-                                 'HD22','CB','HB','HB1','HB2','HB3'});
-                             
 elseif strcmp(options.select,'all')
     
     % Import everything

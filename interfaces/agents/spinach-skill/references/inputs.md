@@ -544,6 +544,8 @@ from a multi-molecule PDB; `options.noshift` is `'keep'` (unassigned atoms
 placed between -1 and 0 ppm) or `'delete'`; `options.deuterate` is a cell array
 of PDB identifiers, or `'non-Me'`; `options.nh_csa` selects the peptide bond
 CSA set, `'bax'`, `'tcb'` (default without a CSA file) or `'pol'`.
+`backbone-hsqc` extends `backbone` with ASN and GLN side-chain amides only;
+identically named atoms on other residues are excluded from this extension.
 `options.csa_file` imports canonical AFNMR traceless tensors in ppm (five
 comment lines, then atom header `serial name resname resnum` and three
 matrix rows per atom). Every retained atom must match its PDB serial and

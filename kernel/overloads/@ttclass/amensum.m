@@ -269,7 +269,8 @@ if all(all(rnk==1))
                     pow2(residual,power),pow2(target,power));
         end
 
-    elseif (residual>target)||(hypot(residual,bound)>tol*hypot(x_norm,bound))
+    elseif (~isfinite(bound))||(residual>target)||...
+           (hypot(residual,bound)>tol*hypot(x_norm,bound))
 
         % Never silently accept a target that the bounded sweep cannot certify
         warning('spinach:amensum:accuracy','Frobenius target not certified by the bounded residual check.');
@@ -321,6 +322,7 @@ end
 % Give all terms and the normalised train one common binary exponent
 power=max(powers(weights~=0));
 if isempty(power), power=0; end
+active=(weights~=0);
 weights=pow2(weights,powers-power);
 coeff=sign(coeff).*weights(1:N);
 
@@ -337,6 +339,11 @@ cols=1:N;
 cp=coeff;
 tt=1;
 bound=0;
+
+% Losing a nonzero term on the shared scale precludes certification
+if any(active&(weights==0)), bound=Inf; end
+
+% Contract the retained interfaces
 for k=1:d
 
     % Append the next physical mode to both interfaces

@@ -18,6 +18,8 @@ The initial state is constructed with `equilibrium` from the Hamiltonian and Q o
 
 The crystal simulation samples a 512 by 512 FID, then zero-fills to 2048 by 2048 for the 2D FFT. Cosine apodisation is applied along both dimensions. The plotted data are the spectrum magnitude, with positive contours; the axes are not assigned explicit units in this function.
 
+The double-quantum coherence in F1 accumulates twice the carrier phase of the single-quantum coherence in F2. The plot therefore restores 2600 Hz in F1 and 1300 Hz in F2, with a 5000 Hz sweep in each dimension.
+
 ## Interpretation and scope
 
 The code prepares one specified four-spin model and orientation and calls the CRAZED sequence through the crystal-simulation path. Its displayed magnitude spectrum is a simulation output, not a measured spectrum or a powder-averaged result. The example does not supply a separate experimental comparison, and coordinate units are not identified in the source.

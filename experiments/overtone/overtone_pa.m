@@ -47,6 +47,8 @@
 %    spectrum  - spectrum detected on the specified coil within
 %                the requested frequency interval
 %
+% Both methods start the quadrupolar RF field at the cosine maximum.
+%
 % Note: linear acquisition (default) detects the prepared state
 %       and requires non-thermalised relaxation for the inversion.
 %       With parameters.mode='saturated', supply thermalised R and
@@ -90,7 +92,7 @@ switch parameters.method
 
         % Apply the pulse
         parameters.rho0=shaped_pulse_af(spin_system,H+1i*R+1i*K,Lx,0*Lx,parameters.rho0,pulse_frq,...
-                                        parameters.rf_pwr,parameters.rf_dur,-pi/2,2,'expm');
+                                        parameters.rf_pwr,parameters.rf_dur,0,2,'expm');
         
 end
 

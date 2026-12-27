@@ -48,6 +48,20 @@ p.bath_seed=31;
 p.bath_probs={[0.7 0.3],[0.2 0.8],[0.6 0.4]};
 p.cce.meanfield='static';
 p.cce.interlaced=struct('max_states',16,'reference_state',1);
+
+% Require an explicit enumeration limit before scheduler admission
+q=p;
+q.cce.interlaced=rmfield(q.cce.interlaced,'max_states');
+refused=false;
+try
+    clexpn(spin_system,@free_evolution,q,'labframe');
+catch exception
+    refused=strcmp(exception.identifier,'cce_interlace:options')&&contains(exception.message,'max_states');
+end
+result=test_true(result,'Missing interlaced state budget',refused,...
+                 'A missing max_states must be diagnosed before counting assignments.');
+
+% Collect the resolved model and ensemble for direct evaluations
 [~,details]=clexpn(spin_system,@free_evolution,p,'labframe');
 p=details.parameters;
 model_p=cce_options(spin_system,p,@cce_compile,'labframe');

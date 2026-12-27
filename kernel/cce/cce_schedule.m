@@ -355,6 +355,16 @@ if ~isstruct(spin_system)||~isscalar(spin_system)||~isfield(spin_system,'cce')||
    ~isstruct(parameters)||~isscalar(parameters)||~isfield(parameters,'cce')
     error('cce_schedule:input','Native spin_system, ensemble, experiment handle and parameters are required.');
 end
+if isfield(parameters.cce,'interlaced')
+    spec=parameters.cce.interlaced;
+    if ~isstruct(spec)||~isscalar(spec)||~isfield(spec,'max_states')
+        error('cce_interlace:options','Supply interlaced.max_states for cylinder enumeration.');
+    end
+    if ~isnumeric(spec.max_states)||~isreal(spec.max_states)||~isscalar(spec.max_states)||...
+       ~isfinite(spec.max_states)||spec.max_states<1||spec.max_states~=fix(spec.max_states)
+        error('cce_interlace:budget','An explicit positive integer state budget is required.');
+    end
+end
 if isfield(parameters.cce,'interlaced')&&~isfield(parameters,'bath_samples')
     error('cce_schedule:interlaced','Interlaced expansion needs sampled states.');
 end

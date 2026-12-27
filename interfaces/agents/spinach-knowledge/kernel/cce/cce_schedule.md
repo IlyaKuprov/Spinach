@@ -28,4 +28,4 @@ Native finite_drive and refocusing_train preflight counts every retained time-by
 
 Checkpoint identities omit `tols.cce_mem` from the hashed spin-system copy; the stored payload retains the recorded allowance: this is a checked dispatch limit, not a physical or accuracy input. The current memory allowance is still enforced before a ledger is read. Changing available host memory therefore does not invalidate an otherwise identical calculation. Physical tensors, numerical accuracy tolerances, state draws, clusters, and experiment remain bound to the ledger.
 
-Caller-selected parallel mode, batch caps, and the interlaced enumeration declaration are checked before task bookkeeping. Existing-pool availability and calculated resident storage remain execution-time checks.
+Caller-selected parallel mode, batch caps, and the interlaced enumeration declaration are checked before task bookkeeping. A missing `interlaced.max_states` raises `cce_interlace:options` before cylinder counting. Existing-pool availability and calculated resident storage remain execution-time checks.

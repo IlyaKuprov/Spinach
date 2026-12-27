@@ -6,6 +6,8 @@
 
 Regression test for the one-spin Zeeman Hamiltonian. The test verifies Spinach's NMR convention for a positive chemical shift: the rotating-frame Hamiltonian contribution is `-2*pi*nu*Lz`, i.e. a positive ppm shift enters the NMR Hamiltonian with the Spinach sign convention and rad/s units.
 
+The test also requires `create` to reject NaN and both infinities explicitly as invalid isotropic shifts.
+
 ## Behaviour
 
 - Announces the test target with `fprintf('TESTING: Zeeman Hamiltonian sign and units\n')`.

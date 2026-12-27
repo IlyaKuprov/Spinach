@@ -128,6 +128,9 @@ into a single tensor per spin. Nuclear values are chemical shifts in **ppm**;
 electron values are **g-tensors in Bohr magneton units**. Getting this
 distinction wrong is silent, because both are dimensionless numbers.
 
+Each `inter.zeeman.scalar` entry must be a finite real scalar or `[]` for no
+isotropic contribution. Do not use NaN for a missing shift.
+
 ```matlab
 inter.zeeman.scalar={1.0 1.5};                 % isotropic, 1 x nspins cell
 inter.zeeman.eigs={[10 20 30] []};             % principal values, 1 x 3 each

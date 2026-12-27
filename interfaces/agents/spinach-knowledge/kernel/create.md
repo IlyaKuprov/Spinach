@@ -13,6 +13,8 @@ The kernel entry point constructs the `spin_system` object used by the rest of S
 - `inter` — interaction specification structure. It may be omitted; the executable code then uses an empty scalar structure before installing the single-substance defaults and validating input.
 - `spin_system` — assembled system object, including system, component, interaction, chemistry, and relaxation data. For `N=numel(sys.isotopes)`, the coupling inputs are `N-by-N` cell arrays. The compiled `spin_system.inter.coupling.matrix` is a three-column cell array with one `{from,to,tensor}` row per retained ordered pair and a `3x3` tensor in the third column.
 
+Each `inter.zeeman.scalar` cell supplies a finite real isotropic contribution or `[]` for none. NaN is not a missing-value marker: treating it as zero would place an unassigned nuclear resonance at the reference frequency in the absence of other contributions.
+
 For dipolar imaging, `inter.magnetisation` is a signed equilibrium density in A/m for each isotope-list site. It is stored in `spin_system.inter.magnetisation`; it neither rescales chemical populations nor supplies a receive coil.
 
 ## Assembly in execution order

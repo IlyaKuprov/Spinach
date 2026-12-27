@@ -1630,8 +1630,9 @@ if isfield(inter,'zeeman')
             if ~isempty(inter.zeeman.scalar{n})
                 if (numel(inter.zeeman.scalar{n})~=1)||...
                    (~isnumeric(inter.zeeman.scalar{n}))||...
-                   (~isreal(inter.zeeman.scalar{n}))
-                    error('non-empty elements of inter.zeeman.scalar must be numbers.');
+                   (~isreal(inter.zeeman.scalar{n}))||...
+                   (~isfinite(inter.zeeman.scalar{n}))
+                    error('non-empty elements of inter.zeeman.scalar must be finite real scalars.');
                 end
             end
         end

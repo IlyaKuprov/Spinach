@@ -47,5 +47,23 @@ H_proton=-gamma_p*sys.magnet*1e-6*diag([1/2 -1/2]);
 result=test_close(result,'proton Zeeman energies',H_obs,H_proton,0,1e-6,...
                   'the one-ppm proton offset has the CODATA angular scale and negative alpha-state energy');
 
+% Reject undefined shifts before Hamiltonian construction
+for shift=[NaN Inf -Inf]
+
+    % Check the specific input diagnostic
+    inter.zeeman.scalar={shift};
+    rejected=false;
+    try
+        test_spin_system(sys,inter,bas);
+    catch err
+        rejected=contains(err.message,'inter.zeeman.scalar must be finite');
+    end
+
+    % Require rejection for each non-finite shift
+    result=test_true(result,['shift ' num2str(shift)],rejected,...
+                     'a non-finite shift cannot specify a resonance frequency');
+
+end
+
 end
 

@@ -264,7 +264,7 @@ if all(all(rnk==1))
     y.tolerance=(nrm^d)*tol;
 
     % Check the whole residual by TT orthogonalisation in the original mode order
-    [residual,x_norm]=sum_error(X,x.coeff,y.cores,1,ones(1,N),1);
+    [residual,x_norm]=sum_error(X,x.coeff,y.cores,nrm);
     target=tol*x_norm;
     if residual>target
         warning('spinach:amensum:accuracy',...
@@ -281,43 +281,88 @@ end
 end
 
 % Contract the CP sum and the solution in a common orthogonal basis
-function [residual,x_norm]=sum_error(X,coeff,cores,k,left_cp,left_tt)
+function [residual,x_norm]=sum_error(X,coeff,cores,scale)
 
-% Append the next physical mode to both left interfaces
-m=size(left_cp,1);
+% Separate powers of two to prevent overflow or underflow across modes
+d=numel(X);
 N=numel(coeff);
-[p,q,~]=size(X{k});
-cp=reshape(left_cp,[m 1 N]).*reshape(X{k},[1 p*q N]);
-cp=reshape(cp,[m*p*q N]);
-tt=left_tt*reshape(cores{k},[size(left_tt,2) p*q*size(cores{k},4)]);
-tt=reshape(tt,[m*p*q size(cores{k},4)]);
+[weights,powers]=log2(abs(coeff));
+for k=1:d
 
-% Form the difference before taking norms to retain small residuals
-if k==numel(X)
+    % Keep each CP column near unit norm and carry its exponent separately
+    X{k}=reshape(X{k},[],N);
+    lengths=vecnorm(X{k},2,1);
+    lengths(lengths==0)=1;
+    X{k}=X{k}./lengths;
 
-    % Close the CP sum with its coefficients
-    exact=cp*coeff.';
-    residual=norm(exact-tt,2);
-    x_norm=norm(exact,2);
-    return
+    % Accumulate the column norms with a bounded mantissa
+    [fraction,exponent]=log2(lengths);
+    [weights,shift]=log2(weights.*fraction);
+    powers=powers+exponent+shift;
 
 end
 
-% Remove the common isometry without packing block-diagonal TT cores
-[~,R]=qr([cp tt],'econ');
-R=R(any(R,2),:);
+% Start both trains at the left boundary
+coeff=sign(coeff).*pow2(weights,powers);
+common=max([abs(coeff) scale^d]);
+if common>0, coeff=coeff/common; end
+cp=ones(1,N);
+tt=1;
+outside=0;
+for k=1:d
 
-% Retain the TT channels and split CP rows beyond the input or square-root budget
-width=size(tt,2)+max(numel(X)*p*q,ceil(sqrt(N)));
-residual=0;
-x_norm=0;
-for n=1:width:size(R,1)
+    % Append the next physical mode to both interfaces
+    m=size(cp,1);
+    p=size(X{k},1);
+    r=size(cores{k},4);
+    cp=reshape(cp,[m 1 N]).*reshape(X{k},[1 p N]);
+    cp=reshape(cp,[m*p N]);
+    tt=tt*reshape(cores{k},[size(tt,2) p*r]);
+    tt=reshape(tt,[m*p r]);
+    if scale>0, tt=tt/scale; end
 
-    % Contract independent slices and accumulate their norms in quadrature
-    rows=n:min(n+width-1,size(R,1));
-    [part_err,part_norm]=sum_error(X,coeff,cores,k+1,R(rows,1:N),R(rows,N+1:end));
-    residual=hypot(residual,part_err);
-    x_norm=hypot(x_norm,part_norm);
+    % Close the sum in the common basis before taking the difference
+    if k==d
+
+        % Combine the projected and orthogonal contributions in quadrature
+        exact=cp*coeff.';
+        if common>0, tt=tt*(scale^d/common); end
+        residual=common*hypot(outside,norm(exact-tt,2));
+        x_norm=common*hypot(outside,norm(exact,2));
+        return
+
+    end
+
+    % Keep the TT subspace first so only CP terms remain in the complement
+    [~,R]=qr([tt cp],'econ');
+    R=R(any(R,2),:);
+    width=min(size(R,1),r+max(d*p,ceil(sqrt(N))));
+    tt=R(1:width,1:r);
+    cp=R(1:width,r+1:end);
+
+    % Contract the orthogonal complement once in blocks of suffix inner products
+    tail=R(width+1:end,r+1:end);
+    if any(tail,'all')
+
+        % Accumulate the squared norm without forming the full Gram matrix
+        tail=tail.*coeff;
+        energy=0;
+        for n=1:width:N
+
+            % Each remaining CP mode contributes one Hadamard factor
+            cols=n:min(n+width-1,N);
+            gram=tail(:,cols)'*tail;
+            for j=k+1:d
+                gram=gram.*(X{j}(:,cols)'*X{j});
+            end
+            energy=energy+real(sum(gram,'all'));
+
+        end
+
+        % Orthogonal rows contribute equally to the input and residual norms
+        outside=hypot(outside,sqrt(abs(energy)));
+
+    end
 
 end
 

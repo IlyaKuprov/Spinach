@@ -57,8 +57,7 @@ sys.enable={'zte'};
 % sys.enable={'zte','gpu'};
 
 % Data dimensions
-sf_mhz=157.7815; nrpointsb=numel(A35);
-fit_idx=1:numel(S35);
+sf_mhz=157.7815; nrpointsb=4096;
 swppm=A35(nrpointsb)-A35(1);
 swhz=swppm*sf_mhz;
 
@@ -72,6 +71,9 @@ csa_eul_c=(pi/180)*params(6);
 qcc=params(7)*1.0e6;
 qeta=params(8);
 lw=13000.0;
+
+% Restrict the residual and peak estimates to the observed window
+fit_idx=1:numel(S35);
 
 % Spin system
 sys.isotopes={'51V'};

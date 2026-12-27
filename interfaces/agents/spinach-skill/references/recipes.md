@@ -987,7 +987,8 @@ with `parameters.orientation` set to `'111'`, `'110'`, or `'100'`. Set
 inequivalent 31P nuclei, ordered by decreasing hyperfine strength.
 
 `quantum_tech/jaynes_cummings_a.m` couples a spin to a cavity mode with a
-finite photon-number ladder; the directory also covers Tavis-Cummings, Purcell
+finite photon-number ladder. Under `cavity`, coupled spins must share a signed
+carrier even if only one spin couples to the mode. The directory also covers Tavis-Cummings, Purcell
 decay, vacuum Rabi splitting, transmons, STIRAP and NV centres
 (`quantum_tech/diamond_defects`). `fundamentals` is where to look when a method
 rather than an experiment is in question: `strong_coupling.m` and

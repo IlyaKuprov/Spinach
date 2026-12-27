@@ -52,6 +52,8 @@ Tensor-structured and unopened-Kronecker forms for matrices too large to store.
 For `ttclass` compression, use `shrink`: its absolute Frobenius tolerance is
 independent of coefficient sign or phase, and zero coefficients are handled
 before the SVD truncation sweep.
+Allow at least two sweeps for `amensolve` to enrich a multi-core guess: the
+first sweep can be stationary even when the full residual is nonzero.
 If `amensolve` reports a zero operator or right-hand side interface, try a
 different initial train: the projection depends on the trial space.
 

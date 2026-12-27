@@ -243,6 +243,18 @@ catch err
                      'AMEn must report a vanishing operator projection');
 end
 
+% Recover the component invisible to both initial one-core projections
+target=pack(init+ttclass(1,{[0;1];[0;1]},0));
+solution=amensolve(identity,target,1e-6,[],init);
+result=test_true(result,'AMEn stationary initial guess',...
+                 norm(full(solution)-full(target))<1e-6*norm(full(target)),...
+                 'AMEn must enrich the stationary rank-one guess before stopping');
+
+% Honour a sweep limit that precludes enrichment
+solution=amensolve(identity,target,1e-6,struct('nswp',1,'verb',0),init);
+result=test_close(result,'AMEn single sweep limit',full(solution),full(init),1e-12,1e-12,...
+                  'a single sweep must leave this stationary guess unchanged');
+
 % Reject a non-tensor right-hand side
 try
     mldivide(T,3);

@@ -14,11 +14,11 @@ Before allocating the task ledger, the scheduler counts spin-system/ensemble/par
 
 Master-equation records retain manifold Hamiltonians, physical spin operators, and included Lindblad-operator pairs. These arrays accumulate across completed tasks and therefore count in resident memory as well as active construction. Dissipative noise also reserves full retained Liouville construction before restriction to the bath. A small projected propagator never replaces the larger physical construction dimension. An insufficient storage allowance raises an error instead of changing the physical model or dropping tasks.
 
+Interlaced admission reserves assignments and weights for each evaluated configuration and cluster, allowing for a separate distribution signature after worker transfer. Maximal cylinder counts before deduplication bound the rows. Each active worker also needs sorting space and records for the empty reference and proper subsets.
+
 ## Checkpoints and interlacing
 
 `parameters.cce.checkpoint.file` and logical `resume` select scheduler-owned atomic restart. Identity binds physical model content, Spinach tolerances, experiment, time mesh, sampled configurations, and cluster family. Checkpoint names, resume switches, parallel scheduling, and raw-retention choices are excluded from physical identity. A compatible restart may therefore change serial/parallel scheduling or batching. The scheduler removes checkpoint options before calling `cce_evaluate`.
-
-Interlaced admission reserves assignments and weights for each evaluated configuration and cluster, allowing for a separate distribution signature after worker transfer. Maximal cylinder counts before deduplication bound the rows. Each active worker also needs sorting space and records for the empty reference and proper subsets.
 
 Interlaced tasks use `cce_evaluate` in every conditional recursion. With a complete bath, only the exact full-bath conditional average is propagated; lower-order placeholders are explicitly not evaluated and omitted from the returned raw ledger before concatenation. Master placeholders carry an empty generator field, never fabricated operators. Unavailable prefixes remain masked rather than being presented as convergence evidence. Direct interlacing and independent convergence do not own this checkpoint ledger.
 

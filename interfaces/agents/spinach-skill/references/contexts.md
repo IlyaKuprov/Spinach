@@ -389,7 +389,10 @@ spin systems, one per isotopomer, to be looped over. `kill_spin` (also used by `
 **Bruker ports** (`experiments/bruker/`) - literal translations of the
 echo/antiecho gradient-selected pulse programs: `hmqcetgp`, `hmqcetgpsi`,
 `hsqcetgp`, `hsqcetgpsi`, `hsqcedetgp` (multiplicity-edited); the `si`
-variants are sensitivity-improved.
+variants are sensitivity-improved. For these two variants, retain both
+`fid.pos` and `fid.neg`: opposite final proton quarter-turns let a common
++1 receiver detect the two opposite F1 orders. For a matched, resonant CH
+pair the first-point magnitudes should agree and be non-zero.
 
 **Protein** (`experiments/nmr_protein/`) - `hnca`, `hnco`, `hncoca`,
 `hncaco`, `hcanh`, `hcch_cosy`, all with pre-set protein J-couplings.

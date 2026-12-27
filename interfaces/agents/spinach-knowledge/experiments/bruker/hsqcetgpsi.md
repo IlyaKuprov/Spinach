@@ -21,6 +21,8 @@ The source cites the standard HSQC and pulse-program background: [DOI 10.1016/00
 
 The initial operator is longitudinal magnetisation on F2 and the receive state is its raising operator. After the transfer and trim rotations, the routine evolves an F1 trajectory, applies the requested midpoint refocusing pulses, and selects the +1 and -1 F1 coherence pathways into separate states. Subsequent refocusing and sensitivity-improvement delays lead to direct-dimension acquisition with F2 decoupling. The result is a structure with `fid.pos` and `fid.neg`, the echo and antiecho signals from observable-mode evolution. The source recommends using Spinach isotope-dilution functionality for natural-abundance simulations (see `dilute.m`). Both returned arrays have `npoints(2) × npoints(1)` shape: F2 direct-time samples are rows and the F1 trajectory-state stack forms columns.
 
+The final proton quarter-turn about x is −90° for F1 order +1 and +90° for F1 order −1. This brings both pathways to proton order +1 after the echo pulse, so the same receiver detects both without reversing their opposite F1 phase slopes.
+
 ## Source limits
 
 No gradient amplitudes, durations, or hardware waveform are specified: pathway selection is by coherence filtering. The source supplies no receiver phase-cycle table or calibration procedure beyond the listed parameters.

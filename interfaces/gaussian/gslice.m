@@ -65,8 +65,7 @@ for n=1:numel(markers)
     coord_blocks{n}=zeros(rows,6);
     for k=1:rows
         row=str2double(strsplit(g03_output{first+k-1}));
-        if (numel(row)~=6)||~isreal(row)||any(~isfinite(row))||...
-           (row(2)~=fix(row(2)))||(row(2)<1)||(row(2)>numel(periodic_table))
+        if (numel(row)~=6)||~isreal(row)||any(~isfinite(row))
             error('invalid atom record at scan point %d.',n);
         end
         coord_blocks{n}(k,:)=row;
@@ -81,6 +80,15 @@ disp(['slice: ' num2str(numel(markers)) ' standard orientations read.']);
 % Get the header
 [g03_header,g03_header_path]=uigetfile('*.*','Gaussian header');
 header=textread([g03_header_path g03_header],'%s','delimiter','\n'); %#ok<DTXTRD>
+
+% Check all symbol indices before opening any output files
+for n=1:numel(coord_blocks)
+    z=coord_blocks{n}(:,2);
+    row=find((z<1)|(z>numel(periodic_table))|(z~=fix(z)),1);
+    if ~isempty(row)
+        error('geometry %d, row %d: unsupported atomic number %.17g.',n,row,z(row));
+    end
+end
 
 % Write the inputs
 runscript=fopen('compute.bat','w');

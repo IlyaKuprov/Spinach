@@ -249,8 +249,9 @@ is how inverted spin temperatures are specified.
 
 `equilibrium` checks each Liouville Hamiltonian block on its own unit state;
 a vanishing action raises `Spinach:equilibrium:notLeftProduct` with the substance
-number. Exactly zero blocks in segmented spherical-tensor systems are exempt,
-including spinful zero-Hamiltonian substances; they retain the local unit state.
+number. An exactly zero Hamiltonian is a valid left product for a single
+substance or a block in a mixture. It gives the concentration-weighted
+maximally mixed state in either Liouville formalism.
 Any cross-substance entries in the Hamiltonian assembled from `I` and oriented
 `Q` raise `Spinach:equilibrium:crossSubstanceHamiltonian` before propagation.
 

@@ -121,11 +121,13 @@ switch spin_system.bas.formalism
 
         % Check the Hamiltonian action on each substance's own unit state
         for n=1:spin_system.bas.nsubst
-            idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-            if (spin_system.bas.nsubst>1)&&(nnz(I(idx,idx))==0)
-                continue
+            if spin_system.bas.nsubst==1
+                bad_product=(nnz(I)>0)&&(norm(I*unit,1)<1e-10);
+            else
+                idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
+                bad_product=(nnz(I(idx,idx))>0)&&(norm(I(idx,idx)*unit(idx),1)<1e-10);
             end
-            if norm(I(idx,idx)*unit(idx),1)<1e-10
+            if bad_product
                 error('Spinach:equilibrium:notLeftProduct',...
                       'H and Q must be left side product superops, not commutation superops (substance %d).',n);
             end

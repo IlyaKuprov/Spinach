@@ -49,6 +49,12 @@ stateinfo(spin_s,unit_s,1);
 result=test_true(result,'stateinfo sphten-liouv smoke',true,...
                  'stateinfo must accept a valid spherical-tensor state vector and population count');
 
+% Compare the zero-field Liouville states with the maximally mixed state
+result=test_close(result,'zero field zeeman-liouv',equilibrium(spin_l),[1;0;0;1]/2,1e-14,1e-14,...
+                  'the vectorised identity has unit trace after thermal normalisation');
+result=test_close(result,'zero field sphten-liouv',equilibrium(spin_s),[1;0;0;0],1e-14,1e-14,...
+                  'only the scalar tensor is populated at zero field for an isolated proton');
+
 % Two-spin singlet and triplet constructors must form four orthogonal projectors summing to identity
 sys2.magnet=0;
 sys2.isotopes={'1H','1H'};

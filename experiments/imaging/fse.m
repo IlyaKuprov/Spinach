@@ -82,16 +82,16 @@ for n=1:parameters.image_size(1)
     rho_stack=krylov(spin_system,B+parameters.ro_grad_amp*G{2},...
                      parameters.coil,rho,timestep,...
                      parameters.image_size(2)-1,'trajectory');
-    rho=rho_stack(:,end);
-
-    % Undo the sign reversal of Lx by each refocusing pulse about y
-    fid(n,:)=(-1)^n*conj(parameters.coil'*rho_stack);
+    rho=rho_stack(:,end); fid(n,:)=(parameters.coil'*rho_stack)';
     
     % Kick down the k-space
     rho=step(spin_system,B-pe_grad_amps(n)*G{1},...
              rho,parameters.pe_grad_dur);
     
 end
+
+% Undo the sign reversal of Lx at each y refocusing pulse
+fid(1:2:end,:)=-fid(1:2:end,:);
 
 % Apodisation
 fid=apodisation(spin_system,fid,{{'sqsin'},{'sqsin'}});

@@ -17,7 +17,10 @@
 %                               'acquire_data'
 %
 %       cmd_input       - cell array of inputs to be passed to 
-%                         python scripts
+%                         python scripts; acquire_data takes
+%                         detection mode, experiment name, and
+%                         a legacy prefix (ignored; transfer
+%                         files use a fresh temporary folder)
 %
 % Outputs:
 %
@@ -81,20 +84,23 @@ switch awg_cmd
         
     case {'acquire_data'}
         
-        % Acquire data from spectometer
+        % Reserve a separate transfer directory for this acquisition
+        folder=tempname;
+        [created,msg]=mkdir(folder);
+        if (~created)||(~isempty(msg))
+            error('could not reserve a new acquisition directory: %s',msg);
+        end
+        cleanup=onCleanup(@()rmdir(folder,'s'));
+
+        % Acquire the signal without writing to caller-supplied paths
+        cmd_input{3}=fullfile(folder,'signal');
         py_run(spin_system,'Xepr_getdata',cmd_input);
-        
-        % Match the numeric-to-string conversion that py_run applies internally
-        if ~ischar(cmd_input{3}), cmd_input{3}=num2str(cmd_input{3}); end
-        
-        % Save x axis, imaginary, and real parts of the signal
-        data.X  = dlmread([cmd_input{3} '_X.txt']);  %#ok<DLMRD> 
-        data.rY = dlmread([cmd_input{3} '_rY.txt']); %#ok<DLMRD> 
-        data.iY = dlmread([cmd_input{3} '_iY.txt']); %#ok<DLMRD> 
-        
-        % Delete temporary file of results
-        delete([cmd_input{3} '_X.txt'],[cmd_input{3} '_rY.txt'],[cmd_input{3} '_iY.txt'])
-        
+
+        % Read the abscissa and both quadratures
+        data.X=dlmread([cmd_input{3} '_X.txt']);   %#ok<DLMRD>
+        data.rY=dlmread([cmd_input{3} '_rY.txt']); %#ok<DLMRD>
+        data.iY=dlmread([cmd_input{3} '_iY.txt']); %#ok<DLMRD>
+
 end
 
 end

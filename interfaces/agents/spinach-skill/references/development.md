@@ -140,6 +140,10 @@ Before adding a field or an argument:
 
 ## Tests, examples, and documentation
 
+For SpinJet acquisition, use the returned `awg_interface` data rather than
+looking for files at the legacy prefix. Test with a substitute `Xepr_getdata`
+under a temporary Spinach root, not a live spectrometer.
+
 For GPU `propagator` work, two-sparse-operand Taylor and squaring products
 use custom low-level CUDA CSR arithmetic when `cuda_sparse_by_sparse_mex`
 is available on the verified R2026b Update 4 GPU library. Missing or unloadable binaries

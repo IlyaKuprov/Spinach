@@ -12,7 +12,7 @@ This routine implements the ultrafast multiple-quantum sequence in the `imaging(
 
 Starting from `parameters.rho0`, the sequence applies a 90-degree x pulse, evolves for `parameters.delay`, applies a 180-degree x pulse, and evolves for the same delay. The next 90-degree pulse is x for even `parameters.mqorder` and y for odd order. The code then selects coherence order +mqorder, applies a shaped chirp with positive encoding-gradient polarity, selects -mqorder, applies the second chirp with negative polarity, and selects +mqorder again. A third 90-degree x pulse converts to the selected +1 coherence for signal acquisition. These are the sequence operations in this implementation; no other pulse mechanism is implied.
 
-The chirp waveform is generated from `pulsenpoints`, `Te`, `BW`, `nWURST`, and `chirptype`, with the source accepting `wurst` or `smoothed`. `Te` is the pulse duration in seconds, `BW` the bandwidth in Hz, and `Ge` the encoding gradient in T/m. The source divides `Te` into `pulsenpoints` equal time steps and uses the first encoding-gradient entry for the shaped pulses.
+The chirp waveform is generated from `pulsenpoints`, `Te`, `BW`, `nWURST`, and `chirptype`, with `wurst`, `smoothed`, or `saltire` envelopes. `Te` is the pulse duration in seconds, `BW` the bandwidth in Hz, and `Ge` the encoding gradient in T/m. Both gradient polarities use the first encoding-gradient entry and the slice widths from `chirp_pulse`. Appending `-adaptive` redistributes the otherwise equal widths while preserving `Te` per pulse.
 
 ## Readout timing and output
 

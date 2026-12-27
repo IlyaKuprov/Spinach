@@ -18,11 +18,6 @@ then scaling and memory, then the recommended validation procedure.
 
 ## Crash catalogue
 
-For HTTPS dataset refreshes with `retrieve_file`, check write access to the
-containing directory and support for atomic renames, not just write access to
-the file. A failed transfer leaves the previous copy in place; its presence
-alone does not demonstrate a successful refresh.
-
 ### Calling things in the wrong order
 
 ```
@@ -36,6 +31,12 @@ run before `basis()` has been called. The fix is always the same ordering:
 missing, run assume() before calling this function.` means `assume()` was
 skipped; contexts call it internally, so it only appears when bypassing the
 context layer.
+
+
+For HTTPS dataset refreshes with `retrieve_file`, check write access to the
+containing directory and support for atomic renames, not just write access to
+the file. A failed transfer leaves the previous copy in place; its presence
+alone does not demonstrate a successful refresh.
 
 ```
 Never run Matlab in script mode. All your variables persist, and

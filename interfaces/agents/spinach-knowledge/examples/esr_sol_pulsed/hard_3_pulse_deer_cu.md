@@ -7,7 +7,7 @@
 
 This example compares a three-pulse DEER time trace for a Cu(II)–NO pair with an analytical trace. The numerical calculation uses brute-force time propagation and powder averaging in Liouville space, retaining the orientation dependence of the electron g tensors in the dipolar interaction. The analytical comparison replaces each g tensor by its isotropic mean. The source describes the setup as X-band and lists a static field of `0.33` T.
 
-There are two electron spins (`E`): spin 1 has g-tensor principal values `[2.056, 2.056, 2.205]`, and spin 2 has `[2.009, 2.006, 2.003]`; both Euler-angle triples are `[0, 0, 0]`. Their coordinates are `[0, 0, 0]` and `[20, 0, 0]` Å, so the pair is separated along x by 20 Å. The pairwise dipolar coupling is obtained from those coordinates by `xyz2dd`; no exchange term is set. Spinach uses the untruncated `sphten-liouv` basis (`bas.approximation='none'`) and disables trajectory-level SSR.
+There are two electron spins (`E`): spin 1 has g-tensor principal values `[2.056, 2.056, 2.205]`, and spin 2 has `[2.009, 2.006, 2.003]`; both Euler-angle triples are `[0, 0, 0]`. Their coordinates are `[0, 0, 0]` and `[20, 0, 0]` Å, so the pair is separated along x by 20 Å. For the numerical trace, `create` constructs the point dipole from the coordinates and `sodd` applies the approximate spin-orbit correction using both g tensors; no exchange term is set. Spinach uses the untruncated `sphten-liouv` basis (`bas.approximation='none'`) and disables trajectory-level SSR.
 
 ## Pulse sequence and sampling
 

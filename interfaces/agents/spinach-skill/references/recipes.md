@@ -422,6 +422,10 @@ in `inter.coordinates`. The example uses no spin-orbit correction. To include
 the approximate g-tensor correction, set `sys.enable={'sodd'}` before
 `create`. The assumptions string is `'deer'`.
 
+Both `hard_3_pulse_deer_cu.m` and `ridme_cu_nitroxide.m` use this correction
+for the Cu(II)–nitroxide pair. The separate analytical DEER estimate uses
+the product of the isotropic g values instead.
+
 ```matlab
 sys.isotopes={'E','E'};
 inter.zeeman.eigs{1}=[<gxx> <gyy> <gzz>];  inter.zeeman.euler{1}=[<a> <b> <g>];

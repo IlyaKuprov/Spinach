@@ -2,7 +2,8 @@
 %
 % The numerical calculation is done by brute-force time propaga-
 % tion and numerical powder averaging in Liouville space, inclu-
-% ding g-factor orientation effects on the dipolar coupling.
+% ding the approximate spin-orbit correction to the dipolar
+% coupling from both electron g tensors.
 %
 % The analytical calculation is done for isotropic parts of the
 % electron g-factors.
@@ -25,6 +26,9 @@ inter.coordinates={[0 0 0]; [20 0 0]};
 % Basis set
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
+
+% Scale the point dipole with both g tensors
+sys.enable={'sodd'};
 
 % Disable trajectory level SSR algorithms
 sys.disable={'trajlevel'};

@@ -238,6 +238,11 @@ bosonic dissipators are appended once, after outer spin thermalisation.
 matters where the imaginary part of R shifts lines measurably, mostly a
 paramagnetic and quadrupolar concern.
 
+In `examples/giant_spin/nuclear_relaxation_1.m`, adiabatic elimination
+produces a complex effective relaxation operator. For the negative
+projection onto normalised proton `L+`, the real part gives R2 in s⁻¹;
+divide only the imaginary part by 2π to obtain the shift in Hz.
+
 ## Thermal equilibrium and temperature
 
 `inter.temperature` is in kelvin. If absent, `create` assumes 298 K and

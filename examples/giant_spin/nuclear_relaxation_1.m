@@ -138,10 +138,10 @@ Nz=state(spin_system,{'Lz'},{2}); Nz=Nz(slow_idx);
 Np=state(spin_system,{'L+'},{2}); Np=Np(slow_idx);
 Nz=Nz/norm(Nz,2); Np=Np/norm(Np,2);
 
-% Report relaxation rates
-disp(['1H R1:  ' num2str(real(-Nz'*R*Nz)) ' Hz']);
-disp(['1H R2:  ' num2str(real(-Np'*R*Np)) ' Hz']);
-disp(['1H DFS: ' num2str(imag(-Np'*R*Np)) ' Hz']);
+% Report decay rates in inverse seconds and convert the angular shift to Hz
+disp(['1H R1:  ' num2str(real(-Nz'*R*Nz)) ' s^-1']);
+disp(['1H R2:  ' num2str(real(-Np'*R*Np)) ' s^-1']);
+disp(['1H DFS: ' num2str(imag(-Np'*R*Np)/(2*pi)) ' Hz']);
 
 end
 

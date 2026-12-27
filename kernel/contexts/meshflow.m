@@ -30,6 +30,10 @@
 %    parameters.coil_ph - detection sensitivity maps
 %    parameters.coil_st - corresponding detection states from state()
 %
+% Each pair must have equal counts. Spin operators are square in the
+% selected basis; paired empty operator lists give a zero generator.
+% Each state list must contain at least one full spin column.
+%
 % Operator maps form diagonal spatial factors. Initial and detection
 % maps form spatial columns paired with the spin state columns, e.g.
 %
@@ -142,20 +146,35 @@ end
 if ~isa(pulse_sequence,'function_handle')
     error('pulse_sequence argument must be a function handle.');
 end
-if (~isfield(parameters,'H_ph'))||(~isfield(parameters,'H_op'))
-    error('Hamiltonian phantom must be provided in parameters.H_ph and .H_op');
-end
-if (~isfield(parameters,'R_ph'))||(~isfield(parameters,'R_op'))
-    error('relaxation phantom must be provided in parameters.R_ph and .R_op');
-end
-if (~isfield(parameters,'K_ph'))||(~isfield(parameters,'K_op'))
-    error('kinetics phantom must be provided in parameters.K_ph and .K_op');
-end
-if (~isfield(parameters,'rho0_ph'))||(~isfield(parameters,'rho0_st'))
-    error('initial state phantom must be provided in parameters.rho0_ph and .rho0_st');
-end
-if (~isfield(parameters,'coil_ph'))||(~isfield(parameters,'coil_st'))
-    error('detection state phantom must be provided in parameters.coil_ph and .coil_st');
+spc_dim=spin_system.mesh.vor.ncells;
+spn_dim=spin_system.bas.offsets(end);
+maps={'H_ph','R_ph','K_ph','rho0_ph','coil_ph'};
+factors={'H_op','R_op','K_op','rho0_st','coil_st'};
+for n=1:numel(maps)
+    if ~isfield(parameters,maps{n})||~isfield(parameters,factors{n})
+        error('parameters.%s and parameters.%s are required.',maps{n},factors{n});
+    end
+    ph=parameters.(maps{n});
+    spin=parameters.(factors{n});
+    if ~iscell(ph)||~iscell(spin)||(numel(ph)~=numel(spin))
+        error('%s and %s must be cell arrays with equal counts.',maps{n},factors{n});
+    end
+    if endsWith(factors{n},'_st')
+        if isempty(spin)
+            error('%s must contain at least one spin state.',factors{n});
+        end
+        shape=[spn_dim 1];
+    else
+        shape=[spn_dim spn_dim];
+    end
+    for k=1:numel(ph)
+        if numel(ph{k})~=spc_dim
+            error('%s{%d} must have one entry per active mesh cell.',maps{n},k);
+        end
+        if ~isequal(size(spin{k}),shape)
+            error('%s{%d} must be %d by %d.',factors{n},k,shape(1),shape(2));
+        end
+    end
 end
 end
 

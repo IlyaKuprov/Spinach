@@ -176,6 +176,61 @@ result=test_close(result,'meshflow coil length',numel(answer.coil),problem_dim,0
 result=test_close(result,'meshflow flow conservation',sum(full(answer.F),1),zeros(1,problem_dim),1e-15,1e-15,...
                   'finite-volume mesh diffusion with closed boundaries must conserve total mass');
 
+% Check both directions of every factor count mismatch
+fields={'H_ph','H_op','R_ph','R_op','K_ph','K_op',...
+        'rho0_ph','rho0_st','coil_ph','coil_st'};
+for n=1:numel(fields)
+    bad=parameters;
+    bad.(fields{n}){2}=bad.(fields{n}){1};
+    result=reject_factors(result,spin_system,bad,fields{n});
+end
+
+% Reject incorrect state partitions even when the product length is right
+for n={'rho0','coil'}
+
+    % Exchange the mesh and spin dimensions
+    bad=parameters;
+    bad.([n{1} '_ph'])={[1;2;3;4]};
+    bad.([n{1} '_st'])={[1;0]};
+    result=reject_factors(result,spin_system,bad,[n{1} '_ph']);
+
+    % Restore the map alone to isolate the spin dimension check
+    bad.([n{1} '_ph'])={[1;2]};
+    result=reject_factors(result,spin_system,bad,[n{1} '_st']);
+
+end
+
+% Reject a rectangular spin operator
+bad=parameters;
+bad.K_op={sparse(spn_dim,1)};
+result=reject_factors(result,spin_system,bad,'K_op');
+
+% Check non-uniform weights with no kinetics contribution
+parameters.K_ph={};
+parameters.K_op={};
+parameters.rho0_ph={[1;2]};
+answer=meshflow(spin_system,@local_context_probe,parameters);
+s=parameters.rho0_st{1};
+result=test_close(result,'meshflow cell ordering',answer.rho0,[s;2*s],0,0,...
+                  'each mesh weight must scale a complete spin column');
+
+end
+
+% Require a diagnostic for the offending factor rather than an indexing error
+function result=reject_factors(result,spin_system,parameters,field)
+
+% Inspect the public context diagnostic
+rejected=false;
+try
+    meshflow(spin_system,@local_context_probe,parameters);
+catch err
+    rejected=contains(err.message,field);
+end
+
+% Record the validation outcome
+result=test_true(result,['meshflow invalid ' field],rejected,...
+                 'inconsistent phantom factors must be rejected before assembly');
+
 end
 
 % Capture the context operators at the sequence boundary

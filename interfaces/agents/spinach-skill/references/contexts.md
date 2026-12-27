@@ -115,7 +115,10 @@ corresponding to column-wise vectorisation of a 3D array with dimensions
 ordered `[X Y Z]`. `meshflow`, the microfluidics and magnetohydrodynamics
 context on an imported mesh, needs five phantom pairs on the same pattern:
 `H_ph`/`H_op`, `R_ph`/`R_op`, `K_ph`/`K_op`, `rho0_ph`/`rho0_st`,
-`coil_ph`/`coil_st`.
+`coil_ph`/`coil_st`. Match counts within each pair and give each map one
+value per active Voronoi cell. Use square spin operators (or paired empty
+cell arrays for zero) and at least one full spin column for each state.
+A correct total length does not guarantee correct cell boundaries.
 
 For periodic transport, sample each axis of length `L` at intervals of `L/N`, not `L/(N-1)`. In `flow_test_3`, the first and last voxel centres, not the box faces, supply the inclusive limits for both `linspace` and `volplot`.
 

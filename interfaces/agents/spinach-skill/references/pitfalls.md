@@ -348,6 +348,8 @@ does the effective g-value alone set the field at a given microwave frequency.
 Compare numerically using tolerances that account for linewidth, acquisition
 time, and FFT bin spacing. Logged Zeeman terms are not multiplet positions.
 
+For field-dependent Hilbert-space populations in `eigenfields`, supply `parameters.rho0` as a function of field and Euler angles. Spinach evaluates it at resonance even if the eigenvectors are constant: a narrow polarisation peak can fall between field knots.
+
 **2. Invariants are intact.** `all(isfinite(fid(:)))` must be true. A detected FID
 is not generally monotonic: coherent transfer, J modulation, echoes, and an
 observable initially orthogonal to the state can make its magnitude grow even
@@ -372,7 +374,5 @@ when something breaks, the cause is in the last change.
 
 A simulation is trustworthy when all four hold and every `WARNING` line in the
 log is accounted for. Anything less is a run, not a result.
-
-For field-dependent Hilbert-space populations in `eigenfields`, supply `parameters.rho0` as a function of field and Euler angles. Spinach evaluates it at resonance even if the eigenvectors are constant: a narrow polarisation peak can fall between field knots.
 
 When a physical Hamiltonian is assembled from rotated tensor terms, remove roundoff skew before passing it to an exact-Hermiticity check such as `rotframe` or `eigenfields`. Do not project individual Fourier harmonics: their adjoints can belong to a different harmonic.

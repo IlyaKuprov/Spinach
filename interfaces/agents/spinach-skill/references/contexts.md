@@ -432,6 +432,8 @@ build their own generators and take no `H,R,K`.
 parameter idiom, from `phase_enc_2d`: `t_echo` (seconds), `pe_grad_amp` and
 `ro_grad_amp` (T/m), `pe_grad_dur` and `ro_grad_dur` (seconds), `image_size`,
 and the optional `diff_g_amp`.
+For `press_2d`, supply calibrated 90- and 180-degree waveforms. Reuse them
+for `press_voxel_2d`: the diagnostic halves the second pulse durations itself.
 To audit a diffusion waveform independently of propagation, pass its signed
 XYZ gradient endpoints (T/m) and interval durations (s) to `diff_btensor`.
 Check the residual dephasing at the echo before interpreting the tensor.

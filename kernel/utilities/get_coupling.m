@@ -25,9 +25,9 @@ grumble(spin_system,n,k);
 pairs=spin_system.inter.coupling.matrix;
 keys=reshape(cell2mat(pairs(:,1:2)),[],2);
 [found,index]=ismember([n k;k n],keys,'rows');
+A=zeros(3);
 
 % Express both contributions in the requested spin order
-A=zeros(3);
 for q=find(found)'
     if (q==2)&&(n~=k)
         A=A+pairs{index(q),3}.';

@@ -193,7 +193,9 @@ initial states; detection vectors must not include concentration weighting.
 
 For single-spin Hilbert-space tensors, use `irr_sph_ten(mult,k)` rather than
 repeated lowering at high multiplicity. Its Clebsch–Gordan construction preserves
-the highest component’s scale, not unit Frobenius norm.
+the highest component’s scale, not unit Frobenius norm. Above multiplicity 16,
+`ist_product_table` ignores old unversioned caches; allow for a one-time rebuild
+of the left and right tables in a writable installation.
 
 Basis row membership uses `bas.row_hash{n}`, a 32-character MD5 per full local
 descriptor row, compiled by `basis`. Keep this array in the same row order as

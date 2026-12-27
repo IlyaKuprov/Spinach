@@ -91,6 +91,26 @@ result=test_true(result,'ist_product_table shape',isequal(size(ist_left),[16 4])
 result=test_true(result,'bos_product_table shape',isequal(size(bos_left),[4 4 4])&&isequal(size(bos_right),[4 4 4]),...
                  'two-level bosonic product tables must have 4x4x4 dimensions');
 
+% Isolate the table reader without touching the installation
+fixture=fullfile(scratch,'+ist_fixture');
+mkdir(fixture);
+copyfile(which('ist_product_table'),fixture);
+addpath(scratch);
+path_cleanup=onCleanup(@()rmpath(scratch));
+
+% Distinguish old lowering results from Clebsch-Gordan records
+product_table_left=[1 1 1 -1];
+product_table_right=[1 1 1 -2];
+save(fullfile(fixture,'ist_product_table_17.mat'),'product_table_left','product_table_right');
+product_table_left=[1 1 1 1];
+product_table_right=[1 2 2 1];
+save(fullfile(fixture,'ist_product_table_cg_17.mat'),'product_table_left','product_table_right');
+
+% Check both multiplication orders above the shipped range
+[ist_left,ist_right]=ist_fixture.ist_product_table(17);
+result=test_true(result,'IST cache generation',isequal(ist_left,product_table_left)&&isequal(ist_right,product_table_right),...
+                 'high-spin tables must not reuse legacy lowering results');
+
 % Generate SLE operators on demand and drop a cache record made by this test
 sle_cache=fullfile(cache_root,'sle_operators_rank_1_int_2.mat');
 sle_cached=exist(sle_cache,'file')==2;

@@ -63,8 +63,9 @@ if ~isempty(options.pattern)
     end
 end
 
-% Run two-process fixtures before serial tests can leave a one-worker pool
-first=ismember({manifest.id},{'kernel/cce_parallel','kernel/clexpn_orientation'});
+% Run pool-sensitive fixtures before serial tests can leave a one-worker pool
+first=ismember({manifest.id},{'kernel/cce_parallel','kernel/clexpn_orientation',...
+                              'kernel/prop_cache'});
 manifest=[manifest(first) manifest(~first)];
 
 % Preallocate result array

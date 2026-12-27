@@ -89,6 +89,7 @@ Read `tests/README.md` and `tests/run_test.m` in the checkout for the current
 interface. Select relevant tests with `list_tests`. Broader selection uses `run_tests`, for example
 `run_tests('pattern','relaxation')`. A nonempty pattern must match at least one test. Native sparse helper tests require the corresponding MEX binaries in this checkout. The runner throws on failed tests and
 returns `PASS` statuses on success; retain the selected test IDs and results.
+Start selections containing `kernel/prop_cache` in a fresh MATLAB session without a pool: this test requires a private ValueStore and rejects an existing pool.
 The runner prints uniform per-test progress and a summary; `verbose=true`
 adds recorded check explanations. Stray console output is captured and shown
 on failure, including output before exceptions. Test figures are invisible

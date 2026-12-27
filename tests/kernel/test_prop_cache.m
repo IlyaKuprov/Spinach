@@ -8,6 +8,8 @@
 %     result - checks cleanup, storage, backend-key partitioning,
 %              repeated hits, and client/worker cache agreement
 %
+% Run in a fresh Matlab session without a parallel pool.
+%
 % talos@spindynamics.org
 
 function result=test_prop_cache()
@@ -16,12 +18,21 @@ function result=test_prop_cache()
 result=new_test_result('kernel/prop_cache','Propagator cache policy',...
                        'cache hits must match fresh computation under the requested numerical policy.');
 
-% Create a real shared store through Spinach
+% The cache checks clear and count the entire store
+if ~isempty(gcp('nocreate'))
+    error('test_prop_cache:pool','Run test_prop_cache in a fresh Matlab session without a pool.');
+end
+
+% Create a private process pool through Spinach
 sys.magnet=1; sys.isotopes={'1H'}; sys.output='hush';
 sys.enable={'prop_cache'}; sys.disable={'hygiene'};
 sys.parallel={'processes',1}; sys.parprops={};
 inter.zeeman.scalar={0}; spin_system=create(sys,inter);
-pool=gcp('nocreate'); store=pool.ValueStore;
+pool=gcp('nocreate');
+pool_guard=onCleanup(@()delete(pool));
+
+% Set up the cache and the small nonnormal generator
+store=pool.ValueStore;
 spin_system.tols.small_matrix=2; spin_system.tols.prop_chop=1e-3;
 spin_system.tols.dense_matrix=0.5; dt=0.13;
 L=spdiags((1:20)'/20,1,20,20);

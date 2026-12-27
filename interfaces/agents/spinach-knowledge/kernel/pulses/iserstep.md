@@ -16,6 +16,16 @@ Each call advances one supplied interval `dt`; it does not create a pulse wavefo
 
 Validation requires the three-element cell, a function handle, numeric scalar start time, a supported character method, numeric `rho_a`, and numeric scalar `dt`. The source does not impose a finite/positive check on `dt`.
 
+## RKMK4 state feedback
+
+For the algebra generator `A=-1i*L`, let `A1` be its initial value and
+`A2` and `A3` the successive midpoint samples. The second midpoint and
+endpoint states use exponents `h*A2/2-h^2*[A1,A2]/24` and
+`h*A3-h^2*[A1,A3]/6`, respectively, with `h=dt`. The different weights
+matter for fourth-order accuracy when the generator depends on the
+propagated state. Prescribed time-only fields cannot test these weights
+because the stage states do not affect their generator samples.
+
 ## LG4A structure and order
 
 LG4A is the six-stage fourth-order construction in Casas and Iserles,

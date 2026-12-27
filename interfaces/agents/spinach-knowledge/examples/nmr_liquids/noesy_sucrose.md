@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Simulates a two-dimensional proton NOESY spectrum of sucrose. The proton spin model is parsed from the vacuum-DFT sucrose log; `options.min_j=1.0` is passed to the parser as the minimum retained coupling threshold. The example does not specify units for that threshold. Its header estimates minutes for calculation time.
+Simulates a two-dimensional proton NOESY spectrum of sucrose. The proton spin model is parsed from the vacuum-DFT sucrose log; `options.min_j=1.0` instructs `g2spinach` to retain pairs with |J| at least 1 Hz. The example does not specify units for that threshold. Its header estimates minutes for calculation time.
 
 ## Spin model and sequence
 

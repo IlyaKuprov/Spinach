@@ -285,7 +285,7 @@ switch ismember('E',elements)
             
             % Drop insignificant J-couplings
             if (nargin==4)&&isfield(options,'min_j')
-                inter.coupling.scalar=inter.coupling.scalar.*(abs(inter.coupling.scalar)>options.min_j);
+                inter.coupling.scalar=inter.coupling.scalar.*(abs(inter.coupling.scalar)>=options.min_j/2);
             end
             
             % Convert into a cell array
@@ -296,7 +296,7 @@ switch ismember('E',elements)
             % Absorb J-couplings and drop insignificant ones
             inter.coupling.scalar=props.j_couplings(index,index)/2;
             if (nargin==4)&&isfield(options,'min_j')
-                inter.coupling.scalar=inter.coupling.scalar.*(abs(inter.coupling.scalar)>options.min_j);
+                inter.coupling.scalar=inter.coupling.scalar.*(abs(inter.coupling.scalar)>=options.min_j/2);
             end
 
             % Convert into a cell array

@@ -44,9 +44,9 @@
 %     parameters.offset - transmitter offsets for the electron
 %                         and the nucleus pulses, Hz
 %
-%     parameters.rho0   - initial state
+%     parameters.rho0   - one initial state (a single column in Liouville space)
 %
-%     parameters.coil   - detection state
+%     parameters.coil   - one detection state (a single column in Liouville space)
 %
 %     parameters.tau    - optional spin echo delay, seconds
 %
@@ -185,8 +185,16 @@ end
 if ~isfield(parameters,'rho0')
     error('initial state must be specified in parameters.rho0 variable.');
 end
+if (~isnumeric(parameters.rho0))||(~iscolumn(parameters.rho0))||...
+   (numel(parameters.rho0)~=size(H,1))
+    error('parameters.rho0 must be a numeric column with size(H,1) elements.');
+end
 if ~isfield(parameters,'coil')
     error('detection state must be specified in parameters.coil variable.');
+end
+if (~isnumeric(parameters.coil))||(~iscolumn(parameters.coil))||...
+   (numel(parameters.coil)~=size(H,1))
+    error('parameters.coil must be a numeric column with size(H,1) elements.');
 end
 if ~isfield(parameters,'e_frq')
     error('electron pulse frequency must be specified in parameters.e_frq field.');

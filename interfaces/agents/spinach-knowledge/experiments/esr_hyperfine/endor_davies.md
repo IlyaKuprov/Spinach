@@ -14,7 +14,7 @@ This is a Davies ENDOR simulation with explicit shaped electron and nuclear puls
 - Electron pulse: parameters.e_frq in Hz, e_phi in radians, e_pwr in rad/s, e_dur in seconds, and positive-integer Fokker–Planck cutoff e_rnk. The source specifies e_dur as the electron pi-pulse duration and obtains the pi/2 pulse by using half that duration.
 - Nuclear pulse: parameters.n_frq is a vector of RF frequencies in Hz; n_phi is in radians, n_pwr in rad/s, n_dur in seconds, and n_rnk is the positive-integer Fokker–Planck cutoff.
 - parameters.method selects the method passed to shaped_pulse_af. parameters.spins lists the irradiated spins with electron first and nucleus second. parameters.offset supplies electron and nuclear transmitter offsets in Hz.
-- parameters.rho0 is the initial state and parameters.coil is the detection state. Optional parameters.tau is a non-negative spin-echo delay in seconds; omitting it skips the echo stage.
+- parameters.rho0 is the initial state and parameters.coil is the detection state. After conversion to Liouville space, each must be a single numeric column with as many rows as H. Optional parameters.tau is a non-negative spin-echo delay in seconds; omitting it skips the echo stage.
 
 ## Output axis and numerical cautions
 

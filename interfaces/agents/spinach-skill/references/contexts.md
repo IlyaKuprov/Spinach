@@ -412,6 +412,8 @@ analytical two-spin trace `deer=deer_analyt(D,J,t)`, plus `eseem`,
 **EPR hyperfine** (`experiments/esr_hyperfine/`) - `endor_cw` (fast
 isotropic CW-ENDOR), `endor_davies` (explicit soft pulses, orientation
 selection), `endor_mims`, `endor_mims_ideal`, `endor_mims_echo`, `hyscore`.
+For `endor_davies`, supply one initial state and one detection state per call;
+the RF-on/RF-off ratio requires scalar signals.
 In `endor_mims_ideal`, the spectrum has the same shape as the RF offset grid
 `parameters.n_frq`.
 

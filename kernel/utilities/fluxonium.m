@@ -90,8 +90,8 @@ phi_op=full(phi_zpf*(A.c+A.a)); n_op=full(1i*n_zpf*(A.c-A.a));
 % Cosine of the flux-shifted phase, real part drops round-off
 U=expm(1i*(phi_op-phi_e*eye(nlevels))); cos_op=real(U+U')/2;
 
-% Hamiltonian in rad/s
-H=2*pi*(4*ec*n_op^2-ej*cos_op+(el/2)*phi_op^2);
+% Project the oscillator energy before truncating the ladder operators
+H=2*pi*(sqrt(8*ec*el)*(A.n+A.u/2)-ej*cos_op);
 
 end
 

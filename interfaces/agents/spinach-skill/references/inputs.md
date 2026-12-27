@@ -73,6 +73,10 @@ ZYZ angles in degrees to the active Spinach convention in radians.
 
 ## Isotope naming
 
+In GUI V2000 MOL imports, use `M  ISO` for absolute masses. If present,
+these records replace all atom-block mass differences. Specify every
+label there; unlabelled atoms use the GUI defaults.
+
 `spin(name)` is the database behind `sys.isotopes`; it returns the magnetogyric
 ratio in rad/(s·tesla) and the multiplicity.
 

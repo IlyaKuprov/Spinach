@@ -62,7 +62,10 @@ bool MOL::LoadFile(void)
 
 		
         if(!OK) break;
-		//Read the atom format: 0.4865   -0.1848    1.3191 C 0 0 0 0 0 0 0 0 0 0 0 0              //
+        // Defer isotope assignment until the property block has been read
+        auto atoms=gcnew cli::array<Atom^>(totalAtoms);
+        auto shifts=gcnew cli::array<int>(totalAtoms);
+        auto masses=gcnew cli::array<int>(totalAtoms);
 		for(int i=0;i<totalAtoms;i++)
 		{
 			//Try to read a line from the file
@@ -79,7 +82,9 @@ bool MOL::LoadFile(void)
             atom->Y=Double::Parse(fileline->Substring(10,10),System::Globalization::CultureInfo::InvariantCulture);
             atom->Z=Double::Parse(fileline->Substring(20,10),System::Globalization::CultureInfo::InvariantCulture);
             atom->isotope=Isotopes::FindIsotope(fileline->Substring(31,3)->Trim(),0,0);
-            AtomCollection->Add(atom);
+            atoms[i]=atom;
+            if(fileline->Length>=36 && fileline->Substring(34,2)->Trim()!="")
+                shifts[i]=Int32::Parse(fileline->Substring(34,2));
 		};
 
 	   //Read the bond format: 2  1  1  0  0  0  0          //
@@ -93,9 +98,61 @@ bool MOL::LoadFile(void)
                 first<1 || first>totalAtoms || second<1 || second>totalAtoms)
                 throw gcnew Exception("Problem in Reading Bonds in Line "+LineCount+".");
 		};
-		// Skip optional properties before the mandatory record terminator.
-        while((fileline=ReadLine())!=nullptr && fileline->Trim()!="M  END") {}
+        // V2000 M  ISO records supersede the atom-block mass differences
+        bool explicit_masses=false;
+        while((fileline=ReadLine())!=nullptr && fileline->Trim()!="M  END")
+        {
+            if(fileline->StartsWith("A  ") || fileline->StartsWith("G  "))
+            {
+                ReadLine();
+                continue;
+            }
+            if(!fileline->StartsWith("M  ISO")) continue;
+            explicit_masses=true;
+            int count=Int32::Parse(fileline->Substring(6,3));
+            if(count<1 || count>8 || fileline->Length<9+8*count)
+                throw gcnew Exception("Invalid isotope record in line "+LineCount+".");
+            for(int k=0;k<count;k++)
+            {
+                int index=Int32::Parse(fileline->Substring(9+8*k,4))-1;
+                int mass=Int32::Parse(fileline->Substring(13+8*k,4));
+                if(index<0 || index>=totalAtoms || mass<0)
+                    throw gcnew Exception("Invalid isotope assignment in line "+LineCount+".");
+                masses[index]=mass;
+            }
+        }
         OK=(fileline!=nullptr);
+        if(!OK) break;
+
+        // Most abundant nuclide by atomic number, not the default magnetic isotope
+        static const int reference[]={
+              0,  1,  4,  7,  9, 11, 12, 14, 16, 19,
+             20, 23, 24, 27, 28, 31, 32, 35, 40, 39,
+             40, 45, 48, 51, 52, 55, 56, 59, 58, 63,
+             64, 69, 74, 75, 80, 79, 84, 85, 88, 89,
+             90, 93, 98,  0,102,103,106,107,114,115,
+            120,121,130,127,132,133,138,139,140,141,
+            142,  0,152,153,158,159,164,165,166,169,
+            174,175,180,181,184,187,192,193,195,197,
+            202,205,208,209,  0,  0,  0,  0,  0,  0,
+            232,231,238};
+
+        // Require exact masses even for elements with only one magnetic isotope
+        for(int k=0;k<totalAtoms;k++)
+        {
+            int number=atoms[k]->isotope->AtomNumber;
+            int mass=masses[k];
+            if(!explicit_masses && shifts[k]!=0)
+            {
+                if(number<=0 || number>=sizeof(reference)/sizeof(int) || !reference[number] ||
+                   shifts[k]<-3 || shifts[k]>4 || reference[number]+shifts[k]<=0)
+                    throw gcnew Exception("Unsupported mass difference at atom "+(k+1)+". Use M  ISO.");
+                mass=reference[number]+shifts[k];
+            }
+            if(mass!=0)
+                atoms[k]->isotope=Isotopes::FindIsotope(nullptr,number,mass);
+        }
+        for each(Atom^ atom in atoms) AtomCollection->Add(atom);
         break;
 
 	}

@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Illustrates RIDME on a Cu(II)–nitroxide two-electron model at `sys.magnet=1.249` (the source describes this as Q-band). The numerical path uses brute-force time propagation and Liouville-space powder averaging, including g-factor orientation effects on the dipolar coupling; extended T1/T2 relaxation is included. Each quadrature shows four numerical phase-cycle pathways and their sum. The source comments give a calculation time of seconds.
+Illustrates RIDME on a Cu(II)–nitroxide two-electron model at `sys.magnet=1.249` (the source describes this as Q-band). The numerical path uses brute-force time propagation and Liouville-space powder averaging, using `sodd` to apply the approximate spin-orbit correction from both g tensors to the point dipole; extended T1/T2 relaxation is included. Each quadrature shows four numerical phase-cycle pathways and their sum. The source comments give a calculation time of seconds.
 
 ## Spin system and relaxation
 

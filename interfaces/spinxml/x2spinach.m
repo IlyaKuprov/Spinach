@@ -864,6 +864,14 @@ for n=1:numel(xml.children)
 
 end
 
+% Leave magnet frequencies to create unless Zeeman data were supplied
+missing=cellfun(@isempty,inter.zeeman.matrix);
+if all(missing)
+    inter=rmfield(inter,'zeeman');
+elseif any(cellfun(@iselectron,sys.isotopes(missing)))
+    error('missing electron g-tensor in SpinXML Zeeman data.');
+end
+
 end
 
 % Consistency enforcement

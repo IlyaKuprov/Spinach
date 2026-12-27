@@ -24,7 +24,7 @@ For absolute shielding, the supplied isotope reference is used to form the chemi
 
 ## Returned fields and dimensions
 
-For N spins, the routine populates sys.isotopes and sys.labels as one-entry-per-spin cell arrays, and inter.coordinates as an N×1 cell array containing each coordinate vector or an empty value. Interaction storage is cell-based: inter.zeeman.matrix, inter.zeeman.reference, and inter.zeeman.label are 1×N; inter.coupling.matrix and inter.coupling.label are N×N; and inter.spinrot.matrix and inter.spinrot.label are 1×N. Tensor-valued entries are stored as 3×3 matrices. These are interaction input tensors, not Hilbert-space operators or state vectors.
+For N spins, the routine populates sys.isotopes and sys.labels as one-entry-per-spin cell arrays, and inter.coordinates as an N×1 cell array containing each coordinate vector or an empty value. Without shifts, shieldings, or g-tensors, the importer omits inter.zeeman so that create uses the magnet frequencies and identity dipolar scaling. Otherwise every electron needs a g-tensor and inter.zeeman.matrix, inter.zeeman.reference, and inter.zeeman.label are 1×N. The cell arrays inter.coupling.matrix and inter.coupling.label are N×N, and inter.spinrot.matrix and inter.spinrot.label are 1×N. Tensor-valued entries are stored as 3×3 matrices. These are interaction input tensors, not Hilbert-space operators or state vectors.
 
 The source also retains the SpinXML warning about a possible double count when both spins in a dipolar interaction have coordinates. It does not define a cache or remote-file retrieval layer.
 

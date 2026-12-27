@@ -55,8 +55,8 @@ switch indices(1)
             case  0
                 
                 % Antisymmetric flip-flop terms
-                T=-(1/8)*(operator(spin_system,{'L+','L-'},{spin_a spin_b},type,'csc')-...
-                          operator(spin_system,{'L-','L+'},{spin_a spin_b},type,'csc'));
+                T=-sqrt(1/8)*(operator(spin_system,{'L+','L-'},{spin_a spin_b},type,'csc')-...
+                              operator(spin_system,{'L-','L+'},{spin_a spin_b},type,'csc'));
                       
             case -1
                 

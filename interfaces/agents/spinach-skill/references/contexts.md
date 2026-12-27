@@ -299,6 +299,10 @@ Valid labels are `'E'` (identity), `'Lz'`, `'Lx'`, `'Ly'`, `'L+'`, `'L-'`,
 `'CTy'`, `'CTz'`, `'CT+'`, `'CT-'`. Valid spin specifications are standard
 isotope names plus `'electrons'`, `'nuclei'`, and `'all'`.
 
+For two distinct spins, use `twospinist(spin_system,a,b,[L M],'comm')`
+for a coupled rank-one or rank-two tensor. In Hilbert space the rank-one
+components satisfy `[J±,T(1,∓1)]=sqrt(2)*T(1,0)` for the total spin ladders.
+
 `method` in `state` is `'exact'` by default; `'chem'` is a deprecated alias.
 Density matrices and Liouville vectors are weighted by `inter.chem.concs` in
 both cases; wavefunctions remain unweighted. Detection uses `coil_state` with

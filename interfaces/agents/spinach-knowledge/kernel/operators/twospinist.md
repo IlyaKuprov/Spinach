@@ -11,7 +11,7 @@ Build one two-spin irreducible spherical tensor component. The signature is `T=t
 
 Let `P(X,Y)` denote an individual `operator(spin_system,{'X','Y'},{spin_a spin_b},type,'csc')` term: its first label is assigned to `spin_a`, its second to `spin_b`. The source combines these terms with these coefficients and signs:
 
-- Rank 1: `T(1,+1)=-(1/2)*(P(L+,Lz)-P(Lz,L+))`; `T(1,0)=-(1/8)*(P(L+,L-)-P(L-,L+))`; `T(1,-1)=-(1/2)*(P(L-,Lz)-P(Lz,L-))`.
+- Rank 1: `T(1,+1)=-(1/2)*(P(L+,Lz)-P(Lz,L+))`; `T(1,0)=-sqrt(1/8)*(P(L+,L-)-P(L-,L+))`; `T(1,-1)=-(1/2)*(P(L-,Lz)-P(Lz,L-))`.
 - Rank 2: `T(2,+2)=+(1/2)*P(L+,L+)`; `T(2,+1)=-(1/2)*(P(Lz,L+)+P(L+,Lz))`; `T(2,0)=+sqrt(2/3)*(P(Lz,Lz)-(1/4)*(P(L+,L-)+P(L-,L+)))`; `T(2,-1)=+(1/2)*(P(Lz,L-)+P(L-,Lz))`; `T(2,-2)=+(1/2)*P(L-,L-)`.
 
 These are the literal combination factors in this function; `operator` constructs each labelled product. Rank or projection combinations outside the listed cases raise an error.

@@ -114,7 +114,12 @@ I=frqoffset(spin_system,I,parameters);
 
 % Build the Hamiltonian and tidy up
 H=I+orientation(Q,parameters.orientation);
-H=(H+H')/2; clear('I','Q');
+clear('I','Q');
+
+% Preserve the separate nuclear raising and lowering components
+if ~ismember(assumptions,{'se_dnp_h+','se_dnp_h-'})
+    H=(H+H')/2;
+end
 
 % Get the lab frame Zeeman operator at the current orientation
 if ismember('zeeman_op',parameters.needs)

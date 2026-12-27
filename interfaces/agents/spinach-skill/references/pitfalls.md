@@ -247,6 +247,8 @@ With `prop_cache`, `propagator()` separates cache entries by cleanup, storage-th
 
 ## Scaling and memory
 
+**Tensor-train summation.** For buffered rank-one terms, `amensum` treats `opts.enrichment_rank` as an upper bound. Small modes do not require disabling enrichment. Check small cases against `full(x)` before scaling up.
+
 The Liouville-space dimension grows as 4^N for N spin-1/2 particles (2^N in
 Hilbert space). A complete `sphten-liouv` basis is practical to roughly ten
 spins; beyond that, the basis restriction is the tool, not a bigger machine:

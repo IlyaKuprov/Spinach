@@ -497,7 +497,9 @@ free-electron frequency in rad/s, not to zero when the two differ.
 initial state is two-spin longitudinal order on the former parahydrogen
 protons, `state(spin_system,{'Lz','Lz'},{<spin a>,<spin b>})`, and the sequence
 is `@hp_acquire` with a small `parameters.pulse_angle` in radians.
-`altadena_propanal.m` is the low-field variant. `sabre_pyridine.m` is the most
+`altadena_propanal.m` assumes adiabatic transfer from low field. For its positive
+coupling and shift ordering, use the β₁α₄ deviation projector, with negative
+two-spin longitudinal order. `sabre_pyridine.m` is the most
 instructive file here because it does field cycling explicitly: create at the
 polarisation field, start from `singlet(spin_system,<hydride a>,<hydride b>)`,
 evolve, disconnect the hydrides with `decouple`, split the Hamiltonian with

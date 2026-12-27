@@ -113,6 +113,9 @@ nuclear quadrupolar couplings by the ratio of `Q/(2I(2I-1))`. It wipes, with a
 warning, quadratic couplings that cannot be transferred (an isotope without a
 tabulated quadrupole moment, electron zero-field splitting) and higher-order
 couplings, and refuses a source isotope with zero magnetogyric ratio.
+For example, `maz_noesy_1` starts with 14N scalar couplings in Hz and uses
+`[sys,inter]=isoswap(sys,inter,4,'15N')` before `create` to reverse the sign
+and rescale the magnitude of the nitrogen–proton couplings only.
 
 `isot2elem({'1H','13C','35Cl'})` returns `{'H','C','Cl'}`, retaining the input
 cell-array shape and order. It strips digits only, without an isotope lookup;

@@ -58,7 +58,8 @@ end
 nt=numel(parameters.times);
 dc=prod(spin_system.comp.mults(parameters.observed));
 metadata=whos('spin_system','clusters','ensemble','parameters');
-resident=3*ns*nc*(nt*(25*components+16*dc^2)+1024)+sum([metadata.bytes]);
+record_bytes=nt*(25*components+16*dc^2)+1024;
+resident=3*ns*nc*record_bytes+sum([metadata.bytes]);
 noise=isequal(pulse_sequence,@noise_correlation);
 master=strcmp(spin_system.bas.formalism,'zeeman-liouv')||...
        (isfield(parameters,'bath_jumps')&&~isempty(parameters.bath_jumps));
@@ -92,6 +93,13 @@ if isequal(pulse_sequence,@finite_drive)||isequal(pulse_sequence,@refocusing_tra
 
 end
 
+% Identify the sole evaluated task when the complete bath is present
+interlaced=isfield(options,'interlaced');
+if interlaced
+    bath=options.bath_spins;
+    full_bath=arrayfun(@(item)isequal(sort(item.sites),sort(bath)),clusters);
+end
+
 % Reserve full physical construction and every simultaneous propagation workspace
 peak=0;
 for k=0:numel(clusters)
@@ -114,6 +122,7 @@ for k=0:numel(clusters)
     if (strcmp(options.approximation,'projected')&&~noise)||(noise&&~master)
         propagated=db;
     end
+    retained=0;
     if master
 
         % Count manifold, spin, and included jump arrays retained by every task
@@ -132,6 +141,29 @@ for k=0:numel(clusters)
         resident=resident+3*ns*retained;
         workspace=workspace+retained;
         propagated=propagated^2;
+
+    end
+
+    % Reserve the returned distribution and its signature for each evaluated task
+    if interlaced&&(~any(full_bath)||(k>0&&full_bath(k)))
+
+        % Bound the rows before overlapping cylinders are merged
+        spec=options.interlaced;
+        [~,counts]=cce_cylinders(spin_system.comp.mults,sites,clusters,bath,spec);
+        rows=sum(counts);
+        if rows>spec.max_states
+            error('cce_interlace:budget','Cylinder enumeration exceeds interlaced.max_states.');
+        end
+
+        % Allow for separate copies of the signature after worker transfer
+        resident=resident+2*ns*8*rows*(numel(bath)+1);
+        workspace=workspace+8*rows*(4*numel(bath)+5);
+
+        % Bound each live denominator by the target record and generator
+        if k>0&&~full_bath(k)&&~(isfield(spec,'raw_only')&&spec.raw_only)
+            denominators=1+numel(clusters(k).proper_subsets);
+            workspace=workspace+denominators*(record_bytes+retained);
+        end
 
     end
 

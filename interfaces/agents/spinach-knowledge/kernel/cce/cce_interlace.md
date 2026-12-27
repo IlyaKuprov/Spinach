@@ -10,6 +10,8 @@ Interlaced sampling changes selected bath assignments on an explicitly construct
 
 Each assignment is passed to `cce_evaluate`. Conditional means retain absolute error and validity evidence. For an irreducible cluster, required subset responses are recomputed under the same conditioning domain before denominator formation. Error propagation, denominator-resolution checks, and invalid masks accompany the quotient; unresolved factors remain invalid. Per-state nonlinear reduction must precede the outer ensemble average.
 
+Each target enumerates and normalises its distribution once. The empty reference and proper subsets use the same sorted assignments and weights, without rebuilding or sorting their own tables.
+
 With `raw_only=true`, the service returns the conditional physical raw average instead of a recursively divided factor. This is an engine control, not an additional public experiment. The returned `kind` distinguishes irreducible and exact full-bath records; `assignment_count` records conditional assignments.
 
 ## Native restrictions

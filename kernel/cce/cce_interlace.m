@@ -61,56 +61,15 @@ function raw=cce_interlace(spin_system,cluster,clusters,ensemble,pulse_sequence,
 % Validate the native conditional ensemble and explicit experiment callback
 grumble(spin_system,cluster,clusters,ensemble,pulse_sequence,parameters);
 
-% Reuse the same callback and conditioning event in every denominator
-raw=native_interlace(spin_system,cluster,clusters,ensemble,pulse_sequence,parameters);
-
-end
-
-% Form the conditional average and its separately retained irreducible factor
-function raw=native_interlace(spin_system,cluster,clusters,ensemble,pulse_sequence,parameters)
-
 % Select the validated state budget and common reference assignment
 spec=parameters.cce.interlaced;
 reference=ensemble.spin_config(spec.reference_state);
 
-% Resolve the supplied cylinders or the selected supercluster family
-if isfield(spec,'condition_sites')
-
-    % Use the supplied conditioning sites
-    cylinders=spec.condition_sites;
-
-else
-
-    % Collect the site sets of superclusters
-    cylinders={};
-    for k=1:numel(clusters)
-        parent=clusters(k);
-        if all(ismember(cluster.sites,parent.sites))
-            cylinders{end+1}=parent.sites; %#ok<AGROW>
-        end
-    end
-    if isempty(cylinders)
-        cylinders={cluster.sites};
-    end
-
-end
-
-% Remove contained cylinders before charging the explicit enumeration budget
-keep=true(size(cylinders));
-for j=1:numel(cylinders)
-    for k=1:numel(cylinders)
-        if j~=k&&all(ismember(cylinders{j},cylinders{k}))&&...
-           (numel(cylinders{j})<numel(cylinders{k})||j>k)
-            keep(j)=false;
-        end
-    end
-end
-
-% Count the enumerated states before allocating storage
-cylinders=cylinders(keep);
+% Resolve the same maximal cylinders used for scheduler admission
+[cylinders,counts]=cce_cylinders(spin_system.comp.mults,cluster.sites,clusters,...
+                                 parameters.cce.bath_spins,spec);
 nb=numel(parameters.cce.bath_spins);
 dimensions=spin_system.comp.mults(parameters.cce.bath_spins);
-counts=cellfun(@(sites)prod(dimensions(ismember(parameters.cce.bath_spins,sites))),cylinders);
 count=sum(counts);
 if count>spec.max_states
     error('cce_interlace:budget','Cylinder enumeration exceeds interlaced.max_states.');
@@ -165,53 +124,19 @@ weights=exp(logweights-shift);
 logmass=shift+log(sum(weights));
 weights=weights/sum(weights);
 mass=exp(logmass);
-retained=find(weights>0);
 
-% Average raw records before forming any irreducible quotient
-for n=reshape(retained,1,[])
-
-    % Build the bath density for this assignment
-    configuration=reference;
-    configuration.assignment=assignments(n,:);
-    for j=1:nb
-        vector=ensemble.bases{j}(:,assignments(n,j));
-        configuration.bath_rho{j}=vector*vector';
-    end
-
-    % Evaluate the cluster in this product state
-    item=cce_evaluate(spin_system,cluster,configuration,pulse_sequence,parameters);
-    if n==retained(1)
-
-        % Initialise the weighted sums and validity mask
-        raw=item;
-        raw.value(:)=0;
-        raw.abs_error_bound(:)=0;
-        raw.valid(:)=true;
-
-    end
-
-    % Accumulate values and absolute error bounds
-    raw.value=raw.value+weights(n)*item.value;
-    raw.abs_error_bound=raw.abs_error_bound+weights(n)*item.abs_error_bound;
-    raw.valid=raw.valid&item.valid;
-
-    % Keep the largest reported solve residuals
-    for field={'eigen_residual','orthogonality_residual','unitarity_residual'}
-        if isfield(item,field{1})
-            raw.(field{1})=max(raw.(field{1}),item.(field{1}));
-        end
-    end
-
-end
+% Average the target and all denominators over one distribution
+distribution=struct('assignments',assignments,'weights',weights);
+raw=conditional_mean(spin_system,cluster,ensemble,pulse_sequence,parameters,distribution);
 
 % Record the conditioning event and its distribution
 raw.condition_sites=cylinders;
-raw.assignment_count=numel(retained);
+raw.assignment_count=nnz(weights>0);
 raw.assignments=assignments;
 raw.weights=weights;
 raw.condition_mass=mass;
 raw.log_condition_mass=logmass;
-raw.distribution_signature=struct('assignments',assignments,'weights',weights);
+raw.distribution_signature=distribution;
 
 % Initialise factor and reference fields
 raw.factor=[];
@@ -240,13 +165,13 @@ if ~isempty(cluster.sites)&&~raw.full_bath
     % Evaluate the empty cluster reference
     records=cell(1,numel(family)+1);
     empty=struct('id',0,'sites',[]);
-    records{1}=native_interlace(spin_system,empty,clusters,ensemble,pulse_sequence,local);
+    records{1}=conditional_mean(spin_system,empty,ensemble,pulse_sequence,local,distribution);
 
     % Reuse the target record and evaluate the other subsets
     for k=1:numel(family)
         if isequal(family(k).sites,cluster.sites), records{k+1}=raw;
         else
-            records{k+1}=native_interlace(spin_system,family(k),clusters,ensemble,pulse_sequence,local);
+            records{k+1}=conditional_mean(spin_system,family(k),ensemble,pulse_sequence,local,distribution);
         end
     end
 
@@ -311,6 +236,55 @@ end
 raw.kind='irreducible';
 if raw.full_bath
     raw.kind='raw_full_bath';
+end
+
+end
+
+% Average one cluster over the target's conditional product states
+function raw=conditional_mean(spin_system,cluster,ensemble,pulse_sequence,parameters,distribution)
+
+% Select the common reference and positive probability rows
+reference=ensemble.spin_config(parameters.cce.interlaced.reference_state);
+assignments=distribution.assignments;
+weights=distribution.weights;
+retained=find(weights>0);
+nb=size(assignments,2);
+
+% Average raw records before forming any irreducible quotient
+for n=reshape(retained,1,[])
+
+    % Build the bath density for this assignment
+    configuration=reference;
+    configuration.assignment=assignments(n,:);
+    for j=1:nb
+        vector=ensemble.bases{j}(:,assignments(n,j));
+        configuration.bath_rho{j}=vector*vector';
+    end
+
+    % Evaluate the cluster in this product state
+    item=cce_evaluate(spin_system,cluster,configuration,pulse_sequence,parameters);
+    if n==retained(1)
+
+        % Initialise the weighted sums and validity mask
+        raw=item;
+        raw.value(:)=0;
+        raw.abs_error_bound(:)=0;
+        raw.valid(:)=true;
+
+    end
+
+    % Accumulate values and absolute error bounds
+    raw.value=raw.value+weights(n)*item.value;
+    raw.abs_error_bound=raw.abs_error_bound+weights(n)*item.abs_error_bound;
+    raw.valid=raw.valid&item.valid;
+
+    % Keep the largest reported solve residuals
+    for field={'eigen_residual','orthogonality_residual','unitarity_residual'}
+        if isfield(item,field{1})
+            raw.(field{1})=max(raw.(field{1}),item.(field{1}));
+        end
+    end
+
 end
 
 end

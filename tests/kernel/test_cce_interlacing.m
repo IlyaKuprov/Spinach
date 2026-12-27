@@ -543,5 +543,37 @@ result=test_close(result,'Driven interlaced mixed-state equivalence',driven_erro
                   'Explicit uniform assignments and mixed local states give identical cluster averages.');
 fprintf('R6 driven interlacing accepted %d; maximum error %.3g\n',driven_ok,driven_error);
 
+% Retain all assignment rows but propagate only one positive weight per task
+sys.isotopes=repmat({'1H'},1,13);
+inter=struct();
+inter.coupling.matrix=cell(13);
+inter.coupling.matrix{1,2}=diag([2 1 5])/(2*pi);
+spin_system=create(sys,inter);
+q=p;
+q.times=0;
+q.cce.order=1;
+q.cce.bath_spins=2:13;
+q.bath_probs=repmat({[1 0]},1,12);
+q.cce.interlaced=struct('max_states',4096,'reference_state',1,...
+                        'condition_sites',{{2:13}});
+
+% Establish the unrestricted free evolution reference
+[signal,details]=clexpn(spin_system,@free_evolution,q,'labframe');
+result=test_close(result,'Polarised interlaced initial signal',signal,0.5,1e-12,0,...
+                  'The generalised initial coherence has amplitude one half.');
+
+% A reference and twelve singleton tables alone exceed four MiB
+settings=cce_options(spin_system,details.parameters,@cce_compile,'labframe');
+model=cce_compile(spin_system,settings,'labframe');
+model.tols.cce_mem=2^22;
+refused=false;
+try
+    cce_schedule(model,details.clusters,details.ensemble,@free_evolution,details.parameters);
+catch exception
+    refused=strcmp(exception.identifier,'cce_schedule:memory');
+end
+result=test_true(result,'Interlaced resident assignment budget',refused,...
+                 'All retained assignments and weights must fit alongside the active workspace.');
+
 end
 

@@ -52,8 +52,8 @@ bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 parameters.spins={'1H'};
 parameters.offset=0;
-parameters.dims=0.128;
 parameters.npts=11;
+parameters.dims=0.128*parameters.npts/(parameters.npts-1);
 parameters.deriv={'period',3};
 parameters.diff=0;
 parameters.rlx_op={};
@@ -106,14 +106,14 @@ end
 
 % Refine a uniform slab independently of the time step
 slab=parameters;
+slab.dims=0.128;
 errors=zeros(3,1);
 for n=1:3
 
-    % Trapezoidal spatial weights on the endpoint-inclusive grid
-    intervals=10*2^(n-1);
-    slab.npts=intervals+1;
-    slab.coil_ph={ones(intervals+1,1)};
-    slab.rho0_ph={[0.5;ones(intervals-1,1);0.5]/intervals};
+    % Midpoint quadrature across the full slab
+    slab.npts=10*2^(n-1);
+    slab.coil_ph={ones(slab.npts,1)};
+    slab.rho0_ph={ones(slab.npts,1)/slab.npts};
     out=imaging(spin_system,@pulseq_acquire,slab);
     phase=2*pi*20000*(out.t-5e-6);
     errors(n)=norm(out.fid/unit-sin(phase)./phase);
@@ -138,7 +138,7 @@ trial=[replace(header,"Time 1e-6","Time 1e-5");"1 20 7 4 0 0 0 0";"2 3 0 0 0 0 5
 writelines(trial,filename);
 parameters.seq=pulseq_read(filename);
 
-% Construct the endpoint spin Hamiltonian independently
+% Construct the outer voxel spin Hamiltonian independently
 H=full(hamiltonian(assume(spin_system,'nmr')));
 X=full(operator(spin_system,'Lx','1H'));
 Z=full(operator(spin_system,'Lz','1H')+1e-5*operator(spin_system,'Lz',2));
@@ -168,7 +168,7 @@ for n=1:3
         reference(k)=parameters.coil_st{1}'*expm(-1i*(k-0.5)*1e-5*H)*rho;
     end
     result=test_close(result,'coupled trace',traces(:,n),reference,1e-9,0,...
-                      'direct spin-space exponentials at the endpoint voxel.');
+                      'direct spin-space exponentials at the outer voxel.');
 
 end
 

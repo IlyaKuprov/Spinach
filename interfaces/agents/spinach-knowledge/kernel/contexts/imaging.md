@@ -22,6 +22,8 @@ For masked diffusion use `parameters.deriv={'faces','reflecting'}` or `parameter
 
 The unmasked derivative choices are `parameters.deriv={'fourier'}` for Fourier differentiation, or `parameters.deriv={'period',n}` for n-point central finite differences with periodic boundary conditions.
 
+Imaging gradients sample voxel centres at spacing `dims./npts`, matching transport. A singleton axis contributes zero. Remove any `(N-1)/N` correction from custom sequences: the context accounts for cell spacing before gradient rotation. Standalone `g2fplanck` retains endpoint sampling unless `parameters.cell_centres=true`.
+
 With Fourier derivatives and `sys.enable={'polyadic'}`, the spatial generator `F` contains implicit FFT actions. The pulse sequence must use exponential-action propagation; `full(F)` and `inflate(F)` cannot materialise those cores. Disable polyadics before calling `imaging` when the sequence requires explicit spatial matrices or propagators. Finite-difference polyadics retain materialisable numeric cores.
 
 ## Spin operators and phantoms

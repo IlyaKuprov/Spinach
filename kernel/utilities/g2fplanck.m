@@ -13,6 +13,9 @@
 %                        elements giving number of points
 %                        in each dimension of the box
 %
+%   parameters.cell_centres - logical scalar, true for voxel centres,
+%                             false (default) for box endpoints
+%
 % Outputs:
 %
 %   G - a cell array with the three gradient operators 
@@ -46,6 +49,13 @@ H=hamiltonian(assume(spin_system,'labframe','zeeman'))/spin_system.inter.magnet;
 % Empty arrays as default
 Gx=[]; Gy=[]; Gz=[]; %#ok<NASGU>
 
+% Span between the outermost samples before any gradient rotation
+span=double(parameters.dims(:));
+if isfield(parameters,'cell_centres')&&parameters.cell_centres
+    counts=double(parameters.npts(:));
+    span=span.*((counts-1)./counts);
+end
+
 % Build gradient operators
 switch numel(parameters.npts)
 
@@ -54,13 +64,13 @@ switch numel(parameters.npts)
         % Generate normalised gradient operators in 1D
         Gx=linspace(-0.5,0.5,parameters.npts(1));
         Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
-        Gx=parameters.dims(1)*polyadic({{Gx,H}});
+        Gx=span(1)*polyadic({{Gx,H}});
         
     case 2
 
         % Generate normalised gradient operators in 2D
-        Gx=parameters.dims(1)*linspace(-0.5,0.5,parameters.npts(1));
-        Gy=parameters.dims(2)*linspace(-0.5,0.5,parameters.npts(2));
+        Gx=span(1)*linspace(-0.5,0.5,parameters.npts(1));
+        Gy=span(2)*linspace(-0.5,0.5,parameters.npts(2));
         Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
         Gy=spdiags(Gy',0,parameters.npts(2),parameters.npts(2));
         Gx=polyadic({{opium(parameters.npts(2),1),Gx,H}}); 
@@ -81,9 +91,9 @@ switch numel(parameters.npts)
     case 3
 
         % Generate normalised gradient operators
-        Gx=parameters.dims(1)*linspace(-0.5,0.5,parameters.npts(1));
-        Gy=parameters.dims(2)*linspace(-0.5,0.5,parameters.npts(2));
-        Gz=parameters.dims(3)*linspace(-0.5,0.5,parameters.npts(3));
+        Gx=span(1)*linspace(-0.5,0.5,parameters.npts(1));
+        Gy=span(2)*linspace(-0.5,0.5,parameters.npts(2));
+        Gz=span(3)*linspace(-0.5,0.5,parameters.npts(3));
         Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
         Gy=spdiags(Gy',0,parameters.npts(2),parameters.npts(2));
         Gz=spdiags(Gz',0,parameters.npts(3),parameters.npts(3));
@@ -119,6 +129,10 @@ end
 function grumble(spin_system,parameters)
 if spin_system.inter.magnet==0
     error('the primary magnet field must be non-zero.');
+end
+if isfield(parameters,'cell_centres')&&...
+   ((~islogical(parameters.cell_centres))||(~isscalar(parameters.cell_centres)))
+    error('parameters.cell_centres must be a logical scalar.');
 end
 if ~isfield(parameters,'dims')
     error('sample dimensions must be specified in parameters.dims field.');

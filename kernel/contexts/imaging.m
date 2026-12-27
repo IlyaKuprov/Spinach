@@ -30,7 +30,9 @@
 %        ...
 %   parameters.dzz
 %
-%   parameters.dims    - dimensions of the 3D box, meters
+%   parameters.dims    - full box lengths in metres; gradients sample
+%                        voxel centres at spacing dims./npts. Custom
+%                        sequences must not rescale endpoint ramps.
 %
 %   parameters.npts    - number of points in each dimension
 %                        of the 3D box
@@ -187,8 +189,10 @@ end
 H=polyadic({{opium(spc_dim,1),H}}); 
 K=polyadic({{opium(spc_dim,1),K}});
 
-% Get gradient operators
-G=g2fplanck(spin_system,parameters);
+% Sample gradients on the same cells as diffusion and flow
+grid_par=parameters;
+grid_par.cell_centres=true;
+G=g2fplanck(spin_system,grid_par);
 
 % Get diffusion and hydrodynamics generators
 F=v2fplanck(spin_system,parameters);

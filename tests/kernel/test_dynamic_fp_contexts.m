@@ -64,6 +64,12 @@ parameters.coil_st={state(spin_system,'L+','1H')};
 answer=imaging(spin_system,@local_context_probe,parameters);
 problem_dim=parameters.npts*spn_dim;
 
+% Compare the gradient with the ten physical voxel centres in metres
+Z=hamiltonian(assume(spin_system,'labframe','zeeman'))/sys.magnet;
+coords=(-4.5:4.5)*1e-3;
+result=test_close(result,'imaging voxel centres',answer.G{1},kron(diag(coords),Z),1e-12,1e-12,...
+                  'adjacent voxels under uniform flow must be one millimetre apart');
+
 % A declared but disabled symmetry must leave imaging unchanged
 sys.isotopes={'1H','1H'}; sys.disable={'symmetry'};
 inter.zeeman.scalar={0,0}; bas.sym_group={{'S2'}};

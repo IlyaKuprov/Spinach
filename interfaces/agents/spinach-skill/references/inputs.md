@@ -575,6 +575,10 @@ the spherical-tensor generator and supporting `zeeman-liouv` without
 requesting unsupported diagonal retention.
 `[sys,inter]=x2spinach(filename,shielding_refs)` reads SpinXML files.
 
+SpinXML trace limits apply after conversion to Hz: the absolute trace must not exceed
+0.01 Hz for a dipolar tensor or 1e-6 Hz for a quadrupolar or zero-field splitting
+tensor. A separate scalar J-coupling does not enter the dipolar trace check.
+
 Three importers handle data rather than parameters, and none of them produces
 `sys` or `inter`. `vdata=v2spinach(inpath)` reads experimental FIDs in Varian
 format from a data directory, returning `vdata.fid`, the acquisition header

@@ -473,6 +473,23 @@ for n=1:numel(xml.children)
             spin_b_nucleus=false();
         end
 
+        % Convert traceless interactions to Hz before checking their traces
+        if ismember(inter_kind,{'dipolar','quadrupolar','zfs'})
+            switch inter_units
+                case 'Hz'
+                    scale=1;
+                case 'kHz'
+                    scale=1e3;
+                case 'MHz'
+                    scale=1e6;
+                case 'GHz'
+                    scale=1e9;
+                otherwise
+                    error(['unknown ' inter_kind ' units.']);
+            end
+            A=scale*A;
+        end
+
         % Process interaction type
         switch inter_kind
             
@@ -607,28 +624,17 @@ for n=1:numel(xml.children)
                     error('dipolar coupling specified between a spin and itself.');
                 end
                 
-                % Make sure the matrix is traceless
+                % Check the dipolar trace in Hz
                 if abs(trace(A))>1e-2, error('coupling declared to be dipolar is not traceless.'); end
-                
-                % Start with zero if previously empty
+
+                % Add the dipolar term to any existing coupling
                 if isempty(inter.coupling.matrix{inter_spin_a,inter_spin_b})
-                    inter.coupling.matrix{inter_spin_a,inter_spin_b}=zeros(3,3);
+                    inter.coupling.matrix{inter_spin_a,inter_spin_b}=A;
+                else
+                    inter.coupling.matrix{inter_spin_a,inter_spin_b}=...
+                        inter.coupling.matrix{inter_spin_a,inter_spin_b}+A;
                 end
-                
-                % Assign the dipolar coupling
-                switch inter_units
-                    case 'Hz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_b}=inter.coupling.matrix{inter_spin_a,inter_spin_b}+A;
-                    case 'kHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_b}=inter.coupling.matrix{inter_spin_a,inter_spin_b}+1e3*A;
-                    case 'MHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_b}=inter.coupling.matrix{inter_spin_a,inter_spin_b}+1e6*A;
-                    case 'GHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_b}=inter.coupling.matrix{inter_spin_a,inter_spin_b}+1e9*A;
-                    otherwise
-                        error('unknown dipolar coupling units.');
-                end
-                
+
                 % Assign label
                 inter.coupling.label{inter_spin_a,inter_spin_b}=inter_label;
             
@@ -653,23 +659,12 @@ for n=1:numel(xml.children)
                     error('B spin specified for a quadrupolar coupling.');
                 end
                 
-                % Make sure the matrix is traceless
-                if abs(trace(A))>1e-2, error('coupling declared to be quadrupolar is not traceless.'); end
-                
-                % Assign the quadrupolar coupling
-                switch inter_units
-                    case 'Hz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_a}=A;
-                    case 'kHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_a}=1e3*A;
-                    case 'MHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_a}=1e6*A;
-                    case 'GHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_a}=1e9*A;
-                    otherwise
-                        error('unknown quadrupolar coupling units.');
-                end
-                
+                % Check the quadrupolar trace in Hz
+                if abs(trace(A))>1e-6, error('coupling declared to be quadrupolar is not traceless.'); end
+
+                % Store the quadrupolar tensor
+                inter.coupling.matrix{inter_spin_a,inter_spin_a}=A;
+
                 % Assign label
                 inter.coupling.label{inter_spin_a,inter_spin_a}=inter_label;
             
@@ -751,23 +746,12 @@ for n=1:numel(xml.children)
                     error('B spin specified for a zero-field splitting.');
                 end
                 
-                % Make sure the matrix is traceless
-                if abs(trace(A))>1e-2, error('coupling declared to be ZFS is not traceless.'); end
-                
-                % Assign ZFS
-                switch inter_units
-                    case 'Hz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_a}=A;
-                    case 'kHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_a}=1e3*A;
-                    case 'MHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_a}=1e6*A;
-                    case 'GHz'
-                        inter.coupling.matrix{inter_spin_a,inter_spin_a}=1e9*A;
-                    otherwise
-                        error('unknown ZFS units.');
-                end
-                
+                % Check the ZFS trace in Hz
+                if abs(trace(A))>1e-6, error('coupling declared to be ZFS is not traceless.'); end
+
+                % Store the ZFS tensor
+                inter.coupling.matrix{inter_spin_a,inter_spin_a}=A;
+
                 % Assign label
                 inter.coupling.label{inter_spin_a,inter_spin_a}=inter_label;
             

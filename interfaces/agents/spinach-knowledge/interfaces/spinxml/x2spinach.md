@@ -22,6 +22,10 @@ Supply Euler angles (`alpha`, `beta`, `gamma`) and the angle-axis rotation (`ang
 
 For absolute shielding, the supplied isotope reference is used to form the chemical-shift tensor as reference * I - shielding; the interaction must be nuclear and the reference for that isotope must be supplied. Chemical shifts and shieldings require ppm; gtensor requires bohr. J-couplings (`jcoupling`) require Hz. The frequency-valued hfc, dipolar, quadrupolar, zfs, exchange, and spinrotation branches accept Hz, kHz, MHz, or GHz; hfc also accepts gauss. The source rejects unsupported units and incompatible spin assignments.
 
+SpinXML trace limits apply after conversion to Hz: the absolute trace must not exceed
+0.01 Hz for a dipolar tensor or 1e-6 Hz for a quadrupolar or zero-field splitting
+tensor. A separate scalar J-coupling does not enter the dipolar trace check.
+
 ## Returned fields and dimensions
 
 For N spins, the routine populates sys.isotopes and sys.labels as one-entry-per-spin cell arrays, and inter.coordinates as an N×1 cell array containing each coordinate vector or an empty value. Interaction storage is cell-based: inter.zeeman.matrix, inter.zeeman.reference, and inter.zeeman.label are 1×N; inter.coupling.matrix and inter.coupling.label are N×N; and inter.spinrot.matrix and inter.spinrot.label are 1×N. Tensor-valued entries are stored as 3×3 matrices. These are interaction input tensors, not Hilbert-space operators or state vectors.

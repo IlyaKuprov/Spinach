@@ -481,7 +481,9 @@ Use Cartesian RF amplitudes in rad/s and slice durations in seconds; the
 first signal entry is before irradiation.
 
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
-steady-state enhancement directly (`dnp_mas/solid_effect_mas_powder.m`), with
+rotor-averaged enhancement after `parameters.mw_time` seconds, including
+fractional rotor periods. Check convergence with irradiation time before
+assuming steady state. See `dnp_mas/solid_effect_mas_powder.m`, with
 `*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
 physics; these use `inter.equilibrium='dibari'`, the correct treatment for a
 strongly polarised electron. MAS-DNP diagnostics are quiet by default;

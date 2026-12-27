@@ -6,7 +6,7 @@
 
 ## Purpose and physical scope
 
-This routine simulates magic-angle-spinning DNP and returns a powder-orientation-weighted enhancement ratio. For each orientation it constructs an ESR rotor stack, applies microwave excitation and relaxation through a rotor period, forms an effective period generator, evolves the thermal-equilibrium state for the specified microwave duration, then averages the detected magnetisation over a rotor period and divides by the corresponding equilibrium `coil` signal. The spin-system model supplies the couplings; the routine does not construct hyperfine tensors or run ESEEM/ENDOR or image reconstruction.
+This routine simulates magic-angle-spinning DNP and returns a powder-orientation-weighted enhancement ratio. For each orientation it constructs an ESR rotor stack, evolves the thermal-equilibrium state under microwave excitation and relaxation for the specified duration, then averages the detected magnetisation over a rotor period and divides by the corresponding equilibrium `coil` signal. The spin-system model supplies the couplings; the routine does not construct hyperfine tensors or run ESEEM/ENDOR or image reconstruction.
 
 ## Inputs
 
@@ -18,7 +18,7 @@ This routine simulates magic-angle-spinning DNP and returns a powder-orientation
 
 ## Calculation and output
 
-The routine builds the microwave operator from the first selected spin's `L+` and `L-` operators, constructs relaxation and a lab-frame thermal-equilibrium state, and iterates over the weighted spherical grid. The rotor propagator is assembled from step propagators over one rotor period; its logarithm supplies an effective generator for `evolution` over `parameters.mw_time`. The function then averages the detection-state projection over one rotor period and accumulates the orientation-weighted ratio `Hz_dnp/Hz_eq`. The output dnp is a scalar enhancement ratio, not an absolute polarisation or a time/frequency spectrum.
+The routine builds the microwave operator from the first selected spin's `L+` and `L-` operators, constructs relaxation and a lab-frame thermal-equilibrium state, and iterates over the weighted spherical grid. Complete revolutions use integer powers of the ordered rotor propagator. The remainder follows the rotor stack in order, splitting a slice if necessary. Sampling starts at `parameters.mw_time` and retains the same within-slice delay as the stack wraps around. The function then averages the detection-state projection over one rotor period and accumulates the orientation-weighted ratio `Hz_dnp/Hz_eq`. The output dnp is a scalar enhancement ratio, not an absolute polarisation or a time/frequency spectrum.
 
 ## Model limits
 

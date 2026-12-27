@@ -104,26 +104,49 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     H=rotor_stack(spin_system,localpar,'esr');
     nsteps=numel(H); dt=1/(nsteps*localpar.rate);
     
-    % Rotor period integration
-    P=speye(size(H{1}));
-    for k=1:nsteps
-        P=propagator(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,dt)*P; 
+    % Separate complete revolutions from the remaining rotor slices
+    cycles=double(localpar.mw_time)*double(localpar.rate);
+    periods=floor(cycles);
+    slices=(cycles-periods)*nsteps;
+    delay=(slices-floor(slices))*dt;
+
+    % Apply the ordered period propagator an integer number of times
+    rho=rho_eq;
+    if periods>0
+
+        % Integrate one rotor period
+        P=speye(size(H{1}));
+        for k=1:nsteps
+            P=propagator(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,dt)*P;
+        end
+        rho=(P^periods)*rho;
+
     end
-    
-    % Effective rotor period Liouvillian
-    L_eff=1i*localpar.rate*logm(P);
 
-    % Irradiate for the specified duration
-    rho_st=evolution(spin_system,L_eff,[],rho_eq,parameters.mw_time,1,'final');
+    % Advance to the slice containing the first sample
+    for k=1:floor(slices)
+        rho=step(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,rho,dt);
+    end
 
-    % Rotor period trajectory
-    rho=zeros([numel(rho_eq) nsteps],'like',1i); rho(:,1)=rho_st;
-    for k=2:nsteps
-        rho(:,k)=step(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,rho(:,k-1),dt);
+    % Sample at the same delay within each successive slice
+    Hz_dnp=0;
+    for k=1:nsteps
+
+        % Evolve from the current slice boundary to the sampling time
+        idx=mod(floor(slices)+k-1,nsteps)+1;
+        L=H{idx}+localpar.mw_pwr*Hmw+1i*R;
+        rho=step(spin_system,L,rho,delay);
+        Hz_dnp=Hz_dnp+localpar.coil'*rho;
+
+        % Finish the slice before switching generators
+        if k<nsteps
+            rho=step(spin_system,L,rho,dt-delay);
+        end
+
     end
 
     % Enhancement factor
-    Hz_dnp=mean(localpar.coil'*rho);
+    Hz_dnp=Hz_dnp/nsteps;
     Hz_eq=localpar.coil'*rho_eq;
     dnp=dnp+sph_grid.weights(n)*Hz_dnp/Hz_eq;
     
@@ -194,8 +217,9 @@ if ~isfield(parameters,'mw_time')
     error('microwaving time must be specified in parameters.mw_time field.');
 end
 if (~isnumeric(parameters.mw_time))||(~isreal(parameters.mw_time))||...
-   (numel(parameters.mw_time)~=1)||(parameters.mw_time<0)
-    error('parameters.mw_time must be a non-negative real scalar.');
+   (~isscalar(parameters.mw_time))||(~isfinite(parameters.mw_time))||...
+   (parameters.mw_time<0)
+    error('parameters.mw_time must be a finite non-negative real scalar.');
 end
 if (~isnumeric(parameters.verbose))||(~isreal(parameters.verbose))||...
    (numel(parameters.verbose)~=1)

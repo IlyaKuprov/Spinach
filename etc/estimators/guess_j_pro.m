@@ -88,6 +88,7 @@ pairs_database={...
 'HH12_NH1'  , J_NH;   'HH11_NH1'  , J_NH;   'CZ_NH2'    , J_CN;   'CZ_NH1'    , J_CN;    'CZ2_HZ2'   , J_CH;
 'CZ_NE'     , J_CN;   'HE_NE'     , J_NH;   'CD_NE'     , J_CN;   'HZ3_NZ'    , J_NH;
 'HZ2_NZ'    , J_NH;   'HZ1_NZ'    , J_NH;   'CE_NZ'     , J_CN;   'HD1_ND1'   , J_NH;
+'HN1_N'     , J_NH;   'HN2_N'     , J_NH;
 'H_H'       , 0.00;   'H1_N'      , J_NH;   'H2_N'      , J_NH;   'H3_N'      , J_NH};
 
 % Loop over subgraphs
@@ -202,6 +203,7 @@ triples_database={...
 'HZ1_HZ2_NZ',    1, 3, 2, J_HNH;   'CE_HZ3_NZ',     1, 3, 2, J_CNH;   'CE_HZ2_NZ',     1, 3, 2, J_CNH;   'CE_HZ1_NZ',     1, 3, 2, J_CNH;    
 'CE_HE3_NZ',     2, 1, 3, J_NCH;   'CE_HE2_NZ',     2, 1, 3, J_NCH;   'CD_CE_NZ',      1, 2, 3, J_CCN;   'CE1_HD1_ND1',   1, 3, 2, J_CNH;    
 'CG_HD1_ND1',    1, 3, 2, J_CNH;   'H_H_N',         1, 3, 2, J_HNH;   'H2_H3_N',       1, 3, 2, J_HNH;   'H1_H2_N',       1, 3, 2, J_HNH;
+'HN1_HN2_N',     1, 3, 2, J_HNH;   'C_HN1_N',       1, 3, 2, J_CNH;   'C_HN2_N',       1, 3, 2, J_CNH;
 'H1_H3_N',       1, 3, 2, J_HNH;   'CA_H1_N',       1, 3, 2, J_CNH;   'CA_H2_N',       1, 3, 2, J_CNH;   'CA_H3_N',       1, 3, 2, J_CNH;
 
 % Tryptophan side chain (GIAO DFT M06/cc-pVTZ data in PCM water)

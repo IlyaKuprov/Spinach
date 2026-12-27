@@ -602,7 +602,8 @@ sets the transfer delay, not the couplings in `inter`.
 
 `guess_j_pro`, `guess_j_nuc` and `guess_csa_pro` are the estimators `protein`
 and `nuclacid` call internally; everything they return is an estimate and must
-be reported as one.
+be reported as one. For terminal NH2, HN1 and HN2 use the same one- and
+two-bond estimates as primary amide side chains.
 
 ## Direct-sum operator addressing
 

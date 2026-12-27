@@ -53,5 +53,18 @@ result=test_true(result,'terminal amide',isequal(serials,[167;168;169])&&...
                  isequal(res,[13;13;13])&&isequal(types,{'NH2';'NH2';'NH2'})&&...
                  isequal(names,{'N';'HN1';'HN2'}),'keep only the amide atoms');
 
+% Import the assigned terminal amide from the deposited structure
+root_dir=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+data_dir=fullfile(root_dir,'examples','standard_systems','proteins');
+options.pdb_mol=1;
+options.noshift='delete';
+options.select=167:169;
+[sys,inter]=protein(fullfile(data_dir,'7tvq.pdb'),fullfile(data_dir,'7tvq.bmrb'),options);
+result=test_true(result,'amide shifts',isequal(sys.labels,{'N','HN1','HN2'})&&...
+                 isequal([inter.zeeman.scalar{:}],[108.178 7.362 7.835]),...
+                 'match terminal amide shifts in serial order');
+result=test_true(result,'amide couplings',isequal(inter.coupling.scalar(2:3,1),{-90;-90})&&...
+                 isequal(inter.coupling.scalar{2,3},-1.5),'estimate both N-H and the H-H coupling');
+
 end
 

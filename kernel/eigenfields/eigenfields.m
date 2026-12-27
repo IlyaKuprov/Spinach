@@ -281,8 +281,26 @@ switch spin_system.bas.formalism
 
                         % Locate the actual extremum within its bracket
                         bracket=edges(m:m+1);
-                        if gap(bracket(1),1)*gap(bracket(2),1)<0
-                            cuts(end+1)=fzero(@(x)gap(x,1),bracket); %#ok<AGROW>
+                        if isinf(parameters.rspt_order)
+
+                            % Exact eigenvectors give Hellmann-Feynman derivatives
+                            if gap(bracket(1),1)*gap(bracket(2),1)<0
+                                cuts(end+1)=fzero(@(x)gap(x,1),bracket); %#ok<AGROW>
+                            end
+
+                        else
+
+                            % Approximate eigenvectors need not differentiate truncated energies
+                            sense=sign(3*gap_spline(1)*turn_list(m)+gap_spline(2));
+                            objective=@(x)sense*gap(x,0);
+                            [turn,value]=fminbnd(objective,bracket(1),bracket(2),...
+                                                optimset('TolX',eps));
+
+                            % Exclude boundary minima on monotone segments
+                            if value<min(arrayfun(objective,bracket))
+                                cuts(end+1)=turn; %#ok<AGROW>
+                            end
+
                         end
 
                     end

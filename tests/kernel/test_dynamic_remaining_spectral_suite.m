@@ -157,6 +157,17 @@ fields=sqrt(1.0000005^2-1)*[-1;1];
 result=test_close(result,'split resonance',tran.tf,fields,parameters.pp_tol,0,...
                   'both crossings must be resolved without an extra tangent root');
 
+% Make the second-order gap stationary at zero field
+parameters.rspt_order=2;
+parameters.window=[-0.009 0.009];
+parameters.mw_freq=1.0002/(2*pi);
+a=-0.04/(1-0.0002);
+Hz=[a/2 1;1 -a/2];
+Hc=[0.5 0.01;0.01 -0.5];
+tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
+result=test_close(result,'second-order tangent',tran.tf,0,parameters.pp_tol,0,...
+                  'the stationary point must belong to the truncated energy gap');
+
 % Check one-dimensional gradient operator construction in Fokker-Planck space
 spin_system=local_created_system('zeeman-hilb',1);
 fp_par.dims=2;

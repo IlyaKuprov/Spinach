@@ -37,7 +37,7 @@ sys.enable={'zte','greedy'}; % 'gpu'
 sys.disable={'pt'};
 
 % Neglect interactions below 200 Hz
-sys.tols.inter_cutoff=2*pi*200;
+sys.tols.inter_cutoff=200;
 
 % Spinach housekeeping
 spin_system=create(sys,inter);

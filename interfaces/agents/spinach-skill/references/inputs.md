@@ -465,6 +465,11 @@ options.no_xyz=1;
 sys.magnet=3.5;
 ```
 
+For interactive Gaussian scan export with `gslice()`, use a fresh directory.
+The selected standard orientations must have atomic numbers 1–111 (H–Rg)
+in column two. If export reports an unsupported value, check the indicated
+geometry and row; the batch file and numbered inputs have not been overwritten.
+
 `gparse(filename,options)` reads Gaussian 03/09/16 logs and returns geometries
 in angstrom, energies in hartree, hyperfine tensors in gauss, J- and
 K-couplings in Hz, plus `g_tensor`, `cst` (absolute shielding), `srt`, `nqi`,

@@ -148,7 +148,7 @@ end
 H=decouple(spin_system,H,[],parameters.decouple);
 R=decouple(spin_system,R,[],parameters.decouple);
 K=decouple(spin_system,K,[],parameters.decouple);
-if ismember('rho_eq',parameters.needs)
+if isfield(parameters,'rho0')
     [~,parameters.rho0]=decouple(spin_system,[],parameters.rho0,parameters.decouple);
 end
 

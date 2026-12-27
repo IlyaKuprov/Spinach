@@ -22,7 +22,7 @@ The system includes spin and bosonic particles. The context accepts spin-channel
 
 ## Optional equilibrium state and formalism
 
-Put `'rho_eq'` in `parameters.needs` to initialise `parameters.rho0` with the Gibbs state of the represented laboratory-frame Hamiltonian before detuning. Specify a nonzero `inter.temperature` in kelvin. Any requested decoupling is applied afterwards. Bose-Einstein populations apply in the limit of uncoupled harmonic modes with negligible truncation. Dissipative bosonic modes require a Liouville-space formalism. Coherent simulations may also use `zeeman-hilb`, as stated in the source header.
+Put `'rho_eq'` in `parameters.needs` to initialise `parameters.rho0` with the Gibbs state of the represented laboratory-frame Hamiltonian before detuning. Specify a nonzero `inter.temperature` in kelvin. The context applies requested decoupling to both the generators and the initial state, whether supplied by the caller or computed at equilibrium. Bose-Einstein populations apply in the limit of uncoupled harmonic modes with negligible truncation. Dissipative bosonic modes require a Liouville-space formalism. Coherent simulations may also use `zeeman-hilb`, as stated in the source header.
 
 ## Source-supported example
 

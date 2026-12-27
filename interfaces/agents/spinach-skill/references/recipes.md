@@ -471,6 +471,12 @@ crystal orientation using the `crystal` context with `@dnp_freq_scan`, an
 and `parameters.ez_oper` (`Lz`). Relaxation is the Weizmann model:
 `inter.weiz_r1e`, `weiz_r2e`, `weiz_r1n`, `weiz_r2n` in hertz plus the
 `weiz_r1d`/`weiz_r2d` dipolar matrices, with `inter.temperature` in kelvin.
+
+For the liquid CC-DNP scans, use the full collective `operator(spin_system,'Lx','E')`.
+The `lvn-backs` branch of `dnp_freq_scan` halves the cosine drive amplitude,
+so `parameters.mw_pwr=2*pi*2e6` gives 1 MHz nutation on each resonant electron.
+Do not divide the operator by the number of electrons.
+
 Field scans are `solid_effect_field_scan_1.m` and
 `cross_effect_field_scan_1.m`; pulsed schemes live in the `top_dnp`,
 `xix_dnp` and `novel_dnp` subdirectories. For repeating a piecewise-constant

@@ -48,7 +48,7 @@ sys.tols.rlx_integration=1e-10; % Needs to be this tight
 
 % Sequence parameters
 parameters.spins={'E'};
-parameters.mw_pwr=2*pi*1e6;
+parameters.mw_pwr=2*pi*2e6; % 1 MHz per electron after rotating-wave averaging
 parameters.method='lvn-backs';
 parameters.needs={'rho_eq'};
 parameters.mw_frq=2*pi*15.4e6;
@@ -89,7 +89,7 @@ parfor n=1:numel(tau_c)
                2*coil_state(spin_system,{'Lz','Lz'},{1,3})...
                4*coil_state(spin_system,{'Lz','Lz','Lz'},{1,2,3})...
                  coil_state(spin_system,{'Lz'},{1})];
-    locpar.mw_oper=operator(spin_system,'Lx','E')/2;
+    locpar.mw_oper=operator(spin_system,'Lx','E');
     locpar.ez_oper=operator(spin_system,'Lz','E');
 
     % Steady state simulation

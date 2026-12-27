@@ -938,7 +938,7 @@ sequence in a reduced basis without a context. Zero-field splitting via D and
 E (`quartet_levels.m`):
 
 ```matlab
-sys.magnet=1.0;                        % must be 1 for a field scan
+sys.magnet=1.0;                        % 1 T required by fieldscan_enlev and fieldscan_magn
 inter.zeeman.matrix={<3x3 g-tensor>};
 inter.coupling.matrix{1,1}=zfs2mat(<D, Hz>,<E, Hz>,<a>,<b>,<g>);
 parameters.fields=[<lower> <upper>];   % tesla

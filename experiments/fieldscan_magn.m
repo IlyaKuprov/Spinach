@@ -5,6 +5,9 @@
 %
 % Parameters:
 %
+%   spin_system           - zeeman-hilb system constructed
+%                           with sys.magnet=1 (tesla)
+%
 %   parameters.fields  - two-element vector in Tesla,
 %                        ordered as [from to]
 %
@@ -119,6 +122,9 @@ end
 function grumble(spin_system,parameters)
 if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')
     error('this function is only available in zeeman-hilb formalism.');
+end
+if spin_system.inter.magnet~=1.0
+    error('sys.magnet must be set to exactly 1 Tesla for this function to work.');
 end
 if ~isfield(parameters,'fields')
     error('magnetic field ranges must be specified in parameters.fields variable.');

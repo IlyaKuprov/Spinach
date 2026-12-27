@@ -373,4 +373,6 @@ when something breaks, the cause is in the last change.
 A simulation is trustworthy when all four hold and every `WARNING` line in the
 log is accounted for. Anything less is a run, not a result.
 
+For nearly quadratic field interpolants, check the number of crossings as well as their positions. A distant third root can cause cancellation in Cardano's discriminant. The `cubic_roots` MEX brackets crossings between stationary points in this case; the MATLAB fallback uses `roots`.
+
 When a physical Hamiltonian is assembled from rotated tensor terms, remove roundoff skew before passing it to an exact-Hermiticity check such as `rotframe` or `eigenfields`. Do not project individual Fourier harmonics: their adjoints can belong to a different harmonic.

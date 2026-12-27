@@ -12,6 +12,7 @@ Regression test suite for the cubic-polynomial root MEX helper used by `eigenfie
 - Initialises a test result object via `new_test_result('kernel/dynamic_cubic_mex_suite', ...)`, describing the requirement that the eigenfields cubic root helper match analytical and MATLAB references.
 - Sets the production root tolerance to `root_tol = sqrt(eps)`.
 - Checks three endpoint roots for `x*(x-1/2)*(x-1)` (coefficients `[1 -1.5 0.5 0]`) against `[0 0.5 1]` with tolerances `1e-12` (absolute and relative).
+- Checks the same two crossings with a distant third root and in the quadratic limit, and checks that three nearby crossings remain distinct.
 - Checks a triple root case `[1 -1.5 0.75 -0.125]` against `0.5` with tolerances `1e-9` and `1e-12`.
 - Checks a double root plus endpoint case `x*(x-0.7)^2` (coefficients `[1 -1.4 0.49 0]`) against `[0 0.7]` with tolerances `1e-9` and `1e-12`.
 - Checks quadratic degeneracy `[0 1 -1 0]` against `[0 1]` and linear degeneracy `[0 0 2 -1]` against `0.5`, both with tolerances `1e-12`.

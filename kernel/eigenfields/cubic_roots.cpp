@@ -151,18 +151,78 @@ static mwSize solve_cubic(const double a3,const double b3,const double c3,const 
     const double discr=q_half*q_half+p_third*p_third*p_third;
     const double shift=aa/3.0;
 
+    double turn_roots[3]={0.0,0.0,0.0};
+    const mwSize n_turns=solve_quadratic(3.0*a,2.0*b,c,turn_roots,root_tol);
+
+    // Bracket the roots when cancellation amplifies roundoff beyond
+    // the requested tolerance. A small discriminant alone is harmless
+    // if both terms are small (three clustered roots).
+    const double discr_scale=q_half*q_half+std::fabs(p_third*p_third*p_third);
+    if (std::fabs(discr)*root_tol<=std::numeric_limits<double>::epsilon()*discr_scale)
+    {
+        const auto value=[=](double x)
+        {
+            return std::fma(std::fma(std::fma(a,x,b),x,c),x,d);
+        };
+
+        // Keep the endpoint tolerance used by append_root
+        double left=-root_tol;
+        double y_left=value(left);
+        if (y_left==0.0)
+            append_root(roots,n_roots,left,root_tol);
+
+        for (mwSize n=0;n<=n_turns;n++)
+        {
+            const double right=(n<n_turns)?turn_roots[n]:1.0+root_tol;
+            double y_right=value(right);
+
+            // A tangency need not change sign. Allow for roundoff in the
+            // normalised coefficients and the three Horner steps.
+            if (n<n_turns)
+            {
+                const double scale=((std::fabs(a)*right+std::fabs(b))*right+std::fabs(c))*right+std::fabs(d);
+                if (std::fabs(y_right)<=4.0*std::numeric_limits<double>::epsilon()*scale)
+                    y_right=0.0;
+            }
+
+            // Bisect each crossing until no representable midpoint remains
+            if (y_right==0.0)
+                append_root(roots,n_roots,right,root_tol);
+            else if ((y_left!=0.0)&&(std::signbit(y_left)!=std::signbit(y_right)))
+            {
+                double lo=left,hi=right;
+                while (true)
+                {
+                    const double mid=0.5*(lo+hi);
+                    if ((mid==lo)||(mid==hi))
+                        break;
+
+                    const double y_mid=value(mid);
+                    if (y_mid==0.0)
+                    {
+                        lo=hi=mid;
+                        break;
+                    }
+                    if (std::signbit(y_mid)==std::signbit(y_left))
+                        lo=mid;
+                    else
+                        hi=mid;
+                }
+                append_root(roots,n_roots,0.5*(lo+hi),root_tol);
+            }
+            left=right;
+            y_left=y_right;
+        }
+
+        return n_roots;
+    }
+
     if (discr>0.0)
     {
         const double sqrt_discr=std::sqrt(discr);
         const double u=std::cbrt(-q_half+sqrt_discr);
         const double v=std::cbrt(-q_half-sqrt_discr);
         append_root(roots,n_roots,u+v-shift,root_tol);
-    }
-    else if (discr==0.0)
-    {
-        const double u=std::cbrt(-q_half);
-        append_root(roots,n_roots,2.0*u-shift,root_tol);
-        append_root(roots,n_roots,-u-shift,root_tol);
     }
     else
     {
@@ -186,9 +246,6 @@ static mwSize solve_cubic(const double a3,const double b3,const double c3,const 
     }
 
     // Add repeated roots detected through stationary points
-    double turn_roots[3]={0.0,0.0,0.0};
-    const mwSize n_turns=solve_quadratic(3.0*a,2.0*b,c,turn_roots,root_tol);
-
     const double repeat_tol=std::fmax(128.0*std::numeric_limits<double>::epsilon(),root_tol*root_tol);
 
     for (mwSize n=0;n<n_turns;n++)

@@ -23,8 +23,8 @@ disp('Running startup checks...');
 % THINGS WILL BREAK IN TERRIBLE, INSIDIOUS WAYS IF YOU COMMENT OUT ANYTHING BELOW
 
 % Global Matlab release
-if isMATLABReleaseOlderThan('R2026b')
-    error('Spinach requires Matlab R2026b or later.');
+if isMATLABReleaseOlderThan('R2026b','release',4)
+    error('Spinach requires Matlab R2026b Update 4 or later.');
 end
 
 % Existential toolboxes

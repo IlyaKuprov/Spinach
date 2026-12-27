@@ -1,7 +1,7 @@
 ---
 name: spinach-skill
 description: "Sets up, runs, validates, debugs, and extends MATLAB Spinach simulations for NMR, EPR, DNP, MRI, relaxation, and optimal control. Use for the Windows SpinachGUI editor, Spinach scripts, pulse sequences, simulation results, basis/context choices, or repository changes. Not for unrelated MATLAB work or another package unless Spinach is part of the task."
-compatibility: Requires a local Spinach checkout and MATLAB supported by that checkout; use MATLAB R2026b or later for the current repository. Runtime requirements are checked by fix_path. Source-only review is possible without MATLAB.
+compatibility: Requires a local Spinach checkout and MATLAB supported by that checkout; use MATLAB R2026b Update 4 or later for the current repository. Runtime requirements are checked by fix_path. Source-only review is possible without MATLAB.
 ---
 
 # Spinach

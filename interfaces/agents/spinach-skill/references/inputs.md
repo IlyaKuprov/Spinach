@@ -319,6 +319,11 @@ chemical subsystem, used by `residual` for RDC and RACS work in liquid
 crystals. `inter.temperature` is in kelvin; if absent, 298 K is assumed with a
 warning.
 
+For a single Zeeman spin, use `[E,P,dP]=levelpop(isotope,field,temperature)`
+with field in tesla and temperature in kelvin. Use the signed adjacent
+differences `dP` directly at low fields: subtracting rounded populations
+can erase the polarisation.
+
 Relaxation enters through `inter.relaxation`, `inter.rlx_keep`,
 `inter.equilibrium`, `inter.tau_c`, `inter.r1_rates`, `inter.r2_rates`,
 `inter.damp_rate`, `inter.lind_*`, `inter.weiz_*`, `inter.nott_*`,

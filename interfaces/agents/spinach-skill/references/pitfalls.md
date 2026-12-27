@@ -178,10 +178,6 @@ missing.
 
 ## Silent wrong-result traps
 
-For `pcs_combi_fit`, give each shift pair a nonempty spin group. Group
-ambiguities by position, not shift value: use disjoint row vectors in
-a row cell array on each side, or `{1}` for a fixed assignment.
-
 These produce a finished, plausible-looking spectrum. Check for them by
 construction, not by inspection of the output alone.
 
@@ -201,6 +197,10 @@ For two deuterons in an otherwise complete basis, `bas.projections={0}`
 retains all nine `deut_pair()` populations but removes the single-quantum
 coherences. Unlike `options.dephasing=1`, it keeps products with opposite
 nonzero local projections.
+
+**PCS assignments.** For `pcs_combi_fit`, give each shift pair a nonempty spin
+group. Group ambiguities by position, not shift value: use disjoint row vectors
+in a cell vector on each side, or `{1}` for a fixed assignment.
 
 **Doubled couplings.** `create` adds `inter.coupling.scalar{i,j}` and
 `inter.coupling.scalar{j,i}` independently into the coupling matrix.

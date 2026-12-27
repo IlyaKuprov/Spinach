@@ -37,7 +37,7 @@
 %                          magnetic assignment can potentially
 %                          be swapped around.
 %
-% Each ambiguity list must be a nonempty row cell array of nonempty
+% Each ambiguity list must be a nonempty cell vector of nonempty
 % row vectors of spin group indices. An index may occur only once
 % per list. Omitted groups stay fixed; use {1} for no swaps.
 %
@@ -80,9 +80,11 @@ for n=2:numel(parameters.d_ambig)
 end
 disp([num2str(size(perm_table_d,1)) ' diamagnetic shift permutations']);
 diamag_shift_perms=zeros(size(perm_table_d,1),numel(parameters.d_shifts));
+
+% The final row of the permutation product lists the original block indices
 for n=1:size(perm_table_d,1)
     diamag_shift_perms(n,:)=parameters.d_shifts;
-    diamag_shift_perms(n,cell2mat(parameters.d_ambig))=diamag_shift_perms(n,perm_table_d(n,:));
+    diamag_shift_perms(n,perm_table_d(end,:))=diamag_shift_perms(n,perm_table_d(n,:));
 end
 
 % Build paramagnetic shift permutation table
@@ -93,9 +95,11 @@ for n=2:numel(parameters.p_ambig)
 end
 disp([num2str(size(perm_table_p,1)) ' paramagnetic shift permutations']);
 paramag_shift_perms=zeros(size(perm_table_p,1),numel(parameters.p_shifts));
+
+% The final row of the permutation product lists the original block indices
 for n=1:size(perm_table_p,1)
     paramag_shift_perms(n,:)=parameters.p_shifts;
-    paramag_shift_perms(n,cell2mat(parameters.p_ambig))=paramag_shift_perms(n,perm_table_p(n,:));
+    paramag_shift_perms(n,perm_table_p(end,:))=paramag_shift_perms(n,perm_table_p(n,:));
 end
 
 % Compute permutation scores
@@ -199,8 +203,8 @@ if ~isvector(parameters.d_shifts)||~isvector(parameters.p_shifts)||...
 end
 for field={'d_ambig','p_ambig'}
     groups=parameters.(field{1});
-    if ~iscell(groups)||~isrow(groups)||isempty(groups)
-        error('parameters.%s must be a nonempty row cell array.',field{1});
+    if ~iscell(groups)||~isvector(groups)||isempty(groups)
+        error('parameters.%s must be a nonempty cell vector.',field{1});
     end
     used=false(1,ngroups);
     for n=1:numel(groups)

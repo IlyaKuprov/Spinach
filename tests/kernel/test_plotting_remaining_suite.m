@@ -351,6 +351,21 @@ result=test_close(result,'int_2d box integral',str2double(value),...
                   'the integral of the unit offset is the area of the symmetric box');
 close(fig);
 
+% Reject boxes wholly outside X or partially outside Y
+fig=figure('Visible','off');
+point_params=parameters;
+point_params.axis_units='points';
+replay=@()int_2d(spin_system,spectrum,point_params,4,[0.1 0.8 0.1 0.8],1,32,2,'positive',range_file);
+ranges={[9;10],[2;4]};
+save(range_file,'ranges');
+result=local_expect_error(result,'int_2d X bounds',replay,'outside the sampled spectrum',...
+                          'an X interval beyond the eighth row has no sampled data');
+ranges={[7;8],[9;11]};
+save(range_file,'ranges');
+result=local_expect_error(result,'int_2d Y bounds',replay,'outside the sampled spectrum',...
+                          'a Y interval crossing the tenth column must not be extrapolated');
+close(fig);
+
 % Guard slice_2d by checking its validation path before mouse input
 bad_call=@()slice_2d(spin_system,spectrum,parameters,0,[0.1 0.8 0.1 0.8],1,32,2,'both');
 result=local_expect_error(result,'slice_2d invalid ncont',bad_call,'ncont parameter must be a positive integer',...

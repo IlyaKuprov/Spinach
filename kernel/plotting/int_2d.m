@@ -50,6 +50,8 @@
 %     the selected bounds and reports ranges and integrals. For an
 %     existing file it reports only the integrals after a heading.
 %
+% Both corners must lie within the sampled axes, including endpoints.
+%
 % Note: convert saved bounds before changing axis units. Integrals
 % scale with the product of the two coordinate scale factors.
 %
@@ -92,6 +94,9 @@ if ~exist(filename,'file')
         % Get mouse input
         [ranges{n,1},ranges{n,2}]=ginput(2); %#ok<AGROW>
         
+        % Reject extrapolation before saving the box
+        check_box(ranges{n,1},ranges{n,2},f1,f2);
+
         % Write the file
         save(filename,'ranges'); drawnow;
         
@@ -128,6 +133,9 @@ else
     
     % Perform automatic integration
     for n=1:size(ranges,1)
+
+        % Reject extrapolation on replay
+        check_box(ranges{n,1},ranges{n,2},f1,f2);
         
         % Compute axis grids
         [F1,F2]=ndgrid(f1,f2);
@@ -149,6 +157,14 @@ else
     
 end
 
+end
+
+% Check both corners against the sampled axes
+function check_box(x,y,f1,f2)
+if ~all((x>=min(f1))&(x<=max(f1)),'all')||...
+   ~all((y>=min(f2))&(y<=max(f2)),'all')
+    error('integration box outside the sampled spectrum.');
+end
 end
 
 % Consistency enforcement

@@ -17,6 +17,8 @@ Calls `plot_2d` to draw the contour display, then integrates selected rectangles
 
 There are no bounds automatically supplied by this wrapper. If `filename` does not exist, `ginput(2)` obtains each rectangle's opposite corners, and the function saves `ranges{n,1}` for X (F2) and `ranges{n,2}` for Y (F1) in click order, without unit metadata. It reports the sorted limits and integral for each box. Replay loads the saved bounds unchanged and reports only the integrals after a heading. Both paths pass the bounds to `integral2` in click order, so reversing just one pair changes the sign.
 
+Both corners must lie within the current sampled axes, including the endpoints. A box extending beyond either axis is rejected before saving or integrating it, rather than clipped or extrapolated.
+
 Convert saved bounds to the current axis units before replay. The integral scales with the product of the coordinate scale factors: changing both axes from Hz to kHz divides each bound by 1000 and the integral by one million. The function has no return arguments. It turns off MATLAB warning `MATLAB:griddedInterpolant:MeshgridEval2DWarnId` and does not restore the previous warning state.
 
 The wrapper itself checks that `filename` is a character string; plot inputs are checked by the delegated `plot_2d` routine. It creates no extra colormap or axes configuration directly beyond calling `plot_2d`.

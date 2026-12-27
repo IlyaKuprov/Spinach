@@ -10,7 +10,7 @@ Imports Varian/Agilent time-domain data from an experiment directory. It reads t
 
 inpath must be a character string naming a directory that contains both fid and procpar. The implementation joins that directory with those filenames, opens fid as big-endian binary data and procpar as text, then closes both files. It is a local filesystem reader: the function contains no remote-transfer API or cache layer.
 
-The FID header supplies the number of blocks, traces per block, stored real/imaginary points per trace, byte sizes, VnmrJ version ID, status, and block-header count. The function checks the recorded trace and block byte counts for consistency. It chooses the point encoding from each block's status flags (float32, int32, or int16), reshapes each block as stored points by traces, and interleaves real and imaginary values into complex data.
+The FID header supplies the number of blocks, traces per block, stored real/imaginary points per trace, byte sizes, VnmrJ version ID, status, and block-header count. The function checks the recorded trace and block byte counts for consistency. The file and every primary block header must carry the S_COMPLEX flag (0x10); otherwise consecutive samples cannot be assumed to form quadrature pairs. It chooses the point encoding from each block's status flags (float32, int32, or int16), reshapes each block as stored points by traces, and interleaves real and imaginary values into complex data.
 
 ## Outputs
 

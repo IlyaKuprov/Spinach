@@ -1,6 +1,7 @@
 % Imports time-domain NMR data recorded by Varian and Agilent inst-
 % ruments: reads the binary fid file and the procpar parameter file
-% from the experiment directory. Syntax:
+% from the experiment directory. The file and each data block must
+% have the S_COMPLEX flag set. Syntax:
 %
 %                      vdata=v2spinach(inpath)
 %
@@ -107,6 +108,9 @@ vdata.dirname=inpath;
 % Open the fid file, big-endian
 fid_file=fopen([inpath filesep 'fid'],'r','b');
 
+% Close the binary file even if decoding fails
+fid_cleanup=onCleanup(@()fclose(fid_file));
+
 % Read the fid file header
 vdata.nblocks=fread(fid_file,1,'int32');
 vdata.ntraces=fread(fid_file,1,'int32');
@@ -124,6 +128,11 @@ if (vdata.tbytes~=vdata.np*vdata.ebytes)||...
     error('inconsistent trace and block sizes in the fid file header.');
 end
 
+% Require interleaved quadrature samples in the file
+if ~bitget(int16(vdata.status),5)
+    error('real-only fid files are not supported.');
+end
+
 % Preallocate the fid array
 vdata.fid=zeros(vdata.np/2,vdata.nblocks*vdata.ntraces,'like',1i);
 
@@ -138,7 +147,7 @@ for n=1:vdata.nblocks
     % Read the block header
     vdata.block(n).scale=fread(fid_file,1,'int16');
     vdata.block(n).status=fread(fid_file,1,'int16');
-    vdata.block(n).bitstatus=bitget(uint16(vdata.block(n).status),1:16);
+    vdata.block(n).bitstatus=uint16(bitget(int16(vdata.block(n).status),1:16));
     vdata.block(n).index=fread(fid_file,1,'int16');
     vdata.block(n).mode=fread(fid_file,1,'int16');
     vdata.block(n).ctcount=fread(fid_file,1,'int32');
@@ -146,6 +155,11 @@ for n=1:vdata.nblocks
     vdata.block(n).rpval=fread(fid_file,1,'float32');
     vdata.block(n).lvl=fread(fid_file,1,'float32');
     vdata.block(n).tlt=fread(fid_file,1,'float32');
+
+    % Check the S_COMPLEX flag in each block
+    if ~vdata.block(n).bitstatus(5)
+        error('real-only fid blocks are not supported.');
+    end
 
     % Skip hypercomplex block headers
     fseek(fid_file,28*(vdata.nbheaders-1),'cof');
@@ -175,7 +189,7 @@ for n=1:vdata.nblocks
 end
 
 % Close the fid file
-fclose(fid_file);
+clear fid_cleanup;
 
 % Open the procpar file
 par_file=fopen([inpath filesep 'procpar'],'rt');

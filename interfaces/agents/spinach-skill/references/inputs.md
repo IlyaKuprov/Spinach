@@ -576,7 +576,7 @@ requesting unsupported diagonal retention.
 `[sys,inter]=x2spinach(filename,shielding_refs)` reads SpinXML files.
 
 Three importers handle data rather than parameters, and none of them produces
-`sys` or `inter`. `vdata=v2spinach(inpath)` reads experimental FIDs in Varian
+`sys` or `inter`. `vdata=v2spinach(inpath)` reads complex experimental FIDs in Varian
 format from a data directory, returning `vdata.fid`, the acquisition header
 fields, the fully parsed `procpar`, and derived spectral and diffusion
 parameters; it has nothing to do with VASP. `bdata=b2spinach(inpath)` does the

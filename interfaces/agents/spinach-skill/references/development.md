@@ -102,7 +102,7 @@ one without a reason of the same kind.
 
 - **Operators in `parameters`.** The callback signature is fixed, so an
   operator that the caller chooses for a particular sequence travels in a
-  documented field: `pulse_op`, `mw_oper`, `ez_oper`, and `homodec_oper`
+  documented field: `pulse_op`, `mw_oper`, `ez_oper`, `homodec_oper`, `Lx`, and `Ly`
   are the ones `sim2liouv` converts. `imaging` takes `rlx_op` paired with
   `rlx_ph`, `meshflow` takes `H_op`, `R_op`, and `K_op` paired with
   `H_ph`, `R_ph`, and `K_ph`, and `gridfree` takes `add_terms`. A

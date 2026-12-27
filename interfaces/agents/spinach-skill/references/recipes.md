@@ -307,6 +307,11 @@ second-order rotating frames and DANTE excitation. Pure NQR sets `sys.magnet=0`
 and relies entirely on the quadrupolar tensor (`nqr/pure_nqr_nitrogen.m`);
 nitrogen-14 overtone detection is `nmr_overtone/mas_glycine_1.m`.
 
+For `nqr_pa` with several `zeeman-hilb` substances, supply `parameters.Lx` and
+`parameters.Ly` as block-diagonal Hilbert operators in substance order. Let
+`sim2liouv` build each commutator separately: two spin-one substances need
+18 Liouville dimensions, not the 36 of a single six-level system.
+
 ## EPR, field-swept and CW
 
 For fixed-field orientation selection, use `epr_orisel_grid` and inspect

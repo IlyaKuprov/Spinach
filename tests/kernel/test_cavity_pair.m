@@ -45,5 +45,25 @@ H=hamiltonian(assume(spin_system,'cavity'));
 result=test_close(result,'matching carriers',H(6,11),2*pi*50,0,1e-12,...
                   'proton exchange must survive in the common frame');
 
+% A traceless coupling enters the anisotropic output only
+sys.isotopes{2}='13C';
+inter.coupling=struct();
+inter.coupling.matrix=cell(3);
+inter.coupling.matrix{1,2}=diag([100 100 -200]);
+spin_system=assume(basis(create(sys,inter),bas),'cavity');
+H=hamiltonian(spin_system);
+result=test_close(result,'invariant part',H(6,11),0,0,0,...
+                  'traceless coupling must not affect the invariant part');
+
+% Requesting the anisotropic part restores the carrier constraint
+rejected=false;
+try
+    [~,~]=hamiltonian(spin_system);
+catch failure
+    rejected=contains(failure.message,'matching signed carriers');
+end
+result=test_true(result,'anisotropic exchange',rejected,...
+                 'secular anisotropic exchange also needs a common carrier');
+
 end
 

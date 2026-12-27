@@ -42,5 +42,17 @@ writelines(lines,file_name);
 result=test_true(result,'alternate locations',isequal(res,[1051;1051])&&...
                  isequal(types,{'AMET';'BMET'}),'do not collapse alternate locations onto MET');
 
+% Reject distinct residues sharing the same numeric sequence number
+lines=["ATOM    123  CA  GLY A1234      12.090  68.381   9.108  1.00 36.86           C";...
+       "ATOM    124  CA  GLY A1234B     13.090  68.381   9.108  1.00 36.86           C"];
+writelines(lines,file_name);
+rejected=false;
+try
+    read_pdb_pro(file_name,1);
+catch err
+    rejected=contains(err.message,'insertion codes');
+end
+result=test_true(result,'insertion code',rejected,'reject residue A1234B explicitly');
+
 end
 

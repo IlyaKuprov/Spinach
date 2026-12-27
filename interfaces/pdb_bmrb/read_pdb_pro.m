@@ -41,6 +41,7 @@ grumble(pdb_file_name,mod_id);
 
 % Open the PDB file
 file_id=fopen(pdb_file_name,'r');
+cleanup=onCleanup(@()fclose(file_id));
 
 % Scroll to the selected structure
 has_models=false;
@@ -68,12 +69,17 @@ while ~feof(file_id)
     data_line=fgetl(file_id);
     if (numel(data_line)>=6)&&strcmp('ENDMDL',data_line(1:6)), break; end
     if (numel(data_line)>=54)&&strcmp(data_line(1:6),'ATOM  ')&&...
-       all(data_line([12 21 27:30])==' ')
+       all(data_line([12 21 28:30])==' ')
 
         % Read deposited ATOM records by column, not by whitespace
         fields=str2double({data_line(7:11),data_line(23:26),...
                            data_line(31:38),data_line(39:46),data_line(47:54)});
         if all(isfinite(fields))
+
+            % Numeric residue identifiers cannot distinguish inserted residues
+            if data_line(27)~=' '
+                error('PDB residue insertion codes are not supported: %s.',data_line(22:27));
+            end
 
             % Store the fixed-column atom record
             aa_num(end+1)=fields(2);                    %#ok<AGROW>
@@ -115,9 +121,6 @@ end
 % Make outputs column vectors
 aa_num=aa_num'; aa_typ=aa_typ';
 pdb_id=pdb_id'; coords=coords'; pdb_ser=pdb_ser';
-
-% Close the PDB file
-fclose(file_id);
 
 end
 

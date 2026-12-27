@@ -59,7 +59,7 @@ for k=1:numel(np)
     end
     bench(k,2)=norm(mu-mu_ref)/norm(mu_ref);
 
-    % Lie group, order 4
+    % LG4: fourth order is not guaranteed with radiation damping feedback
     mu=mu0;
     for n=2:np(k)
         t_curr=(n-2)*dt;

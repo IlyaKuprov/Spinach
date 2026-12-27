@@ -1022,8 +1022,12 @@ if isfield(spin_system.inter,'modes')
 
             case {'full','offset'}
 
-                % Subtract the reference frequency
-                omega=modes.frqs(k)-mode_refs(k);
+                % Restore declared carriers only for laboratory energies
+                if strcmp(mstr.frqs,'full')
+                    omega=modes.frqs(k)+modes.carriers(k);
+                else
+                    omega=modes.frqs(k)-mode_refs(k);
+                end
 
                 % Update the Hamiltonian
                 if abs(omega)>spin_system.tols.liouv_zero

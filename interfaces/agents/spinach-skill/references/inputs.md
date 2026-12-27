@@ -373,6 +373,8 @@ local descriptor and apply the resulting masks at its offset.
 electrons and nuclei and nothing else in the system. `IK-SBS` requires both
 spins and bosonic modes (`C`, `V`, or `T` particles).
 
+When declaring `inter.modes.carriers`, enter the corresponding `inter.modes.frqs` as signed detunings in Hz. The `labframe` and `spin-phonon` Hamiltonians restore the carrier; `cavity` keeps the detuning, including zero at resonance.
+
 Supply mode pair channels as particle-indexed cell arrays. In the compiled system, the six pair channels instead contain `{from,to,value}` records; spin pairs within a coupling modulation derivative use the same layout.
 
 ## Unit conversions on the way in

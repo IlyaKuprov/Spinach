@@ -18,7 +18,7 @@ Source: https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_state_
 - **Partner states**: for three `1H` spins, calls `partner_state(spin3,{{'L+',2}},{{{'E','Lz'},[1 3]}})`; expects `numel(A)=4` combinations (exact match, tolerances 0) and verifies each returned state equals `state(spin3,descr{n},{1,2,3})` (tolerances `1e-14`).
 - **Four-spin singlet-singlet state**: for four `1H` spins, checks `four_spin_states(spin4,1:4,'S(x)S')` equals `kron(singlet(spin2a,1,2),singlet(spin2a,1,2))` (tolerances `1e-14`).
 - **Deuteron-pair states**: for two `2H` spins, calls `[Sd,Td,Qd]=deut_pair(spind,1,2)`; checks that the sum of singlet, triplet, and quintet projectors equals `speye(9)` and that all have unit traces (tolerances `1e-12`).
-- **Zero-field triplet**: for an `E3` electron spin with `ZFS=diag([-1 0 1])*1e6` and `Z=eye(3)*28e9`, calls `zftrip(spine,ZFS,[0.2 0.3 0.5],Z,0.01,1)`; checks the resulting density matrix has unit trace and is Hermitian (tolerances `1e-12`).
+- **Zero-field triplet**: for an `E3` electron spin with `ZFS=diag([-1 0 1])*1e6` and `Z=eye(3)*28e9`, calls `zftrip(spine,ZFS,[0.2 0.3 0.5],Z,0.01,1)`; checks the resulting density matrix has unit trace and is Hermitian (tolerances `1e-12`). At zero field, pure Cartesian Z populations with `diag([-3 -1 4])` Hz and with an added 1 Hz identity must both give the zero-projection projector `diag([0 1 0])` within `1e-12` in Frobenius norm.
 
 ## Inputs and outputs
 

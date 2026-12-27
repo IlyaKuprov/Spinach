@@ -200,7 +200,7 @@ void Simpson::WriteFile(String^ filename)
 				JCoupling+="	jcoupling "+
 					AtomIDs[((Tensor^)SystemModel->InteractionCollection[i])->A->ID]+" "+
 					AtomIDs[((Tensor^)SystemModel->InteractionCollection[i])->B->ID]+" "+
-					To_String(iso)+" "+ To_String(aniso)+" "+To_String(hta)+" "+
+					To_String(iso)+" "+ To_String(aniso/2)+" "+To_String(hta)+" "+
 					To_String(alpha)+" "+ To_String(beta)+" "+ To_String(gamma)+" \r\n";
 			};
 

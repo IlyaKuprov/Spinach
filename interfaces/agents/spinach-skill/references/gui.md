@@ -37,6 +37,8 @@ Use **Spinach export** for a MATLAB spin-system function. Check the isotope orde
 
 For EasySpin, SIMPSON and SpinEvolution, use the corresponding exporter and inspect the destination-specific channel list, units and experiment settings. Do not infer simulator acceptance from a successful preview or file write.
 
+When checking SIMPSON output, compare twice the anisotropic `jcoupling` field with Jzz−Jiso in Hz. For chemical shifts, compare the anisotropic field directly with the corresponding difference in ppm.
+
 ## Where to investigate discrepancies
 
 If coordinate magnitudes are wrong, inspect the selected reader and its input units before the renderer. If principal values match but the axes differ, compare the local tensor, frame chain and lab-frame rotation. If the saved scientific values agree but the view differs, isolate the atom, bond or tensor display pass, selection state and visibility controls. Use the source-matched knowledge leaves under spinach-knowledge/etc/gui for the specific component; the MATLAB interfaces/spinxml code is a separate implementation.

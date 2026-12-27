@@ -50,18 +50,6 @@ result=test_close(result,'tikhonov scalar error',err_tikh,1,1e-8,1e-8,...
 result=test_close(result,'tikhonov scalar regularisation',reg_tikh,1,1e-8,1e-8,...
                   'the regularisation signal at x=1 is x^2');
 
-% Check L1 sparsity targeting on an identity sensing matrix
-A=eye(3);
-y=[2;0;0];
-[x_l1,err_l1,reg_l1]=tikhol1n(A,y,1);
-result=test_true(result,'tikhol1n sparse support',nnz(abs(x_l1)>1e-8)==1&&x_l1(1)>0,...
-                 'identity data with one non-zero target should keep only the populated component');
-result=test_true(result,'tikhol1n finite metrics',isfinite(err_l1)&&isfinite(reg_l1)&&...
-                 err_l1>=0&&reg_l1>0,...
-                 'tikhol1n() must return finite non-negative error and positive L1 regularisation metrics');
-result=test_close(result,'tikhol1n solution norm',reg_l1,sum(abs(x_l1)),0,1e-14,...
-                  'the reported L1 penalty is the sum of absolute solution components');
-
 % Simulate an iteration limit at the feasible but suboptimal starting point
 mock_dir=tempname;
 mkdir(mock_dir);
@@ -82,6 +70,21 @@ catch exception
 end
 result=test_true(result,'tikhonov iteration limit',rejected,...
                  'the solver stopped at x=1 whereas the minimum is at x=2');
+
+% Restore the solver before the independent sparsity checks
+clear path_guard dir_guard
+
+% Check L1 sparsity targeting on an identity sensing matrix
+A=eye(3);
+y=[2;0;0];
+[x_l1,err_l1,reg_l1]=tikhol1n(A,y,1);
+result=test_true(result,'tikhol1n sparse support',nnz(abs(x_l1)>1e-8)==1&&x_l1(1)>0,...
+                 'identity data with one non-zero target should keep only the populated component');
+result=test_true(result,'tikhol1n finite metrics',isfinite(err_l1)&&isfinite(reg_l1)&&...
+                 err_l1>=0&&reg_l1>0,...
+                 'tikhol1n() must return finite non-negative error and positive L1 regularisation metrics');
+result=test_close(result,'tikhol1n solution norm',reg_l1,sum(abs(x_l1)),0,1e-14,...
+                  'the reported L1 penalty is the sum of absolute solution components');
 
 end
 

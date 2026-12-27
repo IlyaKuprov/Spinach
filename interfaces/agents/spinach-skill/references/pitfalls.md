@@ -18,12 +18,6 @@ then scaling and memory, then the recommended validation procedure.
 
 ## Crash catalogue
 
-### Tikhonov inversion
-
-If `tikhonov` reports `fmincon` exit flag 0, the solver reached a limit.
-Check the scaling of the kernel and data before retrying. A small residual
-alone does not establish convergence of the regularised objective.
-
 ### Calling things in the wrong order
 
 ```
@@ -117,6 +111,12 @@ each substance:
 | `IK-1 and IK-2 basis sets are for spin-only systems, use IK-SBS when bosonic modes are present.` | Any `C`, `V`, or `T` particle in `sys.isotopes` rules out IK-1 and IK-2; use IK-SBS or `none`. |
 | `bas.inter_level(1) cannot exceed the number of bosonic modes in the system.` | IK-SBS needs bosonic modes (`C`, `V`, `T` particles) as well as spins; the three levels are bounded by the numbers of modes, particles, and spins respectively. |
 | `multiplicities above 16 are not supported by sphten-liouv formalism.` | Very high spins need a different formalism. |
+
+### Tikhonov inversion
+
+If `tikhonov` reports `fmincon` exit flag 0, the solver reached a limit.
+Check the scaling of the kernel and data before retrying. A small residual
+alone does not establish convergence of the regularised objective.
 
 ### Formalism and approximation mismatches
 

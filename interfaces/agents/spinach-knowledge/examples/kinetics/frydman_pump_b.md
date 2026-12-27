@@ -16,11 +16,11 @@ The amide proton (spin 1) and first water proton (spin 5) exchange at 1000 in ea
 
 The function uses the `sphten-liouv` formalism with `IK-1`, scalar-coupling connectivity, `inter_level=4`, and `prox_level=1`. It starts from isotropic thermal equilibrium and executes ten loops. Each loop applies the source-described flip-lock-backflip-lock-backflip pump: the sequence performs forward 90-degree flips, propagates through two cross-polarisation periods, applies the listed proton, carbon, and nitrogen back-flips, then destroys residual coherences with `homospoil`. The two effective DIPSI Hamiltonians are built with different Zeeman and coupling settings for the two periods.
 
-The raw duration and sampling inputs are `cp_dur=[11e-3 53e-3]`, `cp_npt=[11 53]`, and `nloops=10`. The output trajectory samples both periods in each loop. The plot labels its horizontal axis as time in milliseconds.
+Each loop samples the 11 ms and 53 ms contacts in 11 and 53 steps respectively. The trajectory omits each contact’s initial state and retains its endpoint, which feeds the next pulse. The first two contacts end at 11 and 64 ms. Flips and crushers add no contact time.
 
 ## Observable and scope
 
-The trajectory is projected onto H, N, and carbonyl-C longitudinal and transverse operators (`Lz` and `Lx`). Three stacked plots show the paired Z/X expectation-value traces against time.
+The trajectory is projected onto H, N, and carbonyl-C longitudinal and transverse operators (`Lz` and `Lx`). Three stacked plots show the paired Z/X expectation-value traces against cumulative contact time, from 1 to 640 ms in 1 ms steps.
 
 This is a forward sequence simulation with source-specified relaxation and exchange inputs. The page does not infer a fitted rate or quote a trajectory value not printed by the source. See the [MATLAB source](https://github.com/IlyaKuprov/Spinach/blob/main/examples/kinetics/frydman_pump_b.m) for the complete setup and pulse implementation.
 

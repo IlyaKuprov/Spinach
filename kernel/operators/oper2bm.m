@@ -44,12 +44,9 @@ for n=1:nlevels^2
 end
 coeffs=S\full(coeffs);
 
-% List the states
-states=transpose(0:(numel(BM)-1));
-
-% Drop negligible states
-idx=(abs(coeffs)>10*eps('double'));
-coeffs=coeffs(idx); states=states(idx);
+% Unnormalised monomials can have large norms even for tiny coefficients
+[states,~,coeffs]=find(coeffs);
+states=states-1;
 
 end
 

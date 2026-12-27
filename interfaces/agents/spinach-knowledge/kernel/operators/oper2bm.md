@@ -14,4 +14,4 @@ There are `n^2` basis matrices, each `n×n`. After filling the cells at `{k+1,q+
 
 The routine forms the full Gram matrix `S(i,j)=hdot(BM{i},BM{j})` and overlap vector `v(i)=hdot(BM{i},A)`, then solves `coeffs=S\full(v)`. Here `hdot(X,Y)` is the Frobenius product `sum(sum(conj(X).*Y))` ([`hdot.m`](../utilities/hdot.md)). Thus coefficients are obtained by solving with the computed basis overlaps; the code does not assume unit-norm monomials or divide each overlap by a common norm.
 
-`states` and `coeffs` are returned as corresponding column vectors after retaining only entries satisfying `abs(coeffs)>10*eps('double')`. Each returned state is a basis-list index, not a Hilbert-space state or a propagator index.
+`states` and `coeffs` are returned as corresponding column vectors for all nonzero computed coefficients, including possible round-off terms. The monomials are not normalised: at 29 levels the 28th creation power has Frobenius norm `sqrt(28!)`, so a coefficient smaller than `10*eps` can represent a unit transition. Each returned state is a basis-list index, not a Hilbert-space state or a propagator index.

@@ -68,6 +68,12 @@ P=zeros(3); P(2,2)=1;
 result=test_close(result,'enlev2bm reconstruction',bm_reconstruct(3,states,coeffs),P,1e-11,1e-11,...
                   'enlev2bm() expands the requested bosonic population projector');
 
+% A tiny coefficient of the highest creation power gives a unit transition
+A=sparse(29,1,1,29,29);
+[states,coeffs]=oper2bm(A);
+result=test_close(result,'oper2bm high-order transition',bm_reconstruct(29,states,coeffs),A,1e-12,0,...
+                  'the unnormalised creation power carries a factorial scale');
+
 % Build one-spin systems in the main formalisms
 sys.magnet=0;
 sys.isotopes={'1H'};

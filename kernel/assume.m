@@ -780,8 +780,7 @@ switch assumptions
 end
 
 % Refuse retention options when bosonic modes are present
-if exist('retention','var')&&ismember(retention,{'zeeman','couplings'})&&...
-   isfield(spin_system.inter,'modes')
+if exist('retention','var')&&isfield(spin_system.inter,'modes')
     error('retention options are undefined for spin-boson systems.');
 end
 
@@ -806,8 +805,9 @@ function grumble(assumptions,retention)
 if ~ischar(assumptions)
     error('assumptions argument muct be a character string.');
 end
-if exist('retention','var')&&(~ischar(retention))
-    error('retention argument must be a character string.');
+if (nargin==2)&&(~ischar(retention)||~isrow(retention)||...
+                 ~ismember(retention,{'zeeman','couplings'}))
+    error('retention must be either ''zeeman'' or ''couplings''.');
 end
 end
 

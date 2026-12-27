@@ -12,7 +12,7 @@ This example calculates a powder-averaged pulsed ESR spectrum for a Gd(III)–DO
 
 ## Acquisition protocol
 
-The script sets both initial state and detection operator to `L+` on `E8`, the source's representation of the ideal-pulse transverse coherence and detected channel; it supplies these to `acquire` rather than simulating an RF pulse explicitly. No spins are decoupled. The fixed acquisition settings are offset `1.5e9` (unit not annotated), sweep width `6e9` Hz, 4096 points, and zero-fill to 16384. It uses the `rep_2ang_12800pts_sph` spherical powder grid, second-order rotating frames for `E8`, no derivative, and an inverted axis labelled `GHz-labframe`. The `acquire` helper defines sweep width in Hz and evolves the specified initial state to form the FID.
+The script sets both initial state and detection operator to `L+` on `E8`, the source's representation of the ideal-pulse transverse coherence and detected channel; it supplies these to `acquire` rather than simulating an RF pulse explicitly. No spins are decoupled. The fixed acquisition settings are offset `1.5e9` Hz, sweep width `9e9` Hz, 6144 points, and zero-fill to 24576. The ±4.5 GHz acquisition band includes both outer satellites, which reach approximately +3.54 and −3.30 GHz relative to the carrier at the axial orientation. It uses the `rep_2ang_12800pts_sph` spherical powder grid, second-order rotating frames for `E8`, no derivative, and an inverted axis labelled `GHz-labframe`. The `acquire` helper defines sweep width in Hz and evolves the specified initial state to form the FID.
 
 ## Observable and output
 

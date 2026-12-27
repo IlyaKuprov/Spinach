@@ -87,9 +87,9 @@
 %   sph_grid -  powder averaging grid data structure with three 
 %               Euler angles and weights for each point
 %
-% Note: the equal weights of icos_2ang_10242pts, icos_2ang_40962pts,
-%       and icos_2ang_163842pts underestimate the spherical mean of
-%       P2(cos(beta))^3 by about 1.26% on all three grids. Agreement
+% Note: replacing the Voronoi weights of icos_2ang_10242pts, icos_2ang_40962pts,
+%       and icos_2ang_163842pts with equal weights underestimates
+%       the spherical mean of P2(cos(beta))^3 by 1.26%. Agreement
 %       between these grids alone does not establish convergence.
 %
 % Note: THIS IS FOR STATIC POWDERS - use singlerot for MAS simulations.

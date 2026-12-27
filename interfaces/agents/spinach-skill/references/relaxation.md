@@ -451,7 +451,7 @@ unit sum. Two-angle grids store `alphas` as zeros and sample `betas` and
 | Lebedev, two-angle | `leb_2ang_rank_<L>`, L = 5, 11, 17, ... 131 | Spherical harmonics exact to rank L |
 | Lebedev, single-angle | `leb_1ang_rank_<L>`, L = 3, 7, 15, ... 8191 | Beta only |
 | Lebedev, three-angle | `leb_3ang_rank_<L>`, L = 5, 11, ... 131 | Wigner functions to rank L |
-| Icosahedral | `icos_2ang_<N>pts`, N = 12, 42, 162, ... 163842 | Icosahedron subdivisions |
+| Icosahedral | `icos_2ang_<N>pts`, N = 12, 42, 162, ... 163842 | Icosahedron subdivisions; use the stored Voronoi weights at 10242, 40962, and 163842 points |
 | Single orientation | `single_crystal` | One point at zero Euler angles |
 
 The point count in the repulsion file names refers to the parent full sphere

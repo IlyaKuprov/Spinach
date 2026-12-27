@@ -12,7 +12,7 @@ For an event at frequency `f`, amplitude `a`, and phase `phi`, the X and Y rows 
 
 ## Time grid and outputs
 
-If `time_grid` is omitted, the function spans from 0 to the latest event end time. It chooses `dt_hN = 1/(4*max(abs(frequency)))`, sets `npts = ceil(end_time/dt_hN)+1`, and uses `linspace` to make the grid; the returned `dt` is the second grid tick. If every event frequency is zero, an explicit grid is required. If supplied, `time_grid` is checked to be a real numeric row vector and `dt` is empty.
+If `time_grid` is omitted, the function spans from 0 to the latest event end time. The uniform step is bounded by both a quarter period of the fastest carrier and the shortest event duration. The latter keeps a short gate within the grid span from falling entirely between ticks, but does not ensure accurate pulse area. If every event frequency is zero, an explicit grid is required. If supplied, `time_grid` is checked to be a real numeric row vector and `dt` is empty.
 
 - `wave`: `2 x numel(time_grid)` array, with X then Y components, in rad/s.
 - `dt`: generated-grid step in seconds, or empty when the grid was supplied.

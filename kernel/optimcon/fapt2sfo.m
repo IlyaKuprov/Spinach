@@ -12,9 +12,9 @@
 %            time (seconds), end time (seconds)]
 %
 %    time_grid - optional vector of time grid ticks; when
-%                not provided, the grid is made at twice 
-%                the Nyquist-Shannon minimum sampling ra-
-%                te of the highest frequency present
+%                omitted, the step is at most a quarter
+%                period of the highest absolute frequency
+%                and no longer than the shortest event
 %
 % Output:
 %
@@ -57,8 +57,10 @@ if ~exist('time_grid','var')
     % Find the end time of the sequence
     end_time=max(cellfun(@(x)x(5),fapt));
 
-    % Use a grid spacing no greater than 1/(4*max_freq)
-    dt_hn=1/(4*max_freq); npts=ceil(end_time/dt_hn)+1;
+    % Resolve both carrier oscillations and short RF gates
+    min_duration=min(cellfun(@(x)x(5)-x(4),fapt));
+    max_step=min(1/(4*max_freq),min_duration);
+    npts=ceil(end_time/max_step)+1;
     time_grid=linspace(0,end_time,npts); dt=time_grid(2);
 
 else

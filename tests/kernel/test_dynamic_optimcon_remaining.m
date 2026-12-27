@@ -233,6 +233,14 @@ result=test_true(result,'fapt2sfo supplied dt',isempty(dt),...
 result=test_close(result,'fapt2sfo grid passthrough',grid_out,time_grid,0,0,...
                   'fapt2sfo must preserve a user-supplied time grid');
 
+% Catch a short RF gate between carrier sampling ticks
+fapt={[0 8 0 1/16 3/16],[1 1 0 1/2 1]};
+[wave,dt,grid_out]=fapt2sfo(fapt);
+active=(grid_out>=1/16)&(grid_out<=3/16);
+result=test_true(result,'fapt2sfo short gate',dt<=1/8&&any(active&...
+                 (wave(1,:)==8)&(wave(2,:)==0)),...
+                 'the automatic grid must sample the short X pulse');
+
 % Check instantaneous frequency for a quadratic phase signal
 sample_dt=1e-3;
 time_axis=0:sample_dt:(6*sample_dt);

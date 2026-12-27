@@ -16,7 +16,7 @@
 
 ## Model and units
 
-The centre selects an electron g tensor and nuclear hyperfine tensors. Each centre includes 31P; NP1–NP3 also include 14N; NP8 includes two 31P nuclei; MA1 can include 13C when requested. Tabulated hyperfine principal values are converted from mT to frequency units using `abs(spin('E'))/(2*pi)*1e-3`. Tensors are placed in the frames specified for each centre and rotated to align the selected crystal-plane normal with the field. The routine populates the electron Zeeman matrix and electron–nuclear coupling matrices.
+The centre selects an electron g tensor and nuclear hyperfine tensors. Each centre includes 31P; NP1–NP3 also include 14N; NP8 includes one 31P nucleus and NP9 includes two inequivalent 31P nuclei; MA1 can include 13C when requested. Tabulated hyperfine principal values are converted from mT to frequency units using `abs(spin('E'))/(2*pi)*1e-3`. Tensors are placed in the frames specified for each centre and rotated to align the selected crystal-plane normal with the field. The routine populates the electron Zeeman matrix and electron–nuclear coupling matrices.
 
 ## Outputs and limitations
 

@@ -188,6 +188,8 @@ at mean `abs(alpha)^2` is negligible for the observable. Check the loss
 reported by `coherent`, not the mode trace: the retained state is normalised
 even when the cutoff discards substantial population.
 
+When checking `boson_ortho` at larger ladder sizes, divide each operator by its Frobenius norm before measuring overlaps. The two projection sweeps preserve the unnormalised convention: in `bos_product_table` the acting operator retains its original scale.
+
 ## Choosing the context
 
 The context supplies the physical setting: it builds the Hamiltonian,

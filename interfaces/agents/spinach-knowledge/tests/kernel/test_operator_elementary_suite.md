@@ -16,6 +16,7 @@ The checks performed are:
 - **`weyl(4)`** — finite-truncation Weyl algebra, checked away from the unavoidable edge state: `W.c*W.a` equals the number operator `W.n` (`1e-14`); `[W.n, W.c] = W.c` (`1e-14`); `[W.n, W.a] = -W.a` (`1e-14`).
 - **`boson_mono(3)`** — bosonic monomial serpentine indexing: `B{1}` equals `W.u(1:3,1:3)` for the `weyl(4)` unit (`1e-15`); `B{2}` equals `weyl(3).c` (`1e-15`); `B{3}` equals `weyl(3).a` (`1e-15`).
 - **`boson_ortho(3)`** — Gram–Schmidt orthogonality without imposing normalisation: the Gram matrix of Hilbert–Schmidt inner products `trace(full(B{n}'*B{k}))` is compared against its own diagonal part, i.e. off-diagonal overlaps must vanish (`1e-12`).
+- **`boson_ortho(16)`** — the Frobenius-normalised diagonal monomials must have a Gram matrix within `1e-12` of the identity in Frobenius norm.
 - **`sin_tran(4)`** — single-transition basis indexing from the documented 4×4 map: serpentine index ten `A{10}` equals `sparse(1,4,1,4,4)` (`1e-15`); serpentine index seven `A{7}` equals `sparse(4,1,1,4,4)` (`1e-15`).
 - **`centrans(4, ...)`** — central-transition operators embedded in a spin-3/2 manifold: `centrans(4,'z')` equals a sparse 4×4 matrix with entries `ct_z(2,2)=0.5`, `ct_z(3,3)=-0.5` (`1e-15`); `centrans(4,'+')` equals a matrix with `ct_p(2,3)=1` (`1e-15`); `centrans(4,'-')` equals a matrix with `ct_m(3,2)=1` (`1e-15`).
 - **`irr_sph_ten(3,2)`** — irreducible spherical tensor projection quantum numbers: for projections `proj = [2 1 0 -1 -2]` and `L = pauli(3)`, each tensor obeys `[L.z, T{n}] = proj(n)*T{n}` (`1e-12`).

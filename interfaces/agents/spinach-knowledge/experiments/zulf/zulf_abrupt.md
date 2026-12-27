@@ -11,7 +11,7 @@ Models zero-field magnetometry by starting from isotropic thermal equilibrium, p
 - `spin_system` supplies the spin system, initial magnet field (`spin_system.inter.magnet`), and magnetogyric ratios.
 - `parameters.drop_field` is the target field in tesla, non-negative.
 - `parameters.drop_time` is the drop duration in seconds and must be positive.
-- `parameters.drop_npoints` is a positive integer number of drop discretisation points.
+- `parameters.drop_npoints` is a positive integer number of equal time intervals in the drop.
 - `parameters.drop_rate` is a positive real scalar in hertz, passed to `expdrop`.
 - `parameters.sweep` is the positive acquisition spectral width in hertz; acquisition uses timestep `1/parameters.sweep`.
 - `parameters.npoints` is a positive integer acquisition point count.
@@ -21,7 +21,7 @@ Models zero-field magnetometry by starting from isotropic thermal equilibrium, p
 
 ## Propagation and readout
 
-The Zeeman and coupling Hamiltonians are generated under the lab-frame `zeeman` and `couplings` assumptions. The Zeeman term is divided by the initial magnet field to normalise it to one tesla. `expdrop` receives the initial field, target field, drop time, drop point count, and drop rate; the propagation timestep is `drop_time/drop_npoints`. Starting from `equilibrium(spin_system)`, each generated field value multiplies the normalised Zeeman term, while the coupling Hamiltonian and `1i*R + 1i*K` are also included in that step.
+The Zeeman and coupling Hamiltonians are generated under the lab-frame `zeeman` and `couplings` assumptions. The Zeeman term is divided by the initial magnet field to normalise it to one tesla. For `N = drop_npoints`, the propagation timestep is `drop_time/N`. The endpoint-inclusive `expdrop` grid has `2N+1` points, so the even indices give the N interval midpoints. This avoids giving either endpoint a full dwell and samples the field halfway through a single-interval drop. Starting from `equilibrium(spin_system)`, each midpoint field multiplies the normalised Zeeman term, while the coupling Hamiltonian and `1i*R + 1i*K` are also included in that step.
 
 At the end of the drop, the routine builds gamma-weighted `L+` detection and `Ly` pulse operators using `spin_system.inter.gammas/spin('1H')`, applies the pulse, and acquires using `H_c + 1i*R + 1i*K` with timestep `1/parameters.sweep` and interval count `parameters.npoints-1`. The requested detection mode leaves quadrature data unchanged or returns only the real part for uniaxial detection. The result is the FID on the internally generated gamma-weighted detection state.
 

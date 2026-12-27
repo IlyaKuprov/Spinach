@@ -396,6 +396,8 @@ pair the first-point magnitudes should agree and be non-zero.
 
 **Protein** (`experiments/nmr_protein/`) - `hnca`, `hnco`, `hncoca`,
 `hncaco`, `hcanh`, `hcch_cosy`, all with pre-set protein J-couplings.
+For `hncaco`, choose `T > 1/J_nh` and keep the last 15N sample within
+the constant-time window: `(npoints(1)-1)/sweep(1) <= T`.
 
 **Solids** (`experiments/nmr_solids/`) - `cn2d_dq`, `cn2d_sq`, `dante`,
 `fslghetcor`, `mqmas`, `pdsd`, `redor`, `wise`. Overtone and NQR variants are

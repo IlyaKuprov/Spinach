@@ -29,7 +29,7 @@ result=local_test_carrier(result);
 % Check single-channel and duplicate-channel frequency offsets
 result=local_test_frqoffset(result);
 
-% Check the zeroth-order rotating-frame transformation
+% Check zeroth and third orders of rotating-frame theory
 result=local_test_rotframe(result);
 
 % Check average-Hamiltonian and Krylov-Bogolyubov branches
@@ -118,6 +118,18 @@ H1=(H1+H1')/2;
 Hr=rotframe(spin_system,H0,H0+H1,'1H',0);
 result=test_close(result,'rotframe zeroth-order perturbation',Hr,H1,1e-10,1e-14,...
                   'rotframe() at order zero must return the laboratory-frame perturbation H-H0');
+
+% Expand (1-1/sqrt((1+x)^2+x^2))*H through cubic order
+X=[0 1; 1 0];
+Z=diag([1 -1]);
+x=0.02;
+H=Z+x*(Z+X);
+expected=(x+x^2/2-x^3)*Z+(x^2-x^3/2)*X;
+
+% Check the logarithm when the first two propagator coefficients do not commute
+Hr=intrep(spin_system,Z,H,2*pi,3);
+result=test_close(result,'intrep cubic term',Hr,expected,1e-12,1e-12,...
+                  'the cubic interaction Hamiltonian must match the one-period logarithm');
 
 end
 

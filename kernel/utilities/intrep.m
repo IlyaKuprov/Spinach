@@ -69,18 +69,42 @@ switch order
         
     otherwise
 
-        % Get the derivatives
+        % Taylor coefficients of W=exp(-1i*H*T)-I in the perturbation
         D=dirdiff(spin_system,H0,H-H0,T,order+1);
-        
-        % Get the first term
-        Hr=(1i/T)*(D{1}'*D{2});
-        
-        % Get the rest of the series
-        for n=2:order
-            for k=1:n
-                Hr=Hr+(1i/T)*nchoosek(n-1,k-1)*D{n-k+1}'*D{k+1}/factorial(n);
-            end
+        W=cell(1,order);
+        for n=1:order
+            W{n}=D{n+1}/factorial(n);
         end
+
+        % Start the logarithm with the linear power of W
+        power_terms=W;
+        Hr=W{1};
+        for n=2:order
+            Hr=Hr+W{n};
+        end
+
+        % Accumulate (-1)^(k+1)*W^k/k through the requested degree
+        for k=2:order
+
+            % Descending degrees preserve the previous power during convolution
+            for n=order:-1:k
+
+                % Keep the matrix factors in order
+                term=power_terms{n-1}*W{1};
+                for j=2:(n-k+1)
+                    term=term+power_terms{n-j}*W{j};
+                end
+
+                % Add this coefficient to the logarithm
+                power_terms{n}=term;
+                Hr=Hr+(-1)^(k+1)*term/k;
+
+            end
+
+        end
+
+        % Convert the logarithm to a Hamiltonian
+        Hr=(1i/T)*Hr;
 
 end
 

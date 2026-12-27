@@ -16,7 +16,7 @@ Transforms a laboratory-frame Hamiltonian into the interaction representation wi
 - Order handling:
   - `order=0`: shortcut for high field, `Hr=H-H0`.
   - `order=Inf`: shortcut for infinite order, `Hr=(1i/T)*logm(expm(full(-1i*H*T)))`.
-  - Otherwise: computes derivatives via `dirdiff(spin_system,H0,H-H0,T,order+1)`, forms the first term `Hr=(1i/T)*(D{1}'*D{2})`, and adds the remaining series terms `Hr=Hr+(1i/T)*nchoosek(n-1,k-1)*D{n-k+1}'*D{k+1}/factorial(n)` for `n=2:order`, `k=1:n`.
+  - Positive finite orders truncate the one-period matrix logarithm in the perturbation. For `U(x)=exp(-1i*T*(H0+x*(H-H0)))`, periodicity gives `U(0)=I`. The derivatives from `dirdiff` divided by their factorials give the coefficients of `W=U(x)-I`. Ordered convolution retains every product in `log(I+W)` through the requested degree before evaluation at `x=1` and scaling by `1i/T`.
 - Symmetrises and cleans the output: `Hr=clean_up(spin_system,(Hr+Hr')/2,spin_system.tols.liouv_zero)`.
 - Reports matrix density statistics: dimension, number of nonzeros (`nnz`), density percentage, and sparsity flag (`issparse`).
 - The source notes that the auxiliary matrix method is massively faster than either commutator series or diagonalisation.

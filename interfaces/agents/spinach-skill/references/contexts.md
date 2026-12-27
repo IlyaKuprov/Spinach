@@ -193,6 +193,10 @@ the generator handle and propagate with
 `rho=step(spin_system,{generator,time,'LG4'},rho,dt);` at each step start
 time so that each stage uses its own state, as in `ddf_sequence`.
 
+For vector propagation with two or three samples, `step` budgets for
+the endpoint commutator as well as the largest sample. If the substep
+count becomes excessive, shorten the interval and resample the generator.
+
 | Function | Signature |
 |---|---|
 | `evolution` | `answer=evolution(spin_system,L,coil,rho,timestep,nsteps,output,destination)` |

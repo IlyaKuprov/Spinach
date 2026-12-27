@@ -166,6 +166,10 @@ at the wrong index runs cleanly and computes the wrong experiment.
 
 ### Chemical kinetics
 
+For a single spin-independent drain, the common rate cancels in the ratio
+of integrated singlet to total flux. Do not apply a half-rate lifetime
+shift from a selective reaction to this readout.
+
 In exchange simulations each chemical species is a separate spin system:
 `couplings detected between spins in different chemical species.` means the
 coupling arrays connect spins across species, and `concentrations

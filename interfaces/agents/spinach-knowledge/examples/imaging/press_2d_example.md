@@ -16,7 +16,7 @@ The two RF pulses use slice-selection gradients of 25 mT/m along x and y, respec
 
 ## PRESS callback and readout
 
-The source first plots the combined phantom, calls imaging with press_voxel_2d for an active-volume diagnostic, and then calls imaging with press_2d. The callback requires the imaging context to provide the evolution operators. The configured RF phases are {pi/2, pi/2}; the active frequency lists are {-120e3, -100e3}, amplitudes are {2*pi*5000, 2*pi*5000}, durations are {0.5e-4, 1.0e-4} s, and maximum ranks are {3, 3}.
+The source first plots the combined phantom, calls imaging with press_voxel_2d for an active-volume diagnostic, and then calls imaging with press_2d. The callback requires the imaging context to provide the evolution operators. The configured RF phases are {pi/2, pi/2}; the active frequency lists are {-120e3, -100e3}, amplitudes are {2*pi*5000, 2*pi*5000}, durations are {0.5e-4, 1.0e-4} s, and maximum ranks are {3, 3}. At 5 kHz the first pulse lasts 50 microseconds in both callbacks (nominal 90 degrees). The diagnostic halves the second pulse duration to 50 microseconds (90 degrees), whereas acquisition uses the full 100 microseconds (180 degrees) at the same amplitude.
 
 The source comments list alternative RF frequencies for components B (`{-80e3, -10e3}`) and C (`{+30e3, +100e3}`), in Hz; only the A list `{-120e3, -100e3}` is active in this invocation. It applies square-cosine apodisation to the acquired data, takes a magnitude shifted Fourier transform, and plots the result with plot_1d. No numeric acquisition or fitted result is stated by the example.
 

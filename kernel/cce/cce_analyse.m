@@ -140,9 +140,8 @@ if strcmp(a.confidence,'linearized')
 
     else
 
-        % Estimate the covariance and normal quantiles
-        variance=sum(w.*residual.^2)/(numel(t)-np);
-        covariance=variance*(information\eye(np));
+        % Use the absolute inverse variances of independent observations
+        covariance=information\eye(np);
         z=sqrt(2)*erfinv(a.confidence_level);
         radius=z*sqrt(max(0,diag(covariance)));
 

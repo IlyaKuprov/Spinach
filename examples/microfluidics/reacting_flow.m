@@ -30,6 +30,9 @@ spin_system.mesh=mesh;
 k1=2.0;  % towards exo  
 k2=1.0;  % towards endo
 
+% Total rate constant for both cycloaddition channels
+k_total=k1+k2;
+
 % Strong diffusion
 parameters.diff=1e-7;
 
@@ -56,14 +59,14 @@ for n=1:npoints
     % Integrate the bimolecular rate law, including equal concentrations
     a=conc(:,1); b=conc(:,2);
     gap=abs(a-b);
-    factor=(k1+k2)*dt*ones(size(gap));
+    factor=k_total*dt*ones(size(gap));
     idx=(gap~=0);
-    factor(idx)=-expm1(-(k1+k2)*dt*gap(idx))./gap(idx);
+    factor(idx)=-expm1(-k_total*dt*gap(idx))./gap(idx);
     extent=a.*b.*factor./(1+min(a,b).*factor);
 
     % Consume both reactants equally and partition the products
     conc(:,1:2)=conc(:,1:2)-extent;
-    conc(:,3:4)=conc(:,3:4)+extent*[k1 k2]/(k1+k2);
+    conc(:,3:4)=conc(:,3:4)+extent*[k1 k2]/k_total;
 
     % Complete the transport step
     traj(:,:,n+1)=step(spin_system,1i*GF,conc,dt/2).';

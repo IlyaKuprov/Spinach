@@ -108,6 +108,22 @@ result=test_close(result,'tikhoind error signal',...
 result=test_close(result,'tikhoind regularisation signal',...
                   tikh_reg,norm(tikh_ref,2)^2,1e-14,1e-14,'the reported regularisation signal is norm(D*x)^2');
 
+% Reject a scalar penalty for two unknowns
+rejected=false;
+try
+    tikhoind(fit_mat,1,[1;-1],1);
+catch exception
+    rejected=contains(exception.message,'same number of columns');
+end
+result=test_true(result,'tikhoind scalar penalty',rejected,...
+                 'a scalar must not expand across the normal matrix');
+
+% A rectangular sum penalty leaves opposite components unchanged
+[tikh_x,tikh_err,tikh_reg]=tikhoind(fit_mat,[1 1],[1;-1],1);
+result=test_close(result,'tikhoind rectangular penalty',...
+                  [tikh_x;tikh_err;tikh_reg],[1;-1;0;0],1e-14,1e-14,...
+                  'the data lie in the null space of the penalty');
+
 % Check transfer matrix recovery from more vector pairs than dimensions
 amp_inputs=[1 0 1 2;0 1 1 -1];
 transfer_ref=[2 -1;1/2 3];

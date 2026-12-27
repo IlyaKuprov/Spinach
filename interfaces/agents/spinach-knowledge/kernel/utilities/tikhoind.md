@@ -10,6 +10,7 @@
 
 - Validates inputs via an internal `grumble` consistency check:
   - All inputs (`K`, `D`, `y`, `lam`) must be numeric.
+  - For an m-by-n kernel, use a p-by-n regulariser. Each column acts on one unknown; use `eye(n)` for an identity penalty, not a scalar when n exceeds one.
   - The number of rows of `K` must match the number of rows of `y`.
   - `lam` must be a non-negative real scalar (the check rejects non-real, non-scalar, or negative values).
 - Computes the analytical solution as `x = ((K'*K) + lam*(D'*D)) \ (K'*y)`.

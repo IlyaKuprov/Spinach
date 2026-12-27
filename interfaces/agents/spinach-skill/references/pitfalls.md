@@ -178,6 +178,8 @@ missing.
 
 ## Silent wrong-result traps
 
+For `tikhoind`, supply one regulariser column per unknown. Use `speye(n)` for a unit penalty on all n components and a single row of ones to penalise only their sum.
+
 These produce a finished, plausible-looking spectrum. Check for them by
 construction, not by inspection of the output alone.
 

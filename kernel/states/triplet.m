@@ -50,6 +50,9 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,spin_a,spin_b)
+if strcmp(spin_system.bas.formalism,'zeeman-wavef')
+    error('triplet returns projectors, not zeeman-wavef kets.');
+end
 if (~isnumeric(spin_a))||(~isnumeric(spin_b))||...
    (~isscalar(spin_a))||(~isscalar(spin_b))||...
    (mod(spin_a,1)~=0)||(mod(spin_b,1)~=0)||...

@@ -125,5 +125,28 @@ result=test_close(result,'zftrip trace',trace(rho_zf),1,1e-12,1e-12,...
 result=test_close(result,'zftrip Hermiticity',rho_zf,rho_zf',1e-12,1e-12,...
                   'projected zero-field triplet density matrix must be Hermitian');
 
+% Operator labels and density operators cannot specify wavefunctions
+bas.formalism='zeeman-wavef';
+proton=test_spin_system(sys,inter,bas);
+pair=test_spin_system(sys2,inter2,bas);
+electron=test_spin_system(syse,intere,bas);
+calls={@()state(proton,'Lz',1),@()coil_state(proton,'Lz',1),...
+       @()state(pair,{'E','E'},{1,2}),@()triplet(pair,1,2),...
+       @()zftrip(electron,ZFS,[1/3 1/3 1/3],Z,0.01,1)};
+expected={'projection','projection','projection','projector','density matrix'};
+for n=1:numel(calls)
+
+    % Require the constructor to explain the representation mismatch
+    rejected=false;
+    try
+        calls{n}();
+    catch err
+        rejected=contains(err.message,'zeeman-wavef')&&contains(err.message,expected{n});
+    end
+    result=test_true(result,func2str(calls{n}),rejected,...
+                     'wavefunction construction must reject operator specifications');
+
+end
+
 end
 

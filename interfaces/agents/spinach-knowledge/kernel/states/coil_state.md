@@ -1,6 +1,6 @@
 # kernel/states/coil_state.m
 
-`rho=coil_state(spin_system,states,spins)` constructs an unweighted detection operator as a state vector or density matrix. It preserves the state-description API: isotope and numeric spin sums, local product specifications, level projectors, and unweighted per-substance wavefunctions. All three arguments are required; wavefunctions use an empty spin list. There is no method selector.
+`rho=coil_state(spin_system,states,spins)` constructs an unweighted detection operator as a state vector or density matrix. It preserves the state-description API: isotope and numeric spin sums, local product specifications, level projectors, and unweighted per-substance wavefunctions. All three arguments are required; wavefunctions require one numeric projection per spin and an empty spin list, not operator labels. There is no method selector.
 
 In spherical-tensor Liouville space, exact construction multiplies tensor-descriptor coefficients by the single-spin left-product table entries acting on the unit coordinate, then projects them directly into the hosting basis. It does not allocate full superoperators. Identity terms retain their hosting substance, including in level-projector expansions. Sums contribute once per selected spin; local identity products contribute once. Product specifications crossing substances are rejected by `which_subst`.
 

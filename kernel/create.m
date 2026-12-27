@@ -20,6 +20,9 @@
 %  spin_system   - the primary object used by Spinach
 %                  to store simulation information
 %
+% Note: if sys.output names a file, close it after the last report
+%       with fclose(spin_system.sys.output). Do not close the console.
+%
 % Note: inter.magnetisation gives the signed equilibrium magnetisation
 %       density attributable to each spin site, as a row in A/m. This
 %       material input is used by distant dipolar imaging; a zero entry
@@ -55,9 +58,6 @@ if strcmp(call_stack(end).name,'create')&&(~isworkernode)
     error('Never run Matlab in script mode. All your variables persist, and\n%s',...
           'there will be no end to confusion. Add a [function ... end] block.');
 end
-
-% On head node, close all open files
-if ~isworkernode, fclose('all'); end
 
 % Locate the root and run sanity checks
 if isempty(which('existentials'))

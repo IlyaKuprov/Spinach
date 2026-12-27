@@ -325,10 +325,12 @@ Run every unattended simulation through this pattern:
    reduction, and every `WARNING` default. Most silent wrong-result traps
    above are visible in this narration before the spectrum is ever plotted.
 
-`create` closes every open file on the client and reseeds the random number
-generator from the clock. Open log and result files after `create`, or write
-them at the end of the script; a file identifier obtained earlier is no
-longer valid. Set a reproducibility seed after the last `create` call.
+`create` leaves open files alone. When `sys.output` names a file, call
+`fclose(spin_system.sys.output)` after the last report from that system.
+Never close the console or pass `'hush'` to `fclose`.
+
+On the client, `create` reseeds the random number generator from the clock.
+Set a reproducibility seed after the last `create` call.
 
 If the script must plot, headless rendering needs
 `set(0,'DefaultFigureVisible','off')`, `opengl('save','software')`, and

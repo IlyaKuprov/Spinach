@@ -142,9 +142,11 @@ parfor s=1:nstripes % Inefficient, investigate
     
 end
 
-% Round only the mean rate, retaining unrounded moments for error analysis
+% Average the stripe integrals
 rows=cell2mat(rows); cols=cell2mat(cols); vals=cell2mat(vals);
 R_sum=sparse(rows,cols,vals,size(H0,1),size(H0,2));
+
+% Round only the mean rate, retaining unrounded moments for error analysis
 R=clean_up(spin_system,R_sum/nstripes,spin_system.tols.liouv_zero);
 
 % Error analysis

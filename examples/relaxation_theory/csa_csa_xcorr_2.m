@@ -17,9 +17,9 @@ inter.zeeman.matrix={[6.9 0 0; 0 6.9 0; 0 0 6.9]...
                      [7250 0 0; 0 8000 0; 0 0 7250]};
 
 % J-couplings
-inter.coupling.scalar={0   4   4;
-                       4   0   100; 
-                       4   100 0};
+inter.coupling.scalar={0 4   4;
+                       0 0 100;
+                       0 0   0};
 
 % Relaxation theory
 inter.relaxation={'redfield'};

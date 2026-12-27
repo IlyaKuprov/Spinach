@@ -63,6 +63,9 @@ if ~isstruct(spin_system)||~isstruct(parameters)||~isscalar(parameters)||...
     error('free_evolution:input',...
           'Supply a native subsystem, parameters, and generators.');
 end
+if isfield(parameters,'pump')
+    error('free_evolution:sequence','Use bath_pumped_hahn for a bath pump.');
+end
 if any(isfield(parameters,{'sequence','drive','refocusing','train'}))
     error('free_evolution:sequence',...
           'Use finite_drive, refocusing_train, or hahn_echo for controls.');

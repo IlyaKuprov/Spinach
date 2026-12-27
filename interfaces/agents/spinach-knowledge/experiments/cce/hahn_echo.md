@@ -18,6 +18,8 @@ Projected zero-duration Hahn propagation evaluates the retained bath density tra
 
 The polarised two-proton example supplies sampled Zeeman-basis populations through parameters.bath_probs with parameters.bath_samples and averages after expansion. The returned signal remains separate from estimator standard error and deterministic summation bounds in diagnostics.reduction.
 
+For a spectrally selected bath inversion use `bath_pumped_hahn`. Both `hahn_echo` and `free_evolution` reject `parameters.pump` before propagation.
+
 ## Generalised unitary Hahn propagation
 
 By default, for generalised Zeeman-Hilbert dynamics with zero R and K and no bath pump, the experiment diagonalises the Hermitian retained-cluster Hamiltonian once, composes the two free intervals with the physical transition pi rotation, and retains observed densities in aux.density. aux also reports absolute numerical bounds, eigensystem and orthogonality residuals, the Hamiltonian assembly bound, and backend. The registered evaluator retains this evidence in raw cluster records. Bounds use the same spectral and arithmetic operation count as the legacy generalised Hahn evaluator; density output is column-vectorised and scalar/multiple detectors retain their normalisation divisors.

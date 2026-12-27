@@ -214,7 +214,7 @@ end
 
 % Retain spectral manifold propagation for a supported ideal pulse
 if projected&&~density&&isempty(R)&&...
-   ~strcmp(spin_system.bas.formalism,'zeeman-liouv')&&~isfield(parameters,'pump')&&...
+   ~strcmp(spin_system.bas.formalism,'zeeman-liouv')&&...
    isfield(spin_system,'cce')&&isfield(spin_system.cce,'hamiltonian_norm')
 
     % Resolve the branch spectra once, not once per observation time
@@ -557,7 +557,7 @@ fractions=0.5;
 
 % Reuse one Hermitian spectrum and retain its forward-error diagnostics
 if ~projected&&strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
-   ~any(R(:))&&~any(K(:))&&~isfield(parameters,'pump')&&...
+   ~any(R(:))&&~any(K(:))&&...
    isfield(spin_system,'cce')&&isfield(spin_system.cce,'roundoff_bound')
 
     % Select direct segments or reuse one Hermitian eigensystem
@@ -869,6 +869,9 @@ if ~isstruct(spin_system)||~isfield(spin_system,'cce')||...
    any(~isfinite(parameters.times))||any(parameters.times<0)||any(diff(parameters.times)<0)
     error('hahn_echo:input','A native retained subsystem and increasing nonnegative times are required.');
 end
+if isfield(parameters,'pump')
+    error('hahn_echo:sequence','Use bath_pumped_hahn for a bath pump.');
+end
 if isfield(parameters,'sequence')
     error('hahn_echo:sequence','Use finite_drive, refocusing_train, or this named experiment, not parameters.sequence.');
 end
@@ -922,7 +925,7 @@ end
 if isfield(parameters.cce,'propagator')&&...
    strcmp(parameters.cce.propagator,'expm')&&...
    (iscell(H)||~strcmp(spin_system.bas.formalism,'zeeman-hilb')||...
-    any(R(:))||any(K(:))||isfield(parameters,'pump'))
+    any(R(:))||any(K(:)))
     error('hahn_echo:propagator','Direct segment exponentials require closed generalized Hilbert dynamics.');
 end
 if isfield(parameters,'output')&&strcmp(parameters.output,'density')&&iscell(H)

@@ -18,7 +18,7 @@ The five-argument experiments in `experiments/cce/` are:
 | `@hahn_echo` | Ideal midpoint pi pulse; total duration is twice the free interval; signal, observable, and density outputs; dissipative support |
 | `@cpmg_echo` | Ideal transition-selective x-pulse CPMG train with positive integer `parameters.nloops`; signal or observable output |
 | `@refocusing_train` | Explicit ideal refocusing descriptors or named XY8/UDD trains; generalised Hilbert dynamics; signal, observable, or density output |
-| `@bath_pumped_hahn` | Hahn echo with a spectrally selected bath pump; `parameters.pump` declares the timing fraction, window, and selected sites/species |
+| `@bath_pumped_hahn` | Hahn echo with a spectrally selected bath pump; `parameters.pump` declares the timing fraction, window, and selected sites/species. Neither `@free_evolution` nor `@hahn_echo` accepts this field |
 | `@cce_eseem` | Two-pulse ESEEM with ideal pi/2 preparation and a midpoint pi pulse |
 | `@finite_drive` | Generalised finite-duration rotating-frame control; signal, observable, and density outputs; dissipative support |
 | `@noise_correlation` | Generalised bath correlation with additive cluster cumulants; `output='correlation'`; bath-only Lindblad dissipation supported |

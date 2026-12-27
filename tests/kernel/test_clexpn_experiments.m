@@ -202,9 +202,25 @@ actual=bath_pumped_hahn(proj_sys,q,hp,rp,kp);
 result=test_close(result,'Bath-pumped spectral fixed receiver',actual,expected,...
                   3e-13,3e-13,'Spectral propagation retains the full-space physical receiver.');
 
+% Only the bath-pumped sequence may accept this spectral selection
+for sequence={@free_evolution,@hahn_echo}
+
+    % Check the experiment-specific rejection on the same projected cluster
+    rejected=false;
+    try
+        sequence{1}(proj_sys,q,hp,rp,kp);
+    catch exception
+        rejected=strcmp(exception.identifier,[func2str(sequence{1}) ':sequence']);
+    end
+    result=test_true(result,[func2str(sequence{1}) ' rejects a bath pump'],rejected,...
+                     'Use bath_pumped_hahn for a selected bath inversion.');
+
+end
+
 % Empty spectral selection is a documented no-pump control
-p.pump=struct('center',1e12,'halfwidth',0,'units','Hz','fraction',0.25,'allow_empty',true);
-actual=bath_pumped_hahn(cluster,p,H,R,K);
+empty_window=p;
+empty_window.pump=struct('center',1e12,'halfwidth',0,'units','Hz','fraction',0.25,'allow_empty',true);
+actual=bath_pumped_hahn(cluster,empty_window,H,R,K);
 expected=hahn_echo(cluster,p,H,R,K);
 result=test_close(result,'Empty allowed pump window',actual,expected,3e-13,3e-13,...
                   'An empty explicit window leaves the Hahn experiment unchanged.');
@@ -248,6 +264,7 @@ result=test_close(result,'Complex receiver phase',actual,expected,3e-13,3e-13,..
 
 % Inclusive spectral-window boundaries select the same physical bath pulse
 p.output='signal';
+p.pump=empty_window.pump;
 p.pump.center=model.cce.zeeman{2}(3,3);
 p.pump.units='rad/s';
 p.pump.halfwidth=0;
@@ -651,20 +668,20 @@ strict_system=invariant;
 strict_system.tols.cce_atol=1e-30;
 strict_system.tols.cce_rtol=1e-30;
 strict_system.tols.cce_mem=1e8;
-for sequence={@cpmg_echo,@cce_eseem,@hahn_echo,@bath_pumped_hahn}
+for sequence={@cpmg_echo,@cce_eseem,@interval_hahn,@bath_pumped_hahn}
 
     % Count the nonzero free intervals separated by ideal inversions
     intervals=2;
     if isequal(sequence{1},@cpmg_echo)
         intervals=q.nloops+1;
     end
-    hahn=isequal(sequence{1},@hahn_echo);
+    hahn=isequal(sequence{1},@interval_hahn);
     pumped=isequal(sequence{1},@bath_pumped_hahn);
     formalisms={'zeeman-hilb','zeeman-liouv'};
     if hahn
         formalisms={'zeeman-hilb'};
     end
-    if hahn||pumped
+    if pumped
         q.pump=struct('center',11,'halfwidth',0,'units','rad/s','fraction',0.5,'allow_empty',false);
     end
     for approximation={'projected','generalized'}
@@ -786,13 +803,28 @@ for approximation={'projected','generalized'}
 end
 
 % Each partial-trace component has the same Frobenius sensitivity
-q=rmfield(q,{'bath_jumps','coil'});
+q=rmfield(q,{'bath_jumps','coil','pump'});
 q.output='density';
-[~,d]=clexpn(system,@hahn_echo,q,'labframe');
+[~,d]=clexpn(system,@interval_hahn,q,'labframe');
 expected=sqrt(2)*3*16*4^3*eps*norm(kron(q.rho0,eye(2)/2),'fro');
 result=test_close(result,'Interval Hahn partial-trace estimate',...
                   d.raw{1}(end).abs_error_bound(2,:)/expected,ones(1,4),0,5e-14,...
                   'The two free intervals and the observed inversion contribute before partial tracing.');
+
+end
+
+% Exercise interval propagation without the spectral generator diagnostics
+function [answer,aux]=interval_hahn(spin_system,parameters,H,R,K)
+
+% Omit the spectral bound required by each Hilbert representation
+if iscell(H)
+    spin_system.cce=rmfield(spin_system.cce,'hamiltonian_norm');
+else
+    spin_system.cce=rmfield(spin_system.cce,'roundoff_bound');
+end
+
+% Propagate the unpumped echo with the original generators
+[answer,aux]=hahn_echo(spin_system,parameters,H,R,K);
 
 end
 

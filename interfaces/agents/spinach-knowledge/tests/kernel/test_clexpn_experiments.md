@@ -4,7 +4,7 @@
 
 Syntax: `result=test_clexpn_experiments()`
 
-Tests independent dense matrix propagation for free evolution, Hahn, CPMG, and ESEEM, zero-time convention, bath pump boundaries, complex receiver phase, and column-major reduced density.
+Tests independent dense matrix propagation for free evolution, Hahn, CPMG, and ESEEM, zero-time convention, bath pump boundaries, rejection of pump descriptors by free evolution and ordinary Hahn echo, complex receiver phase, and column-major reduced density.
 
 Finite-drive regressions include the two-spin zero-drift z-drive acceptance probe, transverse preparation, Hilbert/Liouville equivalence, overlapping and partial intervals, detuning, fractional placement, noncommuting coupled drift, and simultaneous GKSL relaxation. Raw finite, ideal, and empty event arrays and projected finite drives are rejected.
 

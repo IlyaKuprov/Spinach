@@ -548,7 +548,9 @@ R1=-(Lz'*R*Lz)/(Lz'*Lz);  R2=-(Lp'*R*Lp)/(Lp'*Lp);
 
 Mechanisms one at a time: `dd_relaxation_1.m`, `dd_csa_xcorr_1.m`,
 `quad_relaxation_1.m`, `scalar_relaxation_1.m`. TROSY selection is
-`trosy_nh.m`; measurement experiments are `inv_rec_1.m` and
+`trosy_nh.m`. For nuclear `inter.zeeman.eigs`, negate shielding deviations
+to obtain chemical shift deviations; the sign sets the CSA–dipolar
+interference in the two branches. Measurement experiments are `inv_rec_1.m` and
 `cpmg_echo_train.m`; beyond Redfield theory, `sle_solid_limit.m`. Correlation
 functions from molecular dynamics are in `relaxation_theory/from_md`.
 

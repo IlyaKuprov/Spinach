@@ -4,6 +4,8 @@
 %
 %              http://dx.doi.org/10.1021/ja0016194
 %
+% The nitrogen shielding deviations are negated for chemical
+% shifts, with 63 ppm adjusted to 62 ppm to give zero trace.
 % Nitrogen-proton bond length from DFT.
 %
 % Calculation time: minutes.
@@ -15,7 +17,7 @@ function trosy_nh()
 % Specify coordinates and CSAs
 sys.isotopes={'1H','15N'};
 inter.zeeman.eigs{1}=[   6   0   -6];
-inter.zeeman.eigs{2}=[-108   62  46];
+inter.zeeman.eigs{2}=[ 108 -62  -46];
 inter.zeeman.euler{1}=pi*[0   0   0]/180;
 inter.zeeman.euler{2}=pi*[0   0 -19]/180;
 inter.coordinates{1}=[1.04 0.00 0.00];

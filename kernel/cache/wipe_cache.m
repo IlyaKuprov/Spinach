@@ -12,9 +12,9 @@
 % Note: keep results outside top-level spinach_* entries in scratch.
 %       Entries modified before the current time are targeted for
 %       deletion, including all contents of matching directories.
-%       Only an exact directory path match to the current pool's
-%       JobStorageLocation is exempt. A failed scratch write test
-%       raises an error; individual deletion failures are silent.
+%       The current pool's JobStorageLocation and all spinach_job_*
+%       directories are exempt. A failed scratch write test raises
+%       an error; individual deletion failures are silent.
 %
 % ilya.kuprov@weizmann.ac.il
 %

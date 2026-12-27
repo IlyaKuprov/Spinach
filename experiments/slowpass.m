@@ -218,8 +218,18 @@ for k=1:numel(projectors)
             parfor n=1:numel(freq_grid)
             
                 % Run using preconditioned GMRES
-                spectrum(n)=spectrum(n)+coil_subs'*gmres(1i*L_subs+1i*freq_grid(n)*offs_subs,...
+                [rho,flag,relres]=gmres(1i*L_subs+1i*freq_grid(n)*offs_subs,...
                                         rho0_subs,10,1e-6,numel(rho0_subs),M1,M2);
+
+                % Reject unconverged iterates before detection
+                if flag~=0
+                    error(['GMRES failed in subspace %d at %.16g Hz '...
+                           '(flag %d, relative residual %.6g).'],...
+                          k,freq_grid(n)/(2*pi),flag,relres);
+                end
+
+                % Accumulate the converged response
+                spectrum(n)=spectrum(n)+coil_subs'*rho;
                 
             end
             

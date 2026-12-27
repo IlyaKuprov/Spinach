@@ -352,6 +352,8 @@ stationary poles, while the spin-order block is unchanged. Spatial contexts
 supply `spc_dim` for identity embedding. Selective-reaction coupling retains
 the original resolvent; wavefunction inputs bypass identity removal. This
 does not regularise other undamped or coupled stationary modes.
+For a single linear source in a CPU subspace larger than 5000 rows,
+GMRES nonconvergence aborts the sweep rather than returning a spectrum.
 
 `acquire` takes `sweep` (Hz), `npoints`, `rho0`, `coil`, `decouple` (e.g.
 `{'15N','13C'}`), and optionally `homodec_oper` with `homodec_pwr` (Hz) and

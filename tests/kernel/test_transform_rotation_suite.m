@@ -31,6 +31,22 @@ result=test_close(result,'euler2dcm active Z rotation',R,R_ref,1e-15,1e-15,...
 result=test_close(result,'euler2dcm vector input',euler2dcm([pi/2 0 0]),R_ref,1e-15,1e-15,...
                   'the one-vector syntax must match the three-scalar syntax');
 
+% Keep the identity and a quarter-turn distinct in packed input
+angles=[0 0 0;pi/2 0 0];
+q_ref=euler2qter(angles(:,1),angles(:,2),angles(:,3));
+result=test_true(result,'packed quaternion rotations',isequal(euler2qter(angles),q_ref),...
+                 'each row must give the same quaternion as the separate angle columns');
+
+% Reject multiple rotations where a single triplet is required
+rejected=false;
+try
+    euler2dcm(angles);
+catch err
+    rejected=strcmp(err.message,'expected a real three-element vector.');
+end
+result=test_true(result,'packed DCM rejection',rejected,...
+                 'a single DCM cannot represent two different rotations');
+
 % Compare equivalent rotations through their Euler angle degeneracy
 result=test_true(result,'euler_equiv zero-beta degeneracy',euler_equiv([0.3 0 0.4],[0.7 0 0],1e-14),...
                  'for beta equal to zero, alpha and gamma only enter through their sum');

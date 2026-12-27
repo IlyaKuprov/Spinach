@@ -16,4 +16,4 @@ The documented applications are v_out = R*v_in for a 3x1 vector and A_out = R*A_
 
 ## Inputs and constraints
 
-Call either R=euler2dcm([alpha beta gamma]) or R=euler2dcm(alpha,beta,gamma). In the one-input form the code takes the first three elements by linear indexing; it does not check that the input is a three-element vector, so later elements are unused and fewer than three elements fail during indexing. In the three-input form each angle must be a numeric real scalar. The source checks no angle range or finiteness. The output is a 3x3 direction cosine matrix.
+Call either R=euler2dcm([alpha beta gamma]) or R=euler2dcm(alpha,beta,gamma). The packed input must be a real numeric three-element row or column vector. In the three-input form each angle must be a numeric real scalar. The source checks no angle range or finiteness. The output is a 3x3 direction cosine matrix.

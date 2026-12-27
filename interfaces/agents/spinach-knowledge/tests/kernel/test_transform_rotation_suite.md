@@ -10,6 +10,7 @@ Regression test suite for the rotation transform helpers in the kernel module. T
 
 - Announces the test target with `fprintf('TESTING: Rotation transform helpers\n')` and initialises a test result object via `new_test_result` for `kernel/transform_rotation_suite`.
 - **euler2dcm:** checks the active ZYZ convention on a quarter turn, verifying that `euler2dcm(pi/2,0,0)` equals `[0 -1 0;1 0 0;0 0 1]` (a positive active Z rotation maps the x axis into y), and that the one-vector syntax `euler2dcm([pi/2 0 0])` matches the three-scalar syntax, both at tolerances `1e-15`.
+- **Packed rotations:** the identity and a quarter-turn packed together must give the same quaternions as separate angle columns, but cannot be passed as one rotation to `euler2dcm`.
 - **euler_equiv:** verifies the zero-beta degeneracy (`[0.3 0 0.4]` vs `[0.7 0 0]` at `1e-14`), tolerance acceptance (`[0 0 0]` vs `[5e-7 0 0]` at `1e-6`), and tolerance rejection (`[0 0 0]` vs `[2e-6 0 0]` at `1e-6`).
 - **dcm2euler:** reconstructs a non-singular Euler rotation `[0.37 0.91 -0.42]` through its DCM at `1e-14`; checks the beta=0 and beta=pi gimbal cases with `euler2dcm(0.4,0,1.1)` and `euler2dcm(0.4,pi,1.1)` reconstruct exactly at `1e-14`; and checks that a DCM corrupted by a `1e-7`-scaled perturbation matrix returns the angles of the nearest proper rotation at `1e-6`.
 - **euler_sup:** composes two active rotations `rot_one=[0.2 0.4 -0.3]` and `rot_two=[-0.5 0.7 0.6]`, requiring the composite matrix to equal `euler2dcm(rot_two)*euler2dcm(rot_one)` for column vectors, at `1e-7` tolerance.

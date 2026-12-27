@@ -9,8 +9,14 @@
 %
 % Parameters:
 %
-%    alpha,beta,gamma   -   Euler angles in radians (ZYZ
-%                           active convention)
+%    alpha   - leftmost Z angle, radians, real scalar
+%
+%    beta    - Y rotation, radians, real scalar
+%
+%    gamma   - rightmost Z angle in the active ZYZ product,
+%              radians, real scalar
+%
+%    [alpha beta gamma] - real three-element row or column vector
 %
 % Outputs:
 %
@@ -30,12 +36,16 @@ function R=euler2dcm(arg1,arg2,arg3)
 % Adapt to the input style
 if nargin==1
 
-    % Assume that a single input is a 3-vector
+    % Validate the packed angles before indexing
+    grumble(arg1);
+
+    % Extract the three Euler angles
     alp=arg1(1); bet=arg1(2); gam=arg1(3);
 
 elseif nargin==3
 
-    % Assume that three inputs are Euler angles
+    % Check separate Euler angles
+    grumble(arg1,arg2,arg3);
     alp=arg1; bet=arg2; gam=arg3;
 
 else
@@ -44,9 +54,6 @@ else
     error('incorrect number of input arguments.');
 
 end
-
-% Check consistency
-grumble(alp,bet,gam);
 
 % Build the individual rotation matrices as in Brink & Satchler, Fig 1a
 R_alpha=[cos(alp)   -sin(alp)   0;          % (CCW around Z)
@@ -66,6 +73,13 @@ end
 
 % Consistency enforcement
 function grumble(alp,bet,gam)
+if nargin==1
+    if (~isnumeric(alp))||(~isreal(alp))||...
+       (~isvector(alp))||(numel(alp)~=3)
+        error('expected a real three-element vector.');
+    end
+    return
+end
 if (~isnumeric(alp))||(~isnumeric(bet))||(~isnumeric(gam))
     error('all inputs must be numeric.');
 end

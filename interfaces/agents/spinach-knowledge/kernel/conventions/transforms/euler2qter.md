@@ -9,15 +9,13 @@ Converts ZYZ active Euler angles, in radians, to the unit quaternion representin
 
 ## Inputs
 
-Signature: `q=euler2qter(arg1,arg2,arg3)`
-
-The function accepts either one argument, interpreted by indexing its first three elements as `[alpha beta gamma]`, or three separate arguments `alpha`, `beta`, and `gamma`. In the three-argument form each value must be numeric, real, and a column (a scalar is also accepted); the three inputs must have equal element counts. The one-argument branch does not validate vector shape or length before indexing: fewer than three elements fail during indexing, and elements after the first three are unused. No finite-value check is applied to the angles.
+Pass a real numeric N-by-3 matrix to `euler2qter`, with one rotation per row in the order `[alpha beta gamma]`. A three-element column vector also denotes one rotation. Alternatively, supply three real numeric scalars or equal-length column vectors to `euler2qter(alpha,beta,gamma)`. No finite-value check is applied to the angles.
 
 Angles are in radians and use the ZYZ active convention.
 
 ## Output and conversion
 
-Returns a structure with fields `q.u`, `q.i`, `q.j`, and `q.k`. For vector-valued three-argument inputs, each field is a column vector; scalar inputs produce scalar fields.
+Returns a structure with fields `q.u`, `q.i`, `q.j`, and `q.k`. For multiple rotations, each field is a column vector; scalar inputs produce scalar fields.
 
 The source computes:
 

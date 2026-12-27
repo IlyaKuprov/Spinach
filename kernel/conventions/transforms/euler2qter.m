@@ -10,9 +10,20 @@
 %
 % Parameters:
 %
-%    alpha,beta,gamma - Euler angles in radians (ZYZ active
-%                       convention), scalars or column vec-
-%                       tors of equal length
+%    alpha   - leftmost Z angle, radians, real scalar or
+%              column vector
+%
+%    beta    - Y rotation, radians, real scalar or
+%              column vector
+%
+%    gamma   - rightmost Z angle in the active ZYZ product,
+%              radians, real scalar or
+%              column vector
+%
+%    [alpha beta gamma] - real N-by-3 array, one rotation per
+%                         row, or a three-element column vector
+%
+% Separate angle columns must have equal lengths.
 %
 % Outputs:
 %
@@ -33,12 +44,24 @@ function q=euler2qter(arg1,arg2,arg3)
 % Adapt to the input style
 if nargin==1
 
-    % Assume that a single input is a 3-vector
-    alp=arg1(1); bet=arg1(2); gam=arg1(3);
+    % Validate the packed angles before indexing
+    grumble(arg1);
+
+    % Read one rotation per row or a single column triplet
+    if iscolumn(arg1)
+        alp=arg1(1);
+        bet=arg1(2);
+        gam=arg1(3);
+    else
+        alp=arg1(:,1);
+        bet=arg1(:,2);
+        gam=arg1(:,3);
+    end
 
 elseif nargin==3
 
-    % Assume that three inputs are Euler angles
+    % Check separate Euler angles
+    grumble(arg1,arg2,arg3);
     alp=arg1; bet=arg2; gam=arg3;
 
 else
@@ -47,9 +70,6 @@ else
     error('incorrect number of input arguments.');
 
 end
-
-% Check consistency
-grumble(alp,bet,gam);
 
 % Compute the quaternion
 q.u=cos(bet/2).*cos((alp+gam)/2);
@@ -61,6 +81,13 @@ end
 
 % Consistency enforcement
 function grumble(alp,bet,gam)
+if nargin==1
+    if (~isnumeric(alp))||(~isreal(alp))||...
+       ~((ismatrix(alp)&&(size(alp,2)==3))||(iscolumn(alp)&&(numel(alp)==3)))
+        error('expected a real three-element vector or an N-by-3 matrix.');
+    end
+    return
+end
 if (~isnumeric(alp))||(~isreal(alp))||(~iscolumn(alp))||...
    (~isnumeric(bet))||(~isreal(bet))||(~iscolumn(bet))||...
    (~isnumeric(gam))||(~isreal(gam))||(~iscolumn(gam))

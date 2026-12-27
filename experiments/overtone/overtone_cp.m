@@ -79,12 +79,10 @@ switch parameters.method
         % Get the frequency
         omega=2*pi*ovt_frq-2*pi*parameters.rf_frq;
         
-        % Get the pulse Hamiltonian
-        pulseop=average(spin_system,parameters.rf_pwr(1)*Nx/2,H+parameters.rf_pwr(2)*Hx,...
-                                    parameters.rf_pwr(1)*Nx/2,omega,'matrix_log');
-
-        % Apply the pulse
-        parameters.rho0=propagator(spin_system,pulseop,parameters.rf_dur)*parameters.rho0;
+        % Apply the pulse including any fractional cycle
+        P=overtone_pulse(spin_system,H+parameters.rf_pwr(2)*Hx,...
+                         parameters.rf_pwr(1)*Nx,omega,parameters.rf_dur);
+        parameters.rho0=P*parameters.rho0;
         
     case 'fplanck'
         

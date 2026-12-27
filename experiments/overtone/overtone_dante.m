@@ -83,12 +83,8 @@ end
 % Get the pulse frequency
 omega=2*pi*ovt_frq-2*pi*parameters.rf_frq;
 
-% Get the pulse Hamiltonian
-pulseop=parameters.pulse_amp*Lx;
-pulseop=average(spin_system,pulseop/2,L,pulseop/2,omega,'matrix_log');
-
-% Precompute pulse propagator
-PP=propagator(spin_system,pulseop,parameters.pulse_dur);
+% Precompute the pulse propagator including any fractional cycle
+PP=overtone_pulse(spin_system,L,parameters.pulse_amp*Lx,omega,parameters.pulse_dur);
 
 % Precompute evolution propagator
 PE=propagator(spin_system,L,cycle_length-parameters.pulse_dur);

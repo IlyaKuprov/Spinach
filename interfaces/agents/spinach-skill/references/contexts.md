@@ -400,7 +400,10 @@ pair the first-point magnitudes should agree and be non-zero.
 **Solids** (`experiments/nmr_solids/`) - `cn2d_dq`, `cn2d_sq`, `dante`,
 `fslghetcor`, `mqmas`, `pdsd`, `redor`, `wise`. Overtone and NQR variants are
 in `experiments/overtone/` (`overtone_a`, `overtone_cp`, `overtone_dante`,
-`overtone_pa`) and `experiments/nqr/nqr_pa.m`.
+`overtone_pa`) and `experiments/nqr/nqr_pa.m`. For overtone CP and pulse-acquire
+in average mode, and for overtone DANTE, keep the specified pulse duration:
+only whole carrier cycles use the average generator, and the fractional
+cycle is integrated explicitly.
 
 **EPR dipolar** (`experiments/esr_dipolar/`) - `deer_3p_hard_deer`,
 `deer_3p_hard_echo`, `deer_3p_soft_deer`, `deer_3p_soft_hole`,

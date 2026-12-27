@@ -1,5 +1,6 @@
 % Test: kernel/cuda_product | CUDA sparse matrix product
 % Compares the CUDA sparse-product MEX with independent CPU products.
+% Unverified builds exercise the native wrapper after direct rejection.
 % Tests three shapes and all four real/complex operand combinations.
 % The tolerance bounds roundoff in both CPU and GPU complex dot products.
 % GPU coverage requires MATLAB R2026b or later and a loadable gateway.
@@ -41,6 +42,7 @@ rng(19);
 
 % Exercise square, rectangular, and wider sparse products
 shapes=[32 32 32;47 61 29;96 80 112];
+update_four=strcmp(version,'26.2.0.3491903 (R2026b) Update 4');
 for n=1:size(shapes,1)
 
     % Exercise all four real and complex operand combinations
@@ -58,14 +60,19 @@ for n=1:size(shapes,1)
 
         % Call the gateway directly and form the independent CPU reference
         gpu_a=gpuArray(host_a); gpu_b=gpuArray(host_b);
+        native=false;
         try
             gpu_c=cuda_sparse_by_sparse_mex(gpu_a,gpu_b,0);
         catch exception
             if strcmp(exception.identifier,'MATLAB:mex:ErrInvalidMEXFile')
                 result.messages{end+1}='SKIP: CUDA sparse-product gateway cannot be loaded.';
                 return;
+            elseif (~update_four)&&strcmp(exception.identifier,'Spinach:cuda_sparse_by_sparse_mex:unsupportedBuild')
+                native=true;
+                gpu_c=cuda_sparse_by_sparse(gpu_a,gpu_b,0);
+            else
+                rethrow(exception);
             end
-            rethrow(exception);
         end
         reference=gather(gpu_a)*gather(gpu_b);
         observed=gather(gpu_c);
@@ -75,14 +82,21 @@ for n=1:size(shapes,1)
         gamma=2*roundoff/(1-roundoff);
         tolerance=gamma*norm(abs(host_a)*abs(host_b),'fro');
         label=sprintf('shape %d, complexity %d',n,k);
+        result=test_true(result,[label ' dispatch'],...
+                         native~=update_four,'only Update 4 uses private GPU storage');
         result=test_close(result,label,observed,reference,tolerance,0,...
                           'independent sparse CPU and CUDA dot products agree within roundoff');
         result=test_true(result,[label ' storage'],...
                          isa(gpu_c,'gpuArray')&&issparse(gpu_c),...
-                         'the gateway returns a sparse gpuArray without a CPU fallback');
+                         'the product is a sparse gpuArray without a CPU fallback');
 
     end
 
+end
+
+% Distinguish verified gateway coverage from the native fallback
+if ~update_four
+    result.messages{end+1}='Unverified GPU library: direct call rejected, native wrapper tested.';
 end
 
 % Strict dropping preserves the threshold boundary and removes cancellations

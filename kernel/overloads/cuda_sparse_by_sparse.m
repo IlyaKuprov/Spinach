@@ -25,11 +25,11 @@
 % values written directly into its owned CSR buffers without COO staging.
 % Positive tolerances count survivors before allocation and recompute their
 % values in bounded shared memory; retained values are not rounded.
-% The undocumented R2026b CSR layout is validated before use. A layout
+% Only verified R2026b Update 4 builds use private GPU offsets. A layout
 % mismatch is an error, not a fallback to a potentially unsafe GPU product.
-% Missing or unloadable platform binaries and GPUs below compute capability
-% 7.5 retain native multiplication. Rebuild with the running MATLAB release
-% after a CUDA major-version change; the Linux binary uses CUDA 13.
+% Other builds, missing or unloadable binaries, and GPUs below compute
+% capability 7.5 retain native multiplication. Rebuild with the running
+% MATLAB release after a CUDA major-version change; Linux uses CUDA 13.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -46,7 +46,8 @@ if (exist('cuda_sparse_by_sparse_mex','file')==3)&&...
     try
         C=cuda_sparse_by_sparse_mex(A,B,tol); return
     catch exception
-        if ~strcmp(exception.identifier,'MATLAB:mex:ErrInvalidMEXFile')
+        if ~strcmp(exception.identifier,'MATLAB:mex:ErrInvalidMEXFile')&&...
+           ~strcmp(exception.identifier,'Spinach:cuda_sparse_by_sparse_mex:unsupportedBuild')
             rethrow(exception);
         end
     end
@@ -55,9 +56,18 @@ end
 % Retain native multiplication and sparse-only dropping without the gateway
 C=A*B;
 if tol>0
+
+    % Keep the native triplet constructor inside its supported index range
+    if nnz(C)>=2^30
+        error('Spinach:cuda_sparse_by_sparse:tripletLimit',...
+              'Native GPU dropping requires fewer than 2^30 triplets.');
+    end
+
+    % Apply the strict magnitude cut without gathering the product
     [rows,cols,values]=find(C);
     keep=~(abs(values)<tol);
     C=sparse(rows(keep),cols(keep),values(keep),size(A,1),size(B,2));
+
 end
 
 end

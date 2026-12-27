@@ -142,13 +142,13 @@ Before adding a field or an argument:
 
 For GPU `propagator` work, two-sparse-operand Taylor and squaring products
 use custom low-level CUDA CSR arithmetic when `cuda_sparse_by_sparse_mex`
-is available. Missing or unloadable platform binaries retain native GPU
-multiplication; storage-layout, computation, and validation failures propagate.
-Exercise both stages and `clean_up` on real and complex GPU arrays, preserving
-its round-to-grid, density, and disable policies. Gateways rebuilt from the current source and the updated Linux binary use
-scalar placeholder expansion for nonempty output construction; the shipped
-Windows binary requires rebuilding to obtain this optimisation. Memory tests
-must include constructor temporaries, not just numerical-kernel workspace.
+is available on the verified R2026b Update 4 GPU library. Missing or unloadable binaries
+and unverified builds retain native GPU multiplication; storage-layout,
+computation, and validation failures propagate. Verify all private entry
+points and CSR layouts before accepting another build identity. Recompiling
+alone does not establish compatibility. Exercise both stages and `clean_up`
+on real and complex GPU arrays, preserving its round-to-grid, density, and
+disable policies. Include output allocation in memory tests.
 
 Select tests from `tests/README.md` and `list_tests()`; add a
 focused regression when behaviour changes. Run affected examples when they

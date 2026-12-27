@@ -269,6 +269,11 @@ normalisation, so a badly normalised state gives incorrect source amplitudes.
 IME requires block-diagonal relaxation: cross-substance entries of `R` raise
 `Spinach:thermalize:crossSubstanceRelaxation` even when they preserve unit states.
 
+In `cidnp_pumping_2`, use `inter.equilibrium='zero'` to avoid
+automatic Boltzmann thermalisation. Apply `thermalize` to the complete dark
+relaxation matrix with the relative initial state as the IME target before
+adding pumps. Applying IME afterwards would cancel the pumping source.
+
 In segmented `sphten-liouv`, `steady` initialises and pins the unit coordinate
 `bas.offsets(n)+1` of every substance to one; supplied guesses must obey the
 same unweighted normalisation. Both Newton and squaring methods accept this layout.
@@ -278,10 +283,7 @@ Steady-state GRAPE dressing likewise removes every conserved unit direction from
 the adjoint solve and requires a traceless target in each substance.
 `magpump` likewise sources each target block through its own unit coordinate,
 including targets spanning several substances, and rejects unit-state pumping
-in every block. In `cidnp_pumping_2`, use `inter.equilibrium='zero'` to avoid
-automatic Boltzmann thermalisation. Apply `thermalize` to the complete dark
-relaxation matrix with the relative initial state as the IME target before
-adding pumps. Applying IME afterwards would cancel the pumping source.
+in every block.
 
 DiBari-Levitt is more expensive but better behaved in exotic regimes; it
 demands a positive real temperature and refuses the high-temperature

@@ -107,7 +107,10 @@ parameters.rho0_ph={Ph1,...,PhN}; parameters.rho0_st={rho1,...,rhoN};
 parameters.coil_ph={Ph1,...,PhN}; parameters.coil_st={rho1,...,rhoN};
 ```
 
-For a spatial average on the endpoint-inclusive 1D gradient grid, put
+For a spatial average, match the weights to the gradient positions.
+With no transport, `dpfgse_signal_select` uses standalone `g2fplanck`
+to include both endpoints for Simpson quadrature. Applying the same
+rule to voxel centres would omit two half-cells. Put
 normalised quadrature weights in `coil_ph` only. Weighting `rho0_ph` as
 well would square them. In `dpfgse_signal_select`, check grid refinement
 against the residual unrefocused signal: a perfectly refocused pathway

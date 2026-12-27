@@ -90,8 +90,12 @@ parameters.coil_st={coil_state(spin_system,'L+','1H')};
 parameters.u=zeros(parameters.npts,1);
 parameters.diff=0;
 
+% Use endpoint gradients for Simpson quadrature instead of transport cell centres
+G=complex(inflate(g2fplanck(spin_system,parameters)));
+sequence=@(sys,par,H,R,K,~,F)dpfgse_select(sys,par,H,R,K,G,F);
+
 % Run simulation
-fid=imaging(spin_system,@dpfgse_select,parameters);
+fid=imaging(spin_system,sequence,parameters);
 
 % Apodisation
 fid=apodisation(spin_system,fid,{{'exp',6}});

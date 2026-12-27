@@ -16,7 +16,7 @@ Exports the two phase-sensitive 2-D components in `fid.pos` and `fid.neg` as `<f
 
 Rows of the input matrices are direct-dimension points and columns are indirect-dimension points. The data are written with the direct index, indirect record index, real part, and imaginary part. For each indirect increment, the indirect quadrature partner is formed with a `-i` multiplier for `pos` and `+i` for `neg`. NMRPipe metadata declares complex acquisition in both dimensions: direct `xN=2*npoints(2)`, `xT=npoints(2)`; indirect `yN=2*npoints(1)`, `yT=npoints(1)`, with `yMODE=Complex` and `aq2D=States`. The labels use `spins{2}` for F2 and `spins{1}` for F1. Observation frequencies are calculated from isotope gyromagnetic ratios and `inter.magnet` in MHz; carrier offsets are converted to ppm. The sweep-width values are passed through without conversion.
 
-The implementation creates and removes a temporary text file for each component, and raises an error if opening that file or the NMRPipe conversion fails. It does not validate the completed output files after a successful converter exit.
+The implementation uses a uniquely named temporary text file in the output directory for each component and removes it even if conversion fails. Concurrent exports need distinct roots because the final .fid filenames are fixed. The function raises an error if opening that file or the NMRPipe conversion fails. It does not validate the completed output files after a successful converter exit.
 
 ## References
 

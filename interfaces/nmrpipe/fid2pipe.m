@@ -75,6 +75,10 @@ car_f1=hz2ppm(parameters.offset(1),spin_system.inter.magnet,parameters.spins{1})
 npts_f2=size(fid.pos,1);
 npts_f1=size(fid.pos,2);
 
+% Keep converter inputs in the output directory
+out_dir=fileparts(file_root);
+if isempty(out_dir), out_dir='.'; end
+
 % Export echo and anti-echo components separately
 branches={'pos','neg'};
 quad_rots=[-1i +1i];
@@ -87,17 +91,21 @@ for n=1:numel(branches)
     data=reshape([data; quad_rots(n)*data],npts_f2,2*npts_f1);
 
     % Write the text input for txt2pipe
-    txt_file=[file_root '_' branches{n} '.txt'];
+    txt_file=[tempname(out_dir) '.txt'];
     file_id=fopen(txt_file,'w');
     if file_id<0
         error('could not open the temporary text file.');
     end
+    remove_file=onCleanup(@()delete(txt_file));
+    close_file=onCleanup(@()fclose(file_id));
+
+    % Write the complex samples in acquisition order
     for k=1:2*npts_f1
         for m=1:npts_f2
             fprintf(file_id,'%d %d %24.16E %24.16E\n',m,k,real(data(m,k)),imag(data(m,k)));
         end
     end
-    fclose(file_id);
+    clear close_file
 
     % Convert the text file into NMRPipe format
     pipe_file=[file_root '_' branches{n} '.fid'];
@@ -118,7 +126,7 @@ for n=1:numel(branches)
     [status,cmdout]=system(command);
 
     % Remove the temporary text file
-    delete(txt_file);
+    clear remove_file
 
     % Report NMRPipe conversion failures
     if status~=0

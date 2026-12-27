@@ -452,6 +452,11 @@ For direct PCS fits with `ippcs` or `ilpcs`, use `s_chi(3,3)` for the uncertaint
 
 ## Acquisition and processing conventions
 
+For NMRPipe export of echo/anti-echo data, use
+[`fid2pipe`](../../spinach-knowledge/interfaces/nmrpipe/fid2pipe.md).
+Choose distinct roots for concurrent exports: the converter inputs are
+temporary and unique, but the two output files use fixed suffixes.
+
 In the 2D examples below, `parameters.sweep`, `parameters.npoints`, and
 `parameters.zerofill` become vectors ordered `[F1 F2]`, but
 `parameters.spins` follows the sequence contract: `noesy_sucrose` uses

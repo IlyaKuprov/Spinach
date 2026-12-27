@@ -142,6 +142,14 @@ for n=1:numel(theories)
                       'average() must leave an unmodulated Hamiltonian unchanged');
 end
 
+% Isolate the cubic inverse-frequency term for a unit circular drive
+Hp=sparse([0 1;0 0]);
+omega=10;
+H2=average(spin_system,Hp,sparse(2,2),Hp',omega,'ah_second_order');
+H3=average(spin_system,Hp,sparse(2,2),Hp',omega,'ah_third_order');
+result=test_close(result,'Waugh third-order correction',H3-H2,diag([-3 3])/omega^3,1e-12,1e-14,...
+                  'the third-order correction must oppose the leading circular-drive shift');
+
 end
 
 % Compare the oriented interaction with its tensor expansion

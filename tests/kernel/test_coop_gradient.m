@@ -443,6 +443,32 @@ if isempty(coop_caught)
                      'A nonstationary zero-score waveform must improve in a real optimiser step.');
 end
 
+% Rotate unit longitudinal states through a quarter turn about orthogonal axes
+pulse=coop_control;
+pulse.rho_init={spin_ops.z/norm(spin_ops.z,'fro')};
+pulse.rho_targ=pulse.rho_init;
+pulse.drifts={{0*spin_ops.z}};
+pulse.amplitudes=1;
+pulse.pulse_dt=pi/2;
+phases=[pi/2;0];
+delta=[1e-6;0];
+
+% Receiver inversion must not reverse the pulse-end impurity derivative
+for receiver=[0 pi]
+
+    % Differentiate the cooperative score with respect to the first phase
+    pulse.phase_cycle=[0 0 receiver];
+    pulse_system=optimcon(spin_system,pulse);
+    [~,~,pulse_grad]=grape_coop(phases,pulse_system);
+    [~,score_plus]=grape_coop(phases+delta,pulse_system);
+    [~,score_minus]=grape_coop(phases-delta,pulse_system);
+    slope=(score_plus(1)-score_minus(1))/(2*delta(1));
+    result=test_close(result,sprintf('receiver phase %g',receiver),...
+                      [pulse_grad(1) slope],[2 2],1e-6,0,...
+                      'Both derivatives must equal twice the sine of the phase difference.');
+
+end
+
 % Check identical cooperative admission through an anonymous adapter
 coop_adapter=@(wave,system)grape_coop(wave,system);
 coop_caught='';

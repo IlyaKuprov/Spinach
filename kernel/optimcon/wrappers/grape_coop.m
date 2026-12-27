@@ -105,6 +105,13 @@ if isfield(spin_system.control,'gamma_groups')
     spin_system.control=rmfield(spin_system.control,'gamma_groups');
 end
 
+% The impurity targets are already at the pulse end
+spin_system.control.dead_time=0;
+spin_system.control.suffix=[];
+if ~isempty(spin_system.control.phase_cycle)
+    spin_system.control.phase_cycle(:,end)=0;
+end
+
 % Impurity cancellation gradients
 spin_system.control.freeze=freeze_a;
 [~,~,gradient_c]=grape_phase(profile_a,spin_system);

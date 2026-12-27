@@ -141,7 +141,9 @@ source density can still respond and be detected. Request `needs={}` for
 a linear control on the same physical sample.
 
 Use `@crazed_ddf` for two ideal X pulses and whole-pitch kicks on a
-periodic one-axis grating. The Chen helix example moves the final unwinding
+periodic one-axis grating. For nonlinear acquisition all sites must share
+one isotope and one rotating frame (e.g. `frames=[1 1]` for two protons).
+The Chen helix example moves the final unwinding
 kick into the receiver to measure the signed frequency shift. The molecular
 coherence filter `crazed` computes a different observable. For overlapping
 RF and gradients use `@ddf_sequence`; each waveform column addresses a site.

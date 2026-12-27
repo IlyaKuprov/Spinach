@@ -134,6 +134,25 @@ result=test_true(result,'resolved coupling',max(abs(uncoupled-ref))>1e-5,...
 result=test_true(result,'resolved transport',max(abs(immobile-ref))>1e-5,...
                  'omitting diffusion changes the trace above its acceptance tolerance');
 
+% Splitting the frame removes transverse feedback between the two protons
+split=parameters;
+split.frames=[1 2];
+rejected=false;
+try
+    imaging(s,@crazed_ddf,split);
+catch err
+    rejected=contains(err.message,'common rotating frame');
+end
+result=test_true(result,'split CRAZED frames',rejected,...
+                 'nonlinear acquisition requires both protons in the same frame');
+
+% The linear control does not use the frame labels
+split.needs={};
+linear=imaging(s,@crazed_ddf,split);
+split.frames=[1 1];
+result=test_close(result,'linear CRAZED frames',linear,imaging(s,@crazed_ddf,split),...
+                  1e-10,0,'frame labels do not change the linear signal');
+
 % Refine the time step and then the voxel grid at fixed physical length
 coarse=imaging(s,@crazed_ddf,parameters);
 parameters.ddf_steps=2*parameters.ddf_steps;

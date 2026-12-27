@@ -116,6 +116,9 @@ if (~iscell(parameters.spins))||(~isscalar(parameters.spins))||...
    (~ischar(parameters.spins{1}))||(~all(strcmp(parameters.spins{1},spin_system.comp.isotopes)))
     error('one isotope common to all spins must be selected.');
 end
+if isequal(parameters.needs,{'ddf'})&&any(parameters.frames~=parameters.frames(1))
+    error('nonlinear CRAZED requires a common rotating frame for all spins.');
+end
 if (~isnumeric(parameters.npts))||(~isscalar(parameters.npts))||(~isreal(parameters.npts))||...
    (~isfinite(parameters.npts))||(parameters.npts~=fix(parameters.npts))||(parameters.npts<=1)
     error('parameters.npts must be an integer greater than one.');

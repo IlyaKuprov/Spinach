@@ -6,8 +6,6 @@
 
 Regression test for dynamic dispatch of `ttclass` operator and method overloads. The suite verifies that `ttclass` object operations match exact dense references on one-core and two-core tensor trains, covering constructors, arithmetic, indexing, linear algebra, compression, and solver entry points.
 
-The zero cases check dense values, local dimensions, coefficients, and tolerances for rectangular arithmetic, compression, Kronecker products, and a zero right-hand side.
-
 ## Behaviour
 
 - Announces the test target with `fprintf('TESTING: Tensor-train overload dispatch\n')` and initialises a result object via `new_test_result('kernel/dynamic_overload_ttclass_suite', ...)`, describing the requirement that `ttclass` overloads match explicit dense references on small deterministic tensor trains.
@@ -26,6 +24,8 @@ The zero cases check dense values, local dimensions, coefficients, and tolerance
 - Checks AMEn solve on a scalar system: `amensolve(lhs,rhs,1e-12,opts,init)` with `lhs=ttclass(2,{1},0)`, `rhs=ttclass(6,{1},0)`, `init=ttclass(1,{1},0)`, and `opts=struct('nswp',2,'verb',0,'enrichment_rank',0,'max_full_size',10)`, expecting the solution 3.
 - Verifies that direct `mldivide(T,3)` rejects a non-tensor right-hand side, using `try`/`catch` and `test_true` with a check that the error message contains `'both arguments should be tensor trains'`.
 - Numerical comparisons use `test_close` with tolerances of `1e-15` for exact one-core operations, `1e-12` for tensor-train products and compression operations, `1e-10` for two-core multiplication and AMEn solve, and `0` for exact integer/structural comparisons. Structural predicate checks append `PASS` messages directly to `result.messages` and raise errors on failure.
+
+The zero cases check dense values, local dimensions, coefficients, and tolerances for rectangular arithmetic, compression, Kronecker products, and a zero right-hand side.
 
 ## Inputs and outputs
 

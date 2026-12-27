@@ -57,20 +57,6 @@ if (T.ncores~=1)||(T.ntrains~=1)||~ismatrix(T)||~isnumeric(T)||~isreal(T)
 end
 result.messages{end+1}='PASS: ttclass ncores, ntrains, ismatrix, isnumeric, and isreal predicates returned expected values.';
 
-% Check exact zeros with rectangular local modes
-Z=ttclass(0,{ones(2,3)},0);
-Q=ttclass(0,{ones(2,3);ones(3,2)},0);
-z=ttclass(0,{ones(2,1)},0);
-E=ttclass(1,{eye(2)},0);
-trains={Z-Z,kron(Z,Z),Q-Q,z-z,z+z,E*z,shrink(z),E\z};
-modes={[2 3],[4 9],[2 3;3 2],[2 1],[2 1],[2 1],[2 1],[2 1]};
-for k=1:numel(trains)
-    if ~isequal(sizes(trains{k}),modes{k})||~isequal(trains{k}.coeff,0)||...
-       ~isequal(trains{k}.tolerance,0)||~isequal(full(trains{k}),zeros(prod(modes{k},1)))
-        error('FAILED: incorrect zero train in case %d.',k);
-    end
-end
-
 % Exercise addition, subtraction, scalar multiplication, and scalar division
 result=test_close(result,'ttclass plus',full(T+U),t_ref+u_ref,1e-15,1e-15,...
                   'ttclass plus must concatenate buffered trains without changing values');
@@ -107,6 +93,20 @@ result=test_close(result,'ttclass dot product object',full(dot(T,U)),t_ref'*u_re
                   'ttclass dot must dispatch through Hermitian tensor-train multiplication');
 result=test_close(result,'ttclass Hadamard dot',hdot(T,U),sum(conj(t_ref(:)).*u_ref(:)),1e-12,1e-12,...
                   'ttclass hdot must match the dense Frobenius inner product');
+
+% Check exact zeros with rectangular local modes
+Z=ttclass(0,{ones(2,3)},0);
+Q=ttclass(0,{ones(2,3);ones(3,2)},0);
+z=ttclass(0,{ones(2,1)},0);
+E=ttclass(1,{eye(2)},0);
+trains={Z-Z,kron(Z,Z),Q-Q,z-z,z+z,E*z,shrink(z),E\z};
+modes={[2 3],[4 9],[2 3;3 2],[2 1],[2 1],[2 1],[2 1],[2 1]};
+for k=1:numel(trains)
+    if ~isequal(sizes(trains{k}),modes{k})||~isequal(trains{k}.coeff,0)||...
+       ~isequal(trains{k}.tolerance,0)||~isequal(full(trains{k}),zeros(prod(modes{k},1)))
+        error('FAILED: incorrect zero train in case %d.',k);
+    end
+end
 
 % Exercise conjugation, transposition, trace, diagonal, sum, and mean dispatch
 Z=ttclass(1+2i,{[1 2i;-3i 4]},0);

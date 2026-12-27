@@ -27,6 +27,27 @@ folder=tempname;
 mkdir(folder);
 remove_folder=onCleanup(@()rmdir(folder,'s'));
 spin_system.sys.scratch=folder;
+
+% Reject checkpoint files and folders subject to cache cleanup
+for name={'spinach_pulse.mat','spinach_run/pulse.mat','./spinach_run/pulse.mat','run/../spinach_pulse.mat'}
+
+    % Require the cache-specific diagnostic
+    control.checkpoint=name{1};
+    failed=false;
+    try
+        optimcon(spin_system,control);
+    catch exception
+        failed=strcmp(exception.identifier,'Spinach:optimcon:cache_checkpoint');
+    end
+    assert(failed);
+
+end
+
+% A nested prefix is outside the cache namespace
+control.checkpoint='run/spinach_pulse.mat';
+optimcon(spin_system,control);
+
+% Optimise with a persistent checkpoint
 control.checkpoint='waveform.mat';
 control.pulse_dt=[1 1];
 control.max_iter=1;
@@ -39,6 +60,9 @@ rng(71,'twister');
 file=fullfile(folder,control.checkpoint);
 saved=load(file,'x');
 assert(x(1)>0&&x(2)==7&&isequal(saved.x(:),x(:)));
+
+% Clear the private scratch cache before restarting
+wipe_cache(spin_system);
 
 % Restart with a different guess and fresh counters
 control.max_iter=0;

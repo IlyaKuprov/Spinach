@@ -1403,11 +1403,6 @@ end
 % Process checkpoint file
 if isfield(control,'checkpoint')
 
-    % Input validation
-    if ~ischar(control.checkpoint)
-        error('control.checkpoint must be a character string.');
-    end
-    
     % Store checkpoint file name
     spin_system.control.checkpoint=control.checkpoint;
     control=rmfield(control,'checkpoint');
@@ -1754,6 +1749,29 @@ if ~isstruct(spin_system)
 end
 if ~isstruct(control)
     error('control must be a structure.');
+end
+if isfield(control,'checkpoint')
+    if ~ischar(control.checkpoint)
+        error('control.checkpoint must be a character string.');
+    end
+    parts=strsplit(strrep(control.checkpoint,filesep,'/'),'/');
+    depth=0;
+    for n=1:numel(parts)
+        if isempty(parts{n})||strcmp(parts{n},'.')
+            continue
+        elseif strcmp(parts{n},'..')
+            depth=depth-1;
+        else
+            if depth==0
+                reserved=startsWith(parts{n},'spinach_','IgnoreCase',ispc||ismac);
+            end
+            depth=depth+1;
+        end
+    end
+    if (depth>0)&&reserved
+        error('Spinach:optimcon:cache_checkpoint',...
+              'control.checkpoint must avoid top-level spinach_* entries in scratch; cache cleanup deletes them.');
+    end
 end
 if isfield(control,'fidelity')&&(~ischar(control.fidelity))
     error('control.fidelity must be a character string.');

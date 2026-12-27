@@ -56,10 +56,11 @@ Legal `sys.disable` entries, anything else being an error: `'pt'` (non-interacti
 `'paranoia'` (tight tolerances), `'cowboy'` (loose
 tolerances), `'polyadic'`, `'sodd'` (spin-orbit corrections to dipolar
 couplings). With `'polyadic'` enabled, `v2fplanck` supports scalar and voxel-wise velocities; spin-space Kronecker extension preserves prefactors by nesting affixed polyadics.
-For polyadic operators, prefix and suffix factors multiply in linear cell order. Transpose and adjoint exchange these chains and reverse each product, not the Kronecker factor order.
 
 `sim2liouv` refreshes existing basis cache identities after Hilbert-to-Liouville
 conversion; cached operators and Hamiltonians remain representation-specific.
+
+For polyadic operators, prefix and suffix factors multiply in linear cell order. Transpose and adjoint exchange these chains and reverse each product, not the Kronecker factor order.
 
 `sys.tols` subfields are listed and defaulted in `tolerances.m`. The two that
 change physics rather than performance are `inter_cutoff`, which screens coupling

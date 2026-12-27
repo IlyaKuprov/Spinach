@@ -693,6 +693,8 @@ The reduced `Tosner_tmSPICE/tmspice_nca.m` case study combines both interfaces:
 it reuses each map sampled at a given starting rotor phase across powder
 orientations and reports transfer and receive-weighted delivered RF energy.
 
+With `control.bsiegert=true`, use orthogonal unit quadratures on each isotope. For oblique drives sharing a carrier, sum their Cartesian components before passing the waveforms to GRAPE.
+
 For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
 column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged

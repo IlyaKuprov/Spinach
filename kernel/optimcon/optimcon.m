@@ -601,6 +601,9 @@ if isfield(control,'bsiegert')
         % Get the isotope for each control channel
         ch_isotopes=spin_system.control.isotopes(spin_system.control.channels);
 
+        % Store transverse axes in the common carrier frame
+        axes_xy=zeros(2,numel(ch_isotopes));
+
         % Corrected channels need waveform values to be physical nutation frequencies
         for n=1:numel(ch_isotopes)
 
@@ -616,6 +619,14 @@ if isfield(control,'bsiegert')
             resid=spin_system.control.operators{n}-quad_x*Lx_ch-quad_y*Ly_ch;
             if (norm(resid,'fro')>1e-6*norm(Lx_ch,'fro'))||(abs(quad_x^2+quad_y^2-1)>1e-6)
                 error('with control.bsiegert, control operators must be unit quadratures of Lx and Ly on their channel isotope.');
+            end
+
+            % Separate amplitude squares omit cross terms on a shared carrier
+            axes_xy(:,n)=[quad_x;quad_y];
+            for k=1:(n-1)
+                if strcmp(ch_isotopes{k},ch_isotopes{n})&&(abs(axes_xy(:,k)'*axes_xy(:,n))>1e-6)
+                    error('with control.bsiegert, use orthogonal controls per isotope; combine the field into Cartesian components.');
+                end
             end
 
         end

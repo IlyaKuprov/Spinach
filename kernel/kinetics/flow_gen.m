@@ -42,6 +42,25 @@ mesh=spin_system.mesh; ncells=mesh.vor.ncells;
 A_forw=spdiags(mesh.vor.weights,0,ncells,ncells);
 A_back=spdiags(1./mesh.vor.weights,0,ncells,ncells);
 
+% Preserve the domain boundary and any internal COMSOL constraints
+points=[mesh.x(:) mesh.y(:)];
+domain=triangulation(mesh.idx.triangles,points);
+walls=freeBoundary(domain);
+if isfield(mesh.idx,'edges')
+    walls=unique(sort([walls; mesh.idx.edges],2),'rows');
+end
+
+% Recover Voronoi neighbours without crossing walls or filling holes
+links=edges(delaunayTriangulation(points,walls));
+midpoints=(points(links(:,1),:)+points(links(:,2),:))/2;
+links=links(~isnan(pointLocation(domain,midpoints)),:);
+
+% Index both directions of each active link
+[~,links]=ismember(links,mesh.idx.active);
+links=links(all(links,2),:);
+adj=sparse(links(:,1),links(:,2),true,ncells,ncells);
+adj=adj|adj';
+
 % Build flow index
 F=cell(ncells,1);
 parfor k=1:ncells %#ok<*PFBNS>
@@ -49,19 +68,9 @@ parfor k=1:ncells %#ok<*PFBNS>
     % Pull out cell area
     A_k=mesh.vor.weights(k); 
     
-    % Find the parent vertex
-    parent_vertex=mesh.idx.active(k);
+    % Visit active neighbours in cell order
+    nearby_cells=find(adj(:,k))';
 
-    % Find triangles containing parent vertex
-    nearby_triangles=find(sum(mesh.idx.triangles==parent_vertex,2));
-    nearby_triangles=mesh.idx.triangles(nearby_triangles,:);
-
-    % Collect all nearby vertices
-    nearby_vertices=setdiff(nearby_triangles(:),parent_vertex);
-
-    % Find the Voronoi cells they are parenting
-    nearby_cells=find(ismember(mesh.idx.active,nearby_vertices))';
-    
     % Start local flow table
     F_local=zeros(0,3);
 

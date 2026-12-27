@@ -585,6 +585,9 @@ processing parameter files, the digital filter group delay, and the gradient
 and delay lists when present. `mesh=comsol_import(comsol)` imports a COMSOL 2D
 mesh for the `meshflow` context from `comsol.mesh_file` and `comsol.velo_file`,
 with `comsol.crop` and `comsol.inactivate` controlling the retained region.
+For `flow_gen`, retain the triangle domain and any internal wall edges in
+`mesh.idx.edges`: shared Voronoi faces can carry transport across ordinary
+triangle diagonals but not across constrained edges.
 `conc_plot(spin_system,conc,obs)` then draws concentrations on that mesh as
 vertical bars after `mesh_plot` has drawn it, colouring each cell by one
 (phase), two (phase and amplitude), or three (phase, amplitude, and

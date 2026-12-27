@@ -36,4 +36,4 @@ The returned `F` has one row and column per Voronoi cell. No normalisation of th
 
 ## Construction guards
 
-Only pairs sharing exactly two Voronoi vertices enter the local transfer calculation. Missing mesh, indexing, or Voronoi structures and an invalid diffusion value raise source-defined errors. Mesh geometry and field consistency beyond these explicit checks are not asserted here.
+Candidate links are Delaunay edges constrained by the triangle domain boundary and any supplied COMSOL edges. Links with midpoints outside the triangle domain are excluded. An unconstrained interior diagonal in the imported triangles therefore does not dictate transport. Only pairs sharing exactly two Voronoi vertices enter the local transfer calculation. Missing mesh, indexing, or Voronoi structures and an invalid diffusion value raise source-defined errors. Mesh geometry and field consistency beyond these explicit checks are not asserted here.

@@ -90,5 +90,28 @@ result=test_close(result,'flow_gen minimal diffusion',F,[-0.5 0.5;0.5 -0.5],1e-1
 result=test_close(result,'flow_gen column sums',sum(full(F),1),[0 0],1e-14,1e-14,...
                   'hydrodynamic flow/diffusion generator conserves total population');
 
+% A flipped interior diagonal must not disconnect a shared Voronoi face
+mesh.x=[-1;1;0;0;-4;4];
+mesh.y=[0;0;2;-2;0;0];
+mesh.u=zeros(6,1);
+mesh.v=zeros(6,1);
+mesh.idx.triangles=[1 3 5;1 5 4;2 6 3;2 4 6;1 4 3;2 3 4];
+flow_system.mesh=mesh_vorn(mesh);
+F=flow_gen(flow_system,struct('diff',1));
+result=test_close(result,'flow_gen non-Delaunay diffusion',F,(6/55)*[-1 1;1 -1],1e-14,1e-14,...
+                  'face length 3/2, centre spacing 2 and area 55/8 give a transfer rate of 6/55');
+
+% Both directed visits contribute to upwind flow
+flow_system.mesh.u=ones(6,1);
+F=flow_gen(flow_system,struct('diff',0));
+result=test_close(result,'flow_gen non-Delaunay flow',F,(12/55)*[-1 0;1 0],1e-14,1e-14,...
+                  'unit velocity across the shared face transports material from left to right');
+
+% An explicit wall on the same diagonal must still block transport
+flow_system.mesh.idx.edges=[3 4];
+F=flow_gen(flow_system,struct('diff',1));
+result=test_close(result,'flow_gen internal wall',F,zeros(2),0,0,...
+                  'neither diffusion nor advection crosses a constrained edge');
+
 end
 

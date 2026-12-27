@@ -16,9 +16,11 @@ Each trial uses one ⁵¹V spin at 14.1 T with an `sphten-liouv` basis, no appro
 
 The optimiser starts from [-669.0, 564.0, 0.255, 82.0, 180.0, 19.0, 3.72, 0.62], giving initial principal values [−315.09, −459.09, −1233.00] ppm. The chemical-shift Euler angles in entries 4–6 are converted from degrees to radians. For spin 7/2, `eeqq2nqi` takes the quadrupolar coupling `params(7)*1e6` in Hz and asymmetry `params(8)`.
 
+Each measured ppm axis is converted to Hz at the model field. Its sample 2049 sets the carrier, and its mean step multiplied by 4096 sets the sweep. This aligns the shifted FFT bins with the measured samples without recentering the tensor.
+
 ## Four MAS calculations and observable
 
-The same model is simulated at MAS rates of 41000, 38500, 36000, and 34000 Hz for spectra 35, 33, 31, and 29, respectively. All four use the rep_2ang_200pts_oct powder grid, maximum rank 30, 4096 points and zero-fill 4096, with the plotted chemical-shift axis in ppm. Each measured ppm axis is converted to Hz at the model field. Its sample 2049 sets the carrier, and its mean step multiplied by 4096 sets the sweep. This aligns the shifted FFT bins with the measured samples without recentering the tensor. Each FID is Gaussian-apodised with the code value 13000.0, Fourier-transformed and normalised to its maximum absolute value. The source plots input and simulated real spectra in four panels and minimises the sum of the four squared real-spectrum residual norms using fminsearch.
+The same model is simulated at MAS rates of 41000, 38500, 36000, and 34000 Hz for spectra 35, 33, 31, and 29, respectively. All four use the rep_2ang_200pts_oct powder grid, maximum rank 30, 4096 points and zero-fill 4096, with the plotted chemical-shift axis in ppm. Each FID is Gaussian-apodised with the code value 13000.0, Fourier-transformed and normalised to its maximum absolute value. The source plots input and simulated real spectra in four panels and minimises the sum of the four squared real-spectrum residual norms using fminsearch.
 
 This is a four-spectrum fitting wrapper around singlerot and acquire, not a CP or HMQC sequence; it specifies no RF/contact-transfer condition. It describes input spectra and a model objective, but contains no saved best-fit result. No DOI is given in the source.
 

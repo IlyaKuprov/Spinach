@@ -101,12 +101,14 @@ spin_system=basis(spin_system,bas);
 nrpointsb=numel(A35);
 freq=ppm2hz([A35 A33 A31 A29],sys.magnet,'51V');
 offset=freq(nrpointsb/2+1,:);
-sweep=nrpointsb*(freq(end,:)-freq(1,:))/(nrpointsb-1);
+span=freq(end,:)-freq(1,:);
+swhz=nrpointsb*span(1)/(nrpointsb-1);
 
 % Parameters
 parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
 parameters.max_rank=30;
 parameters.grid='rep_2ang_200pts_oct';
+parameters.sweep=swhz;
 parameters.npoints=nrpointsb;
 parameters.zerofill=nrpointsb;
 parameters.spins={'51V'};
@@ -118,7 +120,6 @@ parameters.coil=coil_state(spin_system,'L+','51V');
 
 % Simulation A
 parameters.offset=offset(1);
-parameters.sweep=sweep(1);
 parameters.rate=41000;
 fida=singlerot(spin_system,@acquire,parameters,'nmr');
 fida=apodisation(spin_system,fida,{{'gauss',lw}});
@@ -127,7 +128,7 @@ sim_speca=sim_speca/max(abs(sim_speca));
 
 % Simulation B
 parameters.offset=offset(2);
-parameters.sweep=sweep(2);
+parameters.sweep=nrpointsb*span(2)/(nrpointsb-1);
 parameters.rate=38500;
 fidb=singlerot(spin_system,@acquire,parameters,'nmr');
 fidb=apodisation(spin_system,fidb,{{'gauss',lw}});
@@ -136,7 +137,7 @@ sim_specb=sim_specb/max(abs(sim_specb));
 
 % Simulation C
 parameters.offset=offset(3);
-parameters.sweep=sweep(3);
+parameters.sweep=nrpointsb*span(3)/(nrpointsb-1);
 parameters.rate=36000;
 fidc=singlerot(spin_system,@acquire,parameters,'nmr');
 fidc=apodisation(spin_system,fidc,{{'gauss',lw}});
@@ -145,7 +146,7 @@ sim_specc=sim_specc/max(abs(sim_specc));
 
 % Simulation D
 parameters.offset=offset(4);
-parameters.sweep=sweep(4);
+parameters.sweep=nrpointsb*span(4)/(nrpointsb-1);
 parameters.rate=34000;
 fidd=singlerot(spin_system,@acquire,parameters,'nmr');
 fidd=apodisation(spin_system,fidd,{{'gauss',lw}});

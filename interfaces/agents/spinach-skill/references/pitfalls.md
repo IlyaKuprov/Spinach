@@ -189,6 +189,10 @@ lineshape.
 `coil_state()` silently omit components outside the basis. The result can
 even be zero. Check the retained components against a less restricted basis,
 especially after limiting correlation order or coherence projections.
+For two deuterons in an otherwise complete basis, `bas.projections={0}`
+retains all nine `deut_pair()` populations but removes the single-quantum
+coherences. Unlike `options.dephasing=1`, it keeps products with opposite
+nonzero local projections.
 
 **Doubled couplings.** `create` adds `inter.coupling.scalar{i,j}` and
 `inter.coupling.scalar{j,i}` independently into the coupling matrix.

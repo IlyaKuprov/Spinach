@@ -256,20 +256,21 @@ if all(all(rnk==1))
         y=revert(y);
     end
 
+    % Compare both norms on the same binary scale before restoring magnitudes
+    [residual,x_norm,power]=sum_error(X,x.coeff,y.cores,nrm);
+    target=tol*x_norm;
+    if residual>target
+        warning('spinach:amensum:accuracy',...
+                'Frobenius error %.3e exceeds the target %.3e.',...
+                pow2(residual,power),pow2(target,power));
+    end
+
     % Distribute the norm over the cores
     nrm=exp(sum(log(nrm))/d);
     for k=1:d
         y.cores{k,1}=nrm*y.cores{k,1};
     end
-    y.tolerance=(nrm^d)*tol;
-
-    % Check the whole residual by TT orthogonalisation in the original mode order
-    [residual,x_norm]=sum_error(X,x.coeff,y.cores,nrm);
-    target=tol*x_norm;
-    if residual>target
-        warning('spinach:amensum:accuracy',...
-                'Frobenius error %.3e exceeds the target %.3e.',residual,target);
-    end
+    y.tolerance=exp(d*log(nrm)+log(tol));
 
 else
 
@@ -281,34 +282,37 @@ end
 end
 
 % Contract the CP sum and the solution in a common orthogonal basis
-function [residual,x_norm]=sum_error(X,coeff,cores,scale)
+function [residual,x_norm,power]=sum_error(X,coeff,cores,scales)
 
 % Separate powers of two to prevent overflow or underflow across modes
 d=numel(X);
 N=numel(coeff);
-[weights,powers]=log2(abs(coeff));
+[weights,powers]=log2([abs(coeff) 1]);
 for k=1:d
 
     % Keep each CP column near unit norm and carry its exponent separately
     X{k}=reshape(X{k},[],N);
     lengths=vecnorm(X{k},2,1);
+    weights(lengths==0)=0;
     lengths(lengths==0)=1;
     X{k}=X{k}./lengths;
 
     % Accumulate the column norms with a bounded mantissa
-    [fraction,exponent]=log2(lengths);
+    [fraction,exponent]=log2([lengths scales(k)]);
     [weights,shift]=log2(weights.*fraction);
     powers=powers+exponent+shift;
 
 end
 
-% Start both trains at the left boundary
-coeff=sign(coeff).*pow2(weights,powers);
-common=max([abs(coeff) scale^d]);
-if common>0, coeff=coeff/common; end
+% Give all terms and the normalised train one common binary exponent
+power=max(powers(weights~=0));
+if isempty(power), power=0; end
+weights=pow2(weights,powers-power);
+coeff=sign(coeff).*weights(1:N);
+
+% Start both interfaces at the left boundary
 cp=ones(1,N);
 tt=1;
-outside=0;
 for k=1:d
 
     % Append the next physical mode to both interfaces
@@ -319,52 +323,24 @@ for k=1:d
     cp=reshape(cp,[m*p N]);
     tt=tt*reshape(cores{k},[size(tt,2) p*r]);
     tt=reshape(tt,[m*p r]);
-    if scale>0, tt=tt/scale; end
 
-    % Close the sum in the common basis before taking the difference
-    if k==d
+    % Remove the common isometry without forming a Gram matrix
+    if k<d
 
-        % Combine the projected and orthogonal contributions in quadrature
-        exact=cp*coeff.';
-        if common>0, tt=tt*(scale^d/common); end
-        residual=common*hypot(outside,norm(exact-tt,2));
-        x_norm=common*hypot(outside,norm(exact,2));
-        return
-
-    end
-
-    % Keep the TT subspace first so only CP terms remain in the complement
-    [~,R]=qr([tt cp],'econ');
-    R=R(any(R,2),:);
-    width=min(size(R,1),r+max(d*p,ceil(sqrt(N))));
-    tt=R(1:width,1:r);
-    cp=R(1:width,r+1:end);
-
-    % Contract the orthogonal complement once in blocks of suffix inner products
-    tail=R(width+1:end,r+1:end);
-    if any(tail,'all')
-
-        % Accumulate the squared norm without forming the full Gram matrix
-        tail=tail.*coeff;
-        energy=0;
-        for n=1:width:N
-
-            % Each remaining CP mode contributes one Hadamard factor
-            cols=n:min(n+width-1,N);
-            gram=tail(:,cols)'*tail;
-            for j=k+1:d
-                gram=gram.*(X{j}(:,cols)'*X{j});
-            end
-            energy=energy+real(sum(gram,'all'));
-
-        end
-
-        % Orthogonal rows contribute equally to the input and residual norms
-        outside=hypot(outside,sqrt(abs(energy)));
+        % Keep only occupied rows of the economy factor
+        R=qr([tt cp],'econ');
+        R=R(any(R,2),:);
+        tt=R(:,1:r);
+        cp=R(:,r+1:end);
 
     end
 
 end
+
+% Subtract the vectors before taking either norm
+exact=cp*coeff.';
+residual=norm(exact-tt*weights(end),2);
+x_norm=norm(exact,2);
 
 end
 

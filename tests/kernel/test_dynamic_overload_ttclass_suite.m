@@ -187,6 +187,31 @@ for n=0:1
 
 end
 
+% The input norm can overflow even when the target and residual are finite
+sum_opts.enrichment_rank=0;
+large=ttclass(1.1e308*ones(1,3),[columns;columns],zeros(1,3));
+lastwarn('','');
+summed=amensum(large,1e-8,sum_opts);
+[~,warn_id]=lastwarn;
+result=test_true(result,'AMEn scaled comparison',...
+                 all(isfinite(full(summed)))&&strcmp(warn_id,'spinach:amensum:accuracy'),...
+                 'overflow in the absolute norm must not conceal a rank-limited result');
+
+% Two opposite terms leave a small but resolved component outside the trial space
+left=num2cell(eye(4),1);
+right=num2cell(eye(6),1);
+terms=[repmat(left,1,6);repelem(right,4);repmat({[1;0]},1,24)];
+terms{3,24}=[0;1];
+terms(:,25)=terms(:,24);
+buffer=ttclass([1 zeros(1,22) 1 -1+1e-10],terms,zeros(1,25));
+sum_opts.max_swp=10;
+lastwarn('','');
+summed=amensum(buffer,1e-12,sum_opts);
+[~,warn_id]=lastwarn;
+result=test_true(result,'AMEn cancelling terms',...
+                 (norm(full(buffer)-full(summed),2)>1e-12)&&strcmp(warn_id,'spinach:amensum:accuracy'),...
+                 'form the residual before squaring small differences');
+
 % Check the isolated SPMD-save wrapper
 save_file=[tempname '.mat'];
 save_anyway(save_file,t_ref);

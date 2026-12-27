@@ -10,6 +10,8 @@ A phase-sensitive homonuclear NOESY experiment. The source cites [the early NOES
 
 By default, a homospoil step retains only longitudinal states, including multispin order, before mixing, and the mixing evolution uses relaxation and kinetics, `iR+iK`. Setting `parameters.oldschool` to `true` disables homospoil and instead evolves the mixing period under the full `H+iR+iK` generator. The source describes this implementation as laid out for low memory use in extreme protein and nucleic-acid simulations rather than CPU speed; both `sphten-liouv` and `zeeman-liouv` are supported, but non-empty analytical decoupling requires `sphten-liouv`.
 
+Analytical decoupling projects the initial state and all three generators onto the subspace with identity on the specified spins. This prevents transfer through those spins during mixing and both evolution periods while retaining diagonal relaxation of the observed spins.
+
 ## Inputs
 
 - `parameters.sweep`: two positive sweep widths in Hz; `parameters.npoints`: two positive integer point counts, both ordered by dimension.

@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Regression test for the supported boundaries of keyhole optimal control in Spinach. It verifies that spin-state projectors acting between noncommuting spin-half pulse slices are handled correctly: density-vector and wavefunction bases must reject Newton/Goodwin keyhole methods at both setup and direct-engine entry while retaining first derivatives, and empty schedules and Hilbert-space keyhole Hessians must remain supported.
+Regression test for the supported boundaries of keyhole optimal control in Spinach. It verifies that spin-state projectors acting between noncommuting spin-half pulse slices are handled correctly: density-vector and wavefunction bases must reject Newton/Goodwin keyhole methods at both setup and direct-engine entry while retaining first derivatives, and empty schedules and Hilbert-space keyhole Hessians must remain supported. A driven decay chain checks the unprojected steady-state gradient against an analytic derivative and a centred difference, and requires both entry points to refuse a projector that removes the target.
 
 ## Behaviour
 

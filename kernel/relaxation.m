@@ -139,7 +139,7 @@ if ismember('redfield',spin_system.rlx.theories)
     % Catch abuse of Redfield theory
     max_rate=max(abs(diag(R)));
     for n=1:numel(spin_system.rlx.tau_c)
-        if (1/max_rate)<spin_system.rlx.tau_c{n}
+        if any((1/max_rate)<spin_system.rlx.tau_c{n},'all')
             report(spin_system,['1/max(diag(R)) = ' num2str(1/max_rate) ...
                                 ', tau_c = ' num2str(spin_system.rlx.tau_c{n})]);
             error('T1,2>>tau_c validity condition violation in Redfield theory');
@@ -209,7 +209,7 @@ if ismember('naka-zwan',spin_system.rlx.theories)
     % Catch abuse of the Born approximation
     max_rate=max(abs(diag(R)));
     for n=1:numel(spin_system.rlx.tau_c)
-        if (1/max_rate)<spin_system.rlx.tau_c{n}
+        if any((1/max_rate)<spin_system.rlx.tau_c{n},'all')
             report(spin_system,['1/max(diag(R)) = ' num2str(1/max_rate) ...
                                 ', tau_c = ' num2str(spin_system.rlx.tau_c{n})]);
             error('T1,2>>tau_c validity condition violation in Nakajima-Zwanzig theory');

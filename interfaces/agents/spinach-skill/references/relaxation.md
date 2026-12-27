@@ -136,8 +136,9 @@ your Hamiltonian supports: dipolar terms need `inter.coordinates`, CSA needs
 quadrupolar tensors. Isotropic shifts and scalar couplings give none.
 
 Validity is checked rather than assumed: if `1/max(abs(diag(R)))` falls
-below any correlation time, the run stops with `T1,2>>tau_c validity
-condition violation in Redfield theory`. That is a physics error, not a
+below even one principal correlation time, the Redfield run stops with `T1,2>>tau_c validity
+condition violation in Redfield theory`. The same check applies to
+Nakajima–Zwanzig theory. That is a physics error, not a
 numerical one; move to `lindblad`, to `gridfree` with the stochastic
 Liouville equation, or to measured rates under `t1_t2`. Evaluation is
 parallel by default; `'asyredf'` in `sys.disable` forces the serial path.

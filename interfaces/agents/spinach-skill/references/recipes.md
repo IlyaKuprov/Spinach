@@ -163,7 +163,9 @@ Start from the `_simple` file, confirm peak positions, then swap in
 `protein()`. Three-dimensional experiments return four quadrature components
 (`fid.pos_pos`, `pos_neg`, `neg_pos`, `neg_neg`), transformed along F3, then
 F2, then F1, and plotted with `plot_3d`. RNA is the same pattern with
-`nuclacid()`, see `nmr_nucleic/rna_hsqc_theo.m`.
+`nuclacid()`, see `nmr_nucleic/rna_hsqc_theo.m`. Set `parameters.J` to the
+target one-bond coupling in Hz, not half of it: at 90 Hz the HSQC echoes
+suppress transfer for an isolated 180 Hz C–H pair.
 
 For the measured data in `hnco_ubiquitin_expt.m`, each indirect axis
 interleaves quadrature partners. Reshape each such axis into component

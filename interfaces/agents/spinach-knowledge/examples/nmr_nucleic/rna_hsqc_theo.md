@@ -11,7 +11,7 @@ The field is 17.62 T. The basis is `sphten-liouv`, approximation `IK-1`, scalar-
 
 ## Sequence parameters and processing
 
-The wrapper supplies `J=90`, sweeps `[2500 2000]`, offsets `[22000 6000]`, acquired points `[128 256]`, and zero-fill sizes `[1024 1024]`. It labels the spins `{'13C','1H'}`, sets F1 proton decoupling and F2 carbon decoupling, and labels the axes ppm. The numeric J, sweep, offset, cutoff, and damping-rate values are reproduced as set by the source; this wrapper does not attach units to them.
+The 180 Hz working coupling matches the C2–H2 coupling and is close to the 185 Hz C6–H6 coupling. It sets the HSQC echo delays without changing the imported scalar couplings. The wrapper supplies sweeps `[2500 2000]`, offsets `[22000 6000]`, acquired points `[128 256]`, and zero-fill sizes `[1024 1024]`. It labels the spins `{'13C','1H'}`, sets F1 proton decoupling and F2 carbon decoupling, and labels the axes ppm. The numeric sweep, offset, cutoff, and damping-rate values are reproduced as set by the source; this wrapper does not attach units to them.
 
 The simulated signal comes from `liquid(spin_system,@hsqc,parameters,'nmr')`. The returned positive and negative components are cosine-apodised, Fourier transformed along the F2 dimension, combined as `f1_pos+conj(f1_neg)` (the States combination in the source comment), then Fourier transformed along F1. The plotted quantity is the real part of the resulting spectrum.
 

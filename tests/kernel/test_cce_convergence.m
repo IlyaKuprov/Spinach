@@ -52,6 +52,34 @@ result=test_true(result,'unchanged physics',isequal(converged_details.parameters
                  converged_details.input_parameters.cce.order==1,...
                  'The reported baseline is not silently replaced by another physical calculation.');
 
+% Compare a saturated powder ladder with the direct weighted signal
+powder=rmfield(p,'orientation');
+powder.grid=struct('alphas',[0 0],'betas',[0 pi/2],...
+                   'gammas',[0 0],'weights',[1;2]/3);
+powder.cce.order=2;
+powder.cce.approximation='generalized';
+powder.cce=rmfield(powder.cce,'convergence');
+direct=clexpn(spin_system,@free_evolution,powder,'labframe');
+order_grid=struct('field','cce.order','values',{{2,3}});
+powder.cce.convergence=struct('ladders',order_grid,'atol',1e-6,'rtol',0,'max_work',2);
+[signal,details]=cce_converge(spin_system,powder,@free_evolution,'labframe');
+result=test_true(result,'summed powder order saturation',...
+                 isequal(signal,direct)&&strcmp(details.convergence,'converged')&&...
+                 details.convergence_report.work==2&&...
+                 details.convergence_report.comparisons.difference==0,...
+                 'The common two-spin bath saturates at order two.');
+
+% Reject per-orientation cell output before the baseline calculation
+powder.sum_up=false;
+refused=false;
+try
+    cce_converge(spin_system,powder,@free_evolution,'labframe');
+catch exception
+    refused=strcmp(exception.identifier,'cce_converge:sum_up');
+end
+result=test_true(result,'unsummed powder refusal',refused,...
+                 'Convergence requires a numeric observable.');
+
 % Do not certify an inaccurate baseline when later ladder steps agree
 inter.coupling.matrix{2,3}=diag([9 9 0]);
 coupled=create(sys,inter);

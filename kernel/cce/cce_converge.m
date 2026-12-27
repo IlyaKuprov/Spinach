@@ -9,6 +9,9 @@
 %
 %   parameters                          - baseline CCE settings for clexpn
 %
+%   parameters.sum_up                   - must be true for grid calculations
+%                                         (default); node cells are unsupported
+%
 %   parameters.cce.convergence.ladders  - independent refinements, each with a
 %                                         field ('cce.order', 'cce.bath_spins',
 %                                         'bath_samples', or 'times') and a
@@ -68,7 +71,7 @@ baseline.cce=rmfield(baseline.cce,'convergence');
 work=1;
 
 % Audit the baseline and count the requested comparisons
-audit=cce_diagnostics(spin_system,diagnostics.raw,diagnostics.reduction,diagnostics.parameters);
+audit=audit_result(spin_system,diagnostics);
 capacity=sum(arrayfun(@(x) numel(x.values)-1,control.ladders));
 if isfield(control,'checks')
     capacity=capacity+numel(control.checks);
@@ -101,13 +104,13 @@ for k=1:numel(control.ladders)
         pieces=strsplit(ladder.field,'.');
         trial=setfield(trial,pieces{:},ladder.values{j});
         if strcmp(ladder.field,'cce.order')
-            trial.cce.order=min(trial.cce.order,numel(diagnostics.bath_ids));
+            trial.cce.order=min(trial.cce.order,numel(diagnostics.parameters.cce.bath_spins));
         end
 
         % Evaluate and audit the refined observable
         [current,details]=clexpn(spin_system,pulse_sequence,trial,assumptions);
         work=work+1;
-        current_audit=cce_diagnostics(spin_system,details.raw,details.reduction,details.parameters);
+        current_audit=audit_result(spin_system,details);
 
         % Record the comparison with the baseline
         entry=compare(answer,diagnostics,current,details,audit,current_audit,control,ladder.field,j);
@@ -155,7 +158,7 @@ if isfield(control,'checks')&&~limited
         % Evaluate and audit the held-out choice
         [current,details]=clexpn(spin_system,pulse_sequence,trial,assumptions);
         work=work+1;
-        current_audit=cce_diagnostics(spin_system,details.raw,details.reduction,details.parameters);
+        current_audit=audit_result(spin_system,details);
 
         % Record the independent comparison
         entry=compare(answer,diagnostics,current,details,audit,current_audit,control,'independent_check',k);
@@ -180,6 +183,22 @@ diagnostics.convergence_report=struct('comparisons',report(1:recorded),'work',wo
                                       'max_work',control.max_work,'complete_coverage',audit.complete_coverage,...
                                       'atol',control.atol,'rtol',control.rtol,...
                                       'scope','independent finite ladders around the unchanged baseline');
+
+end
+
+% Audit propagation records against the reduction actually returned
+function audit=audit_result(spin_system,details)
+
+% Gather the records of all positive-weight orientations
+if isfield(details,'orientations')
+    records=cellfun(@(node)node.raw,details.orientations,'UniformOutput',false);
+    raw=[records{:}];
+else
+    raw=details.raw;
+end
+
+% Apply coverage, numerical, and physicality checks to the observable
+audit=cce_diagnostics(spin_system,raw,details.reduction,details.parameters);
 
 end
 
@@ -303,6 +322,21 @@ end
 if isfield(control,'checks')&&(~iscell(control.checks)||...
    ~all(cellfun(@(x) isstruct(x)&&isscalar(x),control.checks)))
     error('cce_converge:input','Independent checks must be a cell of parameter override structures.');
+end
+unsummed=isfield(parameters,'sum_up')&&isequal(parameters.sum_up,0);
+if isfield(parameters,'grid')&&unsummed
+    error('cce_converge:sum_up','Convergence requires a summed grid.');
+end
+if isfield(control,'checks')
+    for k=1:numel(control.checks)
+        check=control.checks{k};
+        if isfield(parameters,'grid')||isfield(check,'grid')
+            if (isfield(check,'sum_up')&&isequal(check.sum_up,0))||...
+               (~isfield(check,'sum_up')&&unsummed)
+                error('cce_converge:sum_up','Independent checks require a summed grid.');
+            end
+        end
+    end
 end
 if any(strcmp({control.ladders.field},'bath_samples'))
     held_out=false;

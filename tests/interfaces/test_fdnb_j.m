@@ -48,5 +48,29 @@ J=cell2mat(inter.coupling.scalar);
 result=test_close(result,'rebuilt couplings',J(4,1:3)+J(1:3,4)',from_k,0,3e-3,...
                   'the importer allows 0.3 percent scatter between isotope tables');
 
+% Keep the weakest fluorine-proton pair above a 3 Hz cutoff
+options.min_j=3;
+[~,inter]=g2spinach(rmfield(props,'j_couplings'),{'H','F'},[32.0 270.0],options);
+result=test_true(result,'K-derived cutoff',isequal(cell2mat(inter.coupling.scalar(4,1:3)),J(4,1:3)),...
+                 'the threshold applies to the full pair coupling');
+
+% Check both directions at and below the printed J cutoff
+props=rmfield(props,'k_couplings');
+props.j_couplings(10,7:8)=[-3 2.99];
+props.j_couplings(7:8,10)=[-3; 2.99];
+[~,inter]=g2spinach(props,{'H','F'},[32.0 270.0],options);
+J=cell2mat(inter.coupling.scalar);
+result=test_true(result,'printed J cutoff',isequal(J(4,1:2),[-1.5 0],J(1:2,4)'),...
+                 'retain equality with its sign and reject smaller magnitudes');
+
+% Test unequal contributions at, below, and above the pair threshold
+props.j_couplings(10,7:9)=[-5 8 1];
+props.j_couplings(7:9,10)=[-1; -4; 7];
+[~,inter]=g2spinach(props,{'H','F'},[32.0 270.0],options);
+J=cell2mat(inter.coupling.scalar);
+result=test_true(result,'asymmetric pair cutoff',...
+                 isequal(J(4,1:3),[-2.5 0 0.5])&&isequal(J(1:3,4),[-0.5; 0; 3.5]),...
+                 'keep or erase both entries according to the magnitude of their sum');
+
 end
 

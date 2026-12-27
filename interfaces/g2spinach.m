@@ -55,9 +55,9 @@
 %                 This setting is ignored when electrons are
 %                 present in the system.
 %
-%     options.min_j    -  scalar coupling threshold in Hz. J-coup-
-%                         lings smaller than this value will be 
-%                         ignored in the NMR mode.
+%     options.min_j    -  NMR cutoff in Hz. Drop both off-diagonal
+%                         entries if the absolute value of their
+%                         sum is below this threshold.
 %
 %     options.min_hfc  -  threshold in Hz on each stored half of
 %                         the full EPR hyperfine tensor A in Hz.
@@ -283,20 +283,21 @@ switch ismember('E',elements)
 
             end
             
-            % Drop insignificant J-couplings
-            if (nargin==4)&&isfield(options,'min_j')
-                inter.coupling.scalar=inter.coupling.scalar.*(abs(inter.coupling.scalar)>options.min_j);
-            end
-            
-            % Convert into a cell array
-            inter.coupling.scalar=num2cell(inter.coupling.scalar);
-            
         elseif isfield(props,'j_couplings')
 
-            % Absorb J-couplings and drop insignificant ones
+            % Absorb printed J-couplings
             inter.coupling.scalar=props.j_couplings(index,index)/2;
+
+        end
+
+        % Process scalar couplings from either source
+        if isfield(props,'k_couplings')||isfield(props,'j_couplings')
+
+            % Drop both off-diagonal entries of each weak pair
             if (nargin==4)&&isfield(options,'min_j')
-                inter.coupling.scalar=inter.coupling.scalar.*(abs(inter.coupling.scalar)>options.min_j);
+                weak=abs(inter.coupling.scalar+inter.coupling.scalar.')<options.min_j;
+                weak(1:nspins+1:end)=false;
+                inter.coupling.scalar(weak)=0;
             end
 
             % Convert into a cell array

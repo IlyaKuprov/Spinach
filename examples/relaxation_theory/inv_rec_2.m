@@ -56,9 +56,9 @@ parameters.rho_eq=equilibrium(spin_system);
 % Detection state
 parameters.coil=coil_state(spin_system,'L+','1H');
 
-% Rotating frame Liouvillian
-L=hamiltonian(assume(spin_system,'nmr'))+...
-  1i*relaxation(spin_system);
+% Use the same proton carrier for evolution and plotting
+H=frqoffset(spin_system,hamiltonian(assume(spin_system,'nmr')),parameters);
+L=H+1i*relaxation(spin_system);
 
 % Pulse operator
 Ly=operator(spin_system,'Ly','1H');

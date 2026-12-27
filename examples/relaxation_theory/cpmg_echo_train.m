@@ -1,4 +1,5 @@
-% CPMG echo train in a powder.
+% Carr-Purcell echo train in a powder. Excitation and refocusing
+% are both about x. The plot shows the x magnetisation.
 %
 % Calculation time: seconds
 %

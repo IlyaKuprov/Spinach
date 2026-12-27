@@ -953,6 +953,11 @@ parameters.nstates=<levels to track>;
 fieldscan_enlev(spin_system,parameters);
 ```
 
+For Gd-DOTA hole burning, `esr_sol_pulsed/holeburn_gd_dota_powder.m`
+uses `zfs_sampling(30,5,0)` for both spectra. The cutoff applies to each
+ZFS weight, not their cumulative sum. Before pruning, check the discarded
+mass and compare both spectra against the unpruned grid.
+
 Higher-rank crystal fields go in through `inter.giant.coeff`, a per-spin cell
 of rank-indexed vectors of length `2k+1` in hertz, with `inter.giant.euler`
 giving a rotation per rank. Stevens parameters from a ligand-field calculation

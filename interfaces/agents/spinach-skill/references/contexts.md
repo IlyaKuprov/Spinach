@@ -439,10 +439,10 @@ XYZ gradient endpoints (T/m) and interval durations (s) to `diff_btensor`.
 Check the residual dephasing at the echo before interpreting the tensor.
 
 **Spatially encoded and diffusion** (`experiments/spen/`, also
-`(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,
+`(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy` (each selection lobe lasts
+`Tp` seconds; `Tp=0` omits both intervals, whereas `Gp=0` removes only the
+gradient), `spendosy`,
 `spendosycosy`, `ufmq`, `dosy_oneshot`, `idosyzs`, `st_ideal`.
-In `spencosy`, `Tp` is the duration in seconds of **each** selection lobe.
-Set `Tp=0` to omit both intervals; `Gp=0` removes only the gradient.
 
 **Other** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`),
 `experiments/singlets/` (`m2s`, `s2m`, both

@@ -18,6 +18,8 @@ struct LinePlan
     double gam;
     double gam2;
     double centre;
+    double shift;
+    double variance;
     double edge0;
     double edge1;
     double offs0;
@@ -160,6 +162,8 @@ void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxArray *prhs[])
     plan.gam=gam;
     plan.gam2=gam*gam;
     plan.centre=offs[0];
+    plan.shift=0.0;
+    plan.variance=0.0;
     plan.edge0=0.0;
     plan.edge1=0.0;
     plan.offs0=offs[0];
@@ -197,6 +201,17 @@ void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxArray *prhs[])
         {
             plan.mode=0;
             plan.centre=(offs[0]+offs[1]+offs[2])/3.0;
+        }
+        else if (offs[2]-offs[0]<=std::sqrt(std::sqrt(std::numeric_limits<double>::epsilon()))*gam)
+        {
+            // Expand about the centroid before inverse squared gaps amplify roundoff
+            plan.mode=0;
+            plan.centre=offs[1];
+            const double a=(offs[0]-offs[1])/gam;
+            const double b=(offs[2]-offs[1])/gam;
+            const double shift=(a+b)/3.0;
+            plan.shift=shift;
+            plan.variance=((a-shift)*(a-shift)+shift*shift+(b-shift)*(b-shift))/12.0;
         }
         else if (offs[1]-offs[0]<=sim_tol)
         {
@@ -347,7 +362,12 @@ static inline double real_value(const mxArray *array,mwIndex idx)
 static inline double line_value0(double x,const LinePlan& plan)
 {
     const double arg=(x-plan.centre)/plan.gam;
-    return plan.scale_lor/(1.0+arg*arg);
+    if (plan.variance==0.0)
+        return plan.scale_lor/(1.0+arg*arg);
+
+    const double delta=arg-plan.shift;
+    const double profile=1.0/(1.0+delta*delta);
+    return plan.scale_lor*profile*(1.0+plan.variance*profile*(3.0-4.0*profile));
 }
 
 static inline double line_value1(double x,const LinePlan& plan)

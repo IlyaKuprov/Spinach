@@ -55,6 +55,15 @@ elseif numel(offs)==2
     % Convolve a Lorentzian with a boxcar between the two vertices
     y=(ampl/(pi*(offs(2)-offs(1))))*(atan2(offs(2)-x,gam)-atan2(offs(1)-x,gam));
 
+elseif (offs(3)-offs(1)<=eps^(1/4)*gam)
+
+    % Expand about the centroid before inverse squared gaps amplify roundoff
+    gaps=(offs-offs(2))/gam;
+    centre=mean(gaps);
+    variance=sum((gaps-centre).^2)/12;
+    profile=1./(1+((x-offs(2))/gam-centre).^2);
+    y=(ampl/(pi*gam))*profile.*(1+variance*profile.*(3-4*profile));
+
 elseif (offs(2)-offs(1)<=sim_tol)
     
     % Merge coincident vertices 1 and 2

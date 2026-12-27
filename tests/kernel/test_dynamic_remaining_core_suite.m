@@ -174,6 +174,11 @@ for c=[0 2^27]
                       'translating a boxcar, triangle, or point line must preserve its centre height');
 end
 
+% Check the narrow triangle at its centre and in the tail
+line_obs=lorentzcon(1+[-1e-8 0 1e-8],1,2,[1 3]);
+result=test_close(result,'lorentzcon narrow triangle',line_obs,[1 1/5]/pi,1e-14,0,...
+                  'a triangle much narrower than the half-width must approach a Lorentzian');
+
 % Check the normalised Lorentzian branch analytically
 x_axis=[-1 0 1];
 line_obs=lorentzcon(0,2*pi,2,x_axis);

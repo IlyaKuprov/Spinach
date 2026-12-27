@@ -1,5 +1,5 @@
 % Test: kernel/fse_offset | Static offset refocusing in fast spin echoes
-% Compare complex echo centres for a stationary proton phantom at
+% Compare complex echo-centre ratios for a stationary proton phantom at
 % resonance and at 125 Hz offset. Syntax:
 %
 %                 result=test_fse_offset()
@@ -50,13 +50,13 @@ for n=1:2
     parameters.coil_st={1i*coil};
     y=imaging(spin_system,@fse,parameters);
 
-    % Undo the reconstruction and omit the sinebell zeros
-    fid=fftshift(ifft2(ifftshift(-x+1i*y,2)));
-    centres(:,n)=fid(2:4,3);
+    % Sum over readout pixels to select the echo centre in each row
+    profile=fftshift(ifft(sum(x-1i*y,2)));
+    centres(:,n)=profile(2:4);
 
 end
 
-% Compare with resonance to within accumulated propagation error
+% Cancel the common window, echo polarity, and image shift row by row
 ratio=centres(:,2)./centres(:,1);
 result=test_close(result,'Echo centres',ratio,ones(3,1),1e-9,0,...
                   'Static offset phase cancels between equal half-echo intervals.');

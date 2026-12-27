@@ -1,8 +1,8 @@
-% Test: interfaces/gslice | Gaussian scan atomic numbers
+% Test: interfaces/gslice_atoms | Gaussian scan atomic numbers
 % Checks that an unsupported atom in a later orientation cannot
 % overwrite any Gaussian input or batch file. Syntax:
 %
-%                     result=test_gslice()
+%                     result=test_gslice_atoms()
 %
 % Outputs:
 %
@@ -10,13 +10,13 @@
 %
 % talos@spindynamics.org
 
-function result=test_gslice()
+function result=test_gslice_atoms()
 
 % Check consistency
 grumble();
 
 % Isolate the interactive exporter and supply its file selections
-result=new_test_result('interfaces/gslice','Gaussian scan atomic numbers',...
+result=new_test_result('interfaces/gslice_atoms','Gaussian scan atomic numbers',...
                        'all selected atomic numbers must be valid before export.');
 folder=tempname(); mkdir(folder);
 home_dir=pwd();

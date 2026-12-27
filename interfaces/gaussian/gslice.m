@@ -2,8 +2,9 @@
 % file selected interactively. For each -- Stationary point found.
 % marker, uses the nearest preceding Standard orientation: block
 % without checking whether the stationary point is a minimum.
-% Selected atomic numbers must be integers from 1 to 111 (H to Rg).
 % Edit the hard-coded Windows paths as appropriate.
+%
+% Selected atomic numbers must be integers from 1 to 111 (H to Rg).
 %
 % Syntax:
 %
@@ -68,25 +69,24 @@ disp(['slice: ' num2str(length(std_geom_start)) ' standard orientation footers l
 % Read the standard orientations
 coord_blocks=cell(length(std_geom_start),1);
 for n=1:length(std_geom_start)
-
-    % Read the coordinate rows
     coord_blocks{n}=zeros(std_geom_end(n)-std_geom_start(n),6);
     for k=std_geom_start(n):std_geom_end(n)
         coord_blocks{n}(k-std_geom_start(n)+1,:)=cell2mat(textscan(g03_output{k},'%n %n %n %n %n %n'));
     end
-
-    % Check all symbol indices before opening any output files
-    z=coord_blocks{n}(:,2);
-    row=find((z<1)|(z>numel(periodic_table))|(z~=fix(z)),1);
-    if ~isempty(row)
-        error('geometry %d, row %d: unsupported atomic number %.17g.',n,row,z(row));
-    end
-
 end
 
 % Get the header
 [g03_header,g03_header_path]=uigetfile('*.*','Gaussian header');
 header=textread([g03_header_path g03_header],'%s','delimiter','\n'); %#ok<DTXTRD>
+
+% Check all symbol indices before opening any output files
+for n=1:numel(coord_blocks)
+    z=coord_blocks{n}(:,2);
+    row=find((z<1)|(z>numel(periodic_table))|(z~=fix(z)),1);
+    if ~isempty(row)
+        error('geometry %d, row %d: unsupported atomic number %.17g.',n,row,z(row));
+    end
+end
 
 % Write the inputs
 runscript=fopen('compute.bat','w');

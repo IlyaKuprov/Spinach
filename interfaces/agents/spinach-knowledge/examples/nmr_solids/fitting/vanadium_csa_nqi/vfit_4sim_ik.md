@@ -18,7 +18,9 @@ The optimiser starts from [-669.0, 564.0, 0.255, 82.0, 180.0, 19.0, 3.72, 0.62],
 
 ## Four MAS calculations and observable
 
-The same model is simulated at MAS rates of 41000, 38500, 36000, and 34000 Hz for spectra 35, 33, 31, and 29, respectively. All four use the rep_2ang_200pts_oct powder grid, maximum rank 30, 4096 points and zero-fill 4096, with the plotted chemical-shift axis in ppm. Each FID is Gaussian-apodised with the code value 13000.0, Fourier-transformed and normalised to its maximum absolute value. The source plots input and simulated real spectra in four panels and minimises the sum of the four squared real-spectrum residual norms using fminsearch.
+The fitted shielding and quadrupolar tensors need not share reflection symmetries. Rotor phase averaging cannot replace the missing rotor axes of an octant grid. Check spectral convergence with a denser full-sphere grid before interpreting the fitted tensors.
+
+The same model is simulated at MAS rates of 41000, 38500, 36000, and 34000 Hz for spectra 35, 33, 31, and 29, respectively. All four use the full-sphere `rep_2ang_200pts_sph` powder grid, maximum rank 30, 4096 points and zero-fill 4096, with the plotted chemical-shift axis in ppm. Each FID is Gaussian-apodised with the code value 13000.0, Fourier-transformed and normalised to its maximum absolute value. The source plots input and simulated real spectra in four panels and minimises the sum of the four squared real-spectrum residual norms using fminsearch.
 
 This is a four-spectrum fitting wrapper around singlerot and acquire, not a CP or HMQC sequence; it specifies no RF/contact-transfer condition. It describes input spectra and a model objective, but contains no saved best-fit result. No DOI is given in the source.
 

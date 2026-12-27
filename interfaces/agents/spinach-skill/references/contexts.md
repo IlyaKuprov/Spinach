@@ -71,6 +71,12 @@ context can compute. The accepted strings differ by context:
 | `.serial` | true disables automatic parallelisation | `powder`, `singlerot`, `doublerot`, `floquet` |
 | `.sum_up` | 1 (default) returns the powder average, 0 returns a cell array of per-orientation answers | `powder`, `singlerot`, `doublerot`, `floquet` |
 
+Use an octant grid only when the omitted reflections leave the complete
+observable invariant. In MAS fits such as `vfit_4sim_ik`, varying the relative
+tensor orientation can break those symmetries. Average rotor axes over the
+full sphere and check the spectra against a finer grid before interpreting
+the fit. Rotor phase averaging alone does not supply missing axes.
+
 In `powder`, `parameters.rho0` may be a function handle of the three ZYZ
 active Euler angles. In `singlerot`, two-angle grids belong in Liouville
 space and three-angle grids in Hilbert space; `singlerot` supports

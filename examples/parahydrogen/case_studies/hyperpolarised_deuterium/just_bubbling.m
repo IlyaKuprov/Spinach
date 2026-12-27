@@ -26,11 +26,11 @@ inter.coupling.scalar=cell(4,4);
 inter.coupling.scalar{1,2}=12.0;
 inter.coupling.scalar{3,4}=0.24;
 
-% NQI tensors from a DFT calculation
-inter.coupling.matrix{3,3}=1e3*[ 108.2    0.1   28.1
+% Gaussian Chi (kHz) in the abc frame: Q=Chi/2 in Hz for spin 1
+inter.coupling.matrix{3,3}=500*[ 108.2    0.1   28.1
                                    0.1  -55.6    4.5
                                   28.1    4.5  -52.6];  
-inter.coupling.matrix{4,4}=1e3*[ -55.2    8.1  -14.5
+inter.coupling.matrix{4,4}=500*[ -55.2    8.1  -14.5
                                    8.1   -6.3  -73.9
                                  -14.5  -73.9   61.5];
 

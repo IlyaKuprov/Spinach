@@ -26,11 +26,11 @@ inter.coupling.scalar=cell(4,4);
 inter.coupling.scalar{1,2}=12.0;
 inter.coupling.scalar{3,4}=0.24;
 
-% DFT NQI tensors rotated from Gaussian abc axes to standard orientation
-inter.coupling.matrix{3,3}=1e3*[ 106.7   -6.2   31.9
+% Gaussian Chi (kHz) rotated to standard orientation: Q=Chi/2 in Hz for spin 1
+inter.coupling.matrix{3,3}=500*[ 106.7   -6.2   31.9
                                   -6.2  -55.5    3.3
                                   31.9    3.3  -51.2];
-inter.coupling.matrix{4,4}=1e3*[ -53.7   11.8  -19.7
+inter.coupling.matrix{4,4}=500*[ -53.7   11.8  -19.7
                                   11.8   -5.3  -73.8
                                  -19.7  -73.8   59.0];
 

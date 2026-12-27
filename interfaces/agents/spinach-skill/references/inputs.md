@@ -183,6 +183,8 @@ inter.coupling.matrix{1,1}=eeqq2nqi(1.18e6,0.53,1,[0 0 0]);   % C_q, eta, I, eul
 inter.coupling.matrix{2,2}=zfs2mat(D,E,alp,bet,gam);          % D, E in Hz
 ```
 
+For a Gaussian χ tensor in MHz, supply `1e6*chi/(2*I*(2*I-1))` in Hz for nuclear spin `I>=1`. For deuterium this gives half the χ tensor after unit conversion. Do not halve the output of `eeqq2nqi` again.
+
 `inter.ignore` is a cell array of two-element index vectors; each listed pair
 has its coupling tensor deleted after all other processing.
 

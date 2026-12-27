@@ -200,6 +200,11 @@ end
 if keep||~parameters.sum_up
     values=cell(count,1);
 end
+
+% A strict streamed result must meet the tolerance after cancellation
+strict=~keep&&parameters.sum_up&&(count>1)&&strcmp(parameters.cce.zero_policy,'error');
+bound=0;
+exact=true;
 for n=1:count
 
     % Evaluate this orientation within the remaining memory budget
@@ -225,6 +230,12 @@ for n=1:count
         else
             answer=answer+grid.weights(n)*node.reduction.value;
         end
+
+        % Sum absolute uncertainties even when the signals cancel
+        if strict
+            bound=bound+grid.weights(n)*node.reduction.abs_error_bound;
+            exact=exact&&isfield(node.reduction,'complete_record')&&~isempty(node.reduction.complete_record);
+        end
         clear node
         continue;
 
@@ -245,6 +256,8 @@ end
 if ~keep
     if ~parameters.sum_up
         answer=values;
+    elseif strict&&~exact&&any(bound>spin_system.tols.cce_atol+spin_system.tols.cce_rtol*abs(answer),'all')
+        error('cce_reduce:unresolved','The orientation average contains unresolved output elements.');
     end
     return;
 end

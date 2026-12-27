@@ -154,12 +154,40 @@ result=test_close(result,'ttclass shrink value',full(shrunk),t_ref+u_ref,1e-12,1
 result=test_close(result,'ttclass Frobenius norm',norm(T,'fro'),norm(t_ref,'fro'),1e-12,1e-12,...
                   'ttclass Frobenius norm must match the dense Frobenius norm');
 
-% Exercise direct AMEn summation and isolated SPMD-save wrapper dispatch
+% Exercise direct AMEn summation on an exactly representable sum
 sum_opts=struct('max_swp',10,'init_guess_rank',1,'enrichment_rank',0,'verb',0);
 sum_train=ttclass(2,{1;1},0)+ttclass(3,{1;1},0);
+lastwarn('','');
 summed=amensum(sum_train,1e-12,sum_opts);
+[~,warn_id]=lastwarn;
+if strcmp(warn_id,'spinach:amensum:accuracy')
+    error('FAILED: amensum warned for an exactly representable sum.');
+end
 result=test_close(result,'ttclass direct amensum',full(summed),5,1e-12,1e-12,...
                   'direct amensum() must compress a buffered two-core scalar sum');
+
+% A two-site identity unfolding needs three independent bond vectors
+columns=num2cell(eye(3),1);
+identity_sum=ttclass([1 1 1],[columns;columns],[0 0 0]);
+sum_opts.max_swp=100;
+for n=0:1
+
+    % Limit the bond to rank one or allow just one enrichment step
+    sum_opts.enrichment_rank=n;
+    if n==1, sum_opts.max_swp=1; end
+    lastwarn('','');
+    summed=amensum(identity_sum,1e-8,sum_opts);
+    [~,warn_id]=lastwarn;
+
+    % Compare with the discarded singular values of the identity
+    rel_err=norm(full(summed)-reshape(eye(3),[],1),2)/sqrt(3);
+    if ~strcmp(warn_id,'spinach:amensum:accuracy')||~(rel_err>=sqrt((2-n)/3)-1e-12)
+        error('FAILED: amensum must warn on a rank-limited approximation.');
+    end
+
+end
+
+% Check the isolated SPMD-save wrapper
 save_file=[tempname '.mat'];
 save_anyway(save_file,t_ref);
 saved_data=load(save_file,'variable');

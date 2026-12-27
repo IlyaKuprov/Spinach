@@ -7,7 +7,7 @@
 %
 %    x   - ttclass with buffered rank-one tensors
 %
-%    tol - relative tolerance parameter, e.g. 1e-10
+%    tol - relative Frobenius error target, e.g. 1e-10
 %
 % The opts field is optional:
 %
@@ -21,8 +21,12 @@
 %
 % Outputs:
 %
-%    y   - ttclass with a single tensor train, such
-%          that |x-y|<tol*|x| in Frobenius norm
+%    y   - ttclass with a single tensor train
+%
+% Note: small core updates or the sweep limit can stop AMEn
+% before the target is met. A warning is issued even at zero
+% verbosity if the final Frobenius error exceeds tol*||x||.
+% The tolerance field stores a scaled target, not the error.
 %
 % d.savosyanov@soton.ac.uk
 % sergey.v.dolgov@gmail.com
@@ -248,6 +252,7 @@ if all(all(rnk==1))
 
     % Output in the ttclass format
     if flipped
+        x=revert(x);
         y=revert(y);
     end
 
@@ -257,6 +262,14 @@ if all(all(rnk==1))
         y.cores{k,1}=nrm*y.cores{k,1};
     end
     y.tolerance=(nrm^d)*tol;
+
+    % Check the whole residual by TT orthogonalisation in the original mode order
+    residual=norm(x-y,'fro');
+    target=tol*norm(x,'fro');
+    if residual>target
+        warning('spinach:amensum:accuracy',...
+                'Frobenius error %.3e exceeds the target %.3e.',residual,target);
+    end
 
 else
 

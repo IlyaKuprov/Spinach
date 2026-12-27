@@ -373,4 +373,6 @@ when something breaks, the cause is in the last change.
 A simulation is trustworthy when all four hold and every `WARNING` line in the
 log is accounted for. Anything less is a run, not a result.
 
+In Hilbert-space `eigenfields`, `pp_tol` controls interpolation, not whether a near miss counts as a resonance. At a stationary gap distinguish a single tangent field from two nearby crossings; a vanishing gap slope gives a singular sweep Jacobian.
+
 When a physical Hamiltonian is assembled from rotated tensor terms, remove roundoff skew before passing it to an exact-Hermiticity check such as `rotframe` or `eigenfields`. Do not project individual Fourier harmonics: their adjoints can belong to a different harmonic.

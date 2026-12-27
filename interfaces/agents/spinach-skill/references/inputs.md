@@ -575,7 +575,8 @@ the spherical-tensor generator and supporting `zeeman-liouv` without
 requesting unsupported diagonal retention.
 `[sys,inter]=x2spinach(filename,shielding_refs)` reads SpinXML files.
 
-For Bruker data with a `nuslist`, supply one row per stored FID. Without a
+For Bruker data with a `nuslist`, supply one row per sampled increment. Each
+indirect `FnMODE` of 4, 5, or 6 doubles the FIDs required per row. Without a
 schedule, `b2spinach` prefers the stride matching the declared FID count;
 if both padded and unpadded layouts imply surplus records, it reports ambiguity.
 

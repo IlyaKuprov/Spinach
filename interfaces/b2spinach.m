@@ -87,7 +87,7 @@
 %                         the vclist file exists
 %
 %     bdata.nus_list    - non-uniform sampling schedule, one
-%                         row per sampled fid and one column
+%                         row per sampled increment and one column
 %                         per indirect dimension, present
 %                         when the nuslist file exists
 %
@@ -296,11 +296,22 @@ end
 counts=numel(data_pts)./strides;
 if isfile([inpath filesep 'nuslist'])
 
-    % Each sampled fid has one schedule row
+    % Count scheduled indirect increments
     bdata.nus_list=read_list([inpath filesep 'nuslist']);
-    fid_stride=strides(counts==size(bdata.nus_list,1));
+    scheduled=size(bdata.nus_list,1);
+
+    % States, States-TPPI, and echo-antiecho each double the trace count
+    for n=2:bdata.ndims_data
+        params=bdata.(sprintf('acqu%ds',n));
+        if isfield(params,'FnMODE')&&ismember(params.FnMODE,[4 5 6])
+            scheduled=2*scheduled;
+        end
+    end
+
+    % Require a complete set of traces for every increment
+    fid_stride=strides(counts==scheduled);
     if isempty(fid_stride)
-        error('the number of fids does not match the nuslist row count.');
+        error('the number of fids does not match the nuslist and acquisition modes.');
     end
 
 elseif any(counts==bdata.arraydim)

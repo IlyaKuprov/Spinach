@@ -52,5 +52,14 @@ for n=1:2
 
 end
 
+% Acquire two States components at each scheduled increment
+writelines(["##$TD= 8"; "##$FnMODE= 4"],fullfile(folder,'acqu2s'));
+file_id=fopen(fullfile(folder,'ser'),'w','ieee-le');
+fwrite(file_id,repmat(words(1:128,:),1,2),'int32');
+fclose(file_id);
+data=b2spinach(folder);
+result=test_true(result,'States pairs',isequal(data.fid,[expected expected]),...
+                 'both quadrature components must survive at each increment');
+
 end
 

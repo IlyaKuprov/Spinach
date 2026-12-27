@@ -1,7 +1,7 @@
-% Test: interfaces/fid2pipe | NMRPipe temporary file ownership
+% Test: interfaces/fid2pipe_text | NMRPipe temporary file ownership
 % Checks that a converter failure preserves unrelated files. Syntax:
 %
-%                      result=test_fid2pipe()
+%                      result=test_fid2pipe_text()
 %
 % Outputs:
 %
@@ -9,10 +9,10 @@
 %
 % talos@spindynamics.org
 
-function result=test_fid2pipe()
+function result=test_fid2pipe_text()
 
 % Describe the export contract
-result=new_test_result('interfaces/fid2pipe','NMRPipe temporary file ownership',...
+result=new_test_result('interfaces/fid2pipe_text','NMRPipe temporary file ownership',...
                        'a failed conversion removes only its own text input.');
 
 % Use a non-executable converter in a disposable working directory

@@ -12,11 +12,13 @@ Exports the two phase-sensitive 2-D components in `fid.pos` and `fid.neg` as `<f
 - `parameters`: structure with `sweep`, `npoints`, `offset`, and `spins`. The first entry of these paired acquisition fields is indirect dimension F1 and the second is direct dimension F2. `sweep` must contain two positive finite real values; they are passed unchanged to the NMRPipe F1/F2 sweep-width fields. `offset` must contain two finite real values and is converted from Hz to carrier ppm with `hz2ppm`. `npoints` must contain two positive integers, with entry 1 equal to the number of columns and entry 2 equal to the number of rows in each FID matrix. `spins` must be a two-cell array of isotope names present in `spin_system.comp.isotopes`.
 - `nmrpipe_root`: existing NMRPipe installation root, restricted to the same path-safe character set. It must contain `com/txt2pipe.tcl` and `nmrbin.linux212_64/nmrPipe`.
 
+The converter reads each component from a private temporary directory beside the destination. The directory is removed on return or error; unrelated `_pos.txt` and `_neg.txt` files are not used. Concurrent exports still need distinct roots for their final `.fid` files.
+
 ## File encoding and units
 
 Rows of the input matrices are direct-dimension points and columns are indirect-dimension points. The data are written with the direct index, indirect record index, real part, and imaginary part. For each indirect increment, the indirect quadrature partner is formed with a `-i` multiplier for `pos` and `+i` for `neg`. NMRPipe metadata declares complex acquisition in both dimensions: direct `xN=2*npoints(2)`, `xT=npoints(2)`; indirect `yN=2*npoints(1)`, `yT=npoints(1)`, with `yMODE=Complex` and `aq2D=States`. The labels use `spins{2}` for F2 and `spins{1}` for F1. Observation frequencies are calculated from isotope gyromagnetic ratios and `inter.magnet` in MHz; carrier offsets are converted to ppm. The sweep-width values are passed through without conversion.
 
-The implementation uses a uniquely named temporary text file in the output directory for each component and removes it even if conversion fails. Concurrent exports need distinct roots because the final .fid filenames are fixed. The function raises an error if opening that file or the NMRPipe conversion fails. It does not validate the completed output files after a successful converter exit.
+The implementation creates and removes a temporary text file for each component, and raises an error if opening that file or the NMRPipe conversion fails. It does not validate the completed output files after a successful converter exit.
 
 ## References
 

@@ -112,6 +112,14 @@ end
 result=test_true(result,'steady slow relaxation',accurate,...
                  'small changes between powers must not certify a distant steady state');
 
+% Preserve a conserved mode independent of the unit coordinate
+P=diag([1 1 0.5 0.5]);
+P(3,1)=0.05;
+guess=[1; 0.3; 0; 0];
+rho_obs=steady(spin_system,P,guess,'squaring');
+result=test_close(result,'steady additional conserved mode',rho_obs,[1; 0.3; 0.1; 0],...
+                  1e-10,1e-10,'a stationary component retains its initial amplitude');
+
 end
 
 % Check residual interactions in a heteronuclear system

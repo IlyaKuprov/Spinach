@@ -107,10 +107,17 @@ switch method
             traces=u0';
         end
 
-        % Small changes between powers can also indicate slow relaxation
+        % Scale each relaxation equation before numerical rank detection
+        scales=max(abs(J),[],2);
+        scales(scales==0)=1;
+        J=spdiags(1./scales,0,size(J,1),size(J,2))*J;
+
+        % Check the distance to the fixed-point space without moving conserved modes
+        A=[J; traces];
         r=[J*rho; traces*rho-spin_system.chem.concs(:)];
-        du=-[J traces'; traces sparse(size(traces,1),size(traces,1))]\r;
-        if ~(norm(du(1:numel(rho)),2)<=spin_system.tols.stst_tol)
+        du=lsqminnorm(A,r,max(size(A))*eps(norm(A,1)));
+        if ~(norm(du,2)<=spin_system.tols.stst_tol&&...
+             norm(A*du-r,2)<=spin_system.tols.stst_tol)
             error('Spinach:steady:convergence','steady state convergence failure.');
         end
 

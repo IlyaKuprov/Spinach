@@ -401,6 +401,7 @@ pair the first-point magnitudes should agree and be non-zero.
 `fslghetcor`, `mqmas`, `pdsd`, `redor`, `wise`. Overtone and NQR variants are
 in `experiments/overtone/` (`overtone_a`, `overtone_cp`, `overtone_dante`,
 `overtone_pa`) and `experiments/nqr/nqr_pa.m`.
+
 In `overtone_pa` and `overtone_cp`, switching between `average` and `fplanck`
 keeps the quadrupolar carrier at zero initial phase (cosine modulation).
 

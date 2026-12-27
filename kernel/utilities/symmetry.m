@@ -153,6 +153,12 @@ else
             end
             permuted_basis=spin_system.bas.basis{1}(:,group_element);
             index=spsortrows(sparse(permuted_basis));
+
+            % Require exchange to preserve the sorted tensor basis
+            if strcmp(spin_system.bas.formalism,'sphten-liouv')&&...
+               ~isequal(permuted_basis(index,:),spin_system.bas.basis{1})
+                error('retained basis states are not closed under the requested permutation.');
+            end
             permutation_table(:,n)=index;
 
         end

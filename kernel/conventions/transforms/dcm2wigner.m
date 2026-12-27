@@ -38,12 +38,19 @@ if abs(A*A'-0.5*(1+dcm(3,3)))+abs(B*B'-0.5*(1-dcm(3,3)))>1e-6
     error('DCM does not pass self-consistency check on amplitudes.');
 end
 
-% Verify phases
-if abs(A*B+0.5*(dcm(1,3)-1i*dcm(2,3)))+abs(A*B'-0.5*(dcm(3,1)+1i*dcm(3,2)))>1e-6
-    A=-A;
-end
-if abs(A*B+0.5*(dcm(1,3)-1i*dcm(2,3)))+abs(A*B'-0.5*(dcm(3,1)+1i*dcm(3,2)))>1e-6
+% Check both possible relative signs of the principal roots
+ab=-0.5*(dcm(1,3)-1i*dcm(2,3));
+ab_conj=0.5*(dcm(3,1)+1i*dcm(3,2));
+if (abs(A*B-ab)+abs(A*B'-ab_conj)>1e-6)&&...
+   (abs(A*B+ab)+abs(A*B'+ab_conj)>1e-6)
     error('DCM does not pass self-consistency check on phases.');
+end
+
+% Recover the smaller coefficient from the signed product to avoid cancellation
+if dcm(3,3)>=0
+    B=ab/A;
+else
+    A=ab/B;
 end
 
 % Compute Wigner matrix

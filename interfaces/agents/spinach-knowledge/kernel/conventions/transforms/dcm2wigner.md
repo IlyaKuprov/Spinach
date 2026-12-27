@@ -6,13 +6,14 @@
 
 For a real 3x3 directional cosine matrix dcm, the function constructs the rank-2 Wigner matrix D. Its rows and columns are ordered by magnetic index m = 2, 1, 0, -1, -2. The documented action is v_out = D*v_in, where v_in contains irreducible spherical tensor coefficients in the same order: T(2,2), T(2,1), T(2,0), T(2,-1), T(2,-2). The source assigns no physical units to D and does not specify whether dcm represents an active or passive rotation; no such convention is inferred here.
 
-The implementation defines complex scalars A and B from the matrix entries, then Z:
+The principal roots used for consistency checks are:
 
 ~~~text
 A = sqrt(0.5*(dcm(1,1) + i*dcm(1,2) - i*dcm(2,1) + dcm(2,2)))
 B = sqrt(0.5*(-dcm(1,1) + i*dcm(1,2) + i*dcm(2,1) + dcm(2,2)))
-Z = A*conj(A) - B*conj(B)
 ~~~
+
+For the rotation itself, the signed product `A*B = -(dcm(1,3) - i*dcm(2,3))/2` fixes the relative sign. Divide this product by A for non-negative dcm(3,3), or by B otherwise, to recover the smaller coefficient. The divisor has magnitude at least 1/√2 for a proper rotation. This preserves first-order mixing near either pole, where forming the smaller squared coefficient by subtraction loses precision. Then `Z = A*conj(A) - B*conj(B)`.
 
 Here conj denotes scalar complex conjugation (MATLAB apostrophe in the source). With these coefficients, the returned matrix is:
 
@@ -26,4 +27,4 @@ D = [ A^4                    2*A^3*B                 sqrt(6)*A^2*B^2      2*A*B^
 
 ## Input and checks
 
-The input must be a real numeric 3x3 matrix. The validator warns if norm(dcm'*dcm-eye(3),1)>1e-6 or abs(det(dcm)-1)>1e-6; either quantity above 1e-2 raises an error. The conversion also checks amplitude and phase consistency at 1e-6; a phase mismatch first changes the sign of A, and a remaining mismatch raises an error. The source has no separate finite-value check.
+The input must be a real numeric 3x3 matrix. The validator warns if norm(dcm'*dcm-eye(3),1)>1e-6 or abs(det(dcm)-1)>1e-6; either quantity above 1e-2 raises an error. The conversion also checks amplitude and phase consistency at 1e-6; the phase check rejects a mismatch only if both relative signs fail. The source has no separate finite-value check.

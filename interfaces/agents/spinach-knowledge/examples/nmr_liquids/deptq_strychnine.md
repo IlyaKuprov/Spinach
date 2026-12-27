@@ -10,6 +10,6 @@ The built-in strychnine system contains 1H and 13C spins and is evaluated at 5.9
 
 ## Acquisition and display
 
-The 13C sweep width is 10000 Hz, with 2048 acquired points and zero filling to 8196 points. The configured offsets are [5000, 0] Hz; the plotted axis uses the 13C offset and is in ppm. Each isotopomer's FID receives exponential apodisation with the source setting `{'exp',6}`; the real Fourier-transformed signals are summed for the one-dimensional plot.
+The 13C sweep width is 10000 Hz, with 2048 acquired points and zero filling to 8196 points. The configured offsets are [6200, 0] Hz, keeping the 169.28 ppm carbonyl inside the 1200–11200 Hz acquisition window; the plotted axis uses the 13C offset and is in ppm. Each isotopomer's FID receives exponential apodisation with the source setting `{'exp',6}`; the real Fourier-transformed signals are summed for the one-dimensional plot.
 
 The source labels the expected calculation time as minutes. The example supplies no carbon assignments or measured comparison, and it does not state a DEPTQ phase-sign rule for each carbon multiplicity; interpret the output as a simulated edited spectrum, not an experimental match.

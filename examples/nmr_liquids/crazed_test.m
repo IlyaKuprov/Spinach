@@ -54,6 +54,9 @@ fid=apodisation(spin_system,fid,{{'cos'},{'cos'}});
 spectrum=fftshift(fft2(fid,parameters.zerofill(2),...
                            parameters.zerofill(1)));
 
+% Restore the double-quantum carrier in F1 and the single-quantum carrier in F2
+parameters.offset=[2*parameters.offset parameters.offset];
+
 % Plotting
 kfigure(); scale_figure([1.5 2.0]);
 plot_2d(spin_system,abs(spectrum),parameters,...

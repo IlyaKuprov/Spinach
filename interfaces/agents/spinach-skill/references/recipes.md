@@ -120,6 +120,8 @@ plot_2d(spin_system,-real(spectrum),parameters,20,[0.01 0.1 0.01 0.1],2,256,6,'b
 
 The leading minus is the NOESY sign convention; HSQC-type spectra omit it.
 
+For a double-quantum F1 and single-quantum F2 on the same channel, as in `crazed_test`, keep the scalar carrier offset for acquisition. Before calling `plot_2d`, set `parameters.offset=[2*parameters.offset parameters.offset]` to restore the carrier contribution for each coherence order.
+
 ## Liquid-state NMR, heteronuclear 2D
 
 `nmr_liquids/hsqc_strychnine.m` differs in two ways: echo/antiecho rather than

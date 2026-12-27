@@ -535,6 +535,11 @@ Mechanisms one at a time: `dd_relaxation_1.m`, `dd_csa_xcorr_1.m`,
 `cpmg_echo_train.m`; beyond Redfield theory, `sle_solid_limit.m`. Correlation
 functions from molecular dynamics are in `relaxation_theory/from_md`.
 
+For `cpmg` with longitudinal initial magnetisation, use an x generator in
+`parameters.pulse_op` and a y generator in `parameters.refocus_op` for
+Meiboom–Gill refocusing. Omitting the latter selects same-axis Carr–Purcell
+pulses. Compare signed echoes, not just their magnitudes.
+
 ## Chemical kinetics and exchange
 
 `kinetics/exchange_symmetric.m` is the two-site template. Sites are chemical

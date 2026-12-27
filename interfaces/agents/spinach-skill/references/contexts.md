@@ -442,15 +442,15 @@ Check the residual dephasing at the echo before interpreting the tensor.
 `(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,
 `spendosycosy`, `ufmq`, `dosy_oneshot`, `idosyzs`, `st_ideal`.
 
-**Zero-field NMR** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`).
-For `zulf_abrupt`, set `drop_npoints` to the number of equal time intervals,
-not the number of grid endpoints. Each interval uses the exponential field
-at its midpoint. Double the interval count to check FID convergence.
-
-**Other** - `experiments/singlets/` (`m2s`, `s2m`, both
+**Other** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`),
+`experiments/singlets/` (`m2s`, `s2m`, both
 `(spin_system,L,Hx,Hy,rho,J,delta_v)`), `experiments/spin_chem/` (`rydmr`,
 `rydmr_exp`), `experiments/microfluidics/simple_flow` (meshflow context),
 `experiments/rdc/`, and `experiments/pseudocon/`.
+
+For `zulf_abrupt`, set `drop_npoints` to the number of equal time intervals,
+not the number of grid endpoints. Each interval uses the exponential field
+at its midpoint. Double the interval count to check FID convergence.
 
 For direct PCS fits with `ippcs` or `ilpcs`, use `s_chi(3,3)` for the uncertainty of the dependent diagonal element. Adding the other two variances alone misses their covariance. These local estimates require a full-column-rank residual Jacobian and positive residual degrees of freedom.
 

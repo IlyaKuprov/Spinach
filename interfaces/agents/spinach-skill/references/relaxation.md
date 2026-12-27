@@ -270,20 +270,21 @@ IME requires block-diagonal relaxation: cross-substance entries of `R` raise
 `Spinach:thermalize:crossSubstanceRelaxation` even when they preserve unit states.
 
 In segmented `sphten-liouv`, `steady` initialises and pins the unit coordinate
-`bas.offsets(n)+1` of every substance to one; supplied guesses must obey the
-same unweighted normalisation. Both Newton and squaring methods accept this layout.
+`bas.offsets(n)+1` of each substance to `chem.concs(n)`. Supplied guesses must
+use the same concentrations for both Newton and squaring methods.
 Each unit column must drive an active coordinate in its own substance block;
 `Spinach:steady:unthermalisedSubstance` names any block that fails this check.
-Steady-state GRAPE dressing likewise removes every conserved unit direction from
-the adjoint solve and requires a traceless target in each substance.
-`magpump` likewise sources each target block through its own unit coordinate,
-including targets spanning several substances, and rejects unit-state pumping
-in every block.
 
 For short dissipative cycles, a small change between propagator powers need
 not imply equilibrium. The `squaring` method of `steady` checks the state
 correction against the original cycle with a trace-constrained linear solve.
 If that check fails, try a longer cycle made of complete repeats.
+
+Steady-state GRAPE dressing likewise removes every conserved unit direction from
+the adjoint solve and requires a traceless target in each substance.
+`magpump` likewise sources each target block through its own unit coordinate,
+including targets spanning several substances, and rejects unit-state pumping
+in every block.
 
 DiBari-Levitt is more expensive but better behaved in exotic regimes; it
 demands a positive real temperature and refuses the high-temperature

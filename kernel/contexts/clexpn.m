@@ -258,11 +258,16 @@ elseif count>1
 
     % Combine completed expansions and error ledgers, then each shared spin draw
     parts=cellfun(@(node)node.reduction,orientations,'UniformOutput',false);
-    reduction=weighted_reduction(parts,grid.weights);
+    exact=all(cellfun(@(part)isfield(part,'complete_record')&&...
+                             ~isempty(part.complete_record),parts));
+    reduction=weighted_reduction(parts,grid.weights,spin_system.tols,exact);
+    if strcmp(parameters.cce.zero_policy,'error')&&any(~reduction.valid,'all')
+        error('cce_reduce:unresolved','The orientation average contains unresolved output elements.');
+    end
     samples=numel(reduction.samples);
     for k=1:samples
         draws=cellfun(@(part)part.samples{k},parts,'UniformOutput',false);
-        reduction.samples{k}=weighted_reduction(draws,grid.weights);
+        reduction.samples{k}=weighted_reduction(draws,grid.weights,spin_system.tols,exact);
     end
     if samples>1
         draws=cellfun(@(part)part.value,reduction.samples,'UniformOutput',false);
@@ -360,7 +365,7 @@ diagnostics.elapsed_seconds=toc(started);
 end
 
 % Integrate completed values and absolute bounds without concealing failed nodes
-function reduced=weighted_reduction(parts,weights)
+function reduced=weighted_reduction(parts,weights,tols,exact)
 
 % Each validity mask and reason accompanies the same output element and order
 reduced=parts{1};
@@ -381,6 +386,22 @@ for n=2:numel(parts)
     failed=~current.by_order_valid;
     reduced.by_order_reason(failed)=current.by_order_reason(failed);
 
+end
+
+% Cancellation reduces the relative allowance but not the absolute error bound
+failed=reduced.by_order_valid&...
+       (reduced.by_order_error>tols.cce_atol+tols.cce_rtol*abs(reduced.by_order));
+if exact
+    failed(:,:,end)=false;
+end
+reduced.by_order_valid(failed)=false;
+reduced.by_order_reason(failed)={'error_budget'};
+
+% The ensemble bound may include rounding absent from the order ledger
+if ~exact
+    failed=reduced.valid&(reduced.abs_error_bound>tols.cce_atol+tols.cce_rtol*abs(reduced.value));
+    reduced.valid(failed)=false;
+    reduced.reason(failed)={'error_budget'};
 end
 
 end

@@ -119,6 +119,43 @@ result=test_close(result,'Weighted orientation bounds',diagnostics.reduction.by_
                   0.75*diagnostics.orientations{2}.reduction.by_order_error,0,0,...
                   'Absolute uncertainty is averaged conservatively at each expansion order.');
 
+% Equal and opposite responses can exhaust the relative budget after summation
+limited.tols.cce_atol=0.001;
+limited.tols.cce_rtol=0.01;
+probe=p;
+probe.cce.order=0;
+probe.grid.weights=[1 1];
+probe.times=[0 1e-6];
+probe.bath_samples=2;
+probe.bath_seed=19;
+[signal,data]=clexpn(limited,@signed_echo,probe,'labframe');
+combined=data.reduction;
+result=test_true(result,'Cancellation budget',isequal(signal,[1;0])&&...
+                 isequal(combined.valid,[true;false])&&...
+                 strcmp(combined.reason{2},'error_budget')&&...
+                 isequal(combined.by_order_valid,combined.valid)&&...
+                 all(cellfun(@(draw)isequal(draw.valid,combined.valid),combined.samples)),...
+                 'Only the cancelled point exceeds tolerance in the mean and each shared draw.');
+
+% Enforce the strict policy on the returned signal
+probe.cce.zero_policy='error';
+refused=false;
+try
+    clexpn(limited,@signed_echo,probe,'labframe');
+catch exception
+    refused=strcmp(exception.identifier,'cce_reduce:unresolved');
+end
+result=test_true(result,'Strict cancellation budget',refused,...
+                 'Individually resolved orientations do not guarantee a resolved sum.');
+
+% Only the final record is exact when the selected bath is complete
+probe.cce.bath_spins=2;
+probe.cce.order=1;
+[~,data]=clexpn(limited,@signed_echo,probe,'labframe');
+result=test_true(result,'Exact orientation reference',all(data.reduction.valid)&&...
+                 ~data.reduction.by_order_valid(2,1,1)&&data.reduction.by_order_valid(2,1,2),...
+                 'A complete bath exempts the final value but not its truncated baseline.');
+
 % Cluster parallelism preserves each complete orientation and uses the existing pool
 [parallel_answer,parallel_data]=clexpn(spin_system,@hahn_echo,p,'labframe');
 result=test_close(result,'Parallel orientation signal',parallel_answer,after,0,0,...
@@ -406,6 +443,15 @@ for n=1:numel(invalid)
     result=test_true(result,['Invalid quadrature input ' num2str(n)],rejected,...
                      'Malformed or conflicting orientation requests cannot run a calculation.');
 end
+
+end
+
+% Return a bounded echo reversing sign only at the second time and orientation
+function [signal,aux]=signed_echo(~,parameters,~,~,~)
+
+% Retain a non-cancelling control at zero time
+signal=[1;cos(2*parameters.orientation(2))];
+aux.abs_error_bound=[0.005;0.005];
 
 end
 

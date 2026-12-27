@@ -637,6 +637,11 @@ at all; use it to verify a spatial discretisation before adding magnetisation.
 finite-element mesh, coupling flow, diffusion, reaction and NMR. Ultrafast
 experiments are `nmr_spen/ufcosy_2spin.m` and `ufdosy_1spin.m`.
 
+For fast spin echo, use `imaging(spin_system,@fse,parameters)` as in
+`imaging/fast_echo_2d.m`. The sequence already corrects alternating echo
+polarity and centres both axes. On the example’s 101-by-105 grid, a single
+on-resonance point at the origin should peak at row 51, column 53.
+
 For complex samples rather than a reconstructed image, use
 `parameters.seq=pulseq_read(filename)` on a Pulseq 1.4.1 text file.
 Keep the grid and phantoms, use explicit Liouville matrices, set

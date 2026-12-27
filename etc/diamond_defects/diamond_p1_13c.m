@@ -270,6 +270,11 @@ for n=1:numel(site_lbl)
               sind(hfc_theta(n,:)).*sind(hfc_phi(n,:));...
               cosd(hfc_theta(n,:))];
 
+    % Rotate the x=y representatives of G2, G8, and G14 into the y=z site plane
+    if ismember(n,[2 8 14])
+        axis_xyz=axis_xyz([3 1 2],:);
+    end
+
     % Build the crystal-frame hyperfine tensor
     hfc_cub=axis_xyz*diag(1e6*hfc_vals(n,:))*axis_xyz';
     hfc_cub=(hfc_cub+hfc_cub')/2;

@@ -34,14 +34,6 @@ result=test_true(result,'coordinates',isequal(xyz,{[-8.329 74.278 16.744];...
                                                    [-3.579 75.879 21.170]}),...
                  'retain the coordinates of each atom');
 
-% Keep both alternate locations distinguishable during BMRB residue matching
-lines=["ATOM    547  CG AMET A1051      12.090  68.381   9.108  0.50 36.86";...
-       "ATOM    548  CG BMET A1051      12.094  68.360   9.084  0.50 34.17"];
-writelines(lines,file_name);
-[res,types]=read_pdb_pro(file_name,1);
-result=test_true(result,'alternate locations',isequal(res,[1051;1051])&&...
-                 isequal(types,{'AMET';'BMET'}),'do not collapse alternate locations onto MET');
-
 % Preserve the 7TVQ terminal amide without importing water
 lines=["HETATM  167  N   NH2 A  13      10.984   1.511   1.841  1.00  0.00";...
        "HETATM  168  HN1 NH2 A  13      10.732   2.404   1.524  1.00  0.00";...
@@ -65,6 +57,14 @@ result=test_true(result,'amide shifts',isequal(sys.labels,{'N','HN1','HN2'})&&..
                  'match terminal amide shifts in serial order');
 result=test_true(result,'amide couplings',isequal(inter.coupling.scalar(2:3,1),{-90;-90})&&...
                  isequal(inter.coupling.scalar{2,3},-1.5),'estimate both N-H and the H-H coupling');
+
+% Keep both alternate locations distinguishable during BMRB residue matching
+lines=["ATOM    547  CG AMET A1051      12.090  68.381   9.108  0.50 36.86";...
+       "ATOM    548  CG BMET A1051      12.094  68.360   9.084  0.50 34.17"];
+writelines(lines,file_name);
+[res,types]=read_pdb_pro(file_name,1);
+result=test_true(result,'alternate locations',isequal(res,[1051;1051])&&...
+                 isequal(types,{'AMET';'BMET'}),'do not collapse alternate locations onto MET');
 
 end
 

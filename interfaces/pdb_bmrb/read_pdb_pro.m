@@ -68,12 +68,16 @@ while ~feof(file_id)
     data_line=fgetl(file_id);
     if (numel(data_line)>=6)&&strcmp('ENDMDL',data_line(1:6)), break; end
 
-    % Include terminal amides, but not other hetero residues
-    if (numel(data_line)>=54)&&all(data_line([12 21 27:30])==' ')&&...
-       (strcmp(data_line(1:6),'ATOM  ')||...
-        (strcmp(data_line(1:6),'HETATM')&&strcmp(data_line(18:20),'NH2')))
+    % Parse terminal amides as protein atoms, leaving other hetero records out
+    if (numel(data_line)>=54)&&strcmp(data_line(1:6),'HETATM')&&strcmp(data_line(18:20),'NH2')
+        data_line(1:6)='ATOM  ';
+    end
 
-        % Read deposited records by column, not by whitespace
+    % Identify fixed-column atom records
+    if (numel(data_line)>=54)&&strcmp(data_line(1:6),'ATOM  ')&&...
+       all(data_line([12 21 27:30])==' ')
+
+        % Read deposited ATOM records by column, not by whitespace
         fields=str2double({data_line(7:11),data_line(23:26),...
                            data_line(31:38),data_line(39:46),data_line(47:54)});
         if all(isfinite(fields))

@@ -561,8 +561,8 @@ acids, taking shifts from an ASCII file formatted as
 reduces the affected J-couplings; `options.noshift` behaves as above.
 `read_pdb_pro(pdb_file_name,mod_id)`, `read_pdb_nuc(pdb_file_name)` and
 `read_bmrb(bmrb_file_name)` are the underlying record readers. The protein reader uses fixed PDB
-columns for ATOM records and NH2 terminal amide HETATM records. It also
-accepts historical space-delimited ATOM records. Resolve alternate locations before BMRB matching: the reader retains
+columns for standard ATOM records and accepts historical space-delimited
+records. Resolve alternate locations before BMRB matching: the reader retains
 the alternate-location character as a prefix on the residue label.
 
 `[sys,inter]=gissmo2spinach(filename,subsystem)` reads a GISSMO XML file and
@@ -600,10 +600,12 @@ In `cyprinol()`, the 150 Hz one-bond C–H couplings (including C3–H3) are
 model estimates, not measurements. The HSQC and HMQC parameter `parameters.J`
 sets the transfer delay, not the couplings in `inter`.
 
+For terminal NH2, the protein reader accepts HETATM records. The one- and
+two-bond couplings for HN1 and HN2 use primary amide side-chain estimates.
+
 `guess_j_pro`, `guess_j_nuc` and `guess_csa_pro` are the estimators `protein`
 and `nuclacid` call internally; everything they return is an estimate and must
-be reported as one. For terminal NH2, HN1 and HN2 use the same one- and
-two-bond estimates as primary amide side chains.
+be reported as one.
 
 ## Direct-sum operator addressing
 

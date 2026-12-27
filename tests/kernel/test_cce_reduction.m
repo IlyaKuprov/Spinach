@@ -66,6 +66,23 @@ gathered=cce_reduce(model,raw(permutation),clusters,parameters);
 result=test_true(result,'Permutation-gather bitwise identity',isequaln(gathered,powers),...
                  'cluster IDs canonicalise all gather schedules before compensated reduction');
 
+% Put the exact singleton before the baseline in a native gather
+native=model_p;
+native.cce.bath_spins=clusters(1).sites;
+native.cce.order=1;
+native.cce.reducer='powers';
+native.cce.averaging='after_expansion';
+native.cce.zero_policy='error';
+pair=raw(1:2);
+[pair.weight]=deal(1);
+pair(2).value(:)=0.5;
+exact=cce_reduce(model,{pair([2 1])},clusters(1),native);
+result=test_true(result,'Native complete record by ID',...
+                 exact.complete_record==1&&all(exact.value==0.5)&&...
+                 all(exact.by_order(:,:,end)==0.5)&&all(exact.valid)&&...
+                 all(exact.abs_error_bound==0),...
+                 'the exact trace and its input index follow the singleton, not the baseline');
+
 % Check every order against the product of known lower-order irreducibles
 prefix_error=0;
 for order=0:parameters.order

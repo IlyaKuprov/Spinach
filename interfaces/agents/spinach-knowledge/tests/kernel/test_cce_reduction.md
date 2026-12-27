@@ -15,6 +15,7 @@ Checks the following named assertions in the source:
 - `Direct recursion versus signed powers`.
 - `Unit initial value`.
 - `Permutation-gather bitwise identity`.
+- `Native complete record by ID` checks that a reversed singleton gather returns its exact trace and original position.
 - `All order prefixes`.
 - `Additive polynomial full order`.
 - `Additive quadratic saturation`.

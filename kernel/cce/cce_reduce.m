@@ -47,8 +47,8 @@
 %                             'denominator_unresolved', 'uncertain_zero',
 %                             'arithmetic_range', or 'error_budget'
 %
-%   reduced.complete_record - raw record index for the complete bath, empty for
-%                             a truncated family
+%   reduced.complete_record - complete-bath index in the first input vector,
+%                             empty for a truncated family
 %
 % Note: Reduction precedes ensemble averaging. The complete-bath
 %       exact-reference bypass belongs to native ensemble reduction.
@@ -93,6 +93,40 @@ if isfield(parameters,'cce')
         weights(n)=raw{n}(1).weight;
     end
 
+    % Locate the complete bath in the canonical family
+    bath=sort(options.bath_spins(:));
+    sites=[{[]} {clusters.sites}];
+    complete=find(cellfun(@(ids)isequal(sort(ids(:)),bath),sites),1);
+    interlaced=isfield(options,'interlaced');
+    sampled=isfield(parameters,'bath_samples')&&~interlaced;
+
+    % Align configurations before centring, averaging, or multiplying factors
+    ids=[0 clusters.id];
+    flagged=false(1,count);
+    for n=1:count
+
+        % Full interlaced gathers bypass the product in interlaced_product
+        flagged(n)=interlaced&&any([raw{n}.full_bath]);
+        if flagged(n)
+
+            % Locate the exact reference in the original gather
+            if n==1
+                complete_record=find([raw{n}.full_bath],1);
+            end
+
+        else
+
+            % Gather the baseline and clusters by ID
+            [~,indices]=ismember(ids,[raw{n}.cluster_id]);
+            raw{n}=raw{n}(indices);
+            if n==1
+                complete_record=indices(complete);
+            end
+
+        end
+
+    end
+
     % Select the reduction method
     selection=struct('method','gcce','order',options.order,...
                      'reducer',options.reducer,'expansion',options.expansion);
@@ -126,15 +160,6 @@ if isfield(parameters,'cce')
 
     end
 
-    % Locate the exact record on the selected domain, including the empty bath
-    bath=sort(options.bath_spins(:));
-    sites=[{[]} {clusters.sites}];
-    complete=find(cellfun(@(ids)isequal(sort(ids(:)),bath),sites),1);
-    interlaced=isfield(options,'interlaced');
-    sampled=isfield(parameters,'bath_samples')&&~interlaced;
-    if interlaced&&any([raw{1}.full_bath])
-        complete=find([raw{1}.full_bath],1);
-    end
     sampling_error=[];
 
     % The internal-first estimator includes the observed-spin-only reference
@@ -197,7 +222,7 @@ if isfield(parameters,'cce')
         end
 
         % Use the exact final order if available
-        if ~isempty(complete)
+        if ~isempty(complete)&&~flagged(n)
 
             % Copy the exact record and its diagnostics
             exact=raw{n}(complete);
@@ -258,7 +283,7 @@ if isfield(parameters,'cce')
 
     % A finite exact reference remains valid even above the requested error budget
     reduced.valid=reduced.valid&isfinite(reduced.value);
-    if isempty(complete)
+    if isempty(complete)&&~all(flagged)
         reduced.valid=reduced.valid&reduced.abs_error_bound<=spin_system.tols.cce_atol+...
                                   spin_system.tols.cce_rtol*abs(reduced.value);
     end
@@ -268,7 +293,7 @@ if isfield(parameters,'cce')
     reduced.reason(~reduced.valid)={'ensemble_invalid'};
     reduced.by_order_reason=repmat({'ok'},size(reduced.by_order));
     reduced.by_order_reason(~reduced.by_order_valid)={'ensemble_invalid'};
-    if interlaced&&any([raw{1}.full_bath])
+    if all(flagged)
         reduced.by_order_reason(:,:,1:end-1)={'not_evaluated'};
     end
     if strcmp(options.zero_policy,'error')&&any(~reduced.valid,'all')
@@ -278,7 +303,7 @@ if isfield(parameters,'cce')
     % Retain ensemble records and estimate error for uniform-weight samples
     reduced.samples=parts;
     reduced.weights=weights;
-    reduced.complete_record=complete;
+    reduced.complete_record=complete_record;
     reduced.sampling_standard_error=zeros(size(reduced.value));
     if sampled
         reduced.sampling_standard_error(:)=NaN;
@@ -298,7 +323,7 @@ if isfield(parameters,'cce')
             values=cellfun(@(part)part.value,parts,'UniformOutput',false);
             reduced.sampling_standard_error=std(cat(3,values{:}),0,3)/sqrt(count);
         end
-        if any([raw{1}.full_bath])
+        if all(flagged)
             reduced.sampling_standard_error(:)=0;
         end
 

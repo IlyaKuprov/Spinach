@@ -1,8 +1,8 @@
-% Test: interfaces/nuclacid | RNA phosphate oxygen names
+% Test: interfaces/nuc_phosphate | RNA phosphate oxygen names
 % Checks that renaming excluded phosphate oxygens leaves the imported
 % spin system and interactions unchanged. Syntax:
 %
-%                      result=test_nuclacid()
+%                      result=test_nuc_phosphate()
 %
 % Outputs:
 %
@@ -10,10 +10,10 @@
 %
 % talos@spindynamics.org
 
-function result=test_nuclacid()
+function result=test_nuc_phosphate()
 
 % Describe the import contract
-result=new_test_result('interfaces/nuclacid','RNA phosphate oxygen names',...
+result=new_test_result('interfaces/nuc_phosphate','RNA phosphate oxygen names',...
                        'phosphate oxygen aliases must not affect the spin model.');
 
 % Rename both non-bridging oxygens in the RNA structure

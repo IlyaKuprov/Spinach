@@ -556,10 +556,10 @@ and `inter.zeeman.matrix` in ppm, `inter.coupling.scalar` in Hz, and `aux` with
 residue numbers and types.
 
 `[sys,inter]=nuclacid(pdb_file,shift_file,options)` does the same for nucleic
-acids, taking shifts from an ASCII file formatted as
+acids. It excludes phosphate oxygens named either `O1P`/`O2P` or `OP1`/`OP2`.
+The shifts come from an ASCII file formatted as
 `[residue_number atom_id shift]`. `options.deut_list` marks deuterated atoms and
 reduces the affected J-couplings; `options.noshift` behaves as above.
-Both `O1P`/`O2P` and `OP1`/`OP2` phosphate oxygens are excluded before shift matching.
 `read_pdb_pro(pdb_file_name,mod_id)`, `read_pdb_nuc(pdb_file_name)` and
 `read_bmrb(bmrb_file_name)` are the underlying record readers. The protein reader uses fixed PDB
 columns for standard ATOM records and accepts historical space-delimited

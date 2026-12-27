@@ -22,10 +22,12 @@ Regression test for the Hilbert-to-Liouville operator conversion utilities in Sp
   Both use tolerances `1e-15`.
 - Checks `lindbladian` calibration with `A_left=diag([1 0])`, `A_right=diag([0 1])`, `rho=[1;1]`, and `rate=3.5`. It computes `obs = real((rho'*R*rho)/(rho'*rho))` and compares it to `-rate` with tolerances `1e-12`, verifying that `lindbladian()` rescales the generator to the requested experimental decay rate.
 
+- A lowering jump transfers population at unit rate. Positive and complex overlaps are rejected for positive rates but give zero generators at zero rate.
+
 ## Inputs and outputs
 
 - **Outputs**:
-  - `result` — regression test result with explanatory messages, accumulated through repeated `test_close` calls.
+  - `result` — regression test result with explanatory messages, accumulated through `test_close` and `test_true` calls.
 - **Inputs**: None. The function takes no arguments.
 
 ## References

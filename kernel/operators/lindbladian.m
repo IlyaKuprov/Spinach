@@ -22,7 +22,10 @@
 %
 %     R        - Lindblad relaxation superoperator indu-
 %                ced by the interaction A, such that
-%                <rho|R|rho>/norm(rho,2)^2 = -rlx_rate
+%                real(<rho|R|rho>)/norm(rho,2)^2 = -rlx_rate
+%
+% For positive rates the unscaled overlap must be negative and
+% real to relative tolerance 1e-10. Calibration uses its real part.
 %
 % Note: the basis must retain intermediate states of the sided
 %       products. Calibration on rho cannot recover lost pathways
@@ -44,13 +47,21 @@ R=A_left*A_right'-(A_left'*A_left+A_right*A_right')/2;
 % Remove the arbitrary scale of the user-supplied state
 rho=rho/norm(rho,2);
 
-% Check for silly inputs, relative to the part of R that acts on rho
-if abs(rho'*R*rho)<=1e-10*norm(R*rho,2)
+% Require a measurable projection onto the calibration state
+action=R*rho;
+overlap=rho'*action;
+if abs(overlap)<=1e-10*norm(action,2)
     error('the operator supplied does not appear to relax the given state.');
 end
 
-% Calibrate the Lindbladian
-R=-rlx_rate*R/(rho'*R*rho);
+% Keep the Lindblad multiplier real and non-negative
+if rlx_rate==0
+    R=0*R;
+elseif (real(overlap)>=0)||(abs(imag(overlap))>1e-10*abs(overlap))
+    error('positive rates require a negative real relaxation overlap.');
+else
+    R=-rlx_rate*R/real(overlap);
+end
 
 end
 

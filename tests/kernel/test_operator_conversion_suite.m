@@ -64,5 +64,37 @@ obs=real((rho'*R*rho)/(rho'*rho));
 result=test_close(result,'lindbladian rate calibration',obs,-rate,1e-12,1e-12,...
                   'lindbladian() rescales the generator to the requested experimental decay rate');
 
+% Check population transfer for a lowering jump at unit rate
+A=[0 1;0 0];
+A_left=hilb2liouv(A,'left');
+A_right=hilb2liouv(A,'right');
+rho=[0;0;0;1];
+R=lindbladian(A_left,A_right,rho,1);
+result=test_close(result,'population transfer',R*rho,[1;0;0;-1],1e-15,1e-15,...
+                  'decay of the occupied level feeds the empty level');
+
+% Reject positive and complex overlaps without excluding zero rates
+jumps={A,diag([1 1i])};
+states={[2;0;0;1]/3,[0;0;1;0]};
+for n=1:2
+
+    % Check the zero generator before testing positive rates
+    A_left=hilb2liouv(jumps{n},'left');
+    A_right=hilb2liouv(jumps{n},'right');
+    R=lindbladian(A_left,A_right,states{n},0);
+    result=test_close(result,'zero rate',R,zeros(4),0,0,...
+                      'zero rate needs no sign or phase correction');
+
+    % Require the calibration error rather than an unrelated exception
+    rejected=false;
+    try
+        lindbladian(A_left,A_right,states{n},1);
+    catch err
+        rejected=contains(err.message,'negative real relaxation overlap');
+    end
+    result=test_true(result,'invalid overlap',rejected,...
+                     'positive rates must not reverse or phase rotate the generator');
+end
+
 end
 

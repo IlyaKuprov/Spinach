@@ -165,7 +165,9 @@ trajectories. Compare the commutators with the conserved quantities, and a
 propagated trajectory, against an independent small reference. For a
 relaxation migration, compare trace preservation, positivity, and a
 representative trajectory against an independently assembled small
-dissipative model. Keep export and testing machinery out of readable
+dissipative model. For positive rates in `lindbladian`, choose a state
+with a negative real dissipator overlap; a growing or phase-rotating
+projection cannot be calibrated by a positive scalar. Keep export and testing machinery out of readable
 examples.
 
 Follow the distribution-root `AGENTS.md` for required skill and knowledge-base

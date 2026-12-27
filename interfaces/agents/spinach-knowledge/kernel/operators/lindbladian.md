@@ -18,11 +18,13 @@ The unscaled matrix is formed in this order:
 
 `R0 = A_left*A_right' - (A_left'*A_left + A_right*A_right')/2`
 
-Here MATLAB `'` is the conjugate transpose. The routine replaces `rho` by `rho/norm(rho,2)`, rejects a zero input state, and checks whether `abs(rho'*R0*rho) <= 1e-10*norm(R0*rho,2)`; if so it errors because the supplied operator does not appear to relax that state. Otherwise the returned matrix is
+Here MATLAB `'` is the conjugate transpose. The routine replaces `rho` by `rho/norm(rho,2)`, rejects a zero input state, and checks whether `abs(rho'*R0*rho) <= 1e-10*norm(R0*rho,2)`; if so it errors because the supplied operator does not appear to relax that state. This check applies even at zero rate, which otherwise returns a zero generator.
 
-`R = -rlx_rate*R0/(rho'*R0*rho)`
+For a positive rate the normalised overlap `q = rho'*R0*rho` must have negative real part and satisfy `abs(imag(q)) <= 1e-10*abs(q)`. The returned matrix is
 
-using the normalised `rho`. Thus the implemented calibration sets `rho'*R*rho` to `-rlx_rate` for that normalised vector. `rlx_rate` must be a finite, non-negative real scalar. This scalar constraint and the state test are the checks made here; no further physical property of the returned matrix is established by this routine.
+`R = -rlx_rate*R0/real(q)`
+
+so the real part of the projected rate is `-rlx_rate`. A negative multiplier could reverse population decay and a complex multiplier could break Hermiticity preservation. This check constrains the multiplier, not the validity of the supplied product superoperators. `rlx_rate` must be a finite, non-negative real scalar.
 
 A restricted basis can discard intermediate states between the two factors of each product. The calibration identity for `rho` can then hold even when other decay rates are wrong. Retain those intermediate states during construction and calibration, then project the completed generator.
 

@@ -1,11 +1,11 @@
-% Optimal control optimisation of a pulse performing magnetisa-
-% tion transfer from H(N) to C(O) in a typical protein backbone
-% spin system (literature data for shifts and couplings) with a 
-% range of pulse powers emulating B1 inhomogeneity and a range
-% of offsets to account for imperfect transmitter placement.
+% Optimal control of proton-to-carbonyl magnetisation transfer
+% in a six-spin model. The proton at 8.03 ppm is coupled only
+% to C-alpha (140 Hz). The optimisation covers a range of pulse
+% powers to model B1 inhomogeneity and a range of offsets to
+% account for imperfect transmitter placement.
 %
 % The dynamics includes dissipative terms in the drift generator:
-% C(O) and N(H) are set to have rapid transverse relaxation. Four-
+% C(O) and both nitrogens have rapid transverse relaxation. Four-
 % spin correlation approximation is used, wherein five-spin and 
 % higher correlations are dropped from the basis set.
 %

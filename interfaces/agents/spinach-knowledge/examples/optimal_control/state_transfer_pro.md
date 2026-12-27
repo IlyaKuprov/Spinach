@@ -6,7 +6,7 @@ Source: [examples/optimal_control/state_transfer_pro.m](https://github.com/IlyaK
 
 ## Design objective
 
-Design a shaped pulse that transfers magnetisation from the amide `1H` (spin 2) to the carbonyl `13C` (spin 5) in a six-spin protein-backbone model. The source describes a robustness ensemble for transmitter placement and RF-amplitude variation, optimised with point-by-point LBFGS-GRAPE and an amplitude penalty.
+Design a shaped pulse that transfers magnetisation from the 8.03 ppm `1H` (spin 2) to the carbonyl `13C` (spin 5) in a six-spin model. The proton couples only to Cα (spin 3, 140 Hz), not to either nitrogen. The source describes a robustness ensemble for transmitter placement and RF-amplitude variation, optimised with point-by-point LBFGS-GRAPE and an amplitude penalty.
 
 ## Spin model and states
 

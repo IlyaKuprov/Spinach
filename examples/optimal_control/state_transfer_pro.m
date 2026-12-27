@@ -1,8 +1,8 @@
-% Optimal control optimisation of a pulse performing magnetisa-
-% tion transfer from H(N) to C(O) in a typical protein backbone
-% spin system (literature data for shifts and couplings) with a 
-% range of pulse powers emulating B1 inhomogeneity and a range
-% of offsets to account for imperfect transmitter placement.
+% Optimal control of proton-to-carbonyl magnetisation transfer
+% in a six-spin model. The proton at 8.03 ppm is coupled only
+% to C-alpha (140 Hz). The optimisation covers a range of pulse
+% powers to model B1 inhomogeneity and a range of offsets to
+% account for imperfect transmitter placement.
 %
 % The waveform is optimised with LBFGS-GRAPE algorithm with po-
 % int-by-point variation and a penalty on the pulse amplitude.

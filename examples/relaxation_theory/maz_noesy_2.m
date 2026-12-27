@@ -114,6 +114,7 @@ spin_system=basis(spin_system,bas);
 
 % Sequence parameters
 parameters.spins={'1H'};
+parameters.decouple={'14N'}; % SRSK already accounts for nitrogen scalar dephasing
 parameters.offset=500;
 parameters.sweep=[1400 1400];
 parameters.tmix=2.0;

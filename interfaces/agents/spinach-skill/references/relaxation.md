@@ -166,6 +166,10 @@ the projection is `ort=[0 0 1]*euler2dcm(alpha,beta,gamma)`, matching the
 `alphas=0` convention of the two-angle grids. Multi-spin orders relax at the
 sum of the rates of their constituent single-spin orders.
 
+For `lindblad` in `sphten-liouv`, a zero-quantum basis retains longitudinal
+decay at R1. Do not add single-quantum states solely to recover this rate:
+the generator acts directly on retained tensor components.
+
 `inter.lind_r1_rates` and `inter.lind_r2_rates` are plain vectors, one
 non-negative real entry per spin in hertz. Prefer Lindblad over `t1_t2` when
 the system is driven hard enough that the semigroup structure matters: the

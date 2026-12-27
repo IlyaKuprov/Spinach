@@ -228,30 +228,56 @@ if ismember('lindblad',spin_system.rlx.theories)
     % Update the user
     report(spin_system,'Lindblad theory with user-supplied R1 and R2 rates.');
     
-    % Loop over spins
-    for n=1:spin_system.comp.nspins
-        
-        % Get the basic superoperators
-        Lp_left=operator(spin_system,{'L+'},{n},'left');
-        Lp_right=operator(spin_system,{'L+'},{n},'right');
-        Lm_left=operator(spin_system,{'L-'},{n},'left');
-        Lm_right=operator(spin_system,{'L-'},{n},'right');
-        Lz_left=operator(spin_system,{'Lz'},{n},'left');
-        Lz_right=operator(spin_system,{'Lz'},{n},'right');
-        
-        % Get the rates
-        Rpm=spin_system.rlx.lind_r1_rates(n)/4;
-        Rmp=spin_system.rlx.lind_r1_rates(n)/4;
-        Rzz=spin_system.rlx.lind_r2_rates(n)-...
-            spin_system.rlx.lind_r1_rates(n)/2;
-        
-        % Build the superoperator
-        R=R+Rpm*(2*Lp_left*Lm_right-Lm_left*Lp_left-Lp_right*Lm_right)+...
-            Rmp*(2*Lm_left*Lp_right-Lp_left*Lm_left-Lm_right*Lp_right)+...
-            Rzz*(2*Lz_left*Lz_right-Lz_left*Lz_left-Lz_right*Lz_right);
-        
+    % Apply the complete dissipator before restricting the basis
+    if strcmp(spin_system.bas.formalism,'sphten-liouv')
+
+        % Split the transverse and axial double commutator rates
+        rxy=spin_system.rlx.lind_r1_rates(:)/2;
+        rz=spin_system.rlx.lind_r2_rates(:)-rxy;
+
+        % Sum local tensor eigenvalues within each substance
+        rates=zeros(spin_system.bas.offsets(end),1);
+        for n=1:spin_system.bas.nsubst
+
+            % The adjoint Casimir has eigenvalue L(L+1) and its z part has M squared
+            [L,M]=lin2lm(spin_system.bas.basis{n});
+            spins=spin_system.chem.parts{n};
+            idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
+            rates(idx)=(L.*(L+1)-M.^2)*rxy(spins)+M.^2*rz(spins);
+
+        end
+
+        % Add the diagonal decay generator
+        R=R-diag(sparse(rates));
+
+    else
+
+        % Loop over spins
+        for n=1:spin_system.comp.nspins
+
+            % Get the basic superoperators
+            Lp_left=operator(spin_system,{'L+'},{n},'left');
+            Lp_right=operator(spin_system,{'L+'},{n},'right');
+            Lm_left=operator(spin_system,{'L-'},{n},'left');
+            Lm_right=operator(spin_system,{'L-'},{n},'right');
+            Lz_left=operator(spin_system,{'Lz'},{n},'left');
+            Lz_right=operator(spin_system,{'Lz'},{n},'right');
+
+            % Get the rates
+            Rpm=spin_system.rlx.lind_r1_rates(n)/4;
+            Rmp=spin_system.rlx.lind_r1_rates(n)/4;
+            Rzz=spin_system.rlx.lind_r2_rates(n)-...
+                spin_system.rlx.lind_r1_rates(n)/2;
+
+            % Build the superoperator
+            R=R+Rpm*(2*Lp_left*Lm_right-Lm_left*Lp_left-Lp_right*Lm_right)+...
+                Rmp*(2*Lm_left*Lp_right-Lp_left*Lm_left-Lm_right*Lp_right)+...
+                Rzz*(2*Lz_left*Lz_right-Lz_left*Lz_left-Lz_right*Lz_right);
+
+        end
+
     end
-    
+
     % Inform the user
     report(spin_system,'Lindblad theory terms have been incorporated.');
     

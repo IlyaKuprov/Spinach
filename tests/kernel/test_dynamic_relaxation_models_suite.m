@@ -92,6 +92,18 @@ result=test_close(result,'Lindblad longitudinal rate',R*rho_z,-4*rho_z,1e-12,1e-
 result=test_close(result,'Lindblad transverse rate',R*rho_p,-7*rho_p,1e-12,1e-12,...
                   'the one-spin Lindblad R2 rate damps transverse magnetisation');
 
+% Check longitudinal decay without single-quantum intermediates
+bas_z=bas;
+bas_z.projections={0};
+spin_z=test_spin_system(sys,inter_l,bas_z);
+R=relaxation(spin_z);
+rho_u=unit_state(spin_z);
+rho_z=state(spin_z,'Lz','1H');
+result=test_close(result,'projected Lindblad unit state',R*rho_u,0*rho_u,1e-12,1e-12,...
+                  'zero-quantum projection must preserve the stationary unit state');
+result=test_close(result,'projected Lindblad longitudinal rate',R*rho_z,-4*rho_z,1e-12,1e-12,...
+                  'zero-quantum projection must retain the full longitudinal decay rate');
+
 % Check scalar Redfield integral against the closed zero-H0 reference
 spin_l.tols.rlx_integration=1e-5;
 H0=sparse(2,2);

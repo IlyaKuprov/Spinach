@@ -40,7 +40,7 @@ if ~isempty(pos)
     a.cores=a.cores(:,pos);
     a.tolerance=a.tolerance(pos);
 else
-    a=0*unit_like(a);
+    a=zero_like(a);
 end
 
 end

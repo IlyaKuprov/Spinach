@@ -374,3 +374,7 @@ A simulation is trustworthy when all four hold and every `WARNING` line in the
 log is accounted for. Anything less is a run, not a result.
 
 When a physical Hamiltonian is assembled from rotated tensor terms, remove roundoff skew before passing it to an exact-Hermiticity check such as `rotframe` or `eigenfields`. Do not project individual Fourier harmonics: their adjoints can belong to a different harmonic.
+
+## Tensor-train zeros
+
+Do not use `0*unit_like(A)` for a tensor-train vector or a map with rectangular local modes. The identity requires square modes even when the overall matrix is square. Use `shrink(0*A)` to obtain a single exact zero with the original mode sizes.

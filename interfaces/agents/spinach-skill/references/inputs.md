@@ -580,7 +580,9 @@ Three importers handle data rather than parameters, and none of them produces
 format from a data directory, returning `vdata.fid`, the acquisition header
 fields, the fully parsed `procpar`, and derived spectral and diffusion
 parameters; it has nothing to do with VASP. `bdata=b2spinach(inpath)` does the
-same for Bruker experiment directories: fid or ser data, the acquisition and
+same for Bruker experiment directories. Check that the direct dimension uses
+interleaved quadrature: single-channel QF (`AQ_mod=0` in `acqus`) is not
+supported. The importer reads fid or ser data, the acquisition and
 processing parameter files, the digital filter group delay, and the gradient
 and delay lists when present. `mesh=comsol_import(comsol)` imports a COMSOL 2D
 mesh for the `meshflow` context from `comsol.mesh_file` and `comsol.velo_file`,

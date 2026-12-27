@@ -91,6 +91,19 @@ for tolerance=[0 1e-3]
                       0,0,'a zero coefficient must return an exact finite zero');
 end
 
+% Redistributing projector weights must not inflate the identity product budget
+P=diag([1 0]);
+Q=diag([0 1]);
+A=ttclass([100 0.1],{P Q;P Q},[0.01 0]);
+B=ttclass(1,{eye(2);eye(2)},0);
+C=clearcoeff(A);
+Z=ttclass(1,{zeros(2);P},1);
+for product={A*B,C*B,B*A,B*C,(Z+A)*B}
+    assert(isequal(ranks(product{1}),[1;2;1]));
+    result=test_close(result,'projector product',full(product{1}),diag([100 0 0 0.1]),...
+                      0.01,0,'identity multiplication must retain both projectors');
+end
+
 % Multiply a signed Hermitian spin coupling with genuinely complex local factors
 spin_x=[0 1;1 0]/2; spin_y=[0 -1i;1i 0]/2; spin_z=[1 0;0 -1]/2;
 left=(spin_x+spin_y)/sqrt(2); right=(spin_y+spin_z)/sqrt(2);

@@ -245,6 +245,13 @@ Disabling `clean-up` or setting `prop_chop=0` leaves Taylor terms unrounded; `pr
 
 With `prop_cache`, `propagator()` separates cache entries by cleanup, storage-threshold, and GPU policy as well as generator, timestep, and chop tolerance; changing those settings within a pool cannot retrieve an entry built under a different policy.
 
+### Tensor-train product tolerances
+
+In a buffered `ttclass` sum, each tolerance is absolute. A coefficient
+alone does not measure its summand: `clearcoeff` moves the scale into
+the cores. Use the individual train’s Frobenius norm when checking the
+relative tolerance used by multiplication, not the norm of the sum.
+
 ## Scaling and memory
 
 The Liouville-space dimension grows as 4^N for N spin-1/2 particles (2^N in

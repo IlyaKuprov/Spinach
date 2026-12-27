@@ -84,6 +84,10 @@ elseif isa(a,'ttclass')&&isa(b,'ttclass')
         error('tensor train structures must be consistent.');
     end
     
+    % Convert absolute budgets once per input summand
+    a_relative=relative_tols(a);
+    b_relative=relative_tols(b);
+
     % Preallocate the result
     new_cores=cell(a_ncores,a_ntrains,b_ntrains);
     new_coeff=zeros(a_ntrains,b_ntrains);
@@ -115,26 +119,19 @@ elseif isa(a,'ttclass')&&isa(b,'ttclass')
             
             % Multiply coefficients
             new_coeff(na,nb)=a.coeff(na)*b.coeff(nb);
-            if a.coeff(na)==0||b.coeff(nb)==0
-                
-                % The summand is exactly zero
-                new_tolerance(na,nb)=0;
-            
-            else
-                
-                % Compute the norm of the current summand
+
+            % Scale the combined relative tolerance by the product norm
+            relative=a_relative(na)+b_relative(nb);
+            if (new_coeff(na,nb)~=0)&&(relative~=0)
+
+                % Measure the product before packing the buffer
                 tt_current=ttclass;
-                tt_current.coeff=a.coeff(na)*b.coeff(nb);
-                tt_current.cores=cell(a_ncores,1);
+                tt_current.coeff=new_coeff(na,nb);
                 tt_current.cores=new_cores(:,na,nb);
-                tt_current.tolerance=0;
-                norm_current=norm(tt_current,'fro');
-                
-                % Update accuracy
-                new_tolerance(na,nb)=norm_current*(a.tolerance(1,na)/abs(a.coeff(1,na))+b.tolerance(1,nb)/abs(b.coeff(1,nb)));
-                
+                new_tolerance(na,nb)=norm(tt_current,'fro')*relative;
+
             end
-            
+
         end
 
     end
@@ -162,6 +159,28 @@ else
     % Complain and bomb out
     error('both operands must be either scalars or tensor trains.');
     
+end
+
+end
+
+% Relative tolerances of the individual buffered trains
+function relative=relative_tols(tt)
+
+% Exact and zero summands need no error allowance
+relative=zeros(size(tt.tolerance));
+for n=find((tt.tolerance~=0)&(tt.coeff~=0))
+
+    % Include the scale carried by the cores as well as the coefficient
+    term=ttclass;
+    term.coeff=tt.coeff(n);
+    term.cores=tt.cores(:,n);
+    magnitude=norm(term,'fro');
+
+    % A zero core can annihilate a term with a nonzero coefficient
+    if magnitude~=0
+        relative(n)=tt.tolerance(n)/magnitude;
+    end
+
 end
 
 end

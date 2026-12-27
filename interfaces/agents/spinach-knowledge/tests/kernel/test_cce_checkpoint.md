@@ -8,6 +8,8 @@ Partial ledger resume, identity rejection, and write integrity.
 
 ## Behaviour
 
+Recreated anonymous experiments with unchanged amplitude can resume. Changing only the captured amplitude must invalidate both complete and partial ledgers.
+
 Checks the following named assertions in the source:
 
 - `partial raw restart`.

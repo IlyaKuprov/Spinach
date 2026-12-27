@@ -63,6 +63,34 @@ state=loaded.state;
 result=test_true(result,'completed bitmap',numel(state.completed)==12&&all(state.completed),...
                  'All twelve tasks are marked complete after resume.');
 
+% Check that identical expressions bind the captured experiment amplitude
+factory=@(a) @(s,p,H,R,K) deal(a*ones(numel(p.times),1),struct('abs_error_bound',zeros(numel(p.times),1)));
+trial=p;
+trial.cce.checkpoint=struct('file',fullfile(folder,'capture.mat'),'resume',false);
+[~,fresh_data]=clexpn(spin_system,factory(1),trial,'labframe');
+trial.cce.checkpoint.resume=true;
+[~,same_data]=clexpn(spin_system,factory(1),trial,'labframe');
+result=test_true(result,'same capture restart',isequaln(fresh_data.raw,same_data.raw),...
+                 'Recreating the callback with the same amplitude preserves the raw ledger.');
+saved=load(trial.cce.checkpoint.file,'state');
+for n=[12 4]
+
+    % Change only the captured amplitude on complete and partial restart
+    partial=saved.state;
+    partial.completed(n+1:end)=false;
+    partial.records(n+1:end)={[]};
+    cce_checkpoint(trial.cce.checkpoint.file,'write',partial);
+    refused=false;
+    try
+        clexpn(spin_system,factory(2),trial,'labframe');
+    catch exception
+        refused=strcmp(exception.identifier,'cce_checkpoint:identity');
+    end
+    result=test_true(result,sprintf('changed capture with %d records',n),refused,...
+                     'Different captured amplitudes must not share raw records.');
+
+end
+
 % Give a completed record a distinguishable but conservative error bound
 marked=state;
 bound=marked.records{1}.abs_error_bound;

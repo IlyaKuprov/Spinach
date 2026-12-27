@@ -57,7 +57,7 @@ parameters.e_rnk=2;
 parameters.e_phi=pi/2;
 parameters.e_frq=-300e6;
 parameters.e_dur=10e-9;
-parameters.e_pwr=2*pi*16.5e7;
+parameters.e_pwr=pi/parameters.e_dur;
 
 % Nucleus pulse parameters
 parameters.n_rnk=3;

@@ -55,7 +55,7 @@ Legal `sys.disable` entries, anything else being an error: `'pt'` (non-interacti
 `'affix'` (Windows R2026b local worker affinity workaround), `'greedy'`,
 `'paranoia'` (tight tolerances), `'cowboy'` (loose
 tolerances), `'polyadic'`, `'sodd'` (spin-orbit corrections to dipolar
-couplings). With `'polyadic'` enabled, `v2fplanck` supports scalar and voxel-wise velocities; spin-space Kronecker extension preserves prefactors by nesting affixed polyadics.
+couplings). With `'polyadic'` enabled, `v2fplanck` supports scalar and voxel-wise velocities; spin-space Kronecker extension preserves prefactors by nesting affixed polyadics. `clean_up` leaves polyadics intact: do not round voxel diffusivities to the generator tolerance before applying the spatial derivatives.
 
 `sim2liouv` refreshes existing basis cache identities after Hilbert-to-Liouville
 conversion; cached operators and Hamiltonians remain representation-specific.

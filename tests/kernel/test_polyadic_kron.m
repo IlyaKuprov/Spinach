@@ -86,6 +86,15 @@ spin_system=basis(spin_system,bas);
 dense_system=spin_system;
 dense_system.sys.enable={};
 
+% Transfer a power of two between factors without changing the identity
+rhs=(1:4).';
+P=polyadic({{eye(2),eye(2)}});
+Q=polyadic({{2^-22*eye(2),2^22*eye(2)}});
+result=test_close(result,'identity cleanup',clean_up(spin_system,P,2^-20)*rhs,rhs,0,0,...
+                  'Cleanup must preserve the identity.');
+result=test_close(result,'rescaled cleanup',clean_up(spin_system,Q,2^-20)*rhs,rhs,0,0,...
+                  'The absolute tolerance applies to the operator, not its factors.');
+
 % Compare scalar flow with identical voxel flow and divergence-free shear
 parameters.npts=[10 10];
 parameters.dims=[0.01 0.01];
@@ -126,6 +135,31 @@ profiles=randn(4,100);
 expected=1e-3*(flow_x*profiles.').';
 result=test_close(result,'spin-component flow lifting',uniform_ref*profiles(:),...
                   expected(:),1e-12,1e-12,'each spin component follows its own voxel profile');
+
+% Specify diffusion along x on a periodic grid with ten micrometre spacing
+parameters.npts=[12 12];
+parameters.dims=[1.2e-4 1.2e-4];
+parameters.u=0;
+parameters.dxx=4e-11*ones(12);
+parameters.dxy=zeros(12);
+parameters.dyx=zeros(12);
+parameters.dyy=zeros(12);
+
+% The squared central derivative on a four-point wave is -1/h^2
+wave=repmat([1;0;-1;0],36,1);
+rhs=kron(wave,(1:4).');
+F=v2fplanck(dense_system,parameters);
+result=test_close(result,'expanded diffusion',-1i*(F*rhs),-0.4*rhs,0,1e-10,...
+                  'The expanded generator must reproduce the discrete decay rate.');
+F=v2fplanck(spin_system,parameters);
+result=test_close(result,'voxel diffusion',-1i*(F*rhs),-0.4*rhs,0,1e-10,...
+                  'The decay rate is Dxx/h^2 even when Dxx is below the cleanup tolerance.');
+
+% Check the same mode without numerical cleanup
+spin_system.sys.disable{end+1}='clean-up';
+F=v2fplanck(spin_system,parameters);
+result=test_close(result,'uncleaned diffusion',-1i*(F*rhs),-0.4*rhs,0,1e-10,...
+                  'Disabling cleanup must not change the physical rate.');
 
 end
 

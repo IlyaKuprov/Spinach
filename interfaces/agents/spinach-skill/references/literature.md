@@ -100,6 +100,8 @@ GRAPE-family pulse optimisation: gradients, Hessians, waveforms, distortions.
 
 - E.A. Suturina, D. Haussinger, K. Zimmermann, L. Garbuio, M. Yulikov, G. Jeschke, I. Kuprov, "Model-free extraction of spin label position distributions from pseudocontact shift data", Chemical Science 8(4), 2751-2757 (2017), DOI: 10.1039/c6sc03736d - Tikhonov-regularised reconstruction with L-curve parameter selection.
 
+For sparse reconstruction with a specified support size rather than L-curve selection, use `tikhol1n(A,y,nnzt)`. Check the returned support: the solver allows a deviation of one non-zero and excludes the all-zero solution. Its reported threshold is `lambda/L`, not the penalty `lambda`.
+
 ## Applications: hyperpolarisation, PHIP and SABRE
 
 - J. Eronen et al., "Characterisation of the polarisation transfer to fluorinated pyridines in SABRE", Physical Chemistry Chemical Physics (2025), DOI: 10.1039/d5cp01418b

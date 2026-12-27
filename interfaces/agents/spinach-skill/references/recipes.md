@@ -907,6 +907,11 @@ compares the point-dipole approximation against a distributed susceptibility,
 `dft_density.m` uses DFT spin densities, and lanthanide-binding case studies
 are in `nmr_paramag/calbindin`.
 
+For ambiguous PCS assignments in `pcs_combi_fit`, specify the allowed swaps
+separately in `parameters.d_ambig` and `parameters.p_ambig`. Use one cell per
+block: `{[1 2];[3 4]}` allows two independent pair swaps, whereas `{1:4}`
+allows all four groups to exchange shifts. See `nmr_paramag/combi_fit_1.m`.
+
 Partial alignment is a separate mechanism. `liquid_crystals/rdc_twospin.m`
 supplies `inter.order_matrix` (a dimensionless 3x3 Saupe matrix) alongside
 `inter.coordinates`, and requests the RDC machinery with

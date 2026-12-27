@@ -16,6 +16,7 @@ Computes the Tikhonov-regularised solution to `K*x=y` with a positivity constrai
 - The composite Tikhonov error signal `norm(K*x-y,2)^2 + lambda*norm(D*x,2)^2` and its gradient `2*real(KtK*x - K'*y + lambda*(DtD*x))` are supplied to `fmincon` via an anonymous function.
 - Optimisation uses `fmincon` with the `interior-point` algorithm, iterative display, `MaxIterations` of 100, `MaxFunctionEvaluations` of `inf`, an analytic objective gradient, and a fixed Hessian `H` supplied through `HessianFcn`.
 - Bounds are `0` (lower) and `inf` (upper) for every element of `x`, enforcing the positivity constraint; the optimisation starts from `ones(outsize,1)`.
+- A non-positive `fmincon` exit flag raises an error reporting the flag rather than returning the last iterate as a minimum.
 - `err` and `reg` are only computed when the corresponding outputs are requested.
 - The header notes that, for best numerical performance, `K` should be scaled to have approximately unit 2-norm and `y` approximately unit 1-norm.
 - The header also points to `tikhoind.m` for the indeterminate solver.

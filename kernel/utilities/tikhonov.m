@@ -77,7 +77,13 @@ options=optimoptions('fmincon','Algorithm','interior-point','Display','iter',...
 lbound=zeros(outsize,1); ubound=inf(outsize,1);
 
 % Run the optimisation
-x=fmincon(@(x)lsq_err(x,y),ones(outsize,1),[],[],[],[],lbound,ubound,[],options);
+[x,~,exitflag]=fmincon(@(x)lsq_err(x,y),ones(outsize,1),[],[],[],[],...
+                       lbound,ubound,[],options);
+
+% Reject unsuccessful iterates before reporting either signal
+if exitflag<=0
+    error('fmincon failed to converge (exit flag %d).',exitflag);
+end
 
 % Error and regularisation signals
 if nargout>1, err=norm(K*x-y,2)^2; end

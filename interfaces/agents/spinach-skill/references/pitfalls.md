@@ -18,6 +18,12 @@ then scaling and memory, then the recommended validation procedure.
 
 ## Crash catalogue
 
+### Tikhonov inversion
+
+If `tikhonov` reports `fmincon` exit flag 0, the solver reached a limit.
+Check the scaling of the kernel and data before retrying. A small residual
+alone does not establish convergence of the regularised objective.
+
 ### Calling things in the wrong order
 
 ```

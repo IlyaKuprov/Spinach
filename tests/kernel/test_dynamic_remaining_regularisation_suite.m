@@ -62,5 +62,26 @@ result=test_true(result,'tikhol1n finite metrics',isfinite(err_l1)&&isfinite(reg
 result=test_close(result,'tikhol1n solution norm',reg_l1,sum(abs(x_l1)),0,1e-14,...
                   'the reported L1 penalty is the sum of absolute solution components');
 
+% Simulate an iteration limit at the feasible but suboptimal starting point
+mock_dir=tempname;
+mkdir(mock_dir);
+dir_guard=onCleanup(@()rmdir(mock_dir,'s'));
+writelines(["function [x,fval,flag]=fmincon(fun,x,~,~,~,~,~,~,~,~)"
+            "fval=fun(x);"
+            "flag=0;"
+            "end"],fullfile(mock_dir,'fmincon.m'));
+addpath(mock_dir);
+path_guard=onCleanup(@()rmpath(mock_dir));
+
+% Check that the initial iterate is not returned as a minimum
+rejected=false;
+try
+    tikhonov(1,1,[],[],[],4,1);
+catch exception
+    rejected=contains(exception.message,'exit flag 0');
+end
+result=test_true(result,'tikhonov iteration limit',rejected,...
+                 'the solver stopped at x=1 whereas the minimum is at x=2');
+
 end
 

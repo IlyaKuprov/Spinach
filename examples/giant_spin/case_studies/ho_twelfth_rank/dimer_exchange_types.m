@@ -54,6 +54,14 @@ parameters.timestep=1e-8; parameters.nsteps=1e4; parameters.nout=10;
 parameters.spins={'E'}; parameters.orientation=[0 0 0];
 parameters.needs={'zeeman_op'};
 
+% Columns in the product basis: T+, T0, S, T- (Condon-Shortley)
+U=eye(4);
+U(2:3,2:3)=[1 1; 1 -1]/sqrt(2);
+
+% Unit couplings between adjacent projections in the coupled basis
+msz=[1;0;0;-1];
+parameters.phonon_x=U*double(abs(msz-msz.')==1)*U';
+
 % Loop over the exchange tensors
 kfigure(); hold on; answers=cell(1,4);
 for n=1:4
@@ -66,12 +74,8 @@ for n=1:4
     spin_system=create(sys,inter);
     spin_system=basis(spin_system,bas);
 
-    % Spin-phonon coupling: unit elements between adjacent rounded total S_z states
-    Sz=full(operator(spin_system,'Lz','E')); 
-    msz=round(2*diag(Sz))/2;
-    parameters.phonon_x=double(abs(msz-msz.')==1);
-
     % Observable: total magnetic moment along Z in Bohr magnetons
+    Sz=full(operator(spin_system,'Lz','E'));
     parameters.coil=-2.0*Sz;
 
     % Run the simulation

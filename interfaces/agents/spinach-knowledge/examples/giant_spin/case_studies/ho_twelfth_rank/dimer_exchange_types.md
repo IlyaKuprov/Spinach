@@ -13,9 +13,11 @@ Compares the pulsed-field magnetisation of an electron-spin dimer under four exc
 
 The two spins are S=1/2 with g=2. Each run uses one tensor: isotropic 0.2 cm^-1, Jxx-only, Jzz-only, or the antisymmetric tensor shown in the source. The paper writes the interaction as H=-2 S1·J·S2; Spinach uses S1·A·S2 with A in hertz, so the conversion is A=-2 icm2hz(J).
 
-The isotropic and Jzz-only interactions commute with the Zeeman term and do not coherently mix Zeeman levels. In those cases population transfer is due to the spin-phonon dissipator, which couples product states whose total S_z differs by one. The Jxx-only and antisymmetric tensors mix levels, allowing the swept magnetisation to approach equilibrium with a lag. The existing entry reports the 1 T sweep/equilibrium values as approximately 0.006/2.0 μ_B (isotropic), 0.003/2.0 μ_B (Jzz), 0.61/1.98 μ_B (Jxx), and 1.61/1.90 μ_B (antisymmetric); these are retained from that entry, not newly measured here.
+The isotropic and Jzz-only interactions commute with the Zeeman term and do not coherently mix Zeeman levels. In those cases population transfer is due to the spin-phonon dissipator. The Jxx-only and antisymmetric tensors mix Zeeman levels. The Jxx-only Hamiltonian still preserves the singlet, so its population can change only through the bath. Applying the adjacency mask directly to product states would leave the singlet dark, making the discrepancy from equilibrium more than a finite sweep-rate effect.
 
-The bath is super-Ohmic (phonon_alpha=2), using the paper's lambda^2 I0 with lambda=10 cm^-1 and I0=1e-10 ps/rad, converted to rad/s units. The spin-phonon coupling mask selects transitions between adjacent total-S_z states, and the plotted observable is the total moment -2 S_z in μ_B.
+At 1 T the sweep/equilibrium moments in μ_B are approximately 0.00355/1.997 (isotropic), 0.612/1.983 (Jxx), 0.00339/1.999 (Jzz), and 1.611/1.896 (antisymmetric).
+
+The bath is super-Ohmic (phonon_alpha=2), using the paper's lambda^2 I0 with lambda=10 cm^-1 and I0=1e-10 ps/rad, converted to rad/s units. Equation (10) assigns unit amplitudes between adjacent total-S_z projections in the coupled basis. With the Condon–Shortley singlet (|↑↓⟩ − |↓↑⟩)/√2, both the singlet and the central triplet couple to each polarised triplet. The example transforms this operator back to the product basis before calling crystal. The plotted observable is the total moment -2 S_z in μ_B.
 
 ## Calculation and output
 

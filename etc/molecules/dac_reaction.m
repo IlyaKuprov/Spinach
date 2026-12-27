@@ -185,13 +185,13 @@ inter.r2_rates=cell(30,1); inter.r2_rates(:)={0};
 inter.r1_rates(28:30)={0.5}; % Solvent
 inter.r2_rates(28:30)={0.5}; % Solvent
 
-% Matching tables for the chemical reactions
+% Match global spin indices, keeping H7 trans and H8 cis to H9
 kin{1}.reactants=[1 2];  % cyclopentadiene and acrylonitrile
 kin{1}.products=3;       % into endo-norbornene carbonitrile
-kin{1}.matching=[1 12; 2 17; 3 18; 4 16; 5 10; 6 11; 7 14; 8 15; 9 13];
+kin{1}.matching=[1 16; 2 10; 3 11; 4 15; 5 17; 6 18; 7 13; 8 12; 9 14];
 kin{2}.reactants=[1 2];  % cyclopentadiene and acrylonitrile
 kin{2}.products=4;       % into exo-norbornene carbonitrile
-kin{2}.matching=[1 21; 2 26; 3 27; 4 25; 5 19; 6 20; 7 23; 8 24; 9 22]; 
+kin{2}.matching=[1 24; 2 19; 3 20; 4 23; 5 25; 6 26; 7 21; 8 22; 9 27];
 
 % Declare additive channels and leave rate selection to the caller
 kin{1}.rate=0; kin{1}.closure='additive';

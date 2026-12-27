@@ -423,7 +423,9 @@ inter.chem.reactions={struct('reactants',1,'products',[],...
 The third spin may be a nucleus. These selectors give Haberkorn loss via the
 projector anticommutators. Select `jones-hore-singlet` and
 `jones-hore-triplet` for Jones–Hore loss; each channel then subtracts the
-complementary projected density from the full density. For nonselective
+complementary projected density from the full density. In a restricted basis,
+prefer named selectors: they retain intermediate two-electron orders in
+projector products even when the basis omits those orders. For nonselective
 exponential loss, omit selectors and use one empty-product record with the
 sum of the two rates. This choice changes the physics, not only numerics.
 To track products, declare their parts and matching: selective arrival uses

@@ -133,37 +133,52 @@ for n=1:numel(reactions)
         unit=speye(numel(block)); selector=reaction.selector;
         if ischar(selector{1})
 
-            % Construct left and right spin projectors
-            electrons=num2cell(selector{2}); projectors=cell(1,2);
-            for k=1:2
+            % Half the singlet anticommutator in the retained basis
+            electrons=num2cell(selector{2});
+            P=operator(spin_system,{'Lz','Lz'},electrons,'acomm');
+            P=P+0.5*operator(spin_system,{'L+','L-'},electrons,'acomm');
+            P=P+0.5*operator(spin_system,{'L-','L+'},electrons,'acomm');
+            drain=unit/4-P(block,block)/2;
 
-                % Form the electron spin scalar product
-                sides={'left','right'};
-                P=operator(spin_system,{'Lz','Lz'},electrons,sides{k});
-                P=P+0.5*operator(spin_system,{'L+','L-'},electrons,sides{k});
-                P=P+0.5*operator(spin_system,{'L-','L+'},electrons,sides{k});
+            % Singlet tensor amplitudes in the normalised E,+,z,- basis
+            [~,cols]=ismember(selector{2},spin_system.chem.parts{reactant});
+            orders=spin_system.bas.basis{reactant};
+            pair=full(orders(:,cols));
+            weights=[1 0  0 0;...
+                     0 0  0 1;...
+                     0 0 -1 0;...
+                     0 1  0 0]/2;
+            amplitudes=weights(sub2ind([4 4],pair(:,1)+1,pair(:,2)+1));
 
-                % Select the singlet or its triplet complement
-                projectors{k}=unit/4-P(block,block);
-                if endsWith(selector{1},'triplet'), projectors{k}=unit-projectors{k}; end
+            % Restrict the rank-one singlet sandwich for each spectator order
+            orders(:,cols)=0;
+            [~,~,group]=unique(orders,'rows');
+            S=sparse(1:numel(block),group,amplitudes);
+            arrival=S*S';
 
+            % Expand the triplet sandwich using the singlet complement
+            if endsWith(selector{1},'triplet')
+                arrival=unit-2*drain+arrival;
+                drain=unit-drain;
+            end
+
+            % Jones-Hore loss subtracts the complementary sandwich from unity
+            if startsWith(selector{1},'jones-hore')
+                drain=2*drain-arrival;
             end
 
         else
 
-            % Check the supplied projectors against the reactant block
-            projectors=selector;
-            if ~isequal(size(projectors{1}),size(unit))
+            % Apply the supplied projectors in their native reactant block
+            if ~isequal(size(selector{1}),size(unit))
                 error('Spinach:kinetics:selectorSize','selector matrices must have the reactant block dimensions.');
             end
+            drain=(selector{1}+selector{2})/2;
+            arrival=selector{1}*selector{2};
 
         end
 
-        % Separate selective loss from the projected arrival source
-        drain=(projectors{1}+projectors{2})/2;
-        if ischar(selector{1})&&startsWith(selector{1},'jones-hore')
-            drain=unit-(unit-projectors{1})*(unit-projectors{2});
-        end
+        % Embed the selective loss in the direct sum
         [rows,cols,values]=find(drain); offset=spin_system.bas.offsets(reactant);
         reaction.drain{1}=sparse(rows+offset,cols+offset,values,dim,dim);
 
@@ -174,7 +189,7 @@ for n=1:numel(reactions)
             % Embed the projected product map at its reactant offset
             rows=reaction.maps{p};
             fill=sparse(rows(:,1),rows(:,2)-offset,ones(size(rows,1),1),dim,numel(block));
-            [rows,cols,values]=find(fill*projectors{1}*projectors{2});
+            [rows,cols,values]=find(fill*arrival);
             reaction.fill{p}=sparse(rows,cols+offset,values,dim,dim);
 
         end

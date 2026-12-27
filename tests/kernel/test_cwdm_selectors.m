@@ -101,6 +101,18 @@ result=test_close(result,'T14 Jones-Hore drain',...
 result=test_close(result,'Jones-Hore projected arrival',deriv(product),...
                   K(product,:)*eta,1e-12,0,'channel dephasing changes loss, not projected arrival');
 
+% Restrict only the endpoints of each complete electronic projector product
+bas.approximation={'IK-0','none','none'};
+bas.inter_level={1,[],[]};
+restricted=basis(s,bas);
+[~,idx]=ismember(restricted.bas.basis{1},s.bas.basis{1},'rows');
+idx=[idx;product';sink];
+result=test_close(result,'restricted Haberkorn channels',kinetics(restricted),K(idx,idx),1e-12,0,...
+                  'omitted two-electron orders must still mediate projected product arrival');
+restricted.chem.reactions=jones.chem.reactions;
+result=test_close(result,'restricted Jones-Hore channels',kinetics(restricted),jones_gen(idx,idx),1e-12,0,...
+                  'the complementary projector product must precede basis restriction');
+
 % The user-specified local projector pair reproduces the named channel
 custom=s; left=kron(eye(8),singlet_proj); right=kron(singlet_proj.',eye(8));
 custom.chem.reactions{1}.selector={P(source,source)\(left*P(source,source)),...

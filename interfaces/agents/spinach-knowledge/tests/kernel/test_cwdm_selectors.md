@@ -2,6 +2,8 @@
 
 Tests Haberkorn and Jones–Hore selector loss against independent Hilbert-space projectors on a generic positive radical-pair density matrix. It checks nuclear product arrival after electronic partial tracing, channel-resolved concentration balance, and equivalence of named selectors to user-supplied local left/right product matrices.
 
+With an IK-0 level-one reactant, both loss models and their product maps must equal the corresponding complete generator restricted to the retained rows and columns.
+
 The integrated CIDNP transport test adds a noncommuting electron–nuclear Hamiltonian. An independent augmented Hilbert generator integrates the singlet-projected nuclear source and the triplet sink; the direct-sum trajectory and nuclear product observable must agree to `1e-10` in the test norm. Converter blocks are divided by their Hilbert dimensions explicitly, so physical traces equal concentrations.
 
 This is a small analytic T14/T15 acceptance case, not the seven-example WP0 radical-pair regression.

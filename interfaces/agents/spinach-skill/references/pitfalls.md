@@ -18,6 +18,11 @@ then scaling and memory, then the recommended validation procedure.
 
 ## Crash catalogue
 
+For HTTPS dataset refreshes with `retrieve_file`, check write access to the
+containing directory and support for atomic renames, not just write access to
+the file. A failed transfer leaves the previous copy in place; its presence
+alone does not demonstrate a successful refresh.
+
 ### Calling things in the wrong order
 
 ```

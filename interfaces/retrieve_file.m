@@ -35,8 +35,22 @@ end
 % Build destination path
 file_path=fullfile(dest_dir,file_name);
 
-% Retrieve the file
-websave(file_path,file_url);
+% Isolate partial downloads and any extension added by websave
+[parent,name,ext]=fileparts(char(file_path));
+if ~isfolder(parent)
+    error('destination directory does not exist.');
+end
+stage=tempname(parent);
+mkdir(stage);
+cleanup=onCleanup(@()rmdir(stage,'s'));
+
+% Publish only a complete download by an atomic rename
+saved=websave(fullfile(stage,'download'),file_url);
+source=java.io.File(saved).toPath();
+target=source.getParent().getParent().resolve([name ext]);
+options=javaArray('java.nio.file.CopyOption',1);
+options(1)=java.nio.file.StandardCopyOption.ATOMIC_MOVE;
+java.nio.file.Files.move(source,target,options);
 
 end
 

@@ -37,6 +37,11 @@
 %     rho_b - state vector at the end of the evolution 
 %             time step
 %
+% Note: LG4 is fourth order for smooth time-only generators but
+% generally second order with state feedback: the midpoint state
+% uses the frozen left generator. For fourth-order integration
+% with smooth state feedback, use LG4A.
+%
 % ilya.kuprov@weizmann.ac.il
 % a.graham@soton.ac.uk
 % a.acharya@soton.ac.uk
@@ -74,7 +79,7 @@ switch method
         % Assume the generator stays constant
         rho_b=step(spin_system,LM,rho_a,dt);
 
-    case 'LG4'   % Fourth order Lie-group method
+    case 'LG4'   % Three-sample Lie-group method
 
         % Left generator from left state
         LL=L(t,rho_a);
@@ -86,7 +91,7 @@ switch method
         % Estimate endpoint using midpoint generator
         rho_b=step(spin_system,LM,rho_a,dt);
         
-        % Take the step using fourth-order Lie method
+        % Apply fourth-order quadrature to the estimated generators
         rho_b=step(spin_system,{LL,LM,L(t+dt,rho_b)},rho_a,dt);
     
     case 'LG4A' % https://doi.org/10.1088/0305-4470/39/19/S07

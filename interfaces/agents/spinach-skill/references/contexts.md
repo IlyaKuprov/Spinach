@@ -192,6 +192,9 @@ for compatible linear generators. With distant dipolar feedback, use
 the generator handle and propagate with
 `rho=step(spin_system,{generator,time,'LG4'},rho,dt);` at each step start
 time so that each stage uses its own state, as in `ddf_sequence`.
+With state feedback, expect second-order global accuracy from `LG4`, not
+the fourth order it achieves for smooth prescribed fields. For fourth-order
+integration of smooth feedback use `LG4A` and check convergence by halving `dt`.
 
 | Function | Signature |
 |---|---|

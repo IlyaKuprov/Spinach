@@ -301,16 +301,16 @@ inter.coupling.matrix{n,n}=eeqq2nqi(<e2qQ/h, Hz>,<eta>,<spin quantum number>,...
                                     [<a> <b> <g>]);   % Euler angles, radians
 ```
 
+For `nqr_pa` with several `zeeman-hilb` substances, supply `parameters.Lx` and
+`parameters.Ly` as block-diagonal Hilbert operators in substance order. Let
+`sim2liouv` build each commutator separately: two spin-one substances need
+18 Liouville dimensions, not the 36 of a single six-level system.
+
 Half-integer central-transition work is `mqmas_nqi.m`, under MAS use
 `mas_powder_nqi_fplanck.m` and siblings, and `rframe_nqi_dante.m` covers
 second-order rotating frames and DANTE excitation. Pure NQR sets `sys.magnet=0`
 and relies entirely on the quadrupolar tensor (`nqr/pure_nqr_nitrogen.m`);
 nitrogen-14 overtone detection is `nmr_overtone/mas_glycine_1.m`.
-
-For `nqr_pa` with several `zeeman-hilb` substances, supply `parameters.Lx` and
-`parameters.Ly` as block-diagonal Hilbert operators in substance order. Let
-`sim2liouv` build each commutator separately: two spin-one substances need
-18 Liouville dimensions, not the 36 of a single six-level system.
 
 ## EPR, field-swept and CW
 

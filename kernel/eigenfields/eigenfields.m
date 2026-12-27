@@ -312,8 +312,8 @@ switch spin_system.bas.formalism
                     % Get the transition frequency slope
                     jac_slope=(3*gap_spline(1)*alpha^2+2*gap_spline(2)*alpha+gap_spline(3))/dx;
 
-                    % Rediagonalise at unstable roots
-                    if ~stable_states
+                    % Stable eigenstates do not guarantee smooth callback populations
+                    if (~stable_states)||(isfield(parameters,'rho0')&&isa(parameters.rho0,'function_handle'))
 
                         % Evaluate the resonance properties at the interpolated field
                         reson_field=grid(n-1)+alpha*dx;

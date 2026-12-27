@@ -34,7 +34,32 @@ for formalism={'sphten-liouv','zeeman-liouv'}
     parameters.rho0=state(spin_system,'Lz','E');
     parameters.coil=[state(spin_system,'Lz','E') state(spin_system,'Lz','1H')];
     parameters.mw_oper=operator(spin_system,'Lx','E');
-    for nphases=[1 4 5 8]
+
+    % Reject driven grids that cannot distinguish the two first harmonics
+    for method={'fp-backs','fp-gmres'}
+
+        % Exercise both undersampled phase grids
+        parameters.method=method{1};
+        for n=1:2
+
+            % Require the phase-grid error rather than a solver failure
+            parameters.nphases=n;
+            rejected=false;
+            try
+                dnp_freq_scan(spin_system,parameters,H,R,K);
+            catch err
+                rejected=strcmp(err.identifier,'Spinach:dnp_freq_scan:phaseGridTooSmall');
+            end
+            label=[formalism{1} '/' method{1} '/' num2str(n)];
+            result=test_true(result,['undersampled ' label],rejected,...
+                             'nonzero microwave power requires at least three phase points');
+
+        end
+
+    end
+
+    % Compare the solvers from the smallest driven grid upwards
+    for nphases=[3 4 5 8]
 
         % Set the phase grid and start with optional features disabled
         parameters.nphases=nphases;

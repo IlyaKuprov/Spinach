@@ -29,7 +29,8 @@
 %                                'lvn-gmres'
 %
 %    parameters.nphases      -   number of microwave phase grid
-%                                points for the Fokker-Planck path
+%                                points for the Fokker-Planck path: at least
+%                                three when parameters.mw_pwr is nonzero
 %
 %    H - Hamiltonian matrix, received from context function
 %
@@ -328,6 +329,10 @@ if ismember(parameters.method,{'fp-backs','fp-gmres'})
        (~isscalar(parameters.nphases))||(mod(parameters.nphases,1)~=0)||...
        (parameters.nphases<1)
         error('parameters.nphases must be a positive real integer.');
+    end
+    if (parameters.mw_pwr~=0)&&(parameters.nphases<3)
+        error('Spinach:dnp_freq_scan:phaseGridTooSmall',...
+              'nonzero microwave power requires at least three phase points.');
     end
     if ~strcmp(spin_system.inter.assumptions,'labframe')
         error('FP formalism requires labframe assumptions.');

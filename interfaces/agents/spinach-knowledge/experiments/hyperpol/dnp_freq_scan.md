@@ -15,7 +15,7 @@ This routine computes steady-state DNP detection signals across a supplied micro
 - `parameters.g_ref`: scalar reference g-factor (dimensionless).
 - `parameters.rho0`: thermal-equilibrium state; `parameters.coil`: one detection-state vector or a horizontal stack.
 - `parameters.mw_oper`: microwave irradiation operator. Liouville methods also require `parameters.ez_oper`, the electron `Lz` operator.
-- `parameters.method`: `'lvn-backs'`, `'lvn-gmres'`, `'fp-backs'` or `'fp-gmres'`. The Fokker-Planck methods additionally require integer `parameters.nphases`, the microwave-phase grid size.
+- `parameters.method`: `'lvn-backs'`, `'lvn-gmres'`, `'fp-backs'` or `'fp-gmres'`. The Fokker-Planck methods additionally require a positive integer `parameters.nphases`, the microwave-phase grid size. Nonzero microwave power requires at least three points to distinguish the +1 and −1 Fourier modes.
 - H, R and K: Hamiltonian, relaxation and kinetics matrices supplied by the context function.
 
 ## Calculation and output axes

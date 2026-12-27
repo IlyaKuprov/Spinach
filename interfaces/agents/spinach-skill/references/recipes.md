@@ -903,7 +903,10 @@ other than `sys.magnet` from the kernel: build `H=H0+B*Z` with `H0` the
 labframe Hamiltonian minus the unit-field Zeeman operator and `Z` from
 `hamiltonian(assume(spin_system,'labframe','zeeman'))`, then
 `rho=equilibrium(spin_system,H)` and `real(hdot(coil,rho))`, rather than
-re-deriving Boltzmann populations from `eig`. The case studies reproduce the
+re-deriving Boltzmann populations from `eig`. In `dimer_exchange_types.m`, set
+unit spin-phonon amplitudes between adjacent projections in the coupled
+singlet–triplet basis and transform back to the product basis for `crystal`;
+a product-basis mask would decouple the singlet. The case studies reproduce the
 figures of arXiv:2609.16352 with that paper's axis limits, colours, and state
 counts: the Mn trimer scripts run in the paper's 16-state and 26-state
 effective bases from `mn3_trimer_basis.m` (common eigenstates of the isotropic

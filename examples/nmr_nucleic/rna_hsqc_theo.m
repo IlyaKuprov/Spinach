@@ -37,7 +37,7 @@ inter.equilibrium='zero';
 inter.damp_rate=5.0;
 
 % Sequence parameters
-parameters.J=90;
+parameters.J=180;
 parameters.sweep=[2500 2000];
 parameters.offset=[22000 6000];
 parameters.npoints=[128 256];

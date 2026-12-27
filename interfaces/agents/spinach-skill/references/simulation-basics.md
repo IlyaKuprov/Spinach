@@ -234,6 +234,10 @@ sequence or bypassing the context system.
 memory but the Liouvillian will, use `krylov`; `step` applies a matrix
 exponential without forming it.
 
+For a hard-wall wavepacket in `oscillator`, initialise both endpoint amplitudes
+to zero. The kinetic stencil uses odd reflection across the
+walls; it does not remove nonzero amplitudes supplied at the endpoints.
+
 ## Validating a simulation
 
 A simulation that runs is not a simulation that is right. Before reporting a

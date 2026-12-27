@@ -23,7 +23,9 @@
 %   xgrid    -   X coordinate grid, m
 %
 % Note: gravitation is directed along the X axis. Finite difference
-%       derivative operators are used.
+%       derivative operators are used. For zero endpoint values,
+%       the five-point kinetic stencil uses odd reflection at
+%       the box walls.
 %
 % Note: the reduced Planck constant is set to 1 J*s in the kinetic
 %       energy term, so the Hamiltonian is also the generator of
@@ -47,7 +49,11 @@ xgrid=linspace(-parameters.box_size/2,parameters.box_size/2,parameters.n_points)
 % Coordinate operator
 X_oscl=spdiags(xgrid,0,parameters.n_points,parameters.n_points);
 
-% Boundary conditions
+% Reflect the two outside samples through the zero endpoints
+d2_dx2(2,2)=d2_dx2(2,2)-d2_dx2(1,3);
+d2_dx2(end-1,end-1)=d2_dx2(end-1,end-1)-d2_dx2(1,3);
+
+% Decouple the endpoints
 d2_dx2(:,1)=0; d2_dx2(:,end)=0; d2_dx2(1,:)=0; d2_dx2(end,:)=0;
 
 % Hamiltonian

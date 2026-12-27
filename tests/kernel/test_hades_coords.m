@@ -45,6 +45,25 @@ system=optimcon(spin_system,control);
 rng(71,'twister');
 [x,data]=fmaxnewton(system,@grape_phase,[0.3 0.4 0.5]);
 
+% Reject both square and reduced Cartesian bases in phase coordinates
+mixing=[1 1 0; 1 -1 0; 0 0 sqrt(2)]/sqrt(2);
+for n=[1 3]
+
+    % Check the phase-specific diagnostic
+    system.control.basis=mixing(1:n,:);
+    rejected=false;
+    try
+        [~,~]=grape_phase(x,system);
+    catch err
+        rejected=contains(err.message,'control.basis');
+    end
+    result=test_true(result,'phase basis',rejected,'fixed amplitudes require time samples');
+
+end
+
+% Restore the time-domain representation
+system.control.basis=[];
+
 % Apply the calibrated gain explicitly in the independent Cartesian reference
 system.control.distortion={@no_dist};
 waveform=2*[cos(x); sin(x)].*control.amplitudes;

@@ -10,6 +10,10 @@
 %   phi_profile   - set of control pulse phases from an amplitude-phase
 %                   description.
 %
+%   spin_system   - output of optimcon() with fixed time-domain amplitudes
+%                   and an empty control.basis; use grape_xy() for
+%                   Cartesian basis coefficients.
+%
 % Outputs:
 %
 %   fidelity      - figure of merit for the overlap of the current state
@@ -168,6 +172,9 @@ end
 function grumble(spin_system,phi_profile)
 if ~isfield(spin_system,'control')
     error('control data missing from spin_system, run optimcon() first.');
+end
+if ~isempty(spin_system.control.basis)
+    error('grape_phase requires an empty control.basis; use grape_xy for basis coefficients.');
 end
 if ~isfield(spin_system.control,'amplitudes')
     error('control amplitude profile missing from spin_system.control.amplitudes.');

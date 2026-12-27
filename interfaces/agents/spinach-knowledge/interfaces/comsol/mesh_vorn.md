@@ -8,7 +8,7 @@
 
 ## Accepted data and dependencies
 
-The input must provide coordinate columns `mesh.x` and `mesh.y` and an active-vertex index vector `mesh.idx.active`. The source checks for `mesh.idx.active`, then passes `[mesh.x mesh.y]` to MATLAB `voronoin`; compatible two-dimensional coordinates and valid active indices are therefore required. MATLAB `polyarea` is used for areas. The code does not rescale coordinates: the entries of `mesh.vor.weights` have the square of the coordinate unit (for example, if coordinates are in millimetres, the weights are in square millimetres).
+The input must provide coordinate columns `mesh.x` and `mesh.y` and an active-vertex index vector `mesh.idx.active`. The active indices must refer to valid vertices. Coordinate pairs must be distinct even at inactive vertices: MATLAB `voronoin` discards repeated sites, which can shift the cell indices relative to the mesh. The function rejects duplicates before tessellation. MATLAB `polyarea` is used for areas. The code does not rescale coordinates: the entries of `mesh.vor.weights` have the square of the coordinate unit (for example, if coordinates are in millimetres, the weights are in square millimetres).
 
 ## Tessellation transformation and guardrails
 

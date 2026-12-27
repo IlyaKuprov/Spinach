@@ -59,6 +59,13 @@ expected(1)=expected(1)/2;
 result=test_close(result,'C7 numerical check',one.value,expected,3e-6,1e-6,...
                   'One-sided folding preserves the DC weight.');
 
+% Recover the variance of a static fluctuation from its DC peak
+q=p;
+q.spectrum.frequency_grid=[0;pi];
+dc=cce_spectrum([0;1],[1;1],q);
+result=test_close(result,'One-sided DC integral',dc.frequency_weights.'*dc.value/(2*pi),1,1e-14,0,...
+                  'The undoubled DC peak must retain both half intervals.');
+
 % Check the zero-frequency filter integral in seconds squared
 p.spectrum.modulation=ones(size(t));
 filtered=cce_spectrum(t,exp(-rate*t),p);

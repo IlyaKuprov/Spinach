@@ -24,7 +24,7 @@ Source: [apodisation.m on GitHub](https://github.com/IlyaKuprov/Spinach/blob/mai
   - `sqsin`: `sin(x).^2` full bell with `x` from 0 to `pi`.
   - `kaiser`: MATLAB `kaiser(npts,k)` window; the peak is in the middle of the FID.
   - `bad-z1`: `sinc(x*k)` over `x` from 0 to 1 (excluding the first point, which is set to 1 to avoid the singularity); emulates a misset Z1 shim.
-  - `bad-z2`: `(fresnelc(x)+1i*fresnels(x))/x` with `x = sqrt(t*k)` for `t` from 0 to 1 (first point set to 1); computed in a `parfor` loop; emulates a misset Z2 shim.
+  - `bad-z2`: `(fresnelc(x)+1i*fresnels(x))/x` with `x = sqrt(t*k)` for `t` from 0 to 1 (the limit at the origin is 1); zero strength gives a unity window without changing first-point halving; nonzero strengths use a `parfor` loop; emulates a misset Z2 shim.
   - The source header gives illustrative dimensionless `k` values for 1H NMR at 600 MHz: `bad-z1` uses 10 and `bad-z2` uses 40; these are not defaults enforced by the function.
 - An unsupported window type raises an error.
 - After each window is applied, a report line is printed naming the dimension and window type.

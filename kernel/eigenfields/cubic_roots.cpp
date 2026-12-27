@@ -163,26 +163,53 @@ static mwSize solve_cubic(const double a3,const double b3,const double c3,const 
         // Power-of-two scaling retains the coefficient bits when
         // evaluating small residuals near a stationary point.
         const int exponent=std::ilogb(coeff_scale);
-        const double aa0=std::scalbn(a3,-exponent);
-        const double bb0=std::scalbn(b3,-exponent);
-        const double cc0=std::scalbn(c3,-exponent);
-        const double dd0=std::scalbn(d3,-exponent);
-        const auto value=[=](double x)
+        const double coeffs[]={std::scalbn(a3,-exponent),std::scalbn(b3,-exponent),
+                               std::scalbn(c3,-exponent),std::scalbn(d3,-exponent)};
+
+        // Compensated Horner: recover the product error with FMA and
+        // the addition error with TwoSum, then evaluate their polynomial.
+        const auto value=[&](double x)
         {
-            return std::fma(std::fma(std::fma(aa0,x,bb0),x,cc0),x,dd0);
+            double y=coeffs[0],correction=0.0;
+            for (int k=1;k<=3;k++)
+            {
+                const double product=y*x;
+                const double sum=product+coeffs[k];
+                const double part=sum-product;
+                const double add_error=(product-(sum-part))+(coeffs[k]-part);
+                const double mul_error=std::fma(y,x,-product);
+                correction=std::fma(correction,x,add_error+mul_error);
+                y=sum;
+            }
+            return y+correction;
         };
 
         // Keep the endpoint tolerance used by append_root
         double left=-root_tol;
         double y_left=value(left);
         bool previous_crossing=false;
+        double previous_scale=0.0;
         if (y_left==0.0)
             append_root(roots,n_roots,left,root_tol);
 
         for (mwSize n=0;n<=n_turns;n++)
         {
             const double right=(n<n_turns)?turn_roots[n]:1.0+root_tol;
-            const double y_right=value(right);
+            double y_right=value(right);
+
+            // The compensated residual has a second-order error scale
+            // from the six arithmetic operations in cubic Horner evaluation.
+            double scale=std::fabs(coeffs[0]);
+            if (n<n_turns)
+            {
+                for (int k=1;k<=3;k++)
+                    scale=scale*right+std::fabs(coeffs[k]);
+
+                const double roundoff=6.0*std::numeric_limits<double>::epsilon();
+                if (std::fabs(y_right)<=roundoff*roundoff*scale)
+                    y_right=0.0;
+            }
+
             const bool crossing=(y_left!=0.0)&&(y_right!=0.0)&&
                                 (std::signbit(y_left)!=std::signbit(y_right));
 
@@ -190,8 +217,7 @@ static mwSize solve_cubic(const double a3,const double b3,const double c3,const 
             // neighbouring interval contains a sign change.
             if ((n>0)&&!previous_crossing&&!crossing)
             {
-                const double scale=((std::fabs(aa0)*left+std::fabs(bb0))*left+std::fabs(cc0))*left+std::fabs(dd0);
-                if (std::fabs(y_left)<=3.0*std::numeric_limits<double>::epsilon()*scale)
+                if (std::fabs(y_left)<=3.0*std::numeric_limits<double>::epsilon()*previous_scale)
                     append_root(roots,n_roots,left,root_tol);
             }
 
@@ -220,6 +246,7 @@ static mwSize solve_cubic(const double a3,const double b3,const double c3,const 
                 }
                 append_root(roots,n_roots,0.5*(lo+hi),root_tol);
             }
+            previous_scale=scale;
             previous_crossing=crossing;
             left=right;
             y_left=y_right;

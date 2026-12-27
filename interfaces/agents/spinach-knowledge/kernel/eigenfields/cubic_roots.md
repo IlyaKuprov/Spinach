@@ -26,4 +26,4 @@ The coefficients are divided by their maximum absolute value, making the computa
 
 The polynomial coordinate is dimensionless and the output is in the unit interval. The source contains no worked numeric example.
 
-The compiled MEX uses Cardano's formula for cubics. When the discriminant terms cancel enough to compromise the requested precision, a distant third root can make two distinct crossings look like a repeated root. In this case the MEX splits the tolerance-extended unit interval at stationary points, bisects sign changes and checks for tangencies separately.
+The compiled MEX uses Cardano's formula for cubics. When the discriminant terms cancel enough to compromise the requested precision, a distant third root can make two distinct crossings look like a repeated root. In this case the MEX splits the tolerance-extended unit interval at stationary points, uses compensated Horner evaluation to determine residual signs, bisects crossings and checks for tangencies separately.

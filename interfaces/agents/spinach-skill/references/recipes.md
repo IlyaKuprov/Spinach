@@ -480,19 +480,18 @@ show build-up at fixed detuning and terminal transfer versus detuning.
 Use Cartesian RF amplitudes in rad/s and slice durations in seconds; the
 first signal entry is before irradiation.
 
+For fractional rotor periods in `masdnp`, start the average at the phase
+reached after `parameters.mw_time` seconds. Check convergence with
+irradiation time before assuming steady state.
+
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
-rotor- and powder-averaged enhancement (`dnp_mas/solid_effect_mas_powder.m`).
-For a direct check, sample the prepared state first, then advance from
-the first rotor interval and omit the repeated boundary. The
-`*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decompose the same
+rotor- and powder-averaged enhancement. For a direct check, sample the
+prepared state first, then advance from the first rotor interval and omit
+the repeated boundary. See `dnp_mas/solid_effect_mas_powder.m`, with
+`*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
 physics; these use `inter.equilibrium='dibari'`, the correct treatment for a
 strongly polarised electron. MAS-DNP diagnostics are quiet by default;
-set `parameters.verbose=1` only when debugging. For fractional rotor
-periods, start the average at the phase reached after `parameters.mw_time`
-seconds instead. Check convergence with irradiation time before assuming
-steady state.
-
-Liquid-phase Overhauser DNP is
+set `parameters.verbose=1` only when debugging. Liquid-phase Overhauser DNP is
 `dnp_liq/odnp_liquid_1.m`, running `liquid` with `@dnp_time_dep` and `'esr'`
 assumptions; transfer comes from Redfield dipolar cross-relaxation, so geometry
 and `inter.tau_c` are the physics, and detection is a row of `Lz` states so

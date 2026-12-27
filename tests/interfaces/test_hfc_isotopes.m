@@ -52,6 +52,14 @@ options.purge='on';
 [sys,~]=g2spinach(props,{'E','N'},[0 0],options);
 result=test_true(result,'purge',isequal(sys.isotopes,{'E'}),'only the electron remains');
 
+% Reversing the spin order must preserve the antisymmetric part of S.A.I
+A=[0 1 0; -1 0 0; 0 0 0];
+props.hfc.full.matrix{atom}=mhz2gauss(A);
+options.min_hfc=0;
+[~,inter]=g2spinach(props,{'E','N'},[0 0],options);
+result=test_close(result,'antisymmetric hyperfine tensor',[inter.coupling.matrix{2,1} inter.coupling.matrix{1,2}],...
+                  5e5*[A A.'],0,1e-14,'the electron comes first in the parsed tensor and last in the isotope list');
+
 % A missing nuclear label matters only if that element is requested
 props.isotopes{atom}='';
 caught=false;

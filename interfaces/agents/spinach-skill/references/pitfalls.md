@@ -178,10 +178,10 @@ missing.
 
 ## Silent wrong-result traps
 
-For `tikhoind`, supply one regulariser column per unknown. Use `speye(n)` for a unit penalty on all n components and a single row of ones to penalise only their sum.
-
 These produce a finished, plausible-looking spectrum. Check for them by
 construction, not by inspection of the output alone.
+
+For `tikhoind`, supply one regulariser column per unknown. Use `speye(n)` for a unit penalty on all n components and a single row of ones to penalise only their sum.
 
 **Unit mistakes.** Chemical shifts are ppm, all couplings are Hz, Euler angles
 are radians, times are seconds (full table in the main skill file). Classic

@@ -32,10 +32,11 @@ parameters.dims=[0.02 0.02 0.02];
 parameters.npts=[50 50 50];
 parameters.deriv={'period',7};
 
-% Get a 3D grid
-[X,Y,Z]=ndgrid(linspace(-parameters.dims(1)/2,parameters.dims(1)/2,parameters.npts(1)),...
-               linspace(-parameters.dims(2)/2,parameters.dims(2)/2,parameters.npts(2)),...
-               linspace(-parameters.dims(3)/2,parameters.dims(3)/2,parameters.npts(3)));
+% Sample the periodic box at voxel centres
+span=(parameters.dims-parameters.dims./parameters.npts)/2;
+[X,Y,Z]=ndgrid(linspace(-span(1),span(1),parameters.npts(1)),...
+               linspace(-span(2),span(2),parameters.npts(2)),...
+               linspace(-span(3),span(3),parameters.npts(3)));
 
 % Get circular wind vectors
 parameters.u=-1000*Y;
@@ -71,9 +72,9 @@ traj=evolution(spin_system,F,[],A(:),5e-5,200,'trajectory'); traj=full(traj);
 % Plotting
 kfigure();
 for n=1:size(traj,2)
-    volplot(reshape(traj(:,n),parameters.npts),[-parameters.dims(1)/2 parameters.dims(1)/2 ...
-                                                -parameters.dims(2)/2 parameters.dims(2)/2 ...
-                                                -parameters.dims(3)/2 parameters.dims(3)/2]);
+    volplot(reshape(traj(:,n),parameters.npts),[-span(1) span(1) ...
+                                                -span(2) span(2) ...
+                                                -span(3) span(3)]);
     kgrid; drawnow;
 end
 

@@ -2,6 +2,8 @@
 
 - MATLAB implementation: [examples/dnp_liq/ccdnp/tau_scan_si_sys_a.m](https://github.com/IlyaKuprov/Spinach/blob/main/examples/dnp_liq/ccdnp/tau_scan_si_sys_a.m)
 
+The example uses a variant of System A, not the exact parameters in [Table S1 of the preprint](https://arxiv.org/pdf/2010.13088#page=20). Electron 2 has an axial rather than rhombic g tensor, a different Euler angle β, and different y and z coordinates. The changed principal values and interspin distances rule out a simple rotation of the coordinate frame.
+
 ## What it computes
 
 This no-argument MATLAB function makes a two-axis liquid-state DNP scan for a proton coupled to two exchange-coupled electrons: the steady-state proton response is evaluated over microwave-frequency offset and rotational correlation time. The source cites DOI: [10.1016/j.jmr.2021.106940](https://doi.org/10.1016/j.jmr.2021.106940). Its comment estimates calculation time as seconds; that is source guidance, not a reproduced timing.

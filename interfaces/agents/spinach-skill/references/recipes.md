@@ -457,6 +457,11 @@ relaxation-induced and single-frequency alternatives.
 
 ## DNP
 
+For CC-DNP, distinguish the `examples/dnp_liq/ccdnp/*_si_sys_a.m`
+model from System A in [Table S1](https://arxiv.org/pdf/2010.13088#page=20).
+Before comparing rates or steady states, check electron 2's g principal
+values, Euler angles, and coordinates against the intended model.
+
 For a microwave-only check of `solid_effect`, use `g=parameters.mw_pwr/4`
 and `omega=parameters.nuclear_frq`. With positive `omega` and zero static
 term, compare the electron raising coherence shift from `kb_third_order`

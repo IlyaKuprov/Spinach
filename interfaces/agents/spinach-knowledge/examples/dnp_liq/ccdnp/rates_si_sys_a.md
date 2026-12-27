@@ -2,6 +2,8 @@
 
 - MATLAB implementation: [examples/dnp_liq/ccdnp/rates_si_sys_a.m](https://github.com/IlyaKuprov/Spinach/blob/main/examples/dnp_liq/ccdnp/rates_si_sys_a.m)
 
+The example uses a variant of System A, not the exact parameters in [Table S1 of the preprint](https://arxiv.org/pdf/2010.13088#page=20). Electron 2 has an axial rather than rhombic g tensor, a different Euler angle β, and different y and z coordinates. The changed principal values and interspin distances rule out a simple rotation of the coordinate frame.
+
 ## What it computes
 
 Constructs the Redfield relaxation superoperator for the system-A case of cross-correlated liquid-state DNP, then prints selected relaxation projections for proton and electron operators. The model contains one proton coupled to two exchange-connected electrons; unlike a DNP enhancement simulation, this function reports rate contractions and does not propagate a driven steady state.

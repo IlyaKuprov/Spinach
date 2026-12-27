@@ -2,6 +2,8 @@
 
 - MATLAB implementation: [examples/dnp_liq/ccdnp/states_vs_tauc_si_sys_a.m](https://github.com/IlyaKuprov/Spinach/blob/main/examples/dnp_liq/ccdnp/states_vs_tauc_si_sys_a.m)
 
+The example uses a variant of System A, not the exact parameters in [Table S1 of the preprint](https://arxiv.org/pdf/2010.13088#page=20). Electron 2 has an axial rather than rhombic g tensor, a different Euler angle β, and different y and z coordinates. The changed principal values and interspin distances rule out a simple rotation of the coordinate frame.
+
 - Signature: `states_vs_tauc_si_sys_a()` (no arguments)
 - Reference: [Journal of Magnetic Resonance 2021, 106940](https://doi.org/10.1016/j.jmr.2021.106940)
 - The source comments that calculation takes seconds; this is not a benchmark guarantee.

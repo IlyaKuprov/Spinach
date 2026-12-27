@@ -1,9 +1,6 @@
 # kernel/optimcon/trapdiff.m
 
-Signature: `[DL,DR]=trapdiff(spin_system,Hd,Hc,dt,cL,cR)`
-
-
-This routine returns directional derivatives of the trapezium-product interval propagator `expm(-i*((HL+HR)/2 + i*dt*(sqrt(3)/12)*[HL,HR])*dt)` with respect to the left and right endpoint coefficients. Here `HL=Hd{1}+cL*Hc` and `HR=Hd{2}+cR*Hc`; `[HL,HR]` denotes the commutator. The `sqrt(3)/12` coefficient and propagator form are retained from the source documentation.
+This routine returns directional derivatives of the trapezium-product interval propagator `expm(-i*((HL+HR)/2 + i*dt*(sqrt(3)/12)*[HL,HR])*dt)` with respect to the left and right endpoint coefficients. Here `HL=Hd{1}+cL*Hc` and `HR=Hd{2}+cR*Hc`; `[HL,HR]` denotes the commutator. The drift commutator `[Hd{1},Hd{2}]` is independent of both controls but shifts the generator at which both exponential derivatives are evaluated.
 
 `Hd` is a two-element cell array of same-size square drift matrices, ordered left edge then right edge; `Hc` is a matching-size square control operator or superoperator. `dt` must be a positive real scalar; `cL` and `cR` must be real numeric scalars. The guards do not impose finiteness on these scalar inputs. `DL` and `DR` are matrix derivatives, each the same size as the propagator, with respect to `cL` and `cR` respectively.
 

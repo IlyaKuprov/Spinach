@@ -693,6 +693,8 @@ The reduced `Tosner_tmSPICE/tmspice_nca.m` case study combines both interfaces:
 it reuses each map sampled at a given starting rotor phase across powder
 orientations and reports transfer and receive-weighted delivered RF energy.
 
+For `trapdiff`, supply the left and right drifts in that order. To check either derivative, vary its endpoint coefficient and rebuild the full interval commutator: the drift commutator affects both derivatives even at zero control.
+
 For unequal drift quadrature, pass `control.drift_weights` to `optimcon` as a
 column in drift order. Use the full catalogue and equal replication per drift.
 The same normalised case weights apply to fidelity, derivatives, and averaged

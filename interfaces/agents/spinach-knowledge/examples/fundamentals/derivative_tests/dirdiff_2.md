@@ -14,7 +14,7 @@ For each of `sphten-liouv`, `zeeman-liouv`, and `zeeman-hilb`, the script constr
 
 ## Derivatives and comparison
 
-It uses a step of `sqrt(eps('double'))`, constructs left and right directions for the second-order Magnus trapezoid, and estimates each matrix-exponential derivative by central differences in that direction. It compares both estimates with `trapdiff` using spectral 2-norm residuals; each must be strictly below `10*sqrt(eps('double'))`. Otherwise the script raises an error; a successful comparison prints `trapezium quadrature derivative test passed`.
+Each centred difference perturbs one endpoint by `±eps('double')^(1/3)*Hc` and recomputes the full commutator before exponentiation. It compares both estimates with `trapdiff` using spectral 2-norm residuals; each must be strictly below `10*sqrt(eps('double'))`. Otherwise the script raises an error; a successful comparison prints `trapezium quadrature derivative test passed`.
 
 ## Scope
 

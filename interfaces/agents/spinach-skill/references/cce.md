@@ -190,9 +190,9 @@ CPMG and ESEEM retain a floating-point propagation estimate per time and receive
 
 ### Analytical Hahn pair limit
 
-The analytical Hahn and local CCE models require isolated systems: leave `inter.pbc` empty because neither model includes periodic images.
-
 For the analytical Hahn pair expansion, set `parameters.cce.backend='analytical_hahn'` and create the system with `sys.tols.prox_cutoff=0`, so that `create` builds no dipolar network. Supply the bath through `sys.isotopes` and `inter.coordinates` (Å). A located electron uses its Zeeman g tensor for dipolar hyperfine interactions; leave its position empty for purely measured hyperfine tensors in `inter.coupling.matrix{1,k}` (Hz). Supply isotropic bath exchange in `inter.coupling.scalar{i,j}` (Hz). A methyl tunnel splitting t gives exchange J = −2t/3. Nuclear dipolar interactions are calculated from the isotope and coordinates as each pair is needed.
+
+The analytical Hahn and local CCE models require isolated systems: leave `inter.pbc` empty because neither model includes periodic images.
 
 Use `clexpn(spin_system,@hahn_echo,parameters,'labframe')` with `observed=1`, `transition.spins=1`, `transition.ms=[1/2 -1/2]`, `cce.approximation='projected'`, and `cce.order=2`. Supply one orientation or the ordinary explicit weighted grid. The reference and singleton echoes are unity; the complete pair product is streamed independently at each orientation and only the finished products are averaged. No bath basis, explicit graph edges, or raw pair records are allocated. `sys.tols.cce_atol` is the screening-loss budget (zero disables approximate screening), not a geometrical cutoff. Diagnostics report the bound separately from roundoff. Use ordinary coupling declarations and the standard projected generator for nonsecular models, nonideal pulses, or when the raw cluster responses are needed.
 

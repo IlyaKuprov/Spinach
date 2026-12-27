@@ -119,6 +119,18 @@ for n=2:3
 
 end
 
+% Opposite explicit hyperfine tensors cancel the native electron dipole
+mixed=inter;
+mixed.coupling.matrix=cell(numel(sys.isotopes),numel(sys.isotopes));
+for k=1:size(xyz,1)
+    r=xyz(k,:); u=r.'/norm(r,2);
+    mixed.coupling.matrix{1,k+1}=hyperfine*(eye(3)-3*(u*u.'))/(2*pi*norm(r,2)^3);
+end
+mixed_system=create(sys,mixed);
+cancelled=clexpn(mixed_system,@hahn_echo,parameters,'labframe');
+result=test_close(result,'Mixed hyperfine cancellation',cancelled,ones(size(times)),1e-12,0,...
+                  'Measured and point-dipole tensors must add with the native electron sign.');
+
 % Periodic images are absent from the coordinate differences
 periodic=inter;
 periodic.pbc={[100 0 0]};
@@ -131,18 +143,6 @@ catch exception
 end
 result=test_true(result,'Periodic bath rejected',rejected,...
                  'Periodic images must not be silently omitted.');
-
-% Opposite explicit hyperfine tensors cancel the native electron dipole
-mixed=inter;
-mixed.coupling.matrix=cell(numel(sys.isotopes),numel(sys.isotopes));
-for k=1:size(xyz,1)
-    r=xyz(k,:); u=r.'/norm(r,2);
-    mixed.coupling.matrix{1,k+1}=hyperfine*(eye(3)-3*(u*u.'))/(2*pi*norm(r,2)^3);
-end
-mixed_system=create(sys,mixed);
-cancelled=clexpn(mixed_system,@hahn_echo,parameters,'labframe');
-result=test_close(result,'Mixed hyperfine cancellation',cancelled,ones(size(times)),1e-12,0,...
-                  'Measured and point-dipole tensors must add with the native electron sign.');
 
 % Unequal nuclear shifts do not refocus as a common frequency
 mixed.zeeman.scalar{2}=10;

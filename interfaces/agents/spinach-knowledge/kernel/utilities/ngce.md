@@ -14,6 +14,8 @@ projection is not a direct-sum projector, including when regularisation is used.
 
 The zero-mean stochastic superoperators in `H1` are correlated across the molecular-dynamics trajectory while `H0` supplies the coherent propagator. Each complete stripe of `M=5*ceil(tau_est/dt)` points contributes one trapezium-rule integral over lags from zero to `(M-1)*dt`. The mean over `floor(numel(H1)/M)` stripes gives the real symmetric laboratory-frame Redfield superoperator before regularisation. Any incomplete stripe is discarded. Optional damping leaves the unit state unaffected; `dR` measures the elementwise uncertainty of the mean across stripes. The result retains non-secular terms: any secular approximation is the caller’s responsibility.
 
+With clean-up enabled, `liouv_zero` sets the rounding grid for the ensemble mean before regularisation. Applying that grid to individual trapezium contributions could erase a resolved rate as `dt` decreases. The stripe integrals used for both moments of `dR` are not rounded to this grid; `prop_chop` still applies to propagators.
+
 This numerical estimate requires resolved dynamics rather than merely positive input values: at least 50 MD time steps per shortest `H0` period (`2*pi/normest(H0)`), at least 10 steps per `tau_est`, and a trajectory lasting at least 200 correlation-time estimates. A coarser step or shorter trajectory is rejected before integration.
 
 ## Inputs and outputs

@@ -124,11 +124,9 @@ parfor s=1:nstripes % Inefficient, investigate
     H1s=H1(:,s); Ps=P; F=sparse(0);
     
     % Trapezium rule for tau integral
-    f_curr=clean_up(spin_system,-dt*H1s{1}*Ps{1}*H1s{1}*Ps{1}',...
-                    spin_system.tols.liouv_zero);
+    f_curr=-dt*H1s{1}*Ps{1}*H1s{1}*Ps{1}';
     for tau=2:n_tau_int_steps
-        f_next=clean_up(spin_system,-dt*H1s{1}*Ps{tau}*H1s{tau}*Ps{tau}',...
-                        spin_system.tols.liouv_zero);
+        f_next=-dt*H1s{1}*Ps{tau}*H1s{tau}*Ps{tau}';
         F=F+(f_curr+f_next)/2; f_curr=f_next;
     end
 
@@ -144,10 +142,10 @@ parfor s=1:nstripes % Inefficient, investigate
     
 end
 
-% Assemble the superoperator and keep real symmetric part
+% Round only the mean rate, retaining unrounded moments for error analysis
 rows=cell2mat(rows); cols=cell2mat(cols); vals=cell2mat(vals);
 R_sum=sparse(rows,cols,vals,size(H0,1),size(H0,2));
-R=R_sum/nstripes;
+R=clean_up(spin_system,R_sum/nstripes,spin_system.tols.liouv_zero);
 
 % Error analysis
 if calc_err

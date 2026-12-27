@@ -761,7 +761,7 @@ Reaction-bearing systems bypass spin-only symmetry factorisation in `reduce`: ch
 
 ### Two-stage chemistry histories
 
-`diels_alder_zmag`, `diels_alder_spec`, and `reacting_nmr` put true initial concentrations in `chem.concs`, trace spins for their LG4 concentration histories, and compile the full additive maps once for the two-point spin steps. Embed the prescribed history into unit coordinates when evaluating `K(t,eta)`; initialise spin magnetisation with weighted `state`, add `unit_state`, and detect with unweighted `coil_state`. Do not multiply the initial state by the concentrations a second time.
+`diels_alder_zmag`, `diels_alder_spec`, and `reacting_nmr` put true initial concentrations in `chem.concs`, trace spins for their LG4 concentration histories, and compile the full additive maps once for the two-point spin steps. Embed the prescribed history into unit coordinates when evaluating `K(t,eta)`; initialise spin magnetisation with weighted `state`, add `unit_state`, and detect with unweighted `coil_state`. Do not multiply the initial state by the concentrations a second time. For absolute magnetisation in `diels_alder_zmag`, divide the desired per-proton expectation by the squared norm of the unweighted Lz detector (1/4) to obtain the preparation coefficient.
 
 ### Spatial two-stage chemistry
 

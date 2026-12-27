@@ -117,7 +117,7 @@ concs=@(t)[A(t);B(t);C(t);inter.chem.concs(4)];
 % Concentration-weighted longitudinal preparation without solvent excitation
 eta=state(spin_system,'Lz',1:16);
 [~,P]=levelpop('1H',sys.magnet,300);
-eta=unit_state(spin_system)+(0.5*P(1)-0.5*P(2))*eta;
+eta=unit_state(spin_system)+2*(P(1)-P(2))*eta;
 
 % Preallocate the trajectory and get it started
 traj=zeros([numel(eta) nsteps+1]); traj(:,1)=eta;

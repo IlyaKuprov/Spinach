@@ -120,17 +120,15 @@ for n=2:3
 end
 
 % Suppressing the only bath pair or both hyperfine terms restores perfect refocusing
-pair_sys=sys;
-pair_sys.isotopes=sys.isotopes(1:3);
-subset.zeeman.scalar=inter.zeeman.scalar(1:3);
-subset.coordinates=inter.coordinates(1:3);
-drops={{[2 3]},{[3 2]},{[2 1],[1 3]}};
+subset=inter;
+drops={{[3 4]},{[4 3],[2 3]},{[3 1],[1 4]}};
 for k=1:numel(drops)
 
-    % Check both index orders against the nontrivial pair above
+    % Remove one site and check both index orders in the surviving pair
     subset.ignore=drops{k};
-    answer=clexpn(create(pair_sys,subset),@hahn_echo,parameters,'labframe');
-    result=test_true(result,sprintf('Ignored Hahn interactions (%d)',k),all(answer==1),...
+    reduced=kill_spin(create(sys,subset),2);
+    echo=clexpn(reduced,@hahn_echo,parameters,'labframe');
+    result=test_true(result,sprintf('Ignored Hahn interactions (%d)',k),all(echo==1),...
                      'A commuting bath must refocus exactly.');
 
 end

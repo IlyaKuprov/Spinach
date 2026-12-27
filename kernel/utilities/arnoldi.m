@@ -11,8 +11,8 @@
 %
 %    v0     - starting vector of the Arnoldi process
 %
-%    nsteps - number of iterations to take; the Krylov
-%             subspace will be nsteps+1 dimensional
+%    niter  - maximum number of iterations, giving at
+%             most niter+1 basis vectors
 %
 % Outputs:
 %
@@ -21,8 +21,9 @@
 %
 %    H - extended Hessenberg matrix
 %
-% If exact Krylov breakdown occurs, V and H are truncated to the
-% completed invariant subspace.
+% V and H are truncated at numerical Krylov breakdown. A residual
+% no larger than numel(v0)*eps times the operator image norm is
+% treated as projection roundoff.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -43,8 +44,9 @@ V(:,1)=v0/norm(v0,2);
 % Iteration loop
 for n=1:niter
     
-    % Get the next vector
+    % Scale the projection roundoff by the unprojected image norm
     V(:,n+1)=Op(V(:,n));
+    image_norm=norm(V(:,n+1),2);
     
     % Gram-Schmidt loop
     for k=1:n
@@ -60,9 +62,11 @@ for n=1:niter
     % Compute the norm
     H(n+1,n)=norm(V(:,n+1),2);
 
-    % Return if exact Krylov breakdown occurs
-    if H(n+1,n)==0
-        V=V(:,1:n); H=H(1:n,1:n); return;
+    % Stop before normalising projection roundoff
+    if H(n+1,n)<=numel(v0)*eps*image_norm
+        V=V(:,1:n);
+        H=H(1:n,1:n);
+        return;
     end
 
     % Divide out the norm

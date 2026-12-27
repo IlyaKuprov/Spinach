@@ -116,6 +116,9 @@ one without a reason of the same kind.
   `propagator`, the pulse functions in `kernel/pulses`, operator algebra,
   grids, and unit conversions take their operands as explicit arguments.
   They are not sequences and need no `parameters` structure.
+  For `arnoldi`, use the returned basis width rather than assuming
+  `niter+1` columns: projection roundoff can signal numerical breakdown,
+  in which case the returned Hessenberg matrix is square.
 - **Direct-call experiments.** `fieldsweep`, `rapidscan`, `masdnp`,
   `solid_effect`, and `eqmag` take `(spin_system,parameters)` and build
   their own Hamiltonians; where a header says to call the function

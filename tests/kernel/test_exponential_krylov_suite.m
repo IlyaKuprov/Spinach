@@ -44,6 +44,20 @@ result=test_close(result,'arnoldi exact breakdown value',H_break,5,...
                   1e-15,1e-15,...
                   'the projected operator on the invariant subspace is the eigenvalue');
 
+% Check numerical breakdown for a non-coordinate eigenvector
+[V,H]=arnoldi(@(x)x,[1;1],1);
+result=test_close(result,'arnoldi identity basis',V,[1;1]/sqrt(2),...
+                  1e-14,1e-14,'projection roundoff does not generate a duplicate vector');
+result=test_close(result,'arnoldi identity projection',H,1,...
+                  1e-14,1e-14,'the identity restricts to a unit scalar');
+
+% Retain an independent direction even for a small operator
+[V,H]=arnoldi(@(x)1e-20*flipud(x),[1;0],1);
+result=test_close(result,'arnoldi scaled basis',V,eye(2),...
+                  1e-14,1e-14,'scaling the exchange operator preserves both basis vectors');
+result=test_close(result,'arnoldi scaled projection',H/1e-20,[0;1],...
+                  1e-14,1e-14,'the subdiagonal scales with the operator');
+
 % Check Chebyshev coefficients for a quadratic polynomial in T0,T1,T2
 cheb_poly=@(x)2-3*x+4*(2*x.^2-1);
 cheb_obs=cheb_coeff(cheb_poly,-1,1,8);

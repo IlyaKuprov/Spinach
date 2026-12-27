@@ -228,7 +228,9 @@ else  % expm(A)*rho
     else
         norm_mat=max(cellfun(@cheap_norm,L))*abs(time_step);
     end
-    nsteps=ceil(norm_mat/2);
+
+    % A zero polyadic norm estimate does not imply a zero generator
+    nsteps=max(1,ceil(norm_mat/2));
 
     % Step checks
     if nsteps>1e4

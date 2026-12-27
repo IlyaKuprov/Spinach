@@ -180,7 +180,10 @@ them only when the initial state, pulse sequence, Hamiltonian, relaxation, and
 observable cannot enter the discarded blocks. Permutation symmetry via
 `bas.sym_group` and `bas.sym_spins` factorises the problem into irreducible
 representations and can be a large saving for methyl groups and symmetric
-aromatics.
+aromatics. In `zeeman-hilb`, a symmetric Hamiltonian does not guarantee
+a block-diagonal density matrix. For example, the polarisation difference
+of two equivalent protons connects singlet and triplet sectors. Expect
+full-space propagation when such coherences survive symmetry screening.
 
 For a coherent bosonic mode in a single-substance Zeeman basis, choose the
 number of levels `N` so that the Poisson probability of occupation `n>=N`

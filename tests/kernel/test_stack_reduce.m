@@ -91,6 +91,18 @@ result=test_true(result,'Hilbert weak state survives stack dilution',...
                  numel(hilb_projs)==2,...
                  'each occupied symmetry sector must survive independently');
 
+% The polarisation difference connects the singlet and central triplet
+H=diag([1 0 0 -1]);
+rho=diag([0 1 -1 0]);
+fid=evolution(hilb_system,H,rho,rho,0.1,4,'observable');
+stack_fid=evolution(hilb_system,H,rho,{rho},0.1,4,'observable');
+
+% Both operators commute with H, so the overlap stays at two
+result=test_close(result,'Hilbert singlet-triplet signal',fid,2*ones(5,1),...
+                  1e-12,0,'different irreps must retain their mutual coherence');
+result=test_close(result,'Hilbert singlet-triplet cell signal',stack_fid,2*ones(5,1),...
+                  1e-12,0,'cell acquisition must preserve the same overlap');
+
 % Build Liouville-space controls without permutation factorisation
 bas=struct('formalism','sphten-liouv','approximation',{{'none'}});
 spin_system=basis(create(sys,inter),bas);

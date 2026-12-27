@@ -125,7 +125,24 @@ switch spin_system.bas.formalism
                     P=irr_projectors{n};
                     irrep_weight=0;
                     for k=1:numel(rho)
-                        irrep_weight=max(irrep_weight,norm(P'*rho{k}*P,1)); %#NORMOK
+
+                        % Retain the full space for coherences between distinct irreps
+                        rows=P'*rho{k};
+                        for m=1:n_irreps
+
+                            % Check both directions by visiting every block row
+                            if (m==n)||(irr_dimensions(m)==0), continue; end
+                            weight=norm(rows*irr_projectors{m},1); %#NORMOK
+                            if (weight>0)&&(weight>=spin_system.tols.irrep_drop)
+                                projectors={1};
+                                return
+                            end
+
+                        end
+
+                        % Screen the diagonal block as usual
+                        irrep_weight=max(irrep_weight,norm(rows*P,1)); %#NORMOK
+
                     end
                     if irrep_weight<spin_system.tols.irrep_drop
 

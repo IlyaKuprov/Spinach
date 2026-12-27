@@ -345,6 +345,9 @@ they build their own generators.
 
 `slowpass` takes a two-element `sweep` interval in Hz, `npoints>=2`,
 `rho0`, and `coil`, and returns the FFT-normalised frequency-domain response.
+With `'zte'` enabled, linear `slowpass` tracks the coil under the adjoint
+propagator. For one-way transfer, put the reactant in `rho0` and the product
+in `coil`; exchanging them probes the reverse process.
 Relaxation is required and must not be thermalised. Liouville identity
 components are excluded only when their sector is decoupled from spin order
 in both directions within `tols.liouv_zero`; that sector is shifted to lift
@@ -352,9 +355,6 @@ stationary poles, while the spin-order block is unchanged. Spatial contexts
 supply `spc_dim` for identity embedding. Selective-reaction coupling retains
 the original resolvent; wavefunction inputs bypass identity removal. This
 does not regularise other undamped or coupled stationary modes.
-With `'zte'` enabled, linear `slowpass` tracks the coil under the adjoint
-propagator. For one-way transfer, put the reactant in `rho0` and the product
-in `coil`; exchanging them probes the reverse process.
 
 `acquire` takes `sweep` (Hz), `npoints`, `rho0`, `coil`, `decouple` (e.g.
 `{'15N','13C'}`), and optionally `homodec_oper` with `homodec_pwr` (Hz) and

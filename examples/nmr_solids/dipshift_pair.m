@@ -3,7 +3,7 @@
 % and with the distinct X-only ideal schedule. A stronger X-only
 % curve illustrates the effect of changing the dipolar coupling.
 %
-% Calculation time: about four minutes on eight CPU workers.
+% Calculation time: about 80 seconds on 64 CPU workers with a warm pool.
 %
 % talos@spindynamics.org
 
@@ -29,7 +29,6 @@ parameters.spins=sys.isotopes;
 parameters.rate=6000;
 parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
 parameters.max_rank=12;
-parameters.grid='leb_2ang_rank_11';
 
 % Pulse displacements over half a rotor period
 parameters.time_shift=linspace(0,0.5/parameters.rate,17);
@@ -38,6 +37,7 @@ parameters.time_shift=linspace(0,0.5/parameters.rate,17);
 coupling=[-10000 -10000 -10000 -23000];
 width=[5e-6 0 0 0];
 xy_block=[true true false false];
+powder_rank=[11 11 11 35];
 
 % Preallocate the echo curves
 curves=complex(zeros(numel(coupling),numel(parameters.time_shift)));
@@ -62,9 +62,10 @@ for n=1:numel(coupling)
 
     end
 
-    % Select the pulse width and recoupling block
+    % Select the pulses and refine the powder grid for the stronger coupling
     parameters.pulse_width=width(n);
     parameters.xy_block=xy_block(n);
+    parameters.grid=sprintf('leb_2ang_rank_%d',powder_rank(n));
 
     % Propagate the DIPSHIFT echo
     signal=singlerot(spin_system,@dipshift,parameters,'nmr');

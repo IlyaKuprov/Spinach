@@ -119,7 +119,19 @@ intere.zeeman.scalar={0};
 spine=test_spin_system(syse,intere,bas2);
 ZFS=diag([-1 0 1])*1e6;
 Z=eye(3)*28e9;
-rho_zf=zftrip(spine,ZFS,[0.2 0.3 0.5],Z,0.01,1);
+
+% Opposite energies of equal magnitude leave X and Z indistinguishable
+rejected=false;
+try
+    zftrip(spine,ZFS,[0.2 0.3 0.5],Z,0.01,1);
+catch err
+    rejected=contains(err.message,'equal absolute ZFS energies');
+end
+result=test_true(result,'zftrip ambiguous labels',rejected,...
+                 'unequal X and Z populations require distinct absolute energies');
+
+% Equal X and Z populations remove the ambiguity
+rho_zf=zftrip(spine,ZFS,[0.35 0.30 0.35],Z,0.01,1);
 result=test_close(result,'zftrip trace',trace(rho_zf),1,1e-12,1e-12,...
                   'zero-field triplet population projection must preserve unit trace');
 result=test_close(result,'zftrip Hermiticity',rho_zf,rho_zf',1e-12,1e-12,...

@@ -159,6 +159,10 @@ cell arrays should have the same number of elements.`, pair each operator
 with its spin. For `parameters.spins refers to a spin that is not present in
 the system.`, check the isotope labels.
 
+For `zftrip`, supply populations in X, Y, Z order. Use equal X and Y
+populations for axial splitting, equal X and Z at E/D = −1/3, and equal
+thirds at zero splitting. Absolute energies cannot label the tied states.
+
 Spin indices always refer to positions in `sys.isotopes`. After importing a
 system (from `g2spinach` or similar), print `sys.isotopes` and confirm which
 index is which before writing index-based parameters - a spin list pointing

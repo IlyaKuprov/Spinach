@@ -9,7 +9,7 @@ Builds a Spinach state from specified zero-field Cartesian triplet populations, 
 ## Inputs and conventions
 
 - `ZFS`: real symmetric 3-by-3 laboratory-frame zero-field-splitting tensor in Hz. The source recommends [`zfs2mat`](../conventions/transforms/zfs2mat.md) for constructing it from `D`, `E`, and molecular Euler angles.
-- `pops`: finite, non-negative three-element vector whose sum is 1 within `1e-10`; order is `[pX pY pZ]` for the zero-field X, Y, and Z eigenstates.
+- `pops`: finite, non-negative three-element vector whose sum is 1 within `1e-10`; order is `[pX pY pZ]` for the zero-field X, Y, and Z eigenstates. Unequal populations are rejected for states whose absolute energies agree within eigensolver roundoff.
 - `Z`: real symmetric 3-by-3 laboratory-frame tensor in Hz/Tesla (the code multiplies its Zeeman term by `2*pi`). This is not a gyromagnetic ratio stated in rad/(s*T).
 - `B`: real scalar field in Tesla, applied along laboratory Z.
 - `idx`: one-based particle index. The source checks `spin_system.comp.isotopes{idx} == 'E3'`; this is isotope metadata for a triplet electron, not a nuclear spin quantum number.

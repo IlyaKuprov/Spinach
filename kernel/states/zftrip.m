@@ -72,7 +72,17 @@ H_ZFS=2*pi*(ZFS(1,1)*Ex*Ex+ZFS(1,2)*Ex*Ey+ZFS(1,3)*Ex*Ez+...
 [V,D]=eig(full(H_ZFS),'vector');
 
 % Organic triplet convention (|zz|>|xx|>|yy|)
-[~,ord]=sort(abs(D),'ascend'); V=V(:,ord);
+[energies,ord]=sort(abs(D),'ascend');
+
+% Resolve ties only to eigensolver roundoff, as in remncomm
+tol=100*numel(D)*eps(energies(end));
+if ((energies(2)-energies(1)<=tol)&&(pops(2)~=pops(1)))||...
+   ((energies(3)-energies(2)<=tol)&&(pops(1)~=pops(3)))
+    error('equal absolute ZFS energies require equal populations.');
+end
+
+% Assign the Cartesian states
+V=V(:,ord);
 Vz=V(:,3); Vx=V(:,2); Vy=V(:,1);
 
 % Build zero field density matrix from populations

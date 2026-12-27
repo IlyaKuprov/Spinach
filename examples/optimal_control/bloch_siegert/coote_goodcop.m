@@ -54,8 +54,8 @@ ca_ppm=linspace(35,75,100);
 co_ppm=linspace(165,185,30);
 
 % Convert to offset frequencies
-ca_hz=-ppm2hz(ca_ppm-carrier_ppm,sys.magnet,'13C');
-co_hz=-ppm2hz(co_ppm-carrier_ppm,sys.magnet,'13C');
+ca_hz=ppm2hz(ca_ppm-carrier_ppm,sys.magnet,'13C');
+co_hz=ppm2hz(co_ppm-carrier_ppm,sys.magnet,'13C');
 all_hz=[ca_hz co_hz];
 
 % Build state pairs correlated to offset ensemble
@@ -67,7 +67,7 @@ for n=1:numel(ca_hz)
     else
         rho_init{n}=Iy;
     end
-    rho_targ{n}=step(spin_system,2*pi*ca_hz(n)*Lz,rho_init{n},alpha_scale*pulse_dur);
+    rho_targ{n}=step(spin_system,-2*pi*ca_hz(n)*Lz,rho_init{n},alpha_scale*pulse_dur);
 end
 for n=1:numel(co_hz)
     idx=numel(ca_hz)+n;
@@ -85,7 +85,7 @@ control.rho_targ=rho_targ;
 control.pwr_levels=2*pi*max_rf_hz;
 control.pulse_dt=(pulse_dur/75)*ones(1,75);
 control.offsets={all_hz};
-control.off_ops={Lz};
+control.off_ops={-Lz};
 control.method='rbfgs';
 control.max_iter=300;
 control.penalties={'NS'};
@@ -119,13 +119,13 @@ pulse_nobs=mat2cell(pulse_nobs,[1 1]);
 
 % Validate on a dense ppm grid
 eval_ppm=linspace(0,200,251);
-eval_hz=-ppm2hz(eval_ppm-carrier_ppm,sys.magnet,'13C');
+eval_hz=ppm2hz(eval_ppm-carrier_ppm,sys.magnet,'13C');
 mz_bs=zeros(size(eval_hz));
 mz_nobs=zeros(size(eval_hz));
 parfor n=1:numel(eval_hz) %#ok<*PFBNS>
 
-    % Add the offset term
-    Hn=D+2*pi*eval_hz(n)*Lz;
+    % Apply the nuclear chemical shift
+    Hn=D-2*pi*eval_hz(n)*Lz;
 
     % Add Bloch-siegert virtual control channels to adapted pulse
     [controls_aug,pulse_aug]=bloch_siegert(spin_system_bs,{Lx,Ly},pulse_bs);

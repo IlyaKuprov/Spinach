@@ -727,7 +727,7 @@ spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
 
-For a chemical-shift ensemble with `+Lz` as the offset operator, use `-ppm2hz(shift_ppm-carrier_ppm,sys.magnet,isotope)` in `control.offsets`. The optimiser adds the offset term, whereas the nuclear Zeeman Hamiltonian has a `-gamma*B0` prefactor. Use the same signed frequencies for free-precession targets and profile evaluation.
+For nuclear chemical shifts, use `ppm2hz(shift_ppm-carrier_ppm,sys.magnet,isotope)` in `control.offsets` and `control.off_ops={-Lz}`. The optimiser adds the offset term. Use `-2*pi*offset_hz*Lz` in the free-precession and profile Hamiltonians.
 
 For a soft quadratic target on selected waveform samples, set the corresponding `SNS` lower and upper bounds equal. The curvature persists at the target. With paired Cartesian controls and a zero `SNSA` ceiling, the penalty is equivalent to `NS`, even at zero amplitude.
 

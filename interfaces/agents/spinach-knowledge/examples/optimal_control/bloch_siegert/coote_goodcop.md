@@ -8,7 +8,7 @@ This example sets up a 13C optimal-control pulse design based on the GOODCOP log
 
 The model is one 13C spin at 18.8 T, corresponding to an 800 MHz 1H field, in the sphten-liouv basis with no basis approximation. The carrier is 53.2 ppm. The model uses normalised Ix, Iy, and Iz state vectors and the NMR drift Hamiltonian.
 
-The C-alpha ensemble contains 100 uniformly spaced offsets from 35 to 75 ppm. Its initial transverse states alternate between Ix and Iy; each target is the state propagated by the offset Hamiltonian 2*pi*ca_hz*Lz for 0.90*150 us, or 135 us. The CO ensemble contains 30 uniformly spaced offsets from 165 to 185 ppm, with Iz as each initial state and -Iz as its target. The design and evaluation both use `-ppm2hz(shift_ppm-carrier_ppm,sys.magnet,'13C')` as the frequency multiplying `2*pi*Lz`. Thus shifts above the carrier give negative coefficients, including in the C-alpha free-precession targets.
+The C-alpha ensemble contains 100 uniformly spaced offsets from 35 to 75 ppm. Its initial transverse states alternate between Ix and Iy; each target is the state propagated by the offset Hamiltonian -2*pi*ca_hz*Lz for 0.90*150 us, or 135 us. The CO ensemble contains 30 uniformly spaced offsets from 165 to 185 ppm, with Iz as each initial state and -Iz as its target. The design and evaluation both use `ppm2hz(shift_ppm-carrier_ppm,sys.magnet,'13C')` with the nuclear sign applied at the operator: `control.off_ops={-Lz}` for optimisation and `-2*pi*offset_hz*Lz` for propagation. Thus shifts above the carrier give negative coefficients, including in the C-alpha free-precession targets.
 
 ## Controls and optimisation
 

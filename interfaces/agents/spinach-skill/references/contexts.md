@@ -119,9 +119,9 @@ context on an imported mesh, needs five phantom pairs on the same pattern:
 
 For periodic transport, sample each axis of length `L` at intervals of `L/N`, not `L/(N-1)`. In `flow_test_3`, the first and last voxel centres, not the box faces, supply the inclusive limits for both `linspace` and `volplot`.
 
-Imaging gradients sample voxel centres at spacing `dims./npts`, matching transport. A singleton axis contributes zero. Remove any `(N-1)/N` correction from custom sequences: the context accounts for cell spacing before gradient rotation. Standalone `g2fplanck` retains endpoint sampling unless `parameters.cell_centres=true`.
-
 For imaging flow/diffusion with `parameters.deriv={'fourier'}` and polyadics enabled, `hydrodynamics` retains FFT derivative cores rather than dense matrices. These outputs and the inherited `v2fplanck` flow/diffusion generators are action-only: neither `inflate` nor `full` can materialise them. Disable polyadics when a sparse numeric operator is required. Tensor ordering, physical lengths, and products of first derivatives in `v2fplanck` are unchanged, including even-grid Nyquist treatment. The periodic finite-difference option is unchanged.
+
+Imaging gradients sample voxel centres at spacing `dims./npts`, matching transport. A singleton axis contributes zero. Remove any `(N-1)/N` correction from custom sequences: the context accounts for cell spacing before gradient rotation. Standalone `g2fplanck` retains endpoint sampling unless `parameters.cell_centres=true`.
 
 ### Distant dipolar fields in imaging
 

@@ -94,6 +94,13 @@ result=test_close(result,'get_coupling bidirectional sum',...
                   get_coupling(spin_system,1,2),diag([5 7 9]),1e-15,1e-15,...
                   'coupling tensors stored in both spin orders are summed on extraction');
 
+% Check that both spin orders identify the same quadrupolar tensor
+Q=diag([-1 -1 2]);
+spin_system.inter.coupling.matrix={1,1,Q};
+result=test_close(result,'get_coupling self interaction',...
+                  get_coupling(spin_system,1,1),Q,1e-15,1e-15,...
+                  'a single quadrupolar tensor contributes only once');
+
 % Check g-tensor conversion from Zeeman interaction scaling
 spin_system.inter.zeeman.ddscal={4*eye(3)};
 spin_system.inter.gammas=2;

@@ -21,12 +21,12 @@ function A=get_coupling(spin_system,n,k)
 % Check consistency
 grumble(spin_system,n,k);
 
-% Add the forward and backward entries independently
+% Count each record once even when the two spin indices coincide
 pairs=spin_system.inter.coupling.matrix;
 keys=reshape(cell2mat(pairs(:,1:2)),[],2);
 [found,index]=ismember([n k;k n],keys,'rows');
 A=zeros(3);
-for q=index(found)'
+for q=unique(index(found))'
     A=A+pairs{q,3};
 end
 

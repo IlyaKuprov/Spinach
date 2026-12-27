@@ -648,6 +648,8 @@ removes each unit independently and converts level populations per substance;
 `trajsimil` groups equivalent tracks only within the same substance.
 
 `kill_spin` and `dilute` rebuild an existing basis after particle removal.
+`kill_spin` discards compiled controls. Regenerate the states, operators and
+drifts for the reduced basis before calling `optimcon` again.
 Local manual columns and global numeric filter labels are reindexed. Isotope
 filters are removed when no matching spin survives in their own substance;
 empty substances keep their unit coordinate. Retained `inter_level`, `prox_level`,

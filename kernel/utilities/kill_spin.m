@@ -28,6 +28,8 @@
 %        again before constructing a Hamiltonian. Mode strengths are
 %        cleared; the mode container is removed when no bosonic
 %        particles remain. Spin-free substances are retained.
+%        Compiled controls are discarded. Regenerate the operators,
+%        drifts and states before calling optimcon again.
 %
 % ilya.kuprov@weizmann.ac.il
 % ledwards@cbs.mpg.de
@@ -278,6 +280,11 @@ end
 % If any basis set information is found, destroy it
 if isfield(spin_system,'bas')
     spin_system=rmfield(spin_system,'bas');
+end
+
+% Discard the control problem compiled for the original particle set
+if isfield(spin_system,'control')
+    spin_system=rmfield(spin_system,'control');
 end
 
 % If any connectivity information is found, destroy it

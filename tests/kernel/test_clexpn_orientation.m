@@ -101,6 +101,33 @@ end
 result=test_true(result,'Cumulative grid storage',refused,...
                  'The scheduler reserves previous orientations when diagnostics are requested.');
 
+% Opposite echoes pass individually but cancel outside the absolute budget
+limited=spin_system;
+limited.tols.cce_atol=0.001;
+limited.tols.cce_rtol=0.01;
+probe=p;
+probe.cce.order=0;
+probe.cce.zero_policy='error';
+probe.grid.weights=[1 1];
+probe.times=[0 1e-6];
+probe.bath_samples=2;
+probe.bath_seed=19;
+refused=false;
+try
+    signal=clexpn(limited,@signed_echo,probe,'labframe'); %#ok<NASGU>
+catch exception
+    refused=strcmp(exception.identifier,'cce_reduce:unresolved');
+end
+result=test_true(result,'Streamed cancellation',refused,...
+                 'a truncated sum must meet the error budget after cancellation');
+
+% A complete bath returns its exact record even at the cancellation point
+probe.cce.bath_spins=2;
+probe.cce.order=1;
+signal=clexpn(limited,@signed_echo,probe,'labframe');
+result=test_true(result,'Exact streamed cancellation',isequal(signal,[1;0]),...
+                 'a complete record remains valid when the signal cancels');
+
 % Unsummed output must retain physical signals, not weighted contributions
 resolved=p;
 resolved.sum_up=false;
@@ -423,6 +450,15 @@ for n=1:numel(invalid)
     result=test_true(result,['Invalid quadrature input ' num2str(n)],rejected,...
                      'Malformed or conflicting orientation requests cannot run a calculation.');
 end
+
+end
+
+% Return a bounded echo reversing sign only at the second time and orientation
+function [signal,aux]=signed_echo(~,parameters,~,~,~)
+
+% Retain a non-cancelling control at zero time
+signal=[1;cos(2*parameters.orientation(2))];
+aux.abs_error_bound=[0.005;0.005];
 
 end
 

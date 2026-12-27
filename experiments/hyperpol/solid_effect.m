@@ -140,7 +140,8 @@ switch parameters.calc_type
     case 'trajectory' 
      
         % Get thermalised relaxation superoperator
-        spin_system.rlx.equilibrium='IME'; R=relaxation(spin_system);
+        spin_system.rlx.equilibrium='IME';
+        R=relaxation(spin_system,[0 0 0]);
         
         % Run the simulation
         answer=evolution(spin_system,H+1i*R,[],rho_eq,parameters.time_step,...

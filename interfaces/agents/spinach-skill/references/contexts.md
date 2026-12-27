@@ -422,7 +422,9 @@ In XiX distance ensembles that scan T1e, use the same T1e for the electron
 rate `1/T1e` and the fourth argument of `r1n_dnp`; the fifth argument is
 the independent bulk proton lifetime.
 `solid_effect(spin_system,parameters)` and `masdnp(spin_system,parameters)`
-build their own generators and take no `H,R,K`.
+build their own generators and take no `H,R,K`. For `solid_effect`, project
+the `trajectory` output with `parameters.coil' * trajectory` to recover
+`time_dependence`; both use the zero Euler angles for thermalisation.
 
 **Imaging** (`experiments/imaging/`, signature `(…,H,R,K,G,F)`) -
 `basic_1d_hard`, `slice_select_1d`, `spin_echo`, `grad_echo`,

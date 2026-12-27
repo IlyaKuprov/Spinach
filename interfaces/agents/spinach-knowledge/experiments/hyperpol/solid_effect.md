@@ -13,6 +13,8 @@ Required parameters include `mw_pwr` (source-documented microwave power in rad/s
 
 The source header describes `calc_type='time_dependence'` and `calc_type='steady_state'`; the executable code also has a `calc_type='trajectory'` branch. Time dependence returns coil-observable channels through the multichannel evolution path (one row per coil, with the initial sample plus `n_steps` propagated samples). The steady-state branch returns the coil-resolved result through the evolution total-output path; the trajectory branch returns state evolution rather than a coil signal. These are calculated outputs, not measured magnetisation.
 
+Both sampled modes use the same lab-frame equilibrium at Euler angles `[0 0 0]` for initialisation and IME relaxation. Zero rotation retains the anisotropic interactions; omitting the angles would instead give an isotropic relaxation target.
+
 ## Spatial encoding and references
 
 There are no gradient, field-of-view, k-space, or FID parameters or outputs in this function. The source gives theory labels and units, but no example numeric parameter set or computed result; none is claimed here.

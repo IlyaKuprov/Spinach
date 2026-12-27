@@ -375,6 +375,8 @@ spins and bosonic modes (`C`, `V`, or `T` particles).
 
 Supply mode pair channels as particle-indexed cell arrays. In the compiled system, the six pair channels instead contain `{from,to,value}` records; spin pairs within a coupling modulation derivative use the same layout.
 
+For distinct spins, supply first and second derivatives in `inter.modes.coupling_mod` in the same Cartesian order as the static coupling matrix. Do not transpose nonsymmetric derivatives.
+
 ## Unit conversions on the way in
 
 Check each helper's output units against the destination field. For example,

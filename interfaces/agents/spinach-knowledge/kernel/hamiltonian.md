@@ -45,3 +45,5 @@ When `ham_cache` is enabled, the cache key includes the descriptor, `operator_ty
 
 Self records supply the quadratic terms; off-diagonal records carry their aligned strength labels into the bilinear terms.
 Mode terms traverse ordered pair records. The offset-frame connectivity graph uses their endpoints; the radiation-pressure channel keeps the declared order of its two mode indices.
+
+For distinct spins, both orders of `coupling_mod` use the same Cartesian assignment as the strong static coupling at zero Euler angles. A unit xz entry couples z on the first spin to x on the second. Transposing the tensor reverses the antisymmetric contribution.

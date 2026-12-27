@@ -50,8 +50,8 @@ alpha_scale=0.91;
 pulse_dur=1e-3;
 ca_ppm=linspace(40,72,100);
 co_ppm=linspace(165,185,30);
-ca_hz=ppm2hz(ca_ppm-carrier_ppm,sys.magnet,'13C');
-co_hz=ppm2hz(co_ppm-carrier_ppm,sys.magnet,'13C');
+ca_hz=-ppm2hz(ca_ppm-carrier_ppm,sys.magnet,'13C');
+co_hz=-ppm2hz(co_ppm-carrier_ppm,sys.magnet,'13C');
 
 % Build all three variants from Table 1
 variants={...
@@ -69,14 +69,14 @@ for k=1:numel(variants)
     % Build the CB inversion grid
     cb_inv_ppm=linspace(variants{k}.cb_inv_ppm(1),...
                         variants{k}.cb_inv_ppm(2),60);
-    cb_inv_hz=ppm2hz(cb_inv_ppm-carrier_ppm,sys.magnet,'13C');
+    cb_inv_hz=-ppm2hz(cb_inv_ppm-carrier_ppm,sys.magnet,'13C');
 
     % BADCOP2 and BADCOP3 preserve CB outside that band
     if variants{k}.cb_prs
         cb_prs_ppm=linspace(5,80,80);
         mask=(cb_prs_ppm<variants{k}.cb_inv_ppm(1))|...
              (cb_prs_ppm>variants{k}.cb_inv_ppm(2));
-        cb_prs_hz=ppm2hz(cb_prs_ppm(mask)-carrier_ppm,sys.magnet,'13C');
+        cb_prs_hz=-ppm2hz(cb_prs_ppm(mask)-carrier_ppm,sys.magnet,'13C');
     else
         cb_prs_hz=[];
     end
@@ -155,7 +155,7 @@ for k=1:numel(variants)
 
     % Validate on a dense ppm grid
     eval_ppm=linspace(0,200,251);
-    eval_hz=ppm2hz(eval_ppm-carrier_ppm,sys.magnet,'13C');
+    eval_hz=-ppm2hz(eval_ppm-carrier_ppm,sys.magnet,'13C');
     mz_bs=zeros(size(eval_hz));
     mz_nobs=zeros(size(eval_hz));
     parfor n=1:numel(eval_hz) %#ok<*PFBNS>

@@ -14,7 +14,7 @@ The model is a single `13C` spin at 18.8 T (approximately 800 MHz for `1H`) with
 
 The offset list combines 100 C-alpha points from 40 to 72 ppm, 30 C-prime points from 165 to 185 ppm, and 60 C-beta inversion points within each variant's band: 5-37 ppm for BADCOP1, 28-35 ppm for BADCOP2, and 10-45 ppm for BADCOP3. For C-alpha offsets, alternating `Ix` and `Iy` states target their free precession under the offset Hamiltonian for `alpha_scale * pulse_duration`. C-prime and C-beta inversion points map `Iz -> -Iz`.
 
-Only BADCOP2 and BADCOP3 add C-beta preservation targets. Their additional 80-point grid spans 5-80 ppm, excluding the corresponding inversion band; each such point maps `Iz -> Iz`. The optimiser uses the chemical-shift offsets with `Lz` as the offset operator and has BSS corrections enabled for the corrected design.
+Only BADCOP2 and BADCOP3 add C-beta preservation targets. Their additional 80-point grid spans 5-80 ppm, excluding the corresponding inversion band; each such point maps `Iz -> Iz`. The design and evaluation both use `-ppm2hz(shift_ppm-carrier_ppm,sys.magnet,'13C')` as the frequency multiplying `2*pi*Lz`. Thus shifts above the carrier give negative coefficients, including in the C-alpha free-precession targets. The optimiser uses the chemical-shift offsets with `Lz` as the offset operator and has BSS corrections enabled for the corrected design.
 
 ## Evaluation observable
 

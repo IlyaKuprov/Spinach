@@ -69,6 +69,18 @@ if order==2
     J=cellfun(@(tensor)tensor(1,1),pairs(~central,3));
     exchange=sparse(keys(~central,2),keys(~central,1),J,size(xyz,1),size(xyz,1));
 
+    % Suppress ignored hyperfine terms and mark excluded bath pairs above the diagonal
+    if isfield(spin_system.inter,'ignore')
+
+        % Convert ordered spin indices to bath indices, excluding self-interactions
+        ignored=spin_system.inter.ignore;
+        ignored=ignored(ignored(:,1)~=ignored(:,2),:)-1;
+        hf(ignored(ignored(:,1)==0,2))=0;
+        bath_pairs=ignored(ignored(:,1)>0,:);
+        exchange=exchange+sparse(bath_pairs(:,1),bath_pairs(:,2),1,size(xyz,1),size(xyz,1));
+
+    end
+
     % Stream the complete pair family and retain only its product and screening bound
     [reduced.by_order(:,:,3),omitted]=cce_pair_product(xyz,axis,hf,dipolar,...
                                                      exchange,...

@@ -1448,6 +1448,7 @@ if isfield(inter,'ignore')
     ignored=cellfun(@(x)x(:)',inter.ignore,'UniformOutput',false);
     ignored=vertcat(ignored{:});
     if ~isempty(ignored)
+        spin_system.inter.ignore=sort(double(ignored),2);
         spin_system.inter.coupling.matrix(ismember(keys,[ignored;fliplr(ignored)],'rows'),:)=[];
     end
     for n=1:numel(inter.ignore)

@@ -119,6 +119,22 @@ for n=2:3
 
 end
 
+% Suppressing the only bath pair or both hyperfine terms restores perfect refocusing
+pair_sys=sys;
+pair_sys.isotopes=sys.isotopes(1:3);
+subset.zeeman.scalar=inter.zeeman.scalar(1:3);
+subset.coordinates=inter.coordinates(1:3);
+drops={{[2 3]},{[3 2]},{[2 1],[1 3]}};
+for k=1:numel(drops)
+
+    % Check both index orders against the nontrivial pair above
+    subset.ignore=drops{k};
+    answer=clexpn(create(pair_sys,subset),@hahn_echo,parameters,'labframe');
+    result=test_true(result,sprintf('Ignored Hahn interactions (%d)',k),all(answer==1),...
+                     'A commuting bath must refocus exactly.');
+
+end
+
 % Opposite explicit hyperfine tensors cancel the native electron dipole
 mixed=inter;
 mixed.coupling.matrix=cell(numel(sys.isotopes),numel(sys.isotopes));

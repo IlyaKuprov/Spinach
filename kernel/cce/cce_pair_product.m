@@ -8,7 +8,8 @@
 %   axis    - 3-by-1 unit field direction in the coordinate frame
 %   hf      - N-by-1 longitudinal hyperfine coefficients in rad/s
 %   dipolar - nuclear point-dipole prefactor in rad/s times length cubed
-%   exchange  - sparse N-by-N lower triangle of isotropic bath exchange in rad/s
+%   exchange - sparse N-by-N matrix, lower triangle for isotropic bath
+%              exchange in rad/s, nonzero upper entries flag excluded pairs
 %   times   - nonnegative column of total echo times in seconds
 %   atol    - absolute echo-loss budget for screening weak pairs
 %   bytes   - positive working-memory budget in bytes
@@ -38,14 +39,22 @@ angles=times.'/8;
 max_angle=max(angles);
 log_echo=zeros(1,numel(times));
 omitted=0;
+excluded=triu(exchange,1).';
+has_exclusions=nnz(excluded)>0;
 has_exchange=nnz(exchange)>0;
 for n=1:(n_spins-1)
 
     % Process the remaining partners in memory-limited blocks
     for k=(n+1):block:n_spins
 
-        % Compute only this row block of pair interactions
+        % Skip excluded pairs before constructing their point dipoles
         partners=k:min(k+block-1,n_spins);
+        if has_exclusions
+            partners=partners(~excluded(partners,n));
+            if isempty(partners), continue; end
+        end
+
+        % Compute only this row block of pair interactions
         delta=xyz(partners,:)-xyz(n,:);
         dist=vecnorm(delta,2,2);
         pair=dipolar*(1-3*((delta*axis)./dist).^2)./dist.^3;

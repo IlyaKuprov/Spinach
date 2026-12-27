@@ -275,9 +275,20 @@ for n=1:numel(site_lbl)
         axis_xyz=axis_xyz([3 1 2],:);
     end
 
-    % Build the crystal-frame hyperfine tensor
-    hfc_cub=axis_xyz*diag(1e6*hfc_vals(n,:))*axis_xyz';
-    hfc_cub=(hfc_cub+hfc_cub')/2;
+    % Find the nearest orthogonal frames for rounded G4 and G5 axes
+    if ismember(n,[4 5])
+        [U,~,V]=svd(axis_xyz);
+        axis_xyz=U*V';
+    end
+
+    % Build axial tensors from the unique axis alone
+    if hfc_vals(n,1)==hfc_vals(n,2)
+        u=axis_xyz(:,3);
+        hfc_cub=1e6*(hfc_vals(n,1)*eye(3)+(hfc_vals(n,3)-hfc_vals(n,1))*(u*u'));
+    else
+        hfc_cub=axis_xyz*diag(1e6*hfc_vals(n,:))*axis_xyz';
+        hfc_cub=(hfc_cub+hfc_cub')/2;
+    end
 
     % Rotate into the requested orientation
     hfc_def=crys2def*hfc_cub*crys2def';

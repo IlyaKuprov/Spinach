@@ -216,6 +216,11 @@ coordinates in angstrom, using free-particle magnetogyric ratios;
 builds a sparse logical connectivity matrix; `nearest_spin` and `dihedral` are geometry
 helpers.
 
+For the P1 centre in diamond, use the hyperfine tensors returned by
+`diamond_p1_13c` rather than reconstructing them from rounded directions
+or site coordinates. The G4 and G5 frames are orthogonalised, and the
+G10 transverse couplings remain equal at 2.7 MHz in every orientation.
+
 For a distant dipolar imaging experiment, `inter.magnetisation` is a
 row of signed equilibrium magnetisation densities in A/m, in isotope-list
 order. It is independent of `inter.chem.concs` and of receive-coil

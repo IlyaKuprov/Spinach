@@ -61,6 +61,7 @@ spin_system=assume(spin_system,assumptions{:});
 spin_system.bas.formalism=formalism;
 spin_system.cce.manifold_projectors=struct();
 spin_system.cce.assumptions=assumptions;
+spin_system.cce.orientation=parameters.orientation;
 cutoff=inf;
 if isfield(parameters.cce,'interaction_cutoff')
     cutoff=parameters.cce.interaction_cutoff;

@@ -113,5 +113,43 @@ result=test_true(result,'Rotated eigenstates remain orthonormal',...
                  norm([rotated.alpha rotated.beta]'*[rotated.alpha rotated.beta]-eye(2),'fro')<1e-14&&...
                  all(meta.residuals<1e-6),'The reported energy states use the requested frame.');
 
+% Compile the same tensor with ordered product states along the laboratory z axis
+selection.transition=struct('spins',1,'ms',[0.5 -0.5]);
+selection.orientation=[0 0 0];
+selection.cce.bath_spins=[];
+selection.cce.backend='direct';
+selection.cce.expansion='standard';
+selection.cce.second_order.enabled=false;
+compiled=cce_compile(anisotropic,selection,'labframe');
+[~,meta]=cce_transition(compiled,selection,{'labframe'});
+result=test_close(result,'Compiled z-axis gap',meta.gap,-2*pi*300,...
+                  1e-6,1e-12,'The signed gap uses the compiled z component.');
+
+% Reject relabelling the compiled Hamiltonian without rebuilding it
+tilted=selection;
+tilted.orientation=[0 pi/2 0];
+incomplete=rmfield(selection,'cce');
+requests={tilted,selection,incomplete};
+names={'labframe','nmr','labframe'};
+errors={'orientation','assumptions','options'};
+for k=1:numel(requests)
+
+    % Require the corresponding input error rather than a failed matrix build
+    rejected=false;
+    try
+        cce_transition(compiled,requests{k},names{k});
+    catch exception
+        rejected=strcmp(exception.identifier,['cce_transition:' errors{k}]);
+    end
+    result=test_true(result,['Compiled transition: ' errors{k}],rejected,...
+                     'Native reuse needs matching frame arguments and resolved options.');
+
+end
+
+% Recompilation rotates the x component onto the laboratory z axis
+compiled=cce_compile(anisotropic,tilted,'labframe');
+result=test_close(result,'Recompiled x-axis gap',compiled.cce.transition_meta.gap,...
+                  -2*pi*100,1e-6,1e-12,'The new orientation changes the signed gap.');
+
 end
 

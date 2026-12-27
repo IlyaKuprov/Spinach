@@ -31,6 +31,14 @@
 %   parameters.orientation       - 1-by-3 Euler-angle row in radians, default
 %                                  zero angles
 %
+%   parameters.cce.bath_spins    - resolved row of bath IDs for compiled ms reuse
+%
+%   parameters.cce.expansion     - expansion mode resolved by cce_options
+%
+%   parameters.cce.second_order  - resolved second-order settings structure
+%
+%   parameters.cce.backend       - 'auto', 'direct', or 'stock'
+%
 %   assumptions                  - stock assume name or cell row of arguments
 %
 % Outputs:
@@ -41,7 +49,9 @@
 %                rad/s, eigenstate residuals, and frame. Non-eigenstates have
 %                NaN nearest gaps and explicit residuals
 %
-% Note: Only the observed subsystem is diagonalised. An unresolved degenerate
+% Note: Compiled ms reuse requires the compilation orientation and
+%       assumptions and the resolved CCE settings above.
+%       Only the observed subsystem is diagonalised. An unresolved degenerate
 %       manifold requires explicit orthonormal states rather than energy
 %       indices. No optical population or nuclear polarisation is prepared.
 %
@@ -51,14 +61,16 @@
 
 function [transition,meta]=cce_transition(spin_system,parameters,assumptions)
 
+% Resolve the default frame and the single-name shorthand
+if isstruct(parameters)&&isscalar(parameters)&&~isfield(parameters,'orientation')
+    parameters.orientation=[0 0 0];
+end
+if ischar(assumptions)&&isrow(assumptions)&&~isempty(assumptions)
+    assumptions={assumptions};
+end
+
 % Check the selection before constructing the observed subsystem
 grumble(spin_system,parameters,assumptions);
-
-% A compiled spin system reuses the retained generator; ordinary callers use stock
-model=[];
-if isfield(spin_system,'cce')
-    model=spin_system;
-end
 
 % Preserve the caller's random stream across stock subsystem construction
 rng_state=rng;
@@ -69,20 +81,7 @@ dims=spin_system.comp.mults(ids);
 dimension=prod(dims);
 
 % Construct only the observed Hamiltonian in the declared physical frame
-angles=[0 0 0];
-if isfield(parameters,'orientation')
-    angles=parameters.orientation;
-end
-if ischar(assumptions)
-    assumption_args={assumptions};
-else
-    assumption_args=assumptions;
-end
-native=~isempty(model)&&isfield(parameters.transition,'ms')&&...
-       strcmp(model.bas.formalism,'zeeman-hilb')&&...
-       ~any(isfield(parameters,{'bath_state','bath_samples'}))&&...
-       (~isfield(parameters,'bath_jumps')||isempty(parameters.bath_jumps));
-if ~native
+if ~reuse_compiled(spin_system,parameters)
 
     % Build the observed subsystem in the full Zeeman basis
     system=spin_system;
@@ -93,14 +92,9 @@ if ~native
     bas.formalism='zeeman-hilb';
     bas.approximation={'none'};
     system=basis(system,bas);
-    system=assume(system,assumption_args{:});
-    if isfield(parameters,'orientation')
-        angles=parameters.orientation;
-    else
-        angles=[0 0 0];
-    end
+    system=assume(system,assumptions{:});
     [H,Q]=hamiltonian(system);
-    H=full(H+orientation(Q,angles));
+    H=full(H+orientation(Q,parameters.orientation));
 
     % Preserve the caller's tensor-product ordering rather than sorting spin IDs
     if numel(ids)>1
@@ -120,9 +114,8 @@ else
     p=parameters;
     p.cce.meanfield='none';
     p.cce.approximation='generalized';
-    model.bas.formalism='zeeman-hilb';
     config=struct('configuration_id',1,'state_id',1,'weight',1);
-    [system,~]=cce_subsystem(model,p,[],config,[]);
+    [system,~]=cce_subsystem(spin_system,p,[],config,[]);
     [H,~,~,~]=cce_generators(system,p,[]);
     H=full(H);
 
@@ -181,8 +174,8 @@ end
 % Return the ordered states and their physically meaningful energy metadata
 transition=struct('spins',ids,'alpha',vectors(:,1),'beta',vectors(:,2));
 meta=struct('selector',kind,'spins',ids,'multiplicities',dims,...
-            'ordering','descending_m','orientation',angles,...
-            'assumptions',{assumption_args},'energy_units','rad/s');
+            'ordering','descending_m','orientation',parameters.orientation,...
+            'assumptions',{assumptions},'energy_units','rad/s');
 meta.energies=real(diag(vectors'*H*vectors)).';
 meta.gap=meta.energies(2)-meta.energies(1);
 meta.residuals=zeros(1,2);
@@ -196,6 +189,17 @@ for k=1:2
     end
 end
 meta.degeneracy_tolerance=tolerance;
+
+end
+
+% Identify selectors that use the compiled tensors rather than a fresh Hamiltonian
+function native=reuse_compiled(spin_system,p)
+
+% Restrict reuse to coherent Hilbert-space product states
+native=isfield(spin_system,'cce')&&isfield(p.transition,'ms')&&...
+       strcmp(spin_system.bas.formalism,'zeeman-hilb')&&...
+       ~any(isfield(p,{'bath_state','bath_samples'}))&&...
+       (~isfield(p,'bath_jumps')||isempty(p.bath_jumps));
 
 end
 
@@ -248,13 +252,24 @@ else
         error('cce_transition:states','Explicit transition states must be orthonormal.');
     end
 end
-if isfield(p,'orientation')&&(~isnumeric(p.orientation)||~isreal(p.orientation)||...
-   ~isequal(size(p.orientation),[1 3])||any(~isfinite(p.orientation)))
+if ~isnumeric(p.orientation)||~isreal(p.orientation)||...
+   ~isequal(size(p.orientation),[1 3])||any(~isfinite(p.orientation))
     error('cce_transition:orientation','orientation must be a finite Euler-angle row in radians.');
 end
-if ~(ischar(assumptions)&&isrow(assumptions)&&~isempty(assumptions))&&...
-   ~(iscell(assumptions)&&isrow(assumptions)&&~isempty(assumptions)&&ischar(assumptions{1}))
+if ~(iscell(assumptions)&&isrow(assumptions)&&~isempty(assumptions)&&ischar(assumptions{1}))
     error('cce_transition:assumptions','Supply the explicit stock assume arguments.');
+end
+if reuse_compiled(spin_system,p)
+    if ~isfield(spin_system.cce,'orientation')||~isequal(p.orientation,spin_system.cce.orientation)
+        error('cce_transition:orientation','Recompile for the requested orientation.');
+    end
+    if ~isequal(assumptions,spin_system.cce.assumptions)
+        error('cce_transition:assumptions','Recompile for the requested assumptions.');
+    end
+    if ~isfield(p,'cce')||~isstruct(p.cce)||~isscalar(p.cce)||...
+       ~all(isfield(p.cce,{'bath_spins','expansion','second_order','backend'}))
+        error('cce_transition:options','Supply resolved CCE options from cce_options.');
+    end
 end
 end
 

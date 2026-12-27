@@ -36,6 +36,8 @@ Checks sparse unconnected noise for independent polarised sites, time-dependent 
 
 Public optional-field contracts are explicit in reused fixtures: irrelevant method, event, geometry, and legacy numerical options are removed rather than passed silently.
 
+The direct unitary covariance must fit a 32 KiB budget without Liouville workspace, while 4 KiB must reject the same 128-point record.
+
 Direct noise spin_configs with nontracial bath states are checked against dense ordered and symmetrised connected correlations; the initial moments come from the supplied bath state.
 
 ## Native contract

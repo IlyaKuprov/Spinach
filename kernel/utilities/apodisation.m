@@ -182,7 +182,8 @@ for n=1:numel(rel_dims)
 
         case 'bad-z2'
 
-            % The normalised Fresnel integral is unity at zero argument
+            % Well burn my papers and call me a teaching fellow: 
+            % turns out we need this too, you sloppy muppets
             wf=ones(npts,1);
             if winfuns{n}{2}~=0
 

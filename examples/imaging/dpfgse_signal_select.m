@@ -67,18 +67,23 @@ parameters.rf_frq_list=750*ones(1,pulse_nsteps);
 parameters.rf_amp_list=2*pi*340*pulse_shape('gaussian',pulse_nsteps);     
 parameters.rf_dur_list=(10e-3/pulse_nsteps)*ones(1,pulse_nsteps);
 
-% Sample geometry
+% Resolve the unrefocused water phase (about 401 radians across the sample)
 parameters.dims=0.30;
-parameters.npts=100;
+parameters.npts=513;
 parameters.deriv={'period',3};
 
 % Relaxation phantoms and operators
 parameters.rlx_ph={}; parameters.rlx_op={};
 
-% Initial and detection state phantoms
+% Uniform initial magnetisation
 parameters.rho0_ph={ones(parameters.npts,1)};
 parameters.rho0_st={state(spin_system,'Lz','1H')};
-parameters.coil_ph={ones(parameters.npts,1)};
+
+% Average over the sample using composite Simpson weights at detection
+weights=ones(parameters.npts,1);
+weights(2:2:end-1)=4;
+weights(3:2:end-2)=2;
+parameters.coil_ph={weights/sum(weights)};
 parameters.coil_st={coil_state(spin_system,'L+','1H')};
 
 % No diffusion or flow

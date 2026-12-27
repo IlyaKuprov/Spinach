@@ -107,6 +107,12 @@ parameters.rho0_ph={Ph1,...,PhN}; parameters.rho0_st={rho1,...,rhoN};
 parameters.coil_ph={Ph1,...,PhN}; parameters.coil_st={rho1,...,rhoN};
 ```
 
+For a spatial average on the endpoint-inclusive 1D gradient grid, put
+normalised quadrature weights in `coil_ph` only. Weighting `rho0_ph` as
+well would square them. In `dpfgse_signal_select`, check grid refinement
+against the residual unrefocused signal: a perfectly refocused pathway
+has no net spatial phase and cannot reveal undersampling.
+
 The relaxation pair is `_ph`/`_op`; the state pairs are `_ph`/`_st`, and the
 consistency checks enforce those names, which the file header states
 correctly. Each `Ph` has the dimension of the voxel grid, and

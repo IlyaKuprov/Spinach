@@ -432,8 +432,6 @@ build their own generators and take no `H,R,K`.
 parameter idiom, from `phase_enc_2d`: `t_echo` (seconds), `pe_grad_amp` and
 `ro_grad_amp` (T/m), `pe_grad_dur` and `ro_grad_dur` (seconds), `image_size`,
 and the optional `diff_g_amp`.
-For `spiral`, use the returned signed real image directly: the reconstruction
-already corrects the half-bin offset of even symmetric k-space grids.
 For `press_2d`, supply calibrated 90- and 180-degree waveforms. Reuse them
 for `press_voxel_2d`: the diagnostic halves the second pulse durations itself.
 To audit a diffusion waveform independently of propagation, pass its signed
@@ -532,6 +530,9 @@ Explicit axes, when needed: `ax=ft_axis(offset,sweep,npoints)`,
 `[f_shift,f,df]=fft_freq_axis(npts,dt,zf)`,
 `[t_shift,t,dt]=ifft_time_axis(npts,df,zf)`,
 `axis_hz=sweep2ticks(offs,sweep,npoints)`.
+
+For `spiral`, use the returned signed real image directly: the reconstruction
+already corrects the half-bin offset of even symmetric k-space grids.
 
 ### Plotting
 

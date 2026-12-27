@@ -9,7 +9,8 @@
 % Parameters:
 %
 %        npts    - number of discretisation points in
-%                  the waveform
+%                  the waveform; at least three for smoothed
+%                  and saltire pulses with positive smoothing
 %
 %    duration    - pulse duration, seconds
 %
@@ -190,6 +191,9 @@ if contains(type,'smoothed')&&((smp<0)||(smp>50))
 end
 if contains(type,'saltire')&&((smp<0)||(smp>50))
     error('smp for ''saltire'' must be between 0 and 50.');
+end
+if (npts<3)&&(smp>0)&&(~contains(type,'wurst'))
+    error('chirp_pulse:fade','positive smoothing requires at least three points.');
 end
 end
 

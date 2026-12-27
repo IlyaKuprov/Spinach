@@ -34,12 +34,12 @@ function spinach2hiper(file_name,amp,phi,off,dt)
 grumble(file_name,amp,phi,off,dt);
 
 % Convert and wrap phases
-phi=wrapTo360(180*phi(:)/pi);       % degrees [0 360]
+phi=wrapTo360(180*double(phi(:))/pi);       % degrees [0 360]
 
 % Slice timing and offsets
-off=1e-6*repmat(off,size(phi)); % MHz
-dt=1e9*repmat(dt,size(phi));    % ns
-times=cumsum(dt)-dt;            % ns
+off=repmat(1e-6*double(off),size(phi)); % MHz
+dt=repmat(1e9*double(dt),size(phi));   % ns
+times=cumsum(dt)-dt;                    % ns
 
 % Make a table for export
 pulse_table=table(times,off,phi,amp(:),'VariableNames',...

@@ -11,7 +11,7 @@ Builds the relaxation-and-pumping matrix used for an active-space projection. Th
 
 - The system contains one proton and one fluorine at `sys.magnet=14.1` T. Scalar shifts are zero; the source labels the fluorine chemical-shift-anisotropy input as DFT and sets its principal values to `[-47 -16 63]` with zero Euler angles. It labels the coordinates as DFT and the scalar coupling as experimental; the coupling is `50` Hz. No coordinate or anisotropy units are stated in the script comments.
 - Relaxation is Redfield with secular terms retained, `tau_c=110e-12` s, equilibrium setting `IME`, and temperature value `298` as passed to Spinach. The basis uses `sphten-liouv` with approximation `none`.
-- After constructing the relaxation matrix `R`, the function forms and normalises the unit, proton-Z, fluorine-Z and product-Z operators. It applies pumping terms with strengths `1.3` on proton-Z and `34.0` on fluorine-Z through `magpump`.
+- After constructing the relaxation matrix `R`, the function forms and normalises the unit, proton-Z, fluorine-Z and product-Z operators. The pumping rates are 1.3 proton and 34.0 fluorine thermal polarisations per second. Each rate is multiplied by the equilibrium projection onto its own normalised Z operator before calling `magpump`, so pumping and IME recovery use the same absolute coordinates.
 
 ## Matrix output
 

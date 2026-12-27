@@ -118,5 +118,16 @@ spin_system.sys.enable={'polyadic'}; [implicit,~,~]=hydrodynamics(spin_system,pa
 result=test_close(result,'finite difference unchanged',inflate(implicit),reference,...
                   0,0,'periodic finite differences still have numeric polyadic cores');
 
+% Reject incomplete fields even when all supplied values agree
+parameters.dxx=ones(9,1);
+rejected=false;
+try
+    v2fplanck(spin_system,parameters);
+catch exception
+    rejected=contains(exception.message,'parameters.dxx must contain one value per voxel');
+end
+result=test_true(result,'short uniform field',rejected,...
+                 'uniformity does not supply missing voxel diffusivities');
+
 end
 

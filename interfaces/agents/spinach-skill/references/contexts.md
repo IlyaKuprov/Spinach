@@ -119,7 +119,7 @@ context on an imported mesh, needs five phantom pairs on the same pattern:
 
 For periodic transport, sample each axis of length `L` at intervals of `L/N`, not `L/(N-1)`. In `flow_test_3`, the first and last voxel centres, not the box faces, supply the inclusive limits for both `linspace` and `volplot`.
 
-For imaging flow/diffusion with `parameters.deriv={'fourier'}` and polyadics enabled, `hydrodynamics` retains FFT derivative cores rather than dense matrices. These outputs and the inherited `v2fplanck` flow/diffusion generators are action-only: neither `inflate` nor `full` can materialise them. Disable polyadics when a sparse numeric operator is required. For both periodic finite differences and Fourier grids, `v2fplanck` uses direct second derivatives for constant diagonal diffusivities, including constant voxel fields. Flow, mixed terms, and spatially varying diagonal terms retain first derivatives.
+For imaging flow/diffusion with `parameters.deriv={'fourier'}` and polyadics enabled, `hydrodynamics` retains FFT derivative cores rather than dense matrices. These outputs and the inherited `v2fplanck` flow/diffusion generators are action-only: neither `inflate` nor `full` can materialise them. Disable polyadics when a sparse numeric operator is required. For both periodic finite differences and Fourier grids, `v2fplanck` uses direct second derivatives for constant diagonal diffusivities, including constant voxel fields. In one dimension, supply a scalar diffusivity in `parameters.diff` or a full `parameters.npts`-by-1 column in `parameters.dxx`. Flow, mixed terms, and spatially varying diagonal terms retain first derivatives.
 
 ### Distant dipolar fields in imaging
 

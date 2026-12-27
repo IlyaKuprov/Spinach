@@ -28,7 +28,7 @@ For pure isotropic diffusion on a mask, supply three voxel counts (one is permit
   - `parameters.v` — Y components of velocity vectors for each voxel, m/s; a scalar specifies spatially uniform flow along Y.
   - `parameters.w` — Z components of velocity vectors for each voxel, m/s; a scalar specifies spatially uniform flow along Z.
   - `parameters.diff` — diffusion coefficient or 3x3 tensor, m^2/s, for spatially uniform diffusion.
-  - `parameters.dxx` ... `parameters.dzz` — Cartesian components of the diffusion tensor for each voxel.
+  - `parameters.dxx` ... `parameters.dzz` — Cartesian components of the diffusion tensor for each voxel. In one dimension, `parameters.dxx` is a column with one entry per voxel, even for a constant field.
   - `parameters.dims` — dimensions of the 3D box, meters.
   - `parameters.npts` — number of points in each dimension of the 3D box.
   - `parameters.deriv` — `{'fourier'}` uses Fourier differentiation matrices; `{'period',n}` requests n-point central finite-difference matrices with periodic boundary conditions.

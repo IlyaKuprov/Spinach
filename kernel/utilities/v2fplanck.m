@@ -327,6 +327,9 @@ if isscalar(parameters.npts)
            any(~isfinite(parameters.dxx))||any(parameters.dxx<0)
             error('parameters.dxx must be a non-negative real column vector.');
         end
+        if numel(parameters.dxx)~=parameters.npts
+            error('parameters.dxx must contain one value per voxel.');
+        end
     end
 end
 if numel(parameters.npts)==2

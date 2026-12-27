@@ -189,6 +189,11 @@ a millitesla value not converted with `mt2hz`; degrees instead of radians in
 Euler angles, which distorts powder patterns smoothly - no crash, wrong
 lineshape.
 
+**IST coefficients.** The tensors returned by `irr_sph_ten` are not normalised.
+Judge a term from `oper2ist` by `abs(c)*norm(T,'fro')` relative to the input
+Frobenius norm, not by `abs(c)`: a tiny coefficient can carry an entire
+high-order coherence.
+
 **Basis projection.** In a restricted spherical tensor basis, `state()` and
 `coil_state()` silently omit components outside the basis. The result can
 even be zero. Check the retained components against a less restricted basis,

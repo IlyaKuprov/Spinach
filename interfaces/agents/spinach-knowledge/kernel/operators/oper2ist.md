@@ -12,4 +12,4 @@ There are `n^2` tensors, each `n×n`. In the one-argument generator, list order 
 
 ## Coefficients
 
-For each basis tensor `X`, the implementation computes `hdot(X,A)/hdot(X,X)`, where `hdot(X,Y)=sum(sum(conj(X).*Y))` is the Frobenius product ([`hdot.m`](../utilities/hdot.md)). Each coefficient is therefore normalised by that particular tensor's computed squared Frobenius norm; the code does not assume that every basis tensor has unit norm. It retains entries satisfying `abs(coeffs)>10*eps('double')` and returns their matching indices and coefficients as column vectors.
+For each basis tensor `X`, the implementation computes `hdot(X,A)/hdot(X,X)`, where `hdot(X,Y)=sum(sum(conj(X).*Y))` is the Frobenius product ([`hdot.m`](../utilities/hdot.md)). Each coefficient is therefore normalised by that particular tensor's computed squared Frobenius norm; the code does not assume that every basis tensor has unit norm. It screens each contribution rather than its coefficient alone, retaining terms satisfying `abs(c)*norm(X,'fro')>10*eps('double')*norm(A,'fro')` and returns their matching indices and coefficients as column vectors.

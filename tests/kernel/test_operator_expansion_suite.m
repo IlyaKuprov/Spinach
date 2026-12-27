@@ -58,6 +58,17 @@ W=weyl(3);
 result=test_close(result,'bos2ist reconstruction',ist_reconstruct(3,states,coeffs),W.c*W.a*W.n,1e-12,1e-12,...
                   'bos2ist() multiplies creation, annihilation, and number operators before IST expansion');
 
+% A tiny coefficient carries the entire highest-order coherence
+[states,coeffs]=bos2ist(repmat('A',1,36),37);
+A=sparse(1,37,sqrt(factorial(36)),37,37);
+result=test_close(result,'bos2ist highest order',ist_reconstruct(37,states,coeffs),A,0,1e-8,...
+                  '36 annihilations connect only the highest level to the vacuum');
+
+% Check high-rank contributions to central polarisation
+[states,coeffs]=ct2ist(22,'z');
+result=test_close(result,'ct2ist high rank',ist_reconstruct(22,states,coeffs),centrans(22,'z'),0,1e-9,...
+                  'small coefficients of large tensors must survive the expansion');
+
 % Check bosonic monomial expansion of a generic finite oscillator matrix
 A=[1 2 0;0 -1 3;4 0 2];
 [states,coeffs]=oper2bm(A);

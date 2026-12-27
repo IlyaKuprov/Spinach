@@ -115,6 +115,13 @@ old-kernel comparison additionally requires a separately captured stock result
 and an explicit descriptor embedding. Do not treat the algebraic test as a
 stock execution.
 
+## Complex observable derivatives
+
+For a complex signal depending on real parameters, compare `jacobianest` with
+separate derivatives of the real and imaginary signals. Keep the sign of the
+imaginary derivative. Compare the reported error with `hypot` of the two
+component estimates, not with a complex residual.
+
 ## Angular-momentum coefficients
 
 Use `clebsch_gordan(L,M,L1,M1,L2,M2)` for all CG calculations, including

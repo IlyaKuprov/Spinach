@@ -16,6 +16,8 @@ Estimate the Jacobian of a vector-valued function at a numeric vector or array `
 - `jac` has one row per element of `fun(x0)` and one column per element of `x0` (the function output is vectorised internally).
 - `err` has the same shape as `jac` and contains the estimated error associated with each selected derivative.
 
+For complex observables of real coordinates, the real and imaginary parts of the sampled slopes undergo separate extrapolation, trimming, and minimum-error selection. The derivative retains both quadratures, even when the observable is real at the centre. The reported error is the Euclidean norm of the two component error estimates, not a joint confidence interval.
+
 ## Numerical method
 
 The function evaluates `fun(x0)` once to establish the number of output components. For each input coordinate it forms a geometrically spaced set of 26 perturbations. For a nonzero coordinate, the signed perturbations are `x0(i)*100*(2.0000001).^(0:-1:-25)`; for a zero coordinate, the same relative scale is used without multiplying by zero. Each perturbation gives a centred finite-difference derivative, `(f(x0+h)-f(x0-h))/(2*h)`.

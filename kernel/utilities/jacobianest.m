@@ -19,8 +19,10 @@
 %        and fun returns a vector of length n, then
 %        jac will be an array of size (n,p)
 %
-%  err - vector of error estimates corresponding to
-%        each partial derivative in jac.
+%  err - array of error estimates of the same size as jac.
+%        For complex outputs on real coordinates, the real
+%        and imaginary parts are fitted, trimmed, and selected
+%        independently. Their errors combine in quadrature.
 %
 % The centred differences have second-, fourth-, and sixth-order
 % error terms. Romberg extrapolation cancels the first two to give
@@ -91,8 +93,15 @@ for k=1:nx
     % Form second-order first derivatives for all trial steps
     derest=fdel.*repmat(0.5./delta,n,1);
 
+    % Put each quadrature on its own real scale before sorting
+    if ~isreal(derest)
+        derest=[real(derest);imag(derest)];
+    end
+
     % Extrapolate and trim each component separately
-    for j=1:n
+    slopes=zeros(size(derest,1),1);
+    errors=slopes;
+    for j=1:size(derest,1)
 
         % Extrapolate to zero step size
         [der_romb,errest]=rombextrap(step_ratio,derest(j,:),[2 4]);
@@ -106,9 +115,18 @@ for k=1:nx
         errest=errest(tags);
 
         % Now pick the estimate with the lowest predicted error
-        [err(j,k),ind]=min(errest);
-        jac(j,k)=der_romb(ind);
+        [errors(j),ind]=min(errest);
+        slopes(j)=der_romb(ind);
 
+    end
+
+    % Reassemble complex derivatives and combine errors in quadrature
+    if numel(slopes)>n
+        jac(:,k)=complex(slopes(1:n),slopes(n+1:end));
+        err(:,k)=hypot(errors(1:n),errors(n+1:end));
+    else
+        jac(:,k)=slopes;
+        err(:,k)=errors;
     end
 
 end

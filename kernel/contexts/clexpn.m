@@ -193,12 +193,60 @@ end
 % Rotate the physical model independently at each positive-weight grid node
 local=rmfield(parameters,{'grid','sum_up'});
 count=numel(indices);
-orientations=cell(count,1);
-values=cell(count,1);
+keep=(nargout>1)||(parameters.sum_up&&strcmp(parameters.cce.averaging,'internal_then_expansion'));
+if keep
+    orientations=cell(count,1);
+end
+if keep||~parameters.sum_up
+    values=cell(count,1);
+end
 for n=1:count
+
+    % Evaluate this orientation within the remaining memory budget
     local.orientation=[grid.alphas(n) grid.betas(n) grid.gammas(n)];
-    orientations{n}=crystallite(spin_system,pulse_sequence,local,assumptions,ensemble);
-    values{n}=orientations{n}.reduction.value;
+    node=crystallite(spin_system,pulse_sequence,local,assumptions,ensemble);
+    if keep
+
+        % Diagnostics and internal averaging require the complete records
+        orientations{n}=node;
+        values{n}=node.reduction.value;
+
+    elseif ~parameters.sum_up
+
+        % Retain only the unweighted response
+        node=node.reduction.value;
+        values{n}=node;
+
+    else
+
+        % Integrate in grid order without carrying raw records to the next node
+        if n==1
+            answer=grid.weights(n)*node.reduction.value;
+        else
+            answer=answer+grid.weights(n)*node.reduction.value;
+        end
+        clear node
+        continue;
+
+    end
+
+    % Reserve retained numerical results before the next cluster calculation
+    if isfinite(spin_system.tols.cce_mem)&&~strcmp(parameters.cce.backend,'analytical_hahn')
+        storage=whos('node');
+        spin_system.tols.cce_mem=double(spin_system.tols.cce_mem)-storage.bytes;
+        if spin_system.tols.cce_mem<0
+            error('clexpn:memory','Retained grid results exhaust sys.tols.cce_mem.');
+        end
+    end
+
+end
+
+% Return the streamed average or the ordered responses without diagnostics
+if ~keep
+    if ~parameters.sum_up
+        answer=values;
+    end
+    return;
 end
 
 % Expose the original grid indices alongside the unweighted, ordered results

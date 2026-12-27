@@ -84,6 +84,23 @@ end
 result=test_close(result,'Expansion before powder average',after,expected,0,0,...
                   'Every orientation has its own dynamics and cluster expansion.');
 
+% Repeat the anisotropic pair beyond the raw ledger budget of a single grid
+limited=spin_system;
+limited.tols.cce_mem=200000;
+repeated=p;
+repeated.grid=structfun(@(x)repmat(x,1,20),grid,'UniformOutput',false);
+signal=clexpn(limited,@hahn_echo,repeated,'labframe');
+result=test_close(result,'Streamed powder average',signal,after,2e-14,0,...
+                  'Repeated quadrature pairs preserve the weighted echo without retaining raw data.');
+refused=false;
+try
+    [~,~]=clexpn(limited,@hahn_echo,repeated,'labframe');
+catch exception
+    refused=strcmp(exception.identifier,'cce_schedule:memory');
+end
+result=test_true(result,'Cumulative grid storage',refused,...
+                 'The scheduler reserves previous orientations when diagnostics are requested.');
+
 % Unsummed output must retain physical signals, not weighted contributions
 resolved=p;
 resolved.sum_up=false;

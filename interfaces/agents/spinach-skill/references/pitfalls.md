@@ -363,7 +363,7 @@ and compare spectra numerically - `norm(s1-s2)/norm(s1)` below a stated
 tolerance, not "looks the same". A converged result stops moving under
 refinement; an unconverged one can look entirely reasonable.
 
-In Hilbert-space `eigenfields`, `pp_tol` controls interpolation, not whether a near miss counts as a resonance. At a stationary gap distinguish a single tangent field from two nearby crossings; a vanishing gap slope gives a singular sweep Jacobian.
+In Hilbert-space `eigenfields`, `pp_tol` controls interpolation, not whether a near miss counts as a resonance. At a stationary gap distinguish a single tangent field from two nearby crossings; a vanishing gap slope gives a singular sweep Jacobian. At finite perturbation order, use the refined gap extremum to identify contact, not the slope inferred from approximate eigenvectors. The resulting infinite weight is excluded by `voitlander`.
 
 **4. A limiting case reproduces a known answer.** An isolated Zeeman spin
 gives one line at its offset. Removing J collapses a multiplet if J is its

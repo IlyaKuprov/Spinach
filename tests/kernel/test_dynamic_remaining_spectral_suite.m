@@ -167,6 +167,14 @@ Hc=[0.5 0.01;0.01 -0.5];
 tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
 result=test_close(result,'second-order tangent',tran.tf,0,parameters.pp_tol,0,...
                   'the stationary point must belong to the truncated energy gap');
+result=test_true(result,'second-order tangent Jacobian',isequal(tran.tj,Inf),...
+                 'the truncated gap has zero slope at contact');
+
+% Resolve the neighbouring crossings without assigning them the tangent Jacobian
+parameters.mw_freq=1.0002005/(2*pi);
+tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
+result=test_true(result,'second-order crossing Jacobians',(numel(tran.tj)==2)&&all(isfinite(tran.tj)),...
+                 'both crossings above the minimum must have finite Jacobians');
 
 % Check one-dimensional gradient operator construction in Fokker-Planck space
 spin_system=local_created_system('zeeman-hilb',1);

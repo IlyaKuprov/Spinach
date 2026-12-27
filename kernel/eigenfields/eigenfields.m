@@ -368,8 +368,8 @@ switch spin_system.bas.formalism
 
                     end
 
-                    % Scale the field-sweep Jacobian to electron EPR order
-                    if jac_slope==0
+                    % Interior cuts are stationary even if approximate eigenvectors give a non-zero slope
+                    if (jac_slope==0)||(refine&&any(alpha==cuts(2:end-1)))
                         tj_base=Inf;
                     else
                         tj_base=abs(spin('E'))/abs(jac_slope);

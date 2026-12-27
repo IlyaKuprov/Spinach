@@ -455,6 +455,9 @@ relaxation-induced and single-frequency alternatives.
 
 ## DNP
 
+Use one electron and one or more nuclei of a single isotope in `solid_effect`:
+both exact and averaged calculations use a single nuclear frequency.
+
 For a microwave-only check of `solid_effect`, use `g=parameters.mw_pwr/4`
 and `omega=parameters.nuclear_frq`. With positive `omega` and zero static
 term, compare the electron raising coherence shift from `kb_third_order`

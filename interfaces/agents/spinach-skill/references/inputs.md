@@ -41,7 +41,7 @@ fields it understands and errors on whatever is left.
 | `sys.magnet` | real scalar | Mandatory. Magnetic induction in tesla. Zero is legal (zero-field work). |
 | `sys.labels` | cell array of strings, same length as `sys.isotopes` | Optional text labels; printed in diagnostics and resolved to indices by `idxof`. |
 | `sys.output` | `'hush'`, `'console'`, or a file name | Destination of the console report. Default is the console. |
-| `sys.scratch` | directory path | Scratch directory; defaults to `<root>/scratch`, created if absent. Cache eviction and `wipe_cache` spare `spinach_job_*` directories; remove these only after confirming the owning pool has closed. |
+| `sys.scratch` | directory path | Scratch directory; defaults to `<root>/scratch`, created if absent. Pool reuse does not allocate a new job directory. Cache eviction and `wipe_cache` spare `spinach_job_*` directories; remove these only after confirming the owning pool has closed. |
 | `sys.disable` | cell array of strings | Switches off internal algorithms. |
 | `sys.enable` | cell array of strings | Switches on optional algorithms. |
 | `sys.tols` | structure | Overrides numerical cut-offs. |

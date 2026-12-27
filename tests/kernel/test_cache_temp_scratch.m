@@ -35,10 +35,27 @@ spin_system.sys.enable={};
 spin_system.sys.disable={};
 spin_system.tols.cache_mem=365;
 
-% Ensure cacheman() uses a small process pool instead of auto-starting a large one
-current_pool=gcp('nocreate');
-if isempty(current_pool)
-    parpool('Processes',1);
+% Exercise pool reuse only when the test can own the pool
+if isempty(gcp('nocreate'))
+
+    % Start a single worker in the isolated scratch directory
+    sys.scratch=scratch;
+    sys.parallel={'processes',1};
+    sys.output='hush';
+    sys.disable={'hygiene'};
+    sys.isotopes={'1H'};
+    sys.magnet=9.4;
+    create(sys);
+    pool=gcp('nocreate');
+
+    % Repeated construction must not allocate unused job directories
+    create(sys);
+    reused=create(sys);
+    jobs=dir(fullfile(scratch,'spinach_job_*'));
+    result=test_true(result,'pool storage reuse',isequal(pool,gcp('nocreate'))&&...
+                     strcmp(reused.sys.job_dir,pool.Cluster.JobStorageLocation)&&isscalar(jobs),...
+                     'reusing a pool must retain its storage without creating extra job directories');
+
 end
 
 % Create Spinach and non-Spinach scratch files
@@ -133,6 +150,12 @@ end
 
 % Clean up the disposable scratch directory
 function local_remove_dir(path_name)
+
+% Close only the pool using this temporary directory before removing its storage
+pool=gcp('nocreate');
+if ~isempty(pool)&&strcmp(fileparts(pool.Cluster.JobStorageLocation),path_name)
+    delete(pool);
+end
 
 % Remove a temporary directory if it still exists
 if exist(path_name,'dir')

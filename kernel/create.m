@@ -233,10 +233,9 @@ end
 spin_system.sys.job_id=md5_hash([posixtime(datetime('now')) feature('getpid')]); %#ok<FEATGPID>
 report(spin_system,['job identifier: ' spin_system.sys.job_id]);
 
-% Create a unique scratch subdirectory for the current job
+% Select a candidate storage path for a new pool
 spin_system.sys.job_dir=[spin_system.sys.scratch filesep 'spinach_job_' ...
                          spin_system.sys.job_id];
-if ~isfolder(spin_system.sys.job_dir), mkdir(spin_system.sys.job_dir); end
 
 % Head node setup
 if ~isworkernode
@@ -273,6 +272,7 @@ if ~isworkernode
 
         % Pre-create the file-backed ValueStore directory
         pool_storage=current_pool.Cluster.JobStorageLocation;
+        spin_system.sys.job_dir=pool_storage;
         if ~isfolder(pool_storage), mkdir(pool_storage); end
         pool_job_dirs=dir([pool_storage filesep 'Job*']);
         if isempty(pool_job_dirs), mkdir([pool_storage filesep 'Job1' filesep 'value_store']); end
@@ -320,6 +320,7 @@ if ~isworkernode
                                          c.NumWorkers]);
         
         % Point the cluster into the job directory
+        if ~isfolder(spin_system.sys.job_dir), mkdir(spin_system.sys.job_dir); end
         c.JobStorageLocation=spin_system.sys.job_dir;
         
         % Set additional properties

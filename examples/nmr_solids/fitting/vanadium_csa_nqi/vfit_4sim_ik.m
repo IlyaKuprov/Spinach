@@ -15,24 +15,19 @@ s31=load('v12_31_dec15.spc'); s31=sgolayfilt(s31,3,51);
 s33=load('v12_33_dec15.spc'); s33=sgolayfilt(s33,3,51); 
 s35=load('v12_35_dec15.spc'); s35=sgolayfilt(s35,3,51); 
 
-% Set spectral ranges
-kstart     = 6200;
-kend_a     = 10000;
-kend_b     = kstart+4096-1;
-sp_range   = kstart:kend_a;
-myrangeb   = kstart:kend_b;
-nrpoints_a = kend_a-kstart+1;
-nrpoints_b = 4096;
+% Keep the full simulation axes
+sp_range=6200:10000;
+myrangeb=sp_range(1)+(0:4095);
+A35=s35(myrangeb,1);
+A33=s33(myrangeb,1);
+A31=s31(myrangeb,1);
+A29=s29(myrangeb,1);
 
-% Preprocess the spectra
-S35=zeros(nrpoints_b,1); A35=s35(myrangeb,1);
-S33=zeros(nrpoints_b,1); A33=s33(myrangeb,1);
-S31=zeros(nrpoints_b,1); A31=s31(myrangeb,1);
-S29=zeros(nrpoints_b,1); A29=s29(myrangeb,1);
-S35(1:nrpoints_a,1)=s35(sp_range,2)/max(s35(sp_range,2)); 
-S33(1:nrpoints_a,1)=s33(sp_range,2)/max(s33(sp_range,2)); 
-S31(1:nrpoints_a,1)=s31(sp_range,2)/max(s31(sp_range,2)); 
-S29(1:nrpoints_a,1)=s29(sp_range,2)/max(s29(sp_range,2)); 
+% Normalise only the experimental window
+S35=s35(sp_range,2)/max(s35(sp_range,2));
+S33=s33(sp_range,2)/max(s33(sp_range,2));
+S31=s31(sp_range,2)/max(s31(sp_range,2));
+S29=s29(sp_range,2)/max(s29(sp_range,2));
 
 % Set the initial guess
 guess=[-669.0  564.0  0.255  82.0  180.0  19.0  3.72 0.62];
@@ -62,7 +57,8 @@ sys.enable={'zte'};
 % sys.enable={'zte','gpu'};
 
 % Data dimensions
-sf_mhz=157.7815; nrpointsb=4096;
+sf_mhz=157.7815; nrpointsb=numel(A35);
+fit_idx=1:numel(S35);
 swppm=A35(nrpointsb)-A35(1);
 swhz=swppm*sf_mhz;
 
@@ -122,48 +118,48 @@ parameters.rate=41000;
 fida=singlerot(spin_system,@acquire,parameters,'nmr');
 fida=apodisation(spin_system,fida,{{'gauss',lw}});
 sim_speca=fftshift(fft(fida, parameters.zerofill));
-sim_speca=sim_speca/max(abs(sim_speca));
+sim_speca=sim_speca/max(abs(sim_speca(fit_idx)));
 
 % Simulation B
 parameters.rate=38500;
 fidb=singlerot(spin_system,@acquire,parameters,'nmr');
 fidb=apodisation(spin_system,fidb,{{'gauss',lw}});
 sim_specb=fftshift(fft(fidb,parameters.zerofill));
-sim_specb=sim_specb/max(abs(sim_specb));
+sim_specb=sim_specb/max(abs(sim_specb(fit_idx)));
 
 % Simulation C
 parameters.rate=36000;
 fidc=singlerot(spin_system,@acquire,parameters,'nmr');
 fidc=apodisation(spin_system,fidc,{{'gauss',lw}});
 sim_specc=fftshift(fft(fidc,parameters.zerofill));
-sim_specc=sim_specc/max(abs(sim_specc));
+sim_specc=sim_specc/max(abs(sim_specc(fit_idx)));
 
 % Simulation D
 parameters.rate=34000;
 fidd=singlerot(spin_system,@acquire,parameters,'nmr');
 fidd=apodisation(spin_system,fidd,{{'gauss',lw}});
 sim_specd=fftshift(fft(fidd,parameters.zerofill));
-sim_specd=sim_specd/max(abs(sim_specd));
+sim_specd=sim_specd/max(abs(sim_specd(fit_idx)));
 
 % Plotting
-subplot(2,2,1); plot(A35,real(S35),'ro','MarkerSize',1);
+subplot(2,2,1); plot(A35(fit_idx),real(S35),'ro','MarkerSize',1);
 hold on; plot(A35,real(sim_speca)); axis tight;
 kgrid; kxlabel('chemical shift, ppm'); hold off;
-subplot(2,2,2); plot(A33,real(S33),'ro','MarkerSize',1);
+subplot(2,2,2); plot(A33(fit_idx),real(S33),'ro','MarkerSize',1);
 hold on; plot(A33,real(sim_specb)); axis tight;
 kgrid; kxlabel('chemical shift, ppm'); hold off;
-subplot(2,2,3); plot(A31,real(S31),'ro','MarkerSize',1); 
+subplot(2,2,3); plot(A31(fit_idx),real(S31),'ro','MarkerSize',1);
 hold on; plot(A31,real(sim_specc)); axis tight;
 kgrid; kxlabel('chemical shift, ppm'); hold off;
-subplot(2,2,4); plot(A29,real(S29),'ro','MarkerSize',1); 
+subplot(2,2,4); plot(A29(fit_idx),real(S29),'ro','MarkerSize',1);
 hold on; plot(A29,real(sim_specd)); axis tight;
 kgrid; kxlabel('chemical shift, ppm'); hold off; drawnow();
 
 % Error functional
-err=norm(real(S35)-real(sim_speca),2)^2+...
-    norm(real(S33)-real(sim_specb),2)^2+...
-    norm(real(S31)-real(sim_specc),2)^2+...
-    norm(real(S29)-real(sim_specd),2)^2;
+err=norm(real(S35)-real(sim_speca(fit_idx)),2)^2+...
+    norm(real(S33)-real(sim_specb(fit_idx)),2)^2+...
+    norm(real(S31)-real(sim_specc(fit_idx)),2)^2+...
+    norm(real(S29)-real(sim_specd(fit_idx)),2)^2;
 
 end
 

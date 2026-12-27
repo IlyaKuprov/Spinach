@@ -352,6 +352,9 @@ stationary poles, while the spin-order block is unchanged. Spatial contexts
 supply `spc_dim` for identity embedding. Selective-reaction coupling retains
 the original resolvent; wavefunction inputs bypass identity removal. This
 does not regularise other undamped or coupled stationary modes.
+With `'zte'` enabled, linear `slowpass` tracks the coil under the adjoint
+propagator. For one-way transfer, put the reactant in `rho0` and the product
+in `coil`; exchanging them probes the reverse process.
 
 `acquire` takes `sweep` (Hz), `npoints`, `rho0`, `coil`, `decouple` (e.g.
 `{'15N','13C'}`), and optionally `homodec_oper` with `homodec_pwr` (Hz) and

@@ -85,6 +85,26 @@ for form_idx=1:numel(formalisms)
     control.max_iter=0; control.penalties={'none'}; control.p_weights=0;
     control.l_bound=-100; control.u_bound=100; control.plotting={};
 
+    % Reject an oblique projector and a merely real-linear projection
+    invalid={@(rho)reshape([rho(1)+rho(2);zeros(numel(rho)-1,1)],size(rho)),@real};
+    reasons={'self-adjoint','complex-linear'};
+    control.method='lbfgs';
+    for n=1:numel(invalid)
+
+        % Require the diagnostic for the violated projector property
+        control.keyholes={invalid{n},[],[]};
+        error_text='';
+        try
+            optimcon(spin_system,control);
+        catch exception
+            error_text=exception.message;
+        end
+        result=test_true(result,[formalisms{form_idx} ' ' reasons{n}],...
+                         contains(error_text,reasons{n}),...
+                         'the costate sweep requires a complex orthogonal projector');
+
+    end
+
     % Check first-order projection derivatives and every exact-Hessian boundary
     for method_idx=1:numel(methods)
 

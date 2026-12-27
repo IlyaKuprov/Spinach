@@ -1018,17 +1018,26 @@ if isfield(control,'keyholes')
         end
         if isa(control.keyholes{n},'function_handle')
 
-            % Generate two test states for the keyhole
-            a=randn(size(spin_system.control.rho_init{1}));
-            b=randn(size(spin_system.control.rho_init{1}));
+            % Probe the map on complex states of the appropriate shape
+            dims=size(spin_system.control.rho_init{1});
+            a=randn(dims)+1i*randn(dims);
+            b=randn(dims)+1i*randn(dims);
             keyhole=control.keyholes{n};
+            ka=keyhole(a); kb=keyhole(b);
 
-            % Test idempotence and additivity
-            if norm(keyhole(a)-keyhole(keyhole(a)),2)/norm(a,2)>1e-6
+            % Check idempotence and complex linearity
+            if ~(norm(ka-keyhole(ka),'fro')<=1e-6*norm(a,'fro'))
                 error('keyhole functions must be idempotent.');
             end
-            if norm(keyhole(a)+keyhole(b)-keyhole(a+b),2)/norm(a+b,2)>1e-6
-                error('keyhole functions must be linear.');
+            if ~(norm(ka+kb-keyhole(a+b),'fro')<=1e-6*norm(a+b,'fro'))||...
+               ~(norm(1i*ka-keyhole(1i*a),'fro')<=1e-6*norm(a,'fro'))
+                error('keyhole functions must be complex-linear.');
+            end
+
+            % The backward sweep uses the same map for the adjoint action
+            lhs=hdot(a,kb); rhs=hdot(ka,b);
+            if ~(abs(lhs-rhs)<=1e-6*max(abs(lhs),abs(rhs)))
+                error('keyhole functions must be self-adjoint.');
             end
 
         end

@@ -479,8 +479,10 @@ Use Cartesian RF amplitudes in rad/s and slice durations in seconds; the
 first signal entry is before irradiation.
 
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
-steady-state enhancement directly (`dnp_mas/solid_effect_mas_powder.m`), with
-`*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
+rotor- and powder-averaged enhancement (`dnp_mas/solid_effect_mas_powder.m`).
+For a direct check, sample the prepared state first, then advance from
+the first rotor interval and omit the repeated boundary. The
+`*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decompose the same
 physics; these use `inter.equilibrium='dibari'`, the correct treatment for a
 strongly polarised electron. MAS-DNP diagnostics are quiet by default;
 set `parameters.verbose=1` only when debugging. Liquid-phase Overhauser DNP is

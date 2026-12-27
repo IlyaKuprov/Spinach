@@ -280,8 +280,12 @@ the adjoint solve and requires a traceless target in each substance.
 including targets spanning several substances, and rejects unit-state pumping
 in every block.
 
-DiBari-Levitt is more expensive but better behaved in exotic regimes; it
-demands a positive real temperature and refuses the high-temperature
+DiBari-Levitt is more expensive. Its one-sided Boltzmann factor can break
+Hermiticity even for isotropic damping. Restrict it to dynamics that keep
+the state commuting with the lab-frame Hamiltonian. For isotropic damping
+with coherences, use IME with the Gibbs target instead.
+
+DiBari-Levitt demands a positive real temperature and refuses the high-temperature
 approximation (`inter.temperature=0`), and `equilibrium.m` refuses absolute
 zero outright since ground states are commonly degenerate. Where Euler
 angles are available both methods recompute the equilibrium state at the

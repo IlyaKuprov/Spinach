@@ -41,8 +41,11 @@
 %       (dimension sum(D_n^2)) and a block-diagonal unit-trace rho_eq. Its
 %       output is a matrix RHS, not a Hamiltonian or a step generator.
 %
-% Note: DiBari-Levitt method is computationally expensive, but tends to
-%       work better than IME, particularly in exotic regimes.
+% Note: DiBari-Levitt is computationally expensive. It applies bare R
+%       to exp(beta*Hlab)*rho, where beta=hbar/(k_B*T). This one-sided
+%       product can break Hermiticity even under isotropic damping.
+%       Restrict its use to dynamics that keep rho commuting with Hlab.
+%       For isotropic damping with coherences, use IME instead.
 %
 % ilya.kuprov@weizmann.ac.il
 % fije@inano.au.dk

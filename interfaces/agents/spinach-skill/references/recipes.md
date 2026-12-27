@@ -483,8 +483,9 @@ first signal entry is before irradiation.
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
 steady-state enhancement directly (`dnp_mas/solid_effect_mas_powder.m`), with
 `*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
-physics; these use `inter.equilibrium='dibari'`, the correct treatment for a
-strongly polarised electron. MAS-DNP diagnostics are quiet by default;
+physics; these use `inter.equilibrium='dibari'`, which assumes the state
+commutes with the lab-frame Hamiltonian throughout the evolution (see
+[thermalisation limits](relaxation.md)). MAS-DNP diagnostics are quiet by default;
 set `parameters.verbose=1` only when debugging. Liquid-phase Overhauser DNP is
 `dnp_liq/odnp_liquid_1.m`, running `liquid` with `@dnp_time_dep` and `'esr'`
 assumptions; transfer comes from Redfield dipolar cross-relaxation, so geometry

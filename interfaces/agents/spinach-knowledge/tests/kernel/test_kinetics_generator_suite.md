@@ -14,6 +14,7 @@ Regression test suite for the kinetics and flow generator helpers in Spinach. It
 - **Matched two-substance transport**: the forward record maps every product descriptor to the corresponding source descriptor. Two opposite unit-rate records give the independent block generator `[-eye(4) eye(4);eye(4) -eye(4)]` to absolute and relative whole-matrix tolerances of 1e-14.
 - **`flow_gen` minimal diffusion**: constructs a minimal two-cell mesh with `mesh.vor.ncells=2`, `mesh.vor.weights=[1;1]`, `mesh.vor.vertices=[0 0; 0 1]`, `mesh.vor.cells={[1 2],[1 2]}`, `mesh.idx.active=[1;2]`, `mesh.idx.triangles=[1 2 3]`, `mesh.x=[0;1;0]`, `mesh.y=[0;0;1]`, and zero velocity components `mesh.u`, `mesh.v`. With `flow_system.sys.output='hush'` and diffusion option `struct('diff',0.5)`, checks that `F` equals `[-0.5 0.5;0.5 -0.5]` to `1e-14`, since two identical cells sharing a unit boundary with `D=0.5` give a symmetric conservative diffusion generator.
 - **`flow_gen` column sums**: checks that column sums of `full(F)` equal `[0 0]` to `1e-14`, i.e. the hydrodynamic flow/diffusion generator conserves total population.
+- **Unequal-area advection**: a unit face flux between cells of areas 1 and 2 gives donor loss coefficients of 1 and 0.5 in opposite directions. Both full concentration generators are checked exactly.
 
 ## Inputs and outputs
 

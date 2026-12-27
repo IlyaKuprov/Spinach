@@ -8,8 +8,8 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks linear equilibrium, single-substance reaction and flux
-% generators, matched multi-substance chemical transport, and a minimal
-% hydrodynamic diffusion generator against conservation invariants.
+% generators, matched multi-substance chemical transport, and two-cell
+% diffusion and advection rates.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -89,6 +89,19 @@ result=test_close(result,'flow_gen minimal diffusion',F,[-0.5 0.5;0.5 -0.5],1e-1
                   'two identical cells sharing a unit boundary with D=0.5 give a symmetric conservative diffusion generator');
 result=test_close(result,'flow_gen column sums',sum(full(F),1),[0 0],1e-14,1e-14,...
                   'hydrodynamic flow/diffusion generator conserves total population');
+
+% A unit face flux removes concentration at the inverse donor area
+flow_system.mesh.vor.weights=[1;2];
+flow_system.mesh.u=[1;1;0];
+F=flow_gen(flow_system,struct('diff',0));
+result=test_close(result,'flow_gen forward advection',F,[-1 0;0.5 0],0,0,...
+                  'unit outflow from the smaller cell raises concentration half as fast in the larger cell');
+
+% Reversing the velocity swaps the donor and receiver
+flow_system.mesh.u=-flow_system.mesh.u;
+F=flow_gen(flow_system,struct('diff',0));
+result=test_close(result,'flow_gen reverse advection',F,[0 1;0 -0.5],0,0,...
+                  'unit outflow from the larger cell halves the loss rate coefficient');
 
 end
 

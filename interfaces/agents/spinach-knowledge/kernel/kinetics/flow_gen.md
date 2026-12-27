@@ -18,9 +18,9 @@ Cell `k` uses the polygon `mesh.vor.cells{k}` and area `mesh.vor.weights(k)`. It
 
 For cell `k` and a neighbour `m` sharing exactly two Voronoi vertices, let `A_k=mesh.vor.weights(k)`, `b_km` be the shared-edge length, `r_km=(x_m-x_k,y_m-y_k)`, and `vbar_km=(v_k+v_m)/2`. The code computes the signed advection contribution
 
-`q_km = -(b_km/(2 A_k ||r_km||)) * dot(vbar_km,r_km)`.
+`q_km = (b_km/(A_k ||r_km||)) * dot(vbar_km,r_km)`.
 
-If `q_km>0`, it adds `+q_km` at matrix entry (k,m); otherwise it adds `-q_km` at (m,k). Diffusion is added at entry (m,k) as
+Only positive outward rates enter (m,k). The reverse visit handles flow in the opposite direction, so the transfer rate uses only the donor area. Diffusion is added at entry (m,k) as
 
 `d_km = (b_km/(A_k ||r_km||)) * parameters.diff`.
 

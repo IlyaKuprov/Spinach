@@ -952,6 +952,11 @@ automatic bonding at a 1.6 Angstrom cutoff. The scaling factor is a display
 convenience with no physical meaning, and differs by orders of magnitude
 between tensor types because their eigenvalues do. Examples: `cst_strychnine.m`, `efg_silicate.m`, `hfc_pyrene.m`.
 
+For phosphorus defects in diamond, use `[sys,inter]=diamond_p(parameters)`
+with `parameters.orientation` set to `'111'`, `'110'`, or `'100'`. Set
+`parameters.centre` to `'np8'` for one 31P nucleus or `'np9'` for two
+inequivalent 31P nuclei, ordered by decreasing hyperfine strength.
+
 `quantum_tech/jaynes_cummings_a.m` couples a spin to a cavity mode with a
 finite photon-number ladder; the directory also covers Tavis-Cummings, Purcell
 decay, vacuum Rabi splitting, transmons, STIRAP and NV centres

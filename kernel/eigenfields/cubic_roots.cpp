@@ -160,35 +160,45 @@ static mwSize solve_cubic(const double a3,const double b3,const double c3,const 
     const double discr_scale=q_half*q_half+std::fabs(p_third*p_third*p_third);
     if (std::fabs(discr)*root_tol<=std::numeric_limits<double>::epsilon()*discr_scale)
     {
+        // Power-of-two scaling retains the coefficient bits when
+        // evaluating small residuals near a stationary point.
+        const int exponent=std::ilogb(coeff_scale);
+        const double aa0=std::scalbn(a3,-exponent);
+        const double bb0=std::scalbn(b3,-exponent);
+        const double cc0=std::scalbn(c3,-exponent);
+        const double dd0=std::scalbn(d3,-exponent);
         const auto value=[=](double x)
         {
-            return std::fma(std::fma(std::fma(a,x,b),x,c),x,d);
+            return std::fma(std::fma(std::fma(aa0,x,bb0),x,cc0),x,dd0);
         };
 
         // Keep the endpoint tolerance used by append_root
         double left=-root_tol;
         double y_left=value(left);
+        bool previous_crossing=false;
         if (y_left==0.0)
             append_root(roots,n_roots,left,root_tol);
 
         for (mwSize n=0;n<=n_turns;n++)
         {
             const double right=(n<n_turns)?turn_roots[n]:1.0+root_tol;
-            double y_right=value(right);
+            const double y_right=value(right);
+            const bool crossing=(y_left!=0.0)&&(y_right!=0.0)&&
+                                (std::signbit(y_left)!=std::signbit(y_right));
 
-            // A tangency need not change sign. Allow for roundoff in the
-            // normalised coefficients and the three Horner steps.
-            if (n<n_turns)
+            // A small residual only suggests tangency if neither
+            // neighbouring interval contains a sign change.
+            if ((n>0)&&!previous_crossing&&!crossing)
             {
-                const double scale=((std::fabs(a)*right+std::fabs(b))*right+std::fabs(c))*right+std::fabs(d);
-                if (std::fabs(y_right)<=4.0*std::numeric_limits<double>::epsilon()*scale)
-                    y_right=0.0;
+                const double scale=((std::fabs(aa0)*left+std::fabs(bb0))*left+std::fabs(cc0))*left+std::fabs(dd0);
+                if (std::fabs(y_left)<=3.0*std::numeric_limits<double>::epsilon()*scale)
+                    append_root(roots,n_roots,left,root_tol);
             }
 
             // Bisect each crossing until no representable midpoint remains
             if (y_right==0.0)
                 append_root(roots,n_roots,right,root_tol);
-            else if ((y_left!=0.0)&&(std::signbit(y_left)!=std::signbit(y_right)))
+            else if (crossing)
             {
                 double lo=left,hi=right;
                 while (true)
@@ -210,6 +220,7 @@ static mwSize solve_cubic(const double a3,const double b3,const double c3,const 
                 }
                 append_root(roots,n_roots,0.5*(lo+hi),root_tol);
             }
+            previous_crossing=crossing;
             left=right;
             y_left=y_right;
         }

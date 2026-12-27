@@ -44,6 +44,13 @@ for alpha=[26*2^(-30) 2^(-20) 0]
 
 end
 
+% A small stationary residual must not suppress adjacent crossings
+coeffs=[1 -1.75 1-2^(-48) -0.1875+3*2^(-50)];
+result=test_close(result,'cubic_roots close pair',...
+                  cubic_roots(coeffs,root_tol),[0.5-2^(-24) 0.5+2^(-24) 0.75],...
+                  root_tol,0,...
+                  'both crossings around a shallow extremum must survive');
+
 % A small discriminant alone does not imply a repeated root
 delta=2^(-18);
 coeffs=[1 -1.5 0.75-delta^2 -0.125+delta^2/2];

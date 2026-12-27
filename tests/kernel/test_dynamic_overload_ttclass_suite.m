@@ -154,26 +154,24 @@ result=test_close(result,'ttclass shrink value',full(shrunk),t_ref+u_ref,1e-12,1
 result=test_close(result,'ttclass Frobenius norm',norm(T,'fro'),norm(t_ref,'fro'),1e-12,1e-12,...
                   'ttclass Frobenius norm must match the dense Frobenius norm');
 
-% Exercise direct AMEn summation without enrichment
+% Exercise direct AMEn summation and isolated SPMD-save wrapper dispatch
 sum_opts=struct('max_swp',10,'init_guess_rank',1,'enrichment_rank',0,'verb',0);
 sum_train=ttclass(2,{1;1},0)+ttclass(3,{1;1},0);
 summed=amensum(sum_train,1e-12,sum_opts);
 result=test_close(result,'ttclass direct amensum',full(summed),5,1e-12,1e-12,...
                   'direct amensum() must compress a buffered two-core scalar sum');
-
-% Exercise default enrichment with a first mode narrower than the requested rank
-terms=ttclass([1 2],{[1;0],[0;1];[1;2;3;4],[4;3;2;1]},[0 0]);
-summed=amensum(terms,1e-10);
-result=test_close(result,'ttclass narrow AMEn enrichment',full(summed),full(terms),1e-10,0,...
-                  'default enrichment must respect the first mode dimension');
-
-% Exercise isolated SPMD-save wrapper dispatch
 save_file=[tempname '.mat'];
 save_anyway(save_file,t_ref);
 saved_data=load(save_file,'variable');
 delete(save_file);
 result=test_close(result,'save_anyway round trip',saved_data.variable,t_ref,1e-15,1e-15,...
                   'save_anyway() must write the supplied variable under the documented name');
+
+% Exercise default enrichment with a first mode narrower than the requested rank
+terms=ttclass([1 2],{[1;0],[0;1];[1;2;3;4],[4;3;2;1]},[0 0]);
+summed=amensum(terms,1e-10);
+result=test_close(result,'ttclass narrow AMEn enrichment',full(summed),full(terms),1e-10,0,...
+                  'default enrichment must respect the first mode dimension');
 
 % Exercise unit_like, rand, kron, and vec on object instances
 result=test_close(result,'ttclass unit_like',full(unit_like(T)),eye(2),1e-15,1e-15,...

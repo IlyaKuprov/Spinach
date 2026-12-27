@@ -11,10 +11,12 @@ Compress a sum of buffered rank-one tensor terms into one tensor train using an 
 
 ## Source-defined method and checks
 
-The method proceeds only when every entry of `x.ranks` is one. It forms each term's mode factor from `x.cores{k,i}`, contracts the buffered factors and coefficients through left/right interfaces, and updates one local TT core at a time. Optional random residual enrichment adds an auxiliary TT subspace. Left and right orthogonalisation bound each auxiliary bond by the dimensions available on both sides, so the residual QR preserves the width of the projected enrichment. The largest relative local-core update controls stopping; iteration ends when it is below `tol` or `opts.max_swp` is reached. If the input has non-unit TT ranks, the current implementation raises `TT not ready yet` rather than summing general TT trains.
+The method proceeds only when every entry of `x.ranks` is one. It forms each term's mode factor from `x.cores{k,i}`, contracts the buffered factors and coefficients through left/right interfaces, and updates one local TT core at a time. Optional random residual enrichment adds an auxiliary TT subspace. The largest relative local-core update controls stopping; iteration ends when it is below `tol` or `opts.max_swp` is reached. If the input has non-unit TT ranks, the current implementation raises `TT not ready yet` rather than summing general TT trains.
 
 The source documents a target Frobenius error below `tol` times the Frobenius norm of `x`; the executable stopping test is the largest relative per-core update, so that test should not be mistaken for an independently verified global error bound.
 
 ## Options and output
 
 `tol` is required. If `opts` is omitted, defaults are `max_swp=100`, `init_guess_rank=2`, `enrichment_rank=4`, and `verb=0`; setting `enrichment_rank=0` disables enrichment. `y` is one TT train with the same number of modes and physical mode dimensions as the input terms. Its TT bond ranks are selected during iteration; the routine records tolerance metadata on the result.
+
+Left and right orthogonalisation bound each auxiliary bond by the dimensions available on both sides, so the residual QR preserves the width of the projected enrichment.

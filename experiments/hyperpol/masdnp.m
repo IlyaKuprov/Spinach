@@ -111,7 +111,7 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     delay=(slices-floor(slices))*dt;
 
     % Apply the ordered period propagator an integer number of times
-    rho=rho_eq;
+    rho_st=rho_eq;
     if periods>0
 
         % Integrate one rotor period
@@ -119,35 +119,39 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
         for k=1:nsteps
             P=propagator(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,dt)*P;
         end
-        rho=(P^periods)*rho;
+        rho_st=(P^periods)*rho_st;
 
     end
 
     % Advance to the slice containing the first sample
     for k=1:floor(slices)
-        rho=step(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,rho,dt);
+        rho_st=step(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,rho_st,dt);
     end
 
-    % Sample at the same delay within each successive slice
-    Hz_dnp=0;
-    for k=1:nsteps
+    % Start the readout stack at the current rotor interval
+    H=circshift(H,-floor(slices));
 
-        % Evolve from the current slice boundary to the sampling time
-        idx=mod(floor(slices)+k-1,nsteps)+1;
-        L=H{idx}+localpar.mw_pwr*Hmw+1i*R;
-        rho=step(spin_system,L,rho,delay);
-        Hz_dnp=Hz_dnp+localpar.coil'*rho;
+    % Sample the left endpoint of each rotor interval
+    rho=zeros([numel(rho_eq) nsteps],'like',1i); rho(:,1)=rho_st;
+    for k=2:nsteps
+        rho(:,k)=step(spin_system,H{k-1}+localpar.mw_pwr*Hmw+1i*R,rho(:,k-1),dt);
+    end
 
-        % Finish the slice before switching generators
-        if k<nsteps
-            rho=step(spin_system,L,rho,dt-delay);
+    % Enhancement factor
+    Hz_eq=localpar.coil'*rho_eq;
+
+    % Account for an irradiation time between rotor grid points
+    if delay>0
+
+        % Propagate from the left endpoints to the sampling times
+        for k=1:nsteps
+            rho(:,k)=step(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,rho(:,k),delay);
         end
 
     end
 
-    % Enhancement factor
-    Hz_dnp=Hz_dnp/nsteps;
-    Hz_eq=localpar.coil'*rho_eq;
+    % Average the projected samples over a rotor period
+    Hz_dnp=mean(localpar.coil'*rho);
     dnp=dnp+sph_grid.weights(n)*Hz_dnp/Hz_eq;
     
 end

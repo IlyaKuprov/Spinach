@@ -2,8 +2,6 @@
 
 - MATLAB implementation: [examples/dnp_mas/cross_effect_mas_steady.m](https://github.com/IlyaKuprov/Spinach/blob/main/examples/dnp_mas/cross_effect_mas_steady.m)
 
-- Function: `cross_effect_mas_steady()`
-
 ## Purpose
 
 Finds the periodic steady state of a single-crystal cross-effect MAS DNP model, analyses its trajectory over a rotor period, and reports the proton enhancement. It follows [Mentink-Vigier et al.](https://doi.org/10.1016/j.jmr.2015.07.001); the source notes that Spinach rotation conventions differ from the paper and estimates minutes of calculation time.
@@ -18,4 +16,4 @@ The ESR rotor stack uses axis `[sqrt(2/3) 0 sqrt(1/3)]`, orientation `pi*[320 14
 
 ## Periodic state, trajectory, and observable
 
-The code composes one-interval propagators around the rotor stack and calls `steady(spin_system,P,[],'newton')` for the periodic state. It then steps that state through the rotor intervals and plots `trajan(spin_system,rho,'level_populations')`. The reported enhancement is the real ratio of the period-mean proton `Lz` signal to the proton `Lz` signal in a thermal-equilibrium state formed from the lab-frame Hamiltonian. This is a fixed-orientation single-crystal calculation, not a powder average.
+The code composes one-interval propagators around the rotor stack and calls `steady(spin_system,P,[],'newton')` for the periodic state. The level-population plot samples the start of each interval. The periodic state precedes the first interval, and the last interval returns to that state without adding a duplicate sample. The reported enhancement is the real ratio of the period-mean proton `Lz` signal to the proton `Lz` signal in a thermal-equilibrium state formed from the lab-frame Hamiltonian. This is a fixed-orientation single-crystal calculation, not a powder average.

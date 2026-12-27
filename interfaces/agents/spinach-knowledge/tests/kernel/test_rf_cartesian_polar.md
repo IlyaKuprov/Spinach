@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Regression test for RF Cartesian and polar waveform conversion. It verifies that RF amplitude/phase coordinates round-trip to X/Y controls and that gradients transform by the chain rule.
+Regression test for RF Cartesian and polar waveform conversion. It verifies that RF amplitude/phase coordinates round-trip to X/Y controls and that gradients transform by the chain rule. A two-sample objective couples the first amplitude to both amplitude and phase at the second sample, distinguishing the X/Y and Y/X Hessian blocks.
 
 ## Behaviour
 

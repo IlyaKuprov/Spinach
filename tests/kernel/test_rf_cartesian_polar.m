@@ -8,7 +8,7 @@
 %     result  - regression test result with explanatory messages
 %
 % The test checks that RF amplitude/phase coordinates round-trip to X/Y
-% controls and that gradients transform by the chain rule.
+% controls and that gradients and Hessians transform by the chain rule.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -47,6 +47,17 @@ result=test_close(result,'amplitude gradient round-trip',Dr_back,Dr,1e-12,1e-12,
                   'gradient components transform by the chain rule');
 result=test_close(result,'phase gradient round-trip',Dp_back,Dp,1e-12,1e-12,...
                   'phase derivative is the angular component of the same gradient');
+
+% Couple the samples through (r1-1)*(r2-2+p2-pi/2) at its stationary point
+Drp=[0 1; 0 0];
+Drr=Drp+Drp';
+[~,~,~,~,Dxx,Dxy,Dyx,Dyy]=polar2cartesian([1 2],[0 pi/2],[0 0],[0 0],...
+                                          Drr,Drp,Drp',zeros(2));
+
+% The mixed differential couples dx1 to dy2-dx2/2
+result=test_close(result,'coupled RF Hessian',[Dxx Dxy; Dyx Dyy],...
+                  [-Drr/2 Drp; Drp' zeros(2)],1e-12,1e-12,...
+                  'cross-sample curvature must retain the order of both quadratures');
 
 end
 

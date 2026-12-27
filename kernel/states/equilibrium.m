@@ -119,18 +119,26 @@ switch spin_system.bas.formalism
 
         end
 
-        % Check the Hamiltonian action on each substance's own unit state
+        % Obtain the unshifted Hamiltonian action on all substance units
+        action=I*unit;
+        origin=zeros(size(unit,1),1);
         for n=1:spin_system.bas.nsubst
-            if spin_system.bas.nsubst==1
-                bad_product=(nnz(I)>0)&&(norm(I*unit,1)<1e-10);
-            else
-                idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-                bad_product=(nnz(I(idx,idx))>0)&&(norm(I(idx,idx)*unit(idx),1)<1e-10);
-            end
-            if bad_product
+
+            % Reject commutators before changing the energy origin
+            idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
+            if (norm(action(idx),1)<1e-10)&&(nnz(I(idx,idx))>0)
                 error('Spinach:equilibrium:notLeftProduct',...
                       'H and Q must be left side product superops, not commutation superops (substance %d).',n);
             end
+
+            % The unit-state Rayleigh quotient is the mean energy in this block
+            origin(idx)=dot(unit(idx),action(idx))/dot(unit(idx),unit(idx));
+
+        end
+
+        % Remove common Boltzmann factors that cancel in the partition functions
+        if any(origin)
+            I=I-spdiags(origin,0,size(I,1),size(I,2));
         end
 
         % Propagate unit state in imaginary time

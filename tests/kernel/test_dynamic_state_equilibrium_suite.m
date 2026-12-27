@@ -56,6 +56,33 @@ rho_l=equilibrium(spin_l,H_left);
 result=test_close(result,'Zeeman-Liouville Boltzmann state',rho_l,rho_ref(:),1e-13,1e-13,...
                   'left-product Liouville equilibrium must match the vectorised Hilbert density matrix');
 
+% Check the two spin populations at distinct energy origins in units of kT
+pop_ref=[1;exp(-1)]/(1+exp(-1));
+for formalism={'zeeman-liouv','sphten-liouv'}
+
+    % Construct the left product and thermodynamic unit in this basis
+    bas.formalism=formalism{1};
+    spin_system=test_spin_system(sys,inter,bas);
+    Lz=operator(spin_system,'Lz',1,'left');
+    unit=unit_state(spin_system);
+
+    % Project the thermal state onto the two Zeeman levels
+    for offset=[0 80]
+
+        % Set the dimensionless energies to offset and offset+1
+        H_left=((offset+0.5)*speye(4)-Lz)/beta;
+        rho=equilibrium(spin_system,H_left);
+        mz=dot(unit,Lz*rho)/dot(unit,rho);
+
+        % Compare both populations with the same Boltzmann distribution
+        label=sprintf('%s energy offset %g',bas.formalism,offset);
+        result=test_close(result,label,[0.5+mz;0.5-mz],pop_ref,1e-10,0,...
+                          'a common energy shift must not change thermal populations');
+
+    end
+
+end
+
 % Build a minimal anisotropic Hamiltonian cell for the orientation branch
 Q{1}=cell(3,3);
 [Q{1}{:}]=deal(sparse(2,2));

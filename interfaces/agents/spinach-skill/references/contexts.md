@@ -327,7 +327,10 @@ Ly_F2=operator(spin_system,'Ly',parameters.spins{2});
 Thermal equilibrium comes from
 `rho=equilibrium(spin_system,I,Q,euler_angles)`, isotropic if `Q` and the
 angles are omitted, or from `parameters.needs={'rho_eq'}` and its
-context-specific relatives.
+context-specific relatives. Supply a left product, not a commutator, in
+Liouville space. Each substance has its own energy origin: `equilibrium`
+subtracts its mean energy before imaginary-time propagation, so no
+scalar offset is needed to make the energies positive.
 
 ## The experiments library
 

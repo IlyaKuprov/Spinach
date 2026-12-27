@@ -1,24 +1,39 @@
-% CPMG echo train with detection. Syntax:
+% Carr-Purcell or CPMG echo train with detection. Syntax:
 %
 %          fid=cpmg(spin_system,parameters,H,R,K)
 %
 % Parameters:
 %
-%    parameters.rho0     - initial state
+%    spin_system           - Spinach data structure
 %
-%    parameters.coil     - detection state
+%    parameters.rho0       - initial state column vector
 %
-%    parameters.pulse_op - pulse operator
+%    parameters.coil       - detection state column vector
 %
-%    parameters.nloops   - number of CPMG loops
+%    parameters.pulse_op   - spin-space pi/2 excitation generator
 %
-%    parameters.timestep - time step
+%    parameters.refocus_op - spin-space pi pulse generator of the same
+%                            size, orthogonal in phase for CPMG (e.g.
+%                            Lx excitation and Ly refocusing); omit to
+%                            reuse pulse_op for Carr-Purcell
 %
-%    parameters.npoints  - number of steps per half-echo
+%    parameters.spc_dim    - spatial dimension, 1 for a single point
+%
+%    parameters.nloops     - positive integer number of echoes
+%
+%    parameters.timestep   - positive time step, seconds
+%
+%    parameters.npoints    - positive integer steps per half-echo
+%
+%    H                     - Hamiltonian superoperator, rad/s
+%
+%    R                     - relaxation superoperator, 1/s
+%
+%    K                     - kinetics superoperator, 1/s
 %
 % Outputs:
 %
-%    fid - free induction decay throughout the sequence
+%    fid - row vector of detected samples throughout the sequence
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -29,14 +44,20 @@ function fid=cpmg(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(spin_system,parameters,H,R,K);
 
-% Project the operator
-parameters.pulse_op=kron(speye(parameters.spc_dim),parameters.pulse_op);
+% Lift both pulse generators over space, reusing the first for Carr-Purcell
+space=speye(parameters.spc_dim);
+excitation=kron(space,parameters.pulse_op);
+if isfield(parameters,'refocus_op')
+    refocusing=kron(space,parameters.refocus_op);
+else
+    refocusing=excitation;
+end
 
 % Compose Liouvillian
 L=H+1i*R+1i*K;
 
 % Excitation pulse
-rho=step(spin_system,parameters.pulse_op,parameters.rho0,pi/2);
+rho=step(spin_system,excitation,parameters.rho0,pi/2);
 
 % Run a half-echo
 traj=evolution(spin_system,L,[],rho,...
@@ -49,7 +70,7 @@ fid=parameters.coil'*traj;
 for n=1:parameters.nloops
     
     % Apply the pulse
-    traj(:,end)=step(spin_system,parameters.pulse_op,traj(:,end),pi);
+    traj(:,end)=step(spin_system,refocusing,traj(:,end),pi);
     
     % Run the echo
     traj=evolution(spin_system,L,[],traj(:,end),...
@@ -99,6 +120,12 @@ if ~isfield(parameters,'coil')
 end
 if ~isfield(parameters,'pulse_op')
     error('pulse operator must be specified in parameters.pulse_op variable.');
+end
+if isfield(parameters,'refocus_op')&&...
+   ((~isnumeric(parameters.refocus_op))||(~ismatrix(parameters.refocus_op))||...
+    (~isequal(size(parameters.refocus_op),size(parameters.pulse_op)))||...
+    (~all(isfinite(parameters.refocus_op),'all')))
+    error('parameters.refocus_op must be a finite numeric matrix the size of parameters.pulse_op.');
 end
 end
 

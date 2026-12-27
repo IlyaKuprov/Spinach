@@ -213,5 +213,52 @@ end
 result=test_true(result,'unsupported direct rejection',...
                  rejected,'Explicit direct must fail closed.');
 
+% Place two protons one Angstrom apart across a periodic boundary
+cell_sys.isotopes={'1H','1H'};
+cell_sys.magnet=1;
+cell_sys.output='hush';
+cell_sys.tols.dd_ncells=1;
+cell_sys.tols.prox_cutoff=3;
+cell_inter.pbc={[10 0 0]};
+pair.times=0;
+pair.observed=1;
+pair.cce.bath_spins=2;
+pair.orientation=[0 0 0];
+
+% Compare translated and unwrapped coordinates with the unscreened tensor
+for x=[9 -1]
+
+    % Build the dipolar interaction from the supplied coordinates
+    cell_inter.coordinates={[0 0 0],[x 0 0]};
+    system=create(cell_sys,cell_inter);
+    for cutoff=[Inf 2 0.9]
+
+        % Screen the physical pair independently of graph selection
+        pair.cce.interaction_cutoff=cutoff;
+        model_p=cce_options(system,pair,@cce_compile,'labframe');
+        model=cce_compile(system,model_p,'labframe');
+        label=sprintf('periodic pair x=%g cutoff=%g',x,cutoff);
+        if cutoff<1
+
+            % Neither representation has an image within this radius
+            result=test_true(result,label,isempty(model.cce.pairs)&&...
+                             isequal(model.cce.omitted_pairs,[1 2]),'Omit the pair below one Angstrom.');
+
+        else
+
+            % Retain the same nonzero tensor in either cell
+            if (x==9)&&isinf(cutoff)
+                reference=model.cce.pairs.tensor;
+            end
+            result=test_true(result,label,isempty(model.cce.omitted_pairs)&&...
+                             isscalar(model.cce.pairs)&&any(reference,'all')&&...
+                             isequal(model.cce.pairs.tensor,reference),'Keep the full periodic tensor.');
+
+        end
+
+    end
+
+end
+
 end
 

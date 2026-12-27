@@ -36,6 +36,7 @@ Use `cce_transition(spin_system,parameters,assumptions)` to resolve an ordered p
 | `cce.bath_spins` | Ordered physical bath IDs, disjoint from observed IDs; default is the complement |
 | `cce.order` | Maximum retained order; omission uses the included-bath order; use the explicit convergence service for refinement |
 | `cce.expansion` | `standard`, `partition`, `disjoint` or `disjoint_inter`; partitioned forms require groups or an explicit partition policy |
+| `cce.interaction_cutoff` | Optional pair cutoff in Angstrom. The compiled pair keeps its full tensor if the direct separation or any periodic image recorded by `create` is within the cutoff, including equality. |
 | `cce.bath_radius` | Optional observed-to-bath distance cutoff in Angstrom, inclusive at the boundary |
 | `cce.mediated` | Logical, default true: in generalised and second-order projected expansions, bath spins coupled to the observed spins are also joined to one another; false keeps only direct bath couplings |
 | `bath_state` | Top-level cell row of bath spin density matrices in `cce.bath_spins` order; default maximally mixed |

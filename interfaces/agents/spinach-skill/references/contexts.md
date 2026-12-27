@@ -442,6 +442,10 @@ Check the residual dephasing at the echo before interpreting the tensor.
 `(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,
 `spendosycosy`, `ufmq`, `dosy_oneshot`, `idosyzs`, `st_ideal`.
 
+For `psyche`, specify `beta` in degrees per chirp. Both `saltire` and
+`saltire-adaptive` use the same peak RF calibration for a given sweep
+width and duration at fixed `beta`.
+
 **Other** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`),
 `experiments/singlets/` (`m2s`, `s2m`, both
 `(spin_system,L,Hx,Hy,rho,J,delta_v)`), `experiments/spin_chem/` (`rydmr`,

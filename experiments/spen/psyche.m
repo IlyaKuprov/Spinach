@@ -89,7 +89,7 @@ Ly=kron(speye(prod(parameters.npts)),(Lp-Lp')/2i);
                     parameters.chirptype);
 
 % Compute chirp RF amplitudes
-if strcmp(parameters.chirptype,'saltire')
+if ismember(parameters.chirptype,{'saltire','saltire-adaptive'})
     rfbeta=(parameters.beta/360)*sqrt(2*parameters.bandwidth/(parameters.duration));
 else
     q_beta=-(2*log(cosd(parameters.beta)/2+1/2))/pi;

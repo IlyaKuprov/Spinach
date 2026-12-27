@@ -10,6 +10,7 @@ Overrides default assumptions about which interaction terms survive rotating fra
 - Calls the internal `grumble` function first to enforce consistency: `spin_system.inter.coupling.strength` and `spin_system.inter.zeeman.strength` fields must exist (i.e. `assume()` must have been run before calling this function), `strength` must be a character string, and `spins` must be either a vector of one or two positive integers not exceeding `spin_system.comp.nspins`, or a cell array of one or two character strings matching isotopes present in the system. Otherwise the function errors out.
 - Numerical specification with two spins: reports the previous coupling assumption for the spin pair, sets both existing directed strength records to the new strength, and reports the new assumption.
 - Numerical specification with one spin: reports the previous Zeeman assumption, sets `spin_system.inter.zeeman.strength{spins}` to the new strength, and reports the new assumption.
+- Isotope selections apply equally to row and column isotope lists.
 - Isotope specification with two strings: visits existing records in either isotope order, reporting and replacing their coupling assumptions.
 - Isotope specification with one string: loops over all spins whose isotope name matches, and for each reports the previous Zeeman assumption, sets `spin_system.inter.zeeman.strength{n}`, and reports the new assumption.
 - Any other input syntax raises the error `'incorrect input syntax.'`.

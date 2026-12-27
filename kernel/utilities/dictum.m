@@ -51,8 +51,9 @@ if numel(spins)==2
         if isnumeric(spins)
             match=((n==spins(1))&&(k==spins(2)))||((k==spins(1))&&(n==spins(2)));
         else
-            isotopes=spin_system.comp.isotopes([n k]);
-            match=isequal(isotopes,spins(:)')||isequal(fliplr(isotopes),spins(:)');
+            isotopes=spin_system.comp.isotopes;
+            match=(strcmp(isotopes{n},spins{1})&&strcmp(isotopes{k},spins{2}))||...
+                  (strcmp(isotopes{k},spins{1})&&strcmp(isotopes{n},spins{2}));
         end
 
         % Report and replace the matching assumption
@@ -79,9 +80,11 @@ elseif isnumeric(spins)&&isscalar(spins)  % Numerical specification, Zeeman
 elseif iscell(spins)&&isscalar(spins)  % Isotope specification, Zeeman
     
     % Loop over spins of the specified isotope
-    for n=find(cellfun(@(x)strcmp(spins,x),spin_system.comp.isotopes))
+    indices=find(strcmp(spins{1},spin_system.comp.isotopes));
+    for k=1:numel(indices)
         
         % Report previous assumption
+        n=indices(k);
         report(spin_system,['spin ' num2str(n) ' (' spin_system.comp.isotopes{n} ...
                             '), Zeeman assumption: ' spin_system.inter.zeeman.strength{n}]);
         

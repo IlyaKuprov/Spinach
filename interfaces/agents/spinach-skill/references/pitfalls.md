@@ -30,7 +30,9 @@ run before `basis()` has been called. The fix is always the same ordering:
 `create` → `basis` → everything else. The related `assumption information is
 missing, run assume() before calling this function.` means `assume()` was
 skipped; contexts call it internally, so it only appears when bypassing the
-context layer.
+context layer. After `assume`, `dictum` selects every matching site by isotope
+in either row or column lists. Use a numeric spin index to override just one
+Zeeman term among several sites of the same isotope.
 
 ```
 Never run Matlab in script mode. All your variables persist, and

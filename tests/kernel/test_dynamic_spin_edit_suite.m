@@ -244,6 +244,17 @@ assumed=dictum(assumed,{'13C'},'secular');
 result=test_true(result,'dictum isotope override',strcmp(assumed.inter.zeeman.strength{2},'secular'),...
                  'isotope dictum calls must replace the matching Zeeman strength assumptions');
 
+% Override both isotope orders and repeated sites in a column list
+assumed.comp.isotopes={'1H';'13C';'1H'};
+assumed.inter.coupling.matrix={1,2,125*eye(3);1,3,7*eye(3);2,3,130*eye(3)};
+assumed=assume(assumed,'nmr');
+assumed=dictum(assumed,{'13C','1H'},'strong');
+result=test_true(result,'dictum isotope pairs',isequal(assumed.inter.coupling.strength(:,3),{'strong';'secular';'strong'}),...
+                 'only proton-carbon couplings must change, irrespective of isotope order');
+assumed=dictum(assumed,{'1H'},'ignore');
+result=test_true(result,'dictum repeated isotope',isequal(assumed.inter.zeeman.strength,{'ignore';'secular';'ignore'}),...
+                 'both proton Zeeman terms must change without affecting carbon');
+
 % Check merging of independent Spinach input structure fragments
 [sys_parts,inter_parts]=local_merge_parts();
 [sys,inter]=merge_inp(sys_parts,inter_parts);

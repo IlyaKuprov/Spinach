@@ -50,6 +50,29 @@ result=test_close(result,'ngce zero stochastic Hamiltonian',R,sparse(1,1),1e-14,
 result=test_close(result,'ngce zero stochastic uncertainty',dR,sparse(1,1),1e-14,1e-14,...
                   'a zero stochastic Hamiltonian trajectory must have zero relaxation uncertainty');
 
+% Tilt the dephasing axis so the commutator square has imaginary couplings
+spin_system=liouvillian_system(4);
+spin_system.bas.formalism='zeeman-liouv';
+spin_system.comp.mults=2;
+spin_system.tols.liouv_zero=eps;
+spin_system.tols.prop_chop=eps;
+A=[0 1-1i;1+1i 0]/(2*sqrt(2));
+C=hilb2liouv(A,'comm');
+
+% Pair opposite stripes at two amplitudes to give a known non-zero variance
+decay=exp(-(0:49)'/10);
+amps=1e-3*repmat([1 -1 2 -2],1,11);
+H1=arrayfun(@(b)b*C,decay*amps,'UniformOutput',false);
+[R,dR]=ngce(spin_system,0.01*C,H1,1,10,0);
+
+% Commuting noise gives a double commutator scaled by each stripe integral
+rates=trapz(decay)*amps.^2;
+result=test_close(result,'ngce tilted axis',R,-mean(rates)*C^2,1e-10,1e-14,...
+                  'dephasing must conserve magnetisation along the tilted noise axis');
+result=test_close(result,'ngce tilted uncertainty',dR,...
+                  std(rates)*abs(C^2)/sqrt(numel(rates)),1e-10,1e-14,...
+                  'the standard error must include imaginary couplings');
+
 % Check overwinding diagnostics complete and draw a spectrum for a safe one-dimensional grid
 figures_before=numel(findall(0,'Type','figure'));
 rho=ones(10,1);

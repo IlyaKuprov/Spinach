@@ -181,6 +181,12 @@ missing.
 These produce a finished, plausible-looking spectrum. Check for them by
 construction, not by inspection of the output alone.
 
+**Ramsey dephasing from pink noise.** For `pink_noise` the spectrum is
+two-sided. Count both frequency signs in the phase variance, then halve
+that variance in the Gaussian coherence exponent. In the undriven SAFE
+example, halving the infrared cutoff at fixed T₂ increases the leading
+logarithmic factor by ln 2, not twice that amount.
+
 **Unit mistakes.** Chemical shifts are ppm, all couplings are Hz, Euler angles
 are radians, times are seconds (full table in the main skill file). Classic
 slips: a shift entered in Hz into `inter.zeeman.scalar`; a hyperfine coupling

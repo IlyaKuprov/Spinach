@@ -790,11 +790,11 @@ at the two ends) in, Eq. 6 frequency sweep out, same output format and
 adiabaticity calibration as `chirp_pulse`; the Table 1 envelopes are one-line
 handles in its header and `shaped_pulses/shaped_pulse_oia.m` reproduces
 Figure 1 of the paper.
-In `zeeman-hilb`, the drift plus weighted controls must be Hermitian on
-each constant slice and at both endpoints of each linear slice.
 In `zeeman-hilb`, the third output of `shaped_pulse_xy` is the one-sided
 ordered propagator for every method: reuse it as `P*rho*P'`, not `P*rho`;
 requesting it leaves the chosen two-sided state-propagation method unchanged.
+In `zeeman-hilb`, the drift plus weighted controls must be Hermitian on
+each constant slice and at both endpoints of each linear slice.
 The registered `kernel/hilb_pulse_prop` regression covers all six choices,
 including dimension-512 sparse/full CPU controls and GPU checks that explicitly
 skip when no usable GPU is present. All six dense GPU methods are tested; sparse

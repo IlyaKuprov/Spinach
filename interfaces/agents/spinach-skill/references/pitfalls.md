@@ -181,6 +181,12 @@ missing.
 These produce a finished, plausible-looking spectrum. Check for them by
 construction, not by inspection of the output alone.
 
+**Line-shape resolution.** When checking `lorentzcon`, shift the offsets and
+observation axis together by an exactly representable amount that preserves
+their spacings. Resolved boxcars and triangles must not become point lines:
+vertex coincidence is judged against the Lorentzian half-width, not the
+absolute resonance frequency.
+
 **Unit mistakes.** Chemical shifts are ppm, all couplings are Hz, Euler angles
 are radians, times are seconds (full table in the main skill file). Classic
 slips: a shift entered in Hz into `inter.zeeman.scalar`; a hyperfine coupling

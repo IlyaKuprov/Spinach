@@ -41,8 +41,8 @@ gam=fwhm/2;
 % Sort the offsets
 offs=sort(offs(:),1,'ascend');
 
-% Similarity tolerance
-sim_tol=sqrt(eps)*norm(offs,2);
+% Compare spacings on the Lorentzian half-width scale
+sim_tol=sqrt(eps)*gam;
 
 % Single offset or all vertices identical
 if isscalar(offs)||(offs(end)-offs(1)<=sim_tol)

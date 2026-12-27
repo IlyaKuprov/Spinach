@@ -16,7 +16,7 @@ rescaling, and magnetic pumping. The Clebsch–Gordan check uses the shared
 for opposite projections in the documented coupled-state-first convention.
 
 Numerical checks cover finite-difference Hessians, Gaussian and Lorentzian
-line shapes (including degenerate geometries and narrow widths), relaxation
+line shapes (including degenerate geometries, narrow widths, and translation of resolved Lorentzian convolutions), relaxation
 kite selection, frozen-state columns, the Sorensen bound, and trajectory
 stitching. Random-walk checks verify finite Euler angles and an identity
 initial orientation. Metadata, reporting, cell packaging, and polyadic

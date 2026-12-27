@@ -173,11 +173,10 @@ void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxArray *prhs[])
     plan.coef_log0=0.0;
     plan.coef_log1=0.0;
 
+    // Compare spacings on the Lorentzian half-width scale
+    const double sim_tol=std::sqrt(std::numeric_limits<double>::epsilon())*gam;
     if (n_offs==2)
     {
-        const double norm_offs=std::sqrt(offs[0]*offs[0]+offs[1]*offs[1]);
-        const double sim_tol=std::sqrt(std::numeric_limits<double>::epsilon())*norm_offs;
-
         if (offs[1]-offs[0]<=sim_tol)
         {
             plan.mode=0;
@@ -194,9 +193,6 @@ void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxArray *prhs[])
 
     if (n_offs==3)
     {
-        const double sim_tol=std::sqrt(std::numeric_limits<double>::epsilon())*
-                             std::sqrt(offs[0]*offs[0]+offs[1]*offs[1]+offs[2]*offs[2]);
-
         if (offs[2]-offs[0]<=sim_tol)
         {
             plan.mode=0;

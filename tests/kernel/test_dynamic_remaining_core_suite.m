@@ -165,6 +165,15 @@ L_sink=sinkhole(spin_system,L,[2 3]);
 result=test_close(result,'sinkhole frozen columns',L_sink,[1 0 0;4 0 0;7 0 0],0,0,...
                   'sinkhole() must zero all Liouvillian columns that feed frozen states');
 
+% Check resolved and coincident vertices at two coordinate origins
+line_ref=[atan(32) 2*atan(32)-log(1025)/32 32 32]/pi;
+for c=[0 2^27]
+    line_obs=[lorentzcon(c+[-1 1],1,1/16,c) lorentzcon(c+[-1 0 1],1,1/16,c) ...
+              lorentzcon([c c],1,1/16,c)     lorentzcon([c c c],1,1/16,c)];
+    result=test_close(result,sprintf('lorentzcon at %g',c),line_obs,line_ref,1e-12,0,...
+                      'translating a boxcar, triangle, or point line must preserve its centre height');
+end
+
 % Check the normalised Lorentzian branch analytically
 x_axis=[-1 0 1];
 line_obs=lorentzcon(0,2*pi,2,x_axis);

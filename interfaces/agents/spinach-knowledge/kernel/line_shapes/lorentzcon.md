@@ -12,7 +12,7 @@ The routine returns a Lorentzian, or its convolution with a normalised boxcar or
 - Two sorted offsets `a<b`: they define a uniform density `B(t)=1/(b-a)` on `[a,b]`; `y(x)=ampl*integral(B(t)*L(x-t),t=a..b)`. This is the source's Lorentzian-boxcar convolution.
 - Three distinct sorted offsets `a<b<c`: they define the unit-area triangular density `T(t)=2*(t-a)/((b-a)*(c-a))` on `[a,b]`, `T(t)=2*(c-t)/((c-b)*(c-a))` on `(b,c]`, and zero elsewhere; `y(x)=ampl*integral(T(t)*L(x-t),t=a..c)`.
 
-For three offsets, repeated or numerically coalescent vertices select the limiting Lorentzian or right-angle-triangle convolution. The implementation compares spacings with a tolerance based on machine precision and the offset norm. Since each kernel is unit area, the line-shape area is `ampl`.
+The coincidence tolerance is `sqrt(eps)*gamma`, independent of the coordinate origin. If the full span of two or three offsets is at most this tolerance, the result is a Lorentzian centred at their mean. Otherwise, for three offsets, an adjacent pair within tolerance is replaced by its mean for the right-angle-triangle convolution (the lower pair takes precedence). Since each kernel is unit area, the line-shape area is `ampl`.
 
 ## Inputs and units
 

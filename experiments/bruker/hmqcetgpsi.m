@@ -135,8 +135,8 @@ rho_stack_neg=step(spin_system,Cy,rho_stack_neg,pi/2);
 rho_stack_pos=evolution(spin_system,L,[],rho_stack_pos,delta,1,'final');
 rho_stack_neg=evolution(spin_system,L,[],rho_stack_neg,delta,1,'final');
 
-% Final sensitivity improvement proton pulse
-rho_stack_pos=step(spin_system,Hy,rho_stack_pos,pi/2);
+% Use opposite proton pulse phases to bring both pathways to the same detection order
+rho_stack_pos=step(spin_system,Hy,rho_stack_pos,-pi/2);
 rho_stack_neg=step(spin_system,Hy,rho_stack_neg,pi/2);
 
 % Proton echo pulse before acquisition

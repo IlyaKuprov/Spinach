@@ -6,6 +6,8 @@ This routine implements the sensitivity-improved echo/antiecho, gradient-selecte
 
 After the first selection, the code applies the documented sensitivity-improvement transfer and pulse sequence, including three further evolution intervals of duration `delta`, phase-specific F1/F2 pulses, and a final F2 echo pulse. Before acquisition it selects zero coherence on the F1 spin and +1 on F2, applies the requested F2 decoupling, and detects each branch separately. These pulse timings and phase operators are the routine's implemented sequence; no gradient waveform or gradient strength is specified here.
 
+The final proton quarter-turn about y is −90° for F1 order +1 and +90° for F1 order −1. This brings both pathways to proton order +1 after the echo pulse, so the same receiver detects both without reversing their opposite F1 phase slopes.
+
 ## Call contract
 
 `fid=hmqcetgpsi(spin_system,parameters,H,R,K)`

@@ -48,11 +48,13 @@ for n=1:size(flux,1)
     % Locate single- and multi-spin orders on either side
     spins=[flux{n,1:2}];
     rows=cell(2,2); labels=cell(2,2);
+    parts=zeros(1,2); sites=zeros(1,2);
     for side=1:2
 
         % Locate the local spin and classify its tensor labels by order
         subst=which_subst(spin_system,spins(side));
         local=find(spin_system.chem.parts{subst}==spins(side));
+        parts(side)=subst; sites(side)=local;
         descriptor=spin_system.bas.basis{subst};
         counts=orders{subst};
         for order=1:2
@@ -78,12 +80,30 @@ for n=1:size(flux,1)
             rows{1,order}(from_static)=[]; labels{1,order}(from_static)=[];
             rows{2,order}(to_static)=[]; labels{2,order}(to_static)=[];
 
-            % Retain the original tensor-label compatibility check
-            if ~isequal(labels{1,order},labels{2,order})
+            % Within one substance only the moving tensor may change site
+            if (order==2)&&(parts(1)==parts(2))
+
+                % Swap endpoint columns without disturbing spectator labels
+                offset=spin_system.bas.offsets(subst);
+                source=descriptor(rows{1,order}-offset,:);
+                target=descriptor(rows{2,order}-offset,:);
+                source(:,sites)=source(:,fliplr(sites));
+
+                % Match the unique basis rows in source order
+                [found,index]=ismember(source,target,'rows');
+                if (numel(index)~=size(target,1))||~all(found)
+                    error('spin systems on either side of the reaction arrow have different topology or basis sets.');
+                end
+                rows{2,order}=rows{2,order}(index);
+
+            elseif ~isequal(labels{1,order},labels{2,order})
+
+                % Other transfers require matching endpoint labels
                 error('spin systems on either side of the reaction arrow have different topology or basis sets.');
+
             end
 
-            % Gain terms retain their original ordered basis-state matching
+            % Add the matched destination gains
             F=F+flux{n,3}*sparse(rows{2,order},rows{1,order},...
                                ones(size(rows{1,order})),size(F,1),size(F,2));
 

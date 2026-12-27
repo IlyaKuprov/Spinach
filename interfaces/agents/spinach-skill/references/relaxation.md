@@ -525,3 +525,5 @@ rather than `inter.tau_c`, the latter being read only by Redfield theory.
 ## Explicit point-to-point flux relaxation
 
 Set inter.relaxation={'redfield','flux'} (or select 'flux' alone) and supply inter.flux_rate and inter.flux_type. The nonzero entries of the input matrix become `{source,destination,rate}` rows in spin_system.rlx.flux_rate, including diagonal bath rates, and the selector is stored in spin_system.rlx.flux_type; flux is not chemistry-owned. Rates alone do not activate flux: relaxation calls rlx_flux(spin_system) only when 'flux' is selected in spin_system.rlx.theories. With flux disabled, no point-to-point contribution is added. When enabled, it is appended exactly once after retention and thermalisation. Imaging does not inject flux; callers supply the complete relaxation operator R.
+
+For intramolecular flux within a substance, choose a basis closed under swapping the two sites in correlations containing exactly one endpoint. Spectator sites and tensor labels must match, not just the number of correlations. Orders involving both endpoints remain stationary.

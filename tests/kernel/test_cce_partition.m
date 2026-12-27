@@ -93,6 +93,38 @@ result=test_close(result,'Disjoint equals dense group product',...
 result=test_true(result,'Cross-group correction is nonzero',...
                  max(abs(disjoint-exact))>1e-8,'The exact comparison is discriminating.');
 
+% Check that refining the partition detects the missing cross-group correction
+request=parameters;
+request.cce.expansion='partition';
+request.cce.order=1;
+ladder=struct('field','cce.order','values',{{1,2}});
+request.cce.convergence=struct('ladders',ladder,'atol',1e-9,'rtol',0,'max_work',2);
+[~,details]=cce_converge(spin_system,request,@hahn_echo,'labframe');
+result=test_true(result,'Partition order refinement',strcmp(details.convergence,'not_converged'),...
+                 'Group order one misses the pair correction.');
+
+% Reject order ladders that repeat a fixed disjoint calculation
+families={'disjoint','disjoint_inter'};
+for k=1:2
+
+    % Keep both requested orders within the three-spin bath
+    request.cce.expansion=families{k};
+    if k==2
+        request.cce.groups={2,3,4};
+    end
+    request.cce.order=k;
+    request.cce.convergence.ladders.values={k,k+1};
+    refused=false;
+    try
+        cce_converge(spin_system,request,@hahn_echo,'labframe');
+    catch exception
+        refused=strcmp(exception.identifier,'cce_converge:fixedOrder');
+    end
+    result=test_true(result,[families{k} ' order ladder rejected'],refused,...
+                     'A fixed group order cannot test order convergence.');
+
+end
+
 % Verify the three-group pair-factor formula independently of the reducer
 parameters.cce.groups={2,3,4};
 parameters.cce.expansion='disjoint_inter';

@@ -17,6 +17,7 @@ Checks the following named assertions in the source:
 - `Disjoint-inter equals dense exact`.
 - `Disjoint equals dense group product`.
 - `Cross-group correction is nonzero`.
+- `Partition order refinement` detects a nonzero cross-group correction; `disjoint` and `disjoint_inter` reject order ladders rather than comparing identical calculations.
 - `Three-group pair-factor identity`.
 - `Canonical physical-ID groups`.
 - `Empty groups mean singleton vertices`.

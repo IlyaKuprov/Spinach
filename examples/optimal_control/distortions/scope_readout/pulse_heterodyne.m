@@ -29,11 +29,10 @@ dt=time_grid(2)-time_grid(1);
 [real_bruk,imag_bruk]=heterodyne(dt,expt_data,carrier_freq);
 
 % Resample and convert to complex
-real_bruk=resample(real_bruk,1,20000);
-imag_bruk=resample(imag_bruk,1,20000);
-time_grid=linspace(time_grid(1),...
-                   time_grid(end),...
-                   numel(real_bruk))';
+stride=20000;
+real_bruk=resample(real_bruk,1,stride);
+imag_bruk=resample(imag_bruk,1,stride);
+time_grid=time_grid(1:stride:end);
 cplx_bruk=real_bruk+1i*imag_bruk;
 ampl_bruk=abs(cplx_bruk);
 

@@ -620,6 +620,11 @@ Symmetry factorisations live in `bas.sym_fact(n)`. `reduce` and `rspt_eig`
 embed their local projector columns using `bas.offsets`; do not read the
 retired global `bas.irrep` field.
 
+For a field crossing within a symmetry block, use `parameters.rspt_order=Inf`.
+`rspt_eig` resolves the Zeeman slopes inside the degenerate subspace. Compare
+their sorted values with right-hand energy differences: centred differences
+of sorted energies can average the two branches.
+
 Converters preserve the substance direct sum. `sphten2zeeman` maps each
 unit coordinate to `vec(I_D)` (Hilbert trace divided by `D` is the source
 unit coordinate). `hilb2liouv` accepts explicit cells of Hilbert blocks;

@@ -50,6 +50,49 @@ radius_graph=cce_graph(radius_model,radius_parameters);
 result=test_true(result,'Nested CCE bath radius selects sites',isequal(radius_graph.bath_ids,2),...
                  'A radius of two Angstrom must exclude the site three Angstrom from the centre.');
 
+% Retain only the two nearest sites of an observed-spin star
+star.comp.nspins=2001;
+star.comp.mults=2*ones(1,2001);
+star.tols.cce_mem=1e6;
+star.inter.coordinates=num2cell([(0:2000)' zeros(2001,2)],2);
+star.cce.pairs=struct('ids',num2cell([ones(2000,1) (2:2001)'],2),'tensor',eye(3));
+selection=radius_parameters;
+selection.cce.bath_spins=2001:-1:2;
+selection.cce.approximation='generalized';
+selection.cce.mediated=false;
+graph=cce_graph(star,selection);
+result=test_true(result,'Radius before observed-spin clique',...
+                 isequal(graph.bath_ids,[3 2])&&isequal(graph.omitted_bath_ids,2001:-1:4)&&...
+                 nnz(graph.observed_mediated)==2&&nnz(graph.adjacency)==0,...
+                 'Disabling mediated edges must preserve the diagnostic on the retained bath.');
+
+% Check both sources of quadratic storage independently
+for k=1:2
+
+    % Replace observed attachments with unconnected noise support
+    if k==2
+        star.cce.pairs=star.cce.pairs([]);
+        selection.noise.connected=false;
+        selection.noise.terms.support=2:2001;
+        graph=cce_graph(star,selection);
+        result=test_true(result,'Radius before noise clique',nnz(graph.adjacency)==2,...
+                         'Only retained support sites should enter the noise clique.');
+    end
+
+    % Removing the cutoff must trigger preflight rather than form the clique
+    unbounded=selection;
+    unbounded.cce.bath_radius=Inf;
+    refused=false;
+    try
+        cce_graph(star,unbounded);
+    catch exception
+        refused=strcmp(exception.identifier,'cce_graph:memory');
+    end
+    result=test_true(result,sprintf('Bath clique memory preflight %d',k),refused,...
+                     'The complete bath clique exceeds the graph memory budget.');
+
+end
+
 % Accumulate exhaustive frontier-enumeration metrics
 counts=0;
 max_error=0;

@@ -49,10 +49,29 @@ grumble(spin_system,parameters);
 ids=parameters.cce.bath_spins;
 n=numel(ids);
 
-% Two-norms of the pair coupling operators
+% Restrict the bath by distance from the nearest observed spin
+keep=true(1,n);
+if isfield(parameters.cce,'bath_radius')&&isfinite(parameters.cce.bath_radius)
+    distance=inf(n,1);
+    for k=parameters.observed
+        distance=min(distance,...
+                     vecnorm(vertcat(spin_system.inter.coordinates{ids})-spin_system.inter.coordinates{k},2,2));
+    end
+    keep=distance.'<=parameters.cce.bath_radius;
+end
+
+% Map pair endpoints into the retained bath only
+omitted=ids(~keep);
+ids=ids(keep);
+n=numel(ids);
 ends=reshape([spin_system.cce.pairs.ids],2,[]);
+[~,bath]=ismember(ends,ids);
+internal=all(bath>0,1);
+observed=any(ismember(ends,parameters.observed),1);
+
+% Two-norms of retained bath and observed-bath interactions
 weights=zeros(1,numel(spin_system.cce.pairs));
-for k=1:numel(spin_system.cce.pairs)
+for k=find(internal|(observed&any(bath>0,1)))
 
     % Stock spin matrices at the multiplicities of the two spins
     A=pauli(spin_system.comp.mults(ends(1,k)));
@@ -72,17 +91,38 @@ for k=1:numel(spin_system.cce.pairs)
 
 end
 
-% Coupling norms between bath spins
-[~,bath]=ismember(ends,ids);
-internal=all(bath>0,1);
+% Bath spins coupled to the observed spins
+attachments=sum(bath(:,observed&(weights>0)),1);
+attached=sparse(attachments(attachments>0),1,true,n,1);
+
+% Retain disconnected moments and finite-sample cross-site covariance
+support=false(1,n);
+if isfield(parameters,'noise')&&...
+   (~parameters.noise.connected||isfield(parameters,'bath_samples'))
+
+    % Identify retained sites supporting the noise observable
+    if isfield(parameters.noise,'terms')
+        support=ismember(ids,[parameters.noise.terms.support]);
+    else
+        support=ismember(ids,[parameters.noise.descriptors.spins]);
+    end
+
+end
+
+% Allow for input, output, and workspace at 16 bytes per entry plus column pointers
+entries=2*nnz(internal)+nnz(attached)^2+nnz(support)^2;
+bytes=3*(16*entries+3*8*(n+1));
+if isfield(spin_system,'tols')&&isfield(spin_system.tols,'cce_mem')&&...
+   bytes>spin_system.tols.cce_mem
+    error('cce_graph:memory','Bath graph construction exceeds sys.tols.cce_mem.');
+end
+
+% Coupling norms between retained bath spins
 a=bath(1,internal);
 b=bath(2,internal);
 pair_norms=sparse([a b],[b a],[weights(internal) weights(internal)],n,n);
 
-% Bath spins coupled to the observed spins
-observed=any(ismember(ends,parameters.observed),1);
-attachments=sum(bath(:,observed&(weights>0)),1);
-attached=sparse(attachments(attachments>0),1,true,n,1);
+% Keep the observed-spin diagnostic even when mediated edges are disabled
 mediated=logical(attached*attached.');
 mediated(1:n+1:end)=false;
 
@@ -97,38 +137,16 @@ if ((strcmp(parameters.cce.approximation,'generalized')&&...
     adjacency=adjacency|mediated;
 end
 
-% Retain disconnected moments and finite-sample cross-site covariance
-if isfield(parameters,'noise')&&...
-   (~parameters.noise.connected||isfield(parameters,'bath_samples'))
-
-    % Connect all sites supporting the noise observable
-    if isfield(parameters.noise,'terms')
-        support=[parameters.noise.terms.support];
-    else
-        support=[parameters.noise.descriptors.spins];
-    end
-    support=ismember(ids,support);
+% Connect all sites supporting the noise observable
+if any(support)
     adjacency(support,support)=true;
     adjacency(1:n+1:end)=false;
-
-end
-
-% Restrict the bath by distance from the nearest observed spin
-keep=true(1,n);
-if isfield(parameters.cce,'bath_radius')&&isfinite(parameters.cce.bath_radius)
-    distance=inf(n,1);
-    for k=parameters.observed
-        distance=min(distance,...
-                     vecnorm(vertcat(spin_system.inter.coordinates{ids})-spin_system.inter.coordinates{k},2,2));
-    end
-    keep=distance.'<=parameters.cce.bath_radius;
 end
 
 % Return the graph in the physical bath ordering
-graph=struct('bath_ids',ids(keep),'adjacency',sparse(adjacency(keep,keep)),...
-             'scores',pair_norms(keep,keep),'pair_norm',pair_norms(keep,keep),...
-             'observed_mediated',sparse(mediated(keep,keep)),...
-             'omitted_bath_ids',ids(~keep));
+graph=struct('bath_ids',ids,'adjacency',adjacency,...
+             'scores',pair_norms,'pair_norm',pair_norms,...
+             'observed_mediated',mediated,'omitted_bath_ids',omitted);
 
 end
 

@@ -53,4 +53,6 @@ This table describes the retained graph engine input, not an additional public c
 
 Validation is local to this service and its consumed numerical records. Public experiment and approximation options are validated by `cce_options` before native context dispatch.
 
+Apply `cce.bath_radius` to limit graph construction. The retained observed-spin attachments and noise supports can each form a clique; the sparse workspace estimate must fit `sys.tols.cce_mem`. Disabling mediated adjacency does not remove the `observed_mediated` diagnostic.
+
 Bath pair norms and scores are sparse. The bath radius includes the cutoff shell; a shared observed subsystem can still induce a complete mediated subgraph.

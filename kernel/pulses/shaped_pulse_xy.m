@@ -49,6 +49,9 @@
 %                    'evol-pwc' - piecewise-constant
 %                    'evol-pwl' - 2nd order Lie quadrature
 %
+% In zeeman-hilb, the combined drift and controls must be Hermitian
+% on each constant slice or at both ends of each linear slice.
+%
 % Outputs:
 %
 %         rho - state vector for the final state, or a stack thereof
@@ -114,13 +117,8 @@ switch method(1:4)
 
                 case 'pwc'  % Piecewise-constant
 
-                    % Grab the drift
-                    slice_oper=drift;
-
-                    % Add controls
-                    for k=1:numel(controls)
-                        slice_oper=slice_oper+amplitudes{k}(n)*controls{k};
-                    end
+                    % Assemble the constant generator
+                    slice_oper=pulse_generator(spin_system,drift,controls,amplitudes,n);
 
                     % Apply the evolution slice
                     rho=step(spin_system,slice_oper,rho,slice_durs(n));
@@ -137,14 +135,9 @@ switch method(1:4)
 
                 case 'pwl'  % 2nd order Lie
 
-                    % Grab left and right edge drifts
-                    slice_oper_l=drift; slice_oper_r=drift;
-
-                    % Add controls
-                    for k=1:numel(controls)
-                        slice_oper_l=slice_oper_l+amplitudes{k}(n)*controls{k};
-                        slice_oper_r=slice_oper_r+amplitudes{k}(n+1)*controls{k};
-                    end
+                    % Assemble both endpoint generators
+                    slice_oper_l=pulse_generator(spin_system,drift,controls,amplitudes,n);
+                    slice_oper_r=pulse_generator(spin_system,drift,controls,amplitudes,n+1);
 
                     % Apply the evolution slice
                     rho=step(spin_system,{slice_oper_l,slice_oper_r},rho,slice_durs(n));
@@ -194,24 +187,14 @@ switch method(1:4)
 
                 case 'pwc'  % Piecewise-constant
 
-                    % Grab the drift
-                    slice_oper=drift;
-
-                    % Add controls
-                    for k=1:numel(controls)
-                        slice_oper=slice_oper+amplitudes{k}(n)*controls{k};
-                    end
+                    % Assemble the constant generator
+                    slice_oper=pulse_generator(spin_system,drift,controls,amplitudes,n);
                     
                 case 'pwl'
 
-                    % Grab left and right point drifts
-                    slice_oper_l=drift; slice_oper_r=drift;
-
-                    % Add controls
-                    for k=1:numel(controls)
-                        slice_oper_l=slice_oper_l+amplitudes{k}(n)*controls{k};
-                        slice_oper_r=slice_oper_r+amplitudes{k}(n+1)*controls{k};
-                    end
+                    % Assemble both endpoint generators
+                    slice_oper_l=pulse_generator(spin_system,drift,controls,amplitudes,n);
+                    slice_oper_r=pulse_generator(spin_system,drift,controls,amplitudes,n+1);
 
                     % Build the evolution generator
                     slice_oper=isergen(slice_oper_l,[],slice_oper_r,slice_durs(n));
@@ -278,24 +261,14 @@ switch method(1:4)
 
                 case 'pwc'  % Piecewise-constant
 
-                    % Grab the drift
-                    slice_oper=drift;
-
-                    % Add controls
-                    for k=1:numel(controls)
-                        slice_oper=slice_oper+amplitudes{k}(n)*controls{k};
-                    end
+                    % Assemble the constant generator
+                    slice_oper=pulse_generator(spin_system,drift,controls,amplitudes,n);
                     
                 case 'pwl'
 
-                    % Grab left and right point drifts
-                    slice_oper_l=drift; slice_oper_r=drift;
-
-                    % Add controls
-                    for k=1:numel(controls)
-                        slice_oper_l=slice_oper_l+amplitudes{k}(n)*controls{k};
-                        slice_oper_r=slice_oper_r+amplitudes{k}(n+1)*controls{k};
-                    end
+                    % Assemble both endpoint generators
+                    slice_oper_l=pulse_generator(spin_system,drift,controls,amplitudes,n);
+                    slice_oper_r=pulse_generator(spin_system,drift,controls,amplitudes,n+1);
 
                     % Build the evolution generator
                     slice_oper=isergen(slice_oper_l,[],slice_oper_r,slice_durs(n));
@@ -353,6 +326,27 @@ if ismember('gpu',spin_system.sys.enable)
         end
     end
     if nargout>2, P=gather(P); end
+end
+
+end
+
+% Assemble the generator at a pulse grid point
+function H=pulse_generator(spin_system,drift,controls,amplitudes,n)
+
+% Add the weighted controls to the drift
+H=drift;
+for k=1:numel(controls)
+    H=H+amplitudes{k}(n)*controls{k};
+end
+
+% Commutator evolution agrees with the adjoint sandwich only for Hermitian H
+if strcmp(spin_system.bas.formalism,'zeeman-hilb')&&(~ishermitian(H))
+
+    % Allow roundoff in the spin operators without changing the generator
+    if norm(H-H','fro')>size(H,1)*eps(norm(H,'fro'))
+        error('zeeman-hilb pulse generators must be Hermitian.');
+    end
+
 end
 
 end

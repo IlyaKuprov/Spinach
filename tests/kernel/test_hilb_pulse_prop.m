@@ -42,6 +42,30 @@ for cutoff=[100 0]
 
     % Select the small-matrix threshold for this set of pulses
     spin_system.tols.small_matrix=cutoff;
+
+    % Reject a non-Hermitian generator at either edge before quadrature
+    for n=1:numel(methods)
+
+        % Activate the anti-Hermitian control at just one grid point
+        points=1+endsWith(methods{n},'pwl');
+        for k=1:points
+
+            % Check that the generator diagnostic is independent of the cutoff
+            amp=zeros(1,points); amp(k)=1;
+            rejected=false;
+            try
+                shaped_pulse_xy(spin_system,drift,{1i*ops.z},{amp},1,rho,methods{n});
+            catch failure
+                rejected=strcmp(failure.message,'zeeman-hilb pulse generators must be Hermitian.');
+            end
+            label=sprintf('%s cutoff=%g point=%d',methods{n},cutoff,k);
+            result=test_true(result,label,rejected,'Hilbert pulse generators must be Hermitian.');
+
+        end
+
+    end
+
+    % Check propagation for valid Hamiltonians
     for fixture=1:3
 
         % Compare each integrator with the corresponding direct propagation

@@ -8,6 +8,8 @@ Regression test for Hilbert-space shaped-pulse propagators and density-state reu
 
 ## Behaviour
 
+- Tests rejection of a non-Hermitian constant generator and of a non-Hermitian left or right endpoint separately, for both small-matrix cutoffs.
+
 - Builds a quiet single-proton (`1H`) spin-half system with `test_spin_system` under the `zeeman-hilb` formalism, `zeeman-hilb` approximation `none`, zero Zeeman scalar coupling, and zero magnet.
 - Defines noncommuting Pauli control generators (`ops.x`, `ops.y`), a drift Hamiltonian `2*pi*(35*ops.z+17*eye(2))`, and two positive density matrices `rho` and `rho_other`.
 - For each of two Hilbert step algorithms (`spin_system.tols.small_matrix` set to `100` and `0`), runs three pulse fixtures: noncommuting shaped pulses, constant pulses, and zero-duration pulses. Piecewise-constant (`pwc`) methods use three amplitude/duration slices; piecewise-linear (`pwl`) methods use four amplitudes with three durations.

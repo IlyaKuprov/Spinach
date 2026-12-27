@@ -51,8 +51,12 @@ grumble(spin_system,L,rho,P,g_amps,s_len,g_durs,s_facs);
 % Inform the user
 report(spin_system,'computing the effect of a gradient sandwich...');
 
-% Get effective gradient operators (WARNING: shifts are ignored)
-R=carrier(spin_system,'all')/spin_system.inter.magnet;
+% Build the Zeeman generator per tesla without chemical shifts
+unit_field=spin_system;
+unit_field.inter.basefrqs=-spin_system.inter.gammas;
+R=carrier(unit_field,'all');
+
+% Scale by the integrated gradient across the sample
 G1=1e-4*s_facs(1)*g_amps(1)*s_len*g_durs(1)*R;
 G2=1e-4*s_facs(2)*g_amps(2)*s_len*g_durs(2)*R;
 

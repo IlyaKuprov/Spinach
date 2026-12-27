@@ -47,6 +47,17 @@ result=test_close(result,'grad_sandw direct exponential reference',rho_sandw,rho
 result=test_true(result,'grad_sandw non-zero response',norm(rho_sandw-pulse_prop*rho,2)>1e-8,...
                  'finite sandwich gradients change the propagated transverse magnetisation');
 
+% Set a phase span of pi across a one-centimetre sample at zero field
+zero_field=local_liouv_system(0);
+duration=1e-3;
+g_amp=pi/(1e-4*zero_field.inter.gammas(1)*duration);
+
+% Compare both spatial averages with the integral of the transverse phase
+rho_grad=grad_pulse(zero_field,L,rho,g_amp,1,duration,1);
+rho_sandw=grad_sandw(zero_field,L,rho,speye(size(L)),[g_amp g_amp]/2,1,[duration duration],[1 1]);
+result=test_close(result,'zero-field gradient averages',[rho_grad rho_sandw],(2/pi)*[rho rho],1e-10,1e-10,...
+                  'a single gradient and two half-strength gradients both attenuate Lx by 2/pi');
+
 % Heterodyne a clean wall-clock carrier into the rotating frame
 dt=1e-4;
 freq=1000;

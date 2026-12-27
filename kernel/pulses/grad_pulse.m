@@ -47,8 +47,13 @@ grumble(spin_system,L,rho,g_amp,s_len,g_dur,s_fac)
 % Inform the user
 report(spin_system,'computing the effect of a gradient pulse...');
 
-% Get effective gradient operator (WARNING: shifts are ignored)
-G=1e-4*s_fac*g_amp*s_len*g_dur*carrier(spin_system,'all')/spin_system.inter.magnet;
+% Build the Zeeman generator per tesla without chemical shifts
+unit_field=spin_system;
+unit_field.inter.basefrqs=-spin_system.inter.gammas;
+R=carrier(unit_field,'all');
+
+% Scale by the integrated gradient across the sample
+G=1e-4*s_fac*g_amp*s_len*g_dur*R;
 
 % Check approximation applicability
 if cheap_norm(L*G-G*L)>1e-6

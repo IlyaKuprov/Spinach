@@ -238,6 +238,11 @@ For a hard-wall wavepacket in `oscillator`, initialise both endpoint amplitudes
 to zero. The kinetic stencil uses odd reflection across the
 walls; it does not remove nonzero amplitudes supplied at the endpoints.
 
+For a uniform sample with negligible diffusion and a commuting Liouvillian,
+use `grad_pulse` for one gradient or `grad_sandw` for a pair that can refocus.
+Both accept gradients in G/cm and lengths in cm, including at zero static
+field. Do not chain separately averaged pulses to simulate refocusing.
+
 ## Validating a simulation
 
 A simulation that runs is not a simulation that is right. Before reporting a

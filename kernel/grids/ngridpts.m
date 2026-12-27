@@ -13,12 +13,15 @@
 %   grad_durs     - a row vector of all gradient durations 
 %                   in the sequence, s
 % 
-%   isotope       - the highest magnetogyric ratio isotope in
-%                   the spin system, e.g. '1H'
+%   isotope       - isotope with the largest absolute
+%                   magnetogyric ratio in the spin system,
+%                   e.g. '1H'
 %
-%   max_coh_order - maximum order of coherence (either positive
-%                   or negative) expected during the experiment
-%                   being simulated
+%   max_coh_order - for each populated coherence, sum the
+%                   absolute values of its orders by isotope.
+%                   Use the largest such sum over all coherences
+%                   and gradient intervals. For example, use 2
+%                   for a 1H-13C zero-quantum coherence (+1,-1).
 %
 %   sample_size   - spatial extent of the sample, m
 %

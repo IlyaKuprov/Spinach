@@ -64,6 +64,13 @@ coupling=get_coupling(spin_system,1,2);
 result=test_close(result,'get_coupling sum',coupling,diag([5 7 9]),1e-15,1e-15,...
                   'get_coupling must add the forward and backward coupling tensor cells');
 
+% Exchange reverses the sign of an antisymmetric interaction
+A=[0 1 0;-1 0 0;0 0 0];
+spin_system.inter.coupling.matrix={1,2,A};
+result=test_true(result,'ordered coupling tensors',...
+                 isequal(get_coupling(spin_system,1,2),A)&&isequal(get_coupling(spin_system,2,1),-A),...
+                 'reversing the spin order must transpose the coupling tensor');
+
 % Check chemical shifts and Zeeman offsets from isotropic tensor parts
 [cs_ppm,cs_hz]=chemshifts(spin_system);
 result=test_close(result,'chemshifts ppm',[cs_ppm(1) cs_ppm(2) cs_ppm(3)],[1 2 0],1e-9,1e-12,...

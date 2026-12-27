@@ -21,13 +21,19 @@ function A=get_coupling(spin_system,n,k)
 % Check consistency
 grumble(spin_system,n,k);
 
-% Add the forward and backward entries independently
+% Locate both ordered spin pairs
 pairs=spin_system.inter.coupling.matrix;
 keys=reshape(cell2mat(pairs(:,1:2)),[],2);
 [found,index]=ismember([n k;k n],keys,'rows');
+
+% Express both contributions in the requested spin order
 A=zeros(3);
-for q=index(found)'
-    A=A+pairs{q,3};
+for q=find(found)'
+    if (q==2)&&(n~=k)
+        A=A+pairs{index(q),3}.';
+    else
+        A=A+pairs{index(q),3};
+    end
 end
 
 end

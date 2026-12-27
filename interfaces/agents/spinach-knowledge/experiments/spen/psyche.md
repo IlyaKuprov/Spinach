@@ -13,7 +13,7 @@ The waveform comes from `chirp_pulse(pulsenpoints,duration,bandwidth,smfactor,ch
 
 F1 is represented by `npoints(1)` points: each half uses `timestep1/2` and `npoints(1)-1` propagation steps, first in trajectory mode and then in refocusing mode. F2 is observed with `coil` under `L`, using `timestep2` and `npoints(2)-1` steps. Thus `fid` carries the requested F1 and F2 axes with point counts `npoints(1)` and `npoints(2)`; it is a simulated FID, not a transformed spectrum or measured result.
 
-RF calibration is independent of slice timing. With the exact test `strcmp(parameters.chirptype,'saltire')`, only `saltire` selects the saltire formula: `saltire-adaptive` takes the `q_beta` branch despite being bidirectional. The adaptive waveform receives the saltire calibration only when the condition explicitly includes `saltire-adaptive`.
+Slice widths do not determine RF calibration. For the bidirectional `saltire-adaptive` waveform, check whether the saltire calibration includes that exact name. If it does, use the same RF amplitude as for `saltire`; if it matches only the literal `saltire`, the adaptive waveform instead uses the `q_beta` formula.
 
 Both chirps use the piecewise-constant slice widths from `chirp_pulse`, uniform by default or nonuniform with the `-adaptive` suffix, summing to `duration` per pulse.
 

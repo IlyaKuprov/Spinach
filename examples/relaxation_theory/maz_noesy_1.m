@@ -16,8 +16,8 @@ function maz_noesy_1()
 % Magnet induction
 sys.magnet=11.75;
 
-% Isotopes
-sys.isotopes={'1H','1H','1H','15N','1H','1H','1H','1H'};
+% Isotopes in the vacuum DFT calculation
+sys.isotopes={'1H','1H','1H','14N','1H','1H','1H','1H'};
 
 % Absolute shielding (vacuum DFT)
 inter.zeeman.matrix{1}=[32.7075    6.1977   -3.6061
@@ -52,7 +52,7 @@ for n=1:numel(inter.zeeman.matrix)
     inter.zeeman.matrix{n}=eye(3)*expt_shift(n)-inter.zeeman.matrix{n};
 end
                         
-% Scalar couplings (vacuum DFT)
+% Scalar couplings (Hz, vacuum DFT)
 inter.coupling.scalar=cell(8);
 inter.coupling.scalar{1,2}=-11.6;
 inter.coupling.scalar{1,3}=5.5;
@@ -64,6 +64,9 @@ inter.coupling.scalar{3,8}=4.5;
 inter.coupling.scalar{4,1}=4.4;
 inter.coupling.scalar{4,3}=5.2;
 inter.coupling.scalar{4,5}=44.8;
+
+% Substitute 15N and rescale nitrogen-proton couplings at fixed reduced coupling
+[sys,inter]=isoswap(sys,inter,4,'15N');
 
 % Coordinates (Angstrom, vacuum DFT)
 inter.coordinates={[-1.812977   -1.098554    0.444452]

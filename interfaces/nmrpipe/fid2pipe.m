@@ -75,6 +75,13 @@ car_f1=hz2ppm(parameters.offset(1),spin_system.inter.magnet,parameters.spins{1})
 npts_f2=size(fid.pos,1);
 npts_f1=size(fid.pos,2);
 
+% Stage both conversions on the destination file system
+folder=fileparts(file_root);
+if isempty(folder), folder='.'; end
+stage=tempname(folder);
+mkdir(stage);
+cleanup=onCleanup(@()rmdir(stage,'s'));
+
 % Export echo and anti-echo components separately
 branches={'pos','neg'};
 quad_rots=[-1i +1i];
@@ -87,20 +94,24 @@ for n=1:numel(branches)
     data=reshape([data; quad_rots(n)*data],npts_f2,2*npts_f1);
 
     % Write the text input for txt2pipe
-    txt_file=[file_root '_' branches{n} '.txt'];
+    txt_file=fullfile(stage,[branches{n} '.txt']);
     file_id=fopen(txt_file,'w');
     if file_id<0
         error('could not open the temporary text file.');
     end
+    close_file=onCleanup(@()fclose(file_id));
     for k=1:2*npts_f1
         for m=1:npts_f2
             fprintf(file_id,'%d %d %24.16E %24.16E\n',m,k,real(data(m,k)),imag(data(m,k)));
         end
     end
-    fclose(file_id);
+    if ~isempty(ferror(file_id))
+        error('could not write the temporary text file.');
+    end
+    clear close_file
 
     % Convert the text file into NMRPipe format
-    pipe_file=[file_root '_' branches{n} '.fid'];
+    pipe_file=fullfile(stage,[branches{n} '.fid']);
     command=[fullfile(nmrcom,'txt2pipe.tcl') ' -in ' txt_file ...
              ' -xy -complex -time -xN ' num2str(2*npts_f2) ...
              ' -xT ' num2str(npts_f2) ' -xMODE Complex' ...
@@ -117,14 +128,54 @@ for n=1:numel(branches)
              ' -ndim 2 -aq2D States > ' pipe_file];
     [status,cmdout]=system(command);
 
-    % Remove the temporary text file
-    delete(txt_file);
-
     % Report NMRPipe conversion failures
-    if status~=0
+    output=dir(pipe_file);
+    if (status~=0)||isempty(output)||(output.bytes==0)
         error(['NMRPipe conversion failed: ' cmdout]);
     end
 
+end
+
+% Keep originals outside the staging area until both files are installed
+targets={[file_root '_pos.fid'],[file_root '_neg.fid']};
+backups={tempname(folder),tempname(folder)};
+installed=false(1,2);
+try
+
+    % Install the two converted components in sequence
+    for n=1:numel(branches)
+
+        % Preserve any existing component before replacing it
+        if isfolder(targets{n})
+            error('the output file name refers to a directory.');
+        end
+        if isfile(targets{n})
+            movefile(targets{n},backups{n});
+        end
+        movefile(fullfile(stage,[branches{n} '.fid']),targets{n});
+        installed(n)=true;
+
+    end
+
+catch err
+
+    % Restore the previous pair or remove newly created components
+    for n=1:numel(branches)
+        if isfile(backups{n})
+            movefile(backups{n},targets{n},'f');
+        elseif installed(n)
+            delete(targets{n});
+        end
+    end
+    rethrow(err);
+
+end
+
+% Discard backups only after successful publication
+for n=1:numel(branches)
+    if isfile(backups{n})
+        delete(backups{n});
+    end
 end
 
 end
@@ -147,6 +198,9 @@ end
 if (~ischar(file_root))||isempty(file_root)||any(isspace(file_root))||...
    any((~isstrprop(file_root,'alphanum'))&(~ismember(file_root,'/_.-')))
     error('file_root must be a non-empty character string without shell metacharacters.');
+end
+if isfolder([file_root '_pos.txt'])||isfolder([file_root '_neg.txt'])
+    error('a component text file name refers to a directory.');
 end
 [out_dir,~,~]=fileparts(file_root);
 if (~isempty(out_dir))&&(~isfolder(out_dir))

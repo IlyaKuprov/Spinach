@@ -178,6 +178,10 @@ missing.
 
 ## Silent wrong-result traps
 
+Wait for `fid2pipe` to return successfully before combining the echo and
+anti-echo files. It stages both conversions but replaces the two output
+names sequentially; do not share an output root between concurrent exports.
+
 These produce a finished, plausible-looking spectrum. Check for them by
 construction, not by inspection of the output alone.
 

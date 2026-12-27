@@ -26,7 +26,8 @@
 % Note: small core updates or the sweep limit can stop AMEn
 % before the target is met. A warning is issued even at zero
 % verbosity if the final Frobenius error exceeds tol*||x||.
-% The tolerance field stores a scaled target, not the error.
+% An inconclusive bounded check also warns. The tolerance
+% field stores a scaled target, not the measured error.
 %
 % d.savosyanov@soton.ac.uk
 % sergey.v.dolgov@gmail.com
@@ -257,12 +258,22 @@ if all(all(rnk==1))
     end
 
     % Compare both norms on the same binary scale before restoring magnitudes
-    [residual,x_norm,power]=sum_error(X,x.coeff,y.cores,nrm);
+    [residual,x_norm,power,bound]=sum_error(X,x.coeff,y.cores,nrm);
     target=tol*x_norm;
-    if residual>target
-        warning('spinach:amensum:accuracy',...
-                'Frobenius error %.3e exceeds the target %.3e.',...
-                pow2(residual,power),pow2(target,power));
+    if bound==0
+
+        % The entire residual fits in the common basis
+        if residual>target
+            warning('spinach:amensum:accuracy',...
+                    'Frobenius error %.3e exceeds the target %.3e.',...
+                    pow2(residual,power),pow2(target,power));
+        end
+
+    elseif (residual>target)||(hypot(residual,bound)>tol*hypot(x_norm,bound))
+
+        % Never silently accept a target that the bounded sweep cannot certify
+        warning('spinach:amensum:accuracy','Frobenius target not certified by the bounded residual check.');
+
     end
 
     % Distribute the norm over the cores
@@ -282,7 +293,7 @@ end
 end
 
 % Contract the CP sum and the solution in a common orthogonal basis
-function [residual,x_norm,power]=sum_error(X,coeff,cores,scales)
+function [residual,x_norm,power,bound]=sum_error(X,coeff,cores,scales)
 
 % Separate powers of two to prevent overflow or underflow across modes
 d=numel(X);
@@ -292,14 +303,17 @@ for k=1:d
 
     % Keep each CP column near unit norm and carry its exponent separately
     X{k}=reshape(X{k},[],N);
+    peaks=max(max(abs(real(X{k})),abs(imag(X{k}))),[],1);
+    weights(peaks==0)=0;
+    peaks(peaks==0)=1;
+    X{k}=X{k}./peaks;
     lengths=vecnorm(X{k},2,1);
-    weights(lengths==0)=0;
     lengths(lengths==0)=1;
     X{k}=X{k}./lengths;
 
     % Accumulate the column norms with a bounded mantissa
-    [fraction,exponent]=log2([lengths scales(k)]);
-    [weights,shift]=log2(weights.*fraction);
+    [fraction,exponent]=log2([peaks scales(k)]);
+    [weights,shift]=log2(weights.*fraction.*[lengths 1]);
     powers=powers+exponent+shift;
 
 end
@@ -310,37 +324,54 @@ if isempty(power), power=0; end
 weights=pow2(weights,powers-power);
 coeff=sign(coeff).*weights(1:N);
 
-% Start both interfaces at the left boundary
-cp=ones(1,N);
+% Label identical suffixes so their prefixes can be added before factorisation
+suffix=cell(d,1);
+suffix{d}=ones(N,1);
+for k=d:-1:2
+    [~,~,suffix{k-1}]=unique([X{k}.' suffix{k}],'rows');
+end
+
+% Budget one input and one output buffer of physical rows per term
+width=sum(cellfun(@(a)size(a,1),X))+sum(cellfun(@numel,cores));
+cols=1:N;
+cp=coeff;
 tt=1;
+bound=0;
 for k=1:d
 
     % Append the next physical mode to both interfaces
     m=size(cp,1);
     p=size(X{k},1);
     r=size(cores{k},4);
-    cp=reshape(cp,[m 1 N]).*reshape(X{k},[1 p N]);
-    cp=reshape(cp,[m*p N]);
+    cp=reshape(cp,[m 1 numel(cols)]).*reshape(X{k}(:,cols),[1 p numel(cols)]);
+    cp=reshape(cp,[m*p numel(cols)]);
     tt=tt*reshape(cores{k},[size(tt,2) p*r]);
     tt=reshape(tt,[m*p r]);
 
-    % Remove the common isometry without forming a Gram matrix
-    if k<d
+    % Combine terms with the same remaining factors
+    [~,first,groups]=unique(suffix{k}(cols));
+    cp=cp*sparse(1:numel(cols),groups,1,numel(cols),numel(first));
+    cols=cols(first);
+    if k==d, break; end
 
-        % Keep only occupied rows of the economy factor
-        R=qr([tt cp],'econ');
-        R=R(any(R,2),:);
-        tt=R(:,1:r);
-        cp=R(:,r+1:end);
+    % Remove a common isometry and retain all solution directions
+    R=qr([tt cp],'econ');
+    R=R(any(R,2),:);
+    keep=min(size(R,1),r+width);
+    tt=R(1:keep,1:r);
+    cp=R(1:keep,r+1:end);
 
+    % Omitted rows are orthogonal and their remaining factors have unit norm
+    if size(R,1)>keep
+        tail=R(keep+1:end,r+1:end);
+        bound=hypot(bound,sum(vecnorm(tail,2,1)));
     end
 
 end
 
 % Subtract the vectors before taking either norm
-exact=cp*coeff.';
-residual=norm(exact-tt*weights(end),2);
-x_norm=norm(exact,2);
+residual=norm(cp-tt*weights(end),2);
+x_norm=norm(cp,2);
 
 end
 

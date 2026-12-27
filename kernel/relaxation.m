@@ -368,7 +368,7 @@ if ismember('nottingham',spin_system.rlx.theories)
     R=R-0.25*r1e*(O12*O12' + O12'*O12 - O11*O11 - O22*O22 + O13*O13' + O13'*O13 - O11*O11 - O33*O33 +...
                   O24*O24' + O24'*O24 - O22*O22 - O44*O44 + O34*O34' + O34'*O34 - O33*O33 - O44*O44)+...
         0.5*(r2e*(O11*O22  + O22*O11  + O11*O33 + O33*O11 + O44*O22  + O22*O44  + O33*O44 + O44*O33)+...
-             r2n*(O11*O44  + O44*O11  + O22*O33 + O33*O22));
+           2*r2e*(O11*O44  + O44*O11  + O22*O33 + O33*O22));
         
     % Find nuclei
     nuclei=find(~cellfun(@(x)strncmp(x,'E',1),spin_system.comp.isotopes));
@@ -380,8 +380,8 @@ if ismember('nottingham',spin_system.rlx.theories)
         Iz=operator(spin_system,{'Lz'},{n});
         Ip=operator(spin_system,{'L+'},{n});
         
-        % Build the nuclear part of the relaxation superoperator
-        R=R-0.25*r1n*(Ip*Ip'+Ip'*Ip)-r2n*Iz*Iz;
+        % Subtract the transverse decay already supplied by the nuclear ladder terms
+        R=R-0.25*r1n*(Ip*Ip'+Ip'*Ip)-(r2n-r1n/2)*Iz*Iz;
         
     end
     

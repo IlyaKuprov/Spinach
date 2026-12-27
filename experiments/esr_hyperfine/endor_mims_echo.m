@@ -127,6 +127,12 @@ if (~isnumeric(parameters.electrons))||(~isreal(parameters.electrons))||...
    (any(mod(parameters.electrons,1)~=0))
     error('parameters.electrons must be a row vector of positive integers.');
 end
+if any(parameters.electrons<1)||any(parameters.electrons>spin_system.comp.nspins)
+    error('parameters.electrons contains an out-of-range spin index.');
+end
+if any(cellfun(@isempty,regexp(spin_system.comp.isotopes(parameters.electrons),'^E\d*$','once')))
+    error('parameters.electrons must contain only electron spin indices.');
+end
 if ~isfield(parameters,'nsteps')
     error('number of steps in the detection period must be specified in parameters.nsteps field.');
 end

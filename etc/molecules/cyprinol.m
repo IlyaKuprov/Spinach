@@ -121,6 +121,7 @@ CH_J{21,H21b}=150; CH_J{21,H21c}=150; CH_J{22,H22a}=150; CH_J{22,H22b}=150;
 CH_J{23,H23a}=150; CH_J{23,H23b}=150; CH_J{24,H24a}=150; CH_J{24,H24b}=150;
 CH_J{25,H25}=150;  CH_J{26,H26a}=150; CH_J{26,H26b}=150; CH_J{27,H27a}=150;
 CH_J{27,H27b}=150;
+CH_J{3,H3}=150;
 
 % Carbon-proton J-couplings estimated at 40 Hz
 CH_J{1,H2}=40;     CH_J{2,H1a}=40;    CH_J{2,H1b}=40;    CH_J{2,H3}=40;

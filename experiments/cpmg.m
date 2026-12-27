@@ -33,7 +33,8 @@
 %
 % Outputs:
 %
-%    fid - row vector of detected samples throughout the sequence
+%    fid - row vector of (2*nloops+1)*npoints samples starting at
+%          zero time, one per timestep, after any pulse at that time
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -59,26 +60,27 @@ L=H+1i*R+1i*K;
 % Excitation pulse
 rho=step(spin_system,excitation,parameters.rho0,pi/2);
 
-% Run a half-echo
-traj=evolution(spin_system,L,[],rho,...
-     parameters.timestep,parameters.npoints-1,'trajectory');
+% Propagate to the first refocusing pulse
+npts=parameters.npoints;
+traj=evolution(spin_system,L,[],rho,parameters.timestep,npts,'trajectory');
 
-% Record the half-echo
-fid=parameters.coil'*traj;
+% Reserve the endpoint for the pulse and record the preceding samples
+fid=zeros(1,(2*parameters.nloops+1)*npts);
+fid(1:npts)=parameters.coil'*traj(:,1:end-1);
 
 % CPMG loop
 for n=1:parameters.nloops
-    
-    % Apply the pulse
-    traj(:,end)=step(spin_system,refocusing,traj(:,end),pi);
-    
-    % Run the echo
-    traj=evolution(spin_system,L,[],traj(:,end),...
-         parameters.timestep,2*parameters.npoints-1,'trajectory');
-     
-    % Record the echo
-    fid=[fid parameters.coil'*traj]; %#ok<AGROW>
-    
+
+    % Refocus at the endpoint of the preceding interval
+    rho=step(spin_system,refocusing,traj(:,end),pi);
+
+    % Propagate to the next pulse time
+    traj=evolution(spin_system,L,[],rho,parameters.timestep,2*npts,'trajectory');
+
+    % Record the echo starting immediately after the pulse
+    idx=(2*n-1)*npts+(1:2*npts);
+    fid(idx)=parameters.coil'*traj(:,1:end-1);
+
 end
 
 end

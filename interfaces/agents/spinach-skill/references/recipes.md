@@ -559,7 +559,10 @@ functions from molecular dynamics are in `relaxation_theory/from_md`.
 For `cpmg` with longitudinal initial magnetisation, use an x generator in
 `parameters.pulse_op` and a y generator in `parameters.refocus_op` for
 Meiboom–Gill refocusing. Omitting the latter selects same-axis Carr–Purcell
-pulses. Compare signed echoes, not just their magnitudes.
+pulses. Compare signed echoes, not just their magnitudes. Use
+`(0:numel(fid)-1)*parameters.timestep` for the time axis. Refocusing
+occurs at odd multiples of `parameters.npoints` dwells; the sample at
+each pulse time is the post-pulse signal.
 
 ## Chemical kinetics and exchange
 

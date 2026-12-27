@@ -38,7 +38,7 @@ spin_system.tols.cache_mem=365;
 % Ensure cacheman() uses a small process pool instead of auto-starting a large one
 current_pool=gcp('nocreate');
 if isempty(current_pool)
-    current_pool=parpool('Processes',1);
+    parpool('Processes',1);
 end
 
 % Create Spinach and non-Spinach scratch files
@@ -81,6 +81,7 @@ keep_file=fullfile(default_dir,'ordinary.mat');
 save(probe_file,'payload'); save(keep_file,'payload');
 
 % Mark the existing pool without overwriting any user data
+current_pool=gcp('nocreate');
 store=current_pool.ValueStore;
 key=tempname;
 store(key)=payload;

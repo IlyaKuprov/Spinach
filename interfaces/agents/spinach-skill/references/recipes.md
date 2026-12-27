@@ -976,7 +976,9 @@ decay, vacuum Rabi splitting, transmons, STIRAP and NV centres
 rather than an experiment is in question: `strong_coupling.m` and
 `roof_effect.m` for second-order spectra, `state_spaces_1.m` for
 correlation-order dynamics and the bypass route that assembles `L=H+1i*R` by
-hand instead of using a context, and the symmetry and state-space restriction
+hand instead of using a context. Keep all coherence orders in that IK-1 basis
+until Redfield integration is complete: dipolar terms couple +1 to other orders
+and back. See the symmetry and state-space restriction
 files for basis-truncation behaviour. `extremes/high_symmetry_1.m` needs tens
 of cores and over a hundred gigabytes; `nmr_stochastic/snmr_strychnine.m`
 requires a GPU.

@@ -20,7 +20,7 @@ Imports time-domain NMR data from a numbered Bruker experiment directory. `inpat
 
 Acquisition parameters are decoded by a local JCAMP reader. It considers private `##$` entries, removes inline `$$` comments, joins multi-line arrays marked with a `(start..end)` range, stores angle-bracket strings as character data or cell arrays, and converts fully numeric values to numeric arrays; other scalar values remain text. It reads `acqus` and the dimension-specific `acquNs` files, plus only the first processed data directory's `procs` file when present.
 
-Binary byte order follows `BYTORDA` (`0` little-endian, `1` big-endian). `DTYPA` selects signed 32-bit integer, 32-bit float, or 64-bit float storage (`0`, `1`, or `2`, respectively). The code accounts for Bruker 1024-byte block padding, while also accepting unpadded FID strides when the file length matches. It reshapes the interleaved real values by FID, drops block padding, forms each complex point as real minus `1i` times imaginary, and applies the binary scale factor `2^NC`.
+Binary byte order follows `BYTORDA` (`0` little-endian, `1` big-endian). `DTYPA` selects signed 32-bit integer, 32-bit float, or 64-bit float storage (`0`, `1`, or `2`, respectively). The importer considers distinct unpadded and 1024-byte block-padded strides that divide the file length. With a `nuslist`, the FID count must equal the number of schedule rows. Otherwise an exact match to `arraydim` takes precedence; extra slots are accepted only if just one layout satisfies the declared minimum. It reshapes the interleaved real values by FID, drops block padding, forms each complex point as real minus `1i` times imaginary, and applies the binary scale factor `2^NC`.
 
 Digital-filter delay handling sets `digshift` to zero for analogue mode (`DIGMOD == 0`) and uses a reported `GRPDLY` when it is present and not `-1`. Otherwise, for non-unit `DECIM`, it uses the built-in decimation table for `DSPFVS` 10–12 or the source's closed-form expression for `DSPFVS == 13`. Missing or unsupported firmware/decimation combinations raise errors; data without digital filtering receive zero delay.
 
@@ -28,7 +28,7 @@ The list reader requires non-empty, whitespace-separated rows with a consistent 
 
 ## Guardrails and dependencies
 
-The importer errors for a missing directory or `acqus`, a missing `fid`/`ser`, unsupported dimensions, unsupported byte-order or data-type codes, malformed list data, or binary lengths inconsistent with the acquisition point count and block stride. It also errors if the binary file contains fewer FIDs than `arraydim`, except when a `nuslist` file is present; that exception does not itself validate schedule-to-column agreement. It relies on Spinach's `spin` function to obtain `gamma` from the observe nucleus.
+The importer errors for a missing directory or `acqus`, a missing `fid`/`ser`, unsupported dimensions, unsupported byte-order or data-type codes, malformed list data, or binary lengths inconsistent with the acquisition point count and block stride. It also errors if the binary file contains fewer FIDs than `arraydim`, without a `nuslist`, if neither layout matches the schedule, or if both layouts imply surplus slots for uniform data. It relies on Spinach's `spin` function to obtain `gamma` from the observe nucleus.
 
 ## Links
 

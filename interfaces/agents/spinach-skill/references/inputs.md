@@ -575,6 +575,10 @@ the spherical-tensor generator and supporting `zeeman-liouv` without
 requesting unsupported diagonal retention.
 `[sys,inter]=x2spinach(filename,shielding_refs)` reads SpinXML files.
 
+For Bruker data with a `nuslist`, supply one row per stored FID. Without a
+schedule, `b2spinach` prefers the stride matching the declared FID count;
+if both padded and unpadded layouts imply surplus records, it reports ambiguity.
+
 Three importers handle data rather than parameters, and none of them produces
 `sys` or `inter`. `vdata=v2spinach(inpath)` reads experimental FIDs in Varian
 format from a data directory, returning `vdata.fid`, the acquisition header

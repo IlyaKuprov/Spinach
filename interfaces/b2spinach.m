@@ -285,20 +285,43 @@ bin_file=fopen(bin_path,'r',byte_order);
 data_pts=fread(bin_file,inf,data_type);
 fclose(bin_file);
 
-% Get the per-fid stride, padded or unpadded
-if mod(numel(data_pts),padded_pts)==0
-    fid_stride=padded_pts;
-elseif mod(numel(data_pts),2*bdata.npoints)==0
-    fid_stride=2*bdata.npoints;
-else
+% Retain distinct record lengths that divide the file
+strides=unique([bdata.acqus.TD padded_pts]);
+strides=strides(mod(numel(data_pts),strides)==0);
+if isempty(strides)
     error('the size of the data file does not match the acqus parameters.');
 end
 
-% Count the fids held by the file; nuslist permits fewer than the declared number
-bdata.fids_in_file=numel(data_pts)/fid_stride;
-if (bdata.fids_in_file<bdata.arraydim)&&(~isfile([inpath filesep 'nuslist']))
-    error('the data file holds fewer fids than the status parameters declare.');
+% Match the schedule exactly or prefer the declared uniform count
+counts=numel(data_pts)./strides;
+if isfile([inpath filesep 'nuslist'])
+
+    % Each sampled fid has one schedule row
+    bdata.nus_list=read_list([inpath filesep 'nuslist']);
+    fid_stride=strides(counts==size(bdata.nus_list,1));
+    if isempty(fid_stride)
+        error('the number of fids does not match the nuslist row count.');
+    end
+
+elseif any(counts==bdata.arraydim)
+
+    % Complete uniform acquisition
+    fid_stride=strides(counts==bdata.arraydim);
+
+else
+
+    % Allow extra slots only when the record length is unambiguous
+    fid_stride=strides(counts>bdata.arraydim);
+    if isempty(fid_stride)
+        error('the data file holds fewer fids than the status parameters declare.');
+    elseif ~isscalar(fid_stride)
+        error('ambiguous fid stride: both layouts exceed the declared fid count.');
+    end
+
 end
+
+% Count the fids held by the file
+bdata.fids_in_file=numel(data_pts)/fid_stride;
 
 % Reshape and drop the block padding
 data_pts=reshape(data_pts,[fid_stride bdata.fids_in_file]);
@@ -325,11 +348,6 @@ end
 % Variable counter list when present
 if isfile([inpath filesep 'vclist'])
     bdata.vc_list=read_list([inpath filesep 'vclist']);
-end
-
-% Non-uniform sampling schedule when present
-if isfile([inpath filesep 'nuslist'])
-    bdata.nus_list=read_list([inpath filesep 'nuslist']);
 end
 
 end

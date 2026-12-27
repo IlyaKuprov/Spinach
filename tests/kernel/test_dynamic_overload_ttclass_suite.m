@@ -57,6 +57,32 @@ if (T.ncores~=1)||(T.ntrains~=1)||~ismatrix(T)||~isnumeric(T)||~isreal(T)
 end
 result.messages{end+1}='PASS: ttclass ncores, ntrains, ismatrix, isnumeric, and isreal predicates returned expected values.';
 
+% Reject incompatible mode partitions even when the dense sizes agree
+v=[0 1 0 0];
+bad_modes={{eye(2),v;eye(2),v'},{eye(2),1},{A,B;A,v}};
+for k=1:numel(bad_modes)
+
+    % Require a constructor diagnostic rather than a later reshape failure
+    rejected=false;
+    try
+        ttclass([1 1],bad_modes{k},[0 0]);
+    catch err
+        rejected=strcmp(err.message,'factor dimensions must agree across terms at each mode.');
+    end
+
+    % Check each incompatible buffer
+    result=test_true(result,sprintf('ttclass mode mismatch %d',k),rejected,...
+                     'each mode must have common row and column dimensions across terms');
+
+end
+
+% Check a compatible sum of two spin products
+buffer=ttclass([1 1],{eye(2),diag([1 0]);eye(2),diag([0 1])},[0 0]);
+result=test_true(result,'ttclass buffered projectors',...
+                 isequal(full(buffer),diag([1 2 1 1]))&&...
+                 isequal(full(diag(buffer)),[1;2;1;1])&&trace(buffer)==5,...
+                 'buffered terms must preserve the projector position and trace');
+
 % Exercise addition, subtraction, scalar multiplication, and scalar division
 result=test_close(result,'ttclass plus',full(T+U),t_ref+u_ref,1e-15,1e-15,...
                   'ttclass plus must concatenate buffered trains without changing values');

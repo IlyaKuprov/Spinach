@@ -6,6 +6,8 @@
 
 Regression test for dynamic dispatch of `ttclass` operator and method overloads. The suite verifies that `ttclass` object operations match exact dense references on one-core and two-core tensor trains, covering constructors, arithmetic, indexing, linear algebra, compression, and solver entry points.
 
+The constructor checks distinguish a valid buffered projector sum from incompatible mode partitions, including products with equal dense dimensions.
+
 ## Behaviour
 
 - Announces the test target with `fprintf('TESTING: Tensor-train overload dispatch\n')` and initialises a result object via `new_test_result('kernel/dynamic_overload_ttclass_suite', ...)`, describing the requirement that `ttclass` overloads match explicit dense references on small deterministic tensor trains.

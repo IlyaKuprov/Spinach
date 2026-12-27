@@ -138,6 +138,8 @@ Before adding a field or an argument:
    `grumble` of the function that reads it.
 3. Document the field in the header of the function that reads it.
 
+For buffered `ttclass` sums, put one Kronecker product in each cell-array column. Match both factor dimensions across each row; matching only the final matrix size can change the basis ordering.
+
 ## Tests, examples, and documentation
 
 For GPU `propagator` work, two-sparse-operand Taylor and squaring products

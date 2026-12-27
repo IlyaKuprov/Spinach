@@ -15,7 +15,7 @@ The tensor-train format stores high-dimensional Kronecker products compactly; se
 ## Inputs
 
 - `coeff` — numeric row vector of coefficients; complex values are permitted.
-- `kronterms` — nonempty two-dimensional cell array whose entries are matrices. Its column count must equal `numel(coeff)`.
+- `kronterms` — nonempty two-dimensional cell array whose entries are matrices. Within each row, all factors must have the same matrix dimensions. Equal overall product sizes alone do not suffice. Its column count must equal `numel(coeff)`.
 - `tolerance` — real, non-negative numeric row vector, with one entry per coefficient. The source header describes each entry as the maximum allowed 2-norm deviation between the tensor-train and flat-matrix representations.
 
 Call with no inputs to receive the class's default-initialised object; otherwise the constructor requires all three inputs. It sets `tt.debuglevel=0`.

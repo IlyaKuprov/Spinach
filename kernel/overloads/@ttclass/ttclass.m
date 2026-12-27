@@ -29,6 +29,8 @@
 %    cients are given in coeff, and multiple tolerances are given in
 %    tolerance, the resulting tensor train is assumed to be the sum
 %    of the individual tensor trains specified in different columns.
+%    Within each row of kronterms, all matrices must have the same
+%    row and column dimensions.
 %
 % 2. Tensor trains are exotic and capricious structures, do not use
 %    them unless you know what you are doing.
@@ -117,6 +119,13 @@ elseif numel(coeff)~=numel(tolerance)
     error('coefficient and tolerance vectors must have the same number of elements.');
 elseif size(cores,2)~=numel(coeff)
     error('the number of columns in the operand array must match the number of coefficients.')
+end
+for n=2:size(cores,2)
+    for k=1:size(cores,1)
+        if ~isequal(size(cores{k,n}),size(cores{k,1}))
+            error('factor dimensions must agree across terms at each mode.');
+        end
+    end
 end
 end
 

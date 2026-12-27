@@ -336,7 +336,7 @@ result=test_true(result,'Included-supercluster family generates the same K autom
 % At full order every conditioning cylinder is the full bath and W12 is exact
 p.cce.order=3;
 p.cce.interlaced.max_states=32;
-[integrated,~]=clexpn(model,pulse_sequence,p,'labframe');
+[integrated,exhaustive]=clexpn(model,pulse_sequence,p,'labframe');
 mixture=rmfield(p,{'bath_samples','bath_seed','bath_probs'});
 mixture.bath_state={diag([0.7 0.3]),diag([0.2 0.8]),diag([0.6 0.4])};
 mixture.cce.meanfield='none';
@@ -344,6 +344,25 @@ mixture.cce=rmfield(mixture.cce,'interlaced');
 [exact,~]=clexpn(model,pulse_sequence,mixture,'labframe');
 result=test_close(result,'Full-order W12 equals exact mixed bath',integrated,exact,...
                   1e-11,0,'Shared-K recursion telescopes at full bath order');
+
+% Full order removes sampling error only for exhaustive conditioning
+result=test_true(result,'Exhaustive interlacing',all(exhaustive.reduction.sampling_standard_error==0,'all'),...
+                 'The automatic full-bath cylinder enumerates every assignment.');
+q=p;
+q.cce.interlaced.condition_sites={[2 3]};
+[~,single_draw]=clexpn(model,pulse_sequence,q,'labframe');
+result=test_true(result,'One restricted reference',all(isnan(single_draw.reduction.sampling_standard_error),'all'),...
+                 'One draw of spin 4 cannot estimate the sampling error.');
+
+% Compare the reported error with the scatter between conditional averages
+q.bath_samples=8;
+[~,restricted]=clexpn(model,pulse_sequence,q,'labframe');
+draws=cellfun(@(part)part.value,restricted.reduction.samples,'UniformOutput',false);
+expected_error=std(cat(3,draws{:}),0,3)/sqrt(q.bath_samples);
+result=test_true(result,'Spin 4 affects the signal',any(expected_error>0,'all'),...
+                 'The sampled references must give distinct conditional averages.');
+result=test_close(result,'Restricted full-order sampling error',restricted.reduction.sampling_standard_error,...
+                  expected_error,1e-12,0,'A physical full cluster need not average over every bath state.');
 
 % Full-bath interlacing bypasses singular lower-cluster ratios
 sys.isotopes={'13C','13C','13C'};

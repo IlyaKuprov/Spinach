@@ -292,14 +292,14 @@ if isfield(parameters,'cce')
     % Handle interlaced sampling errors
     if interlaced
 
-        % Estimate interlaced sampling error and set it to zero for a full bath
+        % Estimate sampling error unless a cylinder varies every bath spin
         reduced.sampling_standard_error(:)=NaN;
-        if count>1
+        if any([raw{1}.full_bath])&&...
+           any(cellfun(@(ids)all(ismember(bath,ids)),raw{1}(complete).condition_sites))
+            reduced.sampling_standard_error(:)=0;
+        elseif count>1
             values=cellfun(@(part)part.value,parts,'UniformOutput',false);
             reduced.sampling_standard_error=std(cat(3,values{:}),0,3)/sqrt(count);
-        end
-        if any([raw{1}.full_bath])
-            reduced.sampling_standard_error(:)=0;
         end
 
     end

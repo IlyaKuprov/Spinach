@@ -474,7 +474,9 @@ set `parameters.verbose=1` only when debugging. Liquid-phase Overhauser DNP is
 `dnp_liq/odnp_liquid_1.m`, running `liquid` with `@dnp_time_dep` and `'esr'`
 assumptions; transfer comes from Redfield dipolar cross-relaxation, so geometry
 and `inter.tau_c` are the physics, and detection is a row of `Lz` states so
-each build-up is tracked separately.
+each build-up is tracked separately. For resonant irradiation, set
+`parameters.mw_off` to the isotropic electron Zeeman frequency minus the
+free-electron frequency in rad/s, not to zero when the two differ.
 
 ## PHIP and SABRE
 

@@ -343,6 +343,10 @@ they build their own generators.
 `cp_contact_hard`, `cp_contact_soft`, `relaxan`, `eqmag`, `fieldsweep`,
 `fieldscan_enlev`, `fieldscan_magn`, `rapidscan`.
 
+`sat_rec` requires thermalised relaxation. In `zeeman-liouv` it sets each
+saturated block to trace equal to its concentration; do not compensate for
+different Hilbert dimensions when comparing recovered intensities.
+
 `slowpass` takes a two-element `sweep` interval in Hz, `npoints>=2`,
 `rho0`, and `coil`, and returns the FFT-normalised frequency-domain response.
 Relaxation is required and must not be thermalised. Liouville identity

@@ -5,11 +5,11 @@ Spinach Wiki: https://spindynamics.org/wiki/index.php?title=sat_rec.m
 
 ## Purpose and initial condition
 
-`sat_rec` computes a saturation-recovery sequence with analytical saturation: it sets the initial state to `unit_state(spin_system)` rather than applying an explicit saturation pulse. The source notes that the relaxation superoperator must be thermalised. It does not accept a user-supplied starting state.
+`sat_rec` computes a saturation-recovery sequence with analytical saturation: it starts from `unit_state(spin_system)` rather than applying an explicit saturation pulse. In `zeeman-liouv`, the geometric identity of each substance is divided by the square root of its Hilbert dimension, giving `c vec(I)/d` with trace equal to concentration `c`. Otherwise an uncoupled spectator would amplify the recovered signal. The source notes that the relaxation superoperator must be thermalised. It does not accept a user-supplied starting state.
 
 ## Propagation and acquisition
 
-The routine forms `L=H+1i*R+1i*K`. It generates a relaxation trajectory from the unit state using a step of `max_delay/n_delays` for `n_delays` trajectory steps. At every trajectory state it applies a `pi/2` pulse about the Y component of `L+` for the selected isotope, `parameters.spins{1}`. It then acquires using the corresponding `L+` detection state and the same propagation generator, with dwell `1/sweep` and `npoints-1` evolution steps.
+The routine forms `L=H+1i*R+1i*K`. It generates a relaxation trajectory from the saturated state using a step of `max_delay/n_delays` for `n_delays` trajectory steps. At every trajectory state it applies a `pi/2` pulse about the Y component of `L+` for the selected isotope, `parameters.spins{1}`. It then acquires using the corresponding `L+` detection state and the same propagation generator, with dwell `1/sweep` and `npoints-1` evolution steps.
 
 The `sweep` parameter is documented in Hz, so the FID dwell is `1/sweep`. `max_delay` is documented as the longest relaxation delay; the source does not state a unit in its parameter description. The relaxation trajectory includes its initial zero-delay state, so observable evolution returns `fids` with `npoints` time-sample rows and `n_delays+1` columns, one FID per delay including zero.
 

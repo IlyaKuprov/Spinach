@@ -1,5 +1,5 @@
-% Saturation-recovery pulse sequence with analytical saturation (just
-% the unit state as the initial condition). Syntax:
+% Saturation-recovery pulse sequence with analytical saturation
+% (equal populations within each substance). Syntax:
 %
 %             fids=sat_rec(spin_system,parameters,H,R,K)
 %
@@ -44,6 +44,15 @@ L=H+1i*R+1i*K;
 
 % Get the initial condition
 rho0=unit_state(spin_system);
+
+% Convert geometric Zeeman identities to concentration-weighted densities
+if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+    for n=1:spin_system.bas.nsubst
+        idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
+        d=prod(spin_system.comp.mults(spin_system.chem.parts{n}));
+        rho0(idx)=rho0(idx)/sqrt(d);
+    end
+end
 
 % Get the detection state
 coil=coil_state(spin_system,'L+',parameters.spins{1});

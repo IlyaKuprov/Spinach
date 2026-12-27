@@ -89,6 +89,21 @@ middle=round(numel(x_flat)/2);
 result=test_close(result,'restrans resonant gain',[x_flat(middle);y_flat(middle)],...
                   [1;0],1e-2,0,'the resonant transfer function is -1i before demodulation');
 
+% Resolve the harmonics of an alternating drive on the circuit grid
+drive=(-1).^(0:255)';
+[x_full,y_full]=restrans(0*drive,drive,1/256,2*pi*1024,2,'pwc',128);
+[x_slow,y_slow]=restrans(0*drive,drive,1/256,2*pi*1024,2,'pwc',2);
+
+% Keep only frequencies below 256 Hz in the settled half-second (2 Hz bins)
+spectrum=fft(x_full(8193:24576)+1i*y_full(8193:24576));
+spectrum(129:end-127)=0;
+reference=ifft(spectrum);
+
+% Compare both quadratures at 512 Hz with the band-limited reference
+result=test_close(result,'restrans harmonic rejection',x_slow(129:384)+1i*y_slow(129:384),...
+                  reference(1:64:end),0,1e-3,...
+                  'the 384 Hz harmonic must not fold onto the 128 Hz fundamental');
+
 % Write a temporary Bruker pulse file and inspect stable JCAMP fields
 file_name=[tempname(fileparts(mfilename('fullpath'))) '.txt'];
 cleanup=onCleanup(@()local_delete(file_name));

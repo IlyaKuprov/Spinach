@@ -135,7 +135,29 @@ Y=2*lowpass(out_signal.*cos(omega*circuit_time_grid),...
 down_factor=numel(X)/(up_factor*numel(X_user));
 down_factor=floor(down_factor);
 dt=down_factor*circuit_time_grid(2);
-X=X(1:down_factor:end); Y=Y(1:down_factor:end);
+
+% Compare the demodulator stopband edge with the output Nyquist frequency
+stop_edge=1/32+(0.99-0.98*0.95)*(1-1/32);
+if stop_edge>1/down_factor
+
+    % Reserve the upper fifth of the output band for an 80 dB transition
+    [order,cutoff,beta]=kaiserord([0.8 1]/down_factor,[1 0],[1e-4 1e-4]);
+    order=2*ceil(order/2);
+    taps=fir1(order,cutoff,kaiser(order+1,beta));
+
+    % Compensate the integer group delay during polyphase decimation
+    X=resample(X,1,down_factor,taps);
+    Y=resample(Y,1,down_factor,taps);
+
+else
+
+    % The carrier rejection filter already suppresses aliases
+    X=X(1:down_factor:end);
+    Y=Y(1:down_factor:end);
+
+end
+
+% Keep the corresponding circuit samples for plotting
 circuit_time_grid=circuit_time_grid(1:down_factor:end);
 
 % Do time shift compensation

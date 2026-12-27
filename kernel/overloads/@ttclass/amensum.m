@@ -252,7 +252,7 @@ if all(all(rnk==1))
 
     % Output in the ttclass format
     if flipped
-        x=revert(x);
+        X=X(d:-1:1);
         y=revert(y);
     end
 
@@ -264,8 +264,8 @@ if all(all(rnk==1))
     y.tolerance=(nrm^d)*tol;
 
     % Check the whole residual by TT orthogonalisation in the original mode order
-    residual=norm(x-y,'fro');
-    target=tol*norm(x,'fro');
+    [residual,x_norm]=sum_error(X,x.coeff,y.cores,1,ones(1,N),1);
+    target=tol*x_norm;
     if residual>target
         warning('spinach:amensum:accuracy',...
                 'Frobenius error %.3e exceeds the target %.3e.',residual,target);
@@ -275,6 +275,49 @@ else
 
     % sum of tensor trains
     error('TT not ready yet');
+
+end
+
+end
+
+% Contract the CP sum and the solution in a common orthogonal basis
+function [residual,x_norm]=sum_error(X,coeff,cores,k,left_cp,left_tt)
+
+% Append the next physical mode to both left interfaces
+m=size(left_cp,1);
+N=numel(coeff);
+[p,q,~]=size(X{k});
+cp=reshape(left_cp,[m 1 N]).*reshape(X{k},[1 p*q N]);
+cp=reshape(cp,[m*p*q N]);
+tt=left_tt*reshape(cores{k},[size(left_tt,2) p*q*size(cores{k},4)]);
+tt=reshape(tt,[m*p*q size(cores{k},4)]);
+
+% Form the difference before taking norms to retain small residuals
+if k==numel(X)
+
+    % Close the CP sum with its coefficients
+    exact=cp*coeff.';
+    residual=norm(exact-tt,2);
+    x_norm=norm(exact,2);
+    return
+
+end
+
+% Remove the common isometry without packing block-diagonal TT cores
+[~,R]=qr([cp tt],'econ');
+R=R(any(R,2),:);
+
+% Retain the TT channels and split CP rows beyond the input or square-root budget
+width=size(tt,2)+max(numel(X)*p*q,ceil(sqrt(N)));
+residual=0;
+x_norm=0;
+for n=1:width:size(R,1)
+
+    % Contract independent slices and accumulate their norms in quadrature
+    rows=n:min(n+width-1,size(R,1));
+    [part_err,part_norm]=sum_error(X,coeff,cores,k+1,R(rows,1:N),R(rows,N+1:end));
+    residual=hypot(residual,part_err);
+    x_norm=hypot(x_norm,part_norm);
 
 end
 

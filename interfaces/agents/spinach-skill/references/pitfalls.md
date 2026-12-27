@@ -178,6 +178,10 @@ missing.
 
 ## Silent wrong-result traps
 
+For `pcs_combi_fit`, give each shift pair a nonempty spin group. Group
+ambiguities by position, not shift value: use disjoint row vectors in
+a row cell array on each side, or `{1}` for a fixed assignment.
+
 These produce a finished, plausible-looking spectrum. Check for them by
 construction, not by inspection of the output alone.
 

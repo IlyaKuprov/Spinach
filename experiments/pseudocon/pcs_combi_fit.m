@@ -14,7 +14,7 @@
 %                           {'1H','1H'}, one per spin in group
 %                           order, then in order within each group
 %
-%     parameters.spin_groups - cell array of index vectors into
+%     parameters.spin_groups - cell array of nonempty index vectors into
 %                              hfcs, e.g. {[28 22 30]; [25 33 81]}
 %
 %     parameters.d_shifts - vector of diamagnetic shifts in ppm,
@@ -36,6 +36,10 @@
 %                          cifying the groups for which the para-
 %                          magnetic assignment can potentially
 %                          be swapped around.
+%
+% Each ambiguity list must be a nonempty row cell array of nonempty
+% row vectors of spin group indices. An index may occur only once
+% per list. Omitted groups stay fixed; use {1} for no swaps.
 %
 % Outputs:
 %
@@ -63,6 +67,10 @@ function [d_shifts,p_shifts,pcs_theo,pcs_expt,chi,total_theo]=pcs_combi_fit(para
 
 % Check consistency
 grumble(parameters);
+
+% Use a common index class for concatenation and Kronecker products
+parameters.d_ambig=cellfun(@double,parameters.d_ambig,'UniformOutput',false);
+parameters.p_ambig=cellfun(@double,parameters.p_ambig,'UniformOutput',false);
 
 % Build diamagnetic shift permutation table
 perm_table_d=perms(parameters.d_ambig{1});
@@ -179,6 +187,33 @@ if ~isfield(parameters,'d_ambig')
 end
 if ~isfield(parameters,'p_ambig')
     error('parameters.p_ambig field is missing.');
+end
+if ~iscell(parameters.spin_groups)||isempty(parameters.spin_groups)||...
+   any(cellfun(@isempty,parameters.spin_groups),'all')
+    error('each shift pair must have a nonempty spin group.');
+end
+ngroups=numel(parameters.spin_groups);
+if ~isvector(parameters.d_shifts)||~isvector(parameters.p_shifts)||...
+   numel(parameters.d_shifts)~=ngroups||numel(parameters.p_shifts)~=ngroups
+    error('expected one diamagnetic and one paramagnetic shift per spin group.');
+end
+for field={'d_ambig','p_ambig'}
+    groups=parameters.(field{1});
+    if ~iscell(groups)||~isrow(groups)||isempty(groups)
+        error('parameters.%s must be a nonempty row cell array.',field{1});
+    end
+    used=false(1,ngroups);
+    for n=1:numel(groups)
+        idx=groups{n};
+        if ~isnumeric(idx)||~isreal(idx)||~isrow(idx)||isempty(idx)||...
+           any(idx<1|idx>ngroups|idx~=fix(idx))
+            error('parameters.%s must contain row vectors of valid spin group indices.',field{1});
+        end
+        if any(used(idx))||numel(unique(idx))~=numel(idx)
+            error('spin group indices must be distinct within parameters.%s.',field{1});
+        end
+        used(idx)=true;
+    end
 end
 end
 

@@ -449,6 +449,12 @@ relaxation-induced and single-frequency alternatives.
 
 ## DNP
 
+For a microwave-only check of `solid_effect`, use `g=parameters.mw_pwr/4`
+and `omega=parameters.nuclear_frq`. With positive `omega` and zero static
+term, compare the electron raising coherence shift from `kb_third_order`
+with the expansion of `omega-sqrt(omega^2+4*g^2)` for small `g/omega`.
+The cubic inverse-frequency correction reduces the leading shift in magnitude.
+
 `dnp_sol/solid_effect_freq_scan_1.m` scans the microwave frequency at one
 crystal orientation using the `crystal` context with `@dnp_freq_scan`, an
 `IK-0` basis, `parameters.method='lvn-backs'` and

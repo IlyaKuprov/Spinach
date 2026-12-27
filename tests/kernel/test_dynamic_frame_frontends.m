@@ -150,6 +150,18 @@ H3=average(spin_system,Hp,sparse(2,2),Hp',omega,'ah_third_order');
 result=test_close(result,'Waugh third-order correction',H3-H2,diag([-3 3])/omega^3,1e-12,1e-14,...
                   'the third-order correction must oppose the leading circular-drive shift');
 
+% Drive a single spin with unit-amplitude circular modulation
+Hp=operator(spin_system,'L-','1H');
+Hm=operator(spin_system,'L+','1H');
+H0=sparse(size(Hp,1),size(Hp,2));
+rho=state(spin_system,'L+','1H');
+omega=10;
+
+% Expand the exact coherence shift omega-sqrt(omega^2+4) through inverse cubic order
+H=average(spin_system,Hp,H0,Hm,omega,'kb_third_order');
+result=test_close(result,'modulated Krylov-Bogolyubov shift',H*rho,(-2/omega+2/omega^3)*rho,1e-14,1e-14,...
+                  'the cubic correction must reduce the magnitude of the leading shift');
+
 end
 
 % Compare the oriented interaction with its tensor expansion

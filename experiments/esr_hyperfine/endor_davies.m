@@ -23,8 +23,7 @@
 % The following parameters refer to the nuclei pulse:
 %
 %     parameters.n_frq  - vector of frequencies for the nuclei
-%                         pulse, in Hz. The answer is returned
-%                         as a vector of the same dimension.
+%                         pulse, in Hz
 %
 %     parameters.n_phi  - phase of the nuclei pulse, rad
 %
@@ -50,6 +49,9 @@
 %
 %     parameters.tau    - optional spin echo delay, seconds
 %
+%     parameters.raw_signals - optional logical scalar, set true
+%                              to return unnormalised signals
+%
 %     H    - Hamiltonian matrix, received from context function
 %
 %     R    - relaxation superoperator, received from context function
@@ -58,9 +60,14 @@
 %
 % Outputs:
 %
-%     answer - dimensionless complex RF-on/RF-off signal ratio
+%     answer - by default, dimensionless complex RF-on/RF-off signal ratio
 %              at each nuclear frequency, shaped like parameters.n_frq;
 %              the RF-off reference must be non-zero
+%
+%              with raw_signals=true, a complex 2-by-numel(n_frq)
+%              matrix of RF-on and RF-off coil signals (rows one
+%              and two) in linear frequency index order; for a
+%              powder, average both rows before dividing
 %
 % Note: Fokker-Planck ranks should be increased until convergence is 
 %       achieved in the output. The same applies to the size of the 
@@ -100,8 +107,8 @@ rho0=shaped_pulse_af(spin_system,L,Ex,Ey,parameters.rho0, parameters.e_frq,...
                                          parameters.e_phi,parameters.e_rnk,...
                                          parameters.method);
 
-% Preallocate the answer
-answer=zeros(size(parameters.n_frq),'like',1i);
+% Preallocate the detected signals
+signals=zeros(2,numel(parameters.n_frq),'like',1i);
 
 % Loop over radiofrequency offsets
 parfor n=1:numel(parameters.n_frq)
@@ -143,9 +150,16 @@ parfor n=1:numel(parameters.n_frq)
         
     end
     
-    % Return the ratio of RF-on and RF-off
-    answer(n)=(parameters.coil'*rho_a)/(parameters.coil'*rho_b);
+    % Detect both branches before normalisation
+    signals(:,n)=[parameters.coil'*rho_a; parameters.coil'*rho_b];
                                            
+end
+
+% Keep the signals separate for ensemble averaging if requested
+if isfield(parameters,'raw_signals')&&parameters.raw_signals
+    answer=signals;
+else
+    answer=reshape(signals(1,:)./signals(2,:),size(parameters.n_frq));
 end
 
 end
@@ -255,6 +269,10 @@ if (~isnumeric(parameters.n_rnk))||(~isreal(parameters.n_rnk))||...
    (~isscalar(parameters.n_rnk))||(mod(parameters.n_rnk,1)~=0)||...
    (parameters.n_rnk<1)
     error('parameters.n_rnk must be a positive real integer.');
+end
+if isfield(parameters,'raw_signals')&&...
+   (~islogical(parameters.raw_signals)||~isscalar(parameters.raw_signals))
+    error('parameters.raw_signals must be a logical scalar.');
 end
 if isfield(parameters,'tau')
     if (~isnumeric(parameters.tau))||(~isreal(parameters.tau))||...

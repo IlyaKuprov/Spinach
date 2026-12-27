@@ -101,6 +101,22 @@ result=test_close(result,'chirp_pulse x control',Cx,x_ref,1e-12,1e-12,...
 result=test_close(result,'chirp_pulse y control',Cy,y_ref,1e-12,1e-12,...
                   'chirp Cartesian Y control is amplitude times sine phase');
 
+% Check the sine bell at the actual sample times on both grids
+for g={'','-adaptive'}
+
+    % Reconstruct elapsed time from the linear interpolation intervals
+    [Cx,~,~,ints,amps]=chirp_pulse(5,1,1,50,['smoothed' g{1}]);
+    amps_ref=2*pi*sin(pi*[0 cumsum(ints)]);
+    result=test_close(result,['smoothed' g{1}],amps,amps_ref,1e-12,1e-12,...
+                      'each fade spans half the pulse duration at 50 percent smoothing');
+
+    % Saltire retains only the real part of the smoothed chirp
+    [x,y]=chirp_pulse(5,1,1,50,['saltire' g{1}]);
+    result=test_close(result,['saltire' g{1}],[x;y],[Cx;zeros(size(Cx))],1e-12,1e-12,...
+                      'the saltire waveform must retain the smoothed X control and zero Y');
+
+end
+
 % Check hyperbolic secant pulse formulae
 peak_amp=3;
 freq_mod=2;

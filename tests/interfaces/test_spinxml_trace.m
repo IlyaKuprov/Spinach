@@ -1,16 +1,16 @@
-% Test: interfaces/x2spinach | SpinXML coupling traces
+% Test: interfaces/spinxml_trace | SpinXML coupling traces
 % Checks the trace limits in all four SpinXML frequency units. Syntax:
 %
-%                       result=test_x2spinach()
+%                       result=test_spinxml_trace()
 %
 % Outputs:
 %
 %     result - test outcome and diagnostic messages
 
-function result=test_x2spinach()
+function result=test_spinxml_trace()
 
 % Specify the interactions and physical scales
-result=new_test_result('interfaces/x2spinach','SpinXML coupling traces',...
+result=new_test_result('interfaces/spinxml_trace','SpinXML coupling traces',...
                        'Trace limits apply in Hz before adding scalar coupling.');
 kinds={'dipolar','quadrupolar','zfs'};
 units={'Hz','kHz','MHz','GHz'};

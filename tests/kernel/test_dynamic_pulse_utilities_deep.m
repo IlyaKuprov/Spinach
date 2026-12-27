@@ -104,6 +104,15 @@ result=test_close(result,'restrans harmonic rejection',x_slow(129:384)+1i*y_slow
                   reference(1:64:end),0,1e-3,...
                   'the 384 Hz harmonic must not fold onto the 128 Hz fundamental');
 
+% Compare a high-Q pulse endpoint with an explicit zero-drive continuation
+drive=ones(128,1);
+[x_end,y_end]=restrans(drive,0*drive,1/256,2*pi*1024,100,'pwc',2);
+drive=[drive; zeros(128,1)];
+[x_tail,y_tail]=restrans(drive,0*drive,1/256,2*pi*1024,100,'pwc',2);
+result=test_close(result,'restrans free ring-down',x_end+1i*y_end,...
+                  x_tail(1:257)+1i*y_tail(1:257),1e-3,0,...
+                  'the FIR must see the continuing resonator response at the pulse boundary');
+
 % Write a temporary Bruker pulse file and inspect stable JCAMP fields
 file_name=[tempname(fileparts(mfilename('fullpath'))) '.txt'];
 cleanup=onCleanup(@()local_delete(file_name));

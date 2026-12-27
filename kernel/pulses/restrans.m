@@ -122,6 +122,27 @@ inp_signal=inp_amp.*cos(omega*circuit_time_grid+inp_phi);
 % Build the RLC circuit response kernel
 sys=tf(1/Q,[1/(omega^2) 1/(omega*Q) 1]);
 
+% Fix the output grid before extending the circuit simulation
+nsamples=numel(circuit_time_grid);
+down_factor=floor(nsamples/(up_factor*numel(X_user)));
+dt=down_factor*circuit_time_grid(2);
+
+% Compare the demodulator stopband edge with the output Nyquist frequency
+stop_edge=1/32+(0.99-0.98*0.95)*(1-1/32);
+antialias=stop_edge>1/down_factor;
+if antialias
+
+    % Reserve the upper fifth of the output band for an 80 dB transition
+    [order,cutoff,beta]=kaiserord([0.8 1]/down_factor,[1 0],[1e-4 1e-4]);
+    order=2*ceil(order/2);
+    taps=fir1(order,cutoff,kaiser(order+1,beta));
+
+    % Simulate free ring-down over the FIR half-width plus an equal guard for demodulation
+    circuit_time_grid=[circuit_time_grid; tmax+circuit_time_grid(2)*(1:order)'];
+    inp_signal=[inp_signal; zeros(order,1)];
+
+end
+
 % Apply the RLC circuit response kernel
 out_signal=lsim(sys,inp_signal,circuit_time_grid);
 
@@ -131,23 +152,14 @@ X=2*lowpass(out_signal.*sin(omega*circuit_time_grid),...
 Y=2*lowpass(out_signal.*cos(omega*circuit_time_grid),...
             1,64,ImpulseResponse="iir",Steepness=0.95);
 
-% Downsample the rotating frame waveform
-down_factor=numel(X)/(up_factor*numel(X_user));
-down_factor=floor(down_factor);
-dt=down_factor*circuit_time_grid(2);
+% Compensate the integer group delay during polyphase decimation
+if antialias
 
-% Compare the demodulator stopband edge with the output Nyquist frequency
-stop_edge=1/32+(0.99-0.98*0.95)*(1-1/32);
-if stop_edge>1/down_factor
-
-    % Reserve the upper fifth of the output band for an 80 dB transition
-    [order,cutoff,beta]=kaiserord([0.8 1]/down_factor,[1 0],[1e-4 1e-4]);
-    order=2*ceil(order/2);
-    taps=fir1(order,cutoff,kaiser(order+1,beta));
-
-    % Compensate the integer group delay during polyphase decimation
+    % Retain only the original pulse duration
     X=resample(X,1,down_factor,taps);
     Y=resample(Y,1,down_factor,taps);
+    X=X(1:ceil(nsamples/down_factor));
+    Y=Y(1:ceil(nsamples/down_factor));
 
 else
 
@@ -158,7 +170,7 @@ else
 end
 
 % Keep the corresponding circuit samples for plotting
-circuit_time_grid=circuit_time_grid(1:down_factor:end);
+circuit_time_grid=circuit_time_grid(1:down_factor:nsamples);
 
 % Do time shift compensation
 if strcmp(model,'pwl_tsc')

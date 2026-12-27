@@ -1,6 +1,9 @@
 % Slice-selective 2D echo-planar imaging in a 3D brain phantom
 % with artificially enhanced isotropic diffusion (2e-5 m^2/s).
 %
+% Each diffusion lobe winds the proton phase by less than 0.4 rad
+% per grid interval along any axis on this spatial mesh.
+%
 % Simulation time: hours, faster with a Tesla V100 GPU.
 %
 % a.j.allami@soton.ac.uk
@@ -66,7 +69,7 @@ parameters.ro_grad_dur=4e-3;
 parameters.pe_grad_dur=4e-3;
 parameters.t_echo=20e-3;
 parameters.grad_angles=[pi/3 pi/4 pi/5];
-parameters.diff_g_amp=[1e-3 1e-3 1e-3];   % T/m
+parameters.diff_g_amp=[20e-6 20e-6 20e-6];   % T/m
 
 % Phantom library call
 [R1_Ph,R2_Ph,PD_Ph,dims,npts]=phantoms('brain-medres');

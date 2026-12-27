@@ -1,6 +1,9 @@
 % 2D diffusion weighted image with an arbitrary geometric
 % pattern serving as diffusion coefficient distribution.
 % 
+% Each diffusion lobe winds the proton phase by less than 0.4 rad
+% per grid interval along any axis on this spatial mesh.
+%
 % Simulation time: minutes, faster with a Tesla V100 GPU.
 %
 % a.j.allami@soton.ac.uk
@@ -35,7 +38,7 @@ parameters.spins={'1H'};
 parameters.decouple={};
 parameters.offset=0.0;
 parameters.image_size=[101 105];
-parameters.diff_g_amp=[1e-3 1e-3];    % T/m
+parameters.diff_g_amp=[40e-6 40e-6];    % T/m
 parameters.ro_grad_amp=4.3e-3; % T/m
 parameters.ro_grad_dur=2e-3;
 parameters.pe_grad_amp=3.8e-3; % T/m

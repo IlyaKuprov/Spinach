@@ -442,6 +442,10 @@ Check the residual dephasing at the echo before interpreting the tensor.
 `(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,
 `spendosycosy`, `ufmq`, `dosy_oneshot`, `idosyzs`, `st_ideal`.
 
+For `ufdosycosy_2spin`, choose the carrier so both doublets fit within
+both bandwidths: `parameters.sweep` in dimension 2 and
+`1/(2*parameters.npoints1*parameters.deltat)` in dimension 3.
+
 **Other** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`),
 `experiments/singlets/` (`m2s`, `s2m`, both
 `(spin_system,L,Hx,Hy,rho,J,delta_v)`), `experiments/spin_chem/` (`rydmr`,

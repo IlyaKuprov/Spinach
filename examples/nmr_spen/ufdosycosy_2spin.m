@@ -56,15 +56,12 @@ parameters.td=0.100;      % s
 
 % Acquisition parameters
 parameters.deltat=1.5e-6; % s
-parameters.sweep=1302;
+parameters.sweep=2300;    % Hz, COSY evolution
 parameters.npoints1=128;
 parameters.npoints2=64;
 parameters.nloops=256;
 parameters.Ga=0.52;       % T/m 
-parameters.offset=600;    % Hz
-
-% Third dimension parameters 
-parameters.sweep=1302;    % Hz
+parameters.offset=180;    % Hz
 
 % Encoding parameters
 parameters.pulsenpoints=1000; 

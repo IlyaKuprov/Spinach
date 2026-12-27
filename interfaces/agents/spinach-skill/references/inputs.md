@@ -575,11 +575,6 @@ the spherical-tensor generator and supporting `zeeman-liouv` without
 requesting unsupported diagonal retention.
 `[sys,inter]=x2spinach(filename,shielding_refs)` reads SpinXML files.
 
-For Bruker data with a `nuslist`, supply one row per sampled increment. Each
-indirect `FnMODE` of 4, 5, or 6 doubles the FIDs required per row. Without a
-schedule, `b2spinach` prefers the stride matching the declared FID count;
-if both padded and unpadded layouts imply surplus records, it reports ambiguity.
-
 Three importers handle data rather than parameters, and none of them produces
 `sys` or `inter`. `vdata=v2spinach(inpath)` reads experimental FIDs in Varian
 format from a data directory, returning `vdata.fid`, the acquisition header
@@ -596,6 +591,11 @@ vertical bars after `mesh_plot` has drawn it, colouring each cell by one
 longitudinal) observables; a zero peak amplitude gives zero saturation and a
 constant longitudinal observable gives full value, so such inputs render
 instead of producing NaN face colours.
+
+For Bruker data with a `nuslist`, supply one row per sampled increment. Each
+indirect `FnMODE` of 4, 5, or 6 doubles the FIDs required per row. Without a
+schedule, `b2spinach` prefers the stride matching the declared FID count;
+if both padded and unpadded layouts imply surplus records, it reports ambiguity.
 
 Complete ready-made systems live in `etc/molecules/` (`strychnine(spins)`,
 `cyprinol()`, `lactate(spins)`, `allyl_pyruvate(spins)`,

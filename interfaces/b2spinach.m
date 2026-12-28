@@ -8,11 +8,11 @@
 % Parameters:
 %
 %     inpath  -  character string with the path to the numbered
-%                Bruker experiment directory containing the ac-
-%                qus file and the fid or ser file
-%
-% Direct acquisition must use interleaved quadrature data.
-% Single-channel QF acquisition (AQ_mod=0) is not supported.
+%                Bruker experiment directory containing the
+%                acqus file and the fid or ser file. Direct
+%                acquisition requires interleaved quadrature
+%                data; single-channel QF (AQ_mod=0) is not
+%                supported.
 %
 % Outputs:
 %

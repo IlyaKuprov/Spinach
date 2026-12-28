@@ -370,6 +370,11 @@ commutation superoperator alongside the other operator-like fields.
 `coloc`, `inept`, `dept`, `deptq`, `inadequate`, `inadequate_2d`, `mqs`,
 `mqs_refocus`, `crazed`, `pansy_cosy`, `pansy_triple`.
 
+For homonuclear `inadequate_2d`, check that the coupled pairs’ frequency
+sums lie within half the F1 sweep of twice the carrier frequency. Plot F1
+with this doubled offset and F2 with the original offset, as in
+`inad_three_spin_2d`. Changing the plot reference cannot undo aliasing.
+
 `hsqc` takes `sweep` and `npoints` as `[F1 F2]` vectors, `spins` as `{F1 F2}`
 nuclei, `parameters.J` (working scalar coupling, Hz), `decouple_f2` (nuclei
 decoupled in F2) and `decouple_f1` (nuclei receiving midpoint 180-degree

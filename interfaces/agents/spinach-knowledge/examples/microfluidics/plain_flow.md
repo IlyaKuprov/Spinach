@@ -4,13 +4,15 @@ Source: [examples/microfluidics/plain_flow.m](https://github.com/IlyaKuprov/Spin
 
 ## System and transport model
 
-This example transports longitudinal proton magnetisation on a COMSOL-imported microfluidic chip mesh with its velocity field. The source describes the case as having no dynamics in the spin subspace. It adds diffusion and a distal-pipe drainage sink, but no chemical reaction network. The crop ranges are `[286.8 287.5]` and `[576.0 579.0]`; the import also applies the explicit inactive-cell list in the source. The coordinate units are not stated.
+The chip geometry, crop and viewing limits are in metres. The supplied flow field is in m/s. The SI dataset preserves the original numerical model, not the inconsistent unit labels of the old export.
+
+This example transports longitudinal proton magnetisation on a COMSOL-imported microfluidic chip mesh with its velocity field. The source describes the case as having no dynamics in the spin subspace. It adds diffusion and a distal-pipe drainage sink, but no chemical reaction network. The crop ranges are `[0.2868 0.2875]` and `[0.5760 0.5790]`; the import also applies the explicit inactive-cell list in the source. The coordinate units are not stated.
 
 The model uses a common Hamiltonian and relaxation operator across the `2659` cells, via spatial profiles of ones. It represents the signal as Lz, not as a spatially resolved set of chemical species.
 
 ## Initial condition and parameters
 
-The initial Lz profile is `2` in cells `140:160`, zero elsewhere; detection uses Lz in all cells. The time step is `50` seconds and `npoints=200`. Diffusion is `1e-7 m^2/s`. The drainage profile is zero except for `-0.01` at cells `2600:end`, applied with `K_op={speye([4 4])}` and the per-cell `K_ph` profile. The source gives no unit for this drainage value.
+The initial Lz profile is `2` in cells `140:160`, zero elsewhere; detection uses Lz in all cells. The time step is `50` seconds and `npoints=200`. Diffusion is `1e-13 m^2/s`. The drainage profile is zero except for `-0.01` at cells `2600:end`, applied with `K_op={speye([4 4])}` and the per-cell `K_ph` profile. The source gives no unit for this drainage value.
 
 ## Calculation and observable
 

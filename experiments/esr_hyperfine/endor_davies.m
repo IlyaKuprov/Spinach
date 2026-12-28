@@ -22,41 +22,46 @@
 %
 % The following parameters refer to the nuclei pulse:
 %
-%     parameters.n_frq       - vector of frequencies for the nuclei
-%                              pulse, in Hz
+%     parameters.n_frq  - vector of frequencies for the nuclei
+%                         pulse, in Hz. The answer is returned
+%                         as a vector of the same dimension.
 %
-%     parameters.n_phi       - phase of the nuclei pulse, rad
+%     parameters.n_phi  - phase of the nuclei pulse, rad
 %
-%     parameters.n_pwr       - power of the nuclei pulse, rad/s
+%     parameters.n_pwr  - power of the nuclei pulse, rad/s
 %
-%     parameters.n_dur       - duration of the nuclei pulse, s
+%     parameters.n_dur  - duration of the nuclei pulse, s
 %
-%     parameters.n_rnk       - Fokker-Planck cut-off rank for
-%                              the nuclei pulse
+%     parameters.n_rnk  - Fokker-Planck cut-off rank for
+%                         the nuclei pulse
 %
-%     parameters.method      - method to use during the call
-%                              to shaped_pulse_af()
+%     parameters.method - method to use during the call
+%                         to shaped_pulse_af()
 %
-%     parameters.spins       - irradiated spins, electron first,
-%                              nucleus second
+%     parameters.spins  - irradiated spins, electron first,
+%                         nucleus second
 %
-%     parameters.offset      - transmitter offsets for the electron
-%                              and the nucleus pulses, Hz
+%     parameters.offset - transmitter offsets for the electron
+%                         and the nucleus pulses, Hz
 %
-%     parameters.rho0        - initial state
+%     parameters.rho0   - initial state
 %
-%     parameters.coil        - detection state
+%     parameters.coil   - detection state
 %
-%     parameters.tau         - optional spin echo delay, seconds
+%     parameters.tau    - optional spin echo delay, seconds
+%
+% Output selection:
 %
 %     parameters.raw_signals - optional logical scalar, set true
 %                              to return unnormalised signals
 %
-%     H                      - Hamiltonian matrix, received from context function
+% Operators supplied by the context:
 %
-%     R                      - relaxation superoperator, received from context function
+%     H    - Hamiltonian matrix, received from context function
 %
-%     K                      - kinetics superoperator, received from context function
+%     R    - relaxation superoperator, received from context function
+%
+%     K    - kinetics superoperator, received from context function
 %
 % Outputs:
 %

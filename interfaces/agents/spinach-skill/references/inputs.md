@@ -63,7 +63,9 @@ conversion; cached operators and Hamiltonians remain representation-specific.
 `sys.tols` subfields are listed and defaulted in `tolerances.m`. The two that
 change physics rather than performance are `inter_cutoff`, which screens coupling
 components and assembled tensors by 2-norm (in Hz), and `prox_cutoff`, which bounds the
-distance over which spins count as proximate.
+distance over which spins count as proximate. Point dipoles require a separation
+strictly below this cutoff in Å. For a small model requiring every pair, set
+`sys.tols.prox_cutoff=inf` as in `crazed_test`.
 
 Use `[sys,inter]=s2spinach(filename)` to import a single SIMPSON `spinsys` block.
 Add `sys.magnet` before `create`; nonzero chemical shifts must be in ppm

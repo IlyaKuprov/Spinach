@@ -10,7 +10,7 @@ A four-spin CRAZED simulation illustrating long-range intermolecular coherences 
 
 ## Spin system and preparation
 
-The model contains four `1H` sites at a 6.0 T field, with chemical shifts 2.0, 2.0, 8.0, and 8.0 ppm. Four position vectors are entered as [0,0,0], [1/2,1/2,-1/sqrt(2)] times 1e2, [1,0,0] times 1e2, and [1/2,-1/2,-1/sqrt(2)] times 1e2. The example sets the spin-system temperature to 100 K; it does not state coordinate units alongside these vectors. It uses the complete Liouville-space basis (no basis approximation).
+The model contains four `1H` sites at a 6.0 T field, with chemical shifts 2.0, 2.0, 8.0, and 8.0 ppm. Four position vectors are entered as [0,0,0], [1/2,1/2,-1/sqrt(2)] times 1e2, [1,0,0] times 1e2, and [1/2,-1/2,-1/sqrt(2)] times 1e2. The four protons form a regular tetrahedron with 100 Å edges at 100 K. An infinite proximity cutoff retains all six dipolar pairs because the default strict distance test excludes pairs exactly 100 Å apart. It uses the complete Liouville-space basis (no basis approximation).
 
 The initial state is constructed with `equilibrium` from the Hamiltonian and Q operators in the lab frame, using [0,0,0] as the final argument. The sequence parameters set a pi/2 pulse angle, 1300 Hz offset, 5000 Hz sweep width, and orientation [0,0,0].
 
@@ -22,4 +22,4 @@ The double-quantum coherence in F1 accumulates twice the carrier phase of the si
 
 ## Interpretation and scope
 
-The code prepares one specified four-spin model and orientation and calls the CRAZED sequence through the crystal-simulation path. Its displayed magnitude spectrum is a simulation output, not a measured spectrum or a powder-averaged result. The example does not supply a separate experimental comparison, and coordinate units are not identified in the source.
+The code prepares one specified four-spin model and orientation and calls the CRAZED sequence through the crystal-simulation path. Its displayed magnitude spectrum is a simulation output, not a measured spectrum or a powder-averaged result. The example does not supply a separate experimental comparison.

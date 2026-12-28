@@ -9,14 +9,17 @@
 %
 % Parameters:
 %
-%    alpha   - leftmost Z angle, radians, real scalar
+%    alpha              - leftmost Z angle,
+%                         radians, real scalar
 %
-%    beta    - Y rotation, radians, real scalar
+%    beta               - Y rotation,
+%                         radians, real scalar
 %
-%    gamma   - rightmost Z angle in the active ZYZ product,
-%              radians, real scalar
+%    gamma              - rightmost Z angle in the active ZYZ product,
+%                         radians, real scalar
 %
-%    [alpha beta gamma] - real three-element row or column vector
+%    [alpha beta gamma] - real three-element row or column vector,
+%                         radians
 %
 % Outputs:
 %

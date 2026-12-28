@@ -10,26 +10,25 @@
 %
 % Parameters:
 %
-%    alpha   - leftmost Z angle, radians, real scalar or
-%              column vector
+%    alpha              - leftmost Z angle,
+%                         radians, real scalar or column vector
 %
-%    beta    - Y rotation, radians, real scalar or
-%              column vector
+%    beta               - Y rotation,
+%                         radians, real scalar or column vector
 %
-%    gamma   - rightmost Z angle in the active ZYZ product,
-%              radians, real scalar or
-%              column vector
+%    gamma              - rightmost Z angle in the active ZYZ product,
+%                         radians, real scalar or column vector
 %
-%    [alpha beta gamma] - real N-by-3 array, one rotation per
-%                         row, or a three-element column vector
+%    [alpha beta gamma] - real N-by-3 array in radians, one rotation
+%                         per row, or a three-element column vector
 %
 % Separate angle columns must have equal lengths.
 %
 % Outputs:
 %
 %    q - structure with four fields q.u, q.i, q.j, q.k giving
-%        the four components of the quaternion; for column
-%        vector inputs each field is a column vector
+%        the four components of the quaternion; each field is an
+%        N-by-1 column for N rotations
 %
 % Note: the quaternion returned represents the same rotation
 %       as euler2dcm(alpha,beta,gamma); it is converted into

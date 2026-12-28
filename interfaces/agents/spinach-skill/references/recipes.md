@@ -701,7 +701,10 @@ For single-pole filtering with `@(w)spf(w,p)`, supply one stable pole per X,Y pa
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,
 normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise
-with `fmaxnewton`.
+with `fmaxnewton`. In that example and `features_diss_drift`, spin 2 is
+Hα, not an amide proton. Derive its carrier with `ppm2hz` from the same
+shift used to build the Hamiltonian so that the offset ensemble stays
+centred on Hα.
 
 When transforming a coupled RF Hessian with `polar2cartesian`, pass amplitude-row,
 phase-column derivatives as `Drp` and the reverse as `Dpr`. Place `Dxy` in X rows

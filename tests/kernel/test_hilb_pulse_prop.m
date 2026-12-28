@@ -51,7 +51,8 @@ for cutoff=[100 0]
         for k=1:points
 
             % Check that the generator diagnostic is independent of the cutoff
-            amp=zeros(1,points); amp(k)=1;
+            amp=zeros(1,points);
+            amp(k)=1;
             rejected=false;
             try
                 shaped_pulse_xy(spin_system,drift,{1i*ops.z},{amp},1,rho,methods{n});

@@ -49,9 +49,6 @@
 %                    'evol-pwc' - piecewise-constant
 %                    'evol-pwl' - 2nd order Lie quadrature
 %
-% In zeeman-hilb, the combined drift and controls must be Hermitian
-% on each constant slice or at both ends of each linear slice.
-%
 % Outputs:
 %
 %         rho - state vector for the final state, or a stack thereof
@@ -60,6 +57,9 @@
 %               the first point is the initial condition
 %
 %           P - effective pulse propagator (expensive, best avoided)
+%
+% In zeeman-hilb, the combined drift and controls must be Hermitian
+% on each constant slice or at both ends of each linear slice.
 %
 % ilya.kuprov@weizmann.ac.il
 % a.acharya@soton.ac.uk

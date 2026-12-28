@@ -57,7 +57,7 @@ intact=isfile('sample_pos.txt')&&isfile('sample_neg.txt')&&...
        isequal(readlines('sample_pos.txt','EmptyLineRule','skip'),"echo")&&...
        isequal(readlines('sample_neg.txt','EmptyLineRule','skip'),"anti-echo");
 result=test_true(result,'ownership',intact,'original text files must survive');
-result=test_true(result,'cleanup',numel(dir('*.txt'))==2,'no temporary input may remain');
+result=test_true(result,'cleanup',numel(dir(fullfile('**','*.txt')))==2,'no temporary input may remain');
 
 % Leave the working directory before removing it
 clear restore_dir

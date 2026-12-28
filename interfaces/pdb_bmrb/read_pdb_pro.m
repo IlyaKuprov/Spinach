@@ -41,6 +41,9 @@ grumble(pdb_file_name,mod_id);
 
 % Open the PDB file
 file_id=fopen(pdb_file_name,'r');
+if file_id==-1
+    error('cannot open PDB file: %s.',pdb_file_name);
+end
 cleanup=onCleanup(@()fclose(file_id));
 
 % Scroll to the selected structure

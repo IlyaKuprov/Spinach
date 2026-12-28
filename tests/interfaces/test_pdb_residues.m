@@ -16,8 +16,17 @@ function result=test_pdb_residues()
 result=new_test_result('interfaces/pdb_residues','PDB residue numbers',...
                        'adjacent chain and residue fields are read independently.');
 
-% Use consecutive records from deposited 1IRK and one space-delimited record
+% Fail before installing a cleanup guard for an invalid file identifier
 file_name=[tempname '.pdb'];
+rejected=false;
+try
+    read_pdb_pro(file_name,1);
+catch err
+    rejected=contains(err.message,'cannot open PDB file');
+end
+result=test_true(result,'missing file',rejected,'report a failed PDB file open');
+
+% Use consecutive records from deposited 1IRK and one space-delimited record
 cleanup=onCleanup(@()delete(file_name));
 lines=["ATOM    147  CD2 LEU A 999      -8.329  74.278  16.744  1.00 17.16";...
        "ATOM    148  N   ARG A1000      -4.096  75.622  19.832  1.00 19.83";...

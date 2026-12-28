@@ -8,29 +8,9 @@ Full order, disconnected cumulants, ordering, and commuting limit.
 
 ## Behaviour
 
-Checks the following named assertions in the source:
+The C7 numerical check compares the full-order result with direct propagation of the two-spin bath.
 
-- `C7 numerical check`.
-
-The test uses `new_test_result`, `test_true` and/or `test_close`; numerical tolerances and independent reference calculations are defined in the linked source.
-
-## Inputs and outputs
-
-```matlab
-result=test_cce_noise()
-```
-
-**Inputs**
-
-- None; run with Spinach and its test libraries on the MATLAB path.
-
-**Outputs**
-
-- `result` — standard test-harness result with checks, pass/fail status, and diagnostics. Printed numerical metrics are not additional result fields.
-
-## References
-
-- [Source file on GitHub](https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_cce_noise.m)
+Run with Spinach and its test libraries on the MATLAB path. The result records checks, pass/fail status, and diagnostics; printed numerical metrics are not additional fields.
 
 Checks sparse unconnected noise for independent polarised sites, time-dependent ordered/symmetrised moments, and connected covariance of an explicitly constructed finite sampled mixture under both averaging estimators.
 

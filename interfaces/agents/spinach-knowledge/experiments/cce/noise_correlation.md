@@ -1,7 +1,5 @@
 # noise_correlation
 
-Syntax: `[A,aux]=noise_correlation(spin_system,parameters,H,R,K)`
-
 The retained subsystem supplies physical bath IDs. `parameters.noise` explicitly declares Hermitian support/operator terms, `ordering` (`ordered` or `symmetrized`), logical `connected`, and `manifold` (`bath_only`, `alpha`, or `beta`). Times are elapsed seconds. `aux.mean_time` and `aux.mean_zero` have operator units; `A`, `aux.moment`, and `aux.abs_error_bound` have squared operator units. The raw moments, validity flag, and error estimates are retained even for connected conditional output. The context centres with weighted ensemble means before additive inclusion-exclusion, including the empty reference. Bath-only GKSL jumps are supported; observed-spin jumps are rejected. Fourier transformation remains separate, with the positive-sign convention in cce_spectrum.
 
 Sparse graph selection closes the support union for unconnected correlations and sampled connected correlations, retaining disconnected operator cross terms. Fixed alpha/beta noise manifolds must be invariant under the retained Hamiltonian.

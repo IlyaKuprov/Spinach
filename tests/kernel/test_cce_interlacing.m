@@ -61,6 +61,18 @@ end
 result=test_true(result,'Missing interlaced state budget',refused,...
                  'A missing max_states must be diagnosed before counting assignments.');
 
+% Reject conditioning sites outside the bath rather than ignoring them
+q=p;
+q.cce.interlaced.condition_sites={[2 99]};
+refused=false;
+try
+    clexpn(spin_system,@free_evolution,q,'labframe');
+catch exception
+    refused=strcmp(exception.identifier,'cce_cylinders:sites');
+end
+result=test_true(result,'Unknown conditioning site',refused,...
+                 'Only physical bath spins may vary in a conditioning cylinder.');
+
 % Collect the resolved model and ensemble for direct evaluations
 [~,details]=clexpn(spin_system,@free_evolution,p,'labframe');
 p=details.parameters;

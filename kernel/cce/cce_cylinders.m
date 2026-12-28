@@ -12,8 +12,9 @@
 %
 %   bath                 - row of bath spin indices
 %
-%   spec.condition_sites - optional cell of explicit site sets, otherwise
-%                          use the target's superclusters
+%   spec.condition_sites - optional non-empty cell of vectors of unique
+%                          bath spin indices, empty sets allowed. If
+%                          omitted, use the target's superclusters
 %
 % Outputs:
 %
@@ -39,20 +40,10 @@ if isfield(spec,'condition_sites')
 else
 
     % Collect the site sets of superclusters
-    cylinders={};
-    for k=1:numel(clusters)
-
-        % Include parents containing every target site
-        parent=clusters(k);
-        if all(ismember(sites,parent.sites))
-            cylinders{end+1}=parent.sites; %#ok<AGROW>
-        end
-
-    end
-
-    % Fall back to the target itself
-    if isempty(cylinders)
-        cylinders={sites};
+    included=arrayfun(@(parent)all(ismember(sites,parent.sites)),clusters);
+    cylinders={sites};
+    if any(included)
+        cylinders={clusters(included).sites};
     end
 
 end
@@ -85,9 +76,17 @@ if ~isnumeric(mults)||~isnumeric(sites)||~isnumeric(bath)||...
    ~isstruct(spec)||~isscalar(spec)
     error('cce_cylinders:input','Spin multiplicities, site indices, cluster family and interlaced settings required.');
 end
-if isfield(spec,'condition_sites')&&(~iscell(spec.condition_sites)||isempty(spec.condition_sites)||...
-   ~all(cellfun(@isnumeric,spec.condition_sites),'all'))
-    error('cce_cylinders:sites','Supply a non-empty cell of conditioning site sets.');
+if isfield(spec,'condition_sites')
+    if ~iscell(spec.condition_sites)||isempty(spec.condition_sites)
+        error('cce_cylinders:sites','Supply a non-empty cell of conditioning site sets.');
+    end
+    for k=1:numel(spec.condition_sites)
+        ids=spec.condition_sites{k};
+        if ~isnumeric(ids)||~isreal(ids)||(~isempty(ids)&&~isvector(ids))||...
+           ~all(ismember(ids,bath),'all')||numel(unique(ids))~=numel(ids)
+            error('cce_cylinders:sites','Each conditioning set must contain distinct bath spin indices.');
+        end
+    end
 end
 end
 

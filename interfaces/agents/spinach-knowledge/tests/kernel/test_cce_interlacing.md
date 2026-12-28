@@ -10,6 +10,7 @@ Check unique configurations, conditional weights, and shared denominator K.
 
 Checks the following named assertions in the source:
 
+- Admission rejects a missing state budget and unknown conditioning sites. The polarised bath checks that zero-weight rows still consume storage across tasks.
 - `Overlapping cylinders yield six unique configurations, not eight occurrences`.
 - `Projected probabilities are physical product weights`.
 - `Projected raw average agrees with independent full-state enumeration`.

@@ -30,17 +30,13 @@ inter.zeeman.scalar={119.79, 4.26, 57.32, 27.71, 177.25, 115.55};
 
 % One- and two-bond scalar couplings, Hz
 inter.coupling.scalar=cell(6);
-inter.coupling.scalar{1,2}=0.71;
 inter.coupling.scalar{1,3}=-11;
-inter.coupling.scalar{1,4}=-0.35;
-inter.coupling.scalar{1,5}=-0.06;
 inter.coupling.scalar{2,3}=140;
 inter.coupling.scalar{2,4}=-4.6;
 inter.coupling.scalar{2,5}=-4.5;
 inter.coupling.scalar{3,4}=35;
 inter.coupling.scalar{3,5}=55;
 inter.coupling.scalar{3,6}=-8.2;
-inter.coupling.scalar{4,5}=-0.41;
 inter.coupling.scalar{5,6}=-15;
 
 % Basis set

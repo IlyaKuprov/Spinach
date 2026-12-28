@@ -41,13 +41,18 @@ for n=1:2
 
     % Write each layout and check both columns
     for k=[128 256]
+
+        % Store the records with the selected stride
         file_id=fopen(fullfile(folder,'ser'),'w','ieee-le');
         fwrite(file_id,words(1:k,:),'int32');
         fclose(file_id);
+
+        % Check the decoded samples and the number of records
         data=b2spinach(folder);
         result=test_true(result,sprintf('grid %d stride %d',2*n,k),...
                          isequal(data.fid,expected)&&(data.fids_in_file==2),...
                          'both fids must be returned in acquisition order');
+
     end
 
 end

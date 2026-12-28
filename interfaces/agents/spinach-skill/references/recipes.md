@@ -856,6 +856,11 @@ and log10 rotational correlation times in seconds (17 and 18). It sets
 `'UseParallel'`, guards the live plot with `if ~isworkernode`, and limits
 `fminsearch` to ten iterations for demonstration.
 
+Keep the fit window distinct from the FFT grid. In `vfit_4sim_ik`, each
+⁵¹V spectrum contributes 3801 measured points. Use the corresponding bins
+for both the simulated magnitude maximum and the real-spectrum residual.
+Plot all 4096 simulated bins without treating the extra bins as measured zeros.
+
 Two fits need no optimiser. `fitting/nmr_rdc/saupe_example.m` reads coordinates
 with `read_pdb_pro`, matches them to measured couplings, and gets the Saupe
 order matrix from `S=rdc_fit(isotopes,xyz,rdc_hz)` by pseudoinverse least

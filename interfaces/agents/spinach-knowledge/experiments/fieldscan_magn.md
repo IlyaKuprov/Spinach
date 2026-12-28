@@ -16,7 +16,7 @@ Required inputs:
 - parameters.npoints: number of field samples; at least two are needed for the source's npoints-1 time-step denominator.
 - parameters.orientation: three Euler angles [alp bet gam] in radians.
 - parameters.sweep_time: total sweep duration in seconds; the source requires it to be positive.
-- spin_system: must use zeeman-hilb formalism. The optional parameters.nstates is a positive integer specifying the low-energy active-space size.
+- spin_system: must use zeeman-hilb formalism and be constructed with `sys.magnet=1` tesla. The scan multiplies the unit-field Zeeman Hamiltonian by the requested field while leaving the couplings unchanged. The optional parameters.nstates is a positive integer specifying the low-energy active-space size.
 
 Return values: fields is the sampled magnetic-field axis in tesla and z_magn is the total z magnetic moment of the modelled spin system in Bohr magnetons at each field. This is not, by itself, a DNP/hyperpolarisation protocol or an imaging acquisition: the source contains no RF irradiation, polarisation-transfer step, spatial encoding, or explicit relaxation/kinetics input during the sweep.
 

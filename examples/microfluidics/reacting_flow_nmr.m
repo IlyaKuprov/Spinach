@@ -120,9 +120,9 @@ coil_ph=double(coil_ph);
 Ly=operator(spin_system,'Ly','1H'); dim=numel(coil_ph);
 Ly=polyadic({{spdiags(coil_ph,0,dim,dim),Ly}});
 
-% Build detection states
+% Integrate magnetisation density over the selected Voronoi cells
 coil=coil_state(spin_system,'L+','1H');
-coil=kron(coil_ph,coil);
+coil=kron(coil_ph.*mesh.vor.weights,coil);
 
 % NMR simulation parameters
 parameters.spins={'1H'};

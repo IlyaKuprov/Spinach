@@ -738,6 +738,8 @@ The propagated unit coordinates supply the instantaneous concentrations; neither
 thermalisation nor pumping divides by a concentration. `magpump` takes an
 unweighted `coil_state` target, and `steady` pins the supplied concentrations.
 
+In `reacting_flow_nmr`, keep the strip excitation mask binary. Multiply the detection mask by `mesh.vor.weights` because voxel states carry concentrations, not amounts; otherwise local refinement increases the signal from the refined region.
+
 ### Reaction propagation
 
 `kinetics` compiles reaction records once. Numeric first-order records give a sparse matrix (zero numeric higher-order records do not change that classification); mass action and time-rate records give `K(t,eta)`. Time-only rate callbacks are evaluated once per assembly and shared across voxels. Use `1i*K` in a Liouvillian, or the existing `step` handle route for nonlinear propagation. `chem_concs` reads per-voxel concentrations from spherical-tensor unit coordinates or Zeeman trace functionals without division or normalisation. Spin-free pools participate dynamically. `react_gen` returns product-row/source-index lists, not the retired per-reactant generator matrices. Matched repeated spin-bearing reactants or products require occurrence-resolved matching and are rejected rather than assigned arbitrary molecular copies.

@@ -1038,6 +1038,11 @@ nonuniform grids, diffusion, or arbitrary flow.
 
 ## Exporting NMR and EPR data
 
+For HiPER pulse CSV files, pass phases in radians, offset in Hz, and slice
+duration in seconds to `spinach2hiper`. Do not pre-scale integer inputs:
+`int32(-250000)` already exports as −0.25 MHz. Slice start times are in
+nanoseconds and phases are wrapped in degrees; amplitudes are unchanged.
+
 For native Spinach outputs, prefer `jcamp_nmr(spin_system,parameters,signal,domains,info)`
 for 1D/2D/3D NMR arrays and named quadrature structures, or
 `jcamp_epr(spin_system,parameters,signal,kind,info)` for electron acquisitions,

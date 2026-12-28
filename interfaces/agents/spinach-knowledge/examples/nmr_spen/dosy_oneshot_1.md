@@ -2,8 +2,6 @@
 
 [MATLAB source](https://github.com/IlyaKuprov/Spinach/blob/main/examples/nmr_spen/dosy_oneshot_1.m)
 
-- Signature: dosy_oneshot_1()
-
 ## Purpose
 
 Simulates a one-shot DOSY imaging sequence for three coupled 1H spins with different longitudinal and transverse relaxation rates. The source estimates minutes on an NVIDIA Tesla A100 and substantially longer on CPU.

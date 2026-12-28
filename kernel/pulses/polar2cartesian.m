@@ -7,14 +7,14 @@
 %
 % Parameters:
 %
-%    r    - vector of waveform amplitudes
+%    r    - row or column vector of waveform amplitudes
 %
-%    p    - vector of waveform phases
+%    p    - waveform phases in radians, same size as r
 %
-%    Dr   - optional vector of derivatives of some scalar function
+%    Dr   - optional derivatives of a scalar function, same size as r,
 %           with respect to the waveform amplitudes.
 %
-%    Dp   - optional vector of derivatives of some scalar function
+%    Dp   - optional derivatives of a scalar function, same size as r,
 %           with respect to the waveform phases.
 %
 %    Drr  - matrix of second derivatives of the function with respect
@@ -28,9 +28,6 @@
 %
 %    Dpp  - matrix of second derivatives of the function with respect
 %           to the waveform phases.
-%
-% Supply matching row or column vectors. Vector outputs retain
-% that orientation; Hessian rows and columns index RF samples.
 %
 % Outputs:
 %
@@ -55,6 +52,9 @@
 %
 %    Dyy  - optional matrix of second derivatives of a scalar function
 %           with respect to the waveform amplitudes along Y
+%
+% Vector outputs retain the orientation of r; Hessian rows and
+% columns index RF samples.
 %
 % ilya.kuprov@weizmann.ac.il
 % david.goodwin@inano.au.dk
@@ -90,8 +90,10 @@ end
 if (nargin>4)&&(nargout>4)
     
     % Form column factors for the sample-by-sample Jacobian outer products
-    c=cos(p(:)); s=sin(p(:));
-    cr=c./r(:); sr=s./r(:);
+    c=cos(p(:));
+    s=sin(p(:));
+    cr=c./r(:);
+    sr=s./r(:);
 
     % Differentiate the x component with respect to x
     Dxx=+diag(((sin(p).^2)./r).*Dr)+diag((sin(2*p)./(r.^2)).*Dp)...

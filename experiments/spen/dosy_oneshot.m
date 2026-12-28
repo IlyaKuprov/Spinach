@@ -7,8 +7,7 @@
 %   parameters.rho0           initial state 
 %  
 %   parameters.coil           detection state; use L+ on the working
-%                             isotope for direct Fourier transformation;
-%                             L- retains the original conjugate pathway
+%                             isotope for the refocused echo
 %
 %   parameters.spins          nuclei on which the sequence runs  
 %
@@ -73,21 +72,11 @@ L=H+F+1i*R+1i*K;
 Lp=operator(spin_system,'L+',parameters.spins{1});
 Ly=kron(speye(prod(parameters.npts)),(Lp-Lp')/2i);
 
-% Mirror the original pathway only for a positive single-quantum receiver
-quiet=spin_system;
-quiet.sys.output='hush';
-positive=coherence(quiet,parameters.coil,{{parameters.spins{1},+1}});
-if isequal(positive,parameters.coil)
-    order=+1;
-else
-    order=-1;
-end
-
 % Apply the first 90 degree pulse
 rho=step(spin_system,Ly,parameters.rho0,pi/2);
 
-% Select the encoding coherence
-rho=coherence(spin_system,rho,{{parameters.spins{1},order}});
+% Select coherence +1
+rho=coherence(spin_system,rho,{{parameters.spins{1},+1}});
 
 % Evolve under a positive gradient
 rho=evolution(spin_system,L+(1+parameters.kappa)*parameters.g_amp*G{1},...
@@ -99,8 +88,8 @@ rho=evolution(spin_system,L,[],rho,parameters.g_stab_del,1,'final');
 % Apply the second 180 degree pulse
 rho=step(spin_system,Ly,rho,pi);
 
-% Select the opposite order after refocusing
-rho=coherence(spin_system,rho,{{parameters.spins{1},-order}});
+% Select coherence -1
+rho=coherence(spin_system,rho,{{parameters.spins{1},-1}});
 
 % Evolve under a negative gradient
 rho=evolution(spin_system,L-(1-parameters.kappa)*parameters.g_amp*G{1},[],...

@@ -55,11 +55,5 @@ phase=2*pi*ppm2hz(1,sys.magnet,'1H')/parameters.sweep;
 result=test_close(result,'positive frequency',fid(2)/fid(1),exp(1i*phase),1e-8,0,...
                   'a positive proton shift advances the phase of the detected signal');
 
-% Preserve the conjugate echo for a directly supplied negative receiver
-parameters.coil=kron(parameters.coil_ph{1},coil_state(spin_system,'L-','1H'));
-legacy=imaging(spin_system,@dosy_oneshot,parameters);
-result=test_close(result,'negative receiver',legacy,conj(fid),1e-9,1e-9,...
-                  'L- must refocus the original negative-order pathway');
-
 end
 

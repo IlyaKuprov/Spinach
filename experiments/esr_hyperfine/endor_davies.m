@@ -9,54 +9,54 @@
 % The following parameters refer to the electron pi pulse. The duration
 % of the electron pi/2 pulse is obtained by halving parameters.e_dur:
 %
-%     parameters.e_frq - frequency of the electron pulse, Hz
+%     parameters.e_frq       - frequency of the electron pulse, Hz
 %
-%     parameters.e_phi - phase of the electron pulse, rad
+%     parameters.e_phi       - phase of the electron pulse, rad
 %
-%     parameters.e_pwr - power of the electron pulse, rad/s
+%     parameters.e_pwr       - power of the electron pulse, rad/s
 %
-%     parameters.e_dur - duration of the electron pulse, s
+%     parameters.e_dur       - duration of the electron pulse, s
 %
-%     parameters.e_rnk - Fokker-Planck cut-off rank for
-%                        the electron pulse
+%     parameters.e_rnk       - Fokker-Planck cut-off rank for
+%                              the electron pulse
 %
 % The following parameters refer to the nuclei pulse:
 %
-%     parameters.n_frq  - vector of frequencies for the nuclei
-%                         pulse, in Hz
+%     parameters.n_frq       - vector of frequencies for the nuclei
+%                              pulse, in Hz
 %
-%     parameters.n_phi  - phase of the nuclei pulse, rad
+%     parameters.n_phi       - phase of the nuclei pulse, rad
 %
-%     parameters.n_pwr  - power of the nuclei pulse, rad/s
+%     parameters.n_pwr       - power of the nuclei pulse, rad/s
 %
-%     parameters.n_dur  - duration of the nuclei pulse, s
+%     parameters.n_dur       - duration of the nuclei pulse, s
 %
-%     parameters.n_rnk  - Fokker-Planck cut-off rank for
-%                         the nuclei pulse
+%     parameters.n_rnk       - Fokker-Planck cut-off rank for
+%                              the nuclei pulse
 %
-%     parameters.method - method to use during the call
-%                         to shaped_pulse_af()
+%     parameters.method      - method to use during the call
+%                              to shaped_pulse_af()
 %
-%     parameters.spins  - irradiated spins, electron first,
-%                         nucleus second
+%     parameters.spins       - irradiated spins, electron first,
+%                              nucleus second
 %
-%     parameters.offset - transmitter offsets for the electron
-%                         and the nucleus pulses, Hz
+%     parameters.offset      - transmitter offsets for the electron
+%                              and the nucleus pulses, Hz
 %
-%     parameters.rho0   - initial state
+%     parameters.rho0        - initial state
 %
-%     parameters.coil   - detection state
+%     parameters.coil        - detection state
 %
-%     parameters.tau    - optional spin echo delay, seconds
+%     parameters.tau         - optional spin echo delay, seconds
 %
 %     parameters.raw_signals - optional logical scalar, set true
 %                              to return unnormalised signals
 %
-%     H    - Hamiltonian matrix, received from context function
+%     H                      - Hamiltonian matrix, received from context function
 %
-%     R    - relaxation superoperator, received from context function
+%     R                      - relaxation superoperator, received from context function
 %
-%     K    - kinetics superoperator, received from context function
+%     K                      - kinetics superoperator, received from context function
 %
 % Outputs:
 %

@@ -442,7 +442,8 @@ Check the residual dephasing at the echo before interpreting the tensor.
 `(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,
 `spendosycosy`, `ufmq`, `dosy_oneshot`, `idosyzs`, `st_ideal`.
 Use `L+` detection for the +1, −1, 0, −1, +1 echo in `dosy_oneshot`.
-Fourier transform the FID directly, without conjugation.
+Fourier transform this FID directly. An L− or mixed receiver retains the
+original −1, +1, 0 encoding for compatibility.
 
 **Other** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`),
 `experiments/singlets/` (`m2s`, `s2m`, both

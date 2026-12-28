@@ -8,6 +8,8 @@
 
 The routine freezes the ensemble case catalogue and shared invariants for worker evaluation. It places common data and worker-specific drift slices in `parallel.pool.Constant` objects, removes the heavy frozen fields from the live control structure, and records their names in `frozen_fields`. A worker pool, when present, must have `SpmdEnabled`. Control fields not frozen this way remain live for ensemble evaluation. Changes to the ensemble, operators, generators, channel isotopes, or carrier frequencies require a fresh `optimcon` call.
 
+The constants are reached only through the handles stored in the returned structure, `control.invariants` and `control.drift_slices`; there is no global or persistent registry. Structures returned by separate `optimcon` calls on the same pool therefore carry independent frozen problems: they may be kept side by side and passed to `ensemble()` in any order, as when the same pulse is evaluated with and without Bloch–Siegert corrections. Each call publishes its whole frozen problem to the workers again.
+
 ## Required system data and propagation grid
 
 The control structure must provide isotopes, channels, control operators, initial and target states (or gate targets), power levels, pulse timing, and drift generators. The isotope names must be present in the system; channels are positive integer indices into that isotope list, with one channel per control operator. Initial and target states are cell arrays with matching numbers of entries and shapes appropriate to the selected formalism: numeric columns for Liouville and wavefunction representations, and square numeric matrices for `zeeman-hilb`. Neither state representation accepts a stack as a single entry.

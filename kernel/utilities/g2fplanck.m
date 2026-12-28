@@ -5,13 +5,15 @@
 %
 % Parameters:
 %
-%   parameters.dims    - a vector with one, two or three 
-%                        elements giving the dimensions
-%                        of the box, metres
+%   spin_system             - Spinach spin system description object
 %
-%   parameters.npts    - a vector with one, two or three
-%                        elements giving number of points
-%                        in each dimension of the box
+%   parameters.dims         - a vector with one, two or three
+%                             elements giving the dimensions
+%                             of the box, metres
+%
+%   parameters.npts         - a vector with one, two or three
+%                             elements giving number of points
+%                             in each dimension of the box
 %
 %   parameters.cell_centres - logical scalar, true for voxel centres,
 %                             false (default) for box endpoints
@@ -20,7 +22,7 @@
 %
 %   G - a cell array with the three gradient operators 
 %       ordered as {Gx,Gy,Gz}, normalised to 1 T/m, empty
-%       matrices for non-exitent dimensions
+%       matrices for non-existent dimensions
 %
 % Note: gradients are assumed to be linear and centred on the
 %       middle of the sample.

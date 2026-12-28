@@ -98,6 +98,9 @@ hand-entered spins. To move to a new molecule, replace the `[sys,inter]` block
 and re-place `parameters.offset` and `parameters.sweep`; everything after
 `create` usually survives. `nmr_metabol/molecule_a.m` imports instead with
 `gissmo2spinach('<file>.xml',1)`.
+Check the imported shifts in Hz against the acquisition window. For example,
+`nmr_metabol/molecule_b.m` centres a 5000 Hz sweep at 2500 Hz to include
+the methyl singlet at 895.66 Hz without folding.
 
 ## Liquid-state NMR, homonuclear 2D
 

@@ -1,7 +1,7 @@
 % Test: kernel/complex_jacobian | Complex finite differences
 % Checks derivatives of complex observables along a real axis. Syntax:
 %
-%                   result=test_complex_jacobian()
+%                   result=test_cplx_jacobian()
 %
 % Outputs:
 %
@@ -10,7 +10,7 @@
 % A seventh power leaves a nonzero sixth-order residual after
 % extrapolation, even though its derivative vanishes at zero.
 
-function result=test_complex_jacobian()
+function result=test_cplx_jacobian()
 
 % Initialise the result
 result=new_test_result('kernel/complex_jacobian','Complex finite differences',...

@@ -29,7 +29,7 @@
 %        cleared; the mode container is removed when no bosonic
 %        particles remain. Spin-free substances are retained.
 %        Compiled controls are discarded. Regenerate the operators,
-%        drifts and states before calling optimcon again.
+%        drifts, and states before calling optimcon again.
 %
 % ilya.kuprov@weizmann.ac.il
 % ledwards@cbs.mpg.de

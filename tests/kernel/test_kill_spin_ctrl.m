@@ -1,7 +1,7 @@
 % Test: kernel/kill_spin_control | Optimal control after spin removal
 % Checks that particle removal discards the old control problem. Syntax:
 %
-%                     result=test_kill_spin_control()
+%                     result=test_kill_spin_ctrl()
 %
 % Outputs:
 %
@@ -12,7 +12,7 @@
 %
 % ilya.kuprov@weizmann.ac.il
 
-function result=test_kill_spin_control()
+function result=test_kill_spin_ctrl()
 
 % Announce the test
 fprintf('TESTING: Optimal control after spin removal\n');

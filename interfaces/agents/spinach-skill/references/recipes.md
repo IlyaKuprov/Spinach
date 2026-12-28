@@ -941,11 +941,14 @@ a product-basis mask would decouple the singlet. The case studies reproduce the
 figures of arXiv:2609.16352 with that paper's axis limits, colours, and state
 counts: the Mn trimer scripts run in the paper's 16-state and 26-state
 effective bases from `mn3_trimer_basis.m` (common eigenstates of the isotropic
-exchange and the total S_z, lowest per S_z or all within 25 cm^-1), which
+exchange, total S², and total S_z, lowest per S_z or all within 25 cm^-1), which
 `mn3_trimer_magn.m` feeds to `pulsed_field` directly with the projected
 Hamiltonian, `parameters.hzeeman`, and observable after
 `assume(spin_system,'labframe')`, a legitimate way to run a field-sweep
-sequence in a reduced basis without a context. Zero-field splitting via D and
+sequence in a reduced basis without a context. Keep the helper's highest-weight
+phase convention when assigning unit couplings between adjacent projections:
+rephasing the basis requires transforming the phonon operator too.
+Zero-field splitting via D and
 E (`quartet_levels.m`):
 
 ```matlab

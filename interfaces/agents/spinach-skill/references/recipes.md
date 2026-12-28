@@ -102,6 +102,11 @@ Check the imported shifts in Hz against the acquisition window. For example,
 `nmr_metabol/molecule_b.m` centres a 5000 Hz sweep at 2500 Hz to include
 the methyl singlet at 895.66 Hz without folding.
 
+For direct propagation as in `relaxation_theory/inv_rec_2.m`, apply
+`frqoffset(spin_system,H,parameters)` to the NMR Hamiltonian before adding
+relaxation. Passing the offset to `plot_1d` alone labels the axis but cannot
+prevent folding. The `liquid` context already applies the offset.
+
 ## Liquid-state NMR, homonuclear 2D
 
 `nmr_liquids/noesy_strychnine.m`, `cosy90_strychnine.m`, `tocsy_sucrose.m`,

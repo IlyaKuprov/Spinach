@@ -58,7 +58,7 @@ parameters.rlx_op={relaxation(spin_system)};
 parameters.rho0_ph={ones(parameters.npts,1)};
 parameters.rho0_st={state(spin_system,'Lz','1H')};
 parameters.coil_ph={ones(parameters.npts,1)};
-parameters.coil_st={coil_state(spin_system,'L-','1H')};
+parameters.coil_st={coil_state(spin_system,'L+','1H')};
 
 % Diffusion
 parameters.diff=18.55e-10;       % m^2/s
@@ -78,8 +78,8 @@ fid=imaging(spin_system,@dosy_oneshot,parameters);
 % Apodisation
 fid=apodisation(spin_system,fid,{{'exp',5}});
 
-% Conjugate the L- signal for the conventional chemical shift axis
-spectrum=fftshift(fft(conj(fid),parameters.zerofill));
+% Fourier transform
+spectrum=fftshift(fft(fid,parameters.zerofill));
 
 % Plotting
 kfigure(); plot_1d(spin_system,-real(spectrum),parameters);

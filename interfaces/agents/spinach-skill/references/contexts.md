@@ -441,8 +441,8 @@ Check the residual dephasing at the echo before interpreting the tensor.
 **Spatially encoded and diffusion** (`experiments/spen/`, also
 `(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,
 `spendosycosy`, `ufmq`, `dosy_oneshot`, `idosyzs`, `st_ideal`.
-For L- detection in `dosy_oneshot_1`, conjugate the FID before the forward
-FFT so that chemical shifts are not reflected about the transmitter.
+Use `L+` detection for the +1, −1, 0, −1, +1 echo in `dosy_oneshot`.
+Fourier transform the FID directly, without conjugation.
 
 **Other** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`),
 `experiments/singlets/` (`m2s`, `s2m`, both

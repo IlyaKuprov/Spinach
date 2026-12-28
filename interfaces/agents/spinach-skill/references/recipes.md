@@ -378,7 +378,9 @@ Two-dimensional correlation is `hyscore_nitroxide_powder.m` and echoes are
 (`endor_mims_nox_powder.m`) uses ideal hard pulses. The Davies powder average
 (`endor_davies_nox_powder.m`) models orientation selection with explicit soft
 pulses and is expensive; start from `endor_davies_nox_crystal.m` and get line positions right
-before paying for a grid. For Davies ENDOR, set `parameters.e_pwr=pi/parameters.e_dur`
+before paying for a grid. For Davies powder spectra set `parameters.raw_signals=true`
+and divide the first row returned by `powder` by the second elementwise, so that
+orientation-dependent reference signals retain their weight. For Davies ENDOR, set `parameters.e_pwr=pi/parameters.e_dur`
 for resonant inversion; the sequence halves the duration for the π/2 readout.
 
 Echo-detected EPR under magic angle spinning is `esr_sol_pulsed/mas_diamond_p1.m`

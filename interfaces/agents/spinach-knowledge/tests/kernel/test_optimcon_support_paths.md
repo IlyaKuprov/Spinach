@@ -8,7 +8,6 @@ Regression test for small optimal-control support paths in Spinach. It exercises
 
 ## Behaviour
 
-- Announces the target with `TESTING: Optimal-control support helper paths` and initialises a result via `new_test_result('optimcon/support_paths', ...)`, describing coverage of `penalty()`, `trapdiff()`, `objeval()`, and line-search helpers.
 - Builds a minimal quiet spin system (`sys.output='hush'`, `bas.formalism='zeeman-hilb'`, `tols.small_matrix=64`, `tols.prop_chop=1e-14`) for low-level helper calls.
 - **Penalty `none` path:** calls `penalty(waveform,'none',-1,1)` on a 2-by-6 waveform and checks that the value, gradient, and Hessian are all zero.
 - **Penalty `NS` path:** checks the norm-square penalty against closed forms — value `sum(waveform(:).^2)/size(waveform,2)`, gradient `2*waveform/size(waveform,2)`, Hessian `2*eye(numel(waveform))/size(waveform,2)` — with tolerances `1e-14`.
@@ -21,21 +20,3 @@ Regression test for small optimal-control support paths in Spinach. It exercises
 - **`cubic_interp`:** checks that the Hermite cubic with opposite endpoint slopes returns maximiser `0.5` and value `0.25` at tolerance `1e-14`.
 - **`bracketing`:** on a concave quadratic objective with trial step `0.1`, checks immediate acceptance (`next_act` equal to `'none'`), unchanged step length, objective increase, and gradient shape preservation.
 - **`sectioning`:** on the same quadratic, checks that the step length `0.5`, objective `0`, zero gradient, and exit flag `0` are recovered at tolerance `1e-12`.
-
-## Inputs and outputs
-
-**Syntax**
-
-```matlab
-result = test_optimcon_support_paths()
-```
-
-**Outputs**
-
-- `result` — regression test result with explanatory messages.
-
-## References
-
-- `penalty`, `trapdiff`, `objeval`, `alpha_conds`, `cubic_interp`, `bracketing`, `sectioning` — Spinach optimal-control helper functions exercised by this test.
-- `new_test_result`, `test_close`, `test_true` — Spinach kernel test utilities.
-- `pauli` — Spinach operator constructor used to build test Hamiltonians.

@@ -2,8 +2,6 @@
 
 Source: [examples/optimal_control/distortions/scope_readout/pulse_heterodyne.m](https://github.com/IlyaKuprov/Spinach/blob/main/examples/optimal_control/distortions/scope_readout/pulse_heterodyne.m)
 
-- Signature: `pulse_heterodyne()`
-
 ## Purpose and inputs
 
 This script processes an imported oscilloscope trace of a proton optimal-control pulse and compares it visually with the ideal pulse waveform. The source comment describes the recording as made with a 1-GHz oscilloscope through the same probe's 13C coil. It loads `expt_data` from `scope_readout.mat`, and loads `pulse` from `ideal_pulse.mat`; it does not simulate an oscilloscope or generate the measured input. The imported trace is therefore distinct from the ideal control waveform and from the Spinach simulations in the RLC examples.

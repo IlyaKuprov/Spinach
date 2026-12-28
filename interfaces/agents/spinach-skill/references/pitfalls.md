@@ -18,6 +18,10 @@ then scaling and memory, then the recommended validation procedure.
 
 ## Crash catalogue
 
+For SpinJet `acquire_data`, exit code 6 from `Xepr_getdata.py` means
+the experiment ran but Xepr reported no dataset. Do not retry automatically:
+another call would expose the sample again. Leave that decision to the operator.
+
 ### Calling things in the wrong order
 
 ```

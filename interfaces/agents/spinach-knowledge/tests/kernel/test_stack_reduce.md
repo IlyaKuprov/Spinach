@@ -35,3 +35,5 @@ None. The test constructs its own systems and requests one process worker throug
 ## Header notes
 
 Requires the Spinach kernel path and `tests/lib`. The normal test runner supplies the test paths; `run_tests('pattern','kernel/stack_reduce')` selects this regression.
+
+GPU coverage compares both a sparse detection column and a mixed-scale stack with the CPU projectors.

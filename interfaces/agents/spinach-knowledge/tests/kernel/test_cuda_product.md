@@ -18,3 +18,5 @@ produces an explicit skip message; the specific
 and incorrect products remain failures.
 
 Run `run_test('kernel/cuda_product')` after `compile_mex()` to exercise it.
+
+Rounded real and complex GPU operands are multiplied on either side by an identity before inspecting their values. The output allocation must reflect only the surviving entry, for both narrow and wide matrices. A fully rounded-away operand must give an empty product.

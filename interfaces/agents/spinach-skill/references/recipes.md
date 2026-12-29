@@ -906,6 +906,11 @@ before apodisation removes the DC component. Related: `zero_field_benzene.m`,
 
 ## Paramagnetic NMR and partial alignment
 
+Use `solid_harmon(l,m,xyz)` for regular solid harmonics on Cartesian
+displacements. In `points2mult` a source at the metal contributes only to
+the monopole. Do not pass the origin to `xyz2sph` or place an observation
+point at the metal in the inverse-power models `ppcs` and `lpcs`.
+
 For a distributed electron density, pass the coordinates of the first and
 last samples in Å to `kpcs`, not the periodic box lengths. When padding,
 extend each limit by the number of added samples on that side times the

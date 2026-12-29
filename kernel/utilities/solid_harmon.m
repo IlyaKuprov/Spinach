@@ -24,13 +24,8 @@ function R=solid_harmon(l,m,xyz)
 % Check consistency
 grumble(l,m,xyz);
 
-% Use floating-point arithmetic for integer coordinates and indices
-xyz=double(xyz);
-l=double(l);
-m=double(m);
-
 % Start with the normalised constant harmonic
-R=ones(size(xyz,1),1)/sqrt(4*pi);
+R=ones(size(xyz,1),1,'like',xyz)/sqrt(4*pi);
 
 % Build the sectoral harmonic including the Condon-Shortley phase
 if m~=0

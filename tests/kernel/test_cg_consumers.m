@@ -123,7 +123,8 @@ end
 % Integrate a central grid sample with a non-unit voxel volume
 [x,y,z]=ndgrid(-2:2:2);
 grid=[x(:) y(:) z(:)];
-density=double(all(grid==0,2));
+density=zeros(size(grid,1),1,'like',grid);
+density(all(grid==0,2))=1;
 integral=points2mult(grid,[0 0 0],density,[2 0 1],'grid');
 result=test_close(result,'central voxel',[integral{:}],[zeros(1,5) 8/sqrt(4*pi) zeros(1,3)],...
                   1e-14,1e-14,'grid quadrature preserves the monopole and requested rank order');

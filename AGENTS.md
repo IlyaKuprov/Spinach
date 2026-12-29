@@ -44,6 +44,8 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 
 * **Keep scientific examples on the public path.** The importer reads the supplied physical data; an intentional transformation such as isotope substitution belongs to the routine that owns it. Examples specify the system, vary the experiment, and show the result. Leave reusable physics in the library. Keep test fixtures, batch exports, and regression machinery out of the demonstration unless they are its subject.
 
+* **Preserve input types.** Do not explicitly convert data to another numeric type. Operate transparently on the types supplied by the caller. Allocate working arrays and outputs with `'like'` where needed to preserve the native type and execution device.
+
 ### Interfaces and Defaults
 
 * **Optional arguments and shapes:** Prefer fixed signatures; avoid optional arguments, `varargin`, and `varargout` wherever a fixed signature is possible. For new inputs, require all arguments: do not add `nargin` defaults, optional arguments, `varargin`, or `varargout`. Do not write array shape adaptation code. Document input and output shapes, units, and meanings in the header and validate them in the grumbler where required. Preserve existing documented call patterns when modifying a legacy function; do not introduce unsolicited API breaks.

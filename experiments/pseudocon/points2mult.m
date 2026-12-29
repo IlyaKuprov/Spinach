@@ -41,23 +41,23 @@ function Ilm=points2mult(xyz,mxyz,rho,L,method)
 grumble(xyz,mxyz,rho,L);
 
 % Translate the expansion centre to the origin
-xyz=double(xyz)-double(mxyz);
+xyz=xyz-mxyz;
 
 % Accumulate regular solid harmonics in the real moment convention
 Ilm=cell(1,numel(L));
 for n=1:numel(L)
 
     % Allocate the signed orders for this degree
-    ell=double(L(n));
-    Ilm{n}=zeros(1,2*ell+1);
-    for m=0:ell
+    ell=L(n);
+    axial=sum(rho.*solid_harmon(ell,0,xyz));
+    Ilm{n}=zeros(1,2*ell+1,'like',axial);
+    Ilm{n}(ell+1)=axial;
+    for m=1:ell
 
         % Store the real and negative imaginary parts
         moment=sum(rho.*solid_harmon(ell,m,xyz));
         Ilm{n}(ell+1+m)=real(moment);
-        if m>0
-            Ilm{n}(ell+1-m)=-imag(moment);
-        end
+        Ilm{n}(ell+1-m)=-imag(moment);
 
     end
 

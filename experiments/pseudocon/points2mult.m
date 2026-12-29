@@ -13,7 +13,7 @@
 %             at which density rho is evaluated, in Angstroms.
 % 
 %    mxyz   - paramagnetic centre coordinates as [x y z], in 
-%             Angstroms.
+%             Angstroms. No row of xyz may coincide with mxyz.
 % 
 %    L      - array of ranks of spherical harmonics of the 
 %             probability density
@@ -43,13 +43,8 @@ grumble(xyz,mxyz,rho,L);
 % Put the metal at the origin
 xyz=xyz-kron(mxyz,ones(size(xyz,1),1));
 
-% At the centre only the constant harmonic survives
-off_centre=any(xyz~=0,2);
-r=zeros(size(xyz,1),1,'like',xyz);
-theta=r;
-phi=r;
-[r(off_centre),theta(off_centre),phi(off_centre)]=...
-    xyz2sph(xyz(off_centre,1),xyz(off_centre,2),xyz(off_centre,3));
+% Convert coordinates to spherical
+[r,theta,phi]=xyz2sph(xyz(:,1),xyz(:,2),xyz(:,3));
 
 % Compute the coefficients
 for n=1:numel(L)
@@ -98,6 +93,9 @@ if size(xyz,1)~=size(rho,1)
 end
 if (~isnumeric(mxyz))||(size(mxyz,2)~=3)||(size(mxyz,1)~=1)||(~isreal(mxyz))
     error('mxyz parameter should be a real row vector with three elements.');
+end
+if any(all(xyz==mxyz,2))
+    error('a point in xyz coincides with the metal position mxyz.');
 end
 if (~isnumeric(L))||(~isreal(L))
     error('L must be a real vector.');

@@ -114,8 +114,9 @@ spin_system=basis(spin_system,bas);
 
 % Sequence parameters
 parameters.spins={'1H'};
-parameters.offset=500;
-parameters.sweep=[1400 1400];
+parameters.decouple={'14N'};  % Avoid double counting
+parameters.offset=500;        % of the 14N relaxation
+parameters.sweep=[1400 1400]; % contribution
 parameters.tmix=2.0;
 parameters.npoints=[256 256];
 parameters.zerofill=[1024 1024];

@@ -222,6 +222,15 @@ IME or DiBari-Levitt method is applied once to the accumulated spin relaxation.
 The recursive contribution excludes mode dissipation; the original-temperature
 bosonic dissipators are appended once, after outer spin thermalisation.
 
+In the fast-source limit, propagating a coherent heteronuclear scalar
+coupling alongside SRSK counts the longitudinal source fluctuations twice.
+Keep the coupling for rate construction, then exclude it from propagation.
+In `maz_noesy_2` and `maz_pulse_acquire`, `parameters.decouple={'14N'}`
+projects out the source after relaxation is built. The proton SRSK rates
+are retained, even when the sequence also projects relaxation and kinetics.
+See the NOESY sequence for the operators projected separately; acquire
+projects the full Liouvillian and the initial state. Use this only when the source spin need not be observed.
+
 ## Which terms of R survive
 
 `inter.rlx_keep` is mandatory whenever relaxation is switched on.

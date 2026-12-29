@@ -47,5 +47,29 @@ for cycles=[1/3 1 11/6]
 
 end
 
+% Integer frequencies still give fractional slice durations
+parameters.rate=intmax('uint8');
+parameters.mw_pwr=3*pi*255/2;
+parameters.mw_time=1/(3*255);
+ratio=masdnp(spin_system,parameters);
+result=test_close(result,'integer rate',ratio,-1/3,1e-8,0,...
+                  'one third of a turn must not round to zero.');
+
+% Whole seconds need not give a whole number of turns
+parameters.rate=12500.25;
+parameters.mw_pwr=3*pi*parameters.rate/2;
+parameters.mw_time=ones(1,'uint8');
+ratio=masdnp(spin_system,parameters);
+result=test_close(result,'integer time',ratio,-sin(3*pi/8)/3,1e-8,0,...
+                  'a quarter turn remains after 12500 full turns.');
+
+% Retain a fractional slice at single precision
+parameters.rate=11000;
+parameters.mw_pwr=3*pi*parameters.rate/2;
+parameters.mw_time=ones(1,'single')/6000;
+ratio=masdnp(spin_system,parameters);
+result=test_close(result,'single time',ratio,-sqrt(2)/6,8*eps('single'),0,...
+                  'the nutation phase is sensitive to timing precision.');
+
 end
 

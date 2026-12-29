@@ -22,6 +22,8 @@ The routine builds the microwave operator from the first selected spin's `L+` an
 
 ## Model limits
 
+Integer-valued rate and time inputs do not restrict the calculation to whole seconds or whole turns. With single-precision timing, the spacing of representable turn counts grows with the irradiation duration. Check that this spacing resolves the required fraction of a turn.
+
 The source recommends increasing rotor rank and spherical-grid size until the answer stops changing, noting that both may need to be very large. Before interpreting the enhancement as a steady-state value, check convergence with increasing `parameters.mw_time` independently of both grids. No convergence is implied by the example values below. The routine requires the named spherical-grid file to be installed under the Spinach root directory.
 
 ## Source-coded numerical example and DOI

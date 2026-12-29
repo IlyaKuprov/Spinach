@@ -102,10 +102,24 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     
     % Rotor stack generation
     H=rotor_stack(spin_system,localpar,'esr');
-    nsteps=numel(H); dt=1/(nsteps*localpar.rate);
+    nsteps=numel(H);
+
+    % Compute the slice frequency without saturating integer counters
+    if isinteger(localpar.rate)
+        slice_rate=count_product(localpar.rate,nsteps);
+        dt=1/slice_rate;
+        rate=slice_rate/nsteps;
+    else
+        rate=localpar.rate;
+        dt=1/(nsteps*rate);
+    end
     
     % Separate complete revolutions from the remaining rotor slices
-    cycles=double(localpar.mw_time)*double(localpar.rate);
+    if isinteger(localpar.mw_time)
+        cycles=count_product(localpar.mw_time,rate);
+    else
+        cycles=localpar.mw_time*rate;
+    end
     periods=floor(cycles);
     slices=(cycles-periods)*nsteps;
     delay=(slices-floor(slices))*dt;
@@ -156,6 +170,19 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     
 end
         
+end
+
+% Sum equal increments by binary doubling without integer rounding
+function total=count_product(count,increment)
+
+% Each bit represents a block of twice as many increments
+total=zeros(1,'like',increment);
+while count>0
+    if bitget(count,1), total=total+increment; end
+    count=bitshift(count,-1);
+    increment=increment+increment;
+end
+
 end
 
 % Consistency enforcement

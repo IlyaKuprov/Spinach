@@ -481,7 +481,8 @@ Use Cartesian RF amplitudes in rad/s and slice durations in seconds; the
 first signal entry is before irradiation.
 
 For fractional rotor periods in `masdnp`, start the average at the phase
-reached after `parameters.mw_time` seconds. Check convergence with
+reached after `parameters.mw_time` seconds. For long irradiations, choose
+a precision that resolves the fractional part of the turn count. Check convergence with
 irradiation time before assuming steady state.
 
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the

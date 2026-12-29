@@ -58,6 +58,16 @@ for n=1:2
     result=test_close(result,sprintf('CPU analytic fixture=%d',n),...
                       P*full(rho)*P',reference,1e-11,1e-11,...
                       'independent spin rotations fix the sign and magnitude');
+
+    % Check the small-matrix bypass with a sparse generator already on device
+    if gpu_ok
+        device_prop=propagator(spin_system,gpuArray(L),angle);
+        result=test_true(result,'GPU propagator location',isa(device_prop,'gpuArray'),...
+                         'the propagator must stay on the device');
+        result=test_close(result,'sparse GPU exponential',gather(device_prop),P,1e-11,1e-11,...
+                          'small real and complex generators must match the CPU exponential');
+    end
+
     for k=1:(2+4*double(gpu_ok))
 
         % Select the execution device and generator storage

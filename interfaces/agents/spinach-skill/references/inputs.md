@@ -405,6 +405,14 @@ inter.coupling.scalar{1,2}=1e6*gauss2mhz(A_gauss,g);
 | `frac2cart(a,b,c,alp,bet,gam,ABC)` | Fractional crystallographic → Cartesian coordinates; cell angles in degrees. |
 | `fwhm2rlx(fwhm)` | Line width in Hz → approximate R2 in Hz. |
 
+For an even-length, uniformly spaced experimental axis in ascending Hz,
+match an `fftshift(fft(fid,N))` spectrum by setting `parameters.offset` to
+sample `N/2+1` and `parameters.sweep` to `N` times the sample spacing.
+Convert ppm to Hz at the simulated field first and keep the chemical
+shifts absolute, as in `vfit_4sim_ik`. Compare only measured bins in
+the least-squares residual. Plot the accepted fit on the same ppm samples
+as the data, with the conventional NMR direction.
+
 Two mistakes recur. Hyperfine couplings from EPR literature are usually quoted
 in gauss or millitesla and must be converted before they enter
 `inter.coupling`; and a coupling supplied as a full `3x3` matrix is still in

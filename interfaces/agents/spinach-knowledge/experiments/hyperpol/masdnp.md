@@ -16,6 +16,8 @@ This routine simulates magic-angle-spinning DNP and returns a powder-orientation
 - `parameters.grid`: name of a spherical averaging grid available in the Spinach grids folder; `parameters.coil`: detection state; `parameters.verbose`: optional diagnostic-output flag (0 or 1, default 0).
 - `spin_system` must use `sphten-liouv` or `zeeman-liouv` formalism. Call `masdnp` directly, not through a context wrapper.
 
+After a whole number of rotor periods, the prepared state is the first readout sample. The first stack interval advances it to the second sample. Use the left endpoints without repeating the period boundary.
+
 ## Calculation and output
 
 The routine builds the microwave operator from the first selected spin's `L+` and `L-` operators, constructs relaxation and a lab-frame thermal-equilibrium state, and iterates over the weighted spherical grid. The rotor propagator is assembled from step propagators over one rotor period; its logarithm supplies an effective generator for `evolution` over `parameters.mw_time`. The function then averages the detection-state projection over one rotor period and accumulates the orientation-weighted ratio `Hz_dnp/Hz_eq`. The output dnp is a scalar enhancement ratio, not an absolute polarisation or a time/frequency spectrum.

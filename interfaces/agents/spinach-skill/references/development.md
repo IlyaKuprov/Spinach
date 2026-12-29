@@ -148,8 +148,8 @@ computation, and validation failures propagate. Verify all private entry
 points and CSR layouts before accepting another build identity. Recompiling
 alone does not establish compatibility. Exercise both stages and `clean_up`
 on real and complex GPU arrays, preserving its round-to-grid, density, and
-disable policies. Include output allocation in memory tests. The CUDA product skips stored
-zeros in both passes; test this before any MATLAB operation that might
+disable policies. Include output allocation in memory tests. The CUDA product compacts stored
+zeros before symbolic traversal; test this before any MATLAB operation that might
 compact rounded CSR inputs. For GPU zero-track elimination, keep amplitude comparisons on
 full state batches without densifying the generator.
 

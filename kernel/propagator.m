@@ -204,13 +204,6 @@ if n_squarings>0
                 P=P*P;
             end
             P=clean_up(spin_system,P,spin_system.tols.prop_chop);
-
-            % Remove rounded zeros before the next symbolic sparse product
-            if (n<n_squarings)&&issparse(P)&&(nzmax(P)>nnz(P))
-                [rows,cols,vals]=find(P);
-                P=sparse(rows,cols,vals,size(P,1),size(P,2));
-                clear rows cols vals;
-            end
             
         end
         

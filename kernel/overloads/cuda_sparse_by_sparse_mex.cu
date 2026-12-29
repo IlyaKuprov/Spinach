@@ -289,6 +289,17 @@ __global__ void validate_csr(MatlabCsr a,int *invalid)
     }
 }
 
+// MATLAB may retain exact zeros in the CSR pattern after rounding.
+__device__ bool stored_zero(const MatlabCsr &a,int64_t p)
+{
+    if (a.is_complex)
+    {
+        const double2 z=static_cast<const double2*>(a.values)[p];
+        return z.x==0&&z.y==0;
+    }
+    return static_cast<const double*>(a.values)[p]==0;
+}
+
 // Symbolic kernel: exact pattern counts and sorted column emission
 __global__ void symbolic(MatlabCsr a,MatlabCsr b,Task *tasks,int n_tasks,int dense_width,int capacity,int32_t *cols_c,
                          bool emit)
@@ -324,12 +335,14 @@ __global__ void symbolic(MatlabCsr a,MatlabCsr b,Task *tasks,int n_tasks,int den
         const int64_t first_a=a.offsets[task.row],last_a=a.offsets[task.row+1];
         for (int64_t p=first_a+warp; p<last_a; p+=blockDim.x/32)
         {
+            if (stored_zero(a,p)) continue;
             const int64_t row_b=a.indices[p];
             const int64_t first_b=b.offsets[row_b],last_b=b.offsets[row_b+1];
             const int64_t begin=(task.lo==0)?first_b:lower_bound_col(b.indices,first_b,last_b,task.lo);
             const int64_t end=(task.hi==b.cols)?last_b:lower_bound_col(b.indices,begin,last_b,task.hi);
             for (int64_t q=begin+lane; q<end; q+=32)
             {
+                if (stored_zero(b,q)) continue;
                 const int col=b.indices[q];
                 if (dense)
                     atomicOr(reinterpret_cast<unsigned int*>(keys)+(col-task.lo)/32,1u<<((col-task.lo)%32));
@@ -469,12 +482,14 @@ __global__ void numeric(MatlabCsr a,MatlabCsr b,Task *tasks,int n_tasks,int dens
         for (int64_t p=first_a+((dense||Drop)?0:warp); p<last_a; p+=(dense||Drop)?1:n_warps)
         {
             const AValue value_a=static_cast<const AValue*>(a.values)[p];
+            if (stored_zero(a,p)) continue;
             const int64_t row_b=a.indices[p];
             const int64_t first_b=b.offsets[row_b],last_b=b.offsets[row_b+1];
             const int64_t begin=(col_lo==0)?first_b:lower_bound_col(b.indices,first_b,last_b,col_lo);
             const int64_t end=(col_hi==b.cols)?last_b:lower_bound_col(b.indices,begin,last_b,col_hi);
             for (int64_t q=begin+lane; q<end; q+=32)
             {
+                if (stored_zero(b,q)) continue;
                 const int col=b.indices[q];
                 int slot=static_cast<int>(col-task.lo);
                 const CValue value=multiply(value_a,static_cast<const BValue*>(b.values)[q]);

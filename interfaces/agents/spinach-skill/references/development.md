@@ -148,7 +148,10 @@ computation, and validation failures propagate. Verify all private entry
 points and CSR layouts before accepting another build identity. Recompiling
 alone does not establish compatibility. Exercise both stages and `clean_up`
 on real and complex GPU arrays, preserving its round-to-grid, density, and
-disable policies. Include output allocation in memory tests.
+disable policies. Include output allocation in memory tests. For repeated
+GPU squaring, distinguish numerical nonzeros from stored CSR entries after
+rounding. For GPU zero-track elimination, keep amplitude comparisons on
+full state batches without densifying the generator.
 
 Select tests from `tests/README.md` and `list_tests()`; add a
 focused regression when behaviour changes. Run affected examples when they

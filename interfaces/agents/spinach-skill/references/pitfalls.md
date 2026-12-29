@@ -247,6 +247,11 @@ With `prop_cache`, `propagator()` separates cache entries by cleanup, storage-th
 
 ## Scaling and memory
 
+For a polyadic operator `P`, adding or subtracting a numeric scalar shifts
+**every entry** after any prefix and suffix, without forming a dense constant
+matrix. To shift only the diagonal of a square operator, use
+`P+opium(size(P,1),shift)` instead.
+
 The Liouville-space dimension grows as 4^N for N spin-1/2 particles (2^N in
 Hilbert space). A complete `sphten-liouv` basis is practical to roughly ten
 spins; beyond that, the basis restriction is the tool, not a bigger machine:

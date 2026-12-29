@@ -123,7 +123,10 @@ switch spin_system.bas.formalism
 end
 
 % Subtract the case-weighted impurity penalty from the fidelity
-fidelity(1)=fidelity(1)-(weights(active).'/sum(weights))*impurity;
+mass=sum(weights);
+fractions=zeros(1,numel(active),'like',mass);
+fractions(:)=weights(active);
+fidelity(1)=fidelity(1)-(fractions/mass)*impurity;
 
 % Assemble the gradient, impurity term only enters the fidelity slice
 gradient=cat(1,gradient_a,gradient_b)/2;

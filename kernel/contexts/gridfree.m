@@ -232,7 +232,8 @@ if isfield(parameters,'tau_c')
         body_ops={Lx(swap_idx,swap_idx),Ly(swap_idx,swap_idx),Lz(swap_idx,swap_idx)};
 
         % Get the diffusion tensor in the molecular frame
-        tau_c=parameters.tau_c;
+        tau_c=zeros(size(parameters.tau_c),'like',sum(parameters.tau_c(:)));
+        tau_c(:)=parameters.tau_c;
         if isscalar(tau_c)
             dten=eye(3)/(6*tau_c);
         else

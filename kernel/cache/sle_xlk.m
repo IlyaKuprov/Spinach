@@ -37,7 +37,9 @@ grumble(pot_order,pot_rank,pot_proj,pot_coef,tau_c);
 
 % Get the molecular frame diffusion tensor
 if isscalar(tau_c)
-    tau_c=tau_c*eye(3);
+    tensor=zeros(3,'like',sum(tau_c));
+    tensor(1:4:end)=tau_c;
+    tau_c=tensor;
 end
 dten=inv(6*tau_c);
 
@@ -58,7 +60,8 @@ xlk=read_record(cache_file,'xlk');
 if isempty(xlk)
 
     % Get the maximum rank of the potential terms
-    rank_max=max(pot_list(:,1));
+    xlk=cell(1,pot_order/2+1);
+    rank_max=numel(xlk)-1;
 
     % Check the Wigner 3j symbol cache
     w3j=read_record(table_file,'w3j');
@@ -89,7 +92,6 @@ if isempty(xlk)
     end
 
     % Preallocate the coefficients
-    xlk=cell(1,pot_order/2+1);
     for n=1:numel(xlk)
         xlk{n}=zeros(4*(n-1)+1,1,'like',dten(1)*pot_list(1,3));
     end

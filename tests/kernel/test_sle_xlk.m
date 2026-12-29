@@ -112,6 +112,12 @@ xlk_rev=sle_xlk(pot_order,cases(end).pot_rank(end:-1:1),cases(end).pot_proj(end:
 result=test_true(result,'term order independence',isequal(xlk_rev,xlk),...
                  'the potential is a sum, so the listing order must not change the coefficients');
 
+% Integer correlation times must give the same diffusion tensor
+integer_time=sle_xlk(4,2,0,0.2,ones(1,'uint32'));
+real_time=sle_xlk(4,2,0,0.2,1);
+result=test_true(result,'integer correlation time',isequal(integer_time,real_time),...
+                 'the inverse correlation time requires fractional arithmetic');
+
 % Integer projection indices must not round the potential in a cache key
 weak=sle_xlk(4,2,uint8(0),0.2,0.721);
 strong=sle_xlk(4,2,uint8(0),0.3,0.721);

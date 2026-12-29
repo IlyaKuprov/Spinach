@@ -11,3 +11,5 @@ A nonempty `control.freeze` mask has the same row-block layout as the combined p
 The guards require exactly one initial state, one nonzero target, an even control count, and reject HADES, nonuniform catalogue maps (use `drift_weights` for drift quadrature), average-fidelity mode, and trajectory penalties. The function is phase-modulated and does not run an optimiser or select a line-search method.
 
 [Source](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/optimcon/wrappers/grape_coop.m) · [Wiki](https://spindynamics.org/wiki/index.php?title=grape_coop.m)
+
+The cooperative impurity penalty uses fractional probabilities even when a uniform catalogue map returns integer counts.

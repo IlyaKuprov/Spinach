@@ -21,6 +21,17 @@ result=new_test_result('optimcon/hades_input',...
 % Construct the uncompiled control problem
 [spin_system,control]=hades_fixture();
 
+% Integer input scales must allow a fractional decay exponent
+trial=control;
+trial.hades_length=10*ones(1,'uint32');
+trial.hades_sigma=ones(1,'uint16');
+trial.hades_step=ones(1,'uint16');
+compiled=optimcon(spin_system,trial);
+result=test_close(result,'decay',compiled.control.hades_beta1,0.1^0.1,1e-14,0,...
+                  'the decay exponent is the reciprocal of the refresh count');
+result=test_true(result,'fractional scales',isfloat(compiled.control.hades_sigma)&&...
+                 isfloat(compiled.control.hades_step),'probe and step scales multiply real waveforms');
+
 % Each invalid setting must be diagnosed at its owning interface
 control.pwr_levels=[1 2];
 cases={'ens_weights',1; 'ens_weights',@(c)c(:,3)'; 'ens_weights',@(c)-c(:,3);...

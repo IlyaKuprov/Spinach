@@ -842,7 +842,7 @@ if strcmp(spin_system.control.method,'hades')
         % Absorb the field, complain if iterations need it
         key=name{1};
         if isfield(control,key)
-            spin_system.control.(key)=control.(key);
+            spin_system.control.(key)=sum(control.(key));
             control=rmfield(control,key);
         elseif spin_system.control.max_iter>0
             error('control.%s is required for positive HADES iteration counts.',key);

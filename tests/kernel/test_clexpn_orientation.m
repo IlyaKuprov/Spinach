@@ -61,6 +61,14 @@ result=test_close(result,'Reference orientations',cat(2,diagnostics.values{:}),r
 result=test_close(result,'Reference weighted signal',after,reference*[0.25;0.75],2e-12,0,...
                   'The signal has the original amplitude, phase, ordering, and normalisation.');
 
+% Integer zero angles must not round the fractional rotation
+mixed=p;
+mixed.grid.alphas=zeros(1,2,'uint8');
+mixed.grid.gammas=zeros(1,2,'uint8');
+mixed_echo=clexpn(spin_system,@hahn_echo,mixed,'labframe');
+result=test_close(result,'mixed Euler angles',mixed_echo,after,2e-12,0,...
+                  'the nutation angle survives integer azimuths');
+
 % Expansion-first averaging equals independently completed orientations
 expected=zeros(size(after));
 for n=1:2

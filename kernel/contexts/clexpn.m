@@ -196,10 +196,14 @@ end
 % Rotate the physical model independently at each positive-weight grid node
 local=rmfield(parameters,{'grid','sum_up'});
 count=numel(indices);
+angles=zeros(count,3,'like',sum(grid.alphas)+sum(grid.betas)+sum(grid.gammas));
+angles(:,1)=grid.alphas;
+angles(:,2)=grid.betas;
+angles(:,3)=grid.gammas;
 orientations=cell(count,1);
 values=cell(count,1);
 for n=1:count
-    local.orientation=[grid.alphas(n) grid.betas(n) grid.gammas(n)];
+    local.orientation=angles(n,:);
     orientations{n}=crystallite(spin_system,pulse_sequence,local,assumptions,ensemble);
     values{n}=orientations{n}.reduction.value;
 end

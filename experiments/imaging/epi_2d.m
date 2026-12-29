@@ -104,12 +104,16 @@ for n=1:parameters.image_size(1)
     % Readout loop
     for k=1:parameters.image_size(2)
         
-        % Detect under readout gradient
+        % Propagate only between samples, not across a turn
         if ro_grad_sign>0
             fid(n,k)=parameters.coil'*rho;
-            rho=P_ro_p*rho;
+            if k<parameters.image_size(2)
+                rho=P_ro_p*rho;
+            end
         else
-            rho=P_ro_m*rho;
+            if k>1
+                rho=P_ro_m*rho;
+            end
             fid(n,parameters.image_size(2)-k+1)=parameters.coil'*rho;
         end
         

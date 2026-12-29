@@ -23,7 +23,7 @@ The source projects the post-echo state onto an unweighted `coil_state` vector, 
 
 ## Returned data and source-derived numerical facts
 
-`fid` is complex with dimensions `image_size(1)-by-image_size(2)`. The source samples readout with increments of `ro_grad_dur/(image_size(2)-1)` seconds and advances phase encoding with increments of `pe_grad_dur/(image_size(1)-1)` seconds. For example, the smallest accepted `image_size` is `3-by-3`, which allocates nine k-space samples and uses two intervals in each encoded direction; this is a shape example, not a simulated or measured result. The general increments above remain the source-defined timing formulas. The state is optionally moved to GPU when enabled and gathered before return.
+`fid` is complex with dimensions `image_size(1)-by-image_size(2)`. The source samples readout with increments of `ro_grad_dur/(image_size(2)-1)` seconds and advances phase encoding with increments of `pe_grad_dur/(image_size(1)-1)` seconds. For example, the smallest accepted `image_size` is `3-by-3`, which allocates nine k-space samples and uses two intervals in each encoded direction; this is a shape example, not a simulated or measured result. The general increments above remain the source-defined timing formulas. The first and last samples of each row span exactly `ro_grad_dur`. Only the phase-encoding blip separates the last sample of one row from the first of the next, so relaxation and off-resonance evolution have the same timing at both turns. The state is optionally moved to GPU when enabled and gathered before return.
 
 ## References
 

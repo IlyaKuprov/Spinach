@@ -101,5 +101,12 @@ end
 result=test_close(result,'PCS distributed p sources',actual,expected,1e-11,1e-12,...
                   'non-axial multipoles reproduce the weighted p-source PCS');
 
+% A central population contributes only to the monopole
+central=points2mult([mxyz;xyz],mxyz,[0.6;weights],ranks,'points');
+result=test_close(result,'central monopole',central{1}-moments{1},0.6/sqrt(4*pi),1e-14,1e-14,...
+                  'the constant spherical harmonic includes all populations');
+result=test_close(result,'central higher moments',[central{2:end}],[moments{2:end}],0,0,...
+                  'positive powers of the central radius vanish');
+
 end
 

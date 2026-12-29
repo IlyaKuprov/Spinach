@@ -18,7 +18,9 @@ Computes spherical multipole moments of a supplied spin-population distribution 
 
 ## Calculation and output
 
-For each requested rank `l`, the routine converts the recentred coordinates to spherical coordinates and sums `rho .* r.^l .* spher_harmon(l,m,theta,phi)` over samples for `m=0,...,l`. Each cell `Ilm{n}` stores `2*l+1` real components in the slots corresponding to `m=-l,...,l`: the zero component is the real-valued sum for `m=0`; for positive `m`, the positive slot receives the real part and the negative slot receives minus the imaginary part of the complex harmonic sum. This is a coefficient encoding, not a returned vector of complex harmonics.
+Only off-centre samples are converted to spherical coordinates. At the centre, zero angle placeholders are harmless: the monopole uses the constant harmonic `1/sqrt(4*pi)` and all higher ranks vanish with the radius. This preserves the population and the full grid for volume weighting.
+
+For each requested rank `l`, the routine sums `rho .* r.^l .* spher_harmon(l,m,theta,phi)` over samples for `m=0,...,l`. Each cell `Ilm{n}` stores `2*l+1` real components in the slots corresponding to `m=-l,...,l`: the zero component is the real-valued sum for `m=0`; for positive `m`, the positive slot receives the real part and the negative slot receives minus the imaginary part of the complex harmonic sum. This is a coefficient encoding, not a returned vector of complex harmonics.
 
 With `method='grid'`, the result is multiplied by `dx*dy*dz`, with each spacing computed from the unique coordinate values on that axis as `(max-min)/(number of unique values-1)`. `'points'` applies no volume factor. The grid branch therefore relies on the supplied points forming a uniformly spaced Cartesian grid; the routine does not check that condition. The method selector is not checked by its input validator.
 

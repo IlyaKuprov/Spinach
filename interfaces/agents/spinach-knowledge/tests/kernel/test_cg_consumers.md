@@ -14,3 +14,5 @@ angular-momentum commutator.
 PCS checks use an off-diagonal susceptibility tensor: the rank-zero density
 must reproduce the point model, and a rank-fourteen expansion of three
 non-axial point sources must reproduce their weighted point-model shifts.
+Adding a population at the expansion centre changes the monopole by that
+population divided by `sqrt(4*pi)` and leaves ranks one to fourteen unchanged.

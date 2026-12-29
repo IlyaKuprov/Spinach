@@ -43,8 +43,13 @@ grumble(xyz,mxyz,rho,L);
 % Put the metal at the origin
 xyz=xyz-kron(mxyz,ones(size(xyz,1),1));
 
-% Convert coordinates to spherical
-[r,theta,phi]=xyz2sph(xyz(:,1),xyz(:,2),xyz(:,3));
+% At the centre only the constant harmonic survives
+off_centre=any(xyz~=0,2);
+r=zeros(size(xyz,1),1,'like',xyz);
+theta=r;
+phi=r;
+[r(off_centre),theta(off_centre),phi(off_centre)]=...
+    xyz2sph(xyz(off_centre,1),xyz(off_centre,2),xyz(off_centre,3));
 
 % Compute the coefficients
 for n=1:numel(L)

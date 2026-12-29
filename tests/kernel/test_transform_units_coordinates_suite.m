@@ -101,5 +101,15 @@ result=test_close(result,'xyz2sph inclinations',theta,[pi/2;pi/2;0],1e-15,1e-15,
 result=test_close(result,'xyz2sph azimuths',phi,[0;pi/2;0],1e-15,1e-15,...
                   'the ISO azimuth is atan2(y,x) in the xy plane');
 
+% Reject an origin anywhere in a coordinate array
+rejected=false;
+try
+    xyz2sph([1 0;0 0],[0 1;0 0],[0 0;1 0]);
+catch exception
+    rejected=contains(exception.message,'origin');
+end
+result=test_true(result,'xyz2sph origin',rejected,...
+                 'an origin has no spherical direction');
+
 end
 

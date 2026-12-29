@@ -906,6 +906,11 @@ before apodisation removes the DC component. Related: `zero_field_benzene.m`,
 
 ## Paramagnetic NMR and partial alignment
 
+Keep spin populations at the expansion centre when calling `points2mult`:
+they contribute to the monopole alone. Do not pass the origin to `xyz2sph`,
+which requires a direction, or evaluate the inverse-power PCS models `ppcs`
+and `lpcs` at the metal itself.
+
 For a distributed electron density, pass the coordinates of the first and
 last samples in Å to `kpcs`, not the periodic box lengths. When padding,
 extend each limit by the number of added samples on that side times the

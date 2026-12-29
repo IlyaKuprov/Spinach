@@ -45,3 +45,5 @@ For terminal squared overlap, supply `control.gamma_groups` as a row of positive
 For gate control, supply a nonempty cell vector of finite unitary matrices matching the Hilbert dimension in `control.gate_targets`, in place of both state lists. Gate mode fixes the fidelity to the squared normalised trace overlap; omit `control.fidelity` or supply `'square'`. The Frobenius defect of a target Gram matrix from the identity must not exceed the generator Hermiticity tolerance of `1e-10` times the Frobenius norm of the identity. Gate control requires rectangle slices and LBFGS/RBFGS. Coherent gamma groups, state phase cycles, keyholes, prefix/suffix, steady state, time weighting, and trajectory/plotting options are not accepted. In gate mode, `rho_drift` requires one gate target per drift and `rho_ens` one per ensemble member.
 
 Gate targets reject enabled Bloch–Siegert corrections and nonzero dead time. Explicitly disabling the correction or setting zero dead time is equivalent to omitting these settings.
+
+The compiler preserves user-supplied weight types. Normalisation uses a fractional workspace in the precision of the accumulated mass.

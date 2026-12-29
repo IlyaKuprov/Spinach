@@ -237,7 +237,7 @@ if isfield(p,'grid')
     end
     fields(p.grid,{'alphas','betas','gammas','weights'},'grid');
     grid_check(p.grid);
-    weights=double(p.grid.weights);
+    weights=p.grid.weights;
     if any(weights<0)||~isfinite(sum(weights))||sum(weights)<=0
         error('cce_options:weights','Grid weights must be nonnegative with finite positive sum.');
     end

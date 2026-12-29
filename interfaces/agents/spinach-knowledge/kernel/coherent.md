@@ -23,3 +23,5 @@ In `zeeman-hilb`, the function returns the density matrix. In `zeeman-liouv`, it
 - The mode cutoff is read from `spin_system.comp.mults(mode)`; it is not an extra function argument.
 
 This tensor-product constructor requires a single substance. Segmented inputs raise `Spinach:coherent:segmentedZeeman` before constructing the mode projector, rather than returning tensor-product dimensions in a direct-sum basis.
+
+A single-precision amplitude gives a single-precision sparse projector. Integer amplitudes require fractional Fock coefficients.

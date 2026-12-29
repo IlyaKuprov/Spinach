@@ -45,6 +45,16 @@ for scale=[1 7]
 
 end
 
+% Integer multiplicities must not round the fractional quadrature
+counts=ones(2,1,'uint8');
+counts(2)=3;
+trial=control;
+trial.ens_weights=@(~)counts;
+system=optimcon(spin_system,trial);
+[~,f,g,h]=grape_xy(x,system);
+result=test_close(result,'integer counts',[f(:) g(:) h(:)],ref,1e-12,0,...
+                  'one and three copies give a quarter and three quarters');
+
 % Differentiate the weighted sine of the integrated two-slice pulse area
 dt=[0.3 0.7];
 control.pulse_dt=dt;

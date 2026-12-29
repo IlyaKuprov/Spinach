@@ -774,7 +774,7 @@ end
 
 % Store the optional quadrature weights in drift order
 if isfield(control,'drift_weights')
-    spin_system.control.drift_weights=double(control.drift_weights);
+    spin_system.control.drift_weights=control.drift_weights;
     control=rmfield(control,'drift_weights');
 end
 
@@ -842,7 +842,7 @@ if strcmp(spin_system.control.method,'hades')
         % Absorb the field, complain if iterations need it
         key=name{1};
         if isfield(control,key)
-            spin_system.control.(key)=double(control.(key));
+            spin_system.control.(key)=control.(key);
             control=rmfield(control,key);
         elseif spin_system.control.max_iter>0
             error('control.%s is required for positive HADES iteration counts.',key);
@@ -1540,12 +1540,9 @@ if isfield(control,'ens_weights')
 
     % Input validation
     if (~isnumeric(weights))||(~isreal(weights))||(~isequal(size(weights),[n_cases 1]))||...
-       any(~isfinite(weights))||any(weights<0)||(~any(weights>0))||(~isfinite(sum(double(weights))))
+       any(~isfinite(weights))||any(weights<0)||(~any(weights>0))||(~isfinite(sum(weights)))
         error('control.ens_weights must return a nonnegative finite column with positive finite total mass.');
     end
-
-    % Absorb the weights
-    weights=double(weights);
 
 elseif isfield(spin_system.control,'drift_weights')
 

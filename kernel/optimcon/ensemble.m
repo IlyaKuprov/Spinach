@@ -55,7 +55,8 @@ if isfield(control,'hades_groups')
 end
 
 % Filter the existing worker assignments without moving any drift generators
-weights=full(double(control.ens_weights));
+weights=zeros(size(control.ens_weights),'like',sum(control.ens_weights));
+weights(:)=full(control.ens_weights);
 active=(weights>0);
 cases=cellfun(@(rows)rows(active(rows)),control.worker_cases,'UniformOutput',false);
 order=[cases{:}];
@@ -127,7 +128,7 @@ if isfield(control,'gamma_groups')
                         [group_count 1]);
 
     % Normalise the overlap in each group with positive weight
-    means=zeros(size(group_mass));
+    means=zeros(size(group_mass),'like',overlaps);
     populated=group_mass>0;
     means(populated)=overlaps(populated)./group_mass(populated);
 
@@ -209,7 +210,7 @@ end
 weights=spin_system.control.ens_weights;
 if (~isnumeric(weights))||(~isreal(weights))||...
    (~isequal(size(weights),[size(spin_system.control.catalog,1) 1]))||...
-   any(~isfinite(weights))||any(weights<0)||(~any(weights>0))||(~isfinite(sum(double(weights))))
+   any(~isfinite(weights))||any(weights<0)||(~any(weights>0))||(~isfinite(sum(weights)))
     error('control.ens_weights must be a finite nonnegative column in catalog order with finite positive mass.');
 end
 current_pool=gcp('nocreate'); pool_id=0;

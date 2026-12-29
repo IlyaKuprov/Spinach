@@ -37,3 +37,5 @@ Additional isotropic terms are checked against `bas.offsets(end)`, the compiled 
 ## State-dependent chemistry boundary
 
 This context rejects a function handle returned by `kinetics` with `Spinach:gridfree:stateDependentKinetics`. In Liouville space, a custom sequence outside this context can use `1i*K(t,rho)` as the kinetics contribution to the generator for `step` or `iserstep` with multi-reactant or callback-rate reactions; see `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m`. Constant matrix kinetics remain supported.
+
+Potential strengths and rotational correlation times need not be promoted to double precision.

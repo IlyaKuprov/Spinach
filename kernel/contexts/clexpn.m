@@ -89,9 +89,12 @@ if isfield(parameters,'grid')
     end
     for field={'alphas','betas','gammas','weights'}
         data=grid.(field{1})(:);
-        grid.(field{1})=double(data(indices));
+        grid.(field{1})=data(indices);
     end
-    grid.weights=grid.weights/sum(grid.weights);
+    total=sum(grid.weights);
+    fractions=zeros(size(grid.weights),'like',total);
+    fractions(:)=grid.weights;
+    grid.weights=fractions/total;
 
 end
 

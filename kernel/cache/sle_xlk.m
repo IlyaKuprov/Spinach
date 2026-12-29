@@ -35,21 +35,18 @@ function xlk=sle_xlk(pot_order,pot_rank,pot_proj,pot_coef,tau_c)
 % Check consistency
 grumble(pot_order,pot_rank,pot_proj,pot_coef,tau_c);
 
-% Keep integer indices from rounding fractional coefficients in the cache key
-pot_order=double(pot_order);
-pot_rank=double(pot_rank);
-pot_proj=double(pot_proj);
-pot_coef=double(pot_coef);
-tau_c=double(tau_c);
-
 % Get the molecular frame diffusion tensor
 if isscalar(tau_c)
     tau_c=tau_c*eye(3);
 end
 dten=inv(6*tau_c);
 
-% Sort the potential terms to make the cache key independent of their order
-pot_list=sortrows([pot_rank' pot_proj' pot_coef']);
+% Keep integer labels from rounding fractional coefficients in the cache key
+pot_list=zeros(numel(pot_rank),3,'like',sum(pot_coef));
+pot_list(:,1)=pot_rank;
+pot_list(:,2)=pot_proj;
+pot_list(:,3)=pot_coef;
+pot_list=sortrows(pot_list);
 
 % Generate cache record names
 own_path=[fileparts(mfilename('fullpath')) filesep];
@@ -61,7 +58,7 @@ xlk=read_record(cache_file,'xlk');
 if isempty(xlk)
 
     % Get the maximum rank of the potential terms
-    rank_max=pot_order/2;
+    rank_max=max(pot_list(:,1));
 
     % Check the Wigner 3j symbol cache
     w3j=read_record(table_file,'w3j');
@@ -94,11 +91,11 @@ if isempty(xlk)
     % Preallocate the coefficients
     xlk=cell(1,pot_order/2+1);
     for n=1:numel(xlk)
-        xlk{n}=zeros(4*(n-1)+1,1);
+        xlk{n}=zeros(4*(n-1)+1,1,'like',dten(1)*pot_list(1,3));
     end
 
     % Get the distinct ranks of the potential terms
-    pot_ranks=unique(pot_rank);
+    pot_ranks=unique(pot_list(:,1)).';
     gen_vecs=cell(1,rank_max/2+1);
 
     % Compute the linear term and rotational derivatives
@@ -109,10 +106,10 @@ if isempty(xlk)
         rot_gens={spin_ops.x,spin_ops.y,spin_ops.z};
 
         % Assemble the coefficient vector with K descending and the (L,-K) partners included
-        coef_vec=zeros(2*ten_rank+1,1);
-        for k=find(pot_rank==ten_rank)
-            coef_vec(ten_rank+1-pot_proj(k))=pot_coef(k);
-            coef_vec(ten_rank+1+pot_proj(k))=pot_coef(k);
+        coef_vec=zeros(2*ten_rank+1,1,'like',pot_list);
+        for k=find(pot_list(:,1)==ten_rank).'
+            coef_vec(ten_rank+1-pot_list(k,2))=pot_list(k,3);
+            coef_vec(ten_rank+1+pot_list(k,2))=pot_list(k,3);
         end
 
         % Apply the rotation generators to the potential
@@ -223,7 +220,10 @@ if (~isnumeric(pot_coef))||(~isreal(pot_coef))||(~isrow(pot_coef))||...
    (numel(pot_coef)~=numel(pot_rank))||(~all(isfinite(pot_coef)))
     error('pot_coef must be a row vector of finite real numbers, one per potential term.');
 end
-if size(unique([double(pot_rank') double(pot_proj')],'rows'),1)~=numel(pot_rank)
+pairs=zeros(numel(pot_rank),2);
+pairs(:,1)=pot_rank;
+pairs(:,2)=pot_proj;
+if size(unique(pairs,'rows'),1)~=numel(pot_rank)
     error('each combination of L and K can only appear once in the potential.');
 end
 if (~isnumeric(tau_c))||(~isreal(tau_c))||...

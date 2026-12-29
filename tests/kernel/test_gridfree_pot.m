@@ -151,6 +151,15 @@ nz_idx=find(parameters.rho0,1);
 psi_zero=full(answer.rho0((0:(spc_dim-1))*spn_dim+nz_idx))/parameters.rho0(nz_idx);
 [~,~,~,~,space_basis]=sle_operators(parameters.max_rank,2);
 
+% An integer coefficient must not round a fractional neighbour
+mixed=parameters;
+mixed.potential={struct('L',2,'K',0,'c',1),struct('L',2,'K',2,'c',0.2)};
+reference=gridfree(spin_system,@capture_fn,mixed,'esr');
+mixed.potential{1}.c=ones(1,'uint8');
+observed=gridfree(spin_system,@capture_fn,mixed,'esr');
+result=test_close(result,'mixed potential strengths',norm(observed.R-reference.R,1),0,0,0,...
+                  'an integer strength must not round the other coefficients');
+
 % Check Hermiticity of the spatial operator
 herm_err=norm(rd_op-rd_op',1)/norm(rd_op,1);
 fprintf('spatial operator Hermiticity error %.3e\n',herm_err);

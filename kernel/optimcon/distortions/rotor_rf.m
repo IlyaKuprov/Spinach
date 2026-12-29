@@ -39,9 +39,9 @@ if nargout>1
     x_idx=(1:2:numel(w)).';
     y_idx=x_idx+1;
 
-    % Extract each gain component only once at Jacobian precision
-    gain_real=double(real(gain(:)));
-    gain_imag=double(imag(gain(:)));
+    % Extract each gain component only once
+    gain_real=real(gain(:));
+    gain_imag=imag(gain(:));
 
     % Place the real and imaginary gain components in the Jacobian
     J=sparse([x_idx;y_idx;y_idx;x_idx],[x_idx;y_idx;x_idx;y_idx],...

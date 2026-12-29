@@ -33,6 +33,15 @@ result=test_close(result,'Jacobian column',J(:,7),expected(:),0,0,...
 result=test_true(result,'sparse real Jacobian',issparse(J)&&isreal(J),...
                  'The Jacobian is sparse and real.');
 
+% A native single-precision gain must give a single-precision Jacobian
+samples=ones(2,3,'single');
+gain_row=complex(samples(1,:),samples(2,:));
+[mapped,J]=rotor_rf(samples,gain_row);
+result=test_true(result,'native Jacobian',isa(J,'single')&&issparse(J),...
+                 'the sparse derivative preserves gain precision');
+result=test_close(result,'single action',J*samples(:),mapped(:),0,0,...
+                  'the derivative applies the same complex gain');
+
 % Choose a perturbation that leaves one input quadrature frozen
 wave=reshape(1:12,4,3)/10;
 direction=cos(wave);

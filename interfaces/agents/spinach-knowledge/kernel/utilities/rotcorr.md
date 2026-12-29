@@ -26,3 +26,5 @@ The routine doubles surface directions per atom from 256 until two consecutive r
 ## Applicability
 
 The water shell is protein-derived, not a universal small-solute hydration calibration. Chloroform predictions are uncalibrated continuum estimates. Missing atoms, flexibility, specific binding, aggregation, and highly non-globular geometry can dominate quadrature error. The model retains anisotropy and exposed shape, but this extra capability is not a universal accuracy guarantee. For higher-fidelity shape-resolved hydrodynamics, consider validated bead/shell calculations such as HYDROPRO: Ortega et al., DOI [10.1016/j.bpj.2011.06.046](https://doi.org/10.1016/j.bpj.2011.06.046). Its effective-radius calibration is distinct from an ELM additive hydration layer.
+
+Single-precision coordinates are centred in their native precision. The relative tolerance for the Perrin integrals is bounded below by 100 units of roundoff at unity in the precision of the squared axes.

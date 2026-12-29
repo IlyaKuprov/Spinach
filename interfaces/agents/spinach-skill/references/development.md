@@ -1,5 +1,7 @@
 # Spinach development
 
+Keep floating-point inputs in their native precision. For quadratures that also accept integer counts, allocate the fractional weights in the precision of the sum, not that of the counts. Keep integer labels from rounding physical coefficients during concatenation.
+
 ## Scope and source of truth
 
 Read and follow the distribution-root `AGENTS.md` as mandatory instructions

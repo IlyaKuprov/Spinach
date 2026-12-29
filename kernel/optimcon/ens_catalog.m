@@ -138,8 +138,13 @@ if isfield(control,'drift_weights')
 
     % Scale before summation to avoid overflow for large finite weights
     if nargout>2
-        case_weights=control.drift_weights(catalog(:,2))/scale;
+
+        % Allocate fractions in the accumulator precision of the weights
+        case_weights=zeros(n_cases,1,'like',sum(control.drift_weights));
+        case_weights(:)=control.drift_weights(catalog(:,2));
+        case_weights=case_weights/max(case_weights);
         case_weights=case_weights/sum(case_weights);
+
     end
 
 elseif nargout>2

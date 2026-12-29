@@ -32,18 +32,18 @@ grumble(spin_system,mode,alpha);
 
 % Anchor the amplitudes at the largest retained Poisson probability
 nlev=spin_system.comp.mults(mode);
-alpha=double(alpha);
-intensity=abs(alpha)^2;
+amps=zeros(1,nlev,'like',sum(alpha));
+amps(:)=alpha;
+intensity=abs(amps(1))^2;
 peak=min(floor(intensity),nlev-1);
-amps=zeros(1,nlev);
 amps(peak+1)=1;
 
 % Recur outwards so that neither factorials nor large powers are needed
 for n=peak:-1:1
-    amps(n)=amps(n+1)*sqrt(n)/alpha;
+    amps(n)=amps(n+1)*sqrt(n)/amps(n);
 end
 for n=(peak+1):(nlev-1)
-    amps(n+1)=amps(n)*alpha/sqrt(n);
+    amps(n+1)=amps(n)*amps(n+1)/sqrt(n);
 end
 
 % Report the Poisson distribution weight lost to the truncation

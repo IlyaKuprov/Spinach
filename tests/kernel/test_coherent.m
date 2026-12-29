@@ -32,6 +32,14 @@ for formalism={'zeeman-hilb','zeeman-liouv'}
     spin_system=test_spin_system(sys,struct(),bas);
     rho=coherent(spin_system,1,13*1i);
 
+    % A single-precision amplitude should retain its precision
+    amplitude=13i*ones(1,'single');
+    low=coherent(spin_system,1,amplitude);
+    result=test_true(result,'native projector',isa(low,'single'),...
+                     'the coherent projector follows the amplitude precision');
+    result=test_close(result,'single projector',low(:),expected(:),1e-5,0,...
+                      'the single-precision recurrence reproduces the Poisson law');
+
     % Compare populations and coherences in column order
     result=test_close(result,formalism{1},rho(:),expected(:),1e-13,0,...
                       'all retained Fock levels contribute with their relative phases');

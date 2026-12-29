@@ -66,7 +66,14 @@ radii=[1.10;1.92;1.70;1.55;1.52;1.47;2.10;1.80;1.80;1.75;1.90;1.83;1.98];
 if ~all(known)
     error('unsupported element symbol; see the rotcorr header.');
 end
-shell=radii(indices); temperature=double(temperature);
+shell=radii(indices);
+
+% Integer Kelvin readings need fractional arithmetic in the viscosity laws
+if isinteger(temperature)
+    temperature=sum(temperature);
+end
+
+% Evaluate the solvent viscosity
 switch solvent
 
     case 'water'
@@ -90,7 +97,7 @@ switch solvent
 end
 
 % Remove an irrelevant translation before accumulating moments
-xyz=double(xyz); xyz=xyz-mean(xyz,1);
+xyz=xyz-mean(xyz,1);
 if any(~isfinite(xyz),'all')
     error('centred coordinates exceed floating-point range.');
 end
@@ -173,11 +180,11 @@ axes_len=sqrt(3*values);
 
 % Evaluate dimensionless Perrin integrals to avoid SI underflow
 scale=max(axes_len); squares=(axes_len/scale).^2;
-ints=zeros(3,1);
+ints=zeros(3,1,'like',squares);
 for n=1:3
     ints(n)=integral(@(u)1./((squares(n)+u).*...
         sqrt((squares(1)+u).*(squares(2)+u).*(squares(3)+u))),...
-        0,Inf,'RelTol',1e-10,'AbsTol',0);
+        0,Inf,'RelTol',max(1e-10,100*eps(class(squares))),'AbsTol',0);
 end
 
 % Convert ellipsoid friction to diffusion in the original frame

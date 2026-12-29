@@ -138,6 +138,8 @@ Before adding a field or an argument:
    `grumble` of the function that reads it.
 3. Document the field in the header of the function that reads it.
 
+RCV arithmetic must keep row indices, column indices, values and the device flag consistent. Move the object with its existing `gpuArray` overload before applying a GPU scalar.
+
 ## Tests, examples, and documentation
 
 For GPU `propagator` work, two-sparse-operand Taylor and squaring products

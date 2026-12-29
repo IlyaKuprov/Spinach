@@ -21,12 +21,16 @@ function C=times(A,B)
 % Check consistency
 grumble(A,B);
 
-% Scale an RCV matrix by a scalar on either side
+% Identify the matrix and the scalar
 if isa(A,'rcv')
-    A.val=A.val*B; C=A;
+    C=A; k=B;
 else
-    B.val=B.val*A; C=B;
+    C=B; k=A;
 end
+
+% Keep indices and values on the same device
+if isa(k,'gpuArray'), C=gpuArray(C); end
+C.val=C.val*k;
 
 end
 

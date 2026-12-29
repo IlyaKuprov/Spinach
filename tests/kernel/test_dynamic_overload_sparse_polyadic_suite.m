@@ -69,6 +69,14 @@ result=test_close(result,'rcv direct mtimes',full(mtimes(ra,2)),full(A*2),1e-15,
 result=test_close(result,'rcv direct rdivide',full(rdivide(ra,2)),full(A/2),1e-15,1e-15,...
                   'direct rdivide() must dispatch to the RCV overload');
 
+% A one-by-one logical sparse operand is a matrix, not a numeric scalar
+column=rcv([1;2]);
+right=column*sparse(true);
+left=sparse(true)*column.';
+result=test_true(result,'logical sparse products',issparse(right)&&issparse(left)&&...
+                 isequal(right,[1;2])&&isequal(left,[1 2]),...
+                 'both multiplication orders must return MATLAB sparse matrices');
+
 % Exercise RCV matrix product and transposition dispatch
 C=sparse([2 0;-1 3;0 4]);
 L=sparse([2 0;-1 3;0 4]);
@@ -113,6 +121,37 @@ if local_have_gpu()
     cpu_rcv=gather(gpu_rcv);
     result=test_close(result,'rcv gpuArray gather round-trip',full(cpu_rcv),full(A),1e-15,1e-15,...
                       'rcv GPU upload followed by gather must preserve values');
+
+    % Preserve location and shape for empty rectangular conversions
+    empty_gpu=gpuArray(rcv(2,3));
+    S=sparse(empty_gpu);
+    F=full(empty_gpu);
+    result=test_true(result,'empty GPU RCV',isgpuarray(S)&&isgpuarray(F)&&issparse(S)&&...
+                     isequal(size(S),[2 3])&&isequal(size(F),[2 3])&&nnz(F)==0,...
+                     'empty sparse and full results must stay on the GPU');
+
+    % A GPU scalar must move all three triplets together
+    for z=[2 2+1i]
+
+        % Check both operand orders and scalar division
+        k=gpuArray(z);
+        scaled={ra*k,k*ra,ra.*k,k.*ra,ra./k};
+        for n=1:numel(scaled)
+
+            % Verify placement before and after gathering
+            G=scaled{n};
+            C=gather(G);
+            result=test_true(result,'RCV location',G.isGPU&&isgpuarray(G.val)&&...
+                             isgpuarray(G.row)&&isgpuarray(G.col)&&~C.isGPU&&...
+                             ~isgpuarray(C.val)&&~isgpuarray(C.row)&&~isgpuarray(C.col),...
+                             'triplet storage and the location flag must agree');
+            if n==5, ref=A/z; else, ref=A*z; end
+            result=test_close(result,'RCV scaling',full(C),full(ref),1e-15,1e-15,...
+                              'GPU scalar arithmetic must reproduce the CPU result');
+
+        end
+
+    end
 
 else
 

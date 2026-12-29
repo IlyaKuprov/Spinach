@@ -33,7 +33,8 @@ if isa(A,'rcv')&&isa(B,'rcv')
     % Result is Matlab sparse
     C=sparse(A)*sparse(B);
 
-elseif (isa(A,'rcv')&&isscalar(B))||(isa(B,'rcv')&&isscalar(A))
+elseif (isa(A,'rcv')&&isscalar(B)&&isnumeric(B))||...
+       (isa(B,'rcv')&&isscalar(A)&&isnumeric(A))
 
     % Use the elementwise scalar path for either operand order
     C=times(A,B);

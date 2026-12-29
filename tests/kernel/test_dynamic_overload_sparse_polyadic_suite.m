@@ -69,6 +69,14 @@ result=test_close(result,'rcv direct mtimes',full(mtimes(ra,2)),full(A*2),1e-15,
 result=test_close(result,'rcv direct rdivide',full(rdivide(ra,2)),full(A/2),1e-15,1e-15,...
                   'direct rdivide() must dispatch to the RCV overload');
 
+% A one-by-one logical sparse operand is a matrix, not a numeric scalar
+column=rcv([1;2]);
+right=column*sparse(true);
+left=sparse(true)*column.';
+result=test_true(result,'logical sparse products',issparse(right)&&issparse(left)&&...
+                 isequal(right,[1;2])&&isequal(left,[1 2]),...
+                 'both multiplication orders must return MATLAB sparse matrices');
+
 % Exercise RCV matrix product and transposition dispatch
 C=sparse([2 0;-1 3;0 4]);
 L=sparse([2 0;-1 3;0 4]);

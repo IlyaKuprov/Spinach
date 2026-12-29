@@ -51,11 +51,25 @@ H=hamiltonian(assume(spin_system,'labframe','zeeman'))/spin_system.inter.magnet;
 % Empty arrays as default
 Gx=[]; Gy=[]; Gz=[]; %#ok<NASGU>
 
-% Span between the outermost samples before any gradient rotation
-span=double(parameters.dims(:));
-if isfield(parameters,'cell_centres')&&parameters.cell_centres
-    counts=double(parameters.npts(:));
-    span=span.*((counts-1)./counts);
+% Place the origin halfway across each box dimension
+coords=cell(1,numel(parameters.npts));
+units=cell(1,numel(parameters.npts));
+for k=1:numel(parameters.npts)
+
+    % Measure the half-width from the two box boundaries
+    radius=mean([0 parameters.dims(k)]);
+    grid=linspace(-1,1,parameters.npts(k));
+    n=numel(grid);
+
+    % Move each extreme inwards by half a voxel before rotation
+    if isfield(parameters,'cell_centres')&&parameters.cell_centres
+        radius=radius*((n-1)/n);
+    end
+
+    % Match the identity factors to the actual grid lengths
+    coords{k}=spdiags(radius*grid',0,n,n);
+    units{k}=opium(n,1);
+
 end
 
 % Build gradient operators
@@ -64,19 +78,13 @@ switch numel(parameters.npts)
     case 1
 
         % Generate normalised gradient operators in 1D
-        Gx=linspace(-0.5,0.5,parameters.npts(1));
-        Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
-        Gx=span(1)*polyadic({{Gx,H}});
-        
+        Gx=polyadic({{coords{1},H}});
+
     case 2
 
         % Generate normalised gradient operators in 2D
-        Gx=span(1)*linspace(-0.5,0.5,parameters.npts(1));
-        Gy=span(2)*linspace(-0.5,0.5,parameters.npts(2));
-        Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
-        Gy=spdiags(Gy',0,parameters.npts(2),parameters.npts(2));
-        Gx=polyadic({{opium(parameters.npts(2),1),Gx,H}}); 
-        Gy=polyadic({{Gy,opium(parameters.npts(1),1),H}});
+        Gx=polyadic({{units{2},coords{1},H}});
+        Gy=polyadic({{coords{2},units{1},H}});
         
         % Rotate gradients if necessary
         if isfield(parameters,'grad_angles')
@@ -93,15 +101,9 @@ switch numel(parameters.npts)
     case 3
 
         % Generate normalised gradient operators
-        Gx=span(1)*linspace(-0.5,0.5,parameters.npts(1));
-        Gy=span(2)*linspace(-0.5,0.5,parameters.npts(2));
-        Gz=span(3)*linspace(-0.5,0.5,parameters.npts(3));
-        Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
-        Gy=spdiags(Gy',0,parameters.npts(2),parameters.npts(2));
-        Gz=spdiags(Gz',0,parameters.npts(3),parameters.npts(3));
-        Gx=polyadic({{opium(parameters.npts(3),1),opium(parameters.npts(2),1),Gx,H}});
-        Gy=polyadic({{opium(parameters.npts(3),1),Gy,opium(parameters.npts(1),1),H}});
-        Gz=polyadic({{Gz,opium(parameters.npts(2),1),opium(parameters.npts(1),1),H}});
+        Gx=polyadic({{units{3},units{2},coords{1},H}});
+        Gy=polyadic({{units{3},coords{2},units{1},H}});
+        Gz=polyadic({{coords{3},units{2},units{1},H}});
         
         % Rotate gradients if necessary
         if isfield(parameters,'grad_angles')

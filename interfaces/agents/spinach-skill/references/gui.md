@@ -26,7 +26,7 @@ H -0.240  0.927  0.000
 
 1. Start the executable and use **Import**, selecting XYZ. Expect three atoms and the specified coordinates. Geometry and drawn bonds do not imply measured J couplings. If offered orphan removal, leave it off for this geometry-only input.
 2. Edit a label and save as SpinXML. Reopen with **Open**, not the XYZ importer. Verify the label, element and coordinates; a successful file write alone does not check the reader.
-3. For tensor work, use a nucleus and an interaction kind appropriate to its isotope. Edit a tensor with three distinct principal values, rotate its frame and inspect the principal axes. Change the display scale, then reopen the orientation editor: the tensor values should not have changed. For a frame change compare lab-frame matrices, not Euler angles alone.
+3. For tensor work, use a nucleus and an interaction kind appropriate to its isotope. Edit a tensor with three distinct principal values, rotate its frame and inspect the principal axes. Change the display scale, then reopen the orientation editor: the tensor values should not have changed. For a frame change compare lab-frame matrices, not Euler angles alone. For SpinXML interaction orientations, enter the principal axes as columns of the DCM. Check a signed off-diagonal after saving and reopening: a +45° rotation about z of (2, 4, 7) ppm gives xy = −1 ppm.
 4. Use bitmap export or print to file when a picture is required. A bitmap cannot be reopened as an editable model.
 
 ## From quantum chemistry output to a calculation

@@ -321,18 +321,13 @@ bool SpinXML::LoadFile(void)
 			//Match the ids of the direction with the interaction
 			if(XMLSpinSystem->orientation[j]->interactionRow->id==XMLSpinSystem->interaction[i]->id) 
 			{
-				//Check if interaction is written in dcm form and save it in a matrix
-				if(XMLSpinSystem->orientation[j]->GetdcmRows()->Length>0)
-				{
-					dcm[0]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->xx;
-					dcm[1]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->xy;
-					dcm[2]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->xz;
-					dcm[3]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->yx;
-					dcm[4]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->yy;
-					dcm[5]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->yz;
-					dcm[6]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->zx;
-					dcm[7]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->zy;
-					dcm[8]=XMLSpinSystem->orientation[j]->GetdcmRows()[0]->zz;	
+                // Store the named XML entries by column for Eigen's linear indexing
+                if(XMLSpinSystem->orientation[j]->GetdcmRows()->Length>0)
+                {
+                    auto rotation=XMLSpinSystem->orientation[j]->GetdcmRows()[0];
+                    dcm[0]=rotation->xx; dcm[1]=rotation->yx; dcm[2]=rotation->zx;
+                    dcm[3]=rotation->xy; dcm[4]=rotation->yy; dcm[5]=rotation->zy;
+                    dcm[6]=rotation->xz; dcm[7]=rotation->yz; dcm[8]=rotation->zz;
 				}//Check if interaction is written in euler angles form and save it in a calculated dcm matrix
 				else if(XMLSpinSystem->orientation[j]->Geteuler_anglesRows()->Length>0)
 				{

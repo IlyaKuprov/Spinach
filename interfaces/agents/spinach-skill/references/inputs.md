@@ -449,7 +449,9 @@ hertz, not rad/s, however large the numbers look.
   `g2spinach.m` tabulates TMS absolute shieldings for GIAO and CSGT with B3LYP
   and HF at 6-31G* and 6-311+G(2d,p). Ignored in EPR mode.
 - `options.min_j` — minimum absolute pair J in Hz, inclusive. Take the magnitude of the sum of both off-diagonal entries; discard both only below the minimum.
-- In EPR mode each direction stores half the full hyperfine tensor `A` in Hz.
+- In EPR mode the nucleus–electron cell stores `A/2` in Hz and the
+  electron–nucleus cell stores its transpose. Hamiltonian assembly effectively
+  transposes each ordered tensor, giving the electron-first interaction `Sᵀ A I`.
   The entry survives if `norm(A,'fro')/2>=options.min_hfc`. Set
   `options.min_hfc=desired_physical_cutoff/2` for a cutoff on the full norm.
   With `options.purge='on'`, nuclei with empty electron coupling cells are removed.

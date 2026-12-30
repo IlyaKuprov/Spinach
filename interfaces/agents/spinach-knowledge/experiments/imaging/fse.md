@@ -20,7 +20,7 @@ Supply full vectors to `imaging()` or, independently for each missing vector, su
 
 ## Returned image and source-derived numerical facts
 
-The sampled complex array has dimensions `image_size(1)-by-image_size(2)`, with phase rows first and readout samples second. The source spaces phase amplitudes with `linspace(-pe_grad_amp,+pe_grad_amp,image_size(1))`; readout spacing is `ro_grad_dur/(image_size(2)-1)` seconds. It applies square-sinebell apodisation in both dimensions and returns a real matrix via `-real(fftshift(fft2(ifftshift(fid)),2))`. For example, the minimum accepted `image_size` of `3-by-3` produces a 3-by-3 sampled array and reconstructed matrix; this illustrates dimensions only, not an image result. The gradient spacing above is the source-defined timing formula.
+The sampled complex array has dimensions `image_size(1)-by-image_size(2)`, with phase rows first and readout samples second. The source spaces phase amplitudes with `linspace(-pe_grad_amp,+pe_grad_amp,image_size(1))`; readout spacing is `ro_grad_dur/(image_size(2)-1)` seconds. The y refocusing pulses reverse the excited x magnetisation on odd echoes. FSE negates odd rows before square-sinebell apodisation and centres both Fourier axes with `real(fftshift(fft2(ifftshift(fid))))`. For example, the minimum accepted `image_size` of `3-by-3` produces a 3-by-3 sampled array and reconstructed matrix; this illustrates dimensions only, not an image result. The gradient spacing above is the source-defined timing formula.
 
 ## References
 

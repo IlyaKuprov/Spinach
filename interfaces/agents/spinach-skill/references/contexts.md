@@ -446,6 +446,8 @@ for `press_voxel_2d`: the diagnostic halves the second pulse durations itself.
 To audit a diffusion waveform independently of propagation, pass its signed
 XYZ gradient endpoints (T/m) and interval durations (s) to `diff_btensor`.
 Check the residual dephasing at the echo before interpreting the tensor.
+For `fse`, use odd image sizes in phase and readout order. The returned
+image already includes echo sign correction and centring on both axes.
 
 **Spatially encoded and diffusion** (`experiments/spen/`, also
 `(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,

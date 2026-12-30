@@ -129,16 +129,12 @@ for k=1:numel(variants)
     control.offsets={all_hz};
     control.off_ops={-Lz};
     control.method='rbfgs';
-    control.max_iter=300;
+    control.max_iter=500;
     control.penalties={'NS'};
     control.p_weights=0.01;
     control.tol_g=1e-4;
     control.ens_corrs={'rho_ens'};
     control.plotting={};
-
-    % Enforce the peak RF limit in optimisation and replay
-    peak=control.pwr_levels;
-    control.distortion={@(w)amp_tanh(w,peak)};
 
     % Enable Bloch-Siegert corrections
     control.bsiegert=true();
@@ -149,7 +145,7 @@ for k=1:numel(variants)
     % Optimise the Bloch-Siegert waveform
     guess=randn(2,numel(control.pulse_dt))/8;
     pulse_bs=fmaxnewton(ss_bs,@grape_xy,guess);
-    pulse_bs=amp_tanh(peak*pulse_bs,peak);
+    pulse_bs=control.pwr_levels*pulse_bs;
     pulse_bs=mat2cell(pulse_bs,[1 1]);
 
     % Disable Bloch-Siegert corrections
@@ -160,7 +156,7 @@ for k=1:numel(variants)
 
     % Optimise the no Bloch-Siegert waveform
     pulse_nobs=fmaxnewton(ss_nobs,@grape_xy,guess);
-    pulse_nobs=amp_tanh(peak*pulse_nobs,peak);
+    pulse_nobs=control.pwr_levels*pulse_nobs;
     pulse_nobs=mat2cell(pulse_nobs,[1 1]);
 
     % Validate on a dense ppm grid
@@ -197,7 +193,7 @@ for k=1:numel(variants)
 
     % Plot the inversion profile
     subplot(numel(variants),1,k);
-    plot(eval_ppm,mz_bs,'--'); hold on;
+    plot(eval_ppm,mz_bs); hold on;
     plot(eval_ppm,mz_nobs); kgrid;
 
     % Shade chemical shifts without destination states
@@ -215,7 +211,7 @@ for k=1:numel(variants)
     kxlabel('$^{13}$C chemical shift / ppm'); 
     kylabel('Final $M_\textnormal{Z}$');  
     klegend({'BSS applied',...
-             'BSS ignored'},'Location','Best');
+             'BSS ignored'},'Location','SouthEast');
     set(gca,'XDir','Reverse'); ylim padded;
     kletter(letters{k}); drawnow;
 

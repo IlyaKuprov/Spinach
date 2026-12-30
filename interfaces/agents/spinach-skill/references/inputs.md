@@ -188,6 +188,8 @@ inter.coupling.matrix{1,1}=eeqq2nqi(1.18e6,0.53,1,[0 0 0]);   % C_q, eta, I, eul
 inter.coupling.matrix{2,2}=zfs2mat(D,E,alp,bet,gam);          % D, E in Hz
 ```
 
+For Gaussian quadrupolar couplings, `gparse` returns χ in Hz in the standard orientation. The NMR path of `g2spinach` applies the spin factor and supplies the Hamiltonian tensors in Hz. Use them with the corresponding imported coordinates and do not rescale them again.
+
 `inter.ignore` is a cell array of two-element index vectors; each listed pair
 has its coupling tensor deleted after all other processing.
 

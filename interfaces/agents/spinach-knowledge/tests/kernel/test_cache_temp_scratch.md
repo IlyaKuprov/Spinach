@@ -12,8 +12,6 @@ The cache test isolates a Spinach scratch cache from an unrelated ordinary file 
 
 The shipped two-level `st_product_table` and `bos_product_table` records must remain loadable, with left and right arrays of size `[4 4 4]`. The hard-coded spin-half `ist_product_table` outputs contain 16 nonzero `[n m k value]` records each, with size `[16 4]`. The cached single-rank SLE operators have `10×10` Cartesian matrices, a `[10 3]` Wigner basis and a `[1 2]` `D` cell (`D{1}` empty, `D{2}` of size `[5 5]`). A read-only `sniff('none')` smoke check must report either an all-clear or at least one named suspect file.
 
-An isolated copy of the IST reader must select the Clebsch–Gordan records for both multiplication orders at multiplicity 17 when legacy records coexist.
-
 ## Inputs and outputs
 
 - Syntax: `result=test_cache_temp_scratch()`

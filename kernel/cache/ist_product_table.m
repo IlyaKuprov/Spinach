@@ -81,12 +81,11 @@ if mult==2
 
 end
 
-% Retain shipped tables but exclude legacy high-spin lowering results
-if mult<=16
-    table_file=[mfilename('fullpath') '_' num2str(mult) '.mat'];
-else
-    table_file=[mfilename('fullpath') '_cg_' num2str(mult) '.mat'];
-end
+% Generate cache record name
+own_path=mfilename('fullpath');
+own_path=own_path(1:(end-17));
+table_file=[own_path 'ist_product_table_' ...
+            num2str(mult) '.mat'];
 
 % Check the cache
 if exist(table_file,'file')

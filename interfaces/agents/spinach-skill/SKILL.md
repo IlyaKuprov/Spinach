@@ -191,11 +191,10 @@ filters total rank parity before one basis-matching traversal. Direct projection
 into the hosting basis avoids full superoperator allocation. Use `state` for concentration-weighted
 initial states; detection vectors must not include concentration weighting.
 
-For single-spin Hilbert-space tensors, use `irr_sph_ten(mult,k)` rather than
-repeated lowering at high multiplicity. Its Clebsch–Gordan construction preserves
-the highest component’s scale, not unit Frobenius norm. Above multiplicity 16,
-`ist_product_table` ignores old unversioned caches; allow for a one-time rebuild
-of the left and right tables in a writable installation.
+For single-spin Hilbert-space tensors, use `irr_sph_ten(mult,k)`. The
+diagonal recurrence preserves the highest component’s scale, not unit
+Frobenius norm. If upgrading in place, remove any locally generated
+`ist_product_table_<mult>.mat` above multiplicity 16 before reuse.
 
 Basis row membership uses `bas.row_hash{n}`, a 32-character MD5 per full local
 descriptor row, compiled by `basis`. Keep this array in the same row order as

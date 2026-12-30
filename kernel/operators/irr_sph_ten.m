@@ -72,22 +72,40 @@ elseif nargin==2
         
         % Fix the common tensor norm from the highest projection
         scale=norm(T{1},'fro');
-        spin_qn=(double(mult)-1)/2;
+        dim=size(L.p,1);
         T{end}=(-1)^k*T{1}';
 
-        % Couple the ket and time-reversed bra without repeated lowering
+        % Squared ladder amplitudes including the two vanishing edges
+        ladder=(0:dim).*(dim:-1:0);
+
+        % Solve the adjoint Casimir equation on each superdiagonal
         for q=0:(k-1)
 
-            % Projection q selects the q-th superdiagonal
-            rows=1:(mult-q);
-            vals=zeros(size(rows));
-            for n=rows
-                m=spin_qn-n+1;
-                vals(n)=(-1)^(n+q-1)*clebsch_gordan(k,q,spin_qn,m,spin_qn,q-m);
+            % Start at the upper edge with the Condon-Shortley sign
+            width=dim-q;
+            vals=zeros(1,width);
+            vals(1)=(-1)^q;
+            prev=0;
+
+            % Recur only to the centre to avoid the growing solution
+            for n=1:floor((width-1)/2)
+
+                % Advance the three-term recurrence by one row
+                diag_val=ladder(n)+ladder(n+q+1)-(k-q)*(k+q+1);
+                off_diag=sqrt(ladder(n+1)*ladder(n+q+1));
+                vals(n+1)=(diag_val*vals(n)-prev)/off_diag;
+                prev=off_diag*vals(n);
+
             end
 
-            % Recover negative projections by spherical conjugation
-            T{k+1-q}=sparse(rows,rows+q,scale*vals,mult,mult);
+            % Reflect by parity and restore the common rank norm
+            vals(end:-1:width-floor(width/2)+1)=(-1)^(k-q)*vals(1:floor(width/2));
+            if mod(width,2)&&mod(k-q,2)
+                vals((width+1)/2)=0;
+            end
+            vals=vals*(scale/norm(vals,2));
+            rows=1:width;
+            T{k+1-q}=sparse(rows,rows+q,vals,dim,dim);
             if q>0
                 T{k+1+q}=(-1)^q*T{k+1-q}';
             end

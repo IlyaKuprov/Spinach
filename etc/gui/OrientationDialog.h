@@ -2510,7 +2510,7 @@ private: void CreateOrient();
 private: void UpdateParameters();
 private: void UpdateModel();
 private: void Calculate_Eigen();
-private: void Calculate_TensorfromEigen();
+private: void Calculate_TensorfromEigen(Matrix3x3^ axes);
 private: void UpdateAll();
 private: void UpdateInteraction();
 

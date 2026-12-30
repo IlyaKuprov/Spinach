@@ -215,22 +215,8 @@ System::Void SpinachGUI::OrientationDialog::textBoxeuler_KeyPress(System::Object
 				//In order to work correcly, according to Spinach, convert to gradiants
 				nOrient= gcnew SpinachGUI::Orientation(gcnew EulerAngles(gamma*PI/180.0f,beta*PI/180.0f,alpha*PI/180.0f));
 
-				//Convert to dcm
-				Matrix3x3^ dc=nOrient->GetAsDCM();
-
-				//Update dcm matrix
-				eigenvec[0]=dc->xx;
-				eigenvec[1]=dc->xy;
-				eigenvec[2]=dc->xz;
-				eigenvec[3]=dc->yx;
-				eigenvec[4]=dc->yy;
-				eigenvec[5]=dc->yz;
-				eigenvec[6]=dc->zx;
-				eigenvec[7]=dc->zy;
-				eigenvec[8]=dc->zz;
-
-				//Calculate all the forms and update the text boxes, the model and 3d model
-				Calculate_TensorfromEigen();
+                // Rotate the tensor into the new principal axes
+                Calculate_TensorfromEigen(nOrient->GetAsDCM());
 				UpdateInteraction();
 				UpdateEigenState();
 				UpdateIsotropic();
@@ -396,7 +382,7 @@ System::Void SpinachGUI::OrientationDialog::textBoxEigen_KeyPress(System::Object
 				};
 
 				//Calculate all the forms and update the text boxes, the model and 3d model
-				Calculate_TensorfromEigen();
+				Calculate_TensorfromEigen(nullptr);
 				UpdateInteraction();
 				UpdateEigenState();
 				UpdateIsotropic();
@@ -449,11 +435,8 @@ System::Void SpinachGUI::OrientationDialog::textBoxAngle_KeyPress(System::Object
 				//Set up orientation object from angle axis parameters
 				nOrient= gcnew SpinachGUI::Orientation(gcnew AngleAxis(naxis.x(), naxis.y(), naxis.z(), nangleaxis));
 
-				//Convert to dcm matrix
-				Matrix3x3^ dc=nOrient->GetAsDCM();
-				eigenvec[0]=dc->xx;eigenvec[1]=dc->xy;eigenvec[2]=dc->xz;
-				eigenvec[3]=dc->yx;eigenvec[4]=dc->yy;eigenvec[5]=dc->yz;
-				eigenvec[6]=dc->zx;eigenvec[7]=dc->zy;eigenvec[8]=dc->zz;
+                // Rotate the tensor into the new principal axes
+                Calculate_TensorfromEigen(nOrient->GetAsDCM());
 
 				//Calculate all the forms and update the text boxes, the model and 3d model
 				CreateOrient();
@@ -462,7 +445,6 @@ System::Void SpinachGUI::OrientationDialog::textBoxAngle_KeyPress(System::Object
 				UpdateWignerMatrix();
 				UpdateEigenState();
 				UpdateIsotropic();
-				Calculate_TensorfromEigen();
 				UpdateInteraction();
 				UpdateSphericaTensor();
 				UpdateModel();
@@ -1146,46 +1128,50 @@ void SpinachGUI::OrientationDialog::Calculate_Eigen()
 	eigenvec[8]=-eigensolver.eigenvectors()(8);
 }
 
-/**
-* @brief Function for calculating  tensor matrix from eigen vector(dcm) and eigen values.
-*/
-void SpinachGUI::OrientationDialog::Calculate_TensorfromEigen()
+// Reconstruct the tensor after a change of axes or principal values
+void SpinachGUI::OrientationDialog::Calculate_TensorfromEigen(Matrix3x3^ axes)
 {
-	Matrix3d result,eigenVectors,eigenValues;
+    // Read the previous principal axes in the local frame
+    Matrix3d previous;
+    for(int k=0;k<9;k++) previous(k/3,k%3)=eigenvec[k];
 
-	//Migrate matrix to eigen matrix
-	//In order to work correcly, according to Spinach
-	eigenVectors(0)=eigenvec[0];
-	eigenVectors(1)=eigenvec[3];
-	eigenVectors(2)=eigenvec[6];
-	eigenVectors(3)=eigenvec[1];
-	eigenVectors(4)=eigenvec[4];
-	eigenVectors(5)=eigenvec[7];
-	eigenVectors(6)=eigenvec[2];
-	eigenVectors(7)=eigenvec[5];
-	eigenVectors(8)=eigenvec[8];
+    // Only orientation edits supply new axes
+    Matrix3d current=previous;
+    if(axes!=nullptr)
+    {
 
-	//Migrate matrix to eigen matrix
-	eigenValues(0)=eigenval[0];
-	eigenValues(1)=0.0;
-	eigenValues(2)=0.0;
-	eigenValues(3)=0.0;
-	eigenValues(4)=eigenval[1];
-	eigenValues(5)=0.0;
-	eigenValues(6)=0.0;
-	eigenValues(7)=0.0;
-	eigenValues(8)=eigenval[2];
+        // toEigen stores the row-ordered entries in column-major order
+        axes->toEigen();
+        current=axes->matrix3d->transpose();
+        for(int k=0;k<9;k++) eigenvec[k]=current(k/3,k%3);
 
-	//Multiply D*E*D^T
-	result= (eigenVectors*eigenValues)*eigenVectors.transpose();
+    }
 
-	//Migrate eigen matrix to matrix
-	for(int j=0;j<9;j++) Interact_Mat[j]=result(j/3,j%3);
+    // Reconstruct the symmetric part from the principal values
+    Vector3d values(eigenval[0],eigenval[1],eigenval[2]);
+    Matrix3d result=current*values.asDiagonal()*current.transpose();
 
-	// Principal axes describe only the symmetric part of the hyperfine tensor.
-	if(InterKind==InteractionKind::HFC)
-		for(int j=0;j<9;j++)
-			Interact_Mat[j]+=0.5*(tensor->matrix3x3[j]-tensor->matrix3x3[3*(j%3)+j/3]);
+    // Rotate the skew part with the axes, not with principal-value edits
+    if(InterKind==InteractionKind::HFC)
+    {
+
+        // Extract the skew part of the previous local tensor
+        Matrix3d skew;
+        for(int k=0;k<9;k++)
+            skew(k/3,k%3)=0.5*(Interact_Mat[k]-Interact_Mat[3*(k%3)+k/3]);
+
+        // Apply the relative rotation
+        if(axes!=nullptr)
+        {
+            Matrix3d R=current*previous.transpose();
+            skew=R*skew*R.transpose();
+        }
+        result+=skew;
+
+    }
+
+    // Store the local tensor in row order
+    for(int k=0;k<9;k++) Interact_Mat[k]=result(k/3,k%3);
 }
 
 /**

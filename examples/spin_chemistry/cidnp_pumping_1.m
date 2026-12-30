@@ -59,7 +59,8 @@ HzFz=state(spin_system,{'Lz','Lz'},{1,2});
 U=U/norm(U,2); Hz=Hz/norm(Hz,2);
 Fz=Fz/norm(Fz,2); HzFz=HzFz/norm(HzFz,2);
 
-% Add pumping in multiples of each spin's thermal polarisation per second
+% Add pumping in multiples of each spin's 
+% thermal polarisation per second
 rho_eq=equilibrium(spin_system);
 R=magpump(spin_system,R,Hz,1.3*real(Hz'*rho_eq));
 R=magpump(spin_system,R,Fz,34.0*real(Fz'*rho_eq));

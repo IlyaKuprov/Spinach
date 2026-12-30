@@ -55,6 +55,8 @@ Explicit `cce.backend='stock'` forces the independent stock construction; use th
 
 ## Units and tensor construction
 
+For distinct spins, the rows of an input cell `inter.coupling.matrix{j,k}` belong to spin `k` and the columns to spin `j`. In an independent Cartesian reference, the coefficient of component `a` on `j` times component `b` on `k` therefore uses entry `(b,a)` of that cell before rotation.
+
 Spinach input frequencies are in Hz; canonical tensors after `create` are already in rad/s and must not receive a second `2*pi`. The native `finite_drive` descriptor uses amplitude and detuning in rad/s; experiment-compiled event records are internal, not an additional public input form. Coordinates and distance cutoffs are in Angstrom, elapsed times in seconds, Euler angles and pulse angles in radians, and jump rates in inverse seconds. A pump window explicitly declares Hz or rad/s units.
 
 `cce_compile` retains canonical tensors, physical ordering, assumptions, and state metadata without a full-bath basis. `cce_subsystem` constructs the retained stock system; `cce_generators` constructs compatible `H,R,K` with retained jumps, and returns the subsystem with its generator data (`roundoff_bound`, `backend`, `operators`, and for projected generators `projection_leakage` and `hamiltonian_norm`) in `spin_system.cce`. Keep the full tensor physics and explicit assumptions consistent when comparing a direct retained-Hilbert assembly with stock Spinach construction. Do not introduce a second bath Zeeman term or dipolar interaction already present in the canonical input.

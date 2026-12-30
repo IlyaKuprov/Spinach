@@ -32,7 +32,7 @@ inter.coupling.matrix=cell(3);
 % Explicit illustrative hyperfine and bath coupling tensors in Hz
 inter.coupling.matrix{1,2}=[0 0 0;0 0 0;3000 1200 2000].';
 inter.coupling.matrix{1,3}=[0 0 0;0 0 0;-900 400 1000].';
-inter.coupling.matrix{2,3}=diag([80 80 -160]);
+inter.coupling.matrix{2,3}=[80 0 80;0 80 0;0 0 -160];
 
 % Coordinates define the toy geometry; all couplings above are explicit
 inter=rmfield(inter,'coordinates');

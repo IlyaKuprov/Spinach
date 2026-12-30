@@ -383,16 +383,16 @@ if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                 end
                 for k=j+1:numel(bath)
 
-                    % Sum over the first Cartesian tensor index
+                    % Sum over Cartesian components of the first bath spin
                     for a=1:3
 
-                        % Contract the second Cartesian tensor index
+                        % Contract the second bath spin with the rows of the stored tensor
                         for b=1:3
 
                             % Explicit pair tensors, with no call to the CCE Hamiltonian builder
                             tensor=inter.coupling.matrix{id,bath(k)};
                             if ~isempty(tensor)
-                                bath_h=bath_h+2*pi*tensor(a,b)*operators{j,a}*operators{k,b};
+                                bath_h=bath_h+2*pi*tensor(b,a)*operators{j,a}*operators{k,b};
                             end
 
                         end
@@ -563,16 +563,16 @@ if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                 end
                 for k=j+1:numel(bath)
 
-                    % Sum over the first Cartesian tensor index
+                    % Sum over Cartesian components of the first bath spin
                     for a=1:3
 
-                        % Contract the second Cartesian tensor index
+                        % Contract the second bath spin with the rows of the stored tensor
                         for b=1:3
 
                             % Explicit pair tensors, with no call to the CCE Hamiltonian builder
                             tensor=inter.coupling.matrix{id,bath(k)};
                             if ~isempty(tensor)
-                                bath_h=bath_h+2*pi*tensor(a,b)*operators{j,a}*operators{k,b};
+                                bath_h=bath_h+2*pi*tensor(b,a)*operators{j,a}*operators{k,b};
                             end
 
                         end
@@ -647,7 +647,7 @@ if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
             % Explicit illustrative hyperfine and bath coupling tensors in Hz
             inter.coupling.matrix{1,2}=[0 0 0;0 0 0;3000 1200 2000].';
             inter.coupling.matrix{1,3}=[0 0 0;0 0 0;-900 400 1000].';
-            inter.coupling.matrix{2,3}=diag([80 80 -160]);
+            inter.coupling.matrix{2,3}=[80 0 80;0 80 0;0 0 -160];
 
             % Coordinates define the toy geometry; all couplings above are explicit
             inter=rmfield(inter,'coordinates');
@@ -702,16 +702,16 @@ if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                 end
                 for k=j+1:numel(bath)
 
-                    % Sum over the first Cartesian tensor index
+                    % Sum over Cartesian components of the first bath spin
                     for a=1:3
 
-                        % Contract the second Cartesian tensor index
+                        % Contract the second bath spin with the rows of the stored tensor
                         for b=1:3
 
                             % Explicit pair tensors, with no call to the CCE Hamiltonian builder
                             tensor=inter.coupling.matrix{id,bath(k)};
                             if ~isempty(tensor)
-                                bath_h=bath_h+2*pi*tensor(a,b)*operators{j,a}*operators{k,b};
+                                bath_h=bath_h+2*pi*tensor(b,a)*operators{j,a}*operators{k,b};
                             end
 
                         end
@@ -835,16 +835,16 @@ if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                 end
                 for k=j+1:numel(bath)
 
-                    % Sum over the first Cartesian tensor index
+                    % Sum over Cartesian components of the first bath spin
                     for a=1:3
 
-                        % Contract the second Cartesian tensor index
+                        % Contract the second bath spin with the rows of the stored tensor
                         for b=1:3
 
                             % Explicit pair tensors, with no call to the CCE Hamiltonian builder
                             tensor=inter.coupling.matrix{id,bath(k)};
                             if ~isempty(tensor)
-                                bath_h=bath_h+2*pi*tensor(a,b)*operators{j,a}*operators{k,b};
+                                bath_h=bath_h+2*pi*tensor(b,a)*operators{j,a}*operators{k,b};
                             end
 
                         end
@@ -969,16 +969,16 @@ if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                 end
                 for k=j+1:numel(bath)
 
-                    % Sum over the first Cartesian tensor index
+                    % Sum over Cartesian components of the first bath spin
                     for a=1:3
 
-                        % Contract the second Cartesian tensor index
+                        % Contract the second bath spin with the rows of the stored tensor
                         for b=1:3
 
                             % Explicit pair tensors, with no call to the CCE Hamiltonian builder
                             tensor=inter.coupling.matrix{id,bath(k)};
                             if ~isempty(tensor)
-                                bath_h=bath_h+2*pi*tensor(a,b)*operators{j,a}*operators{k,b};
+                                bath_h=bath_h+2*pi*tensor(b,a)*operators{j,a}*operators{k,b};
                             end
 
                         end
@@ -1100,16 +1100,16 @@ if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                 end
                 for k=j+1:numel(bath)
 
-                    % Sum over the first Cartesian tensor index
+                    % Sum over Cartesian components of the first bath spin
                     for a=1:3
 
-                        % Contract the second Cartesian tensor index
+                        % Contract the second bath spin with the rows of the stored tensor
                         for b=1:3
 
                             % Explicit pair tensors, with no call to the CCE Hamiltonian builder
                             tensor=inter.coupling.matrix{id,bath(k)};
                             if ~isempty(tensor)
-                                bath_h=bath_h+2*pi*tensor(a,b)*operators{j,a}*operators{k,b};
+                                bath_h=bath_h+2*pi*tensor(b,a)*operators{j,a}*operators{k,b};
                             end
 
                         end
@@ -1241,16 +1241,16 @@ if ismember(name,{'cce_noise_spectrum','cce_single_nucleus','cce_nv_diamond',...
                 end
                 for k=j+1:numel(bath)
 
-                    % Sum over the first Cartesian tensor index
+                    % Sum over Cartesian components of the first bath spin
                     for a=1:3
 
-                        % Contract the second Cartesian tensor index
+                        % Contract the second bath spin with the rows of the stored tensor
                         for b=1:3
 
                             % Explicit pair tensors, with no call to the CCE Hamiltonian builder
                             tensor=inter.coupling.matrix{id,bath(k)};
                             if ~isempty(tensor)
-                                bath_h=bath_h+2*pi*tensor(a,b)*operators{j,a}*operators{k,b};
+                                bath_h=bath_h+2*pi*tensor(b,a)*operators{j,a}*operators{k,b};
                             end
 
                         end

@@ -166,8 +166,8 @@ switch ismember('E',elements)
         % All couplings are zero except for the hyperfine couplings to the electron
         inter.coupling.matrix=mat2cell(zeros(3*nspins,3*nspins),3*ones(nspins,1),3*ones(nspins,1));
         for n=1:(nspins-1)
-            inter.coupling.matrix{end,n}=1e6*gauss2mhz(props.hfc.full.matrix{index(n)}/2);
-            inter.coupling.matrix{n,end}=transpose(inter.coupling.matrix{end,n});
+            inter.coupling.matrix{n,end}=1e6*gauss2mhz(props.hfc.full.matrix{index(n)}/2);
+            inter.coupling.matrix{end,n}=transpose(inter.coupling.matrix{n,end});
         end
         
         % Warn about nuclear interactions that are ignored in EPR mode

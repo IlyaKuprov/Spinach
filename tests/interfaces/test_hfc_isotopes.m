@@ -52,13 +52,23 @@ options.purge='on';
 [sys,~]=g2spinach(props,{'E','N'},[0 0],options);
 result=test_true(result,'purge',isequal(sys.isotopes,{'E'}),'only the electron remains');
 
-% Reversing the spin order must preserve the antisymmetric part of S.A.I
-A=[0 1 0; -1 0 0; 0 0 0];
-props.hfc.full.matrix{atom}=mhz2gauss(A);
+% Check the sign of SxIy-SyIx against Cartesian spin-half matrices
+props.isotopes{atom}='15N';
+props.hfc.full.matrix{atom}=mhz2gauss([0 1 0; -1 0 0; 0 0 0]);
 options.min_hfc=0;
-[~,inter]=g2spinach(props,{'E','N'},[0 0],options);
-result=test_close(result,'antisymmetric hyperfine tensor',[inter.coupling.matrix{2,1} inter.coupling.matrix{1,2}],...
-                  5e5*[A A.'],0,1e-14,'the electron comes first in the parsed tensor and last in the isotope list');
+[sys,inter]=g2spinach(props,{'E','N'},[0 0],options);
+sys.magnet=0.33;
+sys.parallel={'processes',1};
+bas.formalism='zeeman-hilb';
+bas.approximation={'none'};
+spin_system=basis(create(sys,inter),bas);
+[H,Q]=hamiltonian(assume(spin_system,'labframe','couplings'));
+
+% The nucleus is the first Kronecker factor
+X=[0 1; 1 0]/2; Y=[0 -1i; 1i 0]/2;
+reference=2*pi*1e6*(kron(Y,X)-kron(X,Y));
+result=test_close(result,'antisymmetric hyperfine tensor',H+orientation(Q,[0 0 0]),...
+                  reference,0,1e-14,'a positive Axy multiplies SxIy, not SyIx');
 
 % A missing nuclear label matters only if that element is requested
 props.isotopes{atom}='';

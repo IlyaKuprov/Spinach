@@ -49,12 +49,38 @@ for n=1:numel(fields)
         basis(spin_system,trial);
     catch err
         rejected=startsWith(err.identifier,'Spinach:basis:asymmetric')&&...
-                 strcmp(err.stack(1).name,'grumble_local');
+                 any(strcmp(err.stack(1).name,{'grumble_local','grumble_subgraphs'}));
     end
     result=test_true(result,fields{n},rejected,...
                      'the local grumbler must reject asymmetric options');
 
 end
+
+% Scalar connectivity can split two tensors within the interaction tolerance
+sys.isotopes={'1H','1H','1H'};
+sys.tols.inter_cutoff=1;
+inter=struct();
+inter.zeeman.scalar={0,0,0};
+inter.coupling.matrix=cell(3);
+inter.coupling.matrix{1,3}=diag([10 -10 0])+0.9*eye(3);
+inter.coupling.matrix{2,3}=diag([10 -10 0])+1.1*eye(3);
+bas=rmfield(bas,{'manual','longitudinal','zero_quantum'});
+bas.approximation={'IK-1'};
+bas.inter_level={2};
+bas.prox_level={1};
+bas.connectivity={'scalar_couplings'};
+rejected=false;
+try
+    test_spin_system(sys,inter,bas);
+catch err
+    rejected=strcmp(err.identifier,'Spinach:basis:asymmetricSubgraphs');
+end
+result=test_true(result,'threshold split',rejected,...
+                 'scalar connectivity must not drop just one exchange partner');
+
+% Both full tensors exceed the cut-off
+bas.connectivity={'full_tensors'};
+test_spin_system(sys,inter,bas);
 
 end
 

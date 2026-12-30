@@ -265,7 +265,7 @@ spins; beyond that, the basis restriction is the tool, not a bigger machine:
   savings for methyl groups and symmetric aromatics where the context supports
   them. In `sphten-liouv`, each longitudinal and zero-quantum selection
   must cover complete symmetry orbits. Manual subgraphs must include their
-  exchanged partners. These checks precede basis generation.
+  exchanged partners. Check that connectivity cut-offs do not split equivalent edges.
   `imaging` rejects symmetry groups; do not carry this setting blindly
   from a liquid-state example into spatially resolved simulations.
 

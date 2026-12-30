@@ -2,6 +2,8 @@
 
 - MATLAB implementation: [examples/fundamentals/derivative_tests/dirdiff_2.m](https://github.com/IlyaKuprov/Spinach/blob/main/examples/fundamentals/derivative_tests/dirdiff_2.m)
 
+- Signature: `dirdiff_2()`
+
 ## Purpose
 
 This example compares the analytical left- and right-control derivatives returned by `trapdiff` for the second-order Magnus product quadrature with centred finite differences of the associated matrix exponential.

@@ -20,3 +20,15 @@ Regression test for small optimal-control support paths in Spinach. It exercises
 - **`cubic_interp`:** checks that the Hermite cubic with opposite endpoint slopes returns maximiser `0.5` and value `0.25` at tolerance `1e-14`.
 - **`bracketing`:** on a concave quadratic objective with trial step `0.1`, checks immediate acceptance (`next_act` equal to `'none'`), unchanged step length, objective increase, and gradient shape preservation.
 - **`sectioning`:** on the same quadratic, checks that the step length `0.5`, objective `0`, zero gradient, and exit flag `0` are recovered at tolerance `1e-12`.
+
+## Inputs and outputs
+
+**Syntax**
+
+```matlab
+result = test_optimcon_support_paths()
+```
+
+**Outputs**
+
+- `result` — regression test result with explanatory messages.

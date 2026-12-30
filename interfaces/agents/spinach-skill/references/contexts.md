@@ -447,6 +447,11 @@ For `epi_2d` and `epi_3d`, the echo spacing is `ro_grad_dur` plus one
 phase blip, `pe_grad_dur/(image_size(1)-1)`, at either readout polarity.
 For `press_2d`, supply calibrated 90- and 180-degree waveforms. Reuse them
 for `press_voxel_2d`: the diagnostic halves the second pulse durations itself.
+For `fse`, the first echo time and echo spacing are both
+`ro_grad_dur+2*pe_grad_dur` seconds, even when the gradient amplitudes vanish.
+To check static refocusing, compare complex echo centres with and without
+offset row by row. The ratio cancels common reconstruction phases; omit
+rows where the apodisation window vanishes.
 To audit a diffusion waveform independently of propagation, pass its signed
 XYZ gradient endpoints (T/m) and interval durations (s) to `diff_btensor`.
 Check the residual dephasing at the echo before interpreting the tensor.

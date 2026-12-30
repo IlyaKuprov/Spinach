@@ -53,6 +53,9 @@ Ly=kron(speye(prod(parameters.npts)),(Lp-Lp')/2i);
 % Apply 90-degree pulse
 rho=step(spin_system,Ly,parameters.rho0,pi/2);
 
+% Balance the phase encoding interval across the first inversion
+rho=step(spin_system,B,rho,parameters.pe_grad_dur);
+
 % Move to left edge of k-space
 rho=step(spin_system,B+parameters.ro_grad_amp*G{2},...
                      rho,parameters.ro_grad_dur/2);

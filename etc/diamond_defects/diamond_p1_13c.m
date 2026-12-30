@@ -281,8 +281,8 @@ for n=1:numel(site_lbl)
         axis_xyz=U*V';
     end
 
-    % Build axial tensors from the unique axis alone
-    if hfc_vals(n,1)==hfc_vals(n,2)
+    % Build the G10 tensor from its unique axis alone
+    if n==10
         u=axis_xyz(:,3);
         hfc_cub=1e6*(hfc_vals(n,1)*eye(3)+(hfc_vals(n,3)-hfc_vals(n,1))*(u*u'));
     else

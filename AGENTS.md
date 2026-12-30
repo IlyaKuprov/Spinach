@@ -8,6 +8,8 @@
 
 ### Scope, Accuracy, and Communication
 
+* **No drive-by edits.** Make only changes necessary for the requested outcome. Do not rewrite, refactor, replace algorithms or solvers, add dependencies, or change scientific assumptions outside the requested scope. If a broader change appears necessary, demonstrate why the narrow fix fails and obtain explicit approval before proceeding. Successful validation of a replacement does not establish that it was necessary.
+
 * **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. When nobody can answer, as in an unattended run, take the most conservative reading, state the assumption at the top of the report, and carry on. Before finishing, double-check the output against every user instruction and the guidelines in this file, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality.
 
 * **No Hallucinations, no Lies, no Errors:** You must not lie and must not fabricate information, code, or documentation. All content you generate must be accurate and supported by the *Spinach* codebase, *Matlab* documentation, cited literature, or user instructions. If you are unsure about something, refer to the existing code or ask the user for clarification.

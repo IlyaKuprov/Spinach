@@ -9,6 +9,8 @@ Converts ZYZ active Euler angles, in radians, to the unit quaternion representin
 
 ## Inputs
 
+Signature: `q=euler2qter(arg1,arg2,arg3)`
+
 Pass a real numeric N-by-3 matrix to `euler2qter`, with one rotation per row in the order `[alpha beta gamma]`. A three-element column vector also denotes one rotation. Alternatively, supply three real numeric scalars or equal-length column vectors to `euler2qter(alpha,beta,gamma)`. No finite-value check is applied to the angles.
 
 Angles are in radians and use the ZYZ active convention.

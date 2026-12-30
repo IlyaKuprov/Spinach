@@ -121,8 +121,8 @@ for n=1:numel(rows)
           
         % Optional approximate spin-orbit correction
         if ismember('sodd',spin_system.sys.enable)
-            D=spin_system.inter.zeeman.ddscal{rows(n)}'*D*...
-              spin_system.inter.zeeman.ddscal{cols(n)};
+            D=spin_system.inter.zeeman.ddscal{cols(n)}'*D*...
+              spin_system.inter.zeeman.ddscal{rows(n)};
         end
       
         % Clean up numerical noise

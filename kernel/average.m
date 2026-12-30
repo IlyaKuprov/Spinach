@@ -181,17 +181,17 @@ switch theory
 
             % Set up the signed period and the quadrature nodes
             time_step=(2*pi/omega)/nslices;
-            phase=exp(1i*linspace(0,2*pi,2*nslices+1));
+            time_grid=linspace(0,2*pi/omega,nslices+1);
             report(spin_system,['computing product integral on ' num2str(nslices) ' intervals...']);
 
             % Compute the ordered product using fourth-order Lie quadrature
             P=eye(size(H0));
-            for n=1:nslices
+            parfor n=1:nslices
 
                 % Sample the left edge, midpoint, and right edge
-                HL=H0+phase(2*n-1)*Hp+conj(phase(2*n-1))*Hm;
-                HM=H0+phase(2*n)*Hp+conj(phase(2*n))*Hm;
-                HR=H0+phase(2*n+1)*Hp+conj(phase(2*n+1))*Hm;
+                HL=H0+exp(+1i*omega*(time_grid(n)+0.0*time_step))*Hp+exp(-1i*omega*(time_grid(n)+0.0*time_step))*Hm;
+                HM=H0+exp(+1i*omega*(time_grid(n)+0.5*time_step))*Hp+exp(-1i*omega*(time_grid(n)+0.5*time_step))*Hm;
+                HR=H0+exp(+1i*omega*(time_grid(n)+1.0*time_step))*Hp+exp(-1i*omega*(time_grid(n)+1.0*time_step))*Hm;
 
                 % Accumulate the interval propagator
                 P=propagator(spin_system,isergen(HL,HM,HR,time_step),time_step)*P;

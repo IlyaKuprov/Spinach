@@ -73,7 +73,9 @@ context can compute. The accepted strings differ by context:
 
 In `powder`, `parameters.rho0` may be a function handle of the three ZYZ
 active Euler angles. In `singlerot`, two-angle grids belong in Liouville
-space and three-angle grids in Hilbert space; `singlerot` supports
+space and three-angle grids in Hilbert space. Both `singlerot` and `floquet`
+use molecule-to-rotor grid angles. Floquet harmonics project this rotation
+before the rotor tilt, preserving crystallite identity. `singlerot` supports
 arbitrary-order rotating-frame corrections and `floquet` does not.
 `doublerot` supports the same opt-in FFT differentiation in both Liouville formalisms. It uses independent outer and inner phase axes, keeps their specified ranks, and passes polyadic Hamiltonian/rotor, relaxation, and kinetics generators to the callback. Use implicit exponential actions; the Hilbert Hamiltonian-stack route is unchanged.
 

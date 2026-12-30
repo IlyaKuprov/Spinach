@@ -1,74 +1,67 @@
-% Simultaneous fitting of multiple 51V MAS NMR spectra with 
+% Simultaneous fitting of multiple 51V MAS NMR spectra with
 % respect to the chemical shielding anisotropy and quadrupole
 % coupling tensor parameters.
 %
-% Requires the Signal Processing and Optimization Toolboxes.
+% Calculation time: hours, much faster with a GPU.
 %
 % m.carravetta@soton.ac.uk
 % ilya.kuprov@weizmann.ac.il
 
 function vfit_4sim_ik()
 
-% Load the four spectra in descending spinning rate order
-rates=[41000 38500 36000 34000];
-files={'v12_35_dec15.spc','v12_33_dec15.spc',...
-       'v12_31_dec15.spc','v12_29_dec15.spc'};
+% Load and filter the data
+s29=load('v12_29_dec15.spc'); s29=sgolayfilt(s29,3,51);
+s31=load('v12_31_dec15.spc'); s31=sgolayfilt(s31,3,51);
+s33=load('v12_33_dec15.spc'); s33=sgolayfilt(s33,3,51);
+s35=load('v12_35_dec15.spc'); s35=sgolayfilt(s35,3,51);
 
-% Keep the FFT calibration separate from the measured fitting interval
-nfft=4096;
-rows=6200:10000;
-ppm=zeros(nfft,numel(rates));
-data=zeros(numel(rows),numel(rates));
-for n=1:numel(rates)
+% Set spectral ranges
+kstart     = 6200;
+kend_a     = 10000;
+kend_b     = kstart+4096-1;
+sp_range   = kstart:kend_a;
+myrangeb   = kstart:kend_b;
 
-    % Smooth and normalise each experimental trace independently
-    trace=sgolayfilt(load(files{n}),3,51);
-    ppm(:,n)=trace(rows(1)+(0:nfft-1),1);
-    data(:,n)=trace(rows,2)/max(trace(rows,2));
+% Preprocess the spectra
+A35=s35(myrangeb,1);
+A33=s33(myrangeb,1);
+A31=s31(myrangeb,1);
+A29=s29(myrangeb,1);
+S35=s35(sp_range,2)/max(s35(sp_range,2));
+S33=s33(sp_range,2)/max(s33(sp_range,2));
+S31=s31(sp_range,2)/max(s31(sp_range,2));
+S29=s29(sp_range,2)/max(s29(sp_range,2));
 
-end
-
-% Shift and CSA (ppm), asymmetry, Euler angles (degrees), Cq (MHz), etaQ
+% Set the initial guess
 guess=[-668 1010 0.85 78 103 174 1.21 0.35];
-lower=[-Inf 0 0 -Inf 0 -Inf 0 0];
-upper=[ Inf Inf 1 Inf 180 Inf Inf 1];
 
-% Fit only the measured samples and retain the accepted residual
-options=optimoptions('lsqnonlin','Display','iter','TypicalX',abs(guess),...
-                     'Algorithm','levenberg-marquardt','ScaleProblem','jacobian',...
-                     'FiniteDifferenceType','central');
-[params,resnorm,residual,exitflag]=lsqnonlin(@(x)errfun(ppm,data,rates,x),...
-                                            guess,lower,upper,options);
-if exitflag<=0
-    error('the simultaneous fit did not converge.');
-end
-disp('Fitted parameters:'); disp(params);
-disp('Sum of squared residuals:'); disp(resnorm);
+% Set optimiser options
+options=optimset('Display','iter','MaxIter',5000,'MaxFunEvals',Inf);
 
-% Display the accepted fit on the experimental axes in NMR convention
-fitted=data+reshape(residual,size(data));
+% Get a figure going
 kfigure(); scale_figure([1.75 1.50]);
-for n=1:numel(rates)
 
-    % Overlay observed and fitted intensities on the same ppm scale
-    subplot(2,2,n);
-    axis_ppm=ppm(1:numel(rows),n);
-    plot(axis_ppm,data(:,n),'k-',axis_ppm,fitted(:,n),'r-');
-    set(gca,'XDir','reverse'); axis tight; kgrid;
-    ktitle(sprintf('%g kHz MAS',rates(n)/1000));
-    kxlabel('Chemical shift, ppm'); kylabel('Normalised intensity');
-    klegend('Experiment','Fit','Location','best');
+% Run the optimisation
+objective=@(x)errfun(A35,A33,A31,A29,S35,S33,S31,S29,x);
+params=fminsearch(objective,guess,options);
+
+% Redraw the accepted fit rather than the last trial
+objective(params);
 
 end
 
-end
+% Least squares error function
+function err=errfun(A35,A33,A31,A29,S35,S33,S31,S29,params)
 
-% Joint real-spectrum residual at all four spinning rates
-function residual=errfun(ppm,data,rates,params)
+% Display the parameters
+disp(params);
 
-% Keep the propagation space fixed during numerical differentiation
+% Silence Spinach
 sys.output='hush';
-sys.disable={'hygiene','trajlevel'};
+sys.disable={'hygiene'};
+sys.enable={'zte'};
+
+% sys.enable={'zte','gpu'};
 
 % Absorb parameters
 cs_iso=params(1);
@@ -107,41 +100,85 @@ spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
 % Match the carrier and FFT spacing to each measured ppm axis
-nfft=size(ppm,1);
-freq=ppm2hz(ppm,sys.magnet,'51V');
-offset=freq(nfft/2+1,:);
-sweep=nfft*(freq(end,:)-freq(1,:))/(nfft-1);
+nrpointsb=numel(A35);
+freq=ppm2hz([A35 A33 A31 A29],sys.magnet,'51V');
+offset=freq(nrpointsb/2+1,:);
+span=freq(end,:)-freq(1,:);
+swhz=nrpointsb*span(1)/(nrpointsb-1);
 
-% Retain the full acquisition length
-parameters.npoints=nfft;
-
-% Rotor and spin parameters
+% Parameters
 parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
 parameters.max_rank=30;
 parameters.grid='rep_2ang_200pts_oct';
+parameters.sweep=swhz;
+parameters.npoints=nrpointsb;
+parameters.zerofill=nrpointsb;
 parameters.spins={'51V'};
 parameters.decouple={};
+parameters.axis_units='ppm';
+parameters.invert_axis=1;
 parameters.rho0=state(spin_system,'L+','51V');
 parameters.coil=coil_state(spin_system,'L+','51V');
 
-% Simulate each spectrum on its own experimental frequency grid
-residual=zeros(size(data));
-for n=1:numel(rates)
+% Simulation A
+parameters.offset=offset(1);
+parameters.rate=41000;
+fida=singlerot(spin_system,@acquire,parameters,'nmr');
+fida=apodisation(spin_system,fida,{{'gauss',lw}});
+sim_speca=fftshift(fft(fida, parameters.zerofill));
+sim_speca=sim_speca/max(abs(sim_speca));
 
-    % Acquire, apodise and transform to the original FFT length
-    parameters.rate=rates(n);
-    parameters.offset=offset(n);
-    parameters.sweep=sweep(n);
-    fid=singlerot(spin_system,@acquire,parameters,'nmr');
-    fid=apodisation(spin_system,fid,{{'gauss',lw}});
-    spectrum=fftshift(fft(fid,nfft));
+% Simulation B
+parameters.offset=offset(2);
+parameters.sweep=nrpointsb*span(2)/(nrpointsb-1);
+parameters.rate=38500;
+fidb=singlerot(spin_system,@acquire,parameters,'nmr');
+fidb=apodisation(spin_system,fidb,{{'gauss',lw}});
+sim_specb=fftshift(fft(fidb,parameters.zerofill));
+sim_specb=sim_specb/max(abs(sim_specb));
 
-    % Compare the absorptive component over the measured interval
-    spectrum=spectrum/max(abs(spectrum));
-    residual(:,n)=real(spectrum(1:size(data,1)))-data(:,n);
+% Simulation C
+parameters.offset=offset(3);
+parameters.sweep=nrpointsb*span(3)/(nrpointsb-1);
+parameters.rate=36000;
+fidc=singlerot(spin_system,@acquire,parameters,'nmr');
+fidc=apodisation(spin_system,fidc,{{'gauss',lw}});
+sim_specc=fftshift(fft(fidc,parameters.zerofill));
+sim_specc=sim_specc/max(abs(sim_specc));
 
-end
-residual=residual(:);
+% Simulation D
+parameters.offset=offset(4);
+parameters.sweep=nrpointsb*span(4)/(nrpointsb-1);
+parameters.rate=34000;
+fidd=singlerot(spin_system,@acquire,parameters,'nmr');
+fidd=apodisation(spin_system,fidd,{{'gauss',lw}});
+sim_specd=fftshift(fft(fidd,parameters.zerofill));
+sim_specd=sim_specd/max(abs(sim_specd));
+
+% Plotting over the measured interval only
+bins=1:numel(S35);
+subplot(2,2,1); plot(A35(bins),real(S35),'ro','MarkerSize',1);
+hold on; plot(A35(bins),real(sim_speca(bins))); axis tight;
+set(gca,'XDir','reverse'); ktitle('41 kHz MAS');
+kgrid; kxlabel('chemical shift, ppm'); hold off;
+subplot(2,2,2); plot(A33(bins),real(S33),'ro','MarkerSize',1);
+hold on; plot(A33(bins),real(sim_specb(bins))); axis tight;
+set(gca,'XDir','reverse'); ktitle('38.5 kHz MAS');
+kgrid; kxlabel('chemical shift, ppm'); hold off;
+subplot(2,2,3); plot(A31(bins),real(S31),'ro','MarkerSize',1);
+hold on; plot(A31(bins),real(sim_specc(bins))); axis tight;
+set(gca,'XDir','reverse'); ktitle('36 kHz MAS');
+kgrid; kxlabel('chemical shift, ppm'); hold off;
+subplot(2,2,4); plot(A29(bins),real(S29),'ro','MarkerSize',1);
+hold on; plot(A29(bins),real(sim_specd(bins))); axis tight;
+set(gca,'XDir','reverse'); ktitle('34 kHz MAS');
+kgrid; kxlabel('chemical shift, ppm'); hold off; drawnow();
+
+% Error functional
+err=norm(real(S35)-real(sim_speca(bins)),2)^2+...
+    norm(real(S33)-real(sim_specb(bins)),2)^2+...
+    norm(real(S31)-real(sim_specc(bins)),2)^2+...
+    norm(real(S29)-real(sim_specd(bins)),2)^2;
 
 end
 

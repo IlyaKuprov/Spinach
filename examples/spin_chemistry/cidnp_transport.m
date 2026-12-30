@@ -1,9 +1,6 @@
 % Nuclear polarisation transported from a radical pair to a diamagnetic
 % singlet-channel product. The electrons are traced out by atom matching;
-% the triplet channel leads to a tracked spin-free sink. The effective
-% electron offsets and hyperfine coupling below are in rad/s, and the
-% recombination rates are in inverse seconds. This is a small illustrative
-% model, not a fitted molecular system.
+% the triplet channel leads to a tracked spin-free sink.
 %
 % ilya.kuprov@weizmann.ac.il
 

@@ -118,20 +118,23 @@ System::Void SpinachGUI::OrientationDialog::InteractionMatrix_KeyPress(System::O
 						Interact_Mat[8]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
 					}
 					break;
-				case 2: //For XY, convert to double and update automatically YX
-					Interact_Mat[1]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
-					Interact_Mat[3]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
+				case 2: //For XY, mirror a symmetric pair into YX
+					if(InterKind!=InteractionKind::HFC || Interact_Mat[1]==Interact_Mat[3])
+						Interact_Mat[3]=result;
+					Interact_Mat[1]=result;
 					break;
-				case 3://For XZ, convert to double and update automatically ZX
-					Interact_Mat[2]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
-					Interact_Mat[6]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
+				case 3://For XZ, mirror a symmetric pair into ZX
+					if(InterKind!=InteractionKind::HFC || Interact_Mat[2]==Interact_Mat[6])
+						Interact_Mat[6]=result;
+					Interact_Mat[2]=result;
 					break;
 				case 4: //For YY, convert to double
 					Interact_Mat[4]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
 					break;
-				case 5: //For YZ, convert to double and update automatically ZY
-					Interact_Mat[5]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
-					Interact_Mat[7]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
+				case 5: //For YZ, mirror a symmetric pair into ZY
+					if(InterKind!=InteractionKind::HFC || Interact_Mat[5]==Interact_Mat[7])
+						Interact_Mat[7]=result;
+					Interact_Mat[5]=result;
 					break;
 				case 6: //For ZZ, convert to double
 					Interact_Mat[8]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
@@ -1123,7 +1126,7 @@ void SpinachGUI::OrientationDialog::Calculate_Eigen()
 		Interact_Mat[6],Interact_Mat[7],Interact_Mat[8];
 
 	//Set eigen solver ans solve 
-	SelfAdjointEigenSolver<Matrix3d> eigensolver(A);
+	SelfAdjointEigenSolver<Matrix3d> eigensolver((A+A.transpose())*0.5);
 	if (eigensolver.info() != Success) abort();
 	//Migrate eigen matrix to matrix, eigen values
 	eigenval[0]=eigensolver.eigenvalues()[0];
@@ -1177,7 +1180,12 @@ void SpinachGUI::OrientationDialog::Calculate_TensorfromEigen()
 	result= (eigenVectors*eigenValues)*eigenVectors.transpose();
 
 	//Migrate eigen matrix to matrix
-	for(int j=0;j<9;j++) Interact_Mat[j]=result(j);
+	for(int j=0;j<9;j++) Interact_Mat[j]=result(j/3,j%3);
+
+	// Principal axes describe only the symmetric part of the hyperfine tensor.
+	if(InterKind==InteractionKind::HFC)
+		for(int j=0;j<9;j++)
+			Interact_Mat[j]+=0.5*(tensor->matrix3x3[j]-tensor->matrix3x3[3*(j%3)+j/3]);
 }
 
 /**

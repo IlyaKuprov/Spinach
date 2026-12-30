@@ -97,7 +97,7 @@ namespace SpinachGUI {
 
 		//Convert to Matrix3x3 matrix
 		::Matrix3x3^ result=gcnew ::Matrix3x3();
-		for(int i=0;i<9;i++) result[i]=A(i);
+		for(int i=0;i<9;i++) result[i]=A(i/3,i%3);
 
 		return result;
 	}

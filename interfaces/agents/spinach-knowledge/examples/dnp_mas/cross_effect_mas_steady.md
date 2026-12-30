@@ -2,6 +2,8 @@
 
 - MATLAB implementation: [examples/dnp_mas/cross_effect_mas_steady.m](https://github.com/IlyaKuprov/Spinach/blob/main/examples/dnp_mas/cross_effect_mas_steady.m)
 
+- Function: `cross_effect_mas_steady()`
+
 ## Purpose
 
 Finds the periodic steady state of a single-crystal cross-effect MAS DNP model, analyses its trajectory over a rotor period, and reports the proton enhancement. It follows [Mentink-Vigier et al.](https://doi.org/10.1016/j.jmr.2015.07.001); the source notes that Spinach rotation conventions differ from the paper and estimates minutes of calculation time.

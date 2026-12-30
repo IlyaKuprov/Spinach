@@ -2,6 +2,8 @@
 
 Source: [canonical MATLAB source](https://github.com/IlyaKuprov/Spinach/blob/main/experiments/overtone/overtone_cp.m) · [Spinach wiki](https://spindynamics.org/wiki/index.php?title=overtone_cp.m)
 
+Signature: `spectrum=overtone_cp(spin_system,parameters,H,R,K)`.
+
 ## Behaviour
 
 This wrapper calculates the overtone reference frequency as `-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi)`, lifts `parameters.Nx` and `parameters.Hx` over the requested Fokker–Planck spatial dimension using an identity Kronecker factor, applies one spin-lock pulse step, then calls `overtone_a` for acquisition. The source labels `Nx` as the X Zeeman operator of the quadrupolar nucleus and `Hx` as the X Zeeman operator of a spin-1/2 nucleus. It weights those channels with the first and second entries of `rf_pwr`, respectively; it does not specify a source-to-destination magnetisation direction or a protein-specific transfer pathway. The existing background statement that quadrupolar nuclei have spin greater than 1/2 is general context; this wrapper only labels the channel as quadrupolar and does not validate spin or construct an electric-field-gradient tensor.

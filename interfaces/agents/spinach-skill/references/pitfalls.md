@@ -263,9 +263,9 @@ spins; beyond that, the basis restriction is the tool, not a bigger machine:
   unfiltered basis when practical.
 - `bas.sym_group`/`bas.sym_spins` exploit permutation symmetry - large
   savings for methyl groups and symmetric aromatics where the context supports
-  them. In `sphten-liouv`, filters must preserve the retained set under every
-  requested permutation. For example, apply a longitudinal restriction to
-  both members of an exchange pair, not just one.
+  them. In `sphten-liouv`, each longitudinal and zero-quantum selection
+  must cover complete symmetry orbits. Manual subgraphs must include their
+  exchanged partners. These checks precede basis generation.
   `imaging` rejects symmetry groups; do not carry this setting blindly
   from a liquid-state example into spatially resolved simulations.
 

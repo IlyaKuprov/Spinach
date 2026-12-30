@@ -1,5 +1,5 @@
 % Test: kernel/symmetry_closure | Exchange closure of filtered bases
-% Checks longitudinal filtering of equivalent protons. Syntax:
+% Checks reduction options for equivalent protons. Syntax:
 %
 %                   result=test_symmetry_closure()
 %
@@ -22,7 +22,7 @@ bas.formalism='sphten-liouv';
 bas.approximation={'none'};
 bas.sym_group={{'S2'}};
 bas.sym_spins={{[1 2]}};
-bas.longitudinal={{[1 2]}};
+bas.longitudinal={{1,2}};
 spin_system=test_spin_system(sys,inter,bas);
 
 % Expect the unit state, total polarisation, and two-spin order
@@ -30,24 +30,29 @@ Q=spin_system.bas.sym_fact(1).irr_projectors{1};
 result=test_close(result,'symmetric sector',Q'*Q,eye(3),1e-12,0,...
                   'the three symmetric columns must be orthonormal');
 
-% Restrict only the first proton and request each projector mode
-bas.longitudinal={{1}};
-for n=1:2
+% A closed set of manual rows need not be invariant row by row
+bas.longitudinal={{'1H'}};
+bas.manual={logical(eye(2))};
+bas.zero_quantum={{[1 2]}};
+basis(spin_system,bas);
 
-    % Start with the default fully symmetric sector
-    if n==2
-        bas.sym_a1g_only={false};
-    end
+% Each spin-selective option must respect exchange before basis assembly
+fields={'longitudinal','zero_quantum','manual'};
+values={{1},{1},[true false]};
+for n=1:numel(fields)
 
-    % Require rejection before constructing the projectors
+    % Break one reduction rule at a time
+    trial=bas;
+    trial.(fields{n})=values(n);
     rejected=false;
     try
-        basis(spin_system,bas);
+        basis(spin_system,trial);
     catch err
-        rejected=contains(err.message,'not closed under the requested permutation');
+        rejected=startsWith(err.identifier,'Spinach:basis:asymmetric')&&...
+                 strcmp(err.stack(1).name,'grumble_local');
     end
-    result=test_true(result,['asymmetric filter, mode ' int2str(n)],rejected,...
-                     'exchange would introduce excluded transverse states');
+    result=test_true(result,fields{n},rejected,...
+                     'the local grumbler must reject asymmetric options');
 
 end
 

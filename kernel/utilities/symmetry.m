@@ -142,13 +142,6 @@ else
         % Preallocate the permutation table
         permutation_table=zeros(size(spin_system.bas.basis{1},1),group.order);
         
-        % Locate the original tensor products in lexicographic order
-        if strcmp(spin_system.bas.formalism,'sphten-liouv')
-            basis_order=spsortrows(sparse(spin_system.bas.basis{1}));
-        else
-            basis_order=[];
-        end
-
         % Compute the permutation table
         parfor n=1:group.order %#ok<*PFBNS>
 
@@ -160,19 +153,6 @@ else
             end
             permuted_basis=spin_system.bas.basis{1}(:,group_element);
             index=spsortrows(sparse(permuted_basis));
-
-            % Match equal tensor products in the original row order
-            if ~isempty(basis_order)
-
-                % Reject an exchange that introduces an excluded state
-                index(basis_order)=index;
-                if ~isequal(permuted_basis(index,:),spin_system.bas.basis{1})
-                    error('retained basis states are not closed under the requested permutation.');
-                end
-
-            end
-
-            % Store the permutation in basis coordinates
             permutation_table(:,n)=index;
 
         end

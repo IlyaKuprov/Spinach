@@ -270,7 +270,10 @@ spins; beyond that, the basis restriction is the tool, not a bigger machine:
   unfiltered basis when practical.
 - `bas.sym_group`/`bas.sym_spins` exploit permutation symmetry - large
   savings for methyl groups and symmetric aromatics where the context supports
-  them. `imaging` rejects symmetry groups; do not carry this setting blindly
+  them. In `sphten-liouv`, each longitudinal and zero-quantum selection
+  must cover complete symmetry orbits. Manual subgraphs must include their
+  exchanged partners. Check that connectivity cut-offs do not split equivalent edges.
+  `imaging` rejects symmetry groups; do not carry this setting blindly
   from a liquid-state example into spatially resolved simulations.
 
 At run time path tracing can reduce the active dimension further. Zero-track

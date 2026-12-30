@@ -233,6 +233,22 @@ sites=cellfun(@(x)x.comp.labels{2},subsystems,'UniformOutput',false);
 result=test_true(result,'dilute labelled sites',isequal(sort(sites(:)),{'c1';'c2'}),...
                  'each labelled carbon site must occur in exactly one subsystem');
 
+% Keep the longitudinal operator on the same site in both records
+assumed=assumed_spin_system();
+assumed.inter.coupling.strength={1,2,'strong';2,1,'strong';1,3,'secular'};
+selectors={'z*','z+','z-';'*z','+z','-z'};
+for n=1:3
+
+    % Select the proton by number or by isotope in reverse order
+    numeric=dictum(assumed,[1 2],selectors{1,n});
+    isotopic=dictum(assumed,{'13C','1H'},selectors{2,n});
+    result=test_true(result,['dictum pair ' selectors{1,n}],...
+                     isequal(numeric.inter.coupling.strength(:,3),[selectors(:,n);{'secular'}])&&...
+                     isequal(isotopic.inter.coupling.strength(:,3),[selectors(:,n);selectors(1,n)]),...
+                     'the proton must carry z in both directions for every selected coupling');
+
+end
+
 % Check assumption overrides by numeric and isotope specifications
 assumed=assumed_spin_system();
 assumed=dictum(assumed,1,'strong');

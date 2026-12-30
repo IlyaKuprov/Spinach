@@ -19,7 +19,12 @@
 %
 %     strength      - new strength specification, see
 %                     the source code of assume.m for
-%                     the available strength specs
+%                     the available strength specs.
+%                     For distinct selectors, z*, z+,
+%                     and z- keep z on the first spin;
+%                     *z, +z, and -z on the second.
+%                     Use spin numbers to distinguish
+%                     sites of the same isotope.
 %
 % Outputs:
 %
@@ -55,11 +60,25 @@ if numel(spins)==2
             match=isequal(isotopes,spins(:)')||isequal(fliplr(isotopes),spins(:)');
         end
 
-        % Report and replace the matching assumption
-        if match
-            report(spin_system,sprintf('spins %d, %d: %s changed to %s.',n,k,pairs{q,3},strength));
-            pairs{q,3}=strength;
+        % Skip unrelated couplings
+        if ~match, continue; end
+
+        % Identify reversed records by the first selected spin
+        if isnumeric(spins)
+            reversed=(n~=spins(1));
+        else
+            reversed=~strcmp(spin_system.comp.isotopes{n},spins{1});
         end
+
+        % Keep each operator on the requested spin
+        replacement=strength;
+        if reversed&&any(strcmp(strength,{'z*','*z','z+','+z','z-','-z'}))
+            replacement=fliplr(strength);
+        end
+
+        % Report and replace the matching assumption
+        report(spin_system,sprintf('spins %d, %d: %s changed to %s.',n,k,pairs{q,3},replacement));
+        pairs{q,3}=replacement;
 
     end
     spin_system.inter.coupling.strength=pairs;

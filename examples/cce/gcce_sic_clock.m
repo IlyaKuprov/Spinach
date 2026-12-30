@@ -30,12 +30,9 @@ axial=1.334e9;
 transverse=18.4e6;
 inter.coupling.matrix{1,1}=diag([-axial/3+transverse -axial/3-transverse 2*axial/3]);
 
-% Tabulated hyperfine interactions
+% The electron-nucleus cell takes nuclear rows and electron columns
 for n=1:height(sites)
-
-    % PyCCE stores nuclear index before electronic index
-    inter.coupling.matrix{1,sites.spin(n)}=hyperfine(:,:,n).';
-
+    inter.coupling.matrix{1,sites.spin(n)}=hyperfine(:,:,n);
 end
 
 % Nuclear dipolar interactions within 8 Angstrom; these define the clusters

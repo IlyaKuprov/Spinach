@@ -49,12 +49,12 @@ if order==2
     hf=zeros(size(xyz,1),1);
     if ~isempty(spin_system.inter.coordinates{1})
 
-        % Compute the longitudinal dipolar hyperfine terms
+        % Project the electron moment g*axis through the dipolar tensor
         xyz=xyz-spin_system.inter.coordinates{1};
         dist=vecnorm(xyz,2,2);
         g=spin_system.tols.freeg*spin_system.inter.zeeman.ddscal{1};
         hf=-scale*spin_system.tols.muB*gamma*((axis.'*g*axis)-...
-           3*((xyz*g.'*axis).*(xyz*axis))./dist.^2)./dist.^3;
+           3*((xyz*g*axis).*(xyz*axis))./dist.^2)./dist.^3;
 
     end
 

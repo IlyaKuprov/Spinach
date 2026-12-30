@@ -1,10 +1,13 @@
-% BADCOP selective carbon decoupling after Coote et al.
-% (https://doi.org/10.1038/s41467-018-05400-4, Table 1 and Fig. 2).
-% Invert CO and selected C-beta bands while C-alpha evolves
-% for 910 us. BADCOP3 sacrifices the glycine region.
-% The pulse acts on off-resonance spins through ordinary
-% rotating-frame propagation without a separate counter-rotating
-% correction. The pulses are reoptimised, not published shapes.
+% Reproduction of BADCOP-style selective decoupling logic
+% from (https://doi.org/10.1038/s41467-018-05400-4).
+% Both designs are evaluated with Bloch-Siegert shifts,
+% whether or not the optimiser accounts for them. The
+% RF limits apply to the XY magnitude. Durations,
+% RF scales, the contraction factor, and the inversion
+% bands follow Table 1 and the text of the paper. The
+% 53.2 ppm carrier follows Supplementary Figure 5. Only
+% BADCOP2 and BADCOP3 are asked to preserve C-beta
+% magnetisation outside their inversion band.
 %
 % Calculation time: minutes
 %
@@ -55,13 +58,13 @@ variants={...
     struct('name','BADCOP3','rf_hz',7.22e3,'cb_inv_ppm',[10 45],'cb_prs',true)};
 
 % Get the figure going
-kfigure; scale_figure([1.75 1.5]);
-
+kfigure; scale_figure([1.0 1.5]);
+letters={'B','C','D'};
 
 % Design and evaluate each variant
 for k=1:numel(variants)
 
-    % BADCOP3 retains C-alpha evolution only above the inversion band
+    % BADCOP3 excludes glycine to avoid conflicting inversion targets
     if k==3
         ca_ppm=linspace(47,72,100);
     else
@@ -74,11 +77,11 @@ for k=1:numel(variants)
                         variants{k}.cb_inv_ppm(2),60);
     cb_inv_hz=ppm2hz(cb_inv_ppm-carrier_ppm,sys.magnet,'13C');
 
-    % Leave transition regions between inversion and preservation
+    % BADCOP2 and BADCOP3 preserve CB outside that band
     if variants{k}.cb_prs
         cb_prs_ppm=linspace(5,80,80);
-        mask=(cb_prs_ppm<variants{k}.cb_inv_ppm(1)-2)|...
-             (cb_prs_ppm>variants{k}.cb_inv_ppm(2)+2);
+        mask=(cb_prs_ppm<variants{k}.cb_inv_ppm(1))|...
+             (cb_prs_ppm>variants{k}.cb_inv_ppm(2));
         cb_prs_hz=ppm2hz(cb_prs_ppm(mask)-carrier_ppm,sys.magnet,'13C');
     else
         cb_prs_hz=[];
@@ -126,60 +129,95 @@ for k=1:numel(variants)
     control.offsets={all_hz};
     control.off_ops={-Lz};
     control.method='rbfgs';
-    control.max_iter=1200;
-        control.penalties={'none'};
-    control.p_weights=0;
+    control.max_iter=300;
+    control.penalties={'NS'};
+    control.p_weights=0.01;
     control.tol_g=1e-4;
     control.ens_corrs={'rho_ens'};
     control.plotting={};
 
-    % Bound the resultant RF amplitude during optimisation and replay
+    % Enforce the peak RF limit in optimisation and replay
     peak=control.pwr_levels;
     control.distortion={@(w)amp_tanh(w,peak)};
-    ss=optimcon(spin_system,control);
-    guess=randn(2,numel(control.pulse_dt))/8;
-    pulse=fmaxnewton(ss,@grape_xy,guess);
-    pulse=amp_tanh(peak*pulse,peak);
-    pulse=mat2cell(pulse,[1 1]);
-    pulse_dt=control.pulse_dt;
 
-    % Check longitudinal inversion across the carbon spectrum
-    eval_ppm=linspace(0,200,1001);
+    % Enable Bloch-Siegert corrections
+    control.bsiegert=true();
+
+    % Spinach housekeeping 
+    ss_bs=optimcon(spin_system,control);
+
+    % Optimise the Bloch-Siegert waveform
+    guess=randn(2,numel(control.pulse_dt))/8;
+    pulse_bs=fmaxnewton(ss_bs,@grape_xy,guess);
+    pulse_bs=amp_tanh(peak*pulse_bs,peak);
+    pulse_bs=mat2cell(pulse_bs,[1 1]);
+
+    % Disable Bloch-Siegert corrections
+    control.bsiegert=false();
+
+    % Spinach housekeeping 
+    ss_nobs=optimcon(spin_system,control);
+
+    % Optimise the no Bloch-Siegert waveform
+    pulse_nobs=fmaxnewton(ss_nobs,@grape_xy,guess);
+    pulse_nobs=amp_tanh(peak*pulse_nobs,peak);
+    pulse_nobs=mat2cell(pulse_nobs,[1 1]);
+
+    % Validate on a dense ppm grid
+    eval_ppm=linspace(0,200,251);
     eval_hz=ppm2hz(eval_ppm-carrier_ppm,sys.magnet,'13C');
-    mz=zeros(size(eval_hz));
-    parfor n=1:numel(eval_hz)
+    mz_bs=zeros(size(eval_hz));
+    mz_nobs=zeros(size(eval_hz));
+    parfor n=1:numel(eval_hz) %#ok<*PFBNS>
 
         % Apply the nuclear chemical shift
         Hn=D-2*pi*eval_hz(n)*Lz;
-        rho=shaped_pulse_xy(ss,Hn,{Lx,Ly},pulse,pulse_dt,Iz,'expv-pwc');
-        mz(n)=real(Iz'*rho);
+
+        % Add Bloch-siegert virtual control channels to adapted pulse
+        [controls_aug,pulse_aug]=bloch_siegert(ss_bs,{Lx,Ly},pulse_bs);
+        
+        % Run with the Bloch-Siegert physics present
+        rho=shaped_pulse_xy(ss_bs,Hn,controls_aug,pulse_aug,...
+                            control.pulse_dt,Iz,'expv-pwc'); 
+
+        % Get the fidelity
+        mz_bs(n)=real(Iz'*rho);
+
+        % Add Bloch-siegert virtual control channels to unadapted pulse
+        [controls_aug,pulse_aug]=bloch_siegert(ss_bs,{Lx,Ly},pulse_nobs);
+
+        % Run with the Bloch-Siegert physics present
+        rho=shaped_pulse_xy(ss_bs,Hn,controls_aug,pulse_aug,...
+                            control.pulse_dt,Iz,'expv-pwc');
+
+        % Get the fidelity
+        mz_nobs(n)=real(Iz'*rho);
 
     end
 
-    % Compare both transverse inputs with contracted free evolution
-    phase_err=zeros(2,numel(ca_hz));
-    parfor n=1:numel(ca_hz)
+    % Plot the inversion profile
+    subplot(numel(variants),1,k);
+    plot(eval_ppm,mz_bs,'--'); hold on;
+    plot(eval_ppm,mz_nobs); kgrid;
 
-        % Unwind the desired phase before reading out the residual
-        Hn=D-2*pi*ca_hz(n)*Lz;
-        rho=shaped_pulse_xy(ss,Hn,{Lx,Ly},pulse,pulse_dt,[Ix Iy],'expv-pwc');
-        rho=step(ss,-Hn,rho,alpha_scale*pulse_dur);
-        xy=(Ix'+1i*Iy')*rho;
-        phase_err(:,n)=rad2deg(angle([xy(1); -1i*xy(2)]));
-
+    % Shade chemical shifts without destination states
+    if variants{k}.cb_prs
+        xregion(eval_ppm(1),cb_prs_ppm(1));
+        xregion(cb_prs_ppm(end),co_ppm(1));
+    else
+        xregion(eval_ppm(1),cb_inv_ppm(1));
+        xregion(cb_inv_ppm(end),ca_ppm(1));
+        xregion(ca_ppm(end),co_ppm(1));
     end
+    xregion(co_ppm(end),eval_ppm(end));
 
-    % Display inversion and phase error separately
-    subplot(3,2,2*k-1);
-    plot(eval_ppm,mz); kgrid;
-    set(gca,'XDir','reverse'); ylim padded;
-    kxlabel('Carbon chemical shift (ppm)'); kylabel('Final Mz');
-    ktitle(variants{k}.name);
-    subplot(3,2,2*k);
-    plot(ca_ppm,phase_err); kgrid;
-    set(gca,'XDir','reverse'); ylim padded;
-    kxlabel('C-alpha chemical shift (ppm)'); kylabel('Phase error (degrees)');
-    klegend({'Initial Ix','Initial Iy'}); drawnow();
+    % Label the panel
+    kxlabel('$^{13}$C chemical shift / ppm'); 
+    kylabel('Final $M_\textnormal{Z}$');  
+    klegend({'BSS applied',...
+             'BSS ignored'},'Location','Best');
+    set(gca,'XDir','Reverse'); ylim padded;
+    kletter(letters{k}); drawnow;
 
 end
 

@@ -954,7 +954,9 @@ other than `sys.magnet` from the kernel: build `H=H0+B*Z` with `H0` the
 labframe Hamiltonian minus the unit-field Zeeman operator and `Z` from
 `hamiltonian(assume(spin_system,'labframe','zeeman'))`, then
 `rho=equilibrium(spin_system,H)` and `real(hdot(coil,rho))`, rather than
-re-deriving Boltzmann populations from `eig`. In `dimer_exchange_types.m`, set
+re-deriving Boltzmann populations from `eig`. In `dimer_exchange_types.m`, put
+`-2*icm2hz(J)` in `inter.coupling.matrix{2,1}` for the paper’s `-2*S1ᵀ*J*S2`;
+reversing the indices changes the sign of the antisymmetric exchange. Set
 unit spin-phonon amplitudes between adjacent projections in the coupled
 singlet–triplet basis and transform back to the product basis for `crystal`;
 a product-basis mask would decouple the singlet. The case studies reproduce the

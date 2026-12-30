@@ -11,7 +11,7 @@ Compares the pulsed-field magnetisation of an electron-spin dimer under four exc
 
 ## Physical interpretation
 
-The two spins are S=1/2 with g=2. Each run uses one tensor: isotropic 0.2 cm^-1, Jxx-only, Jzz-only, or the antisymmetric tensor shown in the source. The paper writes the interaction as H=-2 S1·J·S2; Spinach uses S1·A·S2 with A in hertz, so the conversion is A=-2 icm2hz(J).
+The two spins are S=1/2 with g=2. Each run uses one tensor: isotropic 0.2 cm^-1, Jxx-only, Jzz-only, or the antisymmetric tensor shown in the source. For the paper’s H=-2 S1·J·S2, store -2 icm2hz(J) in coupling cell {2,1}: its rows act on spin 1 and its columns on spin 2. Using {1,2} instead transposes J, leaving the three symmetric cases unchanged but reversing the antisymmetric exchange.
 
 The isotropic and Jzz-only interactions commute with the Zeeman term and do not coherently mix Zeeman levels. In those cases population transfer is due to the spin-phonon dissipator. The Jxx-only and antisymmetric tensors mix Zeeman levels. The Jxx-only Hamiltonian still preserves the singlet, so its population can change only through the bath. Applying the adjacency mask directly to product states would leave the singlet dark, making the discrepancy from equilibrium more than a finite sweep-rate effect.
 

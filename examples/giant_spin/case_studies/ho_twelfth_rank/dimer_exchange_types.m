@@ -66,9 +66,9 @@ parameters.phonon_x=U*double(abs(msz-msz.')==1)*U';
 kfigure(); hold on; answers=cell(1,4);
 for n=1:4
 
-    % Spinach coupling convention is S1*A*S2 with A in Hz
+    % Store exchange in Hz with rows on spin 1 and columns on spin 2
     inter.coupling.matrix=cell(2,2);
-    inter.coupling.matrix{1,2}=-2*icm2hz(tensors{n});
+    inter.coupling.matrix{2,1}=-2*icm2hz(tensors{n});
 
     % Spinach housekeeping
     spin_system=create(sys,inter);

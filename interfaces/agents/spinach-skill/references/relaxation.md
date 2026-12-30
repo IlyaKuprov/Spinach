@@ -287,7 +287,9 @@ Steady-state GRAPE dressing likewise removes every conserved unit direction from
 the adjoint solve and requires a traceless target in each substance.
 `magpump` likewise sources each target block through its own unit coordinate,
 including targets spanning several substances, and rejects unit-state pumping
-in every block.
+in every block. For rates in thermal enhancements per second, convert to
+absolute coefficients using each normalised target’s equilibrium projection
+at unit population, as in `cidnp_pumping_1`.
 
 DiBari-Levitt is more expensive but better behaved in exotic regimes; it
 demands a positive real temperature and refuses the high-temperature

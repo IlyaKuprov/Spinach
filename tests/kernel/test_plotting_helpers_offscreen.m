@@ -91,6 +91,42 @@ result=test_true(result,'kcolourbar object',isscalar(colour_obj),...
                  'kcolourbar creates one colour-bar object');
 close(fig);
 
+% Save two source figures for merging
+src_files={[tempname '.fig'] [tempname '.fig']};
+for n=1:2
+
+    % Draw and save a single-axis figure
+    fig=kfigure('Visible','off');
+    plot([0 1],[0 n]);
+    savefig(fig,src_files{n});
+    close(fig);
+
+end
+
+% Get the on-screen default position for a small figure
+ref_fig=kfigure('Visible','off');
+ref_fig.Position(3:4)=[250 150];
+movegui(ref_fig,'onscreen');
+
+% Merge at the same size and compare the positions
+fig=fig2tiles(src_files,[250 150]);
+result=test_close(result,'fig2tiles default position',get(fig,'Position'),get(ref_fig,'Position'),1e-12,1e-12,...
+                  'fig2tiles puts a figure of the requested size at the default position');
+close(fig);
+close(ref_fig);
+
+% Merge at a height that runs off the screen from the default position
+screen_size=get(groot,'ScreenSize');
+tall_size=[250 floor(screen_size(4))-200];
+fig=fig2tiles(src_files,tall_size);
+fig_pos=get(fig,'Position');
+result=test_close(result,'fig2tiles tall figure size',fig_pos(3:4),tall_size,1e-12,1e-12,...
+                  'fig2tiles keeps the requested size when it moves the figure');
+result=test_true(result,'fig2tiles tall figure position',fig_pos(2)+fig_pos(4)<=screen_size(4),...
+                 'fig2tiles moves a figure that fits the screen onto the screen');
+close(fig);
+delete(src_files{:});
+
 end
 
 % Check one-dimensional spectral plots

@@ -1,15 +1,15 @@
 % Electron-controlled inversion of the 31P nucleus of a phosphorus donor in
-% silicon (https://doi.org/10.1038/nature12011) at 1.0 Tesla. The nuclear
-% control field also shifts the resonance frequency of the electron, whose
-% phase must survive the pulse. The script compares GRAPE pulses optimised
-% with and without Bloch-Siegert and Ramsey shifts, starting from the same
-% random initial guesses.
+% silicon (https://doi.org/10.1038/nature12011) at 1.0 Tesla, calculated in
+% the electron rotating frame. The nuclear control field also shifts the
+% resonance frequency of the electron, whose phase must survive the pulse.
+% GRAPE pulses optimised with and without Bloch-Siegert and Ramsey shifts,
+% starting from the same random initial guesses, are compared for a system
+% where the shifts are present.
 %
-% Fidelities come from time-ordered laboratory frame propagation with full
-% isotropic hyperfine coupling. That coupling makes the nuclear transition
-% nutate faster by a factor of eta, and the field at a given nutation fre-
-% quency is weaker by the same factor. The electron magnetogyric ratio is
-% therefore divided by eta when Ramsey shifts are computed.
+% Hyperfine coupling makes the nuclear transition nutate faster by a factor
+% of eta, and the field at a given nutation frequency is weaker by the same
+% factor. The electron magnetogyric ratio is therefore divided by eta when
+% Ramsey shifts are computed.
 %
 % Calculation time: hours.
 %
@@ -19,9 +19,12 @@
 
 function pla_endor()
 
-% Magnetic field and hyperfine-coupled electron-nuclear pair
+% Magnetic field and isotopes
 sys.magnet=1.0;
 sys.isotopes={'E','31P'};
+
+% Electron g-factor and hyperfine coupling
+inter.zeeman.scalar={1.9985, 0};
 inter.coupling.scalar={0, 114.3e6; 0, 0};
 
 % Basis set
@@ -32,52 +35,36 @@ bas.approximation={'none'};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
-% Spin operators
-Sx=full(operator(spin_system,'Lx','E'));
-Sz=full(operator(spin_system,'Lz','E'));
-Ix=full(operator(spin_system,'Lx','31P'));
-Iy=full(operator(spin_system,'Ly','31P'));
-Iz=full(operator(spin_system,'Lz','31P'));
+% Nuclear control operators
+Lx=operator(spin_system,'Lx','31P');
+Ly=operator(spin_system,'Ly','31P');
+Lz=operator(spin_system,'Lz','31P');
 
-% Laboratory frame drift with full isotropic hyperfine coupling
-H=full(hamiltonian(assume(spin_system,'labframe')));
+% Nuclear frequencies: bare, and with the electron in the lower state
+larmor_frq=spin_system.inter.basefrqs(2)/(2*pi);
+trans_frq=larmor_frq-inter.coupling.scalar{1,2}/2;
 
-% Eigensystem in the up-up, up-down, down-up, down-down order
-[V,E]=eig(H,'vector');
-[~,idx]=max(abs(V),[],2);
-V=V(:,idx); E=E(idx);
-V=V*diag(exp(-1i*angle(diag(V))));
-
-% Eigenframe drift, control, and offset operators
-H=diag(E); Z=V'*Iz*V;
-C=V'*(Ix+(spin('E')/spin('31P'))*Sx)*V;
-
-% Carrier at the nuclear transition of the lower electron state
-carrier_frq=E(3)-E(4);
-carrier_per=2*pi/abs(carrier_frq);
-
-% Rotating frame Hamiltonian and the drift left in that frame
-H_rot=(E(1)+E(2))*Sz+carrier_frq*Iz; D=H-H_rot;
+% Electron rotating frame Hamiltonian, 31P transmitter on resonance
+H=hamiltonian(assume(spin_system,'esr'));
+parameters.spins={'31P'}; parameters.offset=-trans_frq;
+H=frqoffset(spin_system,H,parameters);
 
 % Hyperfine enhancement of the nuclear nutation frequency
-eta=2*real(C(4,3));
+eta=trans_frq/larmor_frq;
 spin_system.inter.gammas(1)=spin_system.inter.gammas(1)/eta;
 
 % Electron in a superposition state, nucleus in an eigenstate
-rho_init=0.5*Sx-0.5*Iz-Sx*Iz;
+rho_init=state(spin_system,'Lx','E')-state(spin_system,'Lz','31P')...
+        -2*state(spin_system,{'Lx','Lz'},{1,2});
 rho_init=rho_init/norm(rho_init,'fro');
-
-% Ensemble of power multipliers and resonance offsets, Hz
-pwr_mult=linspace(0.9,1.1,5);
-offsets=linspace(-500,500,5);
 
 % Optimal control settings
 control.isotopes={'31P'};
 control.channels=[1; 1];
-control.drifts={{D}};
-control.operators={Ix,Iy};
-control.off_ops={Iz};
-control.offsets={offsets};
+control.drifts={{H}};
+control.operators={Lx,Ly};
+control.off_ops={Lz};
+control.offsets={linspace(-500,500,5)};
 control.rho_init={rho_init};
 control.method='rbfgs';
 control.max_iter=200;
@@ -106,17 +93,14 @@ parfor m=1:numel(infid_a)
     % Nutation frequency and guess indices
     [n,k]=ind2sub([numel(nut_frq) n_guesses],m);
 
-    % Duration of four inversion pulses, whole carrier periods per slice
-    n_periods=round(2/(nut_frq(n)*n_slices*carrier_per));
-    slice_dur=n_periods*carrier_per; pulse_dur=n_slices*slice_dur;
+    % Duration of four inversion pulses, power levels
+    settings=control; pulse_dur=2/nut_frq(n);
+    settings.pulse_dt=(pulse_dur/n_slices)*ones(1,n_slices);
+    settings.pwr_levels=2*pi*nut_frq(n)*linspace(0.9,1.1,5);
 
     % Target state: ideal inversion with the electron in the lower state
-    P=expm(-1i*(D*pulse_dur+pi*Ix)); rho_targ=P*rho_init*P';
-
-    % Pulse timing, power levels, and target state
-    settings=control; settings.rho_targ={rho_targ};
-    settings.pulse_dt=slice_dur*ones(1,n_slices);
-    settings.pwr_levels=2*pi*nut_frq(n)*pwr_mult;
+    rho_targ=step(spin_system,H+(pi/pulse_dur)*Lx,rho_init,pulse_dur);
+    settings.rho_targ={rho_targ};
 
     % BSS settings: off, on
     settings.bsiegert=false();
@@ -128,21 +112,15 @@ parfor m=1:numel(infid_a)
     pulse_a=fmaxnewton(setting_a,@grape_xy,guesses(:,:,k)); %#ok<PFBNS>
     pulse_b=fmaxnewton(setting_b,@grape_xy,guesses(:,:,k));
 
-    % Laboratory frame target state and control field amplitude
-    P=expm(-1i*H_rot*pulse_dur); rho_targ=P*rho_targ*P';
-    ampl=2*pi*nut_frq(n)/eta;
-
-    % Laboratory frame infidelities
-    infid_a(m)=1-lab_fid(H,C,Z,carrier_frq,ampl*pulse_a,n_periods,...
-                         pwr_mult,offsets,rho_init,rho_targ);
-    infid_b(m)=1-lab_fid(H,C,Z,carrier_frq,ampl*pulse_b,n_periods,...
-                         pwr_mult,offsets,rho_init,rho_targ);
+    % Infidelities for a system with BSS
+    [~,fid]=ensemble(pulse_a,setting_b); infid_a(m)=1-fid;
+    [~,fid]=ensemble(pulse_b,setting_b); infid_b(m)=1-fid;
 
 end
 
 % Plotting
 kfigure(); scale_figure([1.0 0.75]); hold on;
-lines_a=plot(nut_frq/1e3,infid_a,'SeriesIndex',1); 
+lines_a=plot(nut_frq/1e3,infid_a,'SeriesIndex',1);
 lines_b=plot(nut_frq/1e3,infid_b,'SeriesIndex',2);
 set(gca,'YScale','log'); axis tight; ylim padded; kgrid;
 kxlabel('$^{31}$P nutation frequency, kHz'); kylabel('infidelity');
@@ -151,51 +129,6 @@ klegend([lines_a(1) lines_b(1)],{'GRAPE','GRAPE + BSS'},'Location','East');
 % Export
 savefig(gcf,'pla_endor');
 pdf_and_png('pla_endor');
-
-end
-
-% Ensemble average fidelity from laboratory frame propagation
-function fid=lab_fid(H,C,Z,carrier_frq,pulse,n_periods,...
-                     pwr_mult,offsets,rho_init,rho_targ)
-
-% Midpoints of 64 time steps per carrier period
-n_steps=64; dt=2*pi/(abs(carrier_frq)*n_steps);
-phase=carrier_frq*dt*((1:n_steps)-0.5);
-
-% Loop over the ensemble
-fid=zeros(numel(pwr_mult),numel(offsets));
-for n=1:numel(pwr_mult)
-
-    % Loop over resonance offsets
-    for k=1:numel(offsets)
-
-        % Loop over pulse slices
-        P=eye(4);
-        for m=1:size(pulse,2)
-
-            % Linearly polarised carrier wave
-            wave=2*pwr_mult(n)*(pulse(1,m)*cos(phase)-pulse(2,m)*sin(phase));
-
-            % Propagator across one carrier period
-            P_per=eye(4);
-            for q=1:n_steps
-                P_per=expm(-1i*(H+2*pi*offsets(k)*Z+wave(q)*C)*dt)*P_per;
-            end
-
-            % Propagator across the slice
-            P=P_per^n_periods*P;
-
-        end
-
-        % Overlap with the target state
-        fid(n,k)=real(trace(rho_targ'*P*rho_init*P'));
-
-    end
-
-end
-
-% Ensemble average
-fid=mean(fid,'all');
 
 end
 

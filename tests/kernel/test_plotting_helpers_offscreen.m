@@ -103,11 +103,17 @@ for n=1:2
 
 end
 
-% Merge at a size that fits the screen from the default position
+% Get the on-screen default position for a small figure
+ref_fig=kfigure('Visible','off');
+ref_fig.Position(3:4)=[250 150];
+movegui(ref_fig,'onscreen');
+
+% Merge at the same size and compare the positions
 fig=fig2tiles(src_files,[250 150]);
-result=test_close(result,'fig2tiles default position',get(fig,'Position'),[def_pos(1:2) 250 150],1e-12,1e-12,...
+result=test_close(result,'fig2tiles default position',get(fig,'Position'),get(ref_fig,'Position'),1e-12,1e-12,...
                   'fig2tiles puts a figure of the requested size at the default position');
 close(fig);
+close(ref_fig);
 
 % Merge at a height that runs off the screen from the default position
 screen_size=get(groot,'ScreenSize');

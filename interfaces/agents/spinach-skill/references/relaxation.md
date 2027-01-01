@@ -268,10 +268,16 @@ state population to be exactly 1; general propagation does not enforce initial
 normalisation, so a badly normalised state gives incorrect source amplitudes.
 IME requires block-diagonal relaxation: cross-substance entries of `R` raise
 `Spinach:thermalize:crossSubstanceRelaxation` even when they preserve unit states.
+For a thermalised cycle, both methods of `steady` initialise the substance
+populations from `spin_system.chem.concs` if the guess is empty.
+
+For a supplied spherical guess, set
+`rho(spin_system.bas.offsets(1:end-1)+1)=spin_system.chem.concs(:)`.
+For example, consider two spin-bearing substances at unit concentration:
 
 In segmented `sphten-liouv`, `steady` initialises and pins the unit coordinate
-`bas.offsets(n)+1` of each substance to `chem.concs(n)`. Supplied guesses must
-use the same concentrations for both Newton and squaring methods.
+`bas.offsets(n)+1` of every substance to one; supplied guesses must obey the
+same unweighted normalisation. Both Newton and squaring methods accept this layout.
 Each unit column must drive an active coordinate in its own substance block;
 `Spinach:steady:unthermalisedSubstance` names any block that fails this check.
 

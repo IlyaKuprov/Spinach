@@ -67,32 +67,12 @@ function result=local_test_steady(result)
 spin_system=liouville_system();
 dim=spin_system.bas.offsets(end);
 
-% Construct a contractive affine propagator with a known fixed point
+% Set the target for the slow and fast cycles
 rho_ss=zeros(dim,1);
 rho_ss(1)=1.0;
 rho_ss(2)=0.20;
 rho_ss(3)=-0.10;
 rho_ss(4)=0.05;
-contract=diag([0.25 0.50 0.75]);
-P=zeros(dim);
-P(1,1)=1.0;
-P(2:end,1)=(eye(dim-1)-contract)*rho_ss(2:end);
-P(2:end,2:end)=contract;
-P=sparse(P);
-
-% Check that the constructed propagator has the intended steady state
-result=test_close(result,'steady constructed fixed point',P*rho_ss,rho_ss,1e-14,1e-14,...
-                  'the test propagator is contractive around the reference fixed point');
-
-% Recover the fixed point by Newton iteration
-rho_obs=steady(spin_system,P,[],'newton');
-result=test_close(result,'steady Newton solver',rho_obs,rho_ss,1e-12,1e-12,...
-                  'steady() Newton mode must recover the fixed point of the propagator');
-
-% Recover the fixed point by repeated squaring
-rho_obs=steady(spin_system,P,[],'squaring');
-result=test_close(result,'steady squaring solver',rho_obs,rho_ss,1e-10,1e-10,...
-                  'steady() squaring mode must converge to the same fixed point');
 
 % A short cycle changes little even far from its fixed point
 d=4e-9;
@@ -119,6 +99,28 @@ guess=[1; 0.3; 0; 0];
 rho_obs=steady(spin_system,P,guess,'squaring');
 result=test_close(result,'steady additional conserved mode',rho_obs,[1; 0.3; 0.1; 0],...
                   1e-10,1e-10,'a stationary component retains its initial amplitude');
+
+% Construct a contractive affine propagator with a known fixed point
+contract=diag([0.25 0.50 0.75]);
+P=zeros(dim);
+P(1,1)=1.0;
+P(2:end,1)=(eye(dim-1)-contract)*rho_ss(2:end);
+P(2:end,2:end)=contract;
+P=sparse(P);
+
+% Check that the constructed propagator has the intended steady state
+result=test_close(result,'steady constructed fixed point',P*rho_ss,rho_ss,1e-14,1e-14,...
+                  'the test propagator is contractive around the reference fixed point');
+
+% Recover the fixed point by Newton iteration
+rho_obs=steady(spin_system,P,[],'newton');
+result=test_close(result,'steady Newton solver',rho_obs,rho_ss,1e-12,1e-12,...
+                  'steady() Newton mode must recover the fixed point of the propagator');
+
+% Recover the fixed point by repeated squaring
+rho_obs=steady(spin_system,P,[],'squaring');
+result=test_close(result,'steady squaring solver',rho_obs,rho_ss,1e-10,1e-10,...
+                  'steady() squaring mode must converge to the same fixed point');
 
 end
 

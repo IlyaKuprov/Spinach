@@ -1,10 +1,11 @@
 % Reproduction of BADCOP-style selective decoupling logic
 % from (https://doi.org/10.1038/s41467-018-05400-4).
 % Both designs are evaluated with Bloch-Siegert shifts,
-% whether or not the optimiser accounts for them. The
-% RF limits apply to the XY magnitude. Durations,
-% RF scales, the contraction factor, and the inversion
-% bands follow Table 1 and the text of the paper. The
+% whether or not the optimiser accounts for them. RF
+% values set the optimisation scale; the peak XY
+% amplitude is not constrained. Durations, RF scales,
+% the contraction factor, and the inversion bands
+% follow Table 1 and the text of the paper. The
 % 53.2 ppm carrier follows Supplementary Figure 5. Only
 % BADCOP2 and BADCOP3 are asked to preserve C-beta
 % magnetisation outside their inversion band.

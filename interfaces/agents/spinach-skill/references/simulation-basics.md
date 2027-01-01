@@ -222,6 +222,10 @@ treatment inside `hamiltonian`: `'nmr'`, `'esr'`, `'deer'`, `'deer-zz'`,
 `'se_dnp_h+'`, `'se_dnp_h-'`, `'se_dnp_h0'`. Using `'nmr'` for an EPR problem silently discards the physics
 you wanted.
 
+Under `qnmr`, spin-half nuclei rotate at their isotope-specific carriers.
+Only like spin-half nuclei retain flip-flop terms; unlike spin-half pairs
+retain only the longitudinal product. Higher spins remain in the laboratory frame.
+
 ## Propagation
 
 Spinach propagates with `exp(-1i*L*t)`, and the Liouvillian is assembled as

@@ -25,8 +25,8 @@ spec_expt_ha=spec_expt_ha/max(spec_expt_ha);
 spec_expt_hb=spec_expt_hb/max(spec_expt_hb);
 
 % Set the guess
-guess=[-14.4404    2.1802   10.0564   14.0478   38.0147   27.7945   18.4317  ...
-         1.2295    3.1159  -15.1172   11.2721   49.6307   18.9158    4.5308  7.5739];
+guess=[-14.4404     2.1802   10.0564     14.0478  38.0147     27.7945  18.4317 ...
+         1.2295  3190.6816  -15.1172  11542.6304  49.6307  19369.7792   4.5308  7.5739];
 
 % Set optimiser options
 options=optimset('Display','iter','MaxIter',5000,'MaxFunEvals',Inf);

@@ -94,9 +94,9 @@ for n=1:numel(nu1_n)
         spin_system=create(sys,inter);
         spin_system=basis(spin_system,bas);
 
-        % Initial and detection states
+        % Initial state and detection operator
         parameters.rho0=state(spin_system,'L+','1H');
-        parameters.coil=state(spin_system,'L+','1H');
+        parameters.coil=coil_state(spin_system,'L+','1H');
 
         % 14N decoupling field for this B1 scaling factor
         parameters.rf_pwr=b1_scale(k)*nu1_n(n);

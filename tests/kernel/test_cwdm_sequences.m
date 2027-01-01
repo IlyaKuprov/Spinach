@@ -97,14 +97,27 @@ end
 sys.isotopes={'E','1H'}; inter=struct();
 inter.zeeman.scalar={2.0023,0}; inter.coupling.scalar=cell(2);
 inter.coupling.scalar{1,2}=1e6;
-s=test_spin_system(sys,inter,bas); empty=s; empty.chem.concs=0;
-parameters=struct('sweep',1e6,'npoints',4); Z=sparse(16,16);
-reference=endor_cw(s,parameters,Z,Z,Z);
-actual=endor_cw(empty,parameters,Z,Z,Z);
-result=test_close(result,'normalised ENDOR zero population',actual,reference,1e-12,1e-12,...
-                  'normalisation uses an unweighted nuclear operator sum');
-result=test_true(result,'ENDOR nonzero reference',norm(reference,2)>0,...
-                 'the normalised spectrum is nonzero');
+parameters=struct('sweep',1e6,'npoints',4);
+reference=ones(parameters.npoints,1)/2;
+
+% A normalised proton Lz rotated onto Lx gives half a unit of signal
+for formalism={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
+
+    % Test the same proton in each density representation
+    bas.formalism=formalism{1};
+    s=test_spin_system(sys,inter,bas);
+    Z=sparse(s.bas.offsets(end),s.bas.offsets(end));
+    actual=endor_cw(s,parameters,Z,Z,Z);
+    result=test_close(result,['ENDOR amplitude ' bas.formalism],actual,reference,...
+                      1e-12,1e-12,'the bare receiver detects the same polarisation');
+
+    % A zero initial population must not suppress a normalised operator probe
+    s.chem.concs=0;
+    actual=endor_cw(s,parameters,Z,Z,Z);
+    result=test_close(result,['empty ENDOR ' bas.formalism],actual,reference,...
+                      1e-12,1e-12,'normalisation uses an unweighted nuclear operator sum');
+
+end
 
 % Hold level populations fixed while comparing microwave transition geometry
 sys.isotopes={'E'}; inter=struct('zeeman',struct('matrix',{{2.0023*eye(3)}}));

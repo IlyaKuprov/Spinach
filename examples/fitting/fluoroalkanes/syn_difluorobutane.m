@@ -24,7 +24,7 @@ expt_data=[ch_expt_data; me_expt_data];
 axis_hz=[ch_axis_hz; me_axis_hz];
 
 % Set the guess
-guess=[23.95 6.47 0.90 4.36 18.15 47.88 -11.61 13.63 1.7];
+guess=[23.95 6.47 0.90 4.36 18.15 47.88 -11.61 13.63 1740.8];
 
 % Get a figure going
 kfigure(); scale_figure([1.0 1.5]);

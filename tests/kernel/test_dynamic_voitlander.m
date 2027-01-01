@@ -48,7 +48,7 @@ parameters.rho0=-state(spin_system,'Lz','E');
 [Iz,Qz]=hamiltonian(assume(spin_system,'labframe','zeeman'));
 Ic=(Ic+Ic')/2;
 Iz=(Iz+Iz')/2;
-Hmw=(state(spin_system,'L+','E')+state(spin_system,'L-','E'))/2;
+Hmw=coil_state(spin_system,'Lx','E');
 
 % Find the isotropic transition at one orientation
 Hz=Iz+orientation(Qz,parameters.orientation);
@@ -60,6 +60,24 @@ result=test_true(result,'voitlander transition count',isscalar(tf),...
                  'an isolated isotropic electron has one allowed EPR transition in the selected field window');
 result=test_close(result,'voitlander scaled Jacobian',tj,spin_system.tols.freeg/2.0023,1e-10,1e-12,...
                   'an isotropic electron field-sweep Jacobian must reduce to the free-g over effective-g ratio');
+
+% Apply the same absolute threshold to the bare spin-half transition
+result=test_close(result,'isotropic transition moment',tm,1/4,1e-12,0,...
+                  'the off-diagonal matrix element of Sx has magnitude one half');
+probe=parameters;
+probe.tm_tol=0.15;
+for formalism={'zeeman-liouv','sphten-liouv'}
+
+    % The squared transition moment must survive the cutoff in both bases
+    trial_bas=bas;
+    trial_bas.formalism=formalism{1};
+    s=test_spin_system(sys,inter,trial_bas);
+    Z=hamiltonian(assume(s,'labframe','zeeman'));
+    line=eigenfields(s,probe,Z,0*Z,coil_state(s,'Lx','E'));
+    result=test_close(result,['microwave moment ' formalism{1}],line.tm,1/4,1e-12,0,...
+                      'the squared matrix element is independent of the Liouville coordinates');
+
+end
 
 % Define the positive octant spherical triangle
 r1=[1;0;0];

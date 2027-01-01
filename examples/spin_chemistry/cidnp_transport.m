@@ -37,7 +37,7 @@ H=2*operator(spin_system,'Lz',1)+1.7*operator(spin_system,'Lz',2)...
 K=kinetics(spin_system);
 
 % Unit-concentration electron singlet with an unpolarised nucleus
-rho=4*singlet(spin_system,1,2);
+rho=singlet(spin_system,1,2);
 
 % Detect longitudinal proton magnetisation in the product
 coil=coil_state(spin_system,'Lz',4);

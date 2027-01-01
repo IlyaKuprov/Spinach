@@ -33,16 +33,18 @@
 %               IME, @(t,rho) returns the matrix derivative instead
 %
 % Note: IME is applied independently to each substance block. The target
-%       states in this construction are unweighted, with unit population
-%       at every substance unit coordinate. Acting on weighted states
+%       states have trace one per block (unit first coordinate in
+%       sphten-liouv). Acting on concentration-weighted states
 %       scales the target by the instantaneous population, including zero.
 %       Cross-substance blocks of R are not supported in IME.
 %       Hilbert IME takes R in vectorised per-substance Liouville blocks
-%       (dimension sum(D_n^2)) and a block-diagonal unit-trace rho_eq. Its
+%       (dimension sum(D_n^2)) and a block-diagonal rho_eq. Its
 %       output is a matrix RHS, not a Hamiltonian or a step generator.
 %
-% Note: DiBari-Levitt method is computationally expensive, but tends to
-%       work better than IME, particularly in exotic regimes.
+% Note: the DiBari branch requires Liouville space. Its one-sided
+%       thermal factor gives detailed balance for symmetric population
+%       rates, but need not preserve Hermiticity on coherences. IME
+%       fixes the target without guaranteeing positive transition rates.
 %
 % ilya.kuprov@weizmann.ac.il
 % fije@inano.au.dk
@@ -122,7 +124,10 @@ end
 if (~isnumeric(R))||(size(R,1)~=size(R,2))
     error('R must be a square matrix.');
 end
-if strcmp(spin_system.bas.formalism,'zeeman-hilb')&&ischar(method)&&strcmp(method,'IME')
+if strcmp(spin_system.bas.formalism,'zeeman-hilb')
+    if ~ischar(method)||~strcmp(method,'IME')
+        error('Spinach:thermalize:hilbertMethod','only IME thermalisation is supported in zeeman-hilb formalism.');
+    end
     dim=spin_system.bas.offsets(end);
     if size(R,1)~=sum(spin_system.bas.nstates.^2)||any(~isfinite(R),'all')
         error('Spinach:thermalize:hilbertMap','Hilbert IME requires a finite direct-sum Liouville relaxation map.');
@@ -140,7 +145,17 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')&&ischar(method)&&strcmp(metho
 end
 unit_system=spin_system; unit_system.chem.concs(:)=1;
 unit=unit_state(unit_system);
-if norm(R*unit,2)>1e-10
+if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+    for n=1:spin_system.bas.nsubst
+        idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
+        u=spones(unit(idx));
+        unit(idx)=u/norm(u,2);
+    end
+end
+leak=abs(R*unit); cols=find(unit);
+source=(R(:,cols)-R(cols,:)')*unit(cols);
+roundoff=spin_system.tols.rlx_zero*norm(unit,1)/2+nnz(unit)*eps(underlyingType(R))*(abs(R)*unit);
+if (norm(leak,2)>1e-10)&&((norm(source,2)>1e-10)||any(leak>roundoff))
     error('R appears to be thermalized already.');
 end
 if ~ischar(method)
@@ -168,26 +183,20 @@ if strcmp(method,'IME')
     if size(rho_eq,1)~=size(R,1)
         error('rho_eq and R must have matching dimensions.');
     end
-    for n=1:spin_system.bas.nsubst
-        idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-        population=unit(idx)'*rho_eq(idx);
-        if strcmp(spin_system.bas.formalism,'zeeman-liouv')
-            population=sqrt(prod(spin_system.comp.mults(spin_system.chem.parts{n})))*population;
-        end
-        if abs(population-1)>1e-10
-            error('Spinach:thermalize:targetConcentration',...
-                  'IME requires unit-concentration target blocks; request equilibrium with chem.concs set to ones.');
-        end
+    trace_tol=max(1e-10,sqrt(max(spin_system.bas.nstates))*eps(underlyingType(rho_eq)));
+    if any(abs(chem_concs(spin_system,rho_eq)-1)>trace_tol)
+        error('Spinach:thermalize:targetConcentration',...
+              'IME requires unit-concentration target blocks; request equilibrium with chem.concs set to ones.');
     end
 end
 if strcmp(method,'dibari')
     if isempty(HLSPS)
         error('HLSPS cannot be empty for DiBari-Levitt formalism.');
     end
-    if (~isnumeric(HLSPS))||(size(HLSPS,1)~=size(HLSPS,2))
-        error('HLSPS must be a square matrix.');
+    if (~isnumeric(HLSPS))||(~isequal(size(HLSPS),size(R)))
+        error('HLSPS and R must have matching dimensions.');
     end
-    if norm(HLSPS*unit,2)<1e-8
+    if (nnz(HLSPS)>0)&&(norm(HLSPS*unit,2)<1e-8)
         error('HLSPS appears to be a commutation superoperator.');
     end
     if isempty(T)

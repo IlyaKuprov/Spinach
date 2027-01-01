@@ -49,14 +49,87 @@ R_ime=thermalize(spin_system,R,[],[],rho_eq,'IME');
 result=test_close(result,'thermalize IME fixed point',R_ime*rho_eq,zeros(dim,1),1e-14,1e-14,...
                   'thermalize() IME mode must make the requested equilibrium state stationary');
 
-% Thermalise by the DiBari-Levitt route and compare to the defining product
-H_left=operator(spin_system,'Lz','1H','left');
-temperature=300.0;
-R_dibari=thermalize(spin_system,R,H_left,temperature,[],'dibari');
-beta=spin_system.tols.hbar/(spin_system.tols.kbol*temperature);
-R_ref=R*propagator(spin_system,H_left,1i*beta);
+% Set the proton Zeeman gap to one thermal energy
+Z=operator(spin_system,'Lz','1H','left');
+omega=spin('1H')*spin_system.inter.magnet;
+temperature=spin_system.tols.hbar*omega/spin_system.tols.kbol;
+R_dibari=thermalize(spin_system,R,-omega*Z,temperature,[],'dibari');
+
+% For a spin half, Z squared is one quarter of the identity
+R_ref=R*(cosh(0.5)*speye(dim)-2*sinh(0.5)*Z);
 result=test_close(result,'thermalize DiBari product',R_dibari,R_ref,1e-14,1e-14,...
                   'thermalize() DiBari mode must multiply relaxation by the imaginary-time propagator');
+
+% A zero laboratory Hamiltonian requires no thermal correction
+R_zero=thermalize(spin_system,R,sparse(dim,dim),temperature,[],'dibari');
+result=test_close(result,'zero splittings',R_zero,R,0,0,...
+                  'The zero matrix is a valid left product with a uniform Gibbs distribution.');
+
+% A small Hilbert decay matrix is not a Liouville-space relaxation map
+bas.formalism='zeeman-hilb';
+bas.approximation={'none'};
+hilbert=basis(spin_system,bas);
+rejected=false;
+try
+    thermalize(hilbert,-1.5e-10*eye(2),operator(hilbert,'Lz',1),temperature,[],'dibari');
+catch err
+    rejected=strcmp(err.identifier,'Spinach:thermalize:hilbertMethod');
+end
+result=test_true(result,'Hilbert DiBari guard',rejected,...
+                 'The formalism check must not depend on the scale of the decay matrix.');
+
+% Build a six-level damping map rounded entrywise to the relaxation tolerance
+sys.magnet=9.4;
+sys.isotopes={'17O'};
+inter.relaxation={'damp'};
+inter.damp_rate=2;
+inter.equilibrium='zero';
+inter.temperature=0.05;
+inter.rlx_keep='labframe';
+bas.formalism='zeeman-liouv';
+zeeman=test_spin_system(sys,inter,bas);
+bare=relaxation(zeeman);
+target=equilibrium(zeeman);
+
+% Entrywise rounding must not look like a thermal correction
+R=thermalize(zeeman,bare,[],[],target,'IME');
+result=test_close(result,'rounded bare map',R*target,0*target,1e-14,0,...
+                  'A rounded bare map must be accepted and made stationary at the target.');
+
+% A map that has already been thermalised must still be refused
+rejected=false;
+try
+    thermalize(zeeman,R,[],[],target,'IME');
+catch err
+    rejected=contains(err.message,'thermalized already');
+end
+result=test_true(result,'repeated thermalisation',rejected,...
+                 'The round-off allowance must not hide a thermal correction.');
+
+% Unrelated substances must not hide the correction either
+sys.isotopes=repmat({'1H'},1,5);
+inter.chem.parts={1,2,3,4,5};
+inter.chem.concs=ones(1,5);
+inter.damp_rate=2e-4;
+inter.equilibrium='IME';
+sys.tols.rlx_zero=1e-5;
+bas.approximation=repmat({'none'},1,5);
+mixture=test_spin_system(sys,inter,bas);
+rejected=false;
+try
+    thermalize(mixture,relaxation(mixture),[],[],equilibrium(mixture),'IME');
+catch err
+    rejected=contains(err.message,'thermalized already');
+end
+result=test_true(result,'repeated thermalisation of a mixture',rejected,...
+                 'A thermal source must be recognised regardless of the number of substances.');
+
+% Cancellation at high rates must not look like a thermal correction
+zeeman.rlx.equilibrium='IME';
+zeeman.rlx.damp_rate=1e8;
+R=relaxation(zeeman);
+result=test_close(result,'rapid damping',R*target/zeeman.rlx.damp_rate,0*target,1e-14,0,...
+                  'A fast bare map must be thermalised within relative round-off.');
 
 end
 
@@ -93,6 +166,16 @@ result=test_close(result,'steady Newton solver',rho_obs,rho_ss,1e-12,1e-12,...
 rho_obs=steady(spin_system,P,[],'squaring');
 result=test_close(result,'steady squaring solver',rho_obs,rho_ss,1e-10,1e-10,...
                   'steady() squaring mode must converge to the same fixed point');
+
+% A Gibbs guess may differ by one floating-point spacing after trace normalisation
+spin_system.chem.concs=0.7;
+guess=0.7*rho_ss;
+guess(1)=0.7+eps(0.7);
+for method={'newton','squaring'}
+    rho_obs=steady(spin_system,P,guess,method{1});
+    result=test_true(result,['round-off in ' method{1}],rho_obs(1)==0.7,...
+                     'Accepted guesses must carry the exact prescribed concentration.');
+end
 
 end
 

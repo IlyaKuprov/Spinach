@@ -33,13 +33,13 @@ Cy=operator(spin_system,'Ly','13C');
 rho0=state(spin_system,'Lz','all');
 
 % Detect singlet state
-coil=singlet(spin_system,1,2);
+coil=singlet(spin_system,1,2)/4;
 
 % Call the M2S sequence
 rho=m2s(spin_system,H,Cx,Cy,rho0,55,6.0);
 
-% Display the singlet population
-disp(['Singlet population: ' num2str(coil'*rho)]);
+% Display the singlet population deviation
+disp(['Singlet population deviation: ' num2str(coil'*rho)]);
 
 end
 

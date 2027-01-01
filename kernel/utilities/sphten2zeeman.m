@@ -15,14 +15,15 @@
 %    P - projector matrix that is to be used in the fol-
 %        lowing way:
 %
-%                   rho_zeeman=P*rho_sphten
+%                  coil_zeeman=P*coil_sphten
+%                   rho_zeeman=P*rho_sphten/d  (one substance)
 %
 % Note: the projector need not be square and may be huge. Each
 %       substance is converted separately, with destination dimension
-%       D_n^2. The unit coordinate maps to vec(I_D_n), so the source
-%       unit coordinate equals the Hilbert trace divided by D_n.
-%       For trace-equals-concentration CWDM coordinates, divide each
-%       destination substance block of P by its local D_n explicitly.
+%       D_n^2. The unit coordinate maps to vec(I_D_n). For an
+%       observable this coordinate is trace(O_n)/D_n. For a density
+%       it is trace(rho_n): divide the converted block by D_n for
+%       state, unit_state, and equilibrium, but not for coils.
 %
 % ilya.kuprov@weizmann.ac.il
 % enu.jamila@proton.me

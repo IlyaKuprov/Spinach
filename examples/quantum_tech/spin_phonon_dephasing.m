@@ -36,8 +36,8 @@ spin_system=basis(spin_system,bas);
 % Sequence parameters
 parameters.sweep=5e8;
 parameters.npoints=501;
-parameters.rho0=state(spin_system,{'Lx','BL1'},{1,2})+...
-                state(spin_system,{'ZL2','BL1'},{1,2});
+parameters.rho0=operator(spin_system,{'Lx','BL1'},{1,2})+...
+                operator(spin_system,{'ZL2','BL1'},{1,2});
 
 % Trajectory through the device context
 traj=device(spin_system,@traject,parameters,'spin-phonon');

@@ -10,7 +10,7 @@ An assembled intrasubstance tensor exactly at a positive cutoff is retained.
 
 Both Hilbert and Liouville segmented Zeeman systems must raise the named `segmentedZeeman` error from `correlation`, `decouple`, and `homospoil`, as well as from `basis` when permutation symmetry is requested.
 
-Single-substance units are compared exactly with their stock normalisations; single-substance equilibrium is compared with an explicit trace-normalised Boltzmann exponential at absolute and relative whole-array tolerances of `1e-10`.
+Single-substance units are compared exactly with the trace-one identity in Hilbert space and its column-major vectorisation in Zeeman Liouville space; single-substance equilibrium is compared with an explicit trace-normalised Boltzmann exponential at absolute and relative whole-array tolerances of `1e-10`.
 
 A two-substance wavefunction fixture with local dimensions two and four requires `Spinach:state:segmentedZeeman`; the corresponding single-substance fully polarised three-spin wavefunction is compared exactly with its eight-component reference.
 
@@ -18,7 +18,7 @@ A disjoint but incomplete chemical partition must raise `Spinach:basis:incomplet
 
 Complete compiled column-vector partitions must yield the same descriptors as row-vector partitions.
 
-Coherent-state tests use local Hilbert dimensions two and three in both Zeeman formalisms, asserting the named segmented rejection and comparing the corresponding single-substance state with the explicit normalised truncated coherent product.
+Coherent-state tests use local Hilbert dimensions two and three in both Zeeman formalisms, asserting the named segmented rejection and comparing the corresponding single-substance state with the explicit truncated coherent projector at concentration 0.7 with a maximally mixed proton.
 
 Mixed left-product/commutator equilibrium inputs are rejected in both block orderings with `Spinach:equilibrium:notLeftProduct` and the invalid substance number. Valid left-product blocks are compared against independently normalised Boltzmann exponentials at absolute and relative whole-vector tolerances of `1e-14`.
 

@@ -10,4 +10,4 @@ The same selective product-arrival trajectory is checked through `evolution` wit
 
 Detection and reference operator vectors use the three-argument unweighted `coil_state` primitive.
 
-The RYDMR boundary checks reject tracked products and BiCG breakdown by identifier and retain the analytic unit singlet yield for untracked recombination without spin mixing.
+The RYDMR boundary checks reject tracked products and BiCG breakdown by identifier and retain the analytic unit singlet yield for untracked recombination without spin mixing, including an initially empty pair pool. The exponential route is checked in both Liouville formalisms and Hilbert space against the integrated unmixed and damped singlet probabilities with unrelated substances present.

@@ -55,13 +55,13 @@ for n=spin_counts
         % Locate the basis state with only spin k excited
         spin_state=repmat({'ZL1'},1,n);
         spin_state{k}='ZL2';
-        projector=state(spin_system,[spin_state {'BL1'}],num2cell(1:(n+1)));
+        projector=operator(spin_system,[spin_state {'BL1'}],num2cell(1:(n+1)));
         subspace(k)=find(diag(projector)>0.5);
 
     end
 
     % Complete the manifold with the one-photon state
-    projector=state(spin_system,[repmat({'ZL1'},1,n) {'BL2'}],num2cell(1:(n+1)));
+    projector=operator(spin_system,[repmat({'ZL1'},1,n) {'BL2'}],num2cell(1:(n+1)));
     subspace(n+1)=find(diag(projector)>0.5);
     one_quant=one_quant(:,subspace);
 

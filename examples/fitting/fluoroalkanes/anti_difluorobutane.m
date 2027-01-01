@@ -28,7 +28,7 @@ filter=exp(-10*linspace(-1,1,100).^2);
 expt_data=conv(expt_data,filter,'same')/sum(filter);
 
 % Set the guess
-guess=[24.08  6.49  1.44  3.59  15.73  47.76  -13.58  26.56  1.7];
+guess=[24.08  6.49  1.44  3.59  15.73  47.76  -13.58  26.56  1740.8];
 
 % Get a figure going
 kfigure(); scale_figure([1.0 1.5]);

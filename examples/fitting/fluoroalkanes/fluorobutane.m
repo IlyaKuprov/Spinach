@@ -26,8 +26,8 @@ spec_h=[spec_ch; spec_ch2];
 axis_h=[axis_ch; axis_ch2];
 
 % Set the guess
-guess=[23.9529    6.2219    7.4903    7.1692    4.9608   17.4939...
-       26.2802   48.6869  -14.0924    1.8099    4.3571    ];
+guess=[23.9529   6.2219    7.4903     7.1692     4.9608  17.4939 ...
+       26.2802  48.6869  -14.0924  1853.3376  4461.6704];
 
 % Set optimiser options
 options=optimset('Display','iter','MaxIter',5000,'MaxFunEvals',Inf);

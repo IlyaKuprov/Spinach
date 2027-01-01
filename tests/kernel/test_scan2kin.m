@@ -49,6 +49,23 @@ flux=joint*diag(weights);
 result=test_close(result,'Detailed balance',flux,flux.',0,64*eps,...
                   'Boltzmann-weighted one-way fluxes must agree.');
 
+% Solve at physical Eyring rates without changing time units
+for generator={joint,sparse(joint)}
+    population=equilibrate(generator{1},[1; zeros(8,1)]);
+    result=test_close(result,'Eyring equilibrium',population,weights/sum(weights),0,64*eps,...
+                      'Conservative generators must return the canonical well populations.');
+end
+
+% Detect a leaking slow column even in the presence of a fast column
+rejected=false;
+try
+    equilibrate([-1 2e-16; 1 -1e-16],[1; 0]);
+catch err
+    rejected=contains(err.message,'conservation of matter');
+end
+result=test_true(result,'Slow leak',rejected,...
+                 'Round-off in a column must be judged on its own rate scale.');
+
 % Lower a pass off the fixed-angle line between the first two wells
 coupled=energy.'+second;
 coupled(2,7)=14000;

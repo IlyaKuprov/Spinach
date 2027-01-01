@@ -80,6 +80,44 @@ yield=rydmr(loss_system,parameters,zero,zero,kinetics(loss_system));
 result=test_close(result,'RYDMR untracked singlet yield',yield,1,1e-12,0,...
                   'without spin mixing the prepared singlet recombines entirely through its channel');
 
+% A fractional yield conditions on the pair rather than its initial abundance
+empty_host=loss_system;
+empty_host.chem.concs(1)=0;
+yield=rydmr(empty_host,parameters,zero,zero,kinetics(empty_host));
+result=test_close(result,'RYDMR empty host',yield,1,1e-12,0,...
+                  'a singlet prepared in an initially empty pool still has unit yield');
+
+% Exponential recombination must exempt only the local maximally mixed state
+model=inter;
+model.chem.reactions={};
+model.chem.concs=[0 0.3 0];
+model.relaxation={'damp'};
+model.damp_rate=2;
+model.rlx_keep='labframe';
+model.equilibrium='zero';
+sweep.rates=1;
+sweep.fields=0;
+sweep.electrons=[1 2];
+sweep.needs={'zeeman_op'};
+for formalism={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
+
+    % The singlet probability is one without damping
+    trial_bas=bas;
+    trial_bas.formalism=formalism{1};
+    pair=test_spin_system(sys,model,trial_bas);
+    Z=mprealloc(pair,0);
+    sweep.hzeeman=Z;
+    yield=rydmr_exp(pair,sweep,Z,Z,Z);
+    result=test_close(result,['exponential singlet ' formalism{1}],yield,1,1e-9,0,...
+                      'an unmixed singlet recombines with unit probability');
+
+    % At rate two, damping leaves a quarter plus three quarters times exp(-2*t)
+    yield=rydmr_exp(pair,sweep,Z,relaxation(pair),Z);
+    result=test_close(result,['damped singlet ' formalism{1}],yield,1/2,1e-9,0,...
+                      'integrated singlet yield is independent of unrelated substances');
+
+end
+
 % A zero generator cannot resolve a nonzero singlet source
 rejected=false;
 try
@@ -149,6 +187,48 @@ result=test_close(result,'T15 nuclear polarisation',coil'*final,expected,1e-10,0
                   'the product coil detects the transported nuclear expectation value');
 fprintf('CWDM_T15_HILBERT_ERROR %.12g POLARISATION_ERROR %.12g\n',...
         norm(observed-reference,2),abs(coil'*final-expected));
+
+% The yield per pair excludes spin order in an unrelated substance
+sys.isotopes={'E','E','1H'};
+inter=struct();
+inter.chem.parts={1:2,3};
+inter.chem.concs=[0 1];
+inter.relaxation={'damp'};
+inter.damp_rate=2;
+inter.equilibrium='zero';
+inter.rlx_keep='labframe';
+bas=struct();
+bas.approximation={'none','none'};
+parameters.needs={'zeeman_op'};
+parameters.fields=1;
+parameters.electrons=[1 2];
+parameters.rates=2;
+for f={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
+
+    % At equal damping and reaction rates only spin order decays twice as fast
+    bas.formalism=f{1};
+    s=test_spin_system(sys,inter,bas);
+    zero=0*unit_oper(s);
+    parameters.hzeeman=zero;
+    yield=rydmr_exp(s,parameters,zero,relaxation(s),zero);
+    result=test_close(result,['pair yield ' f{1}],yield,1/4+3/8,1e-10,0,...
+                      'the host identity contributes one quarter regardless of other substances');
+
+end
+
+% A long-lived pair at high field must not exhaust the propagator
+sys.isotopes={'E','E','1H','1H','1H','1H','1H'};
+inter=struct();
+bas=struct();
+bas.formalism='zeeman-hilb';
+bas.approximation={'none'};
+s=test_spin_system(sys,inter,bas);
+zero=0*unit_oper(s);
+parameters.rates=5e3;
+parameters.hzeeman=1e11*operator(s,'Lz','E')+5e3*operator(s,'Lz',1);
+yield=rydmr_exp(s,parameters,parameters.hzeeman,zero,zero);
+result=test_close(result,'long-lived pair yield',yield,3/4,1e-7,0,...
+                  'singlet-triplet mixing at the recombination rate halves the coherent part');
 
 end
 

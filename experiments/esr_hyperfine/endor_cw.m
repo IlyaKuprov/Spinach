@@ -21,6 +21,11 @@
 %   fid   - free induction decay whose Fourier transform 
 %           approximates a CW ENDOR spectrum
 %
+% Note: this normalised spectrum is independent of concentrations.
+%       Each substance contributes trace(Y'*Y)/d to the squared
+%       norm of the hyperfine-weighted nuclear operator Y, where
+%       d is its Hilbert dimension.
+%
 % ledwards@cbs.mpg.de
 %
 % <https://spindynamics.org/wiki/index.php?title=endor_cw.m>
@@ -39,8 +44,8 @@ L=H+1i*R+1i*K;
 % Nuclear pulse operator
 Sp=operator(spin_system,'L+','nuclei'); Sy=(Sp-Sp')/2i;
 
-% The initial state is a sum of nuclear Lz states weighted by HFCs
-rho=zeros([size(L,1) 1],'like',1i);
+% Weight the nuclear Lz operators by the isotropic hyperfine couplings
+probe=zeros([size(L,1) 1],'like',1i);
 pairs=spin_system.inter.coupling.matrix;
 amplitudes=sparse(cell2mat(pairs(:,1)),cell2mat(pairs(:,2)),...
                   cellfun(@(x)trace(x)/3,pairs(:,3)),spin_system.comp.nspins,spin_system.comp.nspins);
@@ -48,10 +53,17 @@ amplitudes=amplitudes+amplitudes.';
 electrons=cellfun(@(x)strncmp(x,'E',1),spin_system.comp.isotopes);
 for n=find(electrons)
     for k=find((amplitudes(n,:)~=0)&(~electrons))
-        rho=rho+abs(amplitudes(n,k))*coil_state(spin_system,{'Lz'},{k});
+        probe=probe+abs(amplitudes(n,k))*coil_state(spin_system,{'Lz'},{k});
     end
 end
-rho=rho/norm(rho,2);
+
+% Convert the probe to a unit-concentration density and normalise globally
+if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+    rho=probe./repelem(sqrt(spin_system.bas.nstates),spin_system.bas.nstates,1);
+else
+    rho=probe;
+end
+rho=rho/sqrt(real(probe'*rho));
 
 % Detect the nuclei
 coil=coil_state(spin_system,'L+','nuclei');

@@ -145,7 +145,7 @@ parameters.diff=[3.6e-6 0 0; 0 0 0; 0 0 0];
 traj=imaging(spin_system,@tube_flow,parameters);
 
 % Get detection states
-coil_sing=singlet(spin_system,1,2);
+coil_sing=singlet(spin_system,1,2)/4;
 coil_magn=coil_state(spin_system,'L+','all');
                 
 % Show the movie

@@ -10,6 +10,7 @@ Regression test for the dynamic trajectory-analysis front-end kernels. It exerci
 
 - On a two-spin trajectory, `trajan` must plot separate one- and two-spin correlation orders; when an explicit three-point time axis is given, the plotted x-data must match it. Each correlation-order trace must follow the relative amplitudes of the three input states. Its coherence-order branch must produce five orders from −2 through +2, its per-spin population branch two traces, and its Zeeman level-population branch four traces.
 - For identical trajectories, `trajsimil` in RSP mode must return each time point's complex scalar product. RDN, sign-grouped RDN and broad-state-grouped RDN must all return unit similarity at each point. These checks compare returned scores rather than asserting a particular appearance for the plots.
+- The explicit density blocks `0.6*I₂/2` and `0.8*I₃/3` have total squared norm one in the spherical density metric. A phase shift checks conjugation and opposite states give zero difference-norm similarity. The input does not depend on `unit_state`.
 - Plotting tests use invisible figures and restore the previous figure-visibility default; the suite reports failures through the regression result rather than claiming a measured physical trajectory.
 
 ## Inputs and outputs

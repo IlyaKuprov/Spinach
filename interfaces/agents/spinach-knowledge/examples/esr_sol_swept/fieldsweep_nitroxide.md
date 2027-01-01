@@ -8,7 +8,7 @@ This example computes a field-swept EPR spectrum of a nitroxide by finding reson
 
 The example uses the `zeeman-hilb` formalism with `bas.approximation='none'`, samples orientations on `rep_2ang_100pts_sph`, and calls `fieldsweep`. It is a field-swept spectrum calculation rather than a pulse sequence. The initial state `-state(spin_system,'Lz','E')` is described in the source as the high-temperature approximation.
 
-The supplied scan values are `mw_freq=9e9` (unit not annotated in this file), field window `[0.316 0.326]`, and `npoints=1024`. The plotted field axis is labelled tesla, so the window is a magnetic-field interval in the plotted axis. Other inputs are `fwhm=1e-5` (unit not stated), `int_tol=10.0`, `tm_tol=0.1`, and `rspt_order=Inf`. The source comments that `sys.magnet=1` is required.
+The supplied scan values are `mw_freq=9e9` (unit not annotated in this file), field window `[0.316 0.326]`, and `npoints=1024`. The plotted field axis is labelled tesla, so the window is a magnetic-field interval in the plotted axis. Other inputs are `fwhm=1e-5` (unit not stated), `int_tol=10.0/6` (absolute tolerance scaled with the high-temperature density), `tm_tol=0.1`, and `rspt_order=Inf`. The source comments that `sys.magnet=1` is required.
 
 ## Output and scope
 

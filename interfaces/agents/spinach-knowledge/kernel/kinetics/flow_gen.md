@@ -16,13 +16,11 @@ Cell `k` uses the polygon `mesh.vor.cells{k}` and area `mesh.vor.weights(k)`. It
 
 ## Transfer calculation and units
 
-For cell `k` and a neighbour `m` sharing exactly two Voronoi vertices, let `A_k=mesh.vor.weights(k)`, `b_km` be the shared-edge length, `r_km=(x_m-x_k,y_m-y_k)`, and `vbar_km=(v_k+v_m)/2`. The code computes the signed advection contribution
+For cell `k` and a neighbour `m` sharing exactly two Voronoi vertices, let `A_k` denote the area of cell `k`, `b` the shared-edge length, `d` the distance between the parent vertices and `u` the mean velocity projected onto the unit normal from `k` to `m`. The rate of transfer of **amount** from `k` to `m` per unit amount in `k` is
 
-`q_km = -(b_km/(2 A_k ||r_km||)) * dot(vbar_km,r_km)`.
+`B(m,k) = (b/A_k) (max(u,0) + parameters.diff/d)`.
 
-If `q_km>0`, it adds `+q_km` at matrix entry (k,m); otherwise it adds `-q_km` at (m,k). Diffusion is added at entry (m,k) as
-
-`d_km = (b_km/(A_k ||r_km||)) * parameters.diff`.
+Only the donor contributes the advective term; diffusion acts in both directions. The opposite transfer uses `−u` and area `A_m`.
 
 With lengths in metres, velocity in m/s, and diffusion in m^2/s, both contributions have units s^-1. This is a spatial generator, not a frequency-domain line shape; the routine does not convert Hz to angular frequency or vice versa.
 
@@ -32,7 +30,7 @@ The directed contributions are assembled into an `ncells×ncells` sparse matrix 
 
 `F = diag(1./weights) * (B - diag(sum(B,1))) * diag(weights)`.
 
-The returned `F` has one row and column per Voronoi cell. No normalisation of the mesh weights or state vector is performed here; the displayed diagonal balance and left/right weight scaling are the generator's actual construction.
+The returned `F` acts on concentrations, one per Voronoi cell. The conserved amount is `weights.'*concentrations`, so `weights.'*F` vanishes even when the unweighted column sums do not.
 
 ## Construction guards
 

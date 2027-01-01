@@ -27,6 +27,6 @@ This is an isotropic, approximate CW-ENDOR model, not a full field-dependent EPR
 
 Source: https://spindynamics.org/wiki/index.php?title=endor_cw.m
 
-Both the normalised hyperfine-weighted nuclear operator sum and the receiver use `coil_state`: their geometry is independent of substance concentrations, including zero populations. This approximate, normalised spectrum is not an absolute concentration-weighted signal.
+Both the normalised hyperfine-weighted nuclear operator sum and the receiver use `coil_state`: their geometry is independent of substance concentrations, including zero populations. For a substance of Hilbert dimension d, the weighted nuclear operator Y contributes trace(Y†Y)/d to a common squared norm. The physical input density is Y/d divided by that common norm. This approximate spectrum is not an absolute concentration-weighted signal.
 
 Nuclear initial-state weights use the absolute value of the sum of the two directed isotropic hyperfine contributions for each electron–nucleus pair.

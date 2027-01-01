@@ -29,7 +29,7 @@ spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
 % Sequence parameters
-parameters.rho0=state(spin_system,{'ZL2','BL1'},{1,2});
+parameters.rho0=operator(spin_system,{'ZL2','BL1'},{1,2});
 parameters.sweep=1e9;
 parameters.npoints=801;
 

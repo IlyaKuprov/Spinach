@@ -47,16 +47,18 @@ spin_system=basis(spin_system, bas);
 Op{3}=state(spin_system,{'Lz','Lx'},{1,2})+...
       state(spin_system,{'L+'},{1});
 
-% Project into Zeeman basis
-Op{3}=sphten2zeeman(spin_system)*Op{3};
+% Convert density coordinates rather than a bare operator
+dim=prod(spin_system.comp.mults);
+Op{3}=sphten2zeeman(spin_system)*Op{3}/dim;
 
 % Fold back into Hilbert space
 Op{3}=reshape(Op{3},[24 24]);
 
-% Check the results
-if (norm(Op{1}-Op{2},1)>1e-6)||...
-   (norm(Op{2}-Op{3},1)>1e-6)||...
-   (norm(Op{3}-Op{1},1)>1e-6)
+% Compare densities at the original operator accuracy
+tol=1e-6/dim;
+if (norm(Op{1}-Op{2},1)>tol)||...
+   (norm(Op{2}-Op{3},1)>tol)||...
+   (norm(Op{3}-Op{1},1)>tol)
 
     % Complain and bomb out
     error('State consistency test FAILED.');

@@ -16,6 +16,8 @@ Estimates protein J-couplings from atom labels, residue labels, and coordinates.
 
 The checker verifies the input classes (numeric for `aa_num`; cells for the other arrays) and equal element counts. Although its error text says positive-integer residue numbers and 3-vectors, it does not actually validate integer/positive values, cell contents, vector shape, atom-label validity, or coordinate units. The geometry code uses a strict distance cutoff of `< 1.60` in the supplied coordinate units; The function does not state or enforce a coordinate unit. Supply mutually aligned atom-level arrays and coordinates in the expected scale.
 
+Terminal amide labels HN1 and HN2 use the primary amide estimates for N–H (−90 Hz), H–N–H (−1.5 Hz), and C–N–H (0 Hz). These are not measured couplings.
+
 ## How the estimates are made
 
 1. It constructs a proximity matrix by testing every coordinate pair with the Euclidean norm and the 1.60 cutoff. It treats this coordinate-derived graph as connectivity; it does not consume an explicit bond list.

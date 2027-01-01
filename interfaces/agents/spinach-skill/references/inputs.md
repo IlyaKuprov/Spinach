@@ -617,6 +617,9 @@ model estimates, not measurements. Both C2 protons use 1.64 ppm; retain
 both spins when selecting sites by chemical shift. The HSQC and HMQC parameter `parameters.J`
 sets the transfer delay, not the couplings in `inter`.
 
+For terminal NH2, the protein reader accepts HETATM records. The one- and
+two-bond couplings for HN1 and HN2 use primary amide side-chain estimates.
+
 `guess_j_pro`, `guess_j_nuc` and `guess_csa_pro` are the estimators `protein`
 and `nuclacid` call internally; everything they return is an estimate and must
 be reported as one.

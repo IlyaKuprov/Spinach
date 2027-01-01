@@ -7,8 +7,7 @@
 %
 % Note: non-central transition Gd(III) holes are very shallow.
 %
-% Calculation time: minutes for the earlier 34-node approximation;
-% the full quadrature requires 186 powder averages per spectrum
+% Calculation time: minutes.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -18,7 +17,7 @@ function holeburn_gd_dota_powder()
 spectrum_a=zeros(2048,1,'like',1i);
 spectrum_b=zeros(2048,1,'like',1i);
 
-% Retain all ZFS nodes for both spectra
+% Gauss-Legendre quadrature
 [D,E,W]=zfs_sampling(30,5,0); drawnow();
 
 % Get the figure going

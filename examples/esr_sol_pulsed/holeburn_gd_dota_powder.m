@@ -17,7 +17,7 @@ function holeburn_gd_dota_powder()
 spectrum_a=zeros(2048,1,'like',1i);
 spectrum_b=zeros(2048,1,'like',1i);
 
-% Gauss-Legendre quadrature
+% Get ZFS parameter sampling
 [D,E,W]=zfs_sampling(30,5,0); drawnow();
 
 % Get the figure going

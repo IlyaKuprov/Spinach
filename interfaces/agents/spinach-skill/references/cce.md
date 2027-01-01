@@ -188,7 +188,9 @@ The compiler, partition selector, convergence driver, diagnostics, and orientati
 
 CPMG and ESEEM retain a floating-point propagation estimate per time and receiver, including the actual normalisation reference. A valid full-bath signal can exceed the numerical budget; zero elapsed time incurs no propagation error.
 
-### Analytical Hahn pair limit
+### Analytical Hahn pair limit and exclusions
+
+In analytical Hahn, use `inter.ignore={[2 3]}` before `create` to exclude the interaction of physical spins 2 and 3, including both point dipole and exchange. Either order works. With `inter.ignore={[1 2]}`, spin 2 remains in the bath but its total longitudinal coupling to the electron is zero. Do not use `dictum` for these exclusions: it edits existing strength rows, not dipoles generated from coordinates. Rebuild previously saved systems from their input if they used exclusions.
 
 For the analytical Hahn pair expansion, set `parameters.cce.backend='analytical_hahn'` and create the system with `sys.tols.prox_cutoff=0`, so that `create` builds no dipolar network. Supply the bath through `sys.isotopes` and `inter.coordinates` (Å). A located electron uses its Zeeman g tensor for dipolar hyperfine interactions; leave its position empty for purely measured hyperfine tensors in `inter.coupling.matrix{1,k}` (Hz). Supply isotropic bath exchange in `inter.coupling.scalar{i,j}` (Hz). A methyl tunnel splitting t gives exchange J = −2t/3. Nuclear dipolar interactions are calculated from the isotope and coordinates as each pair is needed.
 

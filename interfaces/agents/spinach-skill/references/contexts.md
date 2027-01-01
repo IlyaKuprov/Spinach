@@ -429,7 +429,10 @@ In `endor_mims_ideal`, the spectrum has the same shape as the RF offset grid
 `topdnp`, `xixdnp` with their `_steady` steady-state versions.
 In XiX distance ensembles that scan T1e, use the same T1e for the electron
 rate `1/T1e` and the fourth argument of `r1n_dnp`; the fifth argument is
-the independent bulk proton lifetime.
+the independent bulk proton lifetime. When comparing a rerun of
+`xix_q_con_time_ensemble_r_T1e` with its saved figure, match lines by
+`DisplayName` and compare `XData` and `YData` rather than the visible
+traces: the last two contact times exceed the 6 μs axis limit.
 `solid_effect(spin_system,parameters)` and `masdnp(spin_system,parameters)`
 build their own generators and take no `H,R,K`. For `solid_effect`, project
 the `trajectory` output with `parameters.coil' * trajectory` to recover

@@ -188,6 +188,8 @@ inter.coupling.matrix{1,1}=eeqq2nqi(1.18e6,0.53,1,[0 0 0]);   % C_q, eta, I, eul
 inter.coupling.matrix{2,2}=zfs2mat(D,E,alp,bet,gam);          % D, E in Hz
 ```
 
+For Gaussian quadrupolar couplings, `gparse` returns χ in Hz in the standard orientation. The NMR path of `g2spinach` applies the spin factor and supplies the Hamiltonian tensors in Hz. Use them with the corresponding imported coordinates and do not rescale them again.
+
 `inter.ignore` is a cell array of two-element index vectors; each listed pair
 has its coupling tensor deleted after all other processing.
 
@@ -405,6 +407,14 @@ inter.coupling.scalar{1,2}=1e6*gauss2mhz(A_gauss,g);
 | `frac2cart(a,b,c,alp,bet,gam,ABC)` | Fractional crystallographic → Cartesian coordinates; cell angles in degrees. |
 | `fwhm2rlx(fwhm)` | Line width in Hz → approximate R2 in Hz. |
 
+For an even-length, uniformly spaced experimental axis in ascending Hz,
+match an `fftshift(fft(fid,N))` spectrum by setting `parameters.offset` to
+sample `N/2+1` and `parameters.sweep` to `N` times the sample spacing.
+Convert ppm to Hz at the simulated field first and keep the chemical
+shifts absolute, as in `vfit_4sim_ik`. Compare only measured bins in
+the least-squares residual. After `fminsearch`, redraw the returned solution rather
+than assuming the last trial was accepted.
+
 Two mistakes recur. Hyperfine couplings from EPR literature are usually quoted
 in gauss or millitesla and must be converted before they enter
 `inter.coupling`; and a coupling supplied as a full `3x3` matrix is still in
@@ -439,7 +449,9 @@ hertz, not rad/s, however large the numbers look.
   `g2spinach.m` tabulates TMS absolute shieldings for GIAO and CSGT with B3LYP
   and HF at 6-31G* and 6-311+G(2d,p). Ignored in EPR mode.
 - `options.min_j` — minimum absolute pair J in Hz, inclusive. Take the magnitude of the sum of both off-diagonal entries; discard both only below the minimum.
-- In EPR mode each direction stores half the full hyperfine tensor `A` in Hz.
+- In EPR mode the nucleus–electron cell stores `A/2` in Hz and the
+  electron–nucleus cell stores its transpose. Hamiltonian assembly effectively
+  transposes each ordered tensor, giving the electron-first interaction `Sᵀ A I`.
   The entry survives if `norm(A,'fro')/2>=options.min_hfc`. Set
   `options.min_hfc=desired_physical_cutoff/2` for a cutoff on the full norm.
   With `options.purge='on'`, nuclei with empty electron coupling cells are removed.
@@ -537,6 +549,8 @@ Karplus curve to a Gaussian dihedral scan.
 `[sys,inter,aux]=protein(pdb_file,bmrb_file,options)` builds a protein spin
 system from PDB coordinates and BMRB chemical shifts, guessing J-couplings from
 Karplus curves and literature values and CSAs from local geometry.
+Serine HG is excluded before shift matching, even with an explicit PDB serial
+or BMRB assignment. This exclusion does not apply to leucine HG.
 Shipped protein PDB, BMRB, and CSA inputs reside in
 `examples/standard_systems/proteins`; examples resolve that directory relative
 to their own file location.
@@ -601,12 +615,18 @@ Complete ready-made systems live in `etc/molecules/` (`strychnine(spins)`,
 `fatty_acid(nprotons)`, `dac_reaction()`) and `etc/diamond_defects/` (fifteen
 `[sys,inter]=<name>(parameters)` builders for NV, P1 and related centres).
 In `cyprinol()`, the 150 Hz one-bond C–H couplings (including C3–H3) are
-model estimates, not measurements. The HSQC and HMQC parameter `parameters.J`
+model estimates, not measurements. Both C2 protons use 1.64 ppm; retain
+both spins when selecting sites by chemical shift. The HSQC and HMQC parameter `parameters.J`
 sets the transfer delay, not the couplings in `inter`.
+
+For terminal NH2, the protein reader accepts HETATM records. The one- and
+two-bond couplings for HN1 and HN2 use primary amide side-chain estimates.
 
 `guess_j_pro`, `guess_j_nuc` and `guess_csa_pro` are the estimators `protein`
 and `nuclacid` call internally; everything they return is an estimate and must
-be reported as one.
+be reported as one. For proline ring pairs, read either orientation of the
+scalar coupling matrix: the three-bond estimate replaces the two-bond
+estimate, even when the replacement is zero.
 
 ## Direct-sum operator addressing
 

@@ -140,7 +140,8 @@ switch parameters.calc_type
     case 'trajectory' 
      
         % Get thermalised relaxation superoperator
-        spin_system.rlx.equilibrium='IME'; R=relaxation(spin_system);
+        spin_system.rlx.equilibrium='IME';
+        R=relaxation(spin_system,[0 0 0]);
         
         % Run the simulation
         answer=evolution(spin_system,H+1i*R,[],rho_eq,parameters.time_step,...
@@ -158,6 +159,12 @@ end
 electron_number=find(cellfun(@(x)strcmp(x(1),'E'),spin_system.comp.isotopes));
 if numel(electron_number)~=1
     error('the system must have exactly one electron.');
+end
+nuclei=spin_system.comp.isotopes;
+nuclei(electron_number)=[];
+if numel(unique(nuclei))~=1
+    error('Spinach:solid_effect:nuclearIsotope',...
+          'the system must have exactly one nuclear isotope.');
 end
 if ~isfield(parameters,'mw_pwr')
     error('microwave power should be specified in parameters.mw_pwr variable.');

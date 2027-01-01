@@ -119,7 +119,7 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     % Rotor period trajectory
     rho=zeros([numel(rho_eq) nsteps],'like',1i); rho(:,1)=rho_st;
     for k=2:nsteps
-        rho(:,k)=step(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,rho(:,k-1),dt);
+        rho(:,k)=step(spin_system,H{k-1}+localpar.mw_pwr*Hmw+1i*R,rho(:,k-1),dt);
     end
 
     % Enhancement factor

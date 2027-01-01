@@ -32,6 +32,7 @@ pair_op=kron(sz,sz)-(kron(sx,sx)+kron(sy,sy))/2;
 zeeman=-gamma_w*0.067*(kron(sz,eye(2))+kron(eye(2),sz));
 reference=ones(size(times));
 pair_ref=ones(size(times));
+remaining=ones(size(times));
 for j=1:size(xyz,1)-1
 
     % Enumerate distinct tungsten pairs
@@ -59,6 +60,8 @@ for j=1:size(xyz,1)-1
             reference(n)=reference(n)*factor;
             if j==1&&k==2
                 pair_ref(n)=factor;
+            else
+                remaining(n)=remaining(n)*factor;
             end
 
         end
@@ -151,6 +154,45 @@ bound=details.reduction.abs_error_bound;
 result=test_true(result,'Reported screening bound',...
                  any(bound>0)&&all(abs(answer-exact)<=bound+eps),...
                  'The uniform pair-loss bound must cover the screened result.');
+
+% Omit one physical pair while retaining both other dense pair factors
+subset=inter;
+subset.coupling.scalar=cell(4);
+subset.coupling.scalar{2,3}=25;
+subset.coupling.scalar{3,2}=17;
+subset.ignore={[3 2],[2;3],[2 2]};
+cut=create(sys,subset);
+result=test_true(result,'Canonical physical exclusions',...
+                 isequal(cut.inter.coupling.excluded,[2 3])&&isempty(cut.inter.coupling.matrix),...
+                 'Both directions must disappear without retaining duplicates or diagonal keys.');
+echo=clexpn(cut,@hahn_echo,parameters,'labframe');
+result=test_close(result,'Two surviving Hahn pairs',echo,remaining,1e-8,1e-8,...
+                  'Removing one pair must not decouple either nucleus from the third.');
+
+% Check the same selection inside a block containing both allowed and excluded pairs
+cut.tols.cce_mem=2*sys.tols.cce_mem;
+echo=clexpn(cut,@hahn_echo,parameters,'labframe');
+result=test_close(result,'Partial Hahn block',echo,remaining,1e-8,1e-8,...
+                  'The result must not depend on the pair block boundary.');
+
+% Removing an excluded endpoint leaves no stored exclusions
+trimmed=kill_spin(cut,[false true false false]);
+result=test_true(result,'Discard incident exclusions',~isfield(trimmed.inter.coupling,'excluded'),...
+                 'Deleting a spin must discard exclusions incident on that spin.');
+
+% Suppressing the only bath pair or both hyperfine terms restores perfect refocusing
+subset=inter;
+drops={{[3 4]},{[4 3],[2 3]},{[3 1],[1 4]}};
+for k=1:numel(drops)
+
+    % Remove one site and check both index orders in the surviving pair
+    subset.ignore=drops{k};
+    reduced=kill_spin(create(sys,subset),2);
+    echo=clexpn(reduced,@hahn_echo,parameters,'labframe');
+    result=test_true(result,sprintf('Ignored Hahn interactions (%d)',k),all(echo==1),...
+                     'A commuting bath must refocus exactly.');
+
+end
 
 % With no couplings every flip-flop splitting vanishes
 inter.coordinates{1}=[];

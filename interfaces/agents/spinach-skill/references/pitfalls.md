@@ -81,6 +81,7 @@ arrays, each with its own exactly-worded message.
 | `spherical averaging grid must be specified in parameters.grid variable.` | Powder context only; e.g. `parameters.grid='rep_2ang_6400pts_sph'`. |
 | `list of decoupled spins (or an empty cell array) should be supplied in parameters.decouple variable.` | Set `parameters.decouple={}` when calling `acquire` directly; contexts default it with a logged warning. |
 | `transition moment tolerance must be specified in parameters.tm_tol variable.` | `fieldsweep` also needs `rspt_order` and `int_tol`; copy values from the nearest example. |
+| Missing narrow powder line in `fieldsweep` | Refine the initial orientation grid as well as `int_tol`. When all corners and edge midpoints are empty, `voitlander` checks the face centre, but a small off-centre resonance can still go unsampled. |
 
 When a required-field error surfaces from deep in the call stack, the fastest
 fix is to diff your `parameters` structure against the nearest working
@@ -241,6 +242,8 @@ spectrum (missing multiplet components, distorted powder lineshapes, phase
 errors). Convergence is established by refinement, never by appearance - see
 the validation procedure below.
 
+For small non-diagonal sparse GPU generators, use `propagator` rather than calling MATLAB `expm` directly. The small-matrix path uses full storage on the device.
+
 Disabling `clean-up` or setting `prop_chop=0` leaves Taylor terms unrounded; `propagator()` then checks numerical nonzeros so that explicitly stored sparse zeros do not prevent termination. This does not enable an approximation tolerance for the unrounded series.
 
 With `prop_cache`, `propagator()` separates cache entries by cleanup, storage-threshold, and GPU policy as well as generator, timestep, and chop tolerance; changing those settings within a pool cannot retrieve an entry built under a different policy.
@@ -268,7 +271,10 @@ spins; beyond that, the basis restriction is the tool, not a bigger machine:
   unfiltered basis when practical.
 - `bas.sym_group`/`bas.sym_spins` exploit permutation symmetry - large
   savings for methyl groups and symmetric aromatics where the context supports
-  them. `imaging` rejects symmetry groups; do not carry this setting blindly
+  them. In `sphten-liouv`, each longitudinal and zero-quantum selection
+  must cover complete symmetry orbits. Manual subgraphs must include their
+  exchanged partners. Check that connectivity cut-offs do not split equivalent edges.
+  `imaging` rejects symmetry groups; do not carry this setting blindly
   from a liquid-state example into spatially resolved simulations.
 
 At run time path tracing can reduce the active dimension further. Zero-track

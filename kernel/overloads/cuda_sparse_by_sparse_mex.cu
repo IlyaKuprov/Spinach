@@ -32,6 +32,7 @@
 #include "gpu/mxGPUArray.h"
 #include <cuda.h>
 #include <cuda_runtime.h>
+#include <cub/device/device_scan.cuh>
 #include <cub/block/block_scan.cuh>
 #include <cub/block/block_reduce.cuh>
 #include <algorithm>
@@ -288,6 +289,77 @@ __global__ void validate_csr(MatlabCsr a,int *invalid)
                 atomicExch(invalid,1);
     }
 }
+
+__device__ bool nonzero(double v) {return v!=0;}
+__device__ bool nonzero(double2 v) {return v.x!=0||v.y!=0;}
+
+// Count or pack numerical nonzeros in CSR order, one warp per row.
+template<class Value>
+__global__ void compact_rows(MatlabCsr a,int32_t *offsets,int32_t *indices,Value *values)
+{
+    const int lane=threadIdx.x%32;
+    for (int64_t row=(blockIdx.x*blockDim.x+threadIdx.x)/32;row<a.rows;row+=gridDim.x*blockDim.x/32)
+    {
+        int32_t dest=values?offsets[row]:0;
+        const int64_t end=a.offsets[row+1];
+        for (int64_t base=a.offsets[row];base<end;base+=32)
+        {
+            const int64_t p=base+lane;
+            const Value v=p<end?static_cast<const Value*>(a.values)[p]:Value{};
+            const bool keep=nonzero(v);
+            const unsigned mask=__ballot_sync(0xffffffff,keep);
+            if (values&&keep)
+            {
+                const int32_t pos=dest+__popc(mask&((1u<<lane)-1));
+                indices[pos]=a.indices[p];
+                values[pos]=v;
+            }
+            dest+=__popc(mask);
+        }
+        if (!values&&!lane)
+            offsets[row+1]=dest;
+    }
+}
+
+// Retain the MATLAB buffers when clean; otherwise own a temporary packed view.
+struct PackedInput
+{
+    std::unique_ptr<Buffer> offsets,indices,values;
+
+    template<class Value>
+    void pack(MatlabCsr &a)
+    {
+        offsets=std::make_unique<Buffer>((a.rows+1)*sizeof(int32_t));
+        int32_t *ptr=offsets->as<int32_t>();
+        check_cuda(cudaMemset(ptr,0,sizeof(int32_t)),"compact first offset");
+        compact_rows<Value><<<256,256>>>(a,ptr,nullptr,nullptr);
+        check_cuda(cudaGetLastError(),"count nonzeros");
+        size_t bytes=0;
+        check_cuda(cub::DeviceScan::InclusiveSum(nullptr,bytes,ptr+1,ptr+1,a.rows),"scan workspace");
+        Buffer temp(bytes);
+        check_cuda(cub::DeviceScan::InclusiveSum(temp.ptr,bytes,ptr+1,ptr+1,a.rows),"scan row counts");
+        int32_t count;
+        check_cuda(cudaMemcpy(&count,ptr+a.rows,sizeof(count),cudaMemcpyDeviceToHost),"nonzero count");
+        if (count==a.nnz) return;
+        if (count)
+        {
+            indices=std::make_unique<Buffer>(count*sizeof(int32_t));
+            values=std::make_unique<Buffer>(count*sizeof(Value));
+            compact_rows<Value><<<256,256>>>(a,ptr,indices->as<int32_t>(),values->as<Value>());
+            check_cuda(cudaGetLastError(),"compact nonzeros");
+            a.indices=indices->as<int32_t>();
+            a.values=values->ptr;
+        }
+        a.offsets=ptr;
+        a.nnz=count;
+    }
+
+    void compact(MatlabCsr &a)
+    {
+        if (a.is_complex) pack<double2>(a);
+        else pack<double>(a);
+    }
+};
 
 // Symbolic kernel: exact pattern counts and sorted column emission
 __global__ void symbolic(MatlabCsr a,MatlabCsr b,Task *tasks,int n_tasks,int dense_width,int capacity,int32_t *cols_c,
@@ -691,7 +763,7 @@ static void product(const char *base,const mxArray *array_a,const mxArray *array
         throw std::invalid_argument("Inputs must be sparse double gpuArrays.");
     int device;
     check_cuda(cudaGetDevice(&device),"cudaGetDevice");
-    const MatlabCsr a=read_storage(array_a,gpu_a,device,"A"),b=read_storage(array_b,gpu_b,device,"B");
+    MatlabCsr a=read_storage(array_a,gpu_a,device,"A"),b=read_storage(array_b,gpu_b,device,"B");
     if (a.cols!=b.rows)
         throw std::invalid_argument("Inner matrix dimensions must agree.");
     if ((a.rows>INT_MAX)||(b.cols>INT_MAX))
@@ -713,6 +785,19 @@ static void product(const char *base,const mxArray *array_a,const mxArray *array
     check_cuda(cudaMemcpy(&invalid_csr,invalid.ptr,sizeof(int),cudaMemcpyDeviceToHost),"validate_csr");
     if (invalid_csr)
         throw LayoutMismatch("CSR row offsets or sorted column indices are invalid.");
+
+    // Remove stored zeros once before symbolic traversal, sharing the view for squares
+    const bool square=a.offsets==b.offsets&&a.indices==b.indices&&a.values==b.values&&
+                      a.is_complex==b.is_complex&&a.rows==b.rows&&a.cols==b.cols;
+    PackedInput left,right;
+    left.compact(a);
+    if (square) b=a;
+    else right.compact(b);
+    if (!a.nnz||!b.nnz)
+    {
+        *result=allocate_csr(base,a.rows,b.cols,0,complex,c);
+        return;
+    }
 
     // Size shared accumulators within the existing device resource budget
     cudaDeviceProp device_props;

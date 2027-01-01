@@ -679,6 +679,15 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
     subgraphs_in_subst=subgraphs_in_subst(any(subgraphs_in_subst,2),:);
     subgraphs_in_subst=prune_subgraphs(unique(subgraphs_in_subst,'rows'));
 
+    % Cut-offs may split otherwise equivalent coupling or proximity edges
+    if ismember(bas.approximation,{'IK-1','IK-2','IK-DNP','IK-SBS'})&&...
+       isfield(bas,'sym_group')&&(~ismember('symmetry',spin_system.sys.disable))
+        for n=1:numel(bas.sym_group)
+            group=perm_group(bas.sym_group{n});
+            grumble_subgraphs(subgraphs_in_subst,bas.sym_spins{n},group);
+        end
+    end
+
     % Report back to the user
     subgraph_sizes=sum(subgraphs_in_subst,2);
     for n=min(subgraph_sizes):max(subgraph_sizes)
@@ -856,6 +865,18 @@ if strcmp(spin_system.bas.formalism,'sphten-liouv')
 
 end
 
+end
+
+% Check spin supports without enumerating their tensor products
+function grumble_subgraphs(subgraphs,spins,group)
+permuted=subgraphs;
+for k=2:group.order
+    permuted(:,spins)=subgraphs(:,spins(group.elements(k,:)));
+    if ~all(ismember(permuted,subgraphs,'rows'))
+        error('Spinach:basis:asymmetricSubgraphs',...
+              'basis subgraphs must preserve permutation symmetry.');
+    end
+end
 end
 
 % Local approximation and filter validation
@@ -1062,6 +1083,52 @@ if strcmp(bas.formalism,'sphten-liouv')
                 end
             end
         end
+    end
+
+    % Test the local reduction options before generating any tensor products
+    if isfield(bas,'sym_group')&&(~isempty(bas.sym_group))&&...
+       (~ismember('symmetry',spin_system.sys.disable))&&...
+       any(isfield(bas,{'longitudinal','zero_quantum','manual'}))
+
+        % Resolve the union of each filter's numeric and isotope selections
+        filters={'longitudinal','zero_quantum'};
+        selected=false(2,spin_system.comp.nspins);
+        for n=1:numel(filters)
+
+            % Resolve the selections for this filter
+            if ~isfield(bas,filters{n}), continue; end
+            entries=bas.(filters{n}){1};
+            for k=1:numel(entries)
+                spins=entries{k};
+                if ischar(spins)
+                    spins=strcmp(spins,spin_system.comp.isotopes);
+                end
+                selected(n,spins)=true();
+            end
+
+        end
+
+        % Each factor must preserve the filters and the set of manual subgraphs
+        for n=1:numel(bas.sym_group)
+
+            % Check the selection masks on each orbit
+            group=perm_group(bas.sym_group{n});
+            spins=bas.sym_spins{n};
+            for k=1:numel(filters)
+                mask=selected(k,spins);
+                if any(mask(group.elements)~=mask,'all')
+                    error('Spinach:basis:asymmetricFilter',...
+                          ['bas.' filters{k} ' must preserve permutation symmetry.']);
+                end
+            end
+
+            % Manual rows may be exchanged with one another
+            if isfield(bas,'manual')&&(~isempty(bas.manual))
+                grumble_subgraphs(bas.manual,spins,group);
+            end
+
+        end
+
     end
 
 end

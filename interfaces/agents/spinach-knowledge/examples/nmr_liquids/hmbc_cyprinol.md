@@ -6,7 +6,7 @@
 
 ## Purpose and spin system
 
-Liquid-state HMBC for cyprinol at natural 13C abundance; the source comment estimates seconds of calculation time. The wrapper obtains `sys`, `inter`, and `bas` from `cyprinol()`; that helper defines 42 proton sites and 27 carbon sites (labelled `1H` and `13C`) and says shifts and J-couplings come from http://dx.doi.org/10.1002/mrc.4782, with missing values estimated by the source's own stated method of "tossing a twenty-sided coin." The wrapper applies `dilute(...,'13C')` for the natural-abundance isotopomers.
+Liquid-state HMBC for cyprinol at natural 13C abundance; the source comment estimates seconds of calculation time. The wrapper obtains `sys`, `inter`, and `bas` from `cyprinol()`; that helper defines 43 proton sites and 27 carbon sites (labelled `1H` and `13C`) and says shifts and J-couplings come from http://dx.doi.org/10.1002/mrc.4782, with missing values estimated by the source's own stated method of "tossing a twenty-sided coin." The wrapper applies `dilute(...,'13C')` for the natural-abundance isotopomers.
 
 ## Acquisition and simulation
 

@@ -315,6 +315,11 @@ second-order rotating frames and DANTE excitation. Pure NQR sets `sys.magnet=0`
 and relies entirely on the quadrupolar tensor (`nqr/pure_nqr_nitrogen.m`);
 nitrogen-14 overtone detection is `nmr_overtone/mas_glycine_1.m`.
 
+For `overtone_dante`, `average(...,'matrix_log')` refines the time-ordered
+period propagator, not the logarithm branch. Compare quasienergies modulo
+`abs(omega)`; near a phase of π, compare period maps rather than expecting
+continuous eigenvalues across the branch cut.
+
 ## EPR, field-swept and CW
 
 For fixed-field orientation selection, use `epr_orisel_grid` and inspect
@@ -467,6 +472,9 @@ relaxation-induced and single-frequency alternatives.
 
 ## DNP
 
+Use one electron and one or more nuclei of a single isotope in `solid_effect`:
+both exact and averaged calculations use a single nuclear frequency.
+
 For a microwave-only check of `solid_effect`, use `g=parameters.mw_pwr/4`
 and `omega=parameters.nuclear_frq`. With positive `omega` and zero static
 term, compare the electron raising coherence shift from `kb_third_order`
@@ -491,7 +499,9 @@ Use Cartesian RF amplitudes in rad/s and slice durations in seconds; the
 first signal entry is before irradiation.
 
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
-steady-state enhancement directly (`dnp_mas/solid_effect_mas_powder.m`), with
+rotor- and powder-averaged enhancement. For a direct check, sample the
+prepared state first, then advance from the first rotor interval and omit
+the repeated boundary. See `dnp_mas/solid_effect_mas_powder.m`, with
 `*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
 physics; these use `inter.equilibrium='dibari'`, the correct treatment for a
 strongly polarised electron. MAS-DNP diagnostics are quiet by default;
@@ -746,6 +756,10 @@ spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
 
+For nuclear chemical shifts, use `ppm2hz(shift_ppm-carrier_ppm,sys.magnet,isotope)` in `control.offsets` and `control.off_ops={-Lz}`. The optimiser adds the offset term. Use `-2*pi*offset_hz*Lz` in the free-precession and profile Hamiltonians.
+
+With `control.bsiegert=true()`, use unit transverse controls and mutually orthogonal axes on each carrier. A rotated X/Y pair is valid; two copies of X are not. In `coote_badcop`, the RF values scale the waveforms and `NS` penalises mean squared amplitude without capping the XY peak.
+
 For a soft quadratic target on selected waveform samples, set the corresponding `SNS` lower and upper bounds equal. The curvature persists at the target. With paired Cartesian controls and a zero `SNSA` ceiling, the penalty is equivalent to `NS`, even at zero amplitude.
 
 For terminal squared overlap, supply `control.gamma_groups` as a row of positive integer drift labels (for example, `[3 3]` for two drifts in one group). In contrast, optional `control.drift_weights` is a column (for example, `[1;2]`). Cases interfere only when the label and all non-drift catalogue coordinates match. Grouped objectives support first-derivative methods, not Hessians or trajectory penalties. Cooperative impurity gradients still use linear auxiliary overlaps. Diagnostic plots display individual squared overlaps, not complex amplitudes.
@@ -924,6 +938,9 @@ the usual sense and is lost under a tighter truncation. `point_vs_distr.m`
 compares the point-dipole approximation against a distributed susceptibility,
 `dft_density.m` uses DFT spin densities, and lanthanide-binding case studies
 are in `nmr_paramag/calbindin`.
+The inverse PCS fit in `tm_1igv_distr_fit.m` can keep other arrays resident
+on the GPU across calls to `ipcs`; budget device memory for those arrays
+as well as the reconstruction grid.
 
 Partial alignment is a separate mechanism. `liquid_crystals/rdc_twospin.m`
 supplies `inter.order_matrix` (a dimensionless 3x3 Saupe matrix) alongside
@@ -973,6 +990,11 @@ parameters.orientation=[<a> <b> <g>];  % radians
 parameters.nstates=<levels to track>;
 fieldscan_enlev(spin_system,parameters);
 ```
+
+For Gd-DOTA hole burning, `esr_sol_pulsed/holeburn_gd_dota_powder.m`
+uses `zfs_sampling(30,5,0)` for both spectra. The cutoff applies to each
+ZFS weight, not their cumulative sum. Before pruning, check the discarded
+mass and compare both spectra against the unpruned grid.
 
 Higher-rank crystal fields go in through `inter.giant.coeff`, a per-spin cell
 of rank-indexed vectors of length `2k+1` in hertz, with `inter.giant.euler`

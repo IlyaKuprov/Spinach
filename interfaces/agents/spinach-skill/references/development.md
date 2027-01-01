@@ -138,6 +138,8 @@ Before adding a field or an argument:
    `grumble` of the function that reads it.
 3. Document the field in the header of the function that reads it.
 
+RCV arithmetic must keep row indices, column indices, values and the device flag consistent. Move the object with its existing `gpuArray` overload before applying a GPU scalar.
+
 ## Tests, examples, and documentation
 
 For GPU `propagator` work, two-sparse-operand Taylor and squaring products
@@ -148,7 +150,10 @@ computation, and validation failures propagate. Verify all private entry
 points and CSR layouts before accepting another build identity. Recompiling
 alone does not establish compatibility. Exercise both stages and `clean_up`
 on real and complex GPU arrays, preserving its round-to-grid, density, and
-disable policies. Include output allocation in memory tests.
+disable policies. Include output allocation in memory tests. The CUDA product compacts stored
+zeros before symbolic traversal; test this before any MATLAB operation that might
+compact rounded CSR inputs. For GPU zero-track elimination, keep amplitude comparisons on
+full state batches without densifying the generator.
 
 Select tests from `tests/README.md` and `list_tests()`; add a
 focused regression when behaviour changes. Run affected examples when they

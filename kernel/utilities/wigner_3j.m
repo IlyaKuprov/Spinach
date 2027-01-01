@@ -10,9 +10,9 @@
 %
 % Parameters:
 %
-%     j1-j3   - integers arranged in the order shown above
+%     j1-j3   - integers or half-integers arranged in the order shown above
 %
-%     m1-m3   - integers arranged in the order shown above
+%     m1-m3   - integers or half-integers arranged in the order shown above
 %
 % Outputs:
 %
@@ -28,7 +28,7 @@ function w=wigner_3j(j1,m1,j2,m2,j3,m3)
 grumble(j1,m1,j2,m2,j3,m3);
 
 % Call Clebsch-Gordan coefficients
-w=(((-1)^(-m3+j1+j2))/sqrt(2*j3+1))*clebsch_gordan(j3,-m3,j1,m1,j2,m2);
+w=(((-1)^(j1-j2-m3))/sqrt(2*j3+1))*clebsch_gordan(j3,-m3,j1,m1,j2,m2);
 
 end
 

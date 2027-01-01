@@ -32,3 +32,5 @@ The helper `local_have_gpu` returns false when `gpuDevice` is unavailable (check
 ## References
 
 - [Source file on GitHub](https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_dynamic_overload_sparse_polyadic_suite.m)
+
+GPU coverage includes empty rectangular RCV conversion, scalar products in both orders and right division. The checks cover real and complex scalar values, all three triplet arrays, the residency flag and gathering.

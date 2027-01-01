@@ -11,7 +11,7 @@ This is a simulated Mims ENDOR experiment for electron-nuclear hyperfine-coupled
 Required inputs:
 
 - parameters.spins: one working-spin label in a cell array, normally {'E'} for spin 1/2 or {'E8'} for spin 7/2 (Gd(III), multiplicity eight).
-- parameters.electrons: indices of electron spins in sys.isotopes; these define the electron pulse and detection operators.
+- parameters.electrons: indices of electron spins in sys.isotopes; these define the electron pulse and detection operators. Every index must be in range and refer to E or E followed by its multiplicity; the working channel alone does not select the sites.
 - parameters.nuclei: indices of nuclei in sys.isotopes to irradiate.
 - parameters.tau: Mims interpulse delay in seconds. The source identifies 200e-9 s (200 ns) as typical.
 - parameters.n_dur: nuclear pulse duration in seconds; the source identifies 50e-6 s (50 microseconds) as typical.

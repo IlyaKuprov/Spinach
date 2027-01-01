@@ -2,11 +2,15 @@
 
 ## General Context
 
-*Spinach* is an open-source spin dynamics simulation library implemented in *MATLAB* (assume version R2026b or later) with small amounts of C++/CUDA MEX. It spans many areas of physics and mathematics, including linear algebra, quantum mechanics, Lie algebras and Lie groups, as well as scientific computing and numerical methods. *Spinach* supports applications such as nuclear magnetic resonance, electron spin resonance, magnetic resonance imaging, quantum optimal control theory, and other spin dynamics related domains. This repository contains the *Spinach* codebase. All contributions or AI-generated code must adhere to the established conventions of this codebase. These conventions are summarised below.
+*Spinach* is an open-source spin dynamics simulation library implemented in *MATLAB* (assume version R2026b Update 4 or later) with small amounts of C++/CUDA MEX. It spans many areas of physics and mathematics, including linear algebra, quantum mechanics, Lie algebras and Lie groups, as well as scientific computing and numerical methods. *Spinach* supports applications such as nuclear magnetic resonance, electron spin resonance, magnetic resonance imaging, quantum optimal control theory, and other spin dynamics related domains. This repository contains the *Spinach* codebase. All contributions or AI-generated code must adhere to the established conventions of this codebase. These conventions are summarised below.
 
 ## Task Execution Policies
 
 ### Scope, Accuracy, and Communication
+
+* **MATLAB-only development.** Spinach development must use MATLAB only. Mixed-language work is not allowed. Use MATLAB for implementation, numerical calculations, data generation, MAT-file I/O, testing, and validation. Do not use Python, SciPy, or another language for any of these steps, even in a one-off script.
+
+* **No drive-by edits.** Make only changes necessary for the requested outcome. Do not rewrite, refactor, replace algorithms or solvers, add dependencies, or change scientific assumptions outside the requested scope. If a broader change appears necessary, demonstrate why the narrow fix fails and obtain explicit approval before proceeding. Successful validation of a replacement does not establish that it was necessary.
 
 * **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. When nobody can answer, as in an unattended run, take the most conservative reading, state the assumption at the top of the report, and carry on. Before finishing, double-check the output against every user instruction and the guidelines in this file, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality.
 
@@ -43,6 +47,8 @@ All code contributions must follow *Spinach*’s existing coding style and struc
 * **Use the native calculation, not a parallel implementation.** Read the declared formalism rather than guessing from an array shape: a square stack of Liouville states is not a Hilbert-space density matrix. Prefer the existing Hamiltonian, state, operator, and propagation routines. Take dimensions and adjoints from the declared formalism and use its own algebra: in Liouville space a state is a vector and an inner product is `a'*b`; do not reshape it into a matrix to take a trace or a conjugate. Prepare invariant ensemble data once and give each worker only what it needs.
 
 * **Keep scientific examples on the public path.** The importer reads the supplied physical data; an intentional transformation such as isotope substitution belongs to the routine that owns it. Examples specify the system, vary the experiment, and show the result. Leave reusable physics in the library. Keep test fixtures, batch exports, and regression machinery out of the demonstration unless they are its subject.
+
+* **Preserve input types.** Do not explicitly convert data to another numeric type. Operate transparently on the types supplied by the caller. Allocate working arrays and outputs with `'like'` where needed to preserve the native type and execution device.
 
 ### Interfaces and Defaults
 

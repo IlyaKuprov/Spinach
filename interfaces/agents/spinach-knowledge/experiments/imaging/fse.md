@@ -5,7 +5,9 @@
 
 ## Contract and sequence
 
-Call from `imaging()`, which supplies `H`, `R`, `K`, `G`, and `F`. The background generator is `B=H+F+1i*R+1i*K`. The first spin named in `parameters.spins` defines the transverse pulse operator. The code applies a 90-degree pulse about `Ly`, moves to the left edge of readout k-space with `G{2}`, and for each phase-encode row applies a 180-degree pulse, encodes with `G{1}`, samples the readout trajectory under `G{2}` through the coil state, then rewinds the phase gradient. In this implementation there is one 180-degree refocusing pulse and one readout per phase-encode row; it reconstructs after acquiring the rows.
+Call from `imaging()`, which supplies `H`, `R`, `K`, `G`, and `F`. The background generator is `B=H+F+1i*R+1i*K`. The first spin named in `parameters.spins` defines the transverse pulse operator. The code applies a 90-degree pulse about `Ly`, evolves under `B` alone for `pe_grad_dur`, moves to the left edge of readout k-space with `G{2}`, and for each phase-encode row applies a 180-degree pulse, encodes with `G{1}`, samples the readout trajectory under `G{2}` through the coil state, then rewinds the phase gradient. In this implementation there is one 180-degree refocusing pulse and one readout per phase-encode row; it reconstructs after acquiring the rows.
+
+The initial delay balances the first phase-encoding interval without adding gradient area. The excitation-to-inversion and inversion-to-readout-centre intervals are both `pe_grad_dur+ro_grad_dur/2`. Subsequent rewinders supply the balancing interval for the next inversion.
 
 Supply full vectors to `imaging()` or, independently for each missing vector, supply matching cell arrays of spatial phantoms and spin states: `rho0_ph` and `rho0_st` for preparation, `coil_ph` and `coil_st` for detection. The context sums `kron(phantom(:),state)` over each set of pairs. This is an MRI sequence, not a DNP preparation or polarisation measurement; no measured signal magnitude is reported.
 
@@ -20,7 +22,7 @@ Supply full vectors to `imaging()` or, independently for each missing vector, su
 
 ## Returned image and source-derived numerical facts
 
-The sampled complex array has dimensions `image_size(1)-by-image_size(2)`, with phase rows first and readout samples second. The source spaces phase amplitudes with `linspace(-pe_grad_amp,+pe_grad_amp,image_size(1))`; readout spacing is `ro_grad_dur/(image_size(2)-1)` seconds. It applies square-sinebell apodisation in both dimensions and returns a real matrix via `-real(fftshift(fft2(ifftshift(fid)),2))`. For example, the minimum accepted `image_size` of `3-by-3` produces a 3-by-3 sampled array and reconstructed matrix; this illustrates dimensions only, not an image result. The gradient spacing above is the source-defined timing formula.
+The sampled complex array has dimensions `image_size(1)-by-image_size(2)`, with phase rows first and readout samples second. The source spaces phase amplitudes with `linspace(-pe_grad_amp,+pe_grad_amp,image_size(1))`; readout spacing is `ro_grad_dur/(image_size(2)-1)` seconds. The y refocusing pulses reverse the excited x magnetisation on odd echoes. FSE negates odd rows before square-sinebell apodisation and centres both Fourier axes with `real(fftshift(fft2(ifftshift(fid))))`. For example, the minimum accepted `image_size` of `3-by-3` produces a 3-by-3 sampled array and reconstructed matrix; this illustrates dimensions only, not an image result. The gradient spacing above is the source-defined timing formula.
 
 ## References
 

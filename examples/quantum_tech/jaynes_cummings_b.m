@@ -44,6 +44,9 @@ parameters.npoints=251;
 % Trajectory through the device context
 traj=device(spin_system,@traject,parameters,'cavity');
 
+% Convert dimension-normalised overlaps to expectation values at detection
+traj=prod(spin_system.comp.mults)*traj;
+
 % Detection state, spin
 S=state(spin_system,{'Lx'},{1});
 

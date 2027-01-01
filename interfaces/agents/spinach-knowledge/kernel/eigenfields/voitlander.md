@@ -21,7 +21,9 @@ A transition without partners at all three corners is retained as a vertex Loren
 
 ## Adaptive spherical subdivision
 
-The code bisects the three spherical edges, evaluates the three midpoint eigensets, and forms four child triangles. Let `spec_dir` be the direct triangle estimate and `spec_sub` the sum over those four child estimates. The corrected estimate is `(4*spec_sub-spec_dir)/3`. If `norm(spec_dir-spec_sub,2)` exceeds the absolute tolerance `parameters.int_tol`, the routine recursively integrates the four children and sums their results; otherwise it returns the corrected estimate. The recursion therefore adapts the supplied triangle, rather than sampling a new orientation grid. The four recursive branches may be dispatched asynchronously by MATLAB parallel futures.
+When all three corners and all three edge midpoints have no transitions, both estimates vanish regardless of tolerance. The normalised sum of the corner directions then supplies an interior sample. If it has transitions, the integral is the sum over six adaptive triangles joining that point to the six half-edges. Otherwise the result is zero. An off-centre pocket may still escape every sample, so vary the starting grid as well as the integration tolerance for narrow field windows.
+
+For a non-empty boundary the code bisects the three spherical edges, evaluates the three midpoint eigensets, and forms four child triangles. Let `spec_dir` be the direct triangle estimate and `spec_sub` the sum over those four child estimates. The corrected estimate is `(4*spec_sub-spec_dir)/3`. If `norm(spec_dir-spec_sub,2)` exceeds the absolute tolerance `parameters.int_tol`, the routine recursively integrates the four children and sums their results; otherwise it returns the corrected estimate. The recursion therefore adapts the supplied triangle, rather than sampling a new orientation grid. The four recursive branches may be dispatched asynchronously by MATLAB parallel futures.
 
 ## Inputs, constraints, and output
 

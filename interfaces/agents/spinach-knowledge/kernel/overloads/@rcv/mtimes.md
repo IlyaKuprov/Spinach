@@ -4,7 +4,7 @@
 
 ## Operation and result form
 
-An RCV object stores column-vector coordinates `row` and `col` as `int64`, values in `val` as `double`, dimensions `numRows` and `numCols` as `int64`, and an `isGPU` flag. With an RCV operand and a numeric scalar, the overload scales the RCV `val` vector by that scalar and returns the scaled operand in RCV form. The scalar may be on either side; this is scalar scaling, not array broadcasting. The scalar path does not conjugate values.
+An RCV object stores column-vector coordinates `row` and `col` as `int64`, values in `val` as `double`, dimensions `numRows` and `numCols` as `int64`, and an `isGPU` flag. With an RCV operand and a numeric scalar, the overload scales the RCV `val` vector by that scalar and returns the scaled operand in RCV form. The scalar may be on either side; this is scalar scaling, not array broadcasting. The scalar path delegates to `times` and does not conjugate values. A GPU scalar moves the complete RCV object to the GPU.
 
 For matrix multiplication, the accepted combinations are RCV-by-RCV, RCV-by-MATLAB-sparse, and MATLAB-sparse-by-RCV. Each branch checks the inner dimensions, then converts RCV operand(s) with `sparse` and performs ordinary MATLAB matrix multiplication. The result is a MATLAB sparse matrix with size `size(A,1)-by-size(B,2)`; this path eagerly materialises that sparse product rather than returning a lazy operator. Multiplication uses `*`, not a conjugate-transpose operation.
 

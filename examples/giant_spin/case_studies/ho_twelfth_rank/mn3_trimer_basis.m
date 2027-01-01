@@ -4,7 +4,12 @@
 % diagonalising the exchange Hamiltonian with a perturbative 1 mT Zeeman
 % term, are selected either as the lowest state of every total S_z pro-
 % jection (16 states, Table 1 of the paper) or as every state within
-% 25 cm^-1 of the ground state (26 states, Table 2 of the paper). Syntax:
+% 25 cm^-1 of the ground state (26 states, Table 2 of the paper).
+% Equal-energy pairs at fixed projection are resolved by total spin.
+% The unit spin-phonon matrix elements require the phase convention
+% after Eq. (10): raising has positive coefficients (at least one
+% until the highest weight), so each state can be phased by raising
+% it to the top of its multiplet. Syntax:
 %
 %                [P,msz]=mn3_trimer_basis(spin_system,nstates)
 %
@@ -57,6 +62,38 @@ else
 
 end
 P=V(:,sel); msz=msz(sel);
+
+% Resolve equal-energy, equal-projection pairs by S^2 (Table 2)
+Sp=operator(spin_system,'L+','E6');
+if nstates==26
+
+    % At fixed projection S_-S_+ differs from S^2 by a scalar
+    pairs=(diff(msz)==0)&(abs(diff(E(sel)))<size(H,1)*eps(max(E)));
+    for k=find(pairs).'
+
+        % Order the pair by increasing total spin
+        idx=[k k+1]; raised=Sp*P(:,idx);
+        [U,~]=eig(raised'*raised,'vector');
+        P(:,idx)=P(:,idx)*U;
+
+    end
+
+end
+
+% Transfer the highest-weight phase down each Condon-Shortley ladder
+for n=1:size(P,2)
+
+    % Raise to the top, including projections omitted from Table 1
+    v=P(:,n);
+    while round(norm(Sp*v))>0
+        v=Sp*v; v=v/norm(v);
+    end
+
+    % Make the first largest component positive, allowing for round-off
+    k=find(abs(v)>=max(abs(v))-sqrt(eps),1);
+    P(:,n)=P(:,n)*conj(sign(v(k)));
+
+end
 
 end
 

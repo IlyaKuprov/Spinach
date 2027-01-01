@@ -1441,22 +1441,29 @@ if isfield(inter,'weiz_r1e')&&isfield(inter,'weiz_r2e')&&...
 end
 
 % Apply interaction drops
-if isfield(inter,'ignore')
+if isfield(inter,'ignore')&&~isempty(inter.ignore)
 
-    % Locate the interactions to be ignored
-    keys=reshape(cell2mat(spin_system.inter.coupling.matrix(:,1:2)),[],2);
-    ignored=cellfun(@(x)x(:)',inter.ignore,'UniformOutput',false);
-    ignored=vertcat(ignored{:});
-    if ~isempty(ignored)
-        spin_system.inter.coupling.matrix(ismember(keys,[ignored;fliplr(ignored)],'rows'),:)=[];
-    end
+    % Collect physical spin indices before combining different integer types
+    ignored=zeros(numel(inter.ignore),2);
     for n=1:numel(inter.ignore)
+        ignored(n,:)=inter.ignore{n}(:).';
         report(spin_system,['Interactions between spins ' int2str(inter.ignore{n}(1)) ...
                                                   ' and ' int2str(inter.ignore{n}(2)) ...
                             ' ignored on user request.']);
     end
 
-end                         
+    % Remove both directions of each coupling, including on-site terms
+    ignored=unique(sort(ignored,2),'rows');
+    keys=reshape(cell2mat(spin_system.inter.coupling.matrix(:,1:2)),[],2);
+    spin_system.inter.coupling.matrix(ismember(keys,[ignored;fliplr(ignored)],'rows'),:)=[];
+
+    % Keep only distinct off-site exclusions for dipoles generated from coordinates
+    ignored(ignored(:,1)==ignored(:,2),:)=[];
+    if ~isempty(ignored)
+        spin_system.inter.coupling.excluded=ignored;
+    end
+
+end
 
 % Catch unparsed options
 unparsed=fieldnames(sys);

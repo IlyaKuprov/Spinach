@@ -41,7 +41,14 @@ grumble(L,timestep); tic;
 
 % Fast bypass for small matrices
 if size(L,1)<spin_system.tols.small_matrix
-    P=expm((-1i*timestep)*L); return; 
+
+    % Sparse GPU expm only accepts diagonal matrices
+    if isa(L,'gpuArray')&&issparse(L)&&(~isdiag(L))
+        L=full(L);
+    end
+    P=expm((-1i*timestep)*L);
+    return;
+
 end
 
 % Load the cache record if one exists

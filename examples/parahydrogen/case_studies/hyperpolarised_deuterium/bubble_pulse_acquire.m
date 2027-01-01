@@ -26,18 +26,14 @@ inter.coupling.scalar=cell(4,4);
 inter.coupling.scalar{1,2}=12.0;
 inter.coupling.scalar{3,4}=0.24;
 
-% DFT NQI tensors rotated from Gaussian abc axes to standard orientation
-inter.coupling.matrix{3,3}=1e3*[ 106.7   -6.2   31.9
-                                  -6.2  -55.5    3.3
-                                  31.9    3.3  -51.2];
-inter.coupling.matrix{4,4}=1e3*[ -53.7   11.8  -19.7
-                                  11.8   -5.3  -73.8
-                                 -19.7  -73.8   59.0];
+% Import the bound deuterons in Gaussian standard orientation
+props=gparse('ir_active_efg.out');
+[sys_dft,inter_dft]=g2spinach(props,{'H'},0);
+idx=find(strcmp(sys_dft.isotopes,'2H'));
 
-% Cartesian coordinates, DFT calculation
-inter.coordinates={[]; []; % None for D2
-                   [-1.962    0.573   -0.576];
-                   [-0.175    1.399   -1.630]};
+% Take quadrupolar couplings and coordinates from the same frame
+inter.coupling.matrix(3:4,3:4)=inter_dft.coupling.matrix(idx,idx);
+inter.coordinates=[{[]; []}; inter_dft.coordinates(idx)];
 
 % Kinetics
 inter.chem.parts={[1 2],[3 4]};

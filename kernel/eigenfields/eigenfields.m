@@ -322,8 +322,9 @@ switch spin_system.bas.formalism
                 if isempty(root_list), continue; end
                 root_list=root_list([true abs(diff(root_list))>root_tol]);
 
-                % Check state labelling stability
-                stable_states=(state_ovlp(source(k),source(k))>0.5)&&...
+                % Allow interpolation only at unrefined roots with stable state labels
+                stable_states=(~refine)&&...
+                              (state_ovlp(source(k),source(k))>0.5)&&...
                               (state_ovlp(destin(k),destin(k))>0.5);
 
                 % Loop over all roots in this field interval
@@ -348,8 +349,8 @@ switch spin_system.bas.formalism
                     % Get the transition frequency slope
                     jac_slope=(3*gap_spline(1)*alpha^2+2*gap_spline(2)*alpha+gap_spline(3))/dx;
 
-                    % Rediagonalise at refined or unstable roots
-                    if refine||(~stable_states)
+                    % Rediagonalise at unstable roots
+                    if ~stable_states
 
                         % Evaluate the resonance properties at the interpolated field
                         reson_field=grid(n-1)+alpha*dx;

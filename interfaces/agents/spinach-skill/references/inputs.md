@@ -549,6 +549,8 @@ Karplus curve to a Gaussian dihedral scan.
 `[sys,inter,aux]=protein(pdb_file,bmrb_file,options)` builds a protein spin
 system from PDB coordinates and BMRB chemical shifts, guessing J-couplings from
 Karplus curves and literature values and CSAs from local geometry.
+Serine HG is excluded before shift matching, even with an explicit PDB serial
+or BMRB assignment. This exclusion does not apply to leucine HG.
 Shipped protein PDB, BMRB, and CSA inputs reside in
 `examples/standard_systems/proteins`; examples resolve that directory relative
 to their own file location.

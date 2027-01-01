@@ -66,8 +66,10 @@ parameters.n_frq=linspace(-80e6,80e6,200);
 parameters.n_dur=1e-7;
 parameters.n_pwr=pi*1e7;
 
-% Simulation
-answer=powder(spin_system,@endor_davies,parameters,'esr');
+% Average the two complex signals before taking their ratio
+parameters.raw_signals=true;
+signals=powder(spin_system,@endor_davies,parameters,'esr');
+answer=signals(1,:)./signals(2,:);
 
 % Plotting
 kfigure(); plot(parameters.n_frq/1e6,real(answer));

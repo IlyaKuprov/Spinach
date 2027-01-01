@@ -25,6 +25,12 @@ The fourth output `hess` is not available with the piecewise-linear `'trapezium'
 
 In stroboscopic `sphten-liouv` optimisation, every substance unit coordinate `bas.offsets(n)+1` must vanish in the target observable. Destination dressing solves the adjoint fixed-point system only on the remaining coordinates and reinserts zero unit components, removing all conserved trace directions rather than just the first.
 
+## Second derivatives within a time slice
+
+For controls `k` and `j` in the same slice, the routine propagates the three-block auxiliary generator `[L C_k 0; 0 L C_j; 0 0 L]` with `step` and stores twice the top block of the result. That block is one ordered term of the second directional derivative of the slice exponential; the complete mixed derivative is the sum of the two orderings (Higham and Relton, <https://doi.org/10.1137/130945259>). For `k==j` the two orderings coincide, so twice one block is already the full second derivative. For `k~=j` the sum is formed in the final symmetrisation, where Hessian blocks belonging to one slice are replaced by `(hess+hess.')/2`.
+
+Blocks coupling different slices are computed for one triangle only and are filled by `hess+hess.'` without the division. The factor of two and the slice-dependent symmetrisation therefore belong together: changing either alone gives a wrong Hessian. To test the ordering, choose two controls whose ordered blocks differ and compare the mixed derivative with finite differences of the fidelity. Symmetry alone cannot detect incorrect averaging. Even commuting controls can give different ordered blocks if the slice generator does not commute with them.
+
 ## Additional control transformations
 
 A nonzero `dead_time` pulls the target backward through the last drift. A nonempty `prefix` transforms the initial state using the first drift, and a nonempty `suffix` transforms the target using the last drift. With the Bloch-Siegert option enabled, the per-control response operator contributes an amplitude-squared term to the slice generator, with its corresponding amplitude derivative.

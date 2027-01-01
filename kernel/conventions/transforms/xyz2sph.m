@@ -5,7 +5,7 @@
 %
 % Parameters:
 %
-%     x,y,z  - arrays of X, Y and Z coordinates
+%     x,y,z  - arrays of X, Y, and Z coordinates excluding the origin
 %
 % Outputs:
 %
@@ -25,8 +25,11 @@ function [r,theta,phi]=xyz2sph(x,y,z)
 % Check consistency
 grumble(x,y,z);
 
-% Radius 0 <= r < Inf
-r=sqrt(x.^2+y.^2+z.^2);
+% Reject the origin before computing the inclination
+r=hypot(hypot(x,y),z);
+if any(r==0,'all')
+    error('spherical angles are undefined at the origin.');
+end
 
 % Inclination 0 <= theta <= pi
 theta=acos(z./r); 

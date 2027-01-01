@@ -10,7 +10,7 @@ Build a natural-abundance 13C HSQC spectrum for cyprinol. The source comment est
 
 ## Spin system and method
 
-`cyprinol()` supplies 42 `1H` and 27 `13C` sites with scalar-coupling and isotropic-shift data. Its source says values are taken from the cited report where available and otherwise estimated. `dilute(spin_system,'13C')` creates the 13C isotopomer contributions. The calculation uses a sparse Liouville-space basis (`sphten-liouv`, IK-1), scalar-coupling connectivity, proximity level 1 and interaction level 3. Greedy system setup uses proximity cutoff 4.0 and interaction cutoff 5.0; the field is 11.7 T.
+`cyprinol()` supplies 43 `1H` and 27 `13C` sites with scalar-coupling and isotropic-shift data. Its source says values are taken from the cited report where available and otherwise estimated. `dilute(spin_system,'13C')` creates the 13C isotopomer contributions. The calculation uses a sparse Liouville-space basis (`sphten-liouv`, IK-1), scalar-coupling connectivity, proximity level 1 and interaction level 3. Greedy system setup uses proximity cutoff 4.0 and interaction cutoff 5.0; the field is 11.7 T.
 
 ## HSQC acquisition
 

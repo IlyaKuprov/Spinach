@@ -12,11 +12,9 @@ With one input, `irr_sph_ten(mult)` recursively gathers all ranks `k=0,...,mult-
 
 ## Construction and normalisation
 
-For rank zero the sole tensor is `speye(mult)`, with no division by `sqrt(mult)`. For positive rank, `L=pauli(mult)` supplies the raising and lowering matrices. The highest-projection tensor is initialised exactly as `T{1}=((-1)^k)*(2^(-k/2))*L.p^k`. Subsequent components are generated for `n=2,...,2*k+1` by setting `q=k-n+2` and applying
+For rank zero the sole tensor is `speye(mult)`, with no division by `sqrt(mult)`. For positive rank, `L=pauli(mult)` supplies the raising and lowering matrices. The highest-projection tensor is initialised exactly as `T{1}=((-1)^k)*(2^(-k/2))*L.p^k`. Its Frobenius norm fixes the scale of the whole rank. Each remaining nonnegative projection `q` is confined to one superdiagonal. The adjoint Casimir equation there is tridiagonal. The first entry has sign `(-1)^q`; the recurrence runs from that edge to the centre. Reflection with parity `(-1)^(k-q)` supplies the other half and forces a vanishing central entry for odd parity. The diagonal is rescaled to the highest component’s norm. Negative projections follow from `T(k,-q)=(-1)^q T(k,q)'`.
 
-`T{n}=(L.m*T{n-1}-T{n-1}*L.m)/sqrt((k+q)*(k-q+1))`.
-
-Thus the phase and scale of the top component and each ladder normalisation are explicit in the source; no further normalisation is applied afterward. This routine constructs matrix operators; it does not exponentiate them into propagators.
+This preserves the ladder identity `[L.m,T(k,q)]=sqrt((k+q)*(k-q+1))*T(k,q-1)` without repeatedly lowering, which can amplify higher-rank roundoff components. This routine constructs matrix operators; it does not exponentiate them into propagators.
 
 ## Inputs
 

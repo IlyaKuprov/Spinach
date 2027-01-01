@@ -10,10 +10,10 @@
 %
 %    comsol.velo_file - name of an ASCII file with
 %                       vertex-centred flow veloci-
-%                       ties produced by COMSOL
+%                       ties in m/s produced by COMSOL
 %
 %    comsol.crop      - {[xmin xmax],[ymin ymax]} 
-%                       region of the mesh to retain
+%                       region of the mesh to retain, metres
 %
 %    comsol.inactivate - row vector of one-based indices to deactivate,
 %                        from 1 to the cropped vertex count
@@ -22,9 +22,9 @@
 %
 %    mesh             – Spinach mesh object with
 %
-%                      ▸ geometry (.x, .y, .idx)
-%                      ▸ flow velocities (.u, .v)
-%                      ▸ Voronoi tessellation (.vor)
+%                      ▸ geometry (.x and .y in metres, .idx)
+%                      ▸ flow velocities (.u and .v in m/s)
+%                      ▸ Voronoi tessellation (.vor, areas in m^2)
 %                      ▸ fast-plot auxiliaries (.plot)
 %
 % Notes: internally this routine is just a convenience wrapper
@@ -51,6 +51,36 @@ mesh=comsol_mesh(comsol.mesh_file);
 
 % Import the velocities
 mesh=comsol_velo(mesh,comsol.velo_file);
+
+% The paired files share the length unit declared in the field header
+fid=fopen(comsol.velo_file,'r');
+if fid==-1, error('cannot open COMSOL velocity file.'); end
+cleanup=onCleanup(@()fclose(fid));
+line=fgetl(fid);
+while ischar(line)&&startsWith(line,'%')&&~startsWith(line,'% Length unit:')
+    line=fgetl(fid);
+end
+if ~ischar(line)||~startsWith(line,'% Length unit:')
+    error('missing COMSOL length unit.');
+end
+
+% Express geometry in metres before cropping and Voronoi construction
+switch strtrim(extractAfter(line,'% Length unit:'))
+    case 'm'
+        scale=1;
+    case 'cm'
+        scale=1e-2;
+    case 'mm'
+        scale=1e-3;
+    case {'um','µm','μm'}
+        scale=1e-6;
+    case 'nm'
+        scale=1e-9;
+    otherwise
+        error('unsupported COMSOL length unit.');
+end
+mesh.x=scale*mesh.x;
+mesh.y=scale*mesh.y;
 
 % Crop to the region of interest
 mesh=mesh_crop(mesh,comsol.crop); 

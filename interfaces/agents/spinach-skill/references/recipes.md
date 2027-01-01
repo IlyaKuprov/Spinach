@@ -98,6 +98,14 @@ hand-entered spins. To move to a new molecule, replace the `[sys,inter]` block
 and re-place `parameters.offset` and `parameters.sweep`; everything after
 `create` usually survives. `nmr_metabol/molecule_a.m` imports instead with
 `gissmo2spinach('<file>.xml',1)`.
+Check the imported shifts in Hz against the acquisition window. For example,
+`nmr_metabol/molecule_b.m` centres a 5000 Hz sweep at 2500 Hz to include
+the methyl singlet at 895.66 Hz without folding.
+
+For direct propagation as in `relaxation_theory/inv_rec_2.m`, apply
+`frqoffset(spin_system,H,parameters)` to the NMR Hamiltonian before adding
+relaxation. Passing the offset to `plot_1d` alone labels the axis but cannot
+prevent folding. The `liquid` context already applies the offset.
 
 ## Liquid-state NMR, homonuclear 2D
 
@@ -307,6 +315,11 @@ second-order rotating frames and DANTE excitation. Pure NQR sets `sys.magnet=0`
 and relies entirely on the quadrupolar tensor (`nqr/pure_nqr_nitrogen.m`);
 nitrogen-14 overtone detection is `nmr_overtone/mas_glycine_1.m`.
 
+For `overtone_dante`, `average(...,'matrix_log')` refines the time-ordered
+period propagator, not the logarithm branch. Compare quasienergies modulo
+`abs(omega)`; near a phase of π, compare period maps rather than expecting
+continuous eigenvalues across the branch cut.
+
 ## EPR, field-swept and CW
 
 For fixed-field orientation selection, use `epr_orisel_grid` and inspect
@@ -378,7 +391,9 @@ Two-dimensional correlation is `hyscore_nitroxide_powder.m` and echoes are
 (`endor_mims_nox_powder.m`) uses ideal hard pulses. The Davies powder average
 (`endor_davies_nox_powder.m`) models orientation selection with explicit soft
 pulses and is expensive; start from `endor_davies_nox_crystal.m` and get line positions right
-before paying for a grid. For Davies ENDOR, set `parameters.e_pwr=pi/parameters.e_dur`
+before paying for a grid. For Davies powder spectra set `parameters.raw_signals=true`
+and divide the first row returned by `powder` by the second elementwise, so that
+orientation-dependent reference signals retain their weight. For Davies ENDOR, set `parameters.e_pwr=pi/parameters.e_dur`
 for resonant inversion; the sequence halves the duration for the π/2 readout.
 
 Echo-detected EPR under magic angle spinning is `esr_sol_pulsed/mas_diamond_p1.m`
@@ -457,6 +472,9 @@ relaxation-induced and single-frequency alternatives.
 
 ## DNP
 
+Use one electron and one or more nuclei of a single isotope in `solid_effect`:
+both exact and averaged calculations use a single nuclear frequency.
+
 For a microwave-only check of `solid_effect`, use `g=parameters.mw_pwr/4`
 and `omega=parameters.nuclear_frq`. With positive `omega` and zero static
 term, compare the electron raising coherence shift from `kb_third_order`
@@ -481,7 +499,9 @@ Use Cartesian RF amplitudes in rad/s and slice durations in seconds; the
 first signal entry is before irradiation.
 
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
-steady-state enhancement directly (`dnp_mas/solid_effect_mas_powder.m`), with
+rotor- and powder-averaged enhancement. For a direct check, sample the
+prepared state first, then advance from the first rotor interval and omit
+the repeated boundary. See `dnp_mas/solid_effect_mas_powder.m`, with
 `*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
 physics; these use `inter.equilibrium='dibari'`, the correct treatment for a
 strongly polarised electron. MAS-DNP diagnostics are quiet by default;
@@ -707,7 +727,10 @@ For single-pole filtering with `@(w)spf(w,p)`, supply one stable pole per X,Y pa
 `optimal_control/state_transfer_pro.m` is the full pattern: build the system,
 normalise initial and target states, collect control and offset operators,
 assemble the drift, hand a separate `control` structure to `optimcon`, optimise
-with `fmaxnewton`.
+with `fmaxnewton`. In that example and `features_diss_drift`, spin 2 is
+Hα, not an amide proton. Derive its carrier with `ppm2hz` from the same
+shift used to build the Hamiltonian so that the offset ensemble stays
+centred on Hα.
 
 When transforming a coupled RF Hessian with `polar2cartesian`, pass amplitude-row,
 phase-column derivatives as `Drp` and the reverse as `Dpr`. Place `Dxy` in X rows
@@ -732,6 +755,10 @@ control.method='lbfgs';    control.max_iter=<iterations>;
 spin_system=optimcon(spin_system,control);
 pulse=fmaxnewton(spin_system,@grape_xy,guess);
 ```
+
+For nuclear chemical shifts, use `ppm2hz(shift_ppm-carrier_ppm,sys.magnet,isotope)` in `control.offsets` and `control.off_ops={-Lz}`. The optimiser adds the offset term. Use `-2*pi*offset_hz*Lz` in the free-precession and profile Hamiltonians.
+
+With `control.bsiegert=true()`, use unit transverse controls and mutually orthogonal axes on each carrier. A rotated X/Y pair is valid; two copies of X are not. In `coote_badcop`, the RF values scale the waveforms and `NS` penalises mean squared amplitude without capping the XY peak.
 
 For a soft quadratic target on selected waveform samples, set the corresponding `SNS` lower and upper bounds equal. The curvature persists at the target. With paired Cartesian controls and a zero `SNSA` ceiling, the penalty is equivalent to `NS`, even at zero amplitude.
 
@@ -893,6 +920,11 @@ before apodisation removes the DC component. Related: `zero_field_benzene.m`,
 
 ## Paramagnetic NMR and partial alignment
 
+Use `solid_harmon(l,m,xyz)` for regular solid harmonics on Cartesian
+displacements. In `points2mult` a source at the metal contributes only to
+the monopole. Do not pass the origin to `xyz2sph` or place an observation
+point at the metal in the inverse-power models `ppcs` and `lpcs`.
+
 For a distributed electron density, pass the coordinates of the first and
 last samples in Å to `kpcs`, not the periodic box lengths. When padding,
 extend each limit by the number of added samples on that side times the
@@ -906,6 +938,9 @@ the usual sense and is lost under a tighter truncation. `point_vs_distr.m`
 compares the point-dipole approximation against a distributed susceptibility,
 `dft_density.m` uses DFT spin densities, and lanthanide-binding case studies
 are in `nmr_paramag/calbindin`.
+The inverse PCS fit in `tm_1igv_distr_fit.m` can keep other arrays resident
+on the GPU across calls to `ipcs`; budget device memory for those arrays
+as well as the reconstruction grid.
 
 Partial alignment is a separate mechanism. `liquid_crystals/rdc_twospin.m`
 supplies `inter.order_matrix` (a dimensionless 3x3 Saupe matrix) alongside
@@ -936,15 +971,18 @@ a product-basis mask would decouple the singlet. The case studies reproduce the
 figures of arXiv:2609.16352 with that paper's axis limits, colours, and state
 counts: the Mn trimer scripts run in the paper's 16-state and 26-state
 effective bases from `mn3_trimer_basis.m` (common eigenstates of the isotropic
-exchange and the total S_z, lowest per S_z or all within 25 cm^-1), which
+exchange, total S², and total S_z, lowest per S_z or all within 25 cm^-1), which
 `mn3_trimer_magn.m` feeds to `pulsed_field` directly with the projected
 Hamiltonian, `parameters.hzeeman`, and observable after
 `assume(spin_system,'labframe')`, a legitimate way to run a field-sweep
-sequence in a reduced basis without a context. Zero-field splitting via D and
+sequence in a reduced basis without a context. Keep the helper's highest-weight
+phase convention when assigning unit couplings between adjacent projections:
+rephasing the basis requires transforming the phonon operator too.
+Zero-field splitting via D and
 E (`quartet_levels.m`):
 
 ```matlab
-sys.magnet=1.0;                        % must be 1 for a field scan
+sys.magnet=1.0;                        % 1 T required by fieldscan_enlev and fieldscan_magn
 inter.zeeman.matrix={<3x3 g-tensor>};
 inter.coupling.matrix{1,1}=zfs2mat(<D, Hz>,<E, Hz>,<a>,<b>,<g>);
 parameters.fields=[<lower> <upper>];   % tesla
@@ -952,6 +990,11 @@ parameters.orientation=[<a> <b> <g>];  % radians
 parameters.nstates=<levels to track>;
 fieldscan_enlev(spin_system,parameters);
 ```
+
+For Gd-DOTA hole burning, `esr_sol_pulsed/holeburn_gd_dota_powder.m`
+uses `zfs_sampling(30,5,0)` for both spectra. The cutoff applies to each
+ZFS weight, not their cumulative sum. Before pruning, check the discarded
+mass and compare both spectra against the unpruned grid.
 
 Higher-rank crystal fields go in through `inter.giant.coeff`, a per-spin cell
 of rank-indexed vectors of length `2k+1` in hertz, with `inter.giant.euler`
@@ -987,7 +1030,10 @@ with `parameters.orientation` set to `'111'`, `'110'`, or `'100'`. Set
 inequivalent 31P nuclei, ordered by decreasing hyperfine strength.
 
 `quantum_tech/jaynes_cummings_a.m` couples a spin to a cavity mode with a
-finite photon-number ladder; the directory also covers Tavis-Cummings, Purcell
+finite photon-number ladder. For absolute spin and cavity expectations from a
+trace-one state in the spherical tensor basis, see how
+`quantum_tech/jaynes_cummings_b.m` restores the Hilbert-space dimension at
+detection. The directory also covers Tavis-Cummings, Purcell
 decay, vacuum Rabi splitting, transmons, STIRAP and NV centres
 (`quantum_tech/diamond_defects`). `fundamentals` is where to look when a method
 rather than an experiment is in question: `strong_coupling.m` and

@@ -17,6 +17,6 @@ Detailed documentation is here:
 
 https://spindynamics.org/wiki/index.php?title=Main_Page
 
-Spinach requires Matlab R2026b or later with the following toolboxes: Parallel Computing,
+Spinach requires Matlab R2026b Update 4 or later with the following toolboxes: Parallel Computing,
 Deep Learning, Reinforcement Learning, Optimisation, Statistics and Machine Learning, 
 Mapping, Curve Fitting.

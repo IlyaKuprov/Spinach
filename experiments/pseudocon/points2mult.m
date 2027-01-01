@@ -13,7 +13,7 @@
 %             at which density rho is evaluated, in Angstroms.
 % 
 %    mxyz   - paramagnetic centre coordinates as [x y z], in 
-%             Angstroms.
+%             Angstroms. Central samples contribute only at rank zero.
 % 
 %    L      - array of ranks of spherical harmonics of the 
 %             probability density
@@ -40,23 +40,27 @@ function Ilm=points2mult(xyz,mxyz,rho,L,method)
 % Check consistency
 grumble(xyz,mxyz,rho,L);
 
-% Put the metal at the origin
-xyz=xyz-kron(mxyz,ones(size(xyz,1),1));
+% Translate the expansion centre to the origin
+xyz=xyz-mxyz;
 
-% Convert coordinates to spherical
-[r,theta,phi]=xyz2sph(xyz(:,1),xyz(:,2),xyz(:,3));
-
-% Compute the coefficients
+% Accumulate regular solid harmonics in the real moment convention
+Ilm=cell(1,numel(L));
 for n=1:numel(L)
+
+    % Allocate the signed orders for this degree
     ell=L(n);
-    for m=0:ell
-        if m==0
-            Ilm{n}(ell+1)=sum(rho.*r.^ell.*spher_harmon(ell,0,theta,phi));           %#ok<AGROW>
-        else
-            Ilm{n}( m+ell+1)=+real(sum(rho.*r.^ell.*spher_harmon(ell,m,theta,phi))); %#ok<AGROW>
-            Ilm{n}(-m+ell+1)=-imag(sum(rho.*r.^ell.*spher_harmon(ell,m,theta,phi))); %#ok<AGROW>
-        end
+    axial=sum(rho.*solid_harmon(ell,0,xyz));
+    Ilm{n}=zeros(1,2*ell+1,'like',axial);
+    Ilm{n}(ell+1)=axial;
+    for m=1:ell
+
+        % Store the real and negative imaginary parts
+        moment=sum(rho.*solid_harmon(ell,m,xyz));
+        Ilm{n}(ell+1+m)=real(moment);
+        Ilm{n}(ell+1-m)=-imag(moment);
+
     end
+
 end
 
 % Process the options
@@ -82,7 +86,7 @@ end
 
 % Consistency enforcement
 function grumble(xyz,mxyz,rho,L)
-if (~isnumeric(xyz))||(~isreal(xyz))||(size(xyz,2)~=3)
+if (~isnumeric(xyz))||(~ismatrix(xyz))||(~isreal(xyz))||(size(xyz,2)~=3)
     error('xyz must be an Nx3 array of atomic coordinates.');
 end
 if (~isnumeric(rho))||(size(rho,2)~=1)||(~isreal(rho))
@@ -91,11 +95,11 @@ end
 if size(xyz,1)~=size(rho,1)
     error('the number of rows in xyz and rho arguments must be the same.');
 end
-if (~isnumeric(mxyz))||(size(mxyz,2)~=3)||(size(mxyz,1)~=1)||(~isreal(mxyz))
+if (~isnumeric(mxyz))||(size(mxyz,2)~=3)||(size(mxyz,1)~=1)||(~ismatrix(mxyz))||(~isreal(mxyz))
     error('mxyz parameter should be a real row vector with three elements.');
 end
-if (~isnumeric(L))||(~isreal(L))
-    error('L must be a real vector.');
+if (~isnumeric(L))||(~isreal(L))||(~isvector(L))||any(L<0)||any(mod(L,1)~=0)
+    error('L must be a vector of non-negative integers.');
 end
 end
 

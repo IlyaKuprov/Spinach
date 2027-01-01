@@ -222,6 +222,15 @@ IME or DiBari-Levitt method is applied once to the accumulated spin relaxation.
 The recursive contribution excludes mode dissipation; the original-temperature
 bosonic dissipators are appended once, after outer spin thermalisation.
 
+In the fast-source limit, propagating a coherent heteronuclear scalar
+coupling alongside SRSK counts the longitudinal source fluctuations twice.
+Keep the coupling for rate construction, then exclude it from propagation.
+In `maz_noesy_2` and `maz_pulse_acquire`, `parameters.decouple={'14N'}`
+projects out the source after relaxation is built. The proton SRSK rates
+are retained, even when the sequence also projects relaxation and kinetics.
+See the NOESY sequence for the operators projected separately; acquire
+projects the full Liouvillian and the initial state. Use this only when the source spin need not be observed.
+
 ## Which terms of R survive
 
 `inter.rlx_keep` is mandatory whenever relaxation is switched on.
@@ -278,7 +287,9 @@ Steady-state GRAPE dressing likewise removes every conserved unit direction from
 the adjoint solve and requires a traceless target in each substance.
 `magpump` likewise sources each target block through its own unit coordinate,
 including targets spanning several substances, and rejects unit-state pumping
-in every block.
+in every block. For rates in thermal enhancements per second, convert to
+absolute coefficients using each normalised target’s equilibrium projection
+at unit population, as in `cidnp_pumping_1`.
 
 DiBari-Levitt is more expensive but better behaved in exotic regimes; it
 demands a positive real temperature and refuses the high-temperature
@@ -334,6 +345,8 @@ P=sparse(1,1,1,sle.spc_dim,1);
   those blocks are negligible. Higher ranks add further coupling paths.
 - Example: `examples/relaxation_theory/sle2rlx_vs_redfield.m`; test:
   `tests/kernel/test_sle2rlx.m`.
+  For the nitroxide, `g2spinach` appends the electron after the nitrogen,
+  so E+Nz places `L+` on spin 2 and `Lz` on spin 1.
 
 
 ## Chemical kinetics
@@ -451,8 +464,17 @@ unit sum. Two-angle grids store `alphas` as zeros and sample `betas` and
 | Lebedev, two-angle | `leb_2ang_rank_<L>`, L = 5, 11, 17, ... 131 | Spherical harmonics exact to rank L |
 | Lebedev, single-angle | `leb_1ang_rank_<L>`, L = 3, 7, 15, ... 8191 | Beta only |
 | Lebedev, three-angle | `leb_3ang_rank_<L>`, L = 5, 11, ... 131 | Wigner functions to rank L |
-| Icosahedral | `icos_2ang_<N>pts`, N = 12, 42, 162, ... 163842 | Icosahedron subdivisions |
+| Icosahedral | `icos_2ang_<N>pts`, N = 12, 42, 162, ... 163842 | Icosahedron subdivisions; use the stored spherical Voronoi weights at every resolution (equal only at 12 points) |
 | Single orientation | `single_crystal` | One point at zero Euler angles |
+
+Use the stored weights: two-angle repulsion grids have equal weights on
+the full sphere, but the hemisphere and octant weights are proportional
+to Voronoi cell areas clipped to the respective domain.
+
+For generated grids, take the fourth output of the generator as in
+`grid_leb_vs_etc`: `repulsion(N,3,niter)` returns equal weights, whereas
+`grid_fibon` (`fib`, `zcw`, and `zcwn`), `grid_igloo`, and `grid_trian`
+return normalised spherical Voronoi areas.
 
 The point count in the repulsion file names refers to the parent full sphere
 grid; the reduced files hold fewer points, so `rep_2ang_400pts_sph` has 400,

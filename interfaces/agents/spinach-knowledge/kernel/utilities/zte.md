@@ -42,3 +42,5 @@ projector=zte(spin_system,L,rho,nstates)
 Set `sys.tols.zte_tol` before `create` to change the default tolerance. ZTE is opt-in: add `'zte'` to `sys.enable`. With tiny interactions or nearly equivalent spins, leave it off.
 
 Method reference: [Kuprov, JMR (2008), doi:10.1016/j.jmr.2008.08.008](https://doi.org/10.1016/j.jmr.2008.08.008). See also [the function Wiki page](https://spindynamics.org/wiki/index.php?title=zte.m).
+
+GPU screening uses full, bounded batches of state columns for relational comparisons, not a dense Liouvillian. The coordinate maxima return to the host for projector construction.

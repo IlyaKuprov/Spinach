@@ -100,6 +100,8 @@ mean anything, because they return objects expressed in that basis. Calling
 
 Use `state` for preparation and `coil_state` for detection: in Liouville
 space, `state` already weights each substance by its initial concentration.
+This applies even when preparing and detecting the same operator, as in
+the longitudinal `Lz` profile returned by `press_voxel_1d`.
 
 On output, the frequency axis is `ft_axis(parameters.offset,parameters.sweep,
 parameters.zerofill)` and runs in absolute frequency: after `fftshift(fft(...))`
@@ -177,7 +179,13 @@ are cell arrays with one element per chemical substance (`{{'15N'}}` and
 `{+1}` for a single substance), and subgraphs are generated separately for
 each substance before the states are merged into one global basis. Use
 them only when the initial state, pulse sequence, Hamiltonian, relaxation, and
-observable cannot enter the discarded blocks. Permutation symmetry via
+observable cannot enter the discarded blocks. In proton acquisition with
+coupled fluorines, the NMR Hamiltonian conserves total fluorine coherence
+order but can exchange coherence between fluorines. Use
+`bas.zero_quantum={{'19F'}}` to retain these opposite orders when starting
+from proton magnetisation, as in the difluoroheptane examples.
+
+Permutation symmetry via
 `bas.sym_group` and `bas.sym_spins` factorises the problem into irreducible
 representations and can be a large saving for methyl groups and symmetric
 aromatics.

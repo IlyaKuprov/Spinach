@@ -1,5 +1,5 @@
 % Test: kernel/dynamic_voitlander | Voitlander spherical-triangle integration
-% Tests voitlander() on an isotropic one-electron field-swept line. Syntax:
+% Tests voitlander() on isotropic and axial one-electron lines. Syntax:
 %
 %                    result=test_dynamic_voitlander()
 %
@@ -161,6 +161,44 @@ result=test_close(result,'voitlander finite Jacobian rejection',spec_sing,refere
 result=test_true(result,'voitlander singular Jacobian finite spectrum',all(abs(imag(spec_sing(:)))<1e-14)&&...
                  all(isfinite(real(spec_sing(:)))),...
                  'a singular Jacobian at one vertex must not contaminate the triangle integral');
+
+% Enclose a polar resonance outside the six boundary samples
+inter.zeeman.matrix={diag([2 2 3])};
+spin_system=test_spin_system(sys,inter,bas);
+[Iz,Qz]=hamiltonian(assume(spin_system,'labframe','zeeman'));
+parameters.window=[0.220 0.235];
+parameters.b_axis=linspace(parameters.window(1),parameters.window(2),parameters.npoints);
+parameters.pp_tol=diff(parameters.window)/(2*(parameters.npoints-1));
+parameters.int_tol=0.1;
+
+% Locate the corners, edge midpoints, and pole
+azimuth=(0:2)*2*pi/3;
+corners=[cos(azimuth);sin(azimuth);ones(1,3)]/sqrt(2);
+[r12,r23,r31]=sphtrsubd(corners(:,1),corners(:,2),corners(:,3));
+points=[corners r12 r23 r31 [0;0;1]];
+samples=repmat(triangle(1),1,7);
+for n=1:7
+
+    % Resolve the transitions at each sample independently
+    [phi,elev]=cart2sph(points(1,n),points(2,n),points(3,n));
+    parameters.orientation=[0 pi/2-elev phi];
+    Hz=Iz+orientation(Qz,parameters.orientation);
+    sample=eigenfields(spin_system,parameters,(Hz+Hz')/2,Ic,Hmw);
+    sample.xyz=points(:,n);
+    samples(n)=sample;
+
+end
+
+% Check that only the pole sees the line
+result=test_true(result,'empty boundary',isempty(vertcat(samples(1:6).tf)),...
+                 'the field window must exclude all corners and edge midpoints');
+result=test_true(result,'polar root',isscalar(samples(7).tf),...
+                 'the selected window must contain the polar resonance');
+
+% Integrate the enclosed line
+spec=voitlander(spin_system,parameters,samples(1:3),Ic,Iz,Qc,Qz,Hmw);
+result=test_true(result,'enclosed resonance',all(isfinite(spec))&&(sum(real(spec))>0),...
+                 'a resonance confined to the polar cap must contribute to the spectrum');
 
 % Build a minimal two-level avoided crossing with two resonance roots
 spin_system.sys.output='hush';

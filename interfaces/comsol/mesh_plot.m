@@ -57,7 +57,7 @@ patch(spin_system.mesh.plot.vor_a,...
         'LineWidth',0.5,'LineJoin','round');
 
 % Axis labels
-kxlabel('X position, mm'); kylabel('Y position, mm');
+kxlabel('X position, m'); kylabel('Y position, m');
 
 % Draw quiver plot of velocities
 if abs(qscale)>0

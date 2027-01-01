@@ -25,7 +25,8 @@
 %                             magnetisation transfer.
 %
 %    parameters.T           - evolution delay in the indirect 15N
-%                             dimension, in seconds.
+%                             dimension, in seconds. Must be longer than
+%                             1/J_nh and at least (npoints(1)-1)/sweep(1).
 %
 %    parameters.delta2      - coherence transfer delay in seconds.
 %
@@ -267,6 +268,9 @@ if (~isnumeric(parameters.delta2))||(~isreal(parameters.delta2))||...
 end
 if parameters.T<=1/parameters.J_nh
     error('parameters.T must be longer than two N-H transfer delays.');
+end
+if (double(parameters.npoints(1))-1)/double(parameters.sweep(1))>parameters.T
+    error('last 15N evolution time exceeds parameters.T.');
 end
 end
 

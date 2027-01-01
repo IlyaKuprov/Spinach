@@ -6,11 +6,6 @@ Source: [kernel/overloads/@polyadic/minus.m](https://github.com/IlyaKuprov/Spina
 
 ## Behaviour
 
-`minus(a,b)` returns `plus(a,(-1)*b)`. The scalar left multiplication `(-1)*b` scales the smallest-by-`numel` factor in each term of `b` and simplifies the polyadic; `plus` then adds that result to `a`. The method does not itself call `full`, but its delegated `plus` call simplifies immediately. `simplify` can merge adjacent eligible non-`opium` factors with `kron` and unwrap a lone factor from a buffer-free single-term result. Thus the addition is represented through factor terms, but simplification can materialise factor products; it is not uniformly lazy.
+A numeric scalar on either side acts on every matrix entry, including for rectangular matrices with buffered left or right actions. For a scalar on the left, computing `-(b-a)` buffers the constant before negating the result. Negating a single sparse core first could unwrap it and leave MATLAB to form a dense difference.
 
-`minus` has no separate dimension or type check. The delegated `plus` check rejects different row or column sizes when both operands are non-scalar; if one operand is scalar, that pairwise size check is skipped. This is not a general array-broadcasting rule. The mapped methods introduce no complex conjugation.
-
-## Inputs and output
-
-- `a` and `b`: polyadic objects, as specified by the source help text.
-- `c`: the result of delegated addition and simplification; a trivial one-term, buffer-free result may be unwrapped to its underlying matrix.
+Otherwise subtraction adds the negated right operand. Polyadic scaling acts on a small factor in each term. Addition requires equal dimensions for non-scalar operands and does not conjugate either operand. Simplification may unwrap a single remaining matrix factor.

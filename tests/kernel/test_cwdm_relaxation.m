@@ -344,6 +344,18 @@ coils=[state(s,'Lz',1) state(s,'Lz',2)];
 result=test_close(result,'single solid effect zero drive',actual,coils'*rho,...
                   1e-12,1e-12,'without microwave drive the steady state is thermal');
 
+% Reject a shared nuclear frequency for two different isotopes
+sys.isotopes={'1H','E','13C'};
+s=test_spin_system(sys,struct(),bas);
+rejected=false;
+try
+    solid_effect(s,parameters);
+catch err
+    rejected=strcmp(err.identifier,'Spinach:solid_effect:nuclearIsotope');
+end
+result=test_true(result,'mixed nuclear isotopes',rejected,...
+                 'one solid-effect frequency cannot describe both protons and carbon-13');
+
 % Reject converted segmented Zeeman steady solves before default initialisation
 sys=struct('magnet',1,'isotopes',{{'1H','1H'}});
 inter=struct(); inter.chem.parts={1,2}; inter.chem.concs=[1 1];

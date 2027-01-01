@@ -137,6 +137,8 @@ Interlaced native diagnostics distinguish conditional raw responses from irreduc
 
 For checkpointed native experiments, place file and optional logical resume under parameters.cce.checkpoint. Resume may change the pool size, but not physical tensors, tolerances, sampled configurations, time mesh, or experiment. Do not pass checkpoint requests to cce_evaluate or cce_interlace directly, or combine them with interlaced sampling or independent convergence ladders. Adaptive partition pilot and held-out work run without the production checkpoint.
 
+The `kernel/cce_parallel` and `kernel/clexpn_orientation` tests reuse the current process pool without resizing it. A single worker exercises client execution; use a fresh session or a pool with at least two processes to exercise concurrent scheduling.
+
 Cluster tasks run on the pool that `create` starts from `sys.parallel`, and in the client when that pool has one worker. The memory preflight includes unprojected observed-plus-bath construction, simultaneous Hilbert/Liouville workspaces, all detector columns, and the master-generator arrays retained by completed tasks. The scheduler uses as many workers as `sys.tols.cce_mem` admits and refuses only when a single task does not fit; no silent task dropping or model truncation occurs.
 
 The compiled `spin_system.cce.source_hash` represents physical/numerical inputs, not execution choices. Changing checkpoint/resume, pool size, raw-retention preference, or convergence orchestration does not change this fingerprint; changes to tensors, tolerances, bath states, or experiment parameters do. This also keeps retained generator provenance identical across a partial restart.

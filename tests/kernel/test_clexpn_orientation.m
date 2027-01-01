@@ -27,17 +27,18 @@ inter.coupling.matrix{2,2}=diag([-1 -1 2])*2e5;
 sys.tols.cce_atol=1e-6;
 sys.tols.cce_rtol=1e-6;
 
-% Borrow two processes without letting client-side create replace the caller's pool
+% Borrow the caller's process pool without letting client-side create replace it
 pool=gcp('nocreate');
 if isempty(pool)
     spin_system=create(sys,inter);
     pool=gcp('nocreate');
     pool_cleanup=onCleanup(@()delete(pool));
-elseif isa(pool,'parallel.ProcessPool')&&(pool.NumWorkers==2)
+elseif isa(pool,'parallel.ProcessPool')||isa(pool,'parallel.ClusterPool')
     spin_system=fetchOutputs(parfeval(pool,@create,1,sys,inter));
 else
-    error('test_clexpn_orientation:pool','Two worker processes required; run in a fresh Matlab session.');
+    error('test_clexpn_orientation:pool','A process-based parallel pool is required.');
 end
+nworkers=pool.NumWorkers;
 
 % Compute the expansion-first reference serially on one worker
 p.observed=1;
@@ -138,7 +139,7 @@ result=test_close(result,'Outer-worker orientation signal',worker_answer,after,0
                   'An outer worker executes nested cluster calculations serially.');
 result=test_true(result,'Nested-worker suppression',...
                  isequal(worker_data.reduction.valid,diagnostics.reduction.valid)&&...
-                 isequal(pool,gcp('nocreate'))&&pool.NumWorkers==2,...
+                 isequal(pool,gcp('nocreate'))&&pool.NumWorkers==nworkers,...
                  'Only the already existing outer pool owns workers.');
 
 % Rotating an anisotropic Zeeman tensor changes the physical pump selection

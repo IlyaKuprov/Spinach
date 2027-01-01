@@ -6,6 +6,8 @@ Regression test for `voitlander()`, the adaptive Voitlander spherical-triangle o
 
 Source: https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_dynamic_voitlander.m
 
+An axial electron with principal g values (2, 2, 3) at 9.5 GHz has a polar resonance in the 0.220–0.235 T window. The triangle at polar angle 45 degrees with equally spaced azimuths must contribute even though all three corners and edge midpoints are outside that window.
+
 ## Behaviour
 
 - Announces the test target with `TESTING: Voitlander spherical-triangle integration`.

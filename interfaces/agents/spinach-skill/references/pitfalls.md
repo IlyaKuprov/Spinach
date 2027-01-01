@@ -81,6 +81,7 @@ arrays, each with its own exactly-worded message.
 | `spherical averaging grid must be specified in parameters.grid variable.` | Powder context only; e.g. `parameters.grid='rep_2ang_6400pts_sph'`. |
 | `list of decoupled spins (or an empty cell array) should be supplied in parameters.decouple variable.` | Set `parameters.decouple={}` when calling `acquire` directly; contexts default it with a logged warning. |
 | `transition moment tolerance must be specified in parameters.tm_tol variable.` | `fieldsweep` also needs `rspt_order` and `int_tol`; copy values from the nearest example. |
+| Missing narrow powder line in `fieldsweep` | Refine the initial orientation grid as well as `int_tol`. When all corners and edge midpoints are empty, `voitlander` checks the face centre, but a small off-centre resonance can still go unsampled. |
 
 When a required-field error surfaces from deep in the call stack, the fastest
 fix is to diff your `parameters` structure against the nearest working

@@ -315,6 +315,11 @@ second-order rotating frames and DANTE excitation. Pure NQR sets `sys.magnet=0`
 and relies entirely on the quadrupolar tensor (`nqr/pure_nqr_nitrogen.m`);
 nitrogen-14 overtone detection is `nmr_overtone/mas_glycine_1.m`.
 
+For `overtone_dante`, `average(...,'matrix_log')` refines the time-ordered
+period propagator, not the logarithm branch. Compare quasienergies modulo
+`abs(omega)`; near a phase of π, compare period maps rather than expecting
+continuous eigenvalues across the branch cut.
+
 ## EPR, field-swept and CW
 
 For fixed-field orientation selection, use `epr_orisel_grid` and inspect

@@ -142,6 +142,19 @@ for n=1:numel(theories)
                       'average() must leave an unmodulated Hamiltonian unchanged');
 end
 
+% Compare a circular drive with its constant rotating-frame generator
+Hp=sparse([0 0.1;0 0]);
+H_obs=average(spin_system,Hp,sparse(2,2),Hp',1,'matrix_log');
+shift=hypot(0.5,0.1)-0.5;
+result=test_close(result,'circular drive quasienergies',sort(eig(full(H_obs)),'ComparisonMethod','real'),...
+                  [-shift;shift],1e-9,0,'the frame contributes a phase of pi over one period');
+
+% Check principal-branch folding beyond half the rotation frequency
+Z=diag([1 -1]);
+H_obs=average(spin_system,sparse(2,2),0.75*Z,sparse(2,2),1,'matrix_log');
+result=test_close(result,'principal logarithm',H_obs,-0.25*Z,1e-9,0,...
+                  'the logarithm must fold quasienergies modulo the rotation frequency');
+
 % Isolate the cubic inverse-frequency term for a unit circular drive
 Hp=sparse([0 1;0 0]);
 omega=10;

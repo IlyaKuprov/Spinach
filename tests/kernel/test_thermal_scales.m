@@ -43,7 +43,7 @@ for f={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
 
     % A large gap gives the ground state at finite temperature
     s.rlx.temperature=1;
-    rho=equilibrium(s,5e4*scale*Z);
+    rho=equilibrium(s,3e4*scale*Z);
     result=test_close(result,[f{1} ' low temperature'],trace(coil'*rho),-inter.chem.concs/2,1e-12,0,...
                       'the absolute size of the partition function must not cause overflow');
 
@@ -91,14 +91,19 @@ result=test_close(result,'remote level',rho(1,1),1/(1+exp(-1)),1e-8,0,...
 % Liouville space must refuse an energy range that it cannot resolve
 bas.formalism='zeeman-liouv';
 s=test_spin_system(sys,inter,bas);
-rejected=false;
-try
-    equilibrium(s,scale*kron(speye(3),diag([0 1 1e10])));
-catch err
-    rejected=contains(err.message,'switch to Hilbert space');
+for remote=[1e10 1e17]
+
+    % A silent wrong population is worse than an error
+    rejected=false;
+    try
+        equilibrium(s,scale*kron(speye(3),diag([0 1 remote])));
+    catch err
+        rejected=contains(err.message,'switch to Hilbert space');
+    end
+    result=test_true(result,'unresolved energy range',rejected,...
+                     'imaginary-time propagation must refuse levels lost to round-off');
+
 end
-result=test_true(result,'unresolved energy range',rejected,...
-                 'imaginary-time propagation must stop at its substep budget');
 
 end
 

@@ -129,13 +129,13 @@ switch spin_system.bas.formalism
 
             % Bound each imaginary-time exponential in norm by e
             nsteps=max(1,ceil(abs(beta_factor)*cheap_norm(block)));
+            if nsteps>2e4
+                error('energy range too wide or temperature too low - switch to Hilbert space.');
+            end
+
+            % Propagate the identity in imaginary time
             current=id;
             for k=1:nsteps
-
-                % Stay within the substep budget of the propagation module
-                if k>2e4
-                    error('energy range too wide or temperature too low - switch to Hilbert space.');
-                end
 
                 % Propagate by one interval
                 next=step(spin_system,block,current,-1i*beta_factor/nsteps);

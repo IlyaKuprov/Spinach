@@ -933,6 +933,9 @@ the usual sense and is lost under a tighter truncation. `point_vs_distr.m`
 compares the point-dipole approximation against a distributed susceptibility,
 `dft_density.m` uses DFT spin densities, and lanthanide-binding case studies
 are in `nmr_paramag/calbindin`.
+The inverse PCS fit in `tm_1igv_distr_fit.m` can keep other arrays resident
+on the GPU across calls to `ipcs`; budget device memory for those arrays
+as well as the reconstruction grid.
 
 Partial alignment is a separate mechanism. `liquid_crystals/rdc_twospin.m`
 supplies `inter.order_matrix` (a dimensionless 3x3 Saupe matrix) alongside

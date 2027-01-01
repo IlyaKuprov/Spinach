@@ -1,5 +1,5 @@
 % Test: kernel/icos_moments | Icosahedral powder moments
-% Checks the three finest two-angle icosahedral grids. Syntax:
+% Checks all eight two-angle icosahedral grids. Syntax:
 %
 %                  result=test_icos_moments()
 %
@@ -9,21 +9,22 @@
 %
 % Uniform spherical averaging makes x=cos(beta) uniform on [-1,1].
 % Integrating the polynomials gives zero for P6 and 2/35 for P2^3.
-% The quadrature error bounds decrease approximately fourfold as
-% each subdivision halves the angular spacing.
+% The unsubdivided icosahedron has equal cell areas but does not
+% integrate rank six exactly. After the first subdivision, errors
+% decrease approximately fourfold per refinement.
 %
 % talos@spindynamics.org
 
 function result=test_icos_moments()
 
-% Set absolute P6 and relative third-moment error limits
-counts=[10242 40962 163842];
-p6_tol=[1.6e-5 4e-6 1e-6];
-cube_tol=[7e-5 2e-5 5e-6];
+% Bound absolute P6 and relative third-moment errors at each resolution
+counts=[12 42 162 642 2562 10242 40962 163842];
+p6_tol=[0.14 4.3e-3 1.1e-3 2.6e-4 6.4e-5 1.6e-5 4e-6 1e-6];
+cube_tol=[0.57 1.8e-2 4.2e-3 1.1e-3 2.7e-4 7e-5 2e-5 5e-6];
 
 % Check the stored quadratures against spherical averages
 result=new_test_result('kernel/icos_moments','Icosahedral powder moments',...
-                       'the fine grids must integrate axial moments with decreasing error');
+                       'the grids must integrate axial moments with decreasing error');
 for n=1:numel(counts)
 
     % Read the shipped nodes and weights
@@ -35,6 +36,12 @@ for n=1:numel(counts)
                      'every Voronoi cell has positive area');
     result=test_close(result,[name ' sum'],sum(grid.weights),1,1e-12,0,...
                       'normalised cell areas must sum to one');
+
+    % The twelve original vertices are equivalent by symmetry
+    if counts(n)==12
+        result=test_close(result,[name ' equal areas'],grid.weights,ones(12,1)/12,1e-14,0,...
+                          'the twelve spherical pentagons are congruent');
+    end
 
     % Evaluate the two axial moments
     x=cos(grid.betas);

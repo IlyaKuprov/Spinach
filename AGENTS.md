@@ -8,6 +8,8 @@
 
 ### Scope, Accuracy, and Communication
 
+* **MATLAB-only development.** Spinach development must use MATLAB only. Mixed-language work is not allowed. Use MATLAB for implementation, numerical calculations, data generation, MAT-file I/O, testing, and validation. Do not use Python, SciPy, or another language for any of these steps, even in a one-off script.
+
 * **No drive-by edits.** Make only changes necessary for the requested outcome. Do not rewrite, refactor, replace algorithms or solvers, add dependencies, or change scientific assumptions outside the requested scope. If a broader change appears necessary, demonstrate why the narrow fix fails and obtain explicit approval before proceeding. Successful validation of a replacement does not establish that it was necessary.
 
 * **Follow Instructions and Verify Completion:** Do everything the user asks, producing every requested file, function, section, and other output exactly as specified. Do not ignore any part of the request, cut off the output, or stop early. If in doubt, ask the user for clarification. When nobody can answer, as in an unattended run, take the most conservative reading, state the assumption at the top of the report, and carry on. Before finishing, double-check the output against every user instruction and the guidelines in this file, and evaluate its correctness and academic, software-engineering, and numerical-efficiency quality.

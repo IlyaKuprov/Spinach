@@ -58,8 +58,8 @@ parameters.Lx=cos(theta)*operator(spin_system,'Lz','14N')+...
 parameters.spins={'14N'};
 parameters.axis_units='kHz';
 parameters.rf_pwr=2*pi*55e3/sin(theta);
-parameters.rf_dur=260e-6;
 parameters.rf_frq=48e3;
+parameters.rf_dur=overtone_duration(spin_system,parameters,260e-6);
 parameters.method='average';
 
 % Simulation

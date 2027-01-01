@@ -8,7 +8,7 @@ Signature: `spectrum=overtone_pa(spin_system,parameters,H,R,K)`.
 
 This is an overtone soft-pulse/acquire wrapper. It obtains the source-defined reference frequency, lifts the supplied quadrupolar-channel `Lx` operator across `spc_dim`, applies one pulse to `rho0`, then calls `overtone_a` with the original `H`, `R`, and `K`. The pulse evolution combines the supplied Hamiltonian, relaxation, and kinetics as `H+1i*R+1i*K`.
 
-The `average` branch retains relaxation and kinetics during the pulse. For a carrier at `2*pi*(ovt_frq-rf_frq)` rad/s, only complete cycles use the average generator. Fourth-order product quadrature integrates any remaining fraction from the initial cosine phase. The `fplanck` branch calls `shaped_pulse_af` with the same combined evolution generator, `Lx`, the starting state, the signed RF frequency `ovt_frq-parameters.rf_frq` in Hz, pulse power, and duration. The file has no separate MAS-rate or sample-orientation field; `spc_dim` is the documented Fokker–Planck spatial dimension.
+The `average` branch retains relaxation and kinetics during the pulse. The pulse must span a positive integer number of cycles at `abs(ovt_frq-rf_frq)` Hz. Use [overtone_duration](overtone_duration.md) to select the nearest whole-cycle duration before simulation. The `fplanck` branch calls `shaped_pulse_af` with the same combined evolution generator, `Lx`, the starting state, the signed RF frequency `ovt_frq-parameters.rf_frq` in Hz, pulse power, and duration. The file has no separate MAS-rate or sample-orientation field; `spc_dim` is the documented Fokker–Planck spatial dimension.
 
 ## Inputs and limits
 

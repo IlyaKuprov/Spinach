@@ -60,7 +60,6 @@ parameters.Hx=cos(theta)*operator(spin_system,'Lz','1H')+...
 parameters.spins={'14N'};
 parameters.method='average';
 parameters.axis_units='kHz';
-parameters.rf_dur=1e-4;
 
 % Proton RF power array
 rf_powers=linspace(10e3,200e3,50);
@@ -86,8 +85,9 @@ parfor nk=1:numel(rf_powers)*numel(spin_rates)
     % Spinning rate
     localpar.rate=-spin_rates(k);
     
-    % RF frequency on nitrogen OT
+    % Synchronise the contact time with this nitrogen overtone carrier
     localpar.rf_frq=8e3-2*localpar.rate;
+    localpar.rf_dur=overtone_duration(spin_system,localpar,1e-4);
     
     % Sweep width
     localpar.sweep=[localpar.rf_frq-4e3 ...

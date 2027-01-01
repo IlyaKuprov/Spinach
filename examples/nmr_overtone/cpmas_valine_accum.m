@@ -74,8 +74,8 @@ for n=1:10
     % Subplot selection
     subplot(1,10,n);
     
-    % Contact time
-    parameters.rf_dur=1e-5*n;
+    % Contact time in whole carrier cycles
+    parameters.rf_dur=overtone_duration(spin_system,parameters,1e-5*n);
     
     % Simulation
     spectrum=singlerot(spin_system,@overtone_cp,parameters,'qnmr');

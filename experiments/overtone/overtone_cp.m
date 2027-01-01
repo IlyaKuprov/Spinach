@@ -37,7 +37,8 @@
 %                               element) and the spin-1/2 nucleus
 %                               (second element), rad/s
 %
-%    parameters.rf_dur          spin-lock pulse duration, seconds
+%    parameters.rf_dur          spin-lock duration in seconds; in
+%                               average mode use whole carrier cycles
 %
 %    H     - Hamiltonian matrix, received from context function
 %
@@ -64,9 +65,6 @@ function spectrum=overtone_cp(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(parameters,H,R,K);
 
-% Get the overtone frequency
-ovt_frq=-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi);
-
 % Project pulse operators
 Nx=kron(speye(parameters.spc_dim),parameters.Nx);
 Hx=kron(speye(parameters.spc_dim),parameters.Hx);
@@ -76,17 +74,21 @@ switch parameters.method
     
     case 'average'
 
-        % Get the frequency
-        omega=2*pi*ovt_frq-2*pi*parameters.rf_frq;
-        
-        % Apply the pulse including any fractional cycle
-        P=overtone_pulse(spin_system,H+parameters.rf_pwr(2)*Hx,...
-                         parameters.rf_pwr(1)*Nx,omega,parameters.rf_dur);
-        parameters.rho0=P*parameters.rho0;
+        % The period logarithm is valid only at complete carrier cycles
+        [duration,omega]=overtone_duration(spin_system,parameters,parameters.rf_dur);
+        if abs(parameters.rf_dur-duration)>eps(duration)
+            error('overtone:cycles','parameters.rf_dur must span whole carrier cycles in average mode.');
+        end
+
+        % Include the proton spin lock in the drift
+        pulseop=average(spin_system,parameters.rf_pwr(1)*Nx/2,H+parameters.rf_pwr(2)*Hx,...
+                                    parameters.rf_pwr(1)*Nx/2,omega,'matrix_log');
+        parameters.rho0=propagator(spin_system,pulseop,parameters.rf_dur)*parameters.rho0;
         
     case 'fplanck'
         
-        % Get the frequency
+        % Get the signed frequency in Hz
+        ovt_frq=-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi);
         omega=ovt_frq-parameters.rf_frq;
 
         % Apply the pulse

@@ -14,7 +14,7 @@ The source attributes the valine quadrupolar tensor data to the authors' paper (
 
 The source sets `theta=atan(sqrt(2))`, `max_rank=8`, axis `[sqrt(2/3) 0 sqrt(1/3)]`, rate `-19840`, and grid `'rep_2ang_6400pts_sph'`. It assigns sweep `[75e3 100e3]`, 256 points, 256-point zero filling, and `axis_units='kHz'`.
 
-The initial state is 14N `Lz`; both the coil and the `Lx` operator are the angle-weighted `Lz/Lx` combinations using `cos(theta)` and `sin(theta)`. The RF settings are exactly `rf_pwr=2*pi*55e3/sin(theta)`, `rf_dur=70e-6`, and `rf_frq=86e3`; the method is `'average'`. The calculation calls `singlerot(...,@overtone_pa,...,'qnmr')`. The source gives no contact-time or fitting step.
+The initial state is 14N `Lz`; both the coil and the `Lx` operator are the angle-weighted `Lz/Lx` combinations using `cos(theta)` and `sin(theta)`. The RF settings are `rf_pwr=2*pi*55e3/sin(theta)`, a nominal 70 µs pulse rounded to whole carrier cycles, and `rf_frq=86e3`; the method is `'average'`. The calculation calls `singlerot(...,@overtone_pa,...,'qnmr')`. The source gives no contact-time or fitting step.
 
 ## Output and distinction from the Z-detected variant
 

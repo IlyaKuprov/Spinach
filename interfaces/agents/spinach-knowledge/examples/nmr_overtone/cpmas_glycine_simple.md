@@ -20,6 +20,6 @@ The basis is spherical-tensor Liouville space with no approximation. The wrapper
 
 The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf_frq` and the sweep endpoints are offsets in Hz subtracted from the signed 14N overtone frequency `−2γB₀/(2π)`. `slowpass` evaluates `npoints=256` frequencies directly, without an FFT or zero padding. To refine the spectrum, increase `npoints` and set `zerofill` to the same value for `plot_1d`.
 
-The spectral offset range is 44-52 kHz. The axis is identified as kHz. The initial state is an oriented `1H` state, while the receiver and overtone channel operators are built for `14N`. The RF offset is `48e3` (48 kHz); the contact-duration input is `1e-4` s. The two-channel RF power input is `2*pi*[55.0e3,35.1e3]/sin(theta)`, where `theta=atan(sqrt(2))` is the magic angle.
+The spectral offset range is 44-52 kHz. The axis is identified as kHz. The initial state is an oriented `1H` state, while the receiver and overtone channel operators are built for `14N`. The RF offset is `48e3` (48 kHz); the nominal 100 µs contact is rounded to the nearest whole carrier cycle. The two-channel RF power input is `2*pi*[55.0e3,35.1e3]/sin(theta)`, where `theta=atan(sqrt(2))` is the magic angle.
 
 The program runs one `singlerot` calculation, plots the real part of the simulated spectrum, and does not report any measured signal or fitted parameter. “Hours” in the source header is a runtime estimate only.

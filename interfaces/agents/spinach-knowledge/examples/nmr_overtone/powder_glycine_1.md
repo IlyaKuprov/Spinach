@@ -12,7 +12,7 @@ The quadrupolar data are credited to O'Dell and Ratcliffe ([DOI 10.1016/j.cplett
 
 ## Powder average and pulse settings
 
-The source uses grid `'rep_2ang_6400pts_sph'`, sweep `[0e3 15e3]`, 256 points and 256-point zero filling, with `axis_units='kHz'`. Preparation begins in 14N `Lz`; the coil and `Lx` operator are angle-weighted combinations of 14N `Lz` and `Lx`, with `theta=atan(sqrt(2))`. The pulse assignments are `rf_pwr=2*pi*11.3e6/sin(theta)`, `rf_dur=1e-6`, and `rf_frq=10e3`; the `'average'` method uses the matrix logarithm of the pulse propagator to obtain the average Hamiltonian. `overtone_a` then calls `slowpass` to solve for the response at each frequency.
+The source uses grid `'rep_2ang_6400pts_sph'`, sweep `[0e3 15e3]`, 256 points and 256-point zero filling, with `axis_units='kHz'`. Preparation begins in 14N `Lz`; the coil and `Lx` operator are angle-weighted combinations of 14N `Lz` and `Lx`, with `theta=atan(sqrt(2))`. The pulse assignments are `rf_pwr=2*pi*11.3e6/sin(theta)`, a nominal 1 µs pulse rounded to whole carrier cycles, and `rf_frq=10e3`; the `'average'` method uses the matrix logarithm of the pulse propagator to obtain the average Hamiltonian. `overtone_a` then calls `slowpass` to solve for the response at each frequency.
 
 ## Output and limits
 

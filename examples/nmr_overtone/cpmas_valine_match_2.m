@@ -61,7 +61,6 @@ parameters.Hx=cos(theta)*operator(spin_system,'Lz','1H')+...
 parameters.spins={'14N'};
 parameters.method='average';
 parameters.axis_units='kHz';
-parameters.rf_dur=1e-4;
 
 % Proton RF power array
 rf_powers=linspace(10e3,200e3,50);
@@ -89,6 +88,7 @@ parfor nk=1:numel(rf_powers)*numel(spin_rates)
     
     % RF offset from the signed 14N overtone frequency in Hz
     localpar.rf_frq=46.30e3-2*localpar.rate;
+    localpar.rf_dur=overtone_duration(spin_system,localpar,1e-4);
     
     % Sweep endpoints in Hz relative to the same overtone
     localpar.sweep=[localpar.rf_frq-15e3 ...

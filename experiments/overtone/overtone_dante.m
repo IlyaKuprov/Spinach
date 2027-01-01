@@ -5,7 +5,8 @@
 %
 % Parameters:
 %
-%     parameters.pulse_dur - duration of the pulse, seconds
+%     parameters.pulse_dur - single pulse duration in seconds,
+%                            spanning whole carrier cycles
 %
 %     parameters.pulse_amp - amplitude of the pulse, rad/s
 %
@@ -62,9 +63,6 @@ function spectrum=overtone_dante(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(parameters,H,R,K);
 
-% Get the overtone frequency
-ovt_frq=-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi);
-
 % Compose Liouvillian
 L=H+1i*R+1i*K;
 
@@ -80,11 +78,16 @@ if (cycle_length-parameters.pulse_dur)<0
     error('DANTE pulse schedule does not fit into the rotor period.');
 end
 
-% Get the pulse frequency
-omega=2*pi*ovt_frq-2*pi*parameters.rf_frq;
+% Check each RF pulse, not the rotor interval containing it
+[duration,omega]=overtone_duration(spin_system,parameters,parameters.pulse_dur);
+if abs(parameters.pulse_dur-duration)>eps(duration)
+    error('overtone:cycles','parameters.pulse_dur must span whole carrier cycles.');
+end
 
-% Precompute the pulse propagator including any fractional cycle
-PP=overtone_pulse(spin_system,L,parameters.pulse_amp*Lx,omega,parameters.pulse_dur);
+% Precompute the pulse propagator
+pulseop=parameters.pulse_amp*Lx;
+pulseop=average(spin_system,pulseop/2,L,pulseop/2,omega,'matrix_log');
+PP=propagator(spin_system,pulseop,parameters.pulse_dur);
 
 % Precompute evolution propagator
 PE=propagator(spin_system,L,cycle_length-parameters.pulse_dur);

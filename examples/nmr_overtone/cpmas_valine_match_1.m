@@ -64,7 +64,7 @@ parameters.spins={'14N'};
 parameters.method='average';
 parameters.axis_units='kHz';
 parameters.rf_frq=86.30e3;
-parameters.rf_dur=7e-5;
+parameters.rf_dur=overtone_duration(spin_system,parameters,7e-5);
 
 % Proton RF power array
 rf_powers=linspace(26e3,40e3,15);

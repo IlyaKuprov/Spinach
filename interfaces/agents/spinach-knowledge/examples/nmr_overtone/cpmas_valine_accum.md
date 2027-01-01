@@ -20,6 +20,6 @@ The basis is spherical-tensor Liouville space without approximation. The source 
 
 The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf_frq` and the sweep endpoints are offsets in Hz subtracted from the signed 14N overtone frequency `−2γB₀/(2π)`. `slowpass` evaluates `npoints=256` frequencies directly, without an FFT or zero padding. To refine the spectrum, increase `npoints` and set `zerofill` to the same value for `plot_1d`.
 
-The offset axis spans 70-105 kHz. The initial state is for `1H`; receiver and overtone operators are for `14N`. The script uses `rf_frq=86.30e3` (86.30 kHz) and an RF power vector `2*pi*[55.0e3,35.1e3]/sin(theta)`, where `theta=atan(sqrt(2))`. In a 10-panel loop it sets `rf_dur=1e-5*n` s, so the encoded contact-duration values are 10, 20, ..., 100 microseconds.
+The offset axis spans 70-105 kHz. The initial state is for `1H`; receiver and overtone operators are for `14N`. The script uses `rf_frq=86.30e3` (86.30 kHz) and an RF power vector `2*pi*[55.0e3,35.1e3]/sin(theta)`, where `theta=atan(sqrt(2))`. The 10 panels use nominal contact times from 10 to 100 microseconds in steps of 10, each rounded to the nearest complete carrier cycle.
 
 Each panel plots the real part of a simulated spectrum. The displayed intensity limits, from `-1.7569e-3` to `1.7569e-3`, are plotting limits set by the source, not measured bounds. The source header's “hours” is an estimate; this task did not run the example or observe experimental data.

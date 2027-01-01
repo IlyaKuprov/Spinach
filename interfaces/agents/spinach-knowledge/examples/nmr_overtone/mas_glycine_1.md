@@ -14,7 +14,7 @@ The source cites O'Dell and Ratcliffe for the glycine quadrupolar tensor data ([
 
 The source defines the magic angle as `atan(sqrt(2))`. The single-rotor settings are rank 6, axis `[sqrt(2/3) 0 sqrt(1/3)]`, rate `-19840`, and grid `'rep_2ang_6400pts_sph'`. The sweep is `[44e3 52e3]`, with `axis_units='kHz'`, 256 points and 256-point zero filling; these are the script's assigned values, not converted values.
 
-Preparation starts from `state(...,'Lz','14N')`. Both the coil and the `Lx` operator are the same angle-weighted combination of the 14N `Lz` and `Lx` states/operators, with coefficients `cos(theta)` and `sin(theta)`. The pulse fields are `rf_pwr=2*pi*55e3/sin(theta)`, `rf_dur=260e-6`, and `rf_frq=48e3`; the method is `'average'`. No contact-time or fitting workflow is defined in this source.
+Preparation starts from `state(...,'Lz','14N')`. Both the coil and the `Lx` operator are the same angle-weighted combination of the 14N `Lz` and `Lx` states/operators, with coefficients `cos(theta)` and `sin(theta)`. The pulse fields are `rf_pwr=2*pi*55e3/sin(theta)`, a nominal 260 µs pulse rounded to whole carrier cycles, and `rf_frq=48e3`; the method is `'average'`. No contact-time or fitting workflow is defined in this source.
 
 ## Output and limits
 

@@ -30,7 +30,8 @@
 %    parameters.rf_pwr          pulse power on the quadrupolar 
 %                               nucleus, rad/s
 %
-%    parameters.rf_dur          pulse duration, seconds
+%    parameters.rf_dur          pulse duration in seconds; in average
+%                               mode use whole carrier cycles
 %
 %    parameters.method          'average' uses the average Hamil-
 %                               tonian theory, 'fplanck' uses
@@ -62,9 +63,6 @@ function spectrum=overtone_pa(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(parameters,H,R,K);
 
-% Get the overtone frequency
-ovt_frq=-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi);
-
 % Project pulse operators
 Lx=kron(speye(parameters.spc_dim),parameters.Lx);
 
@@ -73,17 +71,21 @@ switch parameters.method
     
     case 'average'
 
-        % Get the pulse frequency
-        omega=2*pi*ovt_frq-2*pi*parameters.rf_frq;
-        
-        % Apply the pulse including any fractional cycle
-        P=overtone_pulse(spin_system,H+1i*R+1i*K,...
-                         parameters.rf_pwr*Lx,omega,parameters.rf_dur);
-        parameters.rho0=P*parameters.rho0;
+        % The period logarithm is valid only at complete carrier cycles
+        [duration,omega]=overtone_duration(spin_system,parameters,parameters.rf_dur);
+        if abs(parameters.rf_dur-duration)>eps(duration)
+            error('overtone:cycles','parameters.rf_dur must span whole carrier cycles in average mode.');
+        end
+
+        % Include relaxation and kinetics during the pulse
+        pulseop=parameters.rf_pwr*Lx;
+        pulseop=average(spin_system,pulseop/2,H+1i*R+1i*K,pulseop/2,omega,'matrix_log');
+        parameters.rho0=propagator(spin_system,pulseop,parameters.rf_dur)*parameters.rho0;
         
     case 'fplanck'
         
-        % Get the pulse frequency
+        % Get the signed frequency in Hz
+        ovt_frq=-2*spin(parameters.spins{1})*spin_system.inter.magnet/(2*pi);
         pulse_frq=ovt_frq-parameters.rf_frq;
 
         % Apply the pulse

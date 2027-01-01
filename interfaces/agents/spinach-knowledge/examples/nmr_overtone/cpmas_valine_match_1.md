@@ -18,7 +18,7 @@ Relaxation is damp, with rlx_keep='diagonal', zero equilibrium, and damp_rate=20
 
 The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf_frq` and the sweep endpoints are offsets in Hz subtracted from the signed 14N overtone frequency `−2γB₀/(2π)`. `slowpass` evaluates `npoints=256` frequencies directly, without an FFT or zero padding. To refine the spectrum, increase `npoints` and set `zerofill` to the same value for `plot_1d`.
 
-The simulation sets max_rank=9, rotor-rate input -19840 Hz, and grid rep_2ang_800pts_sph. The spectrum sweep is [70.0e3 105.0e3]; axis_units is kHz. Initial state and proton RF operator use the magic-angle-weighted Lz and Lx components. The receiver and nitrogen RF operator are weighted the same way for 14N. The 14N overtone uses average treatment, rf_frq=86.30e3 Hz, and rf_dur=7e-5 s.
+The simulation sets max_rank=9, rotor-rate input -19840 Hz, and grid rep_2ang_800pts_sph. The spectrum sweep is [70.0e3 105.0e3]; axis_units is kHz. Initial state and proton RF operator use the magic-angle-weighted Lz and Lx components. The receiver and nitrogen RF operator are weighted the same way for 14N. The 14N overtone uses average treatment, rf_frq=86.30e3 Hz, and a nominal 70 µs contact rounded to the nearest complete carrier cycle.
 
 Fifteen proton-power settings span linspace(26e3,40e3,15) Hz. At each setting, the source assigns rf_pwr=2*pi*[55e3 rf_powers(n)]/sin(theta) and calls singlerot with overtone_cp and the `qnmr` interaction assumptions.
 

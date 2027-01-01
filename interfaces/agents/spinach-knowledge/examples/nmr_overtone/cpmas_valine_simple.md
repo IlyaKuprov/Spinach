@@ -18,4 +18,4 @@ The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf
 
 The magic-angle parameter is atan(sqrt(2)); the spectrum axis input is [sqrt(2/3) 0 sqrt(1/3)]. The overtone irradiation spin is 14N. The spectrum uses max_rank=9, rotor-rate input -19840 Hz, grid rep_2ang_6400pts_sph, sweep [70.0e3 105.0e3] Hz. The source sets axis_units=kHz. Initial state, receiver, and RF operators use the stated magic-angle combinations of Lz and Lx for the relevant spin.
 
-This is one parameter setting, not a power or spinning-rate scan: the two-channel RF amplitude vector is 2*pi*[55.0e3 35.1e3]/sin(theta), the 14N overtone RF offset is 86.30e3 Hz, and rf_dur=1e-4 s. The source calculates the spectrum with singlerot and overtone_cp, then plots its real part with plot_1d.
+This is one parameter setting, not a power or spinning-rate scan: the two-channel RF amplitude vector is 2*pi*[55.0e3 35.1e3]/sin(theta), the 14N overtone RF offset is 86.30e3 Hz, and the nominal 100 µs contact is rounded to the nearest whole carrier cycle. The source calculates the spectrum with singlerot and overtone_cp, then plots its real part with plot_1d.

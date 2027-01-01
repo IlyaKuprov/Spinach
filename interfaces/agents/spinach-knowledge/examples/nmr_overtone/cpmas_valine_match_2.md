@@ -18,7 +18,7 @@ Relaxation is damp, retaining the diagonal terms with zero equilibrium and damp_
 
 The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf_frq` and the sweep endpoints are offsets in Hz subtracted from the signed 14N overtone frequency `−2γB₀/(2π)`. `slowpass` evaluates `npoints=256` frequencies directly, without an FFT or zero padding. The map sums the real samples; `zerofill` does not set the grid or the map dimensions.
 
-The calculation uses max_rank=5, grid rep_2ang_200pts_oct, and axis_units=kHz. The 50 proton RF settings span 10–200 kHz and the 50 spinning rates span 20–90 kHz. At each point `rf_pwr=2*pi*[55e3 rf_powers(n)]/sin(theta)` and `localpar.rate=-spin_rates(k)` in Hz. The nitrogen RF offset is `46.30e3-2*localpar.rate` Hz, with a sweep extending 15 kHz either side of that offset. The contact duration is 100 µs.
+The calculation uses max_rank=5, grid rep_2ang_200pts_oct, and axis_units=kHz. The 50 proton RF settings span 10–200 kHz and the 50 spinning rates span 20–90 kHz. At each point `rf_pwr=2*pi*[55e3 rf_powers(n)]/sin(theta)` and `localpar.rate=-spin_rates(k)` in Hz. The nitrogen RF offset is `46.30e3-2*localpar.rate` Hz, with a sweep extending 15 kHz either side of that offset. The nominal 100 µs contact is rounded to whole carrier cycles at each offset.
 
 For each grid point, singlerot runs overtone_cp with the `qnmr` interaction assumptions; the stored value is sum(real(spectrum)). The calculation uses a parfor loop over the power-rate pairs.
 

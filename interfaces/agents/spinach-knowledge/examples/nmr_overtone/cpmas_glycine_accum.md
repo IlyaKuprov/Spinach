@@ -17,7 +17,7 @@ The `average` pulse method uses `rf_pwr` in rad/s, ordered 14N then 1H. Both `rf
 
 The wrapper sets `theta=atan(sqrt(2))` and the rotor axis to `[sqrt(2/3) 0 sqrt(1/3)]`. It sets `rate=-19840` Hz, max rank 7, sweep `[4.4e4 5.2e4]`, averaging method, and `axis_units='kHz'`. The plotting window is 44 to 52 kHz.
 
-The proton initial state and 14N coil state are each built from the corresponding `Lz` and `Lx` terms weighted by the magic-angle sine and cosine; the wrapper also defines matching 14N and proton operators. RF settings are `rf_pwr=2*pi*[55.0e3 35.1e3]/sin(theta)` and `rf_frq=48e3` Hz. For each of ten iterations, `rf_dur=1e-5*n`, giving contact durations from 10 to 100 microseconds. Each iteration calls `singlerot(spin_system,@overtone_cp,parameters,'qnmr')` and plots the real spectrum in one of ten panels.
+The proton initial state and 14N coil state are each built from the corresponding `Lz` and `Lx` terms weighted by the magic-angle sine and cosine; the wrapper also defines matching 14N and proton operators. RF settings are `rf_pwr=2*pi*[55.0e3 35.1e3]/sin(theta)` and `rf_frq=48e3` Hz. Each nominal contact time from 10 to 100 microseconds in steps of 10 is rounded to the nearest complete carrier cycle. Each iteration calls `singlerot(spin_system,@overtone_cp,parameters,'qnmr')` and plots the real spectrum in one of ten panels.
 
 ## Scope and limits
 

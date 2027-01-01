@@ -414,9 +414,12 @@ the constant-time window: `(npoints(1)-1)/sweep(1) <= T`.
 `fslghetcor`, `mqmas`, `pdsd`, `redor`, `wise`. Overtone and NQR variants are
 in `experiments/overtone/` (`overtone_a`, `overtone_cp`, `overtone_dante`,
 `overtone_pa`) and `experiments/nqr/nqr_pa.m`. For overtone CP and pulse-acquire
-in average mode, and for overtone DANTE, keep the specified pulse duration:
-only whole carrier cycles use the average generator, and the fractional
-cycle is integrated explicitly.
+in average mode, and for each overtone DANTE pulse, use whole carrier cycles.
+Set `parameters.spins` and `parameters.rf_frq` first, then use
+`overtone_duration(spin_system,parameters,target)` with a nominal duration
+in seconds for `rf_dur` (CP or pulse–acquire) or `pulse_dur` (DANTE).
+Recalculate at each offset. DANTE's free delay need not span whole RF cycles.
+For fractional CP or pulse–acquire lengths use `method='fplanck'`.
 
 **EPR dipolar** (`experiments/esr_dipolar/`) - `deer_3p_hard_deer`,
 `deer_3p_hard_echo`, `deer_3p_soft_deer`, `deer_3p_soft_hole`,

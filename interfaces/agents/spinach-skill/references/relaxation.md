@@ -87,7 +87,9 @@ rate parameters as a standalone nucleus-only model.
 The trajectory-integral utility `ngce` supports a single chemical substance.
 Segmented inputs raise `Spinach:ngce:segmentedSubstances`, with or without
 regularisation; its scalar unit-state projection must not be applied to a
-direct sum of substances. When refining the trajectory grid, compare
+direct sum of substances.
+
+When refining the trajectory grid, compare
 `liouv_zero` with the mean relaxation rate, not with individual lag
 contributions: `ngce` rounds the mean before adding regularisation and
 estimates its uncertainty from unrounded stripe integrals.

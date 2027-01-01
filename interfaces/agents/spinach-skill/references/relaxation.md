@@ -454,6 +454,10 @@ unit sum. Two-angle grids store `alphas` as zeros and sample `betas` and
 | Icosahedral | `icos_2ang_<N>pts`, N = 12, 42, 162, ... 163842 | Icosahedron subdivisions; use the stored spherical Voronoi weights at every resolution (equal only at 12 points) |
 | Single orientation | `single_crystal` | One point at zero Euler angles |
 
+Use the stored weights: two-angle repulsion grids have equal weights on
+the full sphere, but the hemisphere and octant weights are proportional
+to Voronoi cell areas clipped to the respective domain.
+
 The point count in the repulsion file names refers to the parent full sphere
 grid; the reduced files hold fewer points, so `rep_2ang_400pts_sph` has 400,
 `rep_2ang_400pts_hem` has 199, and `rep_2ang_400pts_oct` has 49. Hemisphere

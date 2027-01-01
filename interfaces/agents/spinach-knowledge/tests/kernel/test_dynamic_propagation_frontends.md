@@ -8,7 +8,7 @@ Regression test for the dynamic propagation front-end kernels of Spinach. The te
 
 ## What the suite checks
 
-- `propagator` and `step` must agree with direct small-matrix propagation, including the Taylor, numeric Liouville, time-independent and function-handle routes. A zero-duration step preserves the state; the Hilbert density-matrix route matches its commutator reference.
+- `propagator` and `step` must agree with direct small-matrix propagation, including the Taylor, numeric Liouville, time-independent and function-handle routes. Noncommuting wavefunction endpoints test both quadrature rules against the exponential of the full effective generator. A zero-duration step preserves the state; the Hilbert density-matrix route matches its commutator reference.
 - `evolution` and `krylov` must match explicitly propagated references across their final-state, full-trajectory, single- and multichannel observable, refocusing and total-output modes. These checks guard output meaning and shape as well as numerical agreement on the test systems.
 - `reduce` must return orthonormal projectors whose retained subspaces reconstruct the input state; with trajectory-level reduction disabled it returns the identity projector. The suite compares against direct finite-dimensional references, not a full-scale performance run.
 

@@ -24,7 +24,12 @@ for domain={'hem','oct'}
 
         % Read the reduced quadrature
         name=sprintf('rep_2ang_%dpts_%s.mat',n,domain{1});
-        grid=load(fullfile(folder,name),'betas','gammas','weights');
+        grid=load(fullfile(folder,name),'alphas','betas','gammas','weights');
+
+        % Integer concatenation would round the angles passed to orientation
+        angles=[grid.alphas grid.betas grid.gammas];
+        result=test_true(result,[name ' angles'],isa(angles,'double'),...
+                         'the assembled Euler angles must retain double precision');
 
         % Check the probability measure
         result=test_true(result,[name ' positive'],all(grid.weights>0),...

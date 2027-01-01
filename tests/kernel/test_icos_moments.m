@@ -29,7 +29,12 @@ for n=1:numel(counts)
 
     % Read the shipped nodes and weights
     name=sprintf('icos_2ang_%dpts.mat',counts(n));
-    grid=load(fullfile(fileparts(which('grid_trian')),name),'betas','weights');
+    grid=load(fullfile(fileparts(which('grid_trian')),name),'alphas','betas','gammas','weights');
+
+    % Integer concatenation would round the angles passed to orientation
+    angles=[grid.alphas grid.betas grid.gammas];
+    result=test_true(result,[name ' angles'],isa(angles,'double'),...
+                     'the assembled Euler angles must retain double precision');
 
     % Check the spherical probability measure
     result=test_true(result,[name ' positive'],all(grid.weights>0),...

@@ -26,7 +26,7 @@ spin_system=test_spin_system(sys,inter,bas);
 
 % Read the initial state directly from the sequence parameters
 sequence=@(~,parameters,~,~,~)parameters.rho0;
-parameters.rho0=state(spin_system,{'ZL2','BL1'},{1,2});
+parameters.rho0=operator(spin_system,{'ZL2','BL1'},{1,2});
 parameters.decouple={};
 rho=device(spin_system,sequence,parameters,'cavity');
 result=test_close(result,'no decoupling',rho,parameters.rho0,0,0,...

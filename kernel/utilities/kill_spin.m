@@ -180,10 +180,18 @@ spin_system.inter.giant.coeff(hit_list)=[];
 % Restrict the tensor records to the retained keys
 spin_system.inter.coupling.matrix=pair_subset(spin_system.inter.coupling.matrix,spin_map);
 
-% Discard exclusions touching removed particles and renumber surviving pairs
-if isfield(spin_system.inter,'ignore')
-    ignored=reshape(spin_map(spin_system.inter.ignore),[],2);
-    spin_system.inter.ignore=ignored(all(ignored>0,2),:);
+% Retain the exclusions between surviving spins in their new numbering
+if isfield(spin_system.inter.coupling,'excluded')
+
+    % Map both endpoints even when only one pair was excluded
+    excluded=reshape(spin_map(spin_system.inter.coupling.excluded),[],2);
+    excluded=excluded(all(excluded>0,2),:);
+    if isempty(excluded)
+        spin_system.inter.coupling=rmfield(spin_system.inter.coupling,'excluded');
+    else
+        spin_system.inter.coupling.excluded=excluded;
+    end
+
 end
 
 % Update coordinates

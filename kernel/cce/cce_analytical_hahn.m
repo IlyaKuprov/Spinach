@@ -69,23 +69,26 @@ if order==2
     J=cellfun(@(tensor)tensor(1,1),pairs(~central,3));
     exchange=sparse(keys(~central,2),keys(~central,1),J,size(xyz,1),size(xyz,1));
 
-    % Suppress ignored hyperfine terms and mark excluded bath pairs above the diagonal
-    if isfield(spin_system.inter,'ignore')
+    % Exclude physical pairs before generating the bath dipoles
+    excluded=[];
+    if isfield(spin_system.inter.coupling,'excluded')
 
-        % Convert ordered spin indices to bath indices, excluding self-interactions
-        ignored=spin_system.inter.ignore;
-        ignored=ignored(ignored(:,1)~=ignored(:,2),:)-1;
-        hf(ignored(ignored(:,1)==0,2))=0;
-        bath_pairs=ignored(ignored(:,1)>0,:);
-        exchange=exchange+sparse(bath_pairs(:,1),bath_pairs(:,2),1,size(xyz,1),size(xyz,1));
+        % Spin 1 is the electron, the remaining indices follow the bath order
+        keys=spin_system.inter.coupling.excluded-1;
+        central=(keys(:,1)==0);
+        hf(keys(central,2))=0;
+
+        % Store only excluded partners below the diagonal of the bath mask
+        if any(~central)
+            excluded=sparse(keys(~central,2),keys(~central,1),true,size(xyz,1),size(xyz,1));
+        end
 
     end
 
     % Stream the complete pair family and retain only its product and screening bound
-    [reduced.by_order(:,:,3),omitted]=cce_pair_product(xyz,axis,hf,dipolar,...
-                                                     exchange,...
-                                                     parameters.times.',spin_system.tols.cce_atol,...
-                                                     spin_system.tols.cce_mem);
+    [reduced.by_order(:,:,3),omitted]=cce_hahn_blocks(xyz,axis,hf,dipolar,exchange,excluded,...
+                                                    parameters.times.',spin_system.tols.cce_atol,...
+                                                    spin_system.tols.cce_mem);
     reduced.by_order_error(:,:,3)=omitted;
     reduced.by_order_error(parameters.times==0,1,3)=0;
 

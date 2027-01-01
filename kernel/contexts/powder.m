@@ -87,21 +87,11 @@
 %   sph_grid -  powder averaging grid data structure with three 
 %               Euler angles and weights for each point
 %
-% Note: all icosahedral grids use spherical Voronoi weights. Only the
-%       12-point grid has equal cell areas. Equal weighting at 10242,
-%       40962, and 163842 points underestimates the spherical mean of
-%       P2(cos(beta))^3 by 1.26%. Agreement between these grids alone
-%       does not establish convergence.
-%
 % Note: THIS IS FOR STATIC POWDERS - use singlerot for MAS simulations.
 %
 % Note: arbitrary order rotating frame transformation is supported, inc-
 %       luding infinite order. See the header of rotframe.m for further
 %       information.
-%
-% Note: the function supports parallel processing via Matlab's Distri-
-%       buted Computing Toolbox - different system orientations are eva-
-%       luated on different labs.
 %
 % This context accepts only static kinetics matrices. For Liouville
 % kinetics callbacks, use a custom sequence with step or iserstep.

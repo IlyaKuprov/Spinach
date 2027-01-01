@@ -71,6 +71,14 @@ context can compute. The accepted strings differ by context:
 | `.serial` | true disables automatic parallelisation | `powder`, `singlerot`, `doublerot`, `floquet` |
 | `.sum_up` | 1 (default) returns the powder average, 0 returns a cell array of per-orientation answers | `powder`, `singlerot`, `doublerot`, `floquet` |
 
+For a fixed grid in a static powder fit, set `parameters.grid` to an
+independently checked reference, `parameters.trial_grids` to a cell row
+of candidates in preference order, and `parameters.grid_tol` to
+`[absolute relative]`. Call `[grid,deviations]=powder_select(spin_system,pulse_sequence,parameters,assumptions)`.
+The first trial within the absolute allowance plus the relative allowance
+times the reference peak wins; `[]` means none passed. Check the same
+observable at representative parameter extremes before reusing the grid.
+
 In `powder`, `parameters.rho0` may be a function handle of the three ZYZ
 active Euler angles. In `singlerot`, two-angle grids belong in Liouville
 space and three-angle grids in Hilbert space. Both `singlerot` and `floquet`

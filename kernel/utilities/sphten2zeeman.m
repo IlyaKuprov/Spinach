@@ -19,10 +19,9 @@
 %
 % Note: the projector need not be square and may be huge. Each
 %       substance is converted separately, with destination dimension
-%       D_n^2. The unit coordinate maps to vec(I_D_n), so the source
-%       unit coordinate equals the Hilbert trace divided by D_n.
-%       For trace-equals-concentration CWDM coordinates, divide each
-%       destination substance block of P by its local D_n explicitly.
+%       D_n^2. The unit coordinate of a density is its trace, and maps
+%       to vec(I_D_n)/D_n. This function converts density matrices;
+%       use coil_state to obtain observables in the Zeeman basis.
 %
 % ilya.kuprov@weizmann.ac.il
 % enu.jamila@proton.me
@@ -41,7 +40,7 @@ for s=1:spin_system.bas.nsubst
     % Read the local descriptor and multiplicities
     descriptor=spin_system.bas.basis{s};
     mults=spin_system.comp.mults(spin_system.chem.parts{s});
-    destin_norm=sqrt(prod(mults));
+    destin_norm=1/sqrt(prod(mults));
     block=spalloc(prod(mults.^2),spin_system.bas.nstates(s),0);
 
     % Convert the local spherical tensor basis

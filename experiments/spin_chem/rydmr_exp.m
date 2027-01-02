@@ -29,9 +29,9 @@
 %
 % Outputs:
 %
-%       A - a matrix of singlet yields with dimensions
-%           matching the sizes of parameters.rates and
-%           parameters.fields
+%       A - fractional singlet yields per prepared pair, independent
+%           of initial concentration, with one row per rate and one
+%           column per field
 %
 % Note: exponential recombination kinetics is built into this func-
 %       tion, do not add another recombination loss in inter.chem.reactions.
@@ -55,9 +55,12 @@ grumble(spin_system,parameters,H,R,K);
 % Isolate the Zeeman operator
 Z=parameters.hzeeman; H=H-Z;
 
-% Get the two-electron singlet state
-S=singlet(spin_system,parameters.electrons(1),...
-                      parameters.electrons(2));
+% Condition the yield on one pair in its own substance
+pair=spin_system;
+pair.chem.concs(:)=0;
+pair.chem.concs(which_subst(pair,parameters.electrons))=1;
+S=singlet(pair,parameters.electrons(1),parameters.electrons(2));
+S=S/norm(S,'fro');
 
 % Localise input arrays
 rates=parameters.rates; fields=parameters.fields;
@@ -73,9 +76,6 @@ switch spin_system.bas.formalism
 
         % Compose Liouvillian
         L=H+1i*R+1i*K;
-
-        % Normalise the singlet
-        S=S/norm(S,2);
 
         % Merged parfor loop
         parfor nm=1:(N*M)
@@ -93,14 +93,11 @@ switch spin_system.bas.formalism
         
     case {'zeeman-hilb'}
         
-        % Normalise the singlet
-        S=S/norm(S,'fro');
-        
-        % Get the unit operator
-        Id=unit_state(spin_system);
+        % Exempt the local maximally mixed component from damping
+        S_unit=trace(S)*unit_state(pair);
 
-        % Unit state component of the singlet, exempt from damping
-        S_unit=(trace(S)/size(S,1))*Id;
+        % R damps both sides of the traceless component
+        damp_rate=-2*R(1,1);
 
         % Merged parfor loop
         parfor nm=1:(N*M)
@@ -112,12 +109,11 @@ switch spin_system.bas.formalism
             H_curr=H+fields(m)*Z; %#ok<PFBNS>
             H_curr=(H_curr+H_curr')/2;
             
-            % Compute integration endpoint
-            t_end=10/rates(n); %#ok<PFBNS>
+            % Move the traceless component into the energy eigenbasis
+            [V,E]=eig(full(H_curr),'vector'); S_eig=V'*(S-S_unit)*V;
             
-            % Compute RYDMR (rates inside for roundoff reasons, R damps both sides of the traceless part)
-            answer(nm)=hdot(S,expmint(spin_system,H_curr,(S-S_unit)*rates(n),H_curr+1i*rates(n)*Id-2i*R,t_end))+...
-                       hdot(S,S_unit)*(1-exp(-rates(n)*t_end));
+            % Compute RYDMR by integrating each coherence to infinite time
+            answer(nm)=sum(rates(n)*abs(S_eig).^2./(rates(n)+damp_rate+1i*(E-E.')),'all')+hdot(S,S_unit); %#ok<PFBNS>
             
         end
         

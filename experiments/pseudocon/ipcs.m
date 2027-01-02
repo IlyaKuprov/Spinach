@@ -112,7 +112,7 @@ end
 
 % Conserve GPU memory
 if parameters.gpu
-    G=gpuDevice(); reset(G);
+    G=gpuDevice();
     G.CachePolicy='minimum';
 end
 

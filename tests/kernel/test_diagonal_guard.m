@@ -105,7 +105,7 @@ for n=1:numel(isotopes)
         bas.formalism=formalisms{k};
         spin_system=test_spin_system(sys,inter_damp,bas);
         R=relaxation(spin_system); unit=unit_state(spin_system);
-        R_ref=-inter_damp.damp_rate*(unit_oper(spin_system)-unit*unit');
+        R_ref=-inter_damp.damp_rate*(unit_oper(spin_system)-unit*unit'/(unit'*unit));
         R_ref=clean_up(spin_system,R_ref,spin_system.tols.rlx_zero);
         result=test_close(result,'full-retention damping',R,R_ref,1e-12,1e-12,...
                           'damp-only full retention preserves non-selective decay and the unit state');
@@ -127,7 +127,7 @@ for n=1:numel(formalisms)
     % Verify the entire imported generator in both full Liouville bases
     bas.formalism=formalisms{n}; spin_system=test_spin_system(sys,inter,bas);
     R=relaxation(spin_system); unit=unit_state(spin_system);
-    R_ref=-pi*(unit_oper(spin_system)-unit*unit');
+    R_ref=-pi*(unit_oper(spin_system)-unit*unit'/(unit'*unit));
     round_bound=spin_system.tols.rlx_zero*sqrt(nnz(R_ref))/2;
     R_ref=clean_up(spin_system,R_ref,spin_system.tols.rlx_zero);
     result=test_close(result,'GISSMO damping generator',norm(R-R_ref,'fro'),0,1e-12,1e-12,...

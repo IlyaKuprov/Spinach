@@ -8,7 +8,7 @@ Converts point electron and nuclear coordinates into a hyperfine interaction ten
 
 - Syntax: `A=xyz2hfc(exyz,nxyz,isotope)`.
 - The function first runs a consistency check (`grumble`) on the inputs.
-- Fundamental constants used: `hbar=1.054571730e-34` and `mu0=4*pi*1e-7`.
+- The SI constants `hbar` and `mu0` come from `spin_constants`, matching the inverse conversions in `hfc2pms` and `hfc2pcs`.
 - The nuclear magnetogyric ratio is obtained via `spin(isotope)`.
 - The electron position is used as the origin: `nxyz=nxyz-exyz`.
 - A prefactor is computed as `C=10^4*gamma_n*hbar*mu0/(4*pi*(1e-10)^3)`.

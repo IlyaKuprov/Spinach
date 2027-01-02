@@ -10,7 +10,7 @@ Build a 1D INADEQUATE spectrum from naturally abundant 13C pairs in cyprinol. Th
 
 ## Spin system and method
 
-`cyprinol()` supplies 42 `1H` and 27 `13C` sites with scalar-coupling and isotropic-shift data; its source says unreported values are estimated. The script forms two-13C isotopomers using `dilute(spin_system,'13C',2)`, computes the pair coupling as `trace(get_coupling(...))/3`, and simulates only pairs satisfying `abs(J)>2*pi*1.0` (the source comment describes this as stronger than 1 Hz). It uses a sparse Liouville-space basis (`sphten-liouv`, IK-1), scalar-coupling connectivity, proximity level 1 and interaction level 4. Greedy setup uses proximity cutoff 4.0; the field is 11.7 T.
+`cyprinol()` supplies 43 `1H` and 27 `13C` sites with scalar-coupling and isotropic-shift data; its source says unreported values are estimated. The script forms two-13C isotopomers using `dilute(spin_system,'13C',2)`, computes the pair coupling as `trace(get_coupling(...))/3`, and simulates only pairs satisfying `abs(J)>2*pi*1.0` (the source comment describes this as stronger than 1 Hz). It uses a sparse Liouville-space basis (`sphten-liouv`, IK-1), scalar-coupling connectivity, proximity level 1 and interaction level 4. Greedy setup uses proximity cutoff 4.0; the field is 11.7 T.
 
 ## INADEQUATE acquisition
 

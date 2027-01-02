@@ -10,11 +10,11 @@ Constructs the three triplet projectors for two distinct spin-1/2 particles. The
 
 The function obtains identity, single-spin z, and pairwise Cartesian operators from `state`, then forms
 
-- `TU=EE/4+(ZE+EZ)/2+ZZ` (up projection)
-- `T0=EE/4+XX+YY-ZZ` (middle projection)
-- `TD=EE/4-(ZE+EZ)/2+ZZ` (down projection)
+- `TU=EE+2*(ZE+EZ)+4*ZZ` (up projection)
+- `T0=EE+4*(XX+YY-ZZ)` (middle projection)
+- `TD=EE-2*(ZE+EZ)+4*ZZ` (down projection)
 
-Each bare pair projector has unit trace. In Hilbert space the host block is `c*kron(P,eye(d))` up to spin order, where `P` is the pair projector, `c` is the host concentration, and `d` is the Hilbert-space dimension of the spectator spins in that substance. Its trace is `c*d`; all other substance blocks are zero. For unweighted detection, form the same combinations with `coil_state` instead of `state`.
+Each bare pair projector has unit trace. The physical density is `c*kron(P,eye(d)/d)` up to spin order, where `P` is the pair projector, `c` is the host concentration, and `d` is the spectator dimension. Its trace is `c`; all other blocks vanish. For detection, form the bare projector with `coil_state` and spectator identities; omit the factor of four that converts a prepared pair to full population.
 
 Liouville vectors represent concentration-weighted operators, not wavefunctions. In `sphten-liouv` only components present in the chosen basis survive.
 

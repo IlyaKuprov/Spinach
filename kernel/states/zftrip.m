@@ -13,7 +13,8 @@
 %
 %    pops     - a three-element vector with populations of
 %               X, Y, and Z eigenstates of the ZFS tensor
-%               at zero magnetic field, order: [pX pY pZ]
+%               at zero magnetic field, order: [pX pY pZ];
+%               non-negative entries summing to one
 %
 %               X, Y, and Z are labelled using the organic
 %               triplet convention |Dzz|>|Dxx|>|Dyy|, under
@@ -48,7 +49,8 @@
 % Outputs:
 %
 %    rho      - spin density matrix (Hilbert space) or state
-%               vector (Liouville space)
+%               vector (Liouville space), with trace equal to the
+%               host concentration and maximally mixed spectators
 %
 % guinevere.mathies@uni-konstanz.de
 % ilya.kuprov@weizmann.ac.il
@@ -102,6 +104,9 @@ rho=rho+trace(T{6}'*DM)*state(spin_system,'T2,+1',idx);
 rho=rho+trace(T{7}'*DM)*state(spin_system,'T2,0' ,idx);
 rho=rho+trace(T{8}'*DM)*state(spin_system,'T2,-1',idx);
 rho=rho+trace(T{9}'*DM)*state(spin_system,'T2,-2',idx);
+
+% Cancel the triplet dimension, leaving spectators maximally mixed
+rho=3*rho;
 
 end
 

@@ -32,10 +32,10 @@ bas.formalism='zeeman-hilb';
 bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 
-% Textbook spin-half reference matrices
-S.x=[0 1; 1 0]/2;
-S.z=[1 0; 0 -1]/2;
-S.u=eye(2);
+% Divide the spin-half operators by the two-dimensional partition function at zero field
+S.x=[0 1; 1 0]/4;
+S.z=[1 0; 0 -1]/4;
+S.u=eye(2)/2;
 
 % Check density matrices generated from state labels
 result=test_close(result,'Lz state',state(spin_system,'Lz',1),S.z,1e-15,1e-15,...

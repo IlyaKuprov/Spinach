@@ -29,7 +29,7 @@ inter.chem.reactions{2}.rate=1.0;
 % Import hydrodynamics information
 comsol.mesh_file='chip_mesh.txt';
 comsol.velo_file='chip_velo.txt';
-comsol.crop={[286.8 287.5],[576.0 579.0]};
+comsol.crop={[0.2868 0.2875],[0.5760 0.5790]};
 comsol.inactivate=[9 10 19 30 20 25 14 13   ...
                    3372 3373 3380 3381 3382 ...
                    3386 3169 3185 3201 3054 ...
@@ -55,8 +55,8 @@ spin_system.mesh=mesh;
 chem_system=kill_spin(spin_system,1:spin_system.comp.nspins);
 K_chem=kinetics(chem_system);
 
-% Strong diffusion
-parameters.diff=1e-7;
+% Diffusion coefficient
+parameters.diff=1e-13; % m^2/s
 
 % Timing parameters
 chem_dt=20; chem_nsteps=501;
@@ -110,19 +110,19 @@ spin_dim=spin_system.bas.offsets(end);
 unit_embed=sparse(unit_idx(1:4),1:4,ones(1,4),spin_dim,4);
 
 % Build RF coil phantom
-coil_ph=(spin_system.mesh.x(spin_system.mesh.idx.active)>287.0)&...
-        (spin_system.mesh.x(spin_system.mesh.idx.active)<287.3)&...
-        (spin_system.mesh.y(spin_system.mesh.idx.active)>577.0)&...
-        (spin_system.mesh.y(spin_system.mesh.idx.active)<577.5);
+coil_ph=(spin_system.mesh.x(spin_system.mesh.idx.active)>0.2870)&...
+        (spin_system.mesh.x(spin_system.mesh.idx.active)<0.2873)&...
+        (spin_system.mesh.y(spin_system.mesh.idx.active)>0.5770)&...
+        (spin_system.mesh.y(spin_system.mesh.idx.active)<0.5775);
 coil_ph=double(coil_ph);
 
 % Build control operators
 Ly=operator(spin_system,'Ly','1H'); dim=numel(coil_ph);
 Ly=polyadic({{spdiags(coil_ph,0,dim,dim),Ly}});
 
-% Build detection states
+% Integrate magnetisation density over the selected Voronoi cells
 coil=coil_state(spin_system,'L+','1H');
-coil=kron(coil_ph,coil);
+coil=kron(coil_ph.*mesh.vor.weights,coil);
 
 % NMR simulation parameters
 parameters.spins={'1H'};

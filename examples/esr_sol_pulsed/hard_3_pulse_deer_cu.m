@@ -57,18 +57,18 @@ deer_num=powder(spin_system,@deer_3p_hard_deer,parameters,'deer');
 % Simulation (analytical)
 D=xyz2dd(inter.coordinates{1},inter.coordinates{2},sys.isotopes{1},sys.isotopes{2});
 D=mean(inter.zeeman.eigs{1})*mean(inter.zeeman.eigs{2})*D/(spin_system.tols.freeg^2);
-deer_anl=0.35*deer_analyt(D,0,time_axis);
+deer_anl=0.25*deer_analyt(D,0,time_axis);
 
 % Plotting (numerical)
 kfigure(); subplot(1,2,1); 
 plot(1e6*time_axis,imag(deer_num.deer_trace)); 
-axis([0 0.5 -0.1 0.4]); kgrid; 
+axis([0 0.5 -0.1 0.3]); kgrid;
 kxlabel('time, microseconds'); 
 ktitle('numerical result');
 
 % Plotting (analytical)
 subplot(1,2,2); plot(1e6*time_axis,deer_anl); 
-axis([0 0.5 -0.1 0.4]); kgrid;
+axis([0 0.5 -0.1 0.3]); kgrid;
 kxlabel('time, microseconds'); 
 ktitle('analytical result'); 
 

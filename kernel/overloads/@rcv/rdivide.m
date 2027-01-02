@@ -22,6 +22,7 @@ function A=rdivide(A,k)
 grumble(A,k);
 
 % Divide stored values by the scalar
+if isa(k,'gpuArray'), A=gpuArray(A); end
 A.val=A.val/k;
 
 end

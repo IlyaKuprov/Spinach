@@ -1,7 +1,7 @@
 % Coherent state of a bosonic mode. Builds the normalised trunca-
 % tion of the coherent state with the specified amplitude on the
-% specified bosonic mode, with unit operators on all other parti-
-% cles of the system. Syntax:
+% specified bosonic mode, with maximally mixed spectators.
+% Syntax:
 %
 %               rho=coherent(spin_system,mode,alpha)
 %
@@ -13,8 +13,8 @@
 %
 % Outputs:
 %
-%    rho    - coherent state density matrix (zeeman-hilb)
-%             or its vectorisation (zeeman-liouv)
+%    rho    - density matrix of trace equal to the concentration
+%             (zeeman-hilb) or its vectorisation (zeeman-liouv)
 %
 % Note: the Fock space truncation of the mode chops the tail of
 %       the Poisson distribution; the state is renormalised after
@@ -57,8 +57,8 @@ amps=amps/norm(amps,2);
 % Build the mode density matrix
 rho_mode=sparse(amps.'*conj(amps));
 
-% Kron up the unit operators of the other particles
-rho=1;
+% Divide the host concentration by the spectator dimension
+rho=spin_system.chem.concs(1)*nlev/prod(spin_system.comp.mults);
 for n=1:spin_system.comp.nspins
     if n==mode
         rho=kron(rho,rho_mode);

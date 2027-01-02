@@ -144,8 +144,9 @@ parameters.diff=[3.6e-6 0 0; 0 0 0; 0 0 0];
 % Run the pulse sequence in the imaging context
 traj=imaging(spin_system,@tube_flow,parameters);
 
-% Get detection states
+% Get detection states, pure singlet reads one
 coil_sing=singlet(spin_system,1,2);
+coil_sing=coil_sing/norm(coil_sing,2)^2;
 coil_magn=coil_state(spin_system,'L+','all');
                 
 % Show the movie

@@ -122,11 +122,7 @@ for n=1:numel(parameters.times)
 
     % Detect and normalise each requested receiver
     for k=1:numel(coil)
-        if isvector(rho)
-            value=coil{k}'*rho;
-        else
-            value=trace(coil{k}'*rho);
-        end
+        value=hdot(coil{k},rho);
         if meta.normalized
             value=value/reference(k);
         end

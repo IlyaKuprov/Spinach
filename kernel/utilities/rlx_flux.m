@@ -78,12 +78,30 @@ for n=1:size(flux,1)
             rows{1,order}(from_static)=[]; labels{1,order}(from_static)=[];
             rows{2,order}(to_static)=[]; labels{2,order}(to_static)=[];
 
-            % Retain the original tensor-label compatibility check
-            if ~isequal(labels{1,order},labels{2,order})
+            % Match intramolecular correlations by all their tensor labels
+            compatible=isequal(labels{1,order},labels{2,order});
+            if (order==2)&&~isempty(rows{1,order})&&ismember(spins(1),spin_system.chem.parts{subst})
+
+                % Exchange the two sites without changing any spectator
+                [~,sites]=ismember(spins,spin_system.chem.parts{subst});
+                offset=spin_system.bas.offsets(subst);
+                source=descriptor(rows{1,order}-offset,:);
+                source(:,sites)=source(:,fliplr(sites));
+                target=descriptor(rows{2,order}-offset,:);
+
+                % Basis order need not be preserved by this permutation
+                [found,idx]=ismember(source,target,'rows');
+                compatible=all(found)&&(size(source,1)==size(target,1));
+                if compatible, rows{2,order}=rows{2,order}(idx); end
+
+            end
+
+            % Reject genuinely incompatible local bases
+            if ~compatible
                 error('spin systems on either side of the reaction arrow have different topology or basis sets.');
             end
 
-            % Gain terms retain their original ordered basis-state matching
+            % Transfer the matched orders
             F=F+flux{n,3}*sparse(rows{2,order},rows{1,order},...
                                ones(size(rows{1,order})),size(F,1),size(F,2));
 

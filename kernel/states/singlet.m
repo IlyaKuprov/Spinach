@@ -16,10 +16,10 @@
 %   S       - a density matrix (Hilbert space) or
 %             a state vector (Liouville space) 
 %
-% Note: state weights the unit-trace pair projector by the host
-%       concentration. Spectator spins in that substance carry
-%       identities; other substance blocks are zero. For unweighted
-%       detection, use the same combinations of coil_state terms.
+% Note: the trace of each population equals the host concentration,
+%       with maximally mixed spectators and zero in other blocks.
+%       For detection, use the bare pair projector with spectator
+%       identities, without concentration or dimension factors.
 %
 % Note: sphten-liouv projects onto the chosen basis. The complete
 %       singlet requires the identity and all contributing two-spin
@@ -40,8 +40,8 @@ XX=state(spin_system,{'Lx','Lx'},{spin_a,spin_b});
 YY=state(spin_system,{'Ly','Ly'},{spin_a,spin_b});
 ZZ=state(spin_system,{'Lz','Lz'},{spin_a,spin_b});
 
-% Build the singlet state
-S=EE/4-(XX+YY+ZZ); 
+% Give the pure pair the full host concentration
+S=EE-4*(XX+YY+ZZ);
 
 end
 

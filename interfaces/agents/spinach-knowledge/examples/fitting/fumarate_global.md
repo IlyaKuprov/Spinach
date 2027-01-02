@@ -20,7 +20,7 @@ The function expects `fumarate_1h.mat` and `fumarate_13c.mat` in the MATLAB work
 | 9–10 | Independent proton and carbon signal scales `a_h`, `a_c` |
 | 11–12 | Proton and carbon exponential-apodisation settings `lw_h`, `lw_c` |
 
-Those names and roles follow the source assignments; it does not state units for the fitted shift, coupling, linewidth, or scale values. The starting vector is `[-0.0325, 0.0300, 0.0040, -0.0030, 70.9989, -2.7853, 166.6826, 15.6814, 0.0366, 0.0242, 10.4768, 5.4905]`; these are initial guesses, not reported estimates.
+Those names and roles follow the source assignments; it does not state units for the fitted shift, coupling, linewidth, or scale values. The starting vector is `[-0.0325, 0.0300, 0.0040, -0.0030, 70.9989, -2.7853, 166.6826, 15.6814, 0.5856, 0.3872, 10.4768, 5.4905]`; these are initial guesses, not reported estimates.
 
 ## Spin and acquisition model
 

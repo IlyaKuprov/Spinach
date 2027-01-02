@@ -52,16 +52,17 @@
 %
 %    'chem'   - deprecated alias for 'exact', accepted for one release
 %
-% Every density-matrix and Liouville method weights each substance block
-% by chem.concs. Use coil_state for unweighted detection operators.
-% Single-substance wavefunctions remain unweighted; segmented wavefunction
-% requests are rejected (use coil_state for unweighted ket storage). The method is ignored in
-% Zeeman Hilbert and Liouville formalisms, but concentration weighting is not.
-%
 % Outputs:
 %
-%     rho     - a Hilbert space density matrix or a Liouville
-%               space state vector
+%     rho     - density term c*X/d or its Liouville coordinates
+%               in each substance of concentration c and Hilbert
+%               dimension d; trace c*trace(X)/d. A wavefunction
+%               is an unweighted ket for one substance only.
+%
+% Note: for full population of a rank-r projector on m active levels,
+%       multiply its expansion by m/r (by m for a trace-one state).
+%       Use coil_state for unweighted detection or segmented ket
+%       storage. Both Zeeman density formalisms ignore method, not c.
 %
 % d.savostyanov@soton.ac.uk
 % luke.edwards@ucl.ac.uk
@@ -92,8 +93,17 @@ if strcmp(spin_system.bas.formalism,'zeeman-wavef'), return; end
 
 % Weight each substance without dividing by any concentration
 for n=1:spin_system.bas.nsubst
+
+    % Convert the concentration to the local density scale
+    weight=spin_system.chem.concs(n);
+    if ~strcmp(spin_system.bas.formalism,'sphten-liouv')
+        weight=weight/prod(spin_system.comp.mults(spin_system.chem.parts{n}));
+    end
+
+    % Scale the corresponding substance block
     rows=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-    rho(rows,:)=spin_system.chem.concs(n)*rho(rows,:);
+    rho(rows,:)=weight*rho(rows,:);
+
 end
 
 end

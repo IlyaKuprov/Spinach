@@ -67,6 +67,13 @@ while ~feof(file_id)
     % Stop at the end of the current model
     data_line=fgetl(file_id);
     if (numel(data_line)>=6)&&strcmp('ENDMDL',data_line(1:6)), break; end
+
+    % Parse terminal amides as protein atoms, leaving other hetero records out
+    if (numel(data_line)>=54)&&strcmp(data_line(1:6),'HETATM')&&strcmp(data_line(18:20),'NH2')
+        data_line(1:6)='ATOM  ';
+    end
+
+    % Identify fixed-column atom records
     if (numel(data_line)>=54)&&strcmp(data_line(1:6),'ATOM  ')&&...
        all(data_line([12 21 27:30])==' ')
 

@@ -33,10 +33,10 @@ for n=1:numel(formalisms)
     rho=equilibrium(spin_system);
 
     % Measure the longitudinal magnetisation of each spin
-    eq_mags_spinach(1,n)=trace(state(spin_system,'Lz','E8')'*rho);
-    eq_mags_spinach(2,n)=trace(state(spin_system,'Lz','1H')'*rho);
-    eq_mags_spinach(3,n)=trace(state(spin_system,'Lz','14N')'*rho);
-    eq_mags_spinach(4,n)=trace(state(spin_system,'Lz','15N')'*rho);
+    eq_mags_spinach(1,n)=trace(coil_state(spin_system,'Lz','E8')'*rho);
+    eq_mags_spinach(2,n)=trace(coil_state(spin_system,'Lz','1H')'*rho);
+    eq_mags_spinach(3,n)=trace(coil_state(spin_system,'Lz','14N')'*rho);
+    eq_mags_spinach(4,n)=trace(coil_state(spin_system,'Lz','15N')'*rho);
 
 end
 

@@ -58,6 +58,11 @@ else
     grumble(spin_system,L,rho);
 end
 
+% Allow for trace-normalised Zeeman coordinates in every substance
+if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+    spin_system.tols.zte_tol=spin_system.tols.zte_tol/sqrt(max(spin_system.bas.nstates));
+end
+
 % Run Zero Track Elimination
 if ~ismember('zte',spin_system.sys.enable)
 
@@ -105,11 +110,14 @@ else
     
     % Accumulate trajectory weights by coordinate, not by state column
     amplitudes=zeros(size(rho,1),1);
+    use_gpu=ismember('gpu',spin_system.sys.enable);
+    if use_gpu, amplitudes=gpuArray(amplitudes); end
     batch_width=max(1,floor(16*1024^2/(16*size(rho,1))));
     for first=1:batch_width:size(rho,2)
 
         % Screen a bounded group of state columns
         block=rho(:,first:min(first+batch_width-1,size(rho,2)));
+        if use_gpu, block=full(gpuArray(block)); end
         seen=abs(block)>spin_system.tols.zte_tol;
         amplitudes=max(amplitudes,max(abs(block),[],2));
         for n=2:spin_system.tols.zte_nsteps
@@ -118,6 +126,9 @@ else
             scales=max(abs(block),[],1);
             scales(scales==0)=1;
             block=step(spin_system,L,block./scales,timestep).*scales;
+
+            % GPU relational operators require a full screening block
+            if use_gpu, block=full(block); end
 
             % Stop when no coordinate in any column first crosses the tolerance
             count=nnz(seen);
@@ -128,6 +139,9 @@ else
         end
 
     end
+
+    % Construct the sparse projector on the host
+    if use_gpu, amplitudes=gather(amplitudes); end
 
     % Determine which tracks to drop
     if exist('nstates','var')

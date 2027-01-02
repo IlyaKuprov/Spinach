@@ -18,6 +18,10 @@
 %        dimension equal to the number of Voronoi
 %        cells of the mesh
 %
+% F acts on concentrations. Each face carries the upwind
+% concentration times the normal flow and the diffusive flux.
+% Cell areas weight the conserved amounts.
+%
 % a.acharya@soton.ac.uk
 % ilya.kuprov@weizmann.ac.il
 %
@@ -85,19 +89,13 @@ parfor k=1:ncells %#ok<*PFBNS>
             v_m=[mesh.u(mesh.idx.active(m)); mesh.v(mesh.idx.active(m))];
             v_k=[mesh.u(mesh.idx.active(k)); mesh.v(mesh.idx.active(k))];
 
-            % Flow contribution to the off-diag part
-            F_km=-(1/A_k)*(b_km/norm(r_km,2))*dot((v_m+v_k)/2,r_km)/2;
+            % Face-normal velocity pointing from cell k to cell m
+            distance=norm(r_km,2);
+            speed=dot((v_m+v_k)/2,r_km)/distance;
 
-            % Flow goes one way
-            if F_km>0
-                F_local=[F_local; k, m, +F_km];
-            else
-                F_local=[F_local; m, k, -F_km];
-            end
-            
-            % Diffusion into the neighbour, its own iteration adds the reverse
-            D_km=(1/A_k)*(b_km/norm(r_km,2))*parameters.diff;
-            F_local=[F_local; m k  D_km];
+            % Use the donor area for both outflows; cell m adds the reverse
+            rate=(b_km/A_k)*(max(speed,0)+parameters.diff/distance);
+            F_local=[F_local; m k rate];
 
         end
 

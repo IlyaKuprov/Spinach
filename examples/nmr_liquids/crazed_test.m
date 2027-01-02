@@ -24,6 +24,9 @@ inter.temperature=100;
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
 
+% Retain all six dipolar couplings at 100 Angstrom
+sys.tols.prox_cutoff=inf;
+
 % Enable zero track elimination
 sys.enable={'zte'};
 

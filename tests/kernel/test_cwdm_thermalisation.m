@@ -111,6 +111,21 @@ R0=relaxation(s); target=equilibrium(s); one=s; one.chem.concs=1;
 R=thermalize(s,R0,[],[],equilibrium(one),'IME');
 result=test_close(result,'Zeeman IME stationary target',R*target,zeros(4,1),...
                   1e-14,0,'unit-trace targets thermalise concentration-weighted states');
+
+% Put both guard norms just above their cutoffs on a unit-length identity
+rejected=false;
+try
+    thermalize(s,-1.2e-10*speye(4),[],[],equilibrium(one),'IME');
+catch err
+    rejected=contains(err.message,'thermalized already');
+end
+result=test_true(result,'Zeeman identity leak',rejected,...
+                 'the bare-map check must not be weakened by the Hilbert dimension');
+H=2.4e-8*operator(s,'Lz','all','left');
+result=test_close(result,'Zeeman weak left product',thermalize(s,R0,H,298,[],'dibari'),R0,...
+                  1e-14,0,'the left product passes the guard and its thermal correction is negligible');
+
+% Reject targets that are not unit-concentration shapes
 for concentration=[0 0.3 2]
 
     % Exercise thermalisation at this concentration
@@ -125,6 +140,26 @@ for concentration=[0 0.3 2]
 
 end
 fprintf('CWDM_ZEEMAN_TARGET stationary=%.16g rejected=%d\n',norm(R*target,2),rejected);
+
+% Exercise the bare-map guard after rapid damping in a ten-level block
+sys.isotopes={'93Nb'};
+inter.equilibrium='IME';
+inter.damp_rate=1e8;
+s=test_spin_system(sys,inter,bas);
+R=relaxation(s);
+result=test_close(result,'rapid Zeeman IME',R*equilibrium(s)/inter.damp_rate,zeros(100,1),...
+                  1e-14,0,'the thermal state must remain stationary at high damping rates');
+
+% Accept a thermal trace rounded to the nearest single-precision value
+sys.magnet=1;
+sys.isotopes={'17O'};
+inter.chem.concs=1;
+s=test_spin_system(sys,inter,bas);
+target=single(full(equilibrium(s)));
+R0=-single(full(operator(s,'Lz',1)))^2;
+R=thermalize(s,R0,[],[],target,'IME');
+result=test_close(result,'single Zeeman IME',R,R0,0,0,...
+                  'a thermal population is stationary under longitudinal dephasing');
 
 end
 

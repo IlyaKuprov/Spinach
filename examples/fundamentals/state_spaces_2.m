@@ -2,10 +2,9 @@
 % trajectory in the pulse-acquire 1H NMR simulation of anti-3,5-difluo-
 % roheptane (16 spins). Different curves correspond the norms of the pro- 
 % jection of the density matrix into the subspace of one-, two-, three-,
-% etc. spin correlations. The two traces in the lower part of the figure
-% correspond to nine- and ten-spin correlations - it is clear that for
-% practical simulation purposes, even in the absence of relaxation, only
-% correlations of up to eight spins need to be accounted for.
+% etc. spin correlations. Compare the nine- and ten-spin norms with
+% the lower orders over the displayed interval before choosing a
+% correlation cut-off for this fragment basis.
 %
 % Calculation time: minutes, faster with a GPU.
 %
@@ -86,7 +85,7 @@ bas.manual{1}(2,[12 13 10 11 8 9 17 18 19 20])=1;
 bas.manual{1}(3,[8 9 17 18 19 20 21 22 23])=1;
 bas.sym_group={{'S3','S3'}};
 bas.sym_spins={{[14 15 16],[21 22 23]}};
-bas.longitudinal={{'19F'}};
+bas.zero_quantum={{'19F'}};
 bas.projections={1};
 
 % GPU is useful here: sys.enable={'gpu'};

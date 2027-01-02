@@ -25,13 +25,9 @@ function chi=g2chi(g,T,S)
 % Check consistency
 grumble(g,T,S);
 
-% Fundamental constants
-mu_b=9.274009994e-24;
-mu_0=4*pi*1e-7;
-k_b=1.38064852e-23;
-
 % Curie law prefactor
-prefactor=S*(S+1)*mu_0*(mu_b^2)/(3*k_b*T);
+constants=spin_constants();
+prefactor=S*(S+1)*constants.mu0*constants.muB^2/(3*constants.kbol*T);
 
 % Get susceptibility tensor
 chi=1e30*prefactor*(g*transpose(g));

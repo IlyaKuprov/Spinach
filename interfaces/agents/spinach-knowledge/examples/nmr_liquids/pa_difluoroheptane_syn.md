@@ -9,7 +9,7 @@ Simulates a liquid-state, pulse-acquire 1H NMR FID for syn-3,5-difluoroheptane. 
 
 ## System and basis
 
-The source defines 23 spins: seven 12C, fourteen 1H, and two 19F, at `sys.magnet=11.7464` T. It specifies scalar shifts and scalar couplings in the source; examples of the coded shift values are 1.0189, 4.6138, and 0.0000. The `sphten-liouv` basis uses `IK-0` with `inter_level=1`. It combines the operator bases of three overlapping fragments specified in `bas.manual`, counting shared operators only once. It applies S3 symmetry to the two three-proton groups, includes 19F longitudinal terms, and sets projection 1. The source leaves ZTE off by default; its GPU enable line is commented out.
+The source defines 23 spins: seven 12C, fourteen 1H, and two 19F, at `sys.magnet=11.7464` T. It specifies scalar shifts and scalar couplings in the source; examples of the coded shift values are 1.0189, 4.6138, and 0.0000. The `sphten-liouv` basis uses `IK-0` with `inter_level=1`. It combines the operator bases of three overlapping fragments specified in `bas.manual`, counting shared operators only once. It applies S3 symmetry to the two three-proton groups, restricts total 19F coherence order to zero, and sets projection 1. The source leaves ZTE off by default; its GPU enable line is commented out.
 
 ## Acquisition and processing
 
@@ -18,3 +18,5 @@ The source sets `parameters.spins={'1H'}`, with 1H `L+` initial state and receiv
 ## Source limits
 
 The source cites [the reported synthesis and NMR study](https://doi.org/10.1021/acs.joc.4c00670) and estimates minutes of calculation, faster with a GPU. It provides a spin model and processing recipe, not a measured spectrum, reported rate, or peak list. The source code does not specify an explicit relaxation model.
+
+The two fluorines have equal shifts but different couplings to proton 11. Their scalar coupling can generate opposite fluorine coherence orders while conserving the sum. Screening each fluorine separately would remove this contribution to the proton dynamics.

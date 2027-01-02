@@ -38,6 +38,17 @@ strengths=cellfun(@(x)x(1),pure_trans.intensities);
 fprintf('ABSOLUTE INTENSITY actual %.12g, expected 0.25\n',strengths(1));
 assert(max(abs(strengths-0.25))<1e-12);
 
+% The cutoff on a user density includes the reciprocal dimension of two
+for cutoff=[0.4 0.6]
+
+    % The intensity of 0.25 lies between the two effective cutoffs
+    screened=pure; screened.intensity_cutoff=cutoff;
+    [~,kept]=epr_orisel_transitions(s,screened);
+    assert(all(cellfun(@isempty,kept.intensities)==(cutoff>0.5)));
+    assert(kept.parameters.intensity_cutoff==cutoff);
+
+end
+
 % Supply current angles to population callbacks, overriding stale inputs
 for stale=[false true]
 

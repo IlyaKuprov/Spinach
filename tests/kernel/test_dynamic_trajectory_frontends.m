@@ -34,6 +34,33 @@ result=local_test_trajan(result,spin_system,traj);
 % Check all trajsimil() scoring families
 result=local_test_trajsimil(result,spin_system,traj);
 
+% Unequal Hilbert dimensions must not bias density scores
+sys.magnet=1;
+sys.isotopes={'1H','2H'};
+inter.chem.parts={1,2};
+inter.chem.concs=[0.6 0.8];
+bas.approximation={'none','none'};
+for formalism={'sphten-liouv','zeeman-liouv'}
+
+    % Specify the physical densities independently of the unit-state constructor
+    bas.formalism=formalism{1};
+    s=test_spin_system(sys,inter,bas);
+    if strcmp(bas.formalism,'sphten-liouv')
+        u=sparse(s.bas.offsets(1:end-1)+1,1,inter.chem.concs,s.bas.offsets(end),1);
+    else
+        u=hilb2liouv({0.6*eye(2)/2,0.8*eye(3)/3},'statevec');
+    end
+
+    % The density metric gives squared norm 0.6^2+0.8^2=1
+    result=test_close(result,['complex RSP ' bas.formalism],...
+                      trajsimil(s,[u 1i*u],[u u],'RSP'),[1 -1i],1e-14,0,...
+                      'the scalar product conjugates the first physical density');
+    result=test_close(result,['opposite RDN ' bas.formalism],...
+                      trajsimil(s,u,-u,'RDN'),0,1e-14,0,...
+                      'opposite unit directions have zero similarity');
+
+end
+
 end
 
 % Test correlation order analysis on the trajectory

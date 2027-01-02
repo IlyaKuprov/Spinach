@@ -12,6 +12,14 @@ Evaluates spherical harmonics Y(l,m,theta,phi) at user-specified polar and azimu
 - The spherical harmonic is assembled as `sqrt((2*l+1)/(4*pi))*S.*exp(1i*m*phi)`; for nonzero `m` an additional division by `sqrt(2)` is applied.
 - If `m>0` and `m` is odd, the sign of `Y` is flipped.
 
+## Convention
+
+The result is the standard complex spherical harmonic with the Condon-Shortley phase. MATLAB's Schmidt semi-normalised functions carry no Condon-Shortley phase and an extra factor of `sqrt(2)` at non-zero order; the division by `sqrt(2)` and the sign flip at positive odd `m` remove both differences. Consequently:
+
+- the functions are orthonormal under integration over the unit sphere with the measure `sin(theta)*dtheta*dphi`;
+- negative orders obey `Y(l,-m)=(-1)^m*conj(Y(l,m))`;
+- for example, `Y(1,0)=sqrt(3/(4*pi))*cos(theta)`, `Y(1,1)=-sqrt(3/(8*pi))*sin(theta)*exp(1i*phi)`, and `Y(2,2)=sqrt(15/(32*pi))*sin(theta)^2*exp(2i*phi)`.
+
 ## Inputs and outputs
 
 Inputs:

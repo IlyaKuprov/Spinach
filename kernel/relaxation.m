@@ -569,12 +569,10 @@ switch spin_system.rlx.keep
         % Pull out the diagonal
         R=diag(diag(R));
 
-        % Still make sure the unit state is not damped
-        unit_system=spin_system; unit_system.chem.concs(:)=1;
-        U=unit_state(unit_system);
-        for n=1:spin_system.bas.nsubst
-            idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-            R(idx,idx)=R(idx,idx)-(U(idx)'*R(idx,idx)*U(idx))*(U(idx)*U(idx)');
+        % Preserve the identity coordinate of each spherical tensor block
+        if strcmp(spin_system.bas.formalism,'sphten-liouv')
+            units=spin_system.bas.offsets(1:end-1)+1;
+            R(units,units)=0;
         end
         
         % Inform the user
@@ -705,10 +703,11 @@ if ismember('damp',spin_system.rlx.theories)
             % Damp everything except unit state
             RD=-rate*unit_oper(spin_system);
             unit_system=spin_system; unit_system.chem.concs(:)=1;
-            U=unit_state(unit_system);
+            U=spones(unit_state(unit_system));
             for n=1:spin_system.bas.nsubst
                 idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-                RD(idx,idx)=RD(idx,idx)-(U(idx)'*RD(idx,idx)*U(idx))*(U(idx)*U(idx)');
+                u=U(idx)/norm(U(idx),2);
+                RD(idx,idx)=RD(idx,idx)-(u'*RD(idx,idx)*u)*(u*u');
             end
             R=R+RD;
 
@@ -873,9 +872,10 @@ if ismember('redfield',spin_system.rlx.theories)&&...
    ismember('naka-zwan',spin_system.rlx.theories)
     error('redfield and naka-zwan are alternative evaluations of the same kernel, specify one.');
 end
-if strcmp(spin_system.bas.formalism,'zeeman-liouv')&&...
+if ismember(spin_system.bas.formalism,{'zeeman-liouv','zeeman-wavef'})&&...
    strcmp(spin_system.rlx.keep,'diagonal')
-    error('diagonal relaxation retention is not implemented for zeeman-liouv formalism.');
+    error(['diagonal relaxation retention is not implemented for ' ...
+           spin_system.bas.formalism ' formalism.']);
 end
 if ( ismember('t1_t2',spin_system.rlx.theories))&&...
    (~ismember(spin_system.bas.formalism,{'sphten-liouv'}))

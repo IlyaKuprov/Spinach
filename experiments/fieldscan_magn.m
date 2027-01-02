@@ -5,6 +5,9 @@
 %
 % Parameters:
 %
+%   spin_system           - zeeman-hilb system constructed
+%                           with sys.magnet=1 (tesla)
+%
 %   parameters.fields  - two-element vector in Tesla,
 %                        ordered as [from to]
 %
@@ -27,7 +30,9 @@
 %
 %   z_magn - total z magnetic moment in Bohr magnetons at each field
 %
-% Note: this function requires Hilbert space formalism.
+% Note: the initial density has unit trace. For one substance the
+%       moment is independent of concentration; mixtures use mole
+%       fractions and require nonzero total concentration.
 %
 % e.suturina@bath.ac.uk
 % ilya.kuprov@weizmann.ac.il
@@ -68,6 +73,9 @@ fields=linspace(parameters.fields(1),...
 
 % Coupling Hamiltonian
 [Hc,Qc]=hamiltonian(assume(spin_system,'labframe','couplings'));
+
+% A single molecule has a definite moment even at infinite dilution
+if spin_system.bas.nsubst==1, spin_system.chem.concs=1; end
 
 % Thermal equilibrium at the starting field
 rho=equilibrium(spin_system,parameters.fields(1)*Hz+Hc,...
@@ -119,6 +127,13 @@ end
 function grumble(spin_system,parameters)
 if ~strcmp(spin_system.bas.formalism,'zeeman-hilb')
     error('this function is only available in zeeman-hilb formalism.');
+end
+if (spin_system.bas.nsubst>1)&&(~any(spin_system.chem.concs))
+    error('Spinach:fieldscan_magn:emptyMixture',...
+          'a mixture requires a nonzero total concentration.');
+end
+if spin_system.inter.magnet~=1.0
+    error('sys.magnet must be set to exactly 1 Tesla for this function to work.');
 end
 if ~isfield(parameters,'fields')
     error('magnetic field ranges must be specified in parameters.fields variable.');

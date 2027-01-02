@@ -31,8 +31,8 @@ parameters.heavy_x=operator(spin_system,'Lx',1);
 parameters.proton_x=operator(spin_system,'Lx',2);
 carbon_plus=operator(spin_system,'Ly',1)+1i*operator(spin_system,'Lz',1);
 proton_plus=operator(spin_system,'Ly',2)+1i*operator(spin_system,'Lz',2);
-parameters.rho0=carbon_plus*proton_plus;
-parameters.coil=parameters.rho0;
+parameters.coil=carbon_plus*proton_plus;
+parameters.rho0=parameters.coil/size(carbon_plus,1);
 
 % One rotor harmonic on carbon, sampled at three equally spaced phases
 parameters.rate=1000;

@@ -224,9 +224,25 @@ else  % expm(A)*rho
 
     % Subdivide the time step
     if isnumeric(L)
+
+        % Scale the constant generator by the interval duration
         norm_mat=cheap_norm(L)*abs(time_step);
+
     else
-        norm_mat=max(cellfun(@cheap_norm,L))*abs(time_step);
+
+        % Bound the weighted average by the largest sample norm
+        norms=cellfun(@cheap_norm,L)*abs(time_step);
+        norm_mat=max(norms);
+
+        % Include the endpoint commutator without forming matrix products
+        if ~isequal(L{1},L{end})
+            if numel(L)==2
+                norm_mat=norm_mat+norms(1)*norms(end)/3;
+            else
+                norm_mat=norm_mat+norms(1)*norms(end)/6;
+            end
+        end
+
     end
     nsteps=ceil(norm_mat/2);
 
@@ -279,9 +295,6 @@ function rho=comm_series(spin_system,L,rho,time_step,nsteps)
 % Convergence tolerance
 tol=eps('double');
 
-% Clean up the density matrix
-rho=clean_up(spin_system,rho,tol);
-
 % Get the scaling factor
 scaling=cheap_norm(rho);
 
@@ -291,8 +304,8 @@ if scaling==0
     return;
 end
 
-% Scale density matrix
-rho=rho/scaling;
+% Scale before rounding so that weak states survive
+rho=clean_up(spin_system,rho/scaling,tol);
 
 % Loop over substeps
 for n=1:nsteps

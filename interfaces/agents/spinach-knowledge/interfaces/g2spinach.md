@@ -31,7 +31,7 @@ For scalar couplings, `k_couplings` takes precedence when present: the isotope-i
 
 ## EPR import
 
-The electron's `props.g_tensor.matrix` is the only nonzero Zeeman tensor. Nuclear Zeeman cells are empty; nuclear shifts and offsets are ignored. Each selected nucleus is coupled to the electron using its full hyperfine tensor for the isotope in the log. Half the tensor is converted from Gauss to Hz with `gauss2mhz` and stored in each direction. There is no isotope rescaling on import.
+The electron's `props.g_tensor.matrix` is the only nonzero Zeeman tensor. Nuclear Zeeman cells are empty; nuclear shifts and offsets are ignored. Each selected nucleus is coupled to the electron using its full hyperfine tensor for the isotope in the log. For the electron-first interaction `Sᵀ A I`, the nucleus–electron cell holds half the tensor converted from Gauss to Hz with `gauss2mhz`. The electron–nucleus cell holds its transpose because Hamiltonian assembly effectively transposes each ordered coupling tensor. There is no isotope rescaling on import.
 
 `options.min_hfc` clears each stored coupling whose Frobenius norm is below the threshold. For a full tensor `A` in Hz, retention requires `norm(A,'fro')/2>=options.min_hfc`. With `options.purge='on'`, nuclei with empty electron coupling cells (not numeric zero matrices) are removed from the isotope, Zeeman, coupling, and coordinate data. Without purge, these entries remain in the returned system.
 

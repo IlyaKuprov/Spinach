@@ -14,7 +14,7 @@ The function loads `anti_dfh_fluorine.mat`, `anti_dfh_proton_a.mat`, and `anti_d
 
 ## Parameterisation and objective
 
-The starting vector is `[-14.4404 2.1802 10.0564 14.0478 38.0147 27.7945 18.4317 1.2295 3.1159 -15.1172 11.2721 49.6307 18.9158 4.5308 7.5739]`. Twelve entries set selected scalar couplings and three scale the 19F and two 1H signals. The source uses `fminsearch` with `MaxIter=5000` and `MaxFunEvals=Inf`. Its objective is the squared 19F residual norm plus twice the squared residual norm for each 1H spectrum.
+The starting vector is `[-14.4404 2.1802 10.0564 14.0478 38.0147 27.7945 18.4317 1.2295 3.1907 -15.1172 11.5426 49.6307 19.3698 4.5308 7.5739]`. Twelve entries set selected scalar couplings and three scale the 19F and two 1H signals. The source uses `fminsearch` with `MaxIter=5000` and `MaxFunEvals=Inf`. Its objective is the squared 19F residual norm plus twice the squared residual norm for each 1H spectrum.
 
 ## Acquisition and display
 

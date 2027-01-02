@@ -73,7 +73,8 @@ time_axis=linspace(0,40e-6,250);
 det_pick=2*pi*[0 2e6 6e6];
 survival=zeros(numel(time_axis),numel(det_pick));
 rho_vec=state(spin_system,{'ZL2','BL1'},{1,2});
-spin_obs=rho_vec';
+rho_vec=rho_vec/chem_concs(spin_system,rho_vec);
+spin_obs=coil_state(spin_system,{'ZL2','BL1'},{1,2})';
 
 % Simulate spin excitation survival under cavity damping
 for n=1:numel(det_pick)

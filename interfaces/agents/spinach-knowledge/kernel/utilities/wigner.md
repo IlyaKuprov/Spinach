@@ -31,6 +31,18 @@ where the generic branch takes the `(2*l+1)`-dimensional angular-momentum genera
 
 - The output is intended to be used as `y = D*x`, where `x` is a column vector of irreducible spherical tensor coefficients listed vertically in the order `T(2,2), T(2,1), T(2,0), T(2,-1), T(2,-2)` (for `l = 2`).
 
+## Rotation conventions
+
+The matrix describes an active rotation. With `S=pauli(mult)`, `U=expm(-1i*S.z*alp)*expm(-1i*S.y*bet)*expm(-1i*S.z*gam)`, `T=irr_sph_ten(mult,k)`, and `D=wigner(k,alp,bet,gam)`, the irreducible spherical tensor operators transform as
+
+```
+U*T{m}*U' = D(1,m)*T{1} + D(2,m)*T{2} + ... + D(2*k+1,m)*T{2*k+1}
+```
+
+where both indices run in the descending-projection order shared by `wigner` and `irr_sph_ten`. This is why the expansion coefficients of an operator in that basis transform as `y = D*x`. The opposite similarity `U'*T{m}*U` is the inverse rotation and takes `D'` in place of `D`.
+
+Spherical components of a Cartesian vector transform with the complex conjugate matrix. For `v=[x;y;z]` with rank-1 components `t=[-(x+1i*y)/sqrt(2); z; (x-1i*y)/sqrt(2)]` and `D=wigner(1,alp,bet,gam)`, the components of the actively rotated vector `euler2dcm(alp,bet,gam)*v` are `conj(D)*t`, and those of `euler2dcm(alp,bet,gam)'*v` are `D.'*t`. `D*t` is the rule for expansion coefficients, not for spherical components.
+
 ## Inputs and outputs
 
 | Name | Type | Description |

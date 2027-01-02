@@ -12,7 +12,7 @@ For `sphten-liouv` state-vector columns, each substance unit coordinate is remov
 
 - `correlation_order` groups basis states by the number of spins carrying a nontrivial factor; `coherence_order` groups them by the sum of spherical-tensor projection quantum numbers. Each trace is the norm of the corresponding coefficient subspace.
 - `total_each_spin` includes every state involving that spin, including correlations with other spins. `local_each_spin` retains only states local to that spin. Because total-spin groups can overlap, their plotted norms should not be summed as disjoint populations.
-- `level_populations` transforms to the Zeeman representation, divides each substance block by its own Hilbert dimension and plots its real diagonal, concatenating levels in substance order; the unit-state contribution is retained.
+- `level_populations` transforms to the Zeeman representation and plots the real diagonal of each substance block, concatenating levels in substance order; the unit-state contribution is retained.
 
 Descriptor selections use local spin columns and the compiled offsets; spin-resolved plots retain global spin numbering.
 

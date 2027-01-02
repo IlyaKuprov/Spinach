@@ -8,7 +8,7 @@ This example computes a field-swept EPR spectrum of a copper porphyrin complex b
 
 The basis uses `zeeman-hilb` with no approximation. `S4` symmetry is assigned to spins `[1 2 3 4]`, the four nitrogens. The source sets the high-temperature initial state to `-state(spin_system,'Lz','E')` and calls `fieldsweep`, which returns a swept spectrum; this is not a pulse sequence.
 
-Scan inputs are `mw_freq=9.39e9` (unit not annotated in this source), `window=[0.27 0.35]`, and `npoints=512`. The plotted magnetic-field axis is labelled tesla. The code also sets `fwhm=5e-4` (unit not stated), `int_tol=1e3`, `tm_tol=0.1`, `rspt_order=Inf`, and the powder orientation grid `rep_2ang_100pts_sph`. `sys.magnet=1` is set without an additional comment here.
+Scan inputs are `mw_freq=9.39e9` (unit not annotated in this source), `window=[0.27 0.35]`, and `npoints=512`. The plotted magnetic-field axis is labelled tesla. The code also sets `fwhm=5e-4` (unit not stated), `int_tol=1e2`, `tm_tol=0.1`, `rspt_order=Inf`, and the powder orientation grid `rep_2ang_100pts_sph`. `sys.magnet=1` is set without an additional comment here.
 
 ## Output and scope
 

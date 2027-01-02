@@ -17,7 +17,9 @@
 %                        is applied once to transition intensities
 %   rspt_order         - 1, 2, 3, 4, or Inf (default: exact diagonalisation)
 %   intensity_cutoff   - discard intensities at or below this value
-%                        (default: zero)
+%                        (default: zero); when rho0 is used, its
+%                        reciprocal Hilbert space dimension is
+%                        accounted for internally
 %
 % Optional parameters.rho0 follows rspt_eig: a density matrix in the
 % retained Hilbert basis, or a function rho0(B,alpha,beta,gamma).
@@ -99,6 +101,10 @@ h_mw=(operator(loc_spin,'L+',selection_idx)+...
       operator(loc_spin,'L-',selection_idx))/2;
 n_rows=loc_spin.comp.mults(selection_idx)-1;
 
+% Match the intensity cutoff to the scale of the user density
+cutoff=parameters.intensity_cutoff;
+if isfield(parameters,'rho0'), cutoff=cutoff/max(loc_spin.bas.nstates); end
+
 % Load the original quadrature grid
 sph_grid=load(fullfile(spin_system.sys.root_dir,'kernel','grids',parameters.grid),...
               'alphas','betas','gammas','weights');
@@ -133,7 +139,7 @@ parfor(n=1:n_orients,nworkers)
 
             % Test the population-weighted transition intensity
             iij=t(k,m)*(lp(k)-lp(m));
-            if iij>parameters.intensity_cutoff
+            if iij>cutoff
 
                 % Assign the transition to an electron spin projection
                 idx=round(min(sz_diag([k m]))+n_rows/2+1);

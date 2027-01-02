@@ -31,15 +31,15 @@ bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 
 % Check the Hilbert-space thermodynamic unit state
-result=test_close(result,'unit_state zeeman-hilb',unit_state(spin_system),speye(2),1e-15,1e-15,...
-                  'the Hilbert-space unit state is the identity density matrix');
+result=test_close(result,'unit_state zeeman-hilb',unit_state(spin_system),speye(2)/2,1e-15,1e-15,...
+                  'the Hilbert-space unit state is the trace-one identity');
 
-% Check the Zeeman-Liouville unit vector normalisation
+% Check the vectorised maximally mixed state
 bas.formalism='zeeman-liouv';
 spin_system=test_spin_system(sys,inter,bas);
-unit=speye(2); unit=unit(:); unit=unit/norm(unit,2);
+unit=[1;0;0;1]/2;
 result=test_close(result,'unit_state zeeman-liouv',unit_state(spin_system),unit,1e-15,1e-15,...
-                  'the Zeeman-Liouville unit state is the normalised vectorised identity');
+                  'the Zeeman-Liouville unit state is the vectorised trace-one identity');
 
 % Build a two-proton Hilbert-space spin system
 clear sys inter bas

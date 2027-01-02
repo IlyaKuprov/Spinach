@@ -14,7 +14,7 @@ The function loads `difluoropropane_fluorine.mat`, `difluoropropane_proton_a.mat
 
 ## Fit parameterisation
 
-The initial vector is `[0.3023 1.1605 0.7390 47.0061 5.7870 25.7705]`. Parameters 1–3 scale the 19F, first 1H, and second 1H FIDs; parameters 4–6 set three symmetry-shared groups of scalar couplings. The source uses `fminunc` (unlike the related butane, heptane, and pentane examples, which use `fminsearch`) with `MaxIter=5000` and `MaxFunEvals=Inf`. The objective is the unweighted sum of squared residual norms across the three spectra.
+The initial vector is `[0.7739 2.9709 1.8918 47.0061 5.7870 25.7705]`. Parameters 1–3 scale the 19F, first 1H, and second 1H FIDs; parameters 4–6 set three symmetry-shared groups of scalar couplings. The source uses `fminunc` (unlike the related butane, heptane, and pentane examples, which use `fminsearch`) with `MaxIter=5000` and `MaxFunEvals=Inf`. The objective is the unweighted sum of squared residual norms across the three spectra.
 
 ## Acquisition and output
 

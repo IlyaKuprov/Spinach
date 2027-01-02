@@ -273,7 +273,7 @@ switch property
         % Extract the populations
         for s=1:spin_system.bas.nsubst
             rows=liouv_offsets(s)+(1:nlevels(s)+1:nlevels(s)^2);
-            result(hilb_offsets(s)+(1:nlevels(s)),:)=real(traj(rows,:))/nlevels(s);
+            result(hilb_offsets(s)+(1:nlevels(s)),:)=real(traj(rows,:));
         end
         
         % Create labels

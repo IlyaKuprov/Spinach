@@ -19,7 +19,7 @@ spec_expt_c=spec_expt_c/max(spec_expt_c);
 
 % Set the guess
 guess=[ -0.0325    0.0300    0.0040   -0.0030   70.9989   -2.7853 ...
-       166.6826   15.6814    0.0366    0.0242   10.4768    5.4905];
+       166.6826   15.6814    0.5856    0.3872   10.4768    5.4905];
 
 % Set optimiser options
 options=optimset('Display','iter','MaxIter',5000,'MaxFunEvals',Inf);

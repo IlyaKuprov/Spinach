@@ -187,6 +187,18 @@ result=test_true(result,'independent weak trajectory',...
                  isequal(find(any(one,2)),[2;3]),...
                  'the stack retains the same weak trajectory as independent screening');
 
+% Screen a sparse detection vector and a mixed-scale stack on the GPU
+if canUseGPU()
+
+    % Compare the actual retained coordinates with the CPU projectors
+    control.sys.enable={'zte','gpu'};
+    gpu_one=zte(control,H,inputs(:,2));
+    gpu_stack=zte(control,H,inputs);
+    result=test_true(result,'GPU screening',isequal(gpu_one,one)&&isequal(gpu_stack,P),...
+                     'GPU screening must preserve the CPU support for a vector and a stack');
+
+end
+
 % Retain nonzero columns that grow across the tolerance during propagation
 H=sparse(2,2,1i,300,300);
 inputs=sparse([1 2],[1 2],[1 spin_system.tols.zte_tol/2],300,40);

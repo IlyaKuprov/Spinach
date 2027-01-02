@@ -66,7 +66,7 @@ xlim tight; kgrid; kxlabel('time, seconds'); drawnow();
 % Drift Hamiltonians for every system in the powder
 control.isotopes={'1H','15N'};
 control.channels=[1;2];
-control.drifts=drifts(spin_system,@powder,parameters,'qnmr');
+control.drifts=drifts(spin_system,@powder,parameters,'nmr');
 
 % Initial state: Ly on 1H
 rho_init=state(spin_system,'Ly','1H');

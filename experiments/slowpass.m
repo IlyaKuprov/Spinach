@@ -157,8 +157,12 @@ if strcmp(parameters.mode,'saturated')
 
 end
 
-% Compute subspace projectors
-projectors=reduce(spin_system,L,parameters.coil);
+% Track the linear detector with the adjoint propagator during zero track elimination
+if strcmp(parameters.mode,'linear')&&ismember('zte',spin_system.sys.enable)
+    projectors=reduce(spin_system,-L',parameters.coil);
+else
+    projectors=reduce(spin_system,L,parameters.coil);
+end
 
 % Loop over subspaces
 for k=1:numel(projectors)

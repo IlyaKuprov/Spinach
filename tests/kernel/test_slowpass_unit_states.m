@@ -4,7 +4,8 @@
 % exact zero frequency where the unit states used to make the linear
 % solve singular. The slowpass spectrum must be finite on the whole
 % grid and must agree with the FFT of the acquired FID at the peaks.
-% Also checks spatial embedding, selective reaction coupling, and the
+% Also checks spatial embedding, selective reaction coupling,
+% one-way transfer with and without zero track elimination, and the
 % unchanged wavefunction resolvent. An isolated spin identity on the
 % second spatial coordinate must give zero signal to within 1e-12. Syntax:
 %
@@ -64,6 +65,44 @@ result=test_close(result,'slowpass FFT amplitude at zero frequency',...
 result=test_close(result,'slowpass FFT amplitude at the second resonance',...
                   spectrum_slow(second_idx),spectrum_fft(second_idx),2*baseline,2e-3,...
                   'the second substance resonance must match the FFT of the same damped FID');
+
+% Add irreversible spin transfer with unit damping and conversion rates
+sys.disable={'symmetry'};
+inter.chem.reactions={struct('reactants',1,'products',2,'matching',[1 2],'rate',1)};
+inter.damp_rate=1;
+
+% Construct the reaction and relaxation generators
+spin_system=test_spin_system(sys,inter,bas);
+K=kinetics(spin_system);
+R=relaxation(spin_system);
+H=sparse(size(K,1),size(K,2));
+
+% Prepare the reactant and detect the product
+parameters.sweep=[-1 1];
+parameters.npoints=3;
+parameters.rho0=state(spin_system,'Lz',1);
+parameters.coil=state(spin_system,'Lz',2);
+parameters.rho0=parameters.rho0/norm(parameters.rho0);
+parameters.coil=parameters.coil/norm(parameters.coil);
+
+% Compare the two successive decay poles with and without zero track elimination
+shift=2*pi*1i*(-1:1)';
+reference=3./((2+shift).*(1+shift));
+for k=1:2
+
+    % Enable zero track elimination on the second pass
+    if k==2, spin_system.sys.enable={'zte'}; end
+
+    % Only the reactant can feed the product, not vice versa
+    forward=slowpass(spin_system,parameters,H,R,K);
+    reverse=parameters;
+    reverse.rho0=parameters.coil;
+    reverse.coil=parameters.rho0;
+    backward=slowpass(spin_system,reverse,H,R,K);
+    result=test_close(result,'one-way transfer',[forward backward],[reference zeros(3,1)],...
+                      1e-12,1e-12,'detector reduction must preserve the direction of transfer');
+
+end
 
 % Check a damped anisotropic spin in the gridfree spatial basis
 clear sys inter bas parameters;

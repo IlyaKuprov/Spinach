@@ -9,6 +9,8 @@
 
 The routine moves the inputs to the adjoint representation when needed, forms `L=H+1i*R+1i*K`, and obtains subspaces selected for the coil. In each subspace it projects the source, coil, and Liouvillian, then evaluates and sums the coil response at each frequency `omega` by solving the shifted Liouvillian system with right-hand side `rho0_subs` and pairing the result with `coil_subs`.
 
+In linear mode, zero track elimination follows the detector under the adjoint propagator: `exp(-1i*L*t)'=exp(1i*L'*t)`. Passing `-L'` to `reduce` screens for states that can feed the coil, including the reactant when detecting the product of an irreversible reaction. The projected frequency-domain solve still uses `L`.
+
 ## Identity directions and reaction coupling in linear mode
 
 In Liouville space, concentration-independent unit vectors identify each substance's identity sector. Spatial contexts supply `parameters.spc_dim`; identities are then embedded in every coordinate of the space-times-spin basis. After subspace projection and normalisation, both directions of coupling between identity and spin order are checked against `spin_system.tols.liouv_zero`.

@@ -372,6 +372,9 @@ different Hilbert dimensions when comparing recovered intensities.
 
 `slowpass` takes a two-element `sweep` interval in Hz, `npoints>=2`,
 `rho0`, and `coil`, and returns the FFT-normalised frequency-domain response.
+With `'zte'` enabled, linear `slowpass` tracks the coil under the adjoint
+propagator. For one-way transfer, put the reactant in `rho0` and the product
+in `coil`; exchanging them probes the reverse process.
 Relaxation is required and must not be thermalised. Liouville identity
 components are excluded only when their sector is decoupled from spin order
 in both directions within `tols.liouv_zero`; that sector is shifted to lift

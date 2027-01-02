@@ -10,7 +10,7 @@ Source: <https://github.com/IlyaKuprov/Spinach/blob/main/kernel/utilities/get_co
 
 - Syntax: `A=get_coupling(spin_system,n,k)`.
 - Runs a consistency check (`grumble`) that errors if `spin_system` lacks the `inter` or `inter.coupling` fields, or if `n` or `k` is not a positive real integer.
-- For distinct spins the result is `A(n,k) + transpose(A(k,n))`, with missing records contributing zero. The row index belongs to spin `n` and the column index to spin `k`, so exchanging the spins reverses the antisymmetric part.
+- Rows of `A` belong to spin `k` and columns to spin `n`, so the interaction is `S_nᵀ Aᵀ S_k`. A reverse record contributes its transpose, a missing record contributes zero, and a self-coupling is counted once.
 
 ## Inputs and outputs
 

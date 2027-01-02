@@ -173,7 +173,10 @@ inter.coupling.matrix{1,2}=A;
 
 All three are `nspins x nspins` cell arrays. `eigs` and `euler` must have the
 same dimensions and identical non-empty patterns. Only one triangle needs
-filling for a given pair; the kernel handles the rest. The assembled tensor must have
+filling for a given pair; the kernel handles the rest. In the tensor `A`
+returned by `get_coupling(spin_system,n,k)` (rad/s), rows belong to spin `k`
+and columns to spin `n`: `H = S_nᵀ Aᵀ S_k`. The reverse entry is transposed
+before addition; a self-coupling is counted once. The assembled tensor must have
 2-norm at least `2*pi*sys.tols.inter_cutoff` in rad/s (equality passes). Exactly zero assembled tensors are
 absent even at zero cutoff, as are all couplings involving ghost
 spins. Couplings between spins that belong to different chemical subsystems are

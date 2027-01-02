@@ -10,7 +10,7 @@
 %
 % Outputs:
 %
-%     A  - 3x3 coupling tensor in rad/s
+%     A  - 3x3 coupling tensor in rad/s, rows for k and columns for n
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -21,14 +21,15 @@ function A=get_coupling(spin_system,n,k)
 % Check consistency
 grumble(spin_system,n,k);
 
-% Add the forward and backward entries independently
+% Locate both ordered spin pairs
 pairs=spin_system.inter.coupling.matrix;
 keys=reshape(cell2mat(pairs(:,1:2)),[],2);
 [found,index]=ismember([n k;k n],keys,'rows');
+
+% Transpose the reverse contribution and count self-couplings once
 A=zeros(3);
-for q=index(found)'
-    A=A+pairs{q,3};
-end
+if found(1), A=pairs{index(1),3}; end
+if (n~=k)&&found(2), A=A+pairs{index(2),3}.'; end
 
 end
 

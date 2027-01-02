@@ -64,6 +64,16 @@ coupling=get_coupling(spin_system,1,2);
 result=test_close(result,'get_coupling sum',coupling,diag([5 7 9]),1e-15,1e-15,...
                   'get_coupling must add the forward and backward coupling tensor cells');
 
+% Distinguish antisymmetric exchange from a single quadratic interaction
+A=[0 1 0;-1 0 0;0 0 0];
+Q=diag([-1 -1 2]);
+pair.inter.coupling.matrix={1,2,A;1,1,Q};
+result=test_true(result,'ordered coupling tensors',...
+                 isequal(get_coupling(pair,1,2),A)&&isequal(get_coupling(pair,2,1),-A),...
+                 'reversing the spin order must transpose the coupling tensor');
+result=test_true(result,'self coupling',isequal(get_coupling(pair,1,1),Q),...
+                 'a quadrupolar tensor must contribute only once');
+
 % Check chemical shifts and Zeeman offsets from isotropic tensor parts
 [cs_ppm,cs_hz]=chemshifts(spin_system);
 result=test_close(result,'chemshifts ppm',[cs_ppm(1) cs_ppm(2) cs_ppm(3)],[1 2 0],1e-9,1e-12,...

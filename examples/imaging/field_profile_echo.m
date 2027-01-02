@@ -63,7 +63,7 @@ duration=parameters.g_n_steps*parameters.g_step_dur;
 times=(-parameters.g_n_steps:parameters.g_n_steps).'*parameters.g_step_dur;
 
 % Calculate the discrete analytic echo using the actual voxel centres
-positions=linspace(-parameters.dims/2,parameters.dims/2,parameters.npts);
+positions=((1:parameters.npts)-(parameters.npts+1)/2)*(parameters.dims/parameters.npts);
 gamma=spin_system.inter.gammas(1);
 profile=mean(exp(1i*gamma*parameters.g_amp*times*positions),2);
 

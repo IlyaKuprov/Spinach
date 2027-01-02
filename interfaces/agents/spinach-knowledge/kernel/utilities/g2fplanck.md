@@ -9,7 +9,7 @@ Returns gradient operators within the Fokker-Planck formalism used in the imagin
 ## Behaviour
 
 - Syntax: `G=g2fplanck(spin_system,parameters)`.
-- Consistency is enforced by an internal `grumble` subfunction, which errors when: the primary magnet field is zero; `parameters.dims` is missing, non-numeric, non-real, non-positive, or has fewer than one or more than three elements; `parameters.npts` is missing, non-numeric, non-real, less than one, non-integer, or has fewer than one or more than three elements; or `parameters.dims` and `parameters.npts` differ in length.
+- Consistency is enforced by an internal `grumble` subfunction, which errors when: the primary magnet field is zero; `parameters.dims` is missing, non-numeric, non-real, negative, zero on a non-singleton axis, or has fewer than one or more than three elements; `parameters.npts` is missing, non-numeric, non-real, less than one, non-integer, or has fewer than one or more than three elements; or `parameters.dims` and `parameters.npts` differ in length.
 - The magnet Zeeman Hamiltonian is built via `hamiltonian(assume(spin_system,'labframe','zeeman'))` and divided by `spin_system.inter.magnet`, giving a per-tesla Hamiltonian `H`.
 - Gradients are assumed linear and centred on the middle of the sample; each spatial axis uses `linspace(-0.5,0.5,npts)` scaled by the corresponding box dimension, placed on the diagonal with `spdiags`.
 - One dimension: `Gx` is the scaled diagonal operator combined with `H` via `polyadic({{Gx,H}})`.
@@ -24,7 +24,7 @@ Returns gradient operators within the Fokker-Planck formalism used in the imagin
 **Inputs**
 
 - `spin_system` — Spinach spin system object; its `inter.magnet` field must be non-zero.
-- `parameters.dims` — vector with one, two, or three elements giving the dimensions of the box, in metres.
+- `parameters.dims` — span in metres from first to last point on each axis. For a single point use zero to put it at the origin.
 - `parameters.npts` — vector with one, two, or three elements giving the number of points in each dimension of the box; must match the length of `parameters.dims`.
 - `parameters.grad_angles` — optional; when present, gradient operators are rotated by the supplied angles (2D rotation matrix in the two-dimensional case, `euler2dcm` direction cosine matrix in the three-dimensional case).
 

@@ -8,7 +8,7 @@ Simulates the BEAM dynamic nuclear polarisation (DNP) pulse-block experiment des
 
 ## Inputs and parameters
 
-H, R and K are context-supplied Hamiltonian, relaxation, and kinetics matrices. The routine constructs their combined generator as H+1i*R+1i*K and explicitly constructs electron control operators for spin E.
+H, R and K are context-supplied Hamiltonian, relaxation, and kinetics matrices. The routine constructs their combined generator as H+1i*R+1i*K and drives electrons of all multiplicities.
 
 - parameters.irr_powers: microwave amplitude, interpreted as the electron nutation frequency in Hz.
 - parameters.rho0: initial state.

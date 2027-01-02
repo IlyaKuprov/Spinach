@@ -43,7 +43,7 @@ function contact_curve=topdnp(spin_system,parameters,H,R,K)
 grumble(parameters,H,R,K);
 
 % Build electron control operators
-Ep=operator(spin_system,'L+','E'); Ex=(Ep+Ep')/2; 
+Ep=operator(spin_system,'L+','electrons'); Ex=(Ep+Ep')/2;
 
 % Compose the Liouvillian
 L=H+1i*R+1i*K;

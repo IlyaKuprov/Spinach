@@ -458,6 +458,8 @@ In `endor_mims_ideal`, the spectrum has the same shape as the RF offset grid
 **Hyperpolarisation** (`experiments/hyperpol/`) - `dnp_field_scan`,
 `dnp_freq_scan`, `dnp_time_dep`, `beamdnp`, and the pairs `noveldnp`,
 `topdnp`, `xixdnp` with their `_steady` steady-state versions.
+BEAM, NOVEL, TOP, and XiX drive all electron multiplicities, including
+triplets (`E3`). The `_steady` electron offsets act on the same spins.
 In XiX distance ensembles that scan T1e, use the same T1e for the electron
 rate `1/T1e` and the fourth argument of `r1n_dnp`; the fifth argument is
 the independent bulk proton lifetime. When comparing a rerun of

@@ -18,9 +18,9 @@ The X/Y/Z labels follow the organic triplet convention `|Dzz|>|Dxx|>|Dyy|`, with
 
 ## Construction and output
 
-The function forms the spin-1 ZFS Hamiltonian, orders its eigenvectors by increasing absolute eigenvalue to assign the organic X/Y/Z labels, and forms the zero-field density matrix from `pops`. It constructs the Zeeman Hamiltonian using `Z` and `B`, diagonalises the combined Hamiltonian, and removes coherences in that high-field eigenbasis. It then expands the projected operator over nine spherical-tensor labels using `state` calls on particle `idx`, in the order `T0,0`, `T1,+1`, `T1,0`, `T1,-1`, `T2,+2`, `T2,+1`, `T2,0`, `T2,-1`, `T2,-2`. The tensors are scaled by their squared Frobenius norms. No further normalisation of the returned expansion is performed.
+The function forms the spin-1 ZFS Hamiltonian, orders its eigenvectors by increasing absolute eigenvalue to assign the organic X/Y/Z labels, and forms the zero-field density matrix from `pops`. It constructs the Zeeman Hamiltonian using `Z` and `B`, diagonalises the combined Hamiltonian, and removes coherences in that high-field eigenbasis. It then expands the projected operator over nine spherical-tensor labels using `state` calls on particle `idx`, in the order `T0,0`, `T1,+1`, `T1,0`, `T1,-1`, `T2,+2`, `T2,+1`, `T2,0`, `T2,-1`, `T2,-2`. The tensors are scaled by their squared Frobenius norms. A factor of three cancels the active spin dimension in the state expansion. The physical trace is the host concentration, with spectators maximally mixed.
 
-The source documents `rho` as a vector in Liouville space. It is assembled in the basis/formalism handled by those `state` calls; this function's own argument checker does not impose a specific `spin_system.bas.formalism`; the called `state` routines handle their own basis checks.
+The `state` calls supply a Hilbert-space density matrix or a Liouville-space vector in the selected basis and perform the basis checks.
 
 ## Links
 

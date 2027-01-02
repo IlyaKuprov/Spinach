@@ -24,22 +24,22 @@ result=new_test_result('kernel/state_constructor_suite',...
                        'State-constructor functions',...
                        'Check unit states, product operators, projectors and density matrices.');
 
-% Distinguish the Hilbert identity operator from the thermal density matrix
+% Compare the unit state with the maximally mixed thermal density matrix
 sys.magnet=0;
 sys.isotopes={'1H'};
 inter.zeeman.scalar={0};
 inter.temperature=300;
 bas.formalism='zeeman-hilb'; bas.approximation={'none'};
 spin_h=test_spin_system(sys,inter,bas);
-result=test_close(result,'unit_state zeeman-hilb',unit_state(spin_h),speye(2),1e-15,1e-15,...
-                  'Hilbert-space unit state is the sparse identity operator');
+result=test_close(result,'unit_state zeeman-hilb',unit_state(spin_h),speye(2)/2,1e-15,1e-15,...
+                  'the unit state gives each Zeeman level half the population');
 result=test_close(result,'equilibrium zero Hamiltonian',equilibrium(spin_h,zeros(2)),speye(2)/2,1e-14,1e-14,...
                   'a zero Hamiltonian has the maximally mixed thermal state at finite temperature');
 bas.formalism='zeeman-liouv';
 spin_l=test_spin_system(sys,inter,bas);
-unit_zeeman=speye(2); unit_zeeman=unit_zeeman(:)/sqrt(2);
+unit_zeeman=[1;0;0;1]/2;
 result=test_close(result,'unit_state zeeman-liouv',unit_state(spin_l),unit_zeeman,1e-15,1e-15,...
-                  'Zeeman Liouville unit state is the Frobenius-normalised stretched unit matrix');
+                  'the vectorised density matrix has unit trace');
 bas.formalism='sphten-liouv';
 spin_s=test_spin_system(sys,inter,bas);
 unit_s=unit_state(spin_s);

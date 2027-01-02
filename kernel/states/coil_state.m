@@ -1,5 +1,5 @@
-% Generates Hilbert space density matrices and Liouville space state 
-% vectors from their human-readable descriptions. Syntax:
+% Generates unweighted observables in Hilbert or Liouville space
+% from their human-readable descriptions. Syntax:
 %
 %              rho=coil_state(spin_system,states,spins)
 %
@@ -9,8 +9,7 @@
 %
 %                      states='Lz'; spins='13C';
 %
-% the function returns the sum of the corresponding single-spin densi-
-% ty matrices (Hilbert space) or state vectors (Liouville space) on 
+% the function returns the sum of the single-spin observables on
 % all spins of that type. Valid labels for states in this type of call
 % are 'E' (identity), 'Lz', 'Lx', 'Ly', 'L+', 'L-', 'Tl,m' (irreduci-
 % ble spherical tensor, l and m are integers), 'CTx', 'CTy', 'CTz',
@@ -22,9 +21,8 @@
 %
 %                      states='Lz'; spins=[1 2 4];
 %
-% the function returns the sum of all single-spin density matrices
-% (Hilbert space) or state vectors (Liouville space) for all spins
-% with the specified numbers. Valid labels for states are the same as
+% the function returns the sum of the single-spin observables on
+% the specified spins. Valid labels for states are the same as
 % in Item 1 above.
 %
 % 3. If states is a cell array of strings and spins is a cell array
@@ -32,11 +30,8 @@
 %
 %                    states={'Lz','L+'}; spins={1,2};
 %
-% then a product state density matrix (Hilbert space) or state vector
-% (Liouville space) is produced. In the case above, Spinach will gene-
-% rate LzS+ density matrix in Hilbert space or its state vector in Li-
-% ouville space. Valid labels for operators are the same as in Item 1
-% above.
+% the result is a product observable, here LzS+. Valid labels for
+% operators are the same as in Item 1 above.
 %
 % 4. For wavefunction formalism, states must be specified as an array
 %    of projection quantum numbers on all spins; pass an empty spin list,
@@ -44,18 +39,19 @@
 %
 %                   psi=coil_state(spin_system,[-1/2 1/2 0],[])
 %
-% All three arguments are required. State vectors have correct
-% normalisation in every Liouville-space formalism.
-%
-% The result is unweighted in every formalism. Use state for initial
-% populations weighted by substance concentrations. Wavefunction output is
-% a direct sum of unweighted product kets, one per substance; this storage
-% representation does not support concentration weighting or chemistry.
+% All three arguments are required.
 %
 % Outputs:
 %
-%     rho     - a Hilbert space density matrix or a Liouville
-%               space state vector
+%     rho     - observable O in Hilbert space or its Liouville
+%               coordinates, with no concentration or dimension
+%               factor; in wavefunction space, one unweighted
+%               product ket per substance in a direct sum
+%
+% Note: detect a density D with trace(O'*D) in Hilbert space or
+%       the corresponding inner product in Liouville space. Use
+%       state for c*X/d preparations. Wavefunction storage supports
+%       neither concentration weighting nor chemistry.
 %
 % d.savostyanov@soton.ac.uk
 % luke.edwards@ucl.ac.uk

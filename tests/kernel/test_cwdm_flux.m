@@ -168,7 +168,37 @@ for n=1:numel(invalid)
 
 end
 
+% Transfer every tensor label across a spectator in the full basis
+inter.flux_type='intramolecular'; inter.flux_rate=zeros(3);
+inter.flux_rate(1,3)=7;
+s=test_spin_system(sys,inter,bas);
+b=s.bas.basis{1}; expected=zeros(size(b,1));
+for n=find((b(:,1)~=0)&(b(:,3)==0)).'
+
+    % Only the moving tensor changes site
+    target=all(b==[0 b(n,2) b(n,1)],2);
+    expected(n,n)=-7; expected(target,n)=7;
+
+end
+result=test_close(result,'intramolecular spectator labels',relaxation(s),expected,0,0,...
+                  'transfer preserves the spectator and leaves joint endpoint orders stationary');
+
+% Equal numbers of correlations on unrelated spectators are incompatible
+sys.isotopes={'1H','1H','1H','1H'}; inter.zeeman.scalar={0,3,5,7};
+inter.flux_rate=zeros(4); inter.flux_rate(1,2)=7;
+local=bas; local.approximation={'IK-0'}; local.inter_level={1};
+local.manual={logical([1 0 1 0;0 1 0 1])};
+s=test_spin_system(sys,inter,local); rejected=false;
+try
+    relaxation(s);
+catch err
+    rejected=contains(err.message,'different topology or basis sets');
+end
+result=test_true(result,'incompatible spectators',rejected,...
+                 'spin three cannot become spin four when spin one transfers to spin two');
+
 % Unlike tensor ranks cannot be transferred by the original basis matching
+inter.flux_type='intermolecular';
 sys.isotopes={'1H','2H'}; inter.zeeman.scalar={0,3};
 inter.flux_rate=[0 3;0 0];
 s=test_spin_system(sys,inter,bas); rejected=false;

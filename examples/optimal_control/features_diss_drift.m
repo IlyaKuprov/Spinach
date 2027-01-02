@@ -1,11 +1,13 @@
-% Optimal control optimisation of a pulse performing magnetisa-
-% tion transfer from H(N) to C(O) in a typical protein backbone
-% spin system (literature data for shifts and couplings) with a 
-% range of pulse powers emulating B1 inhomogeneity and a range
-% of offsets to account for imperfect transmitter placement.
+% Optimal control of H-alpha to carbonyl magnetisation transfer
+% in a six-spin peptide fragment. The optimisation covers a range
+% of RF powers and transmitter offsets.
+%
+% H-alpha shift: BMRB filtered glutamine mean, rounded to 4.26 ppm.
+% Two-bond couplings: representative signed medians from BMRB
+% entries 16581-16584 (https://doi.org/10.1002/prot.22672).
 %
 % The dynamics includes dissipative terms in the drift generator:
-% C(O) and N(H) are set to have rapid transverse relaxation. Four-
+% C(O) and both nitrogens have rapid transverse relaxation. Four-
 % spin correlation approximation is used, wherein five-spin and 
 % higher correlations are dropped from the basis set.
 %
@@ -26,18 +28,20 @@ sys.magnet=9.4;
 
 % Spin system
 sys.isotopes={'15N','1H','13C','13C','13C','15N'};
-sys.labels={'N$_{(n)}$','H','CA','CB','C','N$_{(n+1)}$'};
+sys.labels={'N$_{(n)}$','HA','CA','CB','C','N$_{(n+1)}$'};
 
 % Textbook chemical shifts, ppm
-inter.zeeman.scalar={119.79, 8.03, 57.32, 27.71, 177.25, 115.55};
+inter.zeeman.scalar={119.79, 4.26, 57.32, 27.71, 177.25, 115.55};
 
-% Scalar couplings, Hz (literature values)
+% One- and two-bond scalar couplings, Hz
 inter.coupling.scalar=cell(6);
-inter.coupling.scalar{1,3}=-11; 
+inter.coupling.scalar{1,3}=-11;
 inter.coupling.scalar{2,3}=140;
+inter.coupling.scalar{2,4}=-4.6;
+inter.coupling.scalar{2,5}=-4.5;
 inter.coupling.scalar{3,4}=35;
 inter.coupling.scalar{3,5}=55;
-inter.coupling.scalar{3,6}=7;
+inter.coupling.scalar{3,6}=-8.2;
 inter.coupling.scalar{5,6}=-15;
 
 % Relaxation theory
@@ -81,9 +85,9 @@ LzN=operator(spin_system,'Lz','15N');
 spin_system=assume(spin_system,'nmr');
 L=hamiltonian(spin_system)+1i*relaxation(spin_system);
 
-% Put transmitters in the right place
+% Centre the proton transmitter on HA and set the other carriers in Hz
 parameters.spins={'1H','13C','15N'};
-parameters.offset=[3214 10000 -4800];
+parameters.offset=[ppm2hz(inter.zeeman.scalar{2},sys.magnet,'1H') 10000 -4800];
 L=frqoffset(spin_system,L,parameters);
 
 % Define control parameters
@@ -111,7 +115,7 @@ control.plotting={'correlation_order','local_each_spin',...
 % Spinach housekeeping
 spin_system=optimcon(spin_system,control);
 
-% Start with pi/2 on 1H; end with pi/2 on 13C
+% Seed the proton and carbon y controls at opposite ends of the pulse
 guess=randn(6,500)/10; 
 guess(2,1:20)=0.25;
 guess(4,(end-20):end)=0.25;

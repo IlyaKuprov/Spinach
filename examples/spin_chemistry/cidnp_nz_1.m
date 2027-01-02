@@ -69,8 +69,8 @@ inter.coupling.euler{2,3}=[0 0 0];
 % Haberkorn recombination, singlet channel only
 inter.chem.parts={1:3};
 inter.chem.reactions={struct('reactants',1,'products',[],...
-                            'matching',zeros(0,2),'rate',k_rec,...
-                            'selector',{{'singlet',[1 2]}})};
+                             'matching',zeros(0,2),'rate',k_rec,...
+                             'selector',{{'singlet',[1 2]}})};
 
 % Relaxation theory settings
 inter.relaxation={theory};

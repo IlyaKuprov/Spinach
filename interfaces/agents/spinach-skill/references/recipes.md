@@ -1073,6 +1073,9 @@ with `parameters.orientation` set to `'111'`, `'110'`, or `'100'`. Set
 `parameters.centre` to `'np8'` for one 31P nucleus or `'np9'` for two
 inequivalent 31P nuclei, ordered by decreasing hyperfine strength.
 
+Under `cavity`, spin pairs with different signed base frequencies retain
+only `Lz*Sz`, even if only one spin couples to the mode.
+
 `quantum_tech/jaynes_cummings_a.m` couples a spin to a cavity mode with a
 finite photon-number ladder. A full product of level projectors describes a
 pure state, but `state` gives it only the weight of that level in the uniform

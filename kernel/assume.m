@@ -639,7 +639,7 @@ switch assumptions
         report(spin_system,'  rotating frame approximation for all spins,');
         report(spin_system,'  secular terms for all Zeeman interactions,');
         report(spin_system,'  secular terms for giant spin model interactions,');
-        report(spin_system,'  secular terms for all spin-spin couplings,');
+        report(spin_system,'  secular spin couplings, zz between different base frequencies,');
         report(spin_system,'  mode energies to be built as carrier detunings,');
         report(spin_system,'  exchange terms keep flip-flop components only,');
         report(spin_system,'  anharmonicity, Kerr, and dispersive terms retained in full.');
@@ -660,8 +660,14 @@ switch assumptions
 
         end
 
-        % All spin-spin couplings should be secular
+        % Spin flip-flops survive only at equal base frequencies
         spin_system.inter.coupling.strength(:,3)={'secular'};
+        for q=1:size(spin_system.inter.coupling.strength,1)
+            [n,k,~]=spin_system.inter.coupling.strength{q,:};
+            if spin_system.inter.basefrqs(n)~=spin_system.inter.basefrqs(k)
+                spin_system.inter.coupling.strength{q,3}='zz';
+            end
+        end
 
         % Process bosonic mode terms
         if isfield(spin_system.inter,'modes')

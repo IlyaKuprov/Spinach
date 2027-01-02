@@ -598,15 +598,6 @@ mask_b=(sum(abs(D2.irr_comp),2) <spin_system.tols.liouv_zero);
 mask_c=(sum(abs(D2.ist_coeff),2)<spin_system.tols.liouv_zero);
 D2(mask_a&(mask_b|mask_c),:)=[];
 
-% Retained cavity flip-flops must be stationary in the rotating frame
-if strcmp(spin_system.inter.assumptions,'cavity')
-    exchange=strcmp(D2.opL,'L+')&strcmp(D2.opS,'L-');
-    if any(abs(spin_system.inter.basefrqs(D2.nL(exchange))-...
-               spin_system.inter.basefrqs(D2.nS(exchange)))>spin_system.tols.liouv_zero)
-        error('coupled spins in the cavity frame require matching signed carriers.');
-    end
-end
-
 % Merge descriptors 
 descr=[D1; D2]; nterms=size(descr,1);
 report(spin_system,[num2str(nterms) ' unique operators in the Hamiltonian descriptor.']);

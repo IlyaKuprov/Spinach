@@ -132,17 +132,9 @@ for f=1:numel(formalisms)
 
     % Prepare a system with a pre-existing laboratory-frame assumption
     bas.formalism=formalisms{f};
-    coupled=basis(create(sys,inter),bas);
-    uncoupled=basis(create(sys,rmfield(inter,'coupling')),bas);
+    spin_system=basis(create(sys,inter),bas);
+    stale=assume(spin_system,'labframe');
     for a=1:numel(assumptions)
-
-        % Distinct cavity carriers are valid only without the hyperfine coupling
-        if strcmp(assumptions{a},'cavity')
-            spin_system=uncoupled;
-        else
-            spin_system=coupled;
-        end
-        stale=assume(spin_system,'labframe');
 
         % Compare the requested assumption with an explicit construction
         assumed=assume(spin_system,assumptions{a});

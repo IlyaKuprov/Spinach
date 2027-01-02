@@ -24,7 +24,7 @@ bas.prox_level={1};
 
 % Sequence parameters
 parameters.sweep=10000;
-parameters.offset=[5000 0];
+parameters.offset=[6200 0];
 parameters.npoints=2048;
 parameters.zerofill=8196;
 parameters.spins={'13C','1H'};

@@ -9,6 +9,6 @@ Converts an RCV coordinate-storage object to an ordinary MATLAB sparse matrix wi
 
 ## Behaviour
 
-The function requires an RCV input. If there are no stored entries, it creates a sparse matrix with `numRows` rows and `numCols` columns. Otherwise it calls MATLAB's `sparse(row,col,val,numRows,numCols)` constructor. Consequently, repeated RCV coordinates contribute their values additively at that matrix position in the converted matrix.
+The function requires an RCV input. Empty and populated objects use the same device-aware constructor. It calls MATLAB's `sparse(row,col,val,numRows,numCols)` constructor. Consequently, repeated RCV coordinates contribute their values additively at that matrix position in the converted matrix.
 
 The output is a MATLAB sparse matrix, not an RCV object. Its shape comes from the stored dimensions, including when the coordinate arrays are empty.

@@ -47,6 +47,18 @@ for trial=1:3
     % Compare full expansion and complex two-column action in both orders
     for shape=1:numel(objects)
 
+        % Shift every entry after applying the rectangular affixes
+        shift=2+3i;
+        shifted={objects{shape}+shift,shift+objects{shape},...
+                 objects{shape}-shift,shift-objects{shape}};
+        expected={refs{shape}+shift,shift+refs{shape},...
+                  refs{shape}-shift,shift-refs{shape}};
+        for k=1:numel(shifted)
+            label=sprintf('trial %d shape %d shift %d',trial,shape,k);
+            result=test_close(result,label,full(shifted{k}),expected{k},1e-12,1e-12,...
+                              'Scalar shifts must act on every entry of the final matrix.');
+        end
+
         % Test both orderings of the Kronecker factors
         for order=1:2
 
@@ -70,6 +82,13 @@ for trial=1:3
     end
 
 end
+
+% Check that subtracting one sparse core keeps the constant term compact
+Q=2-polyadic({{speye(64)}});
+assert(isa(Q,'polyadic')&&nnz(Q)<64^2);
+rhs=(1:64).';
+result=test_close(result,'scalar minus sparse core',Q*rhs,2*sum(rhs)-rhs,0,0,...
+                  'A scalar contributes the same row sum to every output.');
 
 % Build a physical one-spin Liouville system with one process worker
 sys.magnet=14.1;

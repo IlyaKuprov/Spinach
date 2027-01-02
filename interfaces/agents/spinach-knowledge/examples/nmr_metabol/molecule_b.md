@@ -11,7 +11,7 @@ This example simulates a one-dimensional liquid-state `1H` NMR spectrum for a mo
 
 - The basis uses `sphten-liouv` formalism, `IK-2` approximation, `scalar_couplings` connectivity, and proximity level `1`.
 - The observed spins are `{'1H'}`; the initial state uses `state(spin_system,'L+','1H')`. `parameters.decouple={}` specifies no decoupling entries. The receiver uses the same operator description with `coil_state` instead.
-- The source sets offset `3500`, sweep `5000`, `4096` acquisition points, and `16536` zero-filled points. It labels the plotted axis `ppm` and sets `invert_axis=1`. The wrapper does not state units for offset, sweep, or the Gaussian parameter below; these numbers are the literal settings in the code, not inferred Hz or ppm values.
+- A 5000 Hz sweep centred at 2500 Hz covers 0 to 5000 Hz, including the six methyl protons at 1.49275 ppm (895.66 Hz at 600.01 MHz). Acquisition uses 4096 points, zero-filled to 16536 points, with an inverted ppm axis.
 - No relaxation parameters are assigned in this wrapper.
 
 Acquisition is delegated through `liquid(spin_system,@acquire,parameters,'nmr')`. The wrapper does not show the helper's internal pulse, phase, gradient, or receiver program, so those details are not asserted here.

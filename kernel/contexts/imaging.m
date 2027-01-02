@@ -73,10 +73,10 @@
 % wing way:
 %
 %                 parameters.coil_ph={Ph1,Ph2,...,PhN}
-%                 parameters.coil_st={rho1,rho2,...,rhoN}
+%                 parameters.coil_st={coil1,coil2,...,coilN}
 %
-% where PhN have the same dimension as the sample voxel grid and rhoN are 
-% spin states obtained from state() function.
+% where PhN have the same dimensions as the sample voxel grid and coilN
+% are unweighted observables obtained from coil_state().
 %
 % Set parameters.needs={'ddf'} to pass a state-dependent Hamiltonian
 % H(time,rho) to a DDF-aware sequence. ddf_hamiltonian() documents the

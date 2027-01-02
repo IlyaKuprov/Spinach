@@ -39,6 +39,10 @@ function jmatrix=guess_j_nuc(nuc_num,nuc_typ,pdb_id,coords)
 % Check consistency
 grumble(nuc_num,nuc_typ,pdb_id,coords);
 
+% Use the legacy ribose coupling keys without conflating the two DNA protons
+paired=nuc_num(strcmp(pdb_id,'H2pp'));
+pdb_id(strcmp(pdb_id(:),'H2p')&~ismember(nuc_num(:),paired))={'H2pp'};
+
 % Preallocate the answer
 jmatrix=cell(numel(coords),numel(coords));
 

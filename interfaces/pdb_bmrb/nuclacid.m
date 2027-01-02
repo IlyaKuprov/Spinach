@@ -82,7 +82,25 @@ bmrb_chemsh=bmrb_chemsh';
 fclose(file_id);
 
 % Remove oxygen, phosphorus and the exchangeable protons
-kill_mask=ismember(pdb_atom_id,{'O5''','O4''','O4','O6','O2','O2''','O3''','O1P','O2P','P','H2''','H5T','HO''2'});
+kill_mask=ismember(pdb_atom_id,{'O5''','O4''','O4','O6','O2','O2''','O3''','O1P','O2P','OP1','OP2','P','H5T','HO''2','HO2'''});
+
+% Identify legacy ribose hydroxyls by their nearest heavy atom
+for n=find(strcmp(pdb_atom_id,"O2'"))'
+
+    % Locate the sugar carbon and ambiguously named proton
+    residue=(pdb_res_num==pdb_res_num(n));
+    carbon=find(residue&strcmp(pdb_atom_id,"C2'"));
+    proton=find(residue&strcmp(pdb_atom_id,"H2'"));
+    if ~isscalar(carbon)||~isscalar(proton), continue; end
+
+    % Exclude oxygen-bound H2' without changing the PDB labels
+    if norm(pdb_coords{proton}-pdb_coords{n},2)<norm(pdb_coords{proton}-pdb_coords{carbon},2)
+        kill_mask(proton)=true;
+    end
+
+end
+
+% Apply the exclusions
 pdb_res_num(kill_mask)=[]; pdb_atom_id(kill_mask)=[]; 
 pdb_res_typ(kill_mask)=[]; pdb_coords(kill_mask)=[];
 disp('WARNING: oxygen atoms will not appear in the simulation.');

@@ -10,7 +10,7 @@ Builds a frequency-swept RF waveform calibrated for an inversion pulse. The swee
 
 ## Inputs and discretisation
 
-- `npts` — finite positive integer number of waveform points. Smoothed and saltire pulses with positive smoothing need at least three points because both endpoints have zero amplitude.
+- `npts` — finite positive integer number of waveform points.
 - `dur` — finite positive pulse duration in seconds.
 - `bwidth` — finite positive sweep bandwidth in Hz, centred on zero.
 - `type` — `'wurst'`, `'smoothed'`, or `'saltire'`; append `'-adaptive'` to use the nonlinear normalised time grid instead of the uniform grid.

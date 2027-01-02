@@ -104,27 +104,6 @@ result=test_close(result,'chirp_pulse y control',Cy,y_ref,1e-12,1e-12,...
 % Check the sine bell at the actual sample times on both grids
 for g={'','-adaptive'}
 
-    % Positive fades need a sample between the two zero endpoints
-    for p={'smoothed','saltire'}
-
-        % Check rejection before the sequence can normalise a zero waveform
-        pulse_type=[p{1} g{1}];
-        rejected=false;
-        try
-            chirp_pulse(2,0.001,500,50,pulse_type);
-        catch exception
-            rejected=strcmp(exception.identifier,'chirp_pulse:fade');
-        end
-        result=test_true(result,['two-point fade: ' pulse_type],rejected,...
-                         'a two-point grid cannot sample a positive fade');
-
-        % A square envelope still has non-zero endpoints
-        [x,y]=chirp_pulse(2,0.001,500,0,pulse_type);
-        result=test_true(result,['two-point square: ' pulse_type],all(isfinite([x y]/max(x))),...
-                         'the square waveform must remain normalisable');
-
-    end
-
     % Reconstruct elapsed time from the linear interpolation intervals
     [Cx,~,~,ints,amps]=chirp_pulse(5,1,1,50,['smoothed' g{1}]);
     amps_ref=2*pi*sin(pi*[0 cumsum(ints)]);

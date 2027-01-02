@@ -852,8 +852,7 @@ adiabaticity calibration as `chirp_pulse`; the Table 1 envelopes are one-line
 handles in its header and `shaped_pulses/shaped_pulse_oia.m` reproduces
 Figure 1 of the paper.
 For smoothed and saltire `chirp_pulse` waveforms, specify each fade as a
-percentage of duration. For a positive fade, use at least three points
-so that one lies between the zero endpoints. On adaptive grids use `[0 cumsum(ints)]` for the
+percentage of duration. On adaptive grids use `[0 cumsum(ints)]` for the
 sample times, not equally spaced indices.
 In `zeeman-hilb`, the third output of `shaped_pulse_xy` is the one-sided
 ordered propagator for every method: reuse it as `P*rho*P'`, not `P*rho`;

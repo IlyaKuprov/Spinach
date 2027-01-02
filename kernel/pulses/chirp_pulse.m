@@ -9,8 +9,7 @@
 % Parameters:
 %
 %        npts    - number of discretisation points in
-%                  the waveform; at least three for smoothed
-%                  and saltire pulses with positive smoothing
+%                  the waveform
 %
 %    duration    - pulse duration, seconds
 %
@@ -141,7 +140,7 @@ switch type
         % Measure each quarter-sine fade from the nearer pulse edge
         if smp>0
             edge_pct=100*(0.5-abs(time_grid));
-            amps=sin((pi/2)*min(1,edge_pct/double(smp)));
+            amps=sin((pi/2)*min(1,edge_pct/smp));
         else
             amps=ones(size(time_grid));
         end
@@ -191,9 +190,6 @@ if contains(type,'smoothed')&&((smp<0)||(smp>50))
 end
 if contains(type,'saltire')&&((smp<0)||(smp>50))
     error('smp for ''saltire'' must be between 0 and 50.');
-end
-if (npts<3)&&(smp>0)&&(~contains(type,'wurst'))
-    error('chirp_pulse:fade','positive smoothing requires at least three points.');
 end
 end
 

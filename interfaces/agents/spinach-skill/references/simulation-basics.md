@@ -100,6 +100,13 @@ mean anything, because they return objects expressed in that basis. Calling
 
 Use `state` for preparation and `coil_state` for detection: in Liouville
 space, `state` already weights each substance by its initial concentration.
+For an operator X in a substance of Hilbert dimension d and concentration c,
+the physical density contribution is cX/d. An actual population on a
+q-dimensional subsystem needs q times the expansion of a unit-trace
+projector; `singlet`, `triplet`, `four_spin_states`, and `zftrip` include
+this factor. Use the bare projector for detection, not the prepared density.
+This applies even when preparing and detecting the same operator, as in
+the longitudinal `Lz` profile returned by `press_voxel_1d`.
 
 On output, the frequency axis is `ft_axis(parameters.offset,parameters.sweep,
 parameters.zerofill)` and runs in absolute frequency: after `fftshift(fft(...))`
@@ -177,7 +184,13 @@ are cell arrays with one element per chemical substance (`{{'15N'}}` and
 `{+1}` for a single substance), and subgraphs are generated separately for
 each substance before the states are merged into one global basis. Use
 them only when the initial state, pulse sequence, Hamiltonian, relaxation, and
-observable cannot enter the discarded blocks. Permutation symmetry via
+observable cannot enter the discarded blocks. In proton acquisition with
+coupled fluorines, the NMR Hamiltonian conserves total fluorine coherence
+order but can exchange coherence between fluorines. Use
+`bas.zero_quantum={{'19F'}}` to retain these opposite orders when starting
+from proton magnetisation, as in the difluoroheptane examples.
+
+Permutation symmetry via
 `bas.sym_group` and `bas.sym_spins` factorises the problem into irreducible
 representations and can be a large saving for methyl groups and symmetric
 aromatics.
@@ -215,6 +228,10 @@ treatment inside `hamiltonian`: `'nmr'`, `'esr'`, `'deer'`, `'deer-zz'`,
 `'labframe'`, `'qnmr'`, `'cavity'`, `'spin-phonon'`, and the DNP variants
 `'se_dnp_h+'`, `'se_dnp_h-'`, `'se_dnp_h0'`. Using `'nmr'` for an EPR problem silently discards the physics
 you wanted.
+
+Under `qnmr`, spin-half nuclei rotate at their isotope-specific carriers.
+Only like spin-half nuclei retain flip-flop terms; unlike spin-half pairs
+retain only the longitudinal product. Higher spins remain in the laboratory frame.
 
 ## Propagation
 

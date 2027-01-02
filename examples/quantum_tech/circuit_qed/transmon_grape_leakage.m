@@ -39,11 +39,11 @@ Cr=operator(spin_system,'C',1); An=operator(spin_system,'A',1);
 ops={(Cr+An)/2,1i*(Cr-An)/2};
 
 % Ground and first excited transmon levels
-rho_init=state(spin_system,{'BL1'},{1});
-rho_targ=state(spin_system,{'BL2'},{1});
+rho_init=operator(spin_system,{'BL1'},{1});
+rho_targ=operator(spin_system,{'BL2'},{1});
 
 % Projector onto the leakage levels
-leak_proj=state(spin_system,{'BL3'},{1})+state(spin_system,{'BL4'},{1});
+leak_proj=operator(spin_system,{'BL3'},{1})+operator(spin_system,{'BL4'},{1});
 
 % Power level and time grid, 6 ns in 24 steps
 pwr_level=2*pi*200e6; pulse_dt=0.25e-9*ones(1,24);

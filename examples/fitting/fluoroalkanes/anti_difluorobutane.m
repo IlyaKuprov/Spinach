@@ -28,7 +28,7 @@ filter=exp(-10*linspace(-1,1,100).^2);
 expt_data=conv(expt_data,filter,'same')/sum(filter);
 
 % Set the guess
-guess=[24.08  6.49  1.44  3.59  15.73  47.76  -13.58  26.56  1.7];
+guess=[24.08  6.49  1.44  3.59  15.73  47.76  -13.58  26.56  1.7408];
 
 % Get a figure going
 kfigure(); scale_figure([1.0 1.5]);
@@ -136,7 +136,7 @@ fid=liquid(spin_system,@acquire,parameters,'nmr');
 fid=apodisation(spin_system,fid,{{'gauss',lw}});
 
 % Fourier transform
-sim_spec=A*fftshift(fft(fid,parameters.zerofill))/1e6;
+sim_spec=A*fftshift(fft(fid,parameters.zerofill))/1e3;
 sim_spec=sim_spec(end:-1:1);
 
 % Axis unification

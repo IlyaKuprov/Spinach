@@ -174,9 +174,9 @@ R=kron(speye(spc_dim),R); K=kron(speye(spc_dim),K);
 theta=pi/2-theta;
 
 % Rotor axis tilt rotations for every non-empty rank
-D_lab2rot=cell(1,max_int); D_rot2lab=cell(1,max_int);
+D_lab2rot=cell(1,max_int);
 for r=int_ranks
-    D_lab2rot{r}=wigner(r,phi,theta,0); D_rot2lab{r}=D_lab2rot{r}';
+    D_lab2rot{r}=wigner(r,phi,theta,0);
 end
 
 % Project states
@@ -260,15 +260,12 @@ parfor (q=1:numel(weights),nworkers) %#ok<*PFBNS>
         % Set the crystal reference frame
         D_mol2rot=wigner(r,alphas(q),betas(q),gammas(q));
 
-        % Move into rotor frame
-        D_mol2rot=D_lab2rot{r}*D_mol2rot*D_rot2lab{r};
-
         % Get Fourier terms of the Hamiltonian
         for n=1:(2*r+1)
 
             % Select one rotor harmonic and accumulate its Fourier coefficient
             D_rotor=zeros(2*r+1); D_rotor(n,n)=1;
-            D=D_lab2rot{r}*D_rotor*D_rot2lab{r}*D_mol2rot;
+            D=D_lab2rot{r}*D_rotor*D_mol2rot;
             for m=1:(2*r+1)
                 for k=1:(2*r+1)
                     fourier_terms{n-r+max_int}=fourier_terms{n-r+max_int}+Q{r}{k,m}*D(k,m);

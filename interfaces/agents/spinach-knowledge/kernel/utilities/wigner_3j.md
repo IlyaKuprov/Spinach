@@ -17,7 +17,7 @@ using the Spinach library's Clebsch-Gordan coefficient routine. Source: [kernel/
 - The function first runs an internal consistency check (`grumble`) on all six arguments, then converts the requested 3j-symbol to a Clebsch-Gordan coefficient via
 
 ```
-w = ((-1)^(-m3+j1+j2))/sqrt(2*j3+1) * clebsch_gordan(j3,-m3,j1,m1,j2,m2)
+w = ((-1)^(j1-j2-m3))/sqrt(2*j3+1) * clebsch_gordan(j3,-m3,j1,m1,j2,m2)
 ```
 
 - If physically inadmissible indices are supplied, a zero is returned (per the header documentation).

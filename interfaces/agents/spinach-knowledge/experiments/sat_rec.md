@@ -5,7 +5,7 @@ Spinach Wiki: https://spindynamics.org/wiki/index.php?title=sat_rec.m
 
 ## Purpose and initial condition
 
-`sat_rec` computes a saturation-recovery sequence with analytical saturation: it sets the initial state to `unit_state(spin_system)` rather than applying an explicit saturation pulse. The source notes that the relaxation superoperator must be thermalised. It does not accept a user-supplied starting state.
+`sat_rec` computes a saturation-recovery sequence with analytical saturation: it sets the initial state to `unit_state(spin_system)` rather than applying an explicit saturation pulse. In Zeeman Liouville space this gives `c vec(I)/d` directly for each substance; a spectator does not amplify the recovery signal. The source notes that the relaxation superoperator must be thermalised. It does not accept a user-supplied starting state.
 
 ## Propagation and acquisition
 

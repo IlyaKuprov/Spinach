@@ -117,6 +117,12 @@ stock execution.
 
 ## Angular-momentum coefficients
 
+For `wigner_3j(j1,m1,j2,m2,j3,m3)`, use the Condon–Shortley phase
+`(-1)^(j1-j2-m3)` with the ordered CG coefficient at `M=-m3`. Check the
+sign, not just the magnitude: `wigner_3j(1/2,1/2,1/2,-1/2,0,0)` and its
+cyclic permutation `wigner_3j(1/2,-1/2,0,0,1/2,1/2)` must both give
+`+1/sqrt(2)`, testing half-integer and integer second ranks respectively.
+
 Use `clebsch_gordan(L,M,L1,M1,L2,M2)` for all CG calculations, including
 low ranks. The coupled state comes first; the two uncoupled states follow
 in their physical order. The former `cg_fast` function and rank-two SLE

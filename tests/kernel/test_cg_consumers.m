@@ -101,5 +101,33 @@ end
 result=test_close(result,'PCS distributed p sources',actual,expected,1e-11,1e-12,...
                   'non-axial multipoles reproduce the weighted p-source PCS');
 
+% A central population contributes only to the monopole
+central=points2mult([mxyz;xyz],mxyz,[0.6;weights],ranks,'points');
+result=test_close(result,'central monopole',central{1}-moments{1},0.6/sqrt(4*pi),1e-14,1e-14,...
+                  'the constant spherical harmonic includes all populations');
+result=test_close(result,'central higher moments',[central{2:end}],[moments{2:end}],0,0,...
+                  'positive degrees vanish at the centre');
+
+% Compare both signs of the order against the angular convention
+coords=[1 2 -3;-2 1 3;0 0 -1;1 0 0]/4;
+[r,theta,phi]=xyz2sph(coords(:,1),coords(:,2),coords(:,3));
+for ell=0:6
+    for m=-ell:ell
+        ref=r.^ell.*spher_harmon(ell,m,theta,phi);
+        result=test_close(result,sprintf('solid harmonic %d,%d',ell,m),...
+                          solid_harmon(ell,m,coords),ref,1e-14,1e-14,...
+                          'regular harmonics must reproduce the angular phase and normalisation');
+    end
+end
+
+% Integrate a central grid sample with a non-unit voxel volume
+[x,y,z]=ndgrid(-2:2:2);
+grid=[x(:) y(:) z(:)];
+density=zeros(size(grid,1),1,'like',grid);
+density(all(grid==0,2))=1;
+integral=points2mult(grid,[0 0 0],density,[2 0 1],'grid');
+result=test_close(result,'central voxel',[integral{:}],[zeros(1,5) 8/sqrt(4*pi) zeros(1,3)],...
+                  1e-14,1e-14,'grid quadrature preserves the monopole and requested rank order');
+
 end
 

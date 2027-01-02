@@ -47,8 +47,8 @@ if rate_scale>0, K=K/rate_scale; end
 A=vertcat(ones(1,size(K,2)),K);
 b=vertcat(sum(c0),zeros(size(K,1),1));
 
-% Check condition number
-if cond(A)>1/sqrt(eps('double'))
+% Use the rectangular condition number, not the square-only sparse estimate
+if cond(full(A))>1/sqrt(eps('double'))
     error('kinetic matrix does not constrain the equilibrium.');
 end
 
@@ -62,7 +62,7 @@ function grumble(K,c0)
 if (~isnumeric(K))||(~isreal(K))||(size(K,1)~=size(K,2))
     error('K must be a real square matrix.');
 end
-if ~all(abs(sum(K,1))<10*eps('double'))
+if ~all(abs(sum(K,1))<10*eps(full(sum(abs(K),1))))
     error('K violates conservation of matter: column sums must be zero.');
 end
 if (~isnumeric(c0))||(~isreal(c0))||(~iscolumn(c0))||any(c0<0)

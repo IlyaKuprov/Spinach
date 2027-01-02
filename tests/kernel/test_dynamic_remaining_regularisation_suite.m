@@ -62,5 +62,10 @@ result=test_true(result,'tikhol1n finite metrics',isfinite(err_l1)&&isfinite(reg
 result=test_close(result,'tikhol1n solution norm',reg_l1,sum(abs(x_l1)),0,1e-14,...
                   'the reported L1 penalty is the sum of absolute solution components');
 
+% Force an upward threshold update on a scaled identity matrix
+x_l1=tikhol1n(0.5*eye(3),[3;1.75;1.75],1);
+result=test_true(result,'tikhol1n scaled support',x_l1(1)>0&&nnz(x_l1)==1,...
+                 'the two smaller components must vanish together as the threshold increases');
+
 end
 

@@ -8,7 +8,7 @@ Regression test for the remaining regularisation and inverse-problem utilities i
 
 The function announces the test target with `fprintf('TESTING: Remaining regularisation utilities\n')` and initialises a test result via `new_test_result` for `kernel/dynamic_remaining_regularisation_suite`, describing the target as "Remaining regularisation utilities" with the requirement that regularisation helpers must recover compact analytical inverse-problem references.
 
-Three checks are performed:
+The suite checks:
 
 1. **L-curve analysis on a synthetic corner near lambda equals one.** The test builds `lam=logspace(-3,3,9)`, `err=sqrt(1+lam.^2)` and `reg=sqrt(1+lam.^-2)`, then calls `lcurve(lam,err,reg,'log')`. After `close all`, `test_true` asserts that the returned optimum `lam_opt` satisfies `lam_opt>0.1 && lam_opt<10`, with the message that the maximum-curvature point of the symmetric synthetic L-curve should lie near lambda=1.
 
@@ -18,6 +18,8 @@ Three checks are performed:
    - `reg_tikh` equals 1, the regularisation signal at `x=1` being `x^2`.
 
 3. **L1 sparsity targeting on an identity sensing matrix.** With `A=eye(3)` and `y=[2;0;0]`, the test calls `[x_l1,err_l1,reg_l1]=tikhol1n(A,y,1)` and asserts via `test_true` that `nnz(abs(x_l1)>1e-8)==1 && x_l1(1)>0` (identity data with one non-zero target should keep only the populated component) and that `err_l1` and `reg_l1` are finite with `err_l1>=0` and `reg_l1>0` (finite non-negative error and positive L1 regularisation metrics). The reported L1 penalty must equal the sum of absolute solution components.
+
+4. **Upward threshold search.** For `A=0.5*eye(3)` and `y=[3;1.75;1.75]`, the initial penalty retains all three components. Increasing the penalty must remove the two smaller components together and leave the first positive.
 
 ## Inputs and outputs
 

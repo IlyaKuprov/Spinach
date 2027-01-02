@@ -42,8 +42,8 @@ step_norm_tol=1e-6; % relative step norm convergence tolerance
 % Pre-compute CT
 A_ct=ctranspose(A);
         
-% Lipschitz constant and initial threshold
-L=2*(1+normest_tol)*normest(A,normest_tol)^2; thr=1/L;
+% Lipschitz constant
+L=2*(1+normest_tol)*normest(A,normest_tol)^2;
 
 % Complex soft thresholding function
 soft_thr=@(x,thr)sign(x).*max(abs(x)-thr,0);
@@ -51,8 +51,13 @@ soft_thr=@(x,thr)sign(x).*max(abs(x)-thr,0);
 % Zero initial guess
 x=zeros(size(A,2),1); x_old=x;
 
-% Threshold brackets for ZF targeting
-thr_lower=0; thr_upper=max(abs(A_ct*y));
+% The largest gradient step component at zero bounds the soft threshold
+corr_max=max(abs(A_ct*y));
+if (L==0)||(corr_max==0)
+    error('nnz target unreachable');
+end
+thr_lower=0; thr_upper=2*corr_max/L;
+thr=min(1/L,thr_upper);
 
 % Iteration counters and momentum
 t=1; iter_count=0; converged=false;

@@ -122,6 +122,14 @@ for n=2:3
 
 end
 
+% Changing the third column of g leaves g*field_axis unchanged in the xy plane
+tilted.coordinates=inter.coordinates;
+tilted.zeeman.matrix={8.38*eye(3)+field_axis*[0 0 1],[],[],[]};
+tilted_system=create(sys,tilted);
+tilted_echo=clexpn(tilted_system,@hahn_echo,parameters,'labframe');
+result=test_close(result,'Nonsymmetric electron g tensor',tilted_echo,reference,1e-8,1e-8,...
+                  'The projected electron moment must use g times the field direction.');
+
 % Opposite explicit hyperfine tensors cancel the native electron dipole
 mixed=inter;
 mixed.coupling.matrix=cell(numel(sys.isotopes),numel(sys.isotopes));

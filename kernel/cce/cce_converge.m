@@ -9,6 +9,9 @@
 %
 %   parameters                          - baseline CCE settings for clexpn
 %
+%   parameters.sum_up                   - must be true for grid calculations
+%                                         (default); node cells are unsupported
+%
 %   parameters.cce.convergence.ladders  - independent refinements, each with a
 %                                         field ('cce.order', 'cce.bath_spins',
 %                                         'bath_samples', or 'times') and a
@@ -68,7 +71,7 @@ baseline.cce=rmfield(baseline.cce,'convergence');
 work=1;
 
 % Audit the baseline and count the requested comparisons
-audit=cce_diagnostics(spin_system,diagnostics.raw,diagnostics.reduction,diagnostics.parameters);
+audit=audit_result(spin_system,diagnostics);
 capacity=sum(arrayfun(@(x) numel(x.values)-1,control.ladders));
 if isfield(control,'checks')
     capacity=capacity+numel(control.checks);
@@ -101,13 +104,13 @@ for k=1:numel(control.ladders)
         pieces=strsplit(ladder.field,'.');
         trial=setfield(trial,pieces{:},ladder.values{j});
         if strcmp(ladder.field,'cce.order')
-            trial.cce.order=min(trial.cce.order,numel(diagnostics.bath_ids));
+            trial.cce.order=min(trial.cce.order,numel(diagnostics.parameters.cce.bath_spins));
         end
 
         % Evaluate and audit the refined observable
         [current,details]=clexpn(spin_system,pulse_sequence,trial,assumptions);
         work=work+1;
-        current_audit=cce_diagnostics(spin_system,details.raw,details.reduction,details.parameters);
+        current_audit=audit_result(spin_system,details);
 
         % Record the comparison with the baseline
         entry=compare(answer,diagnostics,current,details,audit,current_audit,control,ladder.field,j);
@@ -155,7 +158,7 @@ if isfield(control,'checks')&&~limited
         % Evaluate and audit the held-out choice
         [current,details]=clexpn(spin_system,pulse_sequence,trial,assumptions);
         work=work+1;
-        current_audit=cce_diagnostics(spin_system,details.raw,details.reduction,details.parameters);
+        current_audit=audit_result(spin_system,details);
 
         % Record the independent comparison
         entry=compare(answer,diagnostics,current,details,audit,current_audit,control,'independent_check',k);
@@ -180,6 +183,19 @@ diagnostics.convergence_report=struct('comparisons',report(1:recorded),'work',wo
                                       'max_work',control.max_work,'complete_coverage',audit.complete_coverage,...
                                       'atol',control.atol,'rtol',control.rtol,...
                                       'scope','independent finite ladders around the unchanged baseline');
+
+end
+
+% Audit the observable returned by clexpn
+function audit=audit_result(spin_system,details)
+
+% Unsummed orientations have no common reduction
+if ~isfield(details,'reduction')
+    error('cce_converge:sum_up','Convergence requires a summed grid.');
+end
+
+% Coverage, numerical bounds, and density tests use the reduction alone
+audit=cce_diagnostics(spin_system,{},details.reduction,details.parameters);
 
 end
 

@@ -173,5 +173,46 @@ result=test_true(result,'Default bath finite-order cap',...
                  ~isfield(default_details.input_parameters.cce,'bath_spins'),...
                  'Orders beyond the bath saturate without changing the recorded caller input.');
 
+% Compare powder-averaged Hahn echoes with and without proton pair modulation
+sys.isotopes={'E','1H','1H'};
+sys.magnet=1.2414;
+sys.tols.prox_cutoff=0;
+bath.coordinates={[0 0 0];[8 0 0];[8 1.8 0]};
+spin_system=create(sys,bath);
+powder.observed=1;
+powder.transition=struct('spins',1,'ms',[1/2 -1/2]);
+powder.times=linspace(0,40e-6,21);
+powder.grid=struct('alphas',[0 0],'betas',[0 pi/2],'gammas',[0 0],'weights',[1;2]/3);
+powder.cce=struct('order',2,'approximation','projected','backend','analytical_hahn');
+pairs=clexpn(spin_system,@hahn_echo,powder,'labframe');
+powder.cce.order=1;
+singles=clexpn(spin_system,@hahn_echo,powder,'labframe');
+
+% The convergence report must compare the weighted signals, not individual nodes
+powder.cce.convergence=struct('ladders',order,'atol',1e-6,'rtol',0,'max_work',3);
+[signal,details]=cce_converge(spin_system,powder,@hahn_echo,'labframe');
+comparison=details.convergence_report.comparisons;
+result=test_true(result,'summed analytical Hahn ladder',...
+                 isequal(signal,singles)&&comparison.difference==max(abs(singles-pairs))&&...
+                 comparison.sampling_error==0&&strcmp(details.convergence,'not_converged'),...
+                 'The deterministic pair modulation must match direct powder averaging.');
+
+% Reject unsummed cells in either the baseline or an independent check
+for summed=[false true]
+
+    % Only a summed baseline reaches the held-out check
+    powder.sum_up=summed;
+    powder.cce.convergence.checks={struct('sum_up',false)};
+    refused=false;
+    try
+        cce_converge(spin_system,powder,@hahn_echo,'labframe');
+    catch exception
+        refused=strcmp(exception.identifier,'cce_converge:sum_up');
+    end
+    result=test_true(result,'unsummed powder refusal',refused,...
+                     'Convergence requires a numeric observable.');
+
+end
+
 end
 

@@ -100,6 +100,7 @@ reduced.abs_error_bound=reduced.by_order_error(:,:,end);
 reduced.valid=reduced.by_order_valid(:,:,end);
 reduced.reason=reduced.by_order_reason(:,:,end);
 reduced.samples={};
+reduced.sampling_standard_error=zeros(size(reduced.value));
 
 end
 

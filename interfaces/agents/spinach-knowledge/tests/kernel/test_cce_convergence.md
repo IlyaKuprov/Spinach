@@ -44,3 +44,5 @@ result=test_cce_convergence()
 Native convergence uses an explicit registered experiment and assumptions in `[answer,diagnostics]=cce_converge(spin_system,parameters,pulse_sequence,assumptions)`. Its independent native-path ladders preserve the original baseline, work cap, held-out seed requirement, shared-time coverage, and numerical validity. Agreement between later refinements never certifies an inaccurate baseline.
 
 Four native-boundary checks reject NaN, infinity, fractional values, and text in an order ladder before any baseline evaluation. The original finite-bath order-three refinement remains accepted.
+
+The analytical Hahn ladder compares the weighted singleton and pair echoes with direct evaluations. Both the baseline and the independent check reject unsummed output.

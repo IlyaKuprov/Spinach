@@ -67,7 +67,9 @@
 %       operator. The unit state spans all diagonal irrep pairs,
 %       and those are merged into one subspace so that the projec-
 %       ted R stays block-diagonal in the irrep table that reduce.m
-%       evolves independently.
+%       evolves independently. With nonzero R, an incomplete
+%       Hilbert decomposition is replaced by the full Liouville
+%       block for that substance to retain the entire unit state.
 %
 % Note: segmented Hilbert inputs must be block diagonal in substance;
 %       cross-substance entries in generators and parameter matrices
@@ -141,6 +143,13 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')
         % Grab the Hilbert space irreps
         hs_irreps=spin_system.bas.sym_fact(s);
         n_irreps=numel(hs_irreps.irr_dimensions);
+
+        % Projected relaxation couples retained populations to omitted sectors
+        if (sum(hs_irreps.irr_dimensions)<dims(s))&&(nnz(R)>0)
+            spin_system.bas.sym_fact(s).irr_dimensions=dims(s)^2;
+            spin_system.bas.sym_fact(s).irr_projectors={speye(dims(s)^2)};
+            continue
+        end
 
         % Preallocate the Liouville space irrep array
         ls_irreps=repmat(struct('projector',[],'dimension',[]),n_irreps^2-n_irreps+1,1);

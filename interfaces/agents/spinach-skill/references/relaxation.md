@@ -188,6 +188,9 @@ projects the unit state out of the converted relaxation superoperator (the
 report line reads `unit state exempted from the projected relaxation
 superoperator`), so the converted operator equals the native Liouville
 `damp` and the trace is conserved on that route as well.
+With nonzero `R`, an incomplete Hilbert selection such as A1g alone
+requires the full Liouville block for that substance: the unit state
+also contains populations in the omitted sectors.
 
 ## Scalar relaxation
 

@@ -8,7 +8,7 @@ Partial ledger resume, identity rejection, and write integrity.
 
 ## Behaviour
 
-Recreated anonymous experiments with unchanged amplitude can resume. Changing only the captured amplitude must invalidate both complete and partial ledgers.
+A wrapper around `free_evolution` can resume with the same carrier offset. Changing the captured offset invalidates both complete and partial checkpoints.
 
 Checks the following named assertions in the source:
 

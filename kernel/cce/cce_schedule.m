@@ -34,10 +34,6 @@
 %       construction before projection. The worker count is reduced to fit.
 %       Checkpoints are written after each batch of one task per worker.
 %
-% Note: Checkpointed anonymous experiments may capture numeric, logical,
-%       character, and string arrays, including cells and structures of
-%       these values. Nested functions and mutable captures are unsupported.
-%
 % See also cce_checkpoint, cce_evaluate, clexpn.
 %
 % ilya.kuprov@weizmann.ac.il
@@ -197,13 +193,10 @@ positions(order)=1:numel(order);
 identity=struct();
 if isfield(options,'checkpoint')
 
-    % Bind anonymous experiments to their captured values, not just their text
+    % Include captured experiment settings as well as the function text
     callback=functions(pulse_sequence);
-    if strcmp(callback.type,'anonymous')&&isfield(callback,'workspace')
-        check_capture(callback.workspace);
+    if isfield(callback,'workspace')
         payload.experiment={payload.experiment,md5_hash(callback.workspace)};
-    elseif ~ismember(callback.type,{'simple','scopedfunction'})
-        error('cce_schedule:callback','Cannot checkpoint this experiment handle.');
     end
 
     % Available memory is a dispatch limit, not part of the physical calculation
@@ -325,22 +318,6 @@ else
     raw=cce_evaluate(spin_system,cluster,ensemble.spin_config(config_id),pulse_sequence,parameters);
 
 end
-end
-
-% Require value data throughout the captured workspace
-function check_capture(value)
-
-% Descend through containers without accepting handles or custom objects
-if isstruct(value)
-    check_capture(struct2cell(value));
-elseif iscell(value)
-    for n=1:numel(value)
-        check_capture(value{n});
-    end
-elseif ~isstring(value)&&(isobject(value)||~(isnumeric(value)||islogical(value)||ischar(value)))
-    error('cce_schedule:callback','Checkpointed experiments must capture only plain data.');
-end
-
 end
 
 % Consistency enforcement

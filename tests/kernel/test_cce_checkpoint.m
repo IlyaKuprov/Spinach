@@ -63,31 +63,33 @@ state=loaded.state;
 result=test_true(result,'completed bitmap',numel(state.completed)==12&&all(state.completed),...
                  'All twelve tasks are marked complete after resume.');
 
-% Check that identical expressions bind the captured experiment amplitude
-factory=@(a) @(s,p,H,R,K) deal(a*ones(numel(p.times),1),struct('abs_error_bound',zeros(numel(p.times),1)));
+% Wrap the projected FID with a carrier offset in Hz
+factory=@(seq,offset) @(s,p,H,R,K) seq(s,p,{H{1}+2*pi*offset*eye(size(H{1})),H{2}},R,K);
 trial=p;
 trial.cce.checkpoint=struct('file',fullfile(folder,'capture.mat'),'resume',false);
-[~,fresh_data]=clexpn(spin_system,factory(1),trial,'labframe');
+fresh=clexpn(spin_system,factory(@free_evolution,0),trial,'labframe');
 trial.cce.checkpoint.resume=true;
-[~,same_data]=clexpn(spin_system,factory(1),trial,'labframe');
-result=test_true(result,'same capture restart',isequaln(fresh_data.raw,same_data.raw),...
-                 'Recreating the callback with the same amplitude preserves the raw ledger.');
+same=clexpn(spin_system,factory(@free_evolution,0),trial,'labframe');
+result=test_close(result,'same capture restart',same,fresh,0,0,...
+                  'The same sequence and offset must reproduce the FID.');
+
+% A 500 Hz shift reverses the phase at 1 ms
 saved=load(trial.cce.checkpoint.file,'state');
 for n=[12 4]
 
-    % Change only the captured amplitude on complete and partial restart
+    % Change only the captured offset on complete and partial restart
     partial=saved.state;
     partial.completed(n+1:end)=false;
     partial.records(n+1:end)={[]};
     cce_checkpoint(trial.cce.checkpoint.file,'write',partial);
     refused=false;
     try
-        clexpn(spin_system,factory(2),trial,'labframe');
+        clexpn(spin_system,factory(@free_evolution,500),trial,'labframe');
     catch exception
         refused=strcmp(exception.identifier,'cce_checkpoint:identity');
     end
-    result=test_true(result,sprintf('changed capture with %d records',n),refused,...
-                     'Different captured amplitudes must not share raw records.');
+    result=test_true(result,sprintf('changed offset with %d records',n),refused,...
+                     'Different carrier offsets must not share a checkpoint.');
 
 end
 

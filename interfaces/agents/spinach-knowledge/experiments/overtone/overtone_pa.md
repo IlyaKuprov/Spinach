@@ -6,6 +6,8 @@ Signature: `spectrum=overtone_pa(spin_system,parameters,H,R,K)`.
 
 ## Behaviour
 
+Both methods use a zero-phase cosine on the quadrupolar channel, so the initial RF coefficient is the signed quadrupolar power.
+
 This is an overtone soft-pulse/acquire wrapper. It obtains the source-defined reference frequency, lifts the supplied quadrupolar-channel `Lx` operator across `spc_dim`, applies one pulse to `rho0`, then calls `overtone_a` with the original `H`, `R`, and `K`. The pulse evolution combines the supplied Hamiltonian, relaxation, and kinetics as `H+1i*R+1i*K`.
 
 The `average` branch forms an average pulse operator at `2*pi*(ovt_frq-rf_frq)` and applies its propagator for `rf_dur`. The `fplanck` branch calls `shaped_pulse_af` with the same combined evolution generator, `Lx`, the starting state, the signed RF frequency `ovt_frq-parameters.rf_frq` in Hz, pulse power, and duration. The file has no separate MAS-rate or sample-orientation field; `spc_dim` is the documented Fokker–Planck spatial dimension.

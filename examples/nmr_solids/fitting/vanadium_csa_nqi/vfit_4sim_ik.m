@@ -109,7 +109,7 @@ swhz=nrpointsb*span(1)/(nrpointsb-1);
 % Parameters
 parameters.axis=[sqrt(2/3) 0 sqrt(1/3)];
 parameters.max_rank=30;
-parameters.grid='rep_2ang_200pts_oct';
+parameters.grid='rep_2ang_200pts_sph';
 parameters.sweep=swhz;
 parameters.npoints=nrpointsb;
 parameters.zerofill=nrpointsb;

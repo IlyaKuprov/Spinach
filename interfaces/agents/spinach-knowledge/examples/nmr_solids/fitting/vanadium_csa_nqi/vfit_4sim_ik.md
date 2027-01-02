@@ -20,7 +20,9 @@ Each measured ppm axis is converted to Hz at the model field. Its sample 2049 se
 
 ## Four MAS calculations and observable
 
-The same model is simulated at MAS rates of 41000, 38500, 36000, and 34000 Hz for spectra 35, 33, 31, and 29, respectively. All four use the rep_2ang_200pts_oct powder grid, maximum rank 30, 4096 points and zero-fill 4096, with the plotted chemical-shift axis in ppm. Each FID is Gaussian-apodised with the code value 13000.0, Fourier-transformed and normalised to its maximum absolute value. MATLAB's `fminsearch` minimises the sum of squared real-spectrum differences over 3801 measured samples per trace. The four plots update during the search and are redrawn at the returned parameters with chemical shift decreasing to the right. A local minimum need not identify a unique tensor.
+The fitted tensors need not share reflection symmetries. Check convergence with a denser full-sphere grid before interpreting the fit.
+
+The same model is simulated at MAS rates of 41000, 38500, 36000, and 34000 Hz for spectra 35, 33, 31, and 29, respectively. All four use the rep_2ang_200pts_sph powder grid, maximum rank 30, 4096 points and zero-fill 4096, with the plotted chemical-shift axis in ppm. Each FID is Gaussian-apodised with the code value 13000.0, Fourier-transformed and normalised to its maximum absolute value. MATLAB's `fminsearch` minimises the sum of squared real-spectrum differences over 3801 measured samples per trace. The four plots update during the search and are redrawn at the returned parameters with chemical shift decreasing to the right. A local minimum need not identify a unique tensor.
 
 This is a four-spectrum fitting wrapper around singlerot and acquire, not a CP or HMQC sequence; it specifies no RF/contact-transfer condition. It describes input spectra and a model objective, but contains no saved best-fit result. No DOI is given in the source.
 

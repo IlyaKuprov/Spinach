@@ -33,8 +33,8 @@ sys.enable={'zte'};
 spin_system=create(sys,inter);
 
 % Sequence parameters
-parameters.sweep=[1700 4500 8000];
-parameters.offset=[900 3200 4000];
+parameters.sweep=[3200 4500 8000];
+parameters.offset=[1700 3200 -4000];
 parameters.npoints=[128 128 128];
 parameters.zerofill=[512 512 512];
 parameters.spins={'1H','13C','15N'};

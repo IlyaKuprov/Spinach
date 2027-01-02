@@ -7,8 +7,8 @@
 %
 %    result - concentration scaling and zero-population checks
 %
-% Normalised ENDOR and relaxation probes must not vanish at zero population.
-% PRESS phantom amplitudes are linear, not quadratic, in concentration.
+% Relaxation probes must not vanish at zero population. The ENDOR signal
+% and the PRESS phantom amplitudes are linear in concentration.
 % Homogeneous 3D slice displays must retain all six nonzero voxel planes
 % at zero population when the supplied density and receiver are fixed.
 %
@@ -22,7 +22,7 @@ cleaner=test_graphics(); %#ok<NASGU>
 % Announce the sequence contract
 fprintf('TESTING: CWDM sequence probes\n');
 result=new_test_result('kernel/cwdm_sequences','CWDM sequence probes',...
-                       'Receivers and normalised probes do not carry concentrations.');
+                       'Concentrations come with states and not with receivers.');
 
 % Build a proton with known longitudinal and transverse rates
 sys.magnet=1; sys.isotopes={'1H'};
@@ -97,14 +97,27 @@ end
 sys.isotopes={'E','1H'}; inter=struct();
 inter.zeeman.scalar={2.0023,0}; inter.coupling.scalar=cell(2);
 inter.coupling.scalar{1,2}=1e6;
-s=test_spin_system(sys,inter,bas); empty=s; empty.chem.concs=0;
-parameters=struct('sweep',1e6,'npoints',4); Z=sparse(16,16);
-reference=endor_cw(s,parameters,Z,Z,Z);
-actual=endor_cw(empty,parameters,Z,Z,Z);
-result=test_close(result,'normalised ENDOR zero population',actual,reference,1e-12,1e-12,...
-                  'normalisation uses an unweighted nuclear operator sum');
-result=test_true(result,'ENDOR nonzero reference',norm(reference,2)>0,...
-                 'the normalised spectrum is nonzero');
+parameters=struct('sweep',1e6,'npoints',4);
+reference=2*pi*1e6*ones(parameters.npoints,1)/4;
+
+% A proton Lz rotated onto Lx gives a quarter of its hyperfine weight
+for formalism={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
+
+    % Test the same proton in each density representation
+    bas.formalism=formalism{1};
+    s=test_spin_system(sys,inter,bas);
+    Z=sparse(s.bas.offsets(end),s.bas.offsets(end));
+    actual=endor_cw(s,parameters,Z,Z,Z);
+    result=test_close(result,['ENDOR amplitude ' bas.formalism],actual,reference,...
+                      1e-12,1e-12,'the bare receiver detects the same polarisation');
+
+    % The signal is proportional to the amount of the substance
+    s.chem.concs=0.3;
+    actual=endor_cw(s,parameters,Z,Z,Z);
+    result=test_close(result,['dilute ENDOR ' bas.formalism],actual,0.3*reference,...
+                      1e-12,1e-12,'the concentration comes with the initial state');
+
+end
 
 % Hold level populations fixed while comparing microwave transition geometry
 sys.isotopes={'E'}; inter=struct('zeeman',struct('matrix',{{2.0023*eye(3)}}));

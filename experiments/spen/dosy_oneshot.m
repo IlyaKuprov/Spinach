@@ -6,7 +6,7 @@
 %
 %   parameters.rho0           initial state 
 %  
-%   parameters.coil           detection state; use L- on the working
+%   parameters.coil           detection state; use L+ on the working
 %                             isotope for the refocused echo
 %
 %   parameters.spins          nuclei on which the sequence runs  
@@ -75,8 +75,8 @@ Ly=kron(speye(prod(parameters.npts)),(Lp-Lp')/2i);
 % Apply the first 90 degree pulse
 rho=step(spin_system,Ly,parameters.rho0,pi/2);
 
-% Select coherence -1
-rho=coherence(spin_system,rho,{{parameters.spins{1},-1}});
+% Select coherence +1
+rho=coherence(spin_system,rho,{{parameters.spins{1},+1}});
 
 % Evolve under a positive gradient
 rho=evolution(spin_system,L+(1+parameters.kappa)*parameters.g_amp*G{1},...
@@ -88,8 +88,8 @@ rho=evolution(spin_system,L,[],rho,parameters.g_stab_del,1,'final');
 % Apply the second 180 degree pulse
 rho=step(spin_system,Ly,rho,pi);
 
-% Select coherence +1
-rho=coherence(spin_system,rho,{{parameters.spins{1},+1}});
+% Select coherence -1
+rho=coherence(spin_system,rho,{{parameters.spins{1},-1}});
 
 % Evolve under a negative gradient
 rho=evolution(spin_system,L-(1-parameters.kappa)*parameters.g_amp*G{1},[],...

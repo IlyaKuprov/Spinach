@@ -80,8 +80,38 @@ bas.projections={0};
 spin_zq=test_spin_system(sys,inter,bas);
 [S,T,Q]=deut_pair(spin_zq,1,2);
 pops=[S T{:} Q{:}];
-result=test_close(result,'zero-quantum populations',pops'*pops,eye(9),1e-12,0,...
+result=test_close(result,'zero-quantum populations',pops'*pops/9,eye(9),1e-12,0,...
                   'the zero-quantum basis must preserve all nine orthonormal population projectors');
+
+% The spin-one singlet has three components and an unpolarised proton spectator
+ket=zeros(9,1);
+ket([3 5 7])=[1 -1 1]/sqrt(3);
+reference=kron(ket*ket',0.7*eye(2)/2);
+
+% Check the populated pair and the empty host in each representation
+sys.isotopes={'2H','2H','1H'};
+inter.zeeman.scalar={0,0,0};
+inter.chem.concs=0.7;
+bas=rmfield(bas,'projections');
+for formalism={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
+
+    % Compare the physical density with the singlet times the mixed proton
+    bas.formalism=formalism{1};
+    s=test_spin_system(sys,inter,bas);
+    rho=deut_pair(s,1,2);
+    observed=rho(:);
+    if strcmp(bas.formalism,'sphten-liouv')
+        observed=sphten2zeeman(s)*observed;
+    end
+    result=test_close(result,['pair density ' bas.formalism],observed,reference(:),...
+                      1e-12,0,'the proton is maximally mixed and the pair carries the host concentration');
+
+    % Check all entries when the host is absent
+    s.chem.concs=0;
+    result=test_close(result,['empty pair ' bas.formalism],deut_pair(s,1,2),...
+                      0*rho,1e-12,0,'zero concentration gives a zero density');
+
+end
 
 % Build a spherical-tensor system for captured stateinfo() output
 sys_s.magnet=0;

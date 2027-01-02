@@ -40,8 +40,8 @@ g=2*pi*inter.modes.exchange{1,2};
 detuning=2*pi*linspace(-20e6,20e6,121);
 
 % Locate the one-excitation manifold
-spin_exc=state(spin_system,{'ZL2','BL1'},{1,2});
-phon_exc=state(spin_system,{'ZL1','BL2'},{1,2});
+spin_exc=operator(spin_system,{'ZL2','BL1'},{1,2});
+phon_exc=operator(spin_system,{'ZL1','BL2'},{1,2});
 one_quant=speye(size(action,1));
 spin_idx=find(diag(spin_exc)>0.5);
 phon_idx=find(diag(phon_exc)>0.5);

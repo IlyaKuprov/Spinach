@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Constructs the three triplet projectors for two distinct spin-1/2 particles. The spin indices must be distinct positive integers within the spin system, and both selected spins must have multiplicity 2 and belong to the same substance. The outputs are projectors, not kets, so `zeeman-wavef` is rejected. Pair operators are built in the caller's `spin_a,spin_b` order.
+Constructs the three triplet projectors for two distinct spin-1/2 particles. The spin indices must be distinct positive integers within the spin system, and both selected spins must have multiplicity 2 and belong to the same substance. Pair operators are built in the caller's `spin_a,spin_b` order.
 
 ## Construction and normalisation
 

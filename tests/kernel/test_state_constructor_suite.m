@@ -122,16 +122,17 @@ Z=eye(3)*28e9;
 rho_zf=zftrip(spine,ZFS,[0.2 0.3 0.5],Z,0.01,1);
 result=test_close(result,'zftrip trace',trace(rho_zf),1,1e-12,1e-12,...
                   'zero-field triplet population projection must preserve unit trace');
+result=test_close(result,'zftrip Hermiticity',rho_zf,rho_zf',1e-12,1e-12,...
+                  'projected zero-field triplet density matrix must be Hermitian');
 
 % Operator labels and density operators cannot specify wavefunctions
 bas.formalism='zeeman-wavef';
 proton=test_spin_system(sys,inter,bas);
 pair=test_spin_system(sys2,inter2,bas);
 electron=test_spin_system(syse,intere,bas);
-calls={@()state(proton,'Lz',1),@()coil_state(proton,'Lz',1),...
+calls={@()state(proton,'ZL1',1),@()coil_state(proton,'Lz',1),...
        @()state(pair,{'E','E'},{1,2}),@()triplet(pair,1,2),...
        @()zftrip(electron,ZFS,[1/3 1/3 1/3],Z,0.01,1)};
-expected={'projection','projection','projection','projector','density matrix'};
 for n=1:numel(calls)
 
     % Require the constructor to explain the representation mismatch
@@ -139,16 +140,12 @@ for n=1:numel(calls)
     try
         calls{n}();
     catch err
-        rejected=contains(err.message,'zeeman-wavef')&&contains(err.message,expected{n});
+        rejected=strcmp(err.message,'zeeman-wavef requires numeric spin projections.');
     end
     result=test_true(result,func2str(calls{n}),rejected,...
                      'wavefunction construction must reject operator specifications');
 
 end
-
-% Verify Hermiticity of the Hilbert-space density operator
-result=test_close(result,'zftrip Hermiticity',rho_zf,rho_zf',1e-12,1e-12,...
-                  'projected zero-field triplet density matrix must be Hermitian');
 
 end
 

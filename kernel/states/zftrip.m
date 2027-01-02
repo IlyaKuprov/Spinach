@@ -112,9 +112,6 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,ZFS,pops,Z,B,idx)
-if strcmp(spin_system.bas.formalism,'zeeman-wavef')
-    error('zftrip returns a density matrix, not a zeeman-wavef ket.');
-end
 if (~isnumeric(ZFS))||(~isreal(ZFS))||(size(ZFS,1)~=3)||...
    (size(ZFS,2)~=3)||(norm(ZFS-ZFS','fro')>1e-6*norm(ZFS,'fro'))
     error('ZFS must be a real symmetric 3x3 matrx.');

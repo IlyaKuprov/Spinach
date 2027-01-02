@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Builds a Spinach state from specified zero-field Cartesian triplet populations, then projects it onto the high-field eigenbasis of the combined zero-field-splitting and Zeeman Hamiltonian. The projected density matrix can represent a mixture, so `zeeman-wavef` is rejected.
+Builds a Spinach state from specified zero-field Cartesian triplet populations, then projects it onto the high-field eigenbasis of the combined zero-field-splitting and Zeeman Hamiltonian.
 
 ## Inputs and conventions
 

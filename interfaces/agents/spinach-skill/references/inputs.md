@@ -511,7 +511,9 @@ energy in hartree, ZFS in cm⁻¹, `hfc` in gauss, `efg` in a.u.⁻³, `nqi` in 
 Its `props` can be handed to `g2spinach` or mined directly, as in
 `props=oparse('cu_porph_hfc.out'); hfcs=props.hfc.full.matrix(26:37);`.
 `ocparse(filename,pad_factor)` reads ORCA spin-density cube files in "3D simple
-format". The absolute density is normalised on the returned grid. With
+format". The file lists Z fastest; index the returned array as `density(x,y,z)`
+even when the three grid counts differ. The absolute density is normalised
+on the returned grid. With
 positive padding, the original boundary samples have full quadrature weight;
 use the padded extents when passing the density to `kpcs`.
 

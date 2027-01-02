@@ -43,8 +43,8 @@ A=importdata(filename,' ',4);
 % Get the number of points along [x y z]
 npts=str2num(A.textdata{2}); %#ok<ST2NM>
 
-% Make the probability density cube
-density=reshape(abs(A.data),npts(2),npts(3),npts(1));
+% Convert the Z-fastest ORCA grid to [X Y Z] order
+density=reshape(abs(A.data),npts([3 2 1]));
 density=permute(density,[3 2 1]);
 
 % Get the corner coordinates 

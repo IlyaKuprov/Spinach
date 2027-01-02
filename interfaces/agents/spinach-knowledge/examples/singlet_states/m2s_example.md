@@ -12,7 +12,7 @@ The model has two `13C` spins at `9.4 T`, scalar Zeeman values `0.03` and `-0.03
 
 ## Preparation and observable
 
-The input is `state(spin_system,'Lz','all')`; the detector is the singlet on spins 1 and 2. The code calls `m2s` with arguments `55` and `6.0`, then displays the detector overlap with the returned state as the singlet population. These are sequence arguments as supplied by the example; this file does not define a pulse waveform, phase/amplitude/time discretisation, gradient, relaxation, or storage model. The source labels the calculation time as seconds but does not report a numerical overlap.
+The input `state(spin_system,'Lz','all')` is traceless. For this unit-concentration pair, dividing `singlet(spin_system,1,2)` by its squared norm gives the singlet projector as an observable: a pure singlet reads one in either Liouville formalism. The code calls `m2s` with arguments `55` and `6.0`, then displays the signed singlet population deviation, not an absolute probability. These are sequence arguments as supplied by the example; this file does not define a pulse waveform, phase/amplitude/time discretisation, gradient, relaxation, or storage model. The source labels the calculation time as seconds but does not report a numerical overlap.
 
 ## Source
 

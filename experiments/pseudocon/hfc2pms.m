@@ -35,13 +35,9 @@ function [pms,pms_tensor]=hfc2pms(A,chi,isotope)
 % Check consistency
 grumble(A,chi,isotope);
 
-% Fundamental constants
-gamma_n=spin(isotope); 
-hbar=1.05457173e-34; 
-mu0=4*pi*1e-7;  
-
-% Collect fundamental constants
-C=10^4*gamma_n*hbar*mu0/(4*pi*(1e-10)^3);
+% Convert the dipolar prefactor to Gauss and cubic Angstroms
+constants=spin_constants();
+C=1e4*spin(isotope)*constants.hbar*constants.mu0/(4*pi*(1e-10)^3);
 
 % Compute the full paramagnetic shift tensor
 pms_tensor=1e6*(1/(4*pi))*A*chi/C;

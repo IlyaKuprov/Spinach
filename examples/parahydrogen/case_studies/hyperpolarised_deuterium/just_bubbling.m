@@ -3,8 +3,8 @@
 % lyst. No pulses, just evolution. Paper link to follow
 % in due course.
 %
-% Pumping scales with the instantaneous free-D2 population. Unlike
-% the former shared-unit source, it decreases as D2 binds to catalyst.
+% Pumping scales with the instantaneous free-D2 population and
+% decreases as D2 binds to the catalyst.
 %
 % thhu@mpinat.mpg.de
 % anakin.aden@mpinat.mpg.de
@@ -71,12 +71,13 @@ relaxan(spin_system);
 % Pertinent spin states and coherences
 [S,T,Q]=deut_pair(spin_system,1,2);
 
-% Initial spin state: nothing
+% Maximally mixed free D2 and an empty bound pool
 rho0=unit_state(spin_system);
 
-% Detection: all relevant states, traceless
+% Traceless population detectors, a pure state reads one
 coils=[S    T{1} T{2} T{3} ...
-       Q{1} Q{2} Q{3} Q{4} Q{5}]; 
+       Q{1} Q{2} Q{3} Q{4} Q{5}];
+coils=coils./sum(abs(coils).^2,1);
 coils(spin_system.bas.offsets(1:end-1)+1,:)=0;
 
 % Assumptions
@@ -90,7 +91,8 @@ R=relaxation(spin_system);
 KF=kinetics(spin_system);
 
 % Kinetics with bubbling (a guess, needs proper rate)
-pumped_state=S+Q{1}+Q{2}+Q{3}+Q{4}+Q{5}; pumped_state(spin_system.bas.offsets(1:end-1)+1)=0;
+pumped_state=(S+Q{1}+Q{2}+Q{3}+Q{4}+Q{5})/6;
+pumped_state(spin_system.bas.offsets(1:end-1)+1)=0;
 KB=magpump(spin_system,KF,pumped_state,1e-1);
 
 % Assemble the Liouvillians

@@ -28,7 +28,7 @@
 %    parameters.rho0_st - corresponding spin states from state()
 %
 %    parameters.coil_ph - detection sensitivity maps
-%    parameters.coil_st - corresponding detection states from state()
+%    parameters.coil_st - unweighted observables from coil_state()
 %
 % Operator maps form diagonal spatial factors. Initial and detection
 % maps form spatial columns paired with the spin state columns, e.g.

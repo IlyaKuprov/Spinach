@@ -13,8 +13,8 @@
 %    rho          - vector or matrix representation of
 %                   the unit state 
 %
-% Note: Zeeman blocks retain the stock geometric identity normalisation.
-%       Use equilibrium for trace-one density matrices before weighting.
+% Note: each block represents c*I/d for concentration c and Hilbert
+%       dimension d. Its trace is c, not necessarily its vector norm.
 %
 % ilya.kuprov@weizmann.ac.il
 % d.savostyanov@soton.ac.uk
@@ -35,26 +35,22 @@ switch spin_system.bas.formalism
         rho=sparse(spin_system.bas.offsets(1:end-1)+1,1,spin_system.chem.concs,...
                    spin_system.bas.offsets(end),1);
         
-    case 'zeeman-liouv'
-        
-        % Stack locally normalised stretched identities
+    case {'zeeman-liouv','zeeman-hilb'}
+
+        % Prepare a trace-normalised identity in each substance
         blocks=cell(spin_system.bas.nsubst,1);
         for n=1:spin_system.bas.nsubst
-            block=speye(prod(spin_system.comp.mults(spin_system.chem.parts{n})));
-            block=block(:); blocks{n}=spin_system.chem.concs(n)*block/norm(block,2);
+            dim=prod(spin_system.comp.mults(spin_system.chem.parts{n}));
+            blocks{n}=spin_system.chem.concs(n)*speye(dim)/dim;
         end
-        rho=vertcat(blocks{:});
-        
-    case 'zeeman-hilb'
-        
-        % Place weighted geometric identities on the Hilbert diagonal
-        blocks=cell(spin_system.bas.nsubst,1);
-        for n=1:spin_system.bas.nsubst
-            blocks{n}=spin_system.chem.concs(n)*...
-                      speye(prod(spin_system.comp.mults(spin_system.chem.parts{n})));
+
+        % Stack vectorised blocks or place them on the Hilbert diagonal
+        if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+            rho=hilb2liouv(blocks,'statevec');
+        else
+            rho=blkdiag(blocks{:});
         end
-        rho=blkdiag(blocks{:});
-        
+
     otherwise
         
         % Complain and bomb out

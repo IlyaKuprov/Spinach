@@ -1,7 +1,8 @@
 % Internal consistency test for the state vectors and matrices.
 % Checks that the inner products are consistent between the for-
-% malisms supported by Spinach. The internal 6x3 matrix
-% is compared after scaling the third column by the Hilbert dimension.
+% malisms supported by Spinach. Squared Zeeman density
+% norms are the squared spherical-tensor coordinate norms
+% divided by the Hilbert space dimension.
 %
 % ilya.kuprov@weizmann.ac.il
 % ledwards@cbs.mpg.de
@@ -46,10 +47,11 @@ for n=1:numel(formalisms)
 
 end
 
-% Run the tests
-mult_factor=prod(spin_system.comp.mults);
-if norm(norms(:,1)-norms(:,2),1)>1e-6||...
-   norm(norms(:,1)-mult_factor*norms(:,3),1)>1e-6
+% Compare squared density norms at the original operator accuracy
+dim=prod(spin_system.comp.mults);
+tol=1e-6/dim^2;
+if norm(norms(:,1)-norms(:,2),1)>tol||...
+   norm(norms(:,1)-norms(:,3)/dim,1)>tol
     error('Cross-formalism state norm test FAILED.');
 else
     disp('Cross-formalism state norm test PASSED.');

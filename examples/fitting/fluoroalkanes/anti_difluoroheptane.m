@@ -26,7 +26,7 @@ spec_expt_hb=spec_expt_hb/max(spec_expt_hb);
 
 % Set the guess
 guess=[-14.4404    2.1802   10.0564   14.0478   38.0147   27.7945   18.4317  ...
-         1.2295    3.1159  -15.1172   11.2721   49.6307   18.9158    4.5308  7.5739];
+         1.2295    3.1907  -15.1172   11.5426   49.6307   19.3698    4.5308  7.5739];
 
 % Set optimiser options
 options=optimset('Display','iter','MaxIter',5000,'MaxFunEvals',Inf);
@@ -167,9 +167,9 @@ fid_ha=liquid(spin_system,@acquire,parameters_ha,'nmr');
 fid_hb=liquid(spin_system,@acquire,parameters_hb,'nmr');
 
 % Apodisation and scaling
-fid_f= params(9)* apodisation(spin_system,fid_f, {{'exp',6}})/1e4;
-fid_ha=params(13)*apodisation(spin_system,fid_ha,{{'gauss',10.0}})/1e5;
-fid_hb=params(11)*apodisation(spin_system,fid_hb,{{'gauss',6.5}})/1e5;
+fid_f= params(9)* apodisation(spin_system,fid_f, {{'exp',6}})/10;
+fid_ha=params(13)*apodisation(spin_system,fid_ha,{{'gauss',10.0}})/100;
+fid_hb=params(11)*apodisation(spin_system,fid_hb,{{'gauss',6.5}})/100;
 
 % Fourier transform
 spec_theo_f= real(fftshift(fft(fid_f,parameters_f.zerofill)));   spec_theo_f= spec_theo_f(end:-1:1);

@@ -28,6 +28,7 @@ bas.formalism='zeeman-hilb'; bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
 H=operator(spin_system,'Lx','electrons');
 K=operator(spin_system,'Ly','electrons');
+Z=operator(spin_system,'Lz','electrons');
 rho=state(spin_system,'Lz','E8');
 assert(issparse(H)&&size(H,1)<spin_system.tols.small_matrix);
 
@@ -50,10 +51,13 @@ for n=1:2
 
         % Rotate about a tilted axis at its effective angular frequency
         L=H+0.7*K; angle=0.37; omega=sqrt(1+0.7^2);
-        reference=cos(omega*angle)*full(rho)+...
+        reference=cos(omega*angle)*full(Z)+...
                   (sin(omega*angle)/omega)*full(0.7*H-K);
 
     end
+
+    % The prepared state carries the inverse dimension of the electron pair
+    reference=reference/size(L,1);
     P=expm(-1i*full(L)*angle);
     result=test_close(result,sprintf('CPU analytic fixture=%d',n),...
                       P*full(rho)*P',reference,1e-11,1e-11,...

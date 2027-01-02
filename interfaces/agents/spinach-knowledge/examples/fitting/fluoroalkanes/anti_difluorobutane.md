@@ -16,7 +16,7 @@ The model has eight 1H and two 19F spins at a field of `11.7464`. The six methyl
 
 ## Fit parameterisation
 
-The initial vector is `[24.08 6.49 1.44 3.59 15.73 47.76 -13.58 26.56 1.7]`. Its first seven entries are, in order, the near methyl–F coupling, methyl–methine H coupling, far methyl–F coupling, three-bond H–H, three-bond F–H, two-bond F–H, and three-bond F–F couplings. Entries 8 and 9 are the Gaussian linewidth and spectral amplitude. `fminsearch` minimises the squared norm of the difference between the real experimental and simulated spectra (`MaxIter=5000`, `MaxFunEvals=Inf`).
+The initial vector is `[24.08 6.49 1.44 3.59 15.73 47.76 -13.58 26.56 1.7408]`. Its first seven entries are, in order, the near methyl–F coupling, methyl–methine H coupling, far methyl–F coupling, three-bond H–H, three-bond F–H, two-bond F–H, and three-bond F–F couplings. Entries 8 and 9 are the Gaussian linewidth and spectral amplitude. `fminsearch` minimises the squared norm of the difference between the real experimental and simulated spectra (`MaxIter=5000`, `MaxFunEvals=Inf`).
 
 ## Simulation and output
 

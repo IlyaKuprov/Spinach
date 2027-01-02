@@ -15,7 +15,7 @@ The three-pulse sequence is delegated to `deer_3p_hard_deer` (the [shared sequen
 
 ## Calculated traces and figure
 
-The numerical observable is `deer.deer_trace`. For the comparison, the source calculates the dipolar coupling with `xyz2dd`, scales it by the product of the two mean g values divided by `spin_system.tols.freeg^2`, then evaluates `0.35*deer_analyt(D,0,time_axis)`. A figure places `imag(deer_num.deer_trace)` beside that analytical result; both are plotted against time in microseconds, with the displayed analytical axes limited to 0–0.5 μs and −0.1–0.4. The source estimates the calculation time in seconds. The script creates a figure but does not save a data file or figure.
+The numerical observable is `deer.deer_trace`. For the comparison, the source calculates the dipolar coupling with `xyz2dd`, scales it by the product of the two mean g values divided by `spin_system.tols.freeg^2`, then evaluates `0.25*deer_analyt(D,0,time_axis)`, where 1/4 is the echo amplitude of a spin-1/2 probe. A figure places `imag(deer_num.deer_trace)` beside that analytical result; both are plotted against time in microseconds, with the displayed analytical axes limited to 0–0.5 μs and −0.1–0.3. The source estimates the calculation time in seconds. The script creates a figure but does not save a data file or figure.
 
 ## Source
 

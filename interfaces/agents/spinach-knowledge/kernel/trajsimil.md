@@ -16,10 +16,10 @@ Computes trajectory similarity scores. Returns one numeric similarity score per 
   - Grouping is performed separately inside each substance block, so identical local descriptors (including units) of different substances are never combined. Unique grouped states are found with `unique(...,'rows')`, and for each group the trajectory rows are combined by root-sum-square: `sqrt(sum(abs(...).^2,1))` over the coefficients belonging to that group.
   - A progress message reports collapsing equivalent subspaces and, when finished, how many states were collected into how many groups.
   - State grouping (SG and BSG) is only available for the `sphten-liouv` formalism.
-- After any grouping, the score function is computed per time slice:
-  - `RSP` (running scalar product): `score(n)=dot(trajectory_1(:,n),trajectory_2(:,n))` for each column.
-  - `RDN` (running difference norm): `score(n)=1-norm(trajectory_1(:,n)-trajectory_2(:,n),2)/2` for each column.
-  - Any other value raises the error `unknown similarity score function.`
+- After any grouping, the score uses the spherical density metric. If A and B are the column vectors of Zeeman density blocks of Hilbert dimension d, the corresponding spherical scalar product is d times A†B. Sum these products over substances; never use the dimension of the entire direct sum. This preserves actual amplitudes, rather than normalising trajectory columns.
+  - `RSP` returns the resulting complex scalar product at each time point.
+  - `RDN` returns one minus half the norm of the difference in that same metric.
+  - The input checker rejects other values and lists the supported score functions.
 - The trajectories would usually come out of `evolution.m` or `krylov.m` run from a given starting point under a given Liouvillian.
 
 ## Inputs and outputs
@@ -30,7 +30,7 @@ Computes trajectory similarity scores. Returns one numeric similarity score per 
 - `trajectory_1`, `trajectory_2` — spin system trajectories, supplied as `nstates x nsteps` matrices; both must be numeric arrays with identical dimensions.
 - `scorefcn` — similarity scoring method:
   - `'RSP'` — running scalar product; computes scalar products between the corresponding vectors of the trajectories.
-  - `'RDN'` — running difference norm; returns one minus half the 2-norm of the difference between corresponding trajectory vectors.
+  - `'RDN'` — one minus half the norm of the difference in the spherical density metric. In Zeeman coordinates multiply each difference block by the square root of its Hilbert dimension before taking the 2-norm.
   - `'SG-'` — prefix that turns on state grouping; T(l,m) and T(l,-m) states of each spin (standalone or in direct products with other operators) are considered equivalent.
   - `'BSG-'` — prefix that turns on broad state grouping; all states of a given spin (standalone or in direct products with other operators) are considered equivalent.
   - Possible combinations: `'RSP'`, `'RDN'`, `'SG-RSP'`, `'SG-RDN'`, `'BSG-RSP'`, `'BSG-RDN'`.

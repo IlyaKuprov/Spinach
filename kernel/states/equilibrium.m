@@ -5,7 +5,7 @@
 %
 %              rho=equilibrium(spin_system,I,Q,euler_angles)
 %
-% Arguments:
+% Parameters:
 %
 %    I            - isotropic part of the Hamiltonian left side pro-
 %                   duct superoperator (in Liouville space) or Hamil-
@@ -28,7 +28,8 @@
 % Outputs:
 %
 %    rho          - thermal equilibrium density matrix (Hilbert spa-
-%                   ce) or state vector (Liouville space).
+%                   ce) or state vector (Liouville space); each
+%                   block has trace equal to its concentration
 %
 % WARNING: Liouville space calculations must supply left side product su-
 %          peroperators, not commutation superoperators.
@@ -39,7 +40,6 @@
 % WARNING: spin system ground states are commonly degenerate; absolute
 %          zero temperatures are not supported.
 %
-% Each returned substance block is weighted by chem.concs.
 % Note: segmented Hamiltonians must have no cross-substance blocks after
 %       the orientation-dependent contribution has been added.
 %
@@ -98,58 +98,64 @@ switch spin_system.bas.formalism
     
     case {'sphten-liouv','zeeman-liouv'}  % Liouville space formalisms
 
-        % Get the thermodynamic unit state
-        switch spin_system.bas.formalism
+        % Get the bare trace directions, including in empty substances
+        unit_system=spin_system;
+        unit_system.chem.concs(:)=1;
+        unit=spones(unit_state(unit_system));
 
-            case 'sphten-liouv'
-
-                % Use unit T(0,0) population to avoid overflow of the multiplicity product
-                unit=sparse(spin_system.bas.offsets(1:end-1)+1,1,1,...
-                            spin_system.bas.offsets(end),1);
-
-            case 'zeeman-liouv'
-
-                % Match Hilbert space normalisation for these small systems
-                blocks=cell(spin_system.bas.nsubst,1);
-                for n=1:spin_system.bas.nsubst
-                    block=speye(prod(spin_system.comp.mults(spin_system.chem.parts{n})));
-                    blocks{n}=block(:);
-                end
-                unit=vertcat(blocks{:});
-
-        end
-
-        % Check the Hamiltonian action on each substance's own unit state
+        % Propagate and normalise each substance independently
+        rho=full(unit);
         for n=1:spin_system.bas.nsubst
+
+            % Keep implicit single-substance Hamiltonians intact
+            idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
             if spin_system.bas.nsubst==1
-                bad_product=(nnz(I)>0)&&(norm(I*unit,1)<1e-10);
+                block=I;
             else
-                idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-                bad_product=(nnz(I(idx,idx))>0)&&(norm(I(idx,idx)*unit(idx),1)<1e-10);
+                block=I(idx,idx);
             end
-            if bad_product
+
+            % Test for a commutator relative to the local energy scale
+            id=unit(idx);
+            action=block*id;
+            if (nnz(block)>0)&&(norm(action,1)<=eps*cheap_norm(block)*norm(id,1))
                 error('Spinach:equilibrium:notLeftProduct',...
                       'H and Q must be left side product superops, not commutation superops (substance %d).',n);
             end
+
+            % A constant energy shift cancels from the Gibbs ratio
+            offset=dot(id,action)/dot(id,id);
+            if offset~=0, block=block-offset*speye(size(block,1)); end
+
+            % Bound each imaginary-time exponential in norm by e
+            nsteps=max(1,ceil(abs(beta_factor)*cheap_norm(block)));
+            if nsteps>2e4
+                error('energy range too wide or temperature too low - switch to Hilbert space.');
+            end
+
+            % Propagate the identity in imaginary time
+            current=id;
+            for k=1:nsteps
+
+                % Propagate by one interval
+                next=step(spin_system,block,current,-1i*beta_factor/nsteps);
+                if isa(next,'gpuArray'), next=gather(next); end
+                if ~allfinite(next)
+                    error('numerical accuracy issues, temperature too low - switch to Hilbert space.');
+                end
+
+                % Divide out the partition factor before the next interval
+                next=next/dot(id,next);
+                if isequal(next,current), break; end
+                current=next;
+
+            end
+
+            % Apply the concentration only once
+            rho(idx)=spin_system.chem.concs(n)*current;
+
         end
 
-        % Propagate unit state in imaginary time
-        rho=step(spin_system,I,unit,-1i*beta_factor);
-
-        % Return to CPU if appropriate
-        if isa(rho,'gpuArray'), rho=gather(rho); end
-
-        % Catch failed calls
-        if any(isnan(rho(:)))
-            error('numerical accuracy issues, temperature too low - switch to Hilbert space.');
-        end
-        
-        % Divide by partition function
-        for n=1:spin_system.bas.nsubst
-            idx=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-            rho(idx)=spin_system.chem.concs(n)*rho(idx)/dot(unit(idx),rho(idx));
-        end
-        
     case {'zeeman-hilb'}  % Hilbert space
 
         % Apply the stock trace normalisation independently to each block
@@ -177,11 +183,12 @@ switch spin_system.bas.formalism
         % Determine scaling and squaring parameters
         n_squarings=max([0 ceil(log2(mat_norm))]); scaling_factor=2^n_squarings;
             
-        % Scale the temperature factor
-        if scaling_factor>1, beta_factor=beta_factor/scaling_factor; end
+        % Each squaring doubles errors in the log population ratios
+        beta_factor=beta_factor/scaling_factor;
+        spin_system.tols.prop_chop=spin_system.tols.prop_chop/scaling_factor;
             
         % Compute density matrix as a propagator in imaginary time
-        rho=propagator(spin_system,I,-1i*beta_factor); rho=rho/trace(rho);
+        rho=propagator(spin_system,I,-1i*beta_factor);
             
         % Move to GPU if appropriate
         if ismember('gpu',spin_system.sys.enable), rho=gpuArray(rho); end
@@ -196,7 +203,7 @@ switch spin_system.bas.formalism
             
         % Return the concentration-weighted state on the CPU
         if isa(rho,'gpuArray'), rho=gather(rho); end
-        rho=spin_system.chem.concs(1)*rho;
+        rho=spin_system.chem.concs(1)*(rho/trace(rho));
             
 end
         

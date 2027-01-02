@@ -52,7 +52,7 @@ Nb=operator(spin_system,'N',2);
 idx=zeros(1,3);
 for k=1:3
     levels={'BL1','BL1','BL1'}; levels{k}='BL2';
-    idx(k)=find(diag(state(spin_system,levels,{1,2,3}))>0.5);
+    idx(k)=find(diag(operator(spin_system,levels,{1,2,3}))>0.5);
 end
 
 % Dressed normal modes from the single-excitation block, Eq. (2.65)

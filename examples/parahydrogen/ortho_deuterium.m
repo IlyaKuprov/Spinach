@@ -41,7 +41,7 @@ options.dephasing=1;
 
 % Experiment parameters
 parameters.spins={'2H'};
-parameters.rho0=S+Q{1}+Q{2}+Q{3}+Q{4}+Q{5};
+parameters.rho0=(S+Q{1}+Q{2}+Q{3}+Q{4}+Q{5})/6;
 parameters.coil=coil_state(spin_system,'L+','2H');
 parameters.pulse_op=operator(spin_system,'Ly','2H');
 parameters.pulse_angle=pi/4;

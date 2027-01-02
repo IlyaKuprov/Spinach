@@ -52,6 +52,9 @@ Ez=kron(lz,eye(2));
 Nx=kron(eye(2),lx);
 Nz=kron(eye(2),lz);
 
+% The preparation carries the inverse dimension of the electron-proton pair
+rho0=Ex/size(Ex,1);
+
 % Mask for the electron-diagonal blocks
 same_e=kron(eye(2),ones(2));
 
@@ -60,12 +63,6 @@ for k=1:numel(formalisms)
 
     % Select the Liouville formalism
     bas.formalism=formalisms{k};
-
-    % Match the spherical-tensor basis's unit-normalised identity convention
-    receiver_scale=1;
-    if strcmp(bas.formalism,'sphten-liouv')
-        receiver_scale=1/size(Ex,1);
-    end
 
     % Switch the native hyperfine tensor off (0) or on (1)
     for c=0:1
@@ -102,7 +99,7 @@ for k=1:numel(formalisms)
             P=expm(-1i*(H*durations(p)+(pi/2)*Ex));
 
             % Project the reference state onto electron-diagonal blocks
-            rho=(P*U*Ex*U'*P').*same_e;
+            rho=(P*U*rho0*U'*P').*same_e;
 
             % Preallocate the reference echoes
             reference=zeros(parameters.npoints,1);
@@ -110,7 +107,7 @@ for k=1:numel(formalisms)
             % Propagate each storage delay independently
             for n=1:parameters.npoints
                 V=U*P*expm(-1i*H*((n-1)*parameters.timestep));
-                reference(n)=receiver_scale*conj(receiver)*trace(Ex*V*rho*V');
+                reference(n)=conj(receiver)*trace(Ex*V*rho*V');
             end
 
             % Require agreement in both quadratures

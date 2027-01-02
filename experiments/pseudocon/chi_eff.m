@@ -8,8 +8,8 @@
 %
 %  source_cube - paramagnetic centre probability density cube
 %
-%       ranges - a six-element vector giving the extents of the
-%                probability density cube in Angstroms as
+%       ranges - first and last sample coordinates along each
+%                axis of the density grid in Angstroms as
 %                [xmin xmax ymin ymax zmin zmax]
 %
 %         nxyz - nuclear coordinates as [x y z] with multiple rows,
@@ -35,10 +35,10 @@ function [chi,pred_pcs]=chi_eff(source_cube,ranges,nxyz,expt_pcs)
 % Check consistency
 grumble(source_cube,ranges,nxyz,expt_pcs);
 
-% Normalise the density
-normint=(ranges(2)-ranges(1))*(ranges(4)-ranges(3))*...
-        (ranges(6)-ranges(5))*sum(sum(sum(source_cube)))/numel(source_cube);
-source_cube=source_cube/normint;
+% Each grid extent spans one fewer interval than samples
+voxel=(ranges(2)-ranges(1))*(ranges(4)-ranges(3))*...
+      (ranges(6)-ranges(5))/prod(size(source_cube)-1);
+source_cube=source_cube/(voxel*sum(source_cube,'all'));
 
 % Run the optimisation
 theo_pcs=@(chi)kpcs(source_cube,[chi(1) chi(3)  chi(4); 
@@ -67,8 +67,9 @@ function grumble(source_cube,ranges,nxyz,expt_pcs)
 if (~isnumeric(source_cube))||(ndims(source_cube)~=3)
     error('source_cube must be a three-dimensional numerical array.');
 end
-if any(source_cube(:)<0)
-    error('all elements of source_cube must be positive.');
+if (~isreal(source_cube))||(~allfinite(source_cube))||...
+   any(source_cube(:)<0)||(~any(source_cube(:)))||any(size(source_cube)<2)
+    error('a finite non-negative density with positive mass and at least two samples per axis is required.');
 end
 if (~isnumeric(ranges))||(numel(ranges)~=6)
     error('ranges must be a numeric array with six elements.');

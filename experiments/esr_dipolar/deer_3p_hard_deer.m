@@ -114,15 +114,10 @@ rho_stack(:,end:-1:1)=evolution(spin_system,L,[],rho_stack(:,end:-1:1),parameter
 % Third pulse
 rho_stack=step(spin_system,parameters.ex_prob,rho_stack,pi);
 
-% Evolution
-rho_stack=evolution(spin_system,L,[],rho_stack,parameters.stepsize,parameters.nsteps,'final');
-
-% Observation
-if strcmp(spin_system.bas.formalism,'zeeman-hilb')
-    deer.deer_trace=cellfun(@(x)(trace(parameters.coil_prob'*x)),rho_stack)/norm(parameters.coil_prob,'fro');
-else
-    deer.deer_trace=parameters.coil_prob'*rho_stack/norm(parameters.coil_prob,2);
-end
+% Evolution and detection at the end of the period
+signal=evolution(spin_system,L,parameters.coil_prob,rho_stack,...
+                 parameters.stepsize*parameters.nsteps,1,'observable');
+deer.deer_trace=signal(end,:);
 
 end
 

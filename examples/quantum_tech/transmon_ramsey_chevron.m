@@ -43,11 +43,11 @@ time_axis=linspace(0,1.0e-6,256);
 X=(Cr+An)/2; U90=expm(-1i*(pi/2)*full(X));
 
 % Initial density matrix
-rho=state(spin_system,'BL1',1);
+rho=operator(spin_system,'BL1',1);
 rho=U90*rho*U90';
 
 % Detection state
-L2=state(spin_system,'BL2',1);
+L2=coil_state(spin_system,'BL2',1);
 
 % Loop over offsets
 answer=zeros(numel(detunings),...

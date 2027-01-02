@@ -67,10 +67,12 @@ for n=1:numel(labels)
                       'The canonical physical representation must agree with the independent reference.');
 
 end
+
+% Label descriptors specify unweighted operators, unlike explicit populations
 rho=cce_state(cluster,{'Lx','Lz'},{3,2});
-reference=state(stock,{'Lx','Lz'},{3,2});
+reference=operator(stock,{'Lx','Lz'},{3,2});
 reference=reference(indices,indices);
-result=test_close(result,'Stock product state',rho,reference,1e-14,1e-14,...
+result=test_close(result,'Stock product operator',rho,reference,1e-14,1e-14,...
                   'The canonical physical representation must agree with the independent reference.');
 
 % Fully specified nonuniform populations are not normalised a second time

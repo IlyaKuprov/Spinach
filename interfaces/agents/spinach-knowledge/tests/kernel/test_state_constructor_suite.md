@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Regression test suite for Spinach state-constructor helper functions. It checks the identity operator in each formalism, the maximally mixed thermal state at zero Hamiltonian, and the enumeration of partner product operators containing `L+`. It also checks singlet/triplet, deuteron-pair, and four-spin projector identities and verifies unit trace and Hermiticity of the zero-field triplet density matrix.
+Regression test suite for Spinach state-constructor helper functions. It checks the unit state in each formalism, the maximally mixed thermal state at zero Hamiltonian, and the enumeration of partner product operators containing `L+`. It also checks singlet/triplet, deuteron-pair, and four-spin projector identities and verifies unit trace and Hermiticity of the zero-field triplet density matrix.
 
 Source: https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_state_constructor_suite.m
 
@@ -10,8 +10,8 @@ Source: https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_state_
 
 - Announces the test target with `fprintf('TESTING: State-constructor functions\n')` and initialises a test result object via `new_test_result('kernel/state_constructor_suite', ...)`.
 - **One-spin unit and thermal states**: builds a single `1H` spin system with zero scalar Zeeman interaction and `inter.temperature=300`.
-  - `zeeman-hilb` formalism: `unit_state` must equal `speye(2)` (tolerances `1e-15`), and `equilibrium` with a zero Hamiltonian must equal `speye(2)/2` (tolerances `1e-14`).
-  - `zeeman-liouv` formalism: `unit_state` must equal the stretched unit matrix `speye(2)` vectorised and divided by `sqrt(2)` (tolerances `1e-15`).
+  - `zeeman-hilb` formalism: `unit_state` must equal `speye(2)/2` (tolerances `1e-15`), and `equilibrium` with a zero Hamiltonian must equal `speye(2)/2` (tolerances `1e-14`).
+  - `zeeman-liouv` formalism: `unit_state` must equal the vectorised maximally mixed density matrix `[1;0;0;1]/2` (tolerances `1e-15`).
   - `sphten-liouv` formalism: `unit_state` must equal a sparse vector with 1 in the first position (the T(0,0) population basis vector, tolerances `1e-15`); also runs a `stateinfo(spin_s,unit_s,1)` smoke test.
   - At zero field, `equilibrium` must give `[1;0;0;1]/2` in `zeeman-liouv` and `[1;0;0;0]` in `sphten-liouv` (tolerances `1e-14`).
 - **Two-spin singlet/triplet projectors**: for two `1H` spins in `zeeman-hilb`, computes `S=singlet(spin2,1,2)` and `[TU,T0,TD]=triplet(spin2,1,2)`; checks unit traces of `S` and each triplet projector, completeness `S+TU+T0+TD=speye(4)`, singlet idempotence `S*S=S`, and orthogonality `trace(S*T0)=0` (all tolerances `1e-14`).

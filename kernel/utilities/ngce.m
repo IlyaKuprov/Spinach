@@ -109,7 +109,9 @@ H1=reshape(H1,[n_tau_int_steps nstripes]);
 
 % Get the unit state projector
 unit_system=spin_system; unit_system.chem.concs(:)=1;
-U=unit_state(unit_system); USP=U*U';
+U=unit_state(unit_system);
+U=U/norm(U,2);
+USP=U*U';
 
 % Error analysis switch
 calc_err=nargout>1;

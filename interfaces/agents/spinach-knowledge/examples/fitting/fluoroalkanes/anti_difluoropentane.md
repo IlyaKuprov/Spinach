@@ -14,7 +14,7 @@ The function loads `anti_dfp_fluorine.mat`, `anti_dfp_proton_a.mat`, and `anti_d
 
 ## Fit and acquisition workflow
 
-The twelve-entry starting vector is `[6.2155 23.8923 9.8426 2.4324 13.7379 36.4223 49.2708 1.6130 -15.1165 1.0605 0.7229 1.4874]`. Parameters 1–9 set symmetry-related scalar couplings; parameters 10–12 scale the 19F, first 1H, and second 1H FIDs. `fminsearch` minimises the unweighted sum of the three squared spectral-residual norms, with `MaxIter=5000` and `MaxFunEvals=Inf`.
+The twelve-entry starting vector is `[6.2155 23.8923 9.8426 2.4324 13.7379 36.4223 49.2708 1.6130 -15.1165 4.3438 2.9610 6.0924]`. Parameters 1–9 set symmetry-related scalar couplings; parameters 10–12 scale the 19F, first 1H, and second 1H FIDs. `fminsearch` minimises the unweighted sum of the three squared spectral-residual norms, with `MaxIter=5000` and `MaxFunEvals=Inf`.
 
 Three non-decoupled acquisitions use the source's ppm-axis and reversed-axis convention. The 19F sequence sets offset `-82646`, sweep `300`, 512 points, and zero filling to 2048; 1H A sets offset `2450`, sweep `180`, 256 points, and zero filling to 1024; 1H B sets offset `915`, sweep `150`, 256 points, and zero filling to 1024. The source does not label the numeric offset units. The FIDs are Gaussian-apodised (source values 7.0, 7.0, and 6.0), Fourier transformed, converted to simulated ppm axes, and interpolated onto the experimental axes with `pchip`. The objective evaluation plots the three experiment/simulation comparisons in stacked panels; the final fit vector is displayed.
 

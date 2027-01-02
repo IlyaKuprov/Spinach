@@ -21,6 +21,9 @@
 %   fid   - free induction decay whose Fourier transform 
 %           approximates a CW ENDOR spectrum
 %
+% Note: the initial state is a sum of nuclear Lz states, each
+%       weighted by its isotropic hyperfine coupling in rad/s.
+%
 % ledwards@cbs.mpg.de
 %
 % <https://spindynamics.org/wiki/index.php?title=endor_cw.m>
@@ -48,10 +51,9 @@ amplitudes=amplitudes+amplitudes.';
 electrons=cellfun(@(x)strncmp(x,'E',1),spin_system.comp.isotopes);
 for n=find(electrons)
     for k=find((amplitudes(n,:)~=0)&(~electrons))
-        rho=rho+abs(amplitudes(n,k))*coil_state(spin_system,{'Lz'},{k});
+        rho=rho+abs(amplitudes(n,k))*state(spin_system,{'Lz'},{k});
     end
 end
-rho=rho/norm(rho,2);
 
 % Detect the nuclei
 coil=coil_state(spin_system,'L+','nuclei');

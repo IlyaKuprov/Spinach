@@ -41,6 +41,9 @@ for n=1:numel(formalisms)
     norm_diffs(5,n)=norm(full(Hy),2)-norm(full(Hz),2);
     norm_diffs(6,n)=norm(full(Hz),2)-norm(full(Hx),2);
 
+    % Scale to the amplitude of the unit state
+    norm_diffs(:,n)=norm_diffs(:,n)/max(abs(unit_state(spin_system)),[],'all');
+
 end
 
 % Display the answers

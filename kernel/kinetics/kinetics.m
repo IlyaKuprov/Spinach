@@ -52,15 +52,8 @@ if ismember(spin_system.bas.formalism,{'zeeman-liouv','zeeman-hilb'})
     % Construct the complete basis and its Zeeman transformation
     bas.formalism='sphten-liouv';
     bas.approximation=repmat({'none'},1,spin_system.bas.nsubst);
-    source=basis(spin_system,bas); P=sphten2zeeman(source);
-
-    % Normalise each substance block by its Hilbert space dimension
-    for n=1:source.bas.nsubst
-        idx=(source.bas.offsets(n)+1):source.bas.offsets(n+1);
-        dim=prod(source.comp.mults(source.chem.parts{n}));
-        P(idx,:)=P(idx,:)/dim;
-    end
-    Q=P\speye(size(P));
+    source=basis(spin_system,bas);
+    P=sphten2zeeman(source); Q=P\speye(size(P));
 
     % Express caller-supplied Zeeman product superoperators in the compiler basis
     for n=1:numel(source.chem.reactions)

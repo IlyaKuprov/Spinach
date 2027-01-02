@@ -20,9 +20,9 @@
 %
 % Outputs:
 %
-%     A - fractional singlet yield. For an unmixed initial singlet,
-%         the yield is unity if the positive-rate singlet sink is
-%         the only process draining that state.
+%     A - fractional singlet yield per prepared pair, independent
+%         of the initial concentration. An unmixed singlet gives
+%         unity if the positive-rate singlet sink is its only drain.
 %
 % ilya.kuprov@weizmann.ac.il
 % h.j.hogben@chem.ox.ac.uk
@@ -41,7 +41,8 @@ channels=cellfun(@(r)isfield(r,'selector')&&ischar(r.selector{1})&&...
                 spin_system.chem.reactions);
 reaction=spin_system.chem.reactions{channels};
 
-% Get the two-electron singlet state
+% Condition the yield on a born pair, even in an initially empty pool
+spin_system.chem.concs(reaction.reactants)=1;
 S=singlet(spin_system,reaction.selector{2}(1),reaction.selector{2}(2));
 
 % Compose Liouvillian

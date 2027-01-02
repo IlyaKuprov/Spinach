@@ -85,7 +85,7 @@ Iz=2*pi*diag([10 20]);
 Ic=zeros(2);
 Qz=local_tiny_rank_one(2);
 Qc=local_tiny_rank_one(2);
-Hmw=[1;0];
+Hmw=[1;0]/sqrt(2);
 Hz=Iz+orientation(Qz,parameters.orientation);
 Hc=Ic+orientation(Qc,parameters.orientation);
 tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
@@ -100,6 +100,30 @@ result=test_close(result,'eigenfields population difference',pd,1,1e-14,1e-14,..
                   'Liouville-space population differences are currently unit placeholders');
 result=test_close(result,'eigenfields scaled Jacobian',tj,abs(spin('E'))/(2*pi*10),1e-6,1e-12,...
                   'the field-sweep Jacobian must be scaled by the free-electron angular gyromagnetic ratio');
+
+% Localise the polarisation between field knots without changing eigenstates
+spin_system=local_minimal_system('zeeman-hilb',2);
+parameters=struct();
+parameters.window=[1 10];
+parameters.fwhm=0.001;
+parameters.orientation=[0 0 0];
+parameters.rspt_order=Inf;
+Hmw=[0 1;1 0];
+parameters.mw_freq=5.5e9;
+parameters.pp_tol=1e-8;
+parameters.tm_tol=1e-6;
+parameters.rho0=@(b,~,~,~)(eye(2)+max(0,1-4*(b-5.5)^2)*diag([1 -1]))/2;
+Hz=pi*1e9*diag([-1 1]);
+Hc=zeros(2);
+tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
+result=test_close(result,'resonant polarisation',[tran.tf tran.tm tran.pd],[5.5 1 1],1e-12,1e-12,...
+                  'the fully polarised resonance must survive equal populations at both knots');
+
+% Check the same resonance without polarisation
+parameters.rho0=@(~,~,~,~)eye(2)/2;
+tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
+result=test_close(result,'unpolarised resonance',tran.pd,0,1e-12,1e-12,...
+                  'equal populations at resonance must give zero population difference');
 
 % Check two-root Hilbert-space resonance extraction in a curved level gap
 spin_system=local_minimal_system('zeeman-hilb',2);

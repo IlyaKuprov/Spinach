@@ -11,15 +11,15 @@ The two chemical compartments are defined by atom groups [1 2] and [3 4], with c
 
 ## Relaxation, bubbling, and readout
 
-The `sphten-liouv` model uses no basis approximation and combines the spin Hamiltonian, secular Redfield relaxation, chemical exchange, and a magnetic-pumping term. Relaxation is configured with correlation times 1 ps and 400 ps, R1 values [0.04, 0.04, 0, 0], and R2 values [8, 8, 0, 0]; the equilibrium state is zero and the retained relaxation is secular. The initial state is the unit state. The pumping target is the singlet plus five quintet components, with the identity component removed; the `magpump` rate is 0.1. The source explicitly calls the bubbling-rate guess in need of a proper rate, so this term is a provisional model choice rather than a fitted experimental parameter. The acquisition example evolves this model for 7 seconds before applying a 45-degree deuterium pulse.
+The `sphten-liouv` model uses no basis approximation and combines the spin Hamiltonian, secular Redfield relaxation, chemical exchange, and a magnetic-pumping term. Relaxation is configured with correlation times 1 ps and 400 ps, R1 values [0.04, 0.04, 0, 0], and R2 values [8, 8, 0, 0]; the equilibrium state is zero and the retained relaxation is secular. The initial state is the unit state. The pumping target is the equal mixture of the singlet and five quintet populations, with the identity component removed; the `magpump` rate is 0.1. The source explicitly calls the bubbling-rate guess in need of a proper rate, so this term is a provisional model choice rather than a fitted experimental parameter. The acquisition example evolves this model for 7 seconds before applying a 45-degree deuterium pulse.
 
 The simulated `hp_acquire` acquisition uses a deuterium coil, offset 209.6554 Hz, sweep 60 Hz, 256 points, and 1024-point zero filling. The ppm-axis spectrum is exponentially apodised (parameter 6), Fourier transformed, and normalised to unit maximum magnitude; the displayed region is 4.40–4.70 ppm and intensity is labelled in arbitrary units. The source says a paper link will follow; it supplies no DOI or experimental spectrum.
 
 Zero track elimination is explicitly enabled with `zte` in `sys.enable`.
 
-All local unit coordinates are excluded from the pumping shape and traceless detection coils. Initial units carry [1, 0]; chemical transfer evolves these populations, and magpump scales each substance source by its instantaneous population.
+The pump uses the traceless part of the equal mixture of the singlet and five quintet populations. The detection coil is the bare raising operator. Initial units carry [1, 0]; chemical transfer evolves these populations, and magpump scales each substance source by its instantaneous population.
 
-The former shared-unit pumping source remained constant as D2 bound to catalyst. The concentration-weighted source instead follows the free-D2 population (equilibrium 5000/5001 of the total). This is an intentional physical change, not exact parity with that constant-source trajectory.
+At exchange equilibrium the free-D2 fraction is 5000/5001. A constant source would ignore the depletion as D2 binds to the catalyst.
 
 ## Weak-signal numerical sensitivity
 

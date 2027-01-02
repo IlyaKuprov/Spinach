@@ -6,7 +6,7 @@ Signature: `state_consistency_3()`
 
 ## Tested question
 
-Do Spinach's deuterium-pair singlet, triplet, and quintet projectors match explicit spin-1 component-state projectors, and do all nine projectors sum to the two-spin unit state?
+Do Spinach's deuterium-pair singlet, triplet, and quintet projectors match explicit spin-1 component-state projectors, and do all nine projectors sum to the two-spin identity operator?
 
 ## System and reference states
 
@@ -14,7 +14,7 @@ The source uses two `2H` spins, zero magnet field, and zero scalar Zeeman entrie
 
 ## Checks and output
 
-Each Spinach projector is compared with its corresponding explicit projector using the matrix 1-norm and threshold `1e-6`. The source then rebuilds the same spin system in Zeeman Hilbert space, obtains the projectors again, and compares their sum with `state(spin_system,{'E','E'},{1 2})`, the two-spin unit state, using the same norm and threshold. A larger residual raises `State construction test FAILED.`; otherwise the function prints `State construction test PASSED.`
+Each Spinach projector is compared with its corresponding explicit projector using the matrix 1-norm and threshold `1e-6`. The source then rebuilds the same spin system in Zeeman Hilbert space, obtains the projectors again, and compares their sum with `coil_state(spin_system,{'E','E'},{1 2})`, the unscaled two-spin identity operator, using the same norm and threshold. A larger residual raises `State construction test FAILED.`; otherwise the function prints `State construction test PASSED.`
 
 ## Scope
 

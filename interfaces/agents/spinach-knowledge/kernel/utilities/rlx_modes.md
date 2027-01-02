@@ -16,7 +16,7 @@ Builds the bosonic mode dissipation superoperator: thermalised GKSL dissipators 
 - Thermal occupation `nbar` is computed only when `kappa>0` and `spin_system.rlx.temperature>0`:
   - The physical frequency is `carriers(k)+frqs(k)` when `spin_system.inter.modes.carriers(k)>0` (laboratory carrier included where declared), otherwise `abs(spin_system.inter.modes.frqs(k))`.
   - If the physical frequency is below `2*pi*spin_system.tols.inter_cutoff`, the function errors: the thermal occupation of a zero-frequency mode is undefined and the laboratory frame frequency must be supplied.
-  - Otherwise `nbar=1/(exp(beta_factor)-1)` with `beta_factor=spin_system.tols.hbar*phys_frq/(spin_system.tols.kbol*spin_system.rlx.temperature)` (Bose-Einstein statistics at the physical frequency), and the used frequency and `nbar` are reported to the user.
+  - Otherwise `nbar=1/expm1(beta_factor)` with `beta_factor=spin_system.tols.hbar*phys_frq/(spin_system.tols.kbol*spin_system.rlx.temperature)` (Bose-Einstein statistics at the physical frequency), and the used frequency and `nbar` are reported to the user.
   - Without damping or at zero temperature, `nbar=0`. The Spinach convention that zero temperature means the high-temperature limit does not apply to bosonic modes: zero temperature here produces zero thermal occupation numbers.
 - Reports `kappa` (s^-1), `gamma_phi` (s^-1) and `nbar` for each dissipative mode.
 - Builds left/right ladder superoperators with `operator(spin_system,{'A'|'C'|'N'|'AC'},{k},'left'/'right')`, truncated to the level count of each mode, and accumulates:

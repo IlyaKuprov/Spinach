@@ -35,8 +35,9 @@
 %             {Q- -> Q--, Q0 -> Q-, Q+ -> Q0, Q++ -> Q+, ...
 %              Q-- -> Q-, Q- -> Q0, Q0 -> Q+, Q+ -> Q++ }
 %
-% Outputs retain their unweighted projector normalisation; concentrations
-% do not enter the tensor expansion or its norms.
+% Each population has trace equal to the host concentration, with
+% maximally mixed spectators. Coherences use the same scale. In a
+% restricted basis only the retained tensor components contribute.
 %
 % WARNING: the states above are NOT irreducible spherical tensors - 
 %          Bargon just kroneckered up some Zeeman states and gave
@@ -85,34 +86,9 @@ for n=1:numel(IST)
         descr_a=['T' int2str(L1) ',' int2str(M1)];
         descr_b=['T' int2str(L2) ',' int2str(M2)];
 
-        % Get the Spinach state
-        rho=coil_state(spin_system,{descr_a,descr_b},...
-                              {spin_a, spin_b });
-
-        % Get and normalise the two-spin state
-        tss=kron(IST{n},IST{k}); tss=tss/norm(tss,'fro');
-
-        % Normalise the Spinach state
-        switch spin_system.bas.formalism
-
-            case 'zeeman-hilb'
-
-                % Hilbert space
-                rho=rho/norm(rho,'fro');
-                
-            case {'zeeman-liouv','sphten-liouv'}
-
-                % Omit tensor products projected out of the basis
-                rho_norm=norm(full(rho),2);
-                if rho_norm==0, continue; end
-                rho=rho/rho_norm;
-
-            otherwise
-
-                % Complain and bomb out
-                error('unsupported formalism.');
-
-        end
+        % Expand on the pair only, with a trace-one spectator state
+        tss=kron(IST{n},IST{k});
+        rho=9*state(spin_system,{descr_a,descr_b},{spin_a,spin_b})/norm(tss,'fro')^2;
 
         % Singlet state population
         S=S+trace(S0'*tss'*S0)*rho;
@@ -170,6 +146,9 @@ end
 
 % Consistency enforcement
 function grumble(spin_system,spin_a,spin_b,options)
+if strcmp(spin_system.bas.formalism,'zeeman-wavef')
+    error('unsupported formalism.');
+end
 if (~isnumeric(spin_a))||(~isnumeric(spin_b))||...
    (~isscalar(spin_a))||(~isscalar(spin_b))||...
    (mod(spin_a,1)~=0)||(mod(spin_b,1)~=0)||...

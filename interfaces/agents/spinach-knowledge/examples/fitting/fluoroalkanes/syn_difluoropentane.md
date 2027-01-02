@@ -8,7 +8,7 @@
 
 Fit the three source-provided spectra for syn-2,4-difluoropentane: a 19F trace and two 1H traces. The source scales the experimental traces before fitting: fluorine to peak height 7, proton A to peak height 4 followed by a −0.1 offset, and proton B to peak height 10. See [10.1021/acs.joc.4c00670](https://doi.org/10.1021/acs.joc.4c00670); the source estimates hours of calculation.
 
-The entry point loads `syn_dfp_fluorine.mat`, `syn_dfp_proton_a.mat`, and `syn_dfp_proton_b.mat`, each with `axis_ppm` and `spec`. The source initial guess is `[6.2780 23.5067 5.1361 7.0537 24.9899 16.9264 48.0475 1.6017 -14.5413 0.7437 0.8771 0.6311]`; `fminsearch` uses `MaxIter=5000` and unlimited function evaluations. The first nine parameters populate grouped scalar couplings; the final three scale the 19F, 1H A, and 1H B simulations.
+The entry point loads `syn_dfp_fluorine.mat`, `syn_dfp_proton_a.mat`, and `syn_dfp_proton_b.mat`, each with `axis_ppm` and `spec`. The source initial guess is `[6.2780 23.5067 5.1361 7.0537 24.9899 16.9264 48.0475 1.6017 -14.5413 3.0462 3.5926 2.5850]`; `fminsearch` uses `MaxIter=5000` and unlimited function evaluations. The first nine parameters populate grouped scalar couplings; the final three scale the 19F, 1H A, and 1H B simulations.
 
 ## Spin system and simulation
 

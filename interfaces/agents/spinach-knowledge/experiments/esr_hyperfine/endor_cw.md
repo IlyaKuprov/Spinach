@@ -17,7 +17,7 @@ This routine is a fast approximate simulation of isotropic continuous-wave ENDOR
 
 ## State preparation, propagation, and signal
 
-The routine forms L = H + 1i*R + 1i*K. For each electron–nucleus pair it computes the isotropic coupling amplitude from one third of the traces of the two coupling-matrix blocks, sums nuclear Lz states weighted by the absolute amplitudes, and normalises the resulting initial state. A nuclear Sy pulse of pi/2 radians excites the nuclei. Detection uses the nuclear L+ state. Propagation uses a dwell time of 1/sweep and npoints-1 further points; the routine returns the real part of the FID for frequency symmetrisation.
+The routine forms L = H + 1i*R + 1i*K. For each electron–nucleus pair it computes the isotropic coupling amplitude from one third of the traces of the two coupling-matrix blocks, and sums nuclear Lz states weighted by the absolute amplitudes in rad/s. The signal is proportional to concentration. A nuclear Sy pulse of pi/2 radians excites the nuclei. Detection uses the nuclear L+ state. Propagation uses a dwell time of 1/sweep and npoints-1 further points; the routine returns the real part of the FID for frequency symmetrisation.
 
 The numerical constants in the implementation are the pi/2 nuclear rotation and the sampling relation dt=1/sweep; the source does not provide a worked numeric sweep-width example. The returned value is simulated, not measured.
 
@@ -27,6 +27,6 @@ This is an isotropic, approximate CW-ENDOR model, not a full field-dependent EPR
 
 Source: https://spindynamics.org/wiki/index.php?title=endor_cw.m
 
-Both the normalised hyperfine-weighted nuclear operator sum and the receiver use `coil_state`: their geometry is independent of substance concentrations, including zero populations. This approximate, normalised spectrum is not an absolute concentration-weighted signal.
+Both the normalised hyperfine-weighted nuclear operator sum and the receiver use `coil_state`: their geometry is independent of substance concentrations, including zero populations. For a substance of Hilbert dimension d, the weighted nuclear operator Y contributes trace(Y†Y)/d to a common squared norm. The physical input density is Y/d divided by that common norm. This approximate spectrum is not an absolute concentration-weighted signal.
 
 Nuclear initial-state weights use the absolute value of the sum of the two directed isotropic hyperfine contributions for each electron–nucleus pair.

@@ -37,8 +37,8 @@
 %
 % Outputs:
 %
-%    fid - complex row of parameters.npoints receiver overlaps,
-%          normalised by the Hilbert-space dimension; no rephasing
+%    fid - complex row of parameters.npoints receiver overlaps
+%          without rephasing
 %
 % talos@spindynamics.org
 %
@@ -119,7 +119,7 @@ for n=1:numel(fid)
     end
 
     % Read the complex Hilbert-space observable
-    fid(n)=hdot(parameters.coil,rho)/ham_size(1);
+    fid(n)=hdot(parameters.coil,rho);
 
 end
 

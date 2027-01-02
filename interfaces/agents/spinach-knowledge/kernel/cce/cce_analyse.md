@@ -20,6 +20,8 @@ Fit an explicitly declared decay envelope without an automatic T1 claim.
 - Fits A*exp(-(t/T)^beta) in a user-declared interval; exponential fixes beta=1, stretched_exponential fits it. No offset is inferred.
 - Uses the selected real or magnitude envelope and explicit inverse-variance weights; the required confidence mode is `none` or `linearized`, with an explicit confidence level. Invalid data are diagnosed rather than silently fitted.
 
+For independent envelope errors with known variances, the log-parameter covariance is the inverse of the weighted Jacobian information matrix. There is no fitted residual scale, so even an exact fit can have nonzero confidence widths.
+
 ## Inputs and outputs
 
 **Inputs**

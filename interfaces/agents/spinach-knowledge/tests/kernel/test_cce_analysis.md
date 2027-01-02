@@ -14,6 +14,8 @@ Checks the following named assertions in the source:
 - `C7 numerical check`.
 - The reported fit times must match exactly the samples in the requested inclusive interval, and the confidence limits must bracket the fitted amplitude, time constant, and exponent.
 
+A four-point real exponential fit checks that quadrupling all inverse variances preserves the optimum and halves both nonzero log-interval widths.
+
 The test uses `new_test_result`, `test_true` and/or `test_close`; numerical tolerances and independent reference calculations are defined in the linked source.
 
 ## Inputs and outputs

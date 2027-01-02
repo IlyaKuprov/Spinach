@@ -36,7 +36,7 @@ for n=1:numel(formalisms)
     % Perturb each endpoint in the full interval propagator
     HL=Hd{1}+cL*Hc;
     HR=Hd{2}+cR*Hc;
-    P=@(L,R)expm(-1i*dt*((L+R)/2+1i*dt*(sqrt(3)/12)*(L*R-R*L)));
+    P=@(L,R)expm(-1i*dt*((L+R)/2+(1i*dt/12)*(L*R-R*L)));
     dc=eps('double')^(1/3);
     DL_num=(P(HL+dc*Hc,HR)-P(HL-dc*Hc,HR))/(2*dc);
     DR_num=(P(HL,HR+dc*Hc)-P(HL,HR-dc*Hc))/(2*dc);

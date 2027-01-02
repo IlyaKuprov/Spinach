@@ -756,7 +756,7 @@ Hα, not an amide proton. Derive its carrier with `ppm2hz` from the same
 shift used to build the Hamiltonian so that the offset ensemble stays
 centred on Hα.
 
-For `trapdiff`, supply the left and right drifts in that order. To check either derivative, vary its endpoint coefficient and rebuild the full interval commutator: the drift commutator affects both derivatives even at zero control.
+For `trapdiff`, supply left and right endpoint drifts, not Gauss-node values. To check a derivative, vary one endpoint and recompute the full commutator with coefficient `1i*dt/12`.
 
 When transforming a coupled RF Hessian with `polar2cartesian`, pass amplitude-row,
 phase-column derivatives as `Drp` and the reverse as `Dpr`. Place `Dxy` in X rows

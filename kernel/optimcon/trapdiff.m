@@ -5,7 +5,7 @@
 % 
 % The derivatives are of the following propagator:
 %
-%          expm(-i*((HL+HR)/2+i*dt*(sqrt(3)/12)*[HL,HR])*dt)
+%          expm(-i*((HL+HR)/2+(i*dt/12)*[HL,HR])*dt)
 % 
 % with respect to the control coefficients cL and cR. The left and
 % right generators are HL=Hd{1}+cL*Hc and HR=Hd{2}+cR*Hc.
@@ -52,18 +52,15 @@ function [DL,DR]=trapdiff(spin_system,Hd,Hc,dt,cL,cR)
 % Check consistency
 grumble(Hd,Hc,dt,cL,cR)
 
-% Precompute directions
-H_dir_L=(1/2)*Hc+1i*dt*(sqrt(3)/12)*(Hc*Hd{2}-Hd{2}*Hc);
-H_dir_R=(1/2)*Hc+1i*dt*(sqrt(3)/12)*(Hd{1}*Hc-Hc*Hd{1});
+% Build the trapezium generator from the full endpoints
+HL=Hd{1}+cL*Hc;
+HR=Hd{2}+cR*Hc;
+H=(HL+HR)/2+(1i*dt/12)*comm(HL,HR);
 
-% Include the drift commutator in the common generator
-H=(Hd{1}+Hd{2})/2+1i*dt*(sqrt(3)/12)*(Hd{1}*Hd{2}-Hd{2}*Hd{1});
-H=H+cL*H_dir_L+cR*H_dir_R;
-
-% Differentiate at both edges
-D=dirdiff(spin_system,H,H_dir_L,dt,2);
+% Call directional derivative function
+D=dirdiff(spin_system,H,Hc/2+(1i*dt/12)*comm(Hc,HR),dt,2);
 DL=D{2};
-D=dirdiff(spin_system,H,H_dir_R,dt,2);
+D=dirdiff(spin_system,H,Hc/2+(1i*dt/12)*comm(HL,Hc),dt,2);
 DR=D{2};
 
 end

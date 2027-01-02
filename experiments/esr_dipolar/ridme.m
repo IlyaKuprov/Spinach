@@ -120,14 +120,14 @@ rho_stack_mxmxpx=evolution(spin_system,L,[],rho_stack_mxmxpx,(parameters.stepsiz
 rho_stack_mymypx=evolution(spin_system,L,[],rho_stack_mymypx,(parameters.stepsize*parameters.nsteps(2)),1,'final');
 
 % Observation
-answer.pxpxpx.real=coil_real'*rho_stack_pxpxpx/norm(coil_real,2);
-answer.pxpxpx.imag=coil_imag'*rho_stack_pxpxpx/norm(coil_imag,2);
-answer.pypypx.real=coil_real'*rho_stack_pypypx/norm(coil_real,2);
-answer.pypypx.imag=coil_imag'*rho_stack_pypypx/norm(coil_imag,2);
-answer.mxmxpx.real=coil_real'*rho_stack_mxmxpx/norm(coil_real,2);
-answer.mxmxpx.imag=coil_imag'*rho_stack_mxmxpx/norm(coil_imag,2);
-answer.mymypx.real=coil_real'*rho_stack_mymypx/norm(coil_real,2);
-answer.mymypx.imag=coil_imag'*rho_stack_mymypx/norm(coil_imag,2);
+answer.pxpxpx.real=coil_real'*rho_stack_pxpxpx;
+answer.pxpxpx.imag=coil_imag'*rho_stack_pxpxpx;
+answer.pypypx.real=coil_real'*rho_stack_pypypx;
+answer.pypypx.imag=coil_imag'*rho_stack_pypypx;
+answer.mxmxpx.real=coil_real'*rho_stack_mxmxpx;
+answer.mxmxpx.imag=coil_imag'*rho_stack_mxmxpx;
+answer.mymypx.real=coil_real'*rho_stack_mymypx;
+answer.mymypx.imag=coil_imag'*rho_stack_mymypx;
 
 end
 

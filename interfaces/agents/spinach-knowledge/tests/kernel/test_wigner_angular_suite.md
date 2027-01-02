@@ -19,6 +19,8 @@ Clebsch-Gordan checks:
 
 Wigner symbol checks:
 
+- The spin-half singlet and its cyclic permutation both give `1/sqrt(2)`, checking the phase for half-integer and integer second ranks.
+
 - `wigner_3j(1,0,1,0,0,0)` is compared to `-1/sqrt(3)` (tolerances `1e-14`), the elementary `(1 1 0; 0 0 0)` Wigner 3j symbol.
 - `wigner_6j(0,0,0,0,0,0)` is compared to `1` (tolerances `1e-14`), the all-zero Wigner 6j symbol being unity.
 - `wigner_6j(1,1,1,1,1,1)` is compared to `1/6` (tolerances `1e-14`), the Wigner 6j symbol with all angular momenta one.

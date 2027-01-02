@@ -391,6 +391,8 @@ multiplet split by equivalent spin-1/2 partners. Run the nearest `examples/` fil
 and confirm its documented output, then introduce changes one at a time -
 when something breaks, the cause is in the last change.
 
+For `intrep` and `rotframe`, positive finite orders expand the one-period matrix logarithm about zero perturbation. Compare with `Inf` near zero, away from a principal-logarithm branch cut. Include both longitudinal and transverse perturbations in cubic checks: a purely transverse spin-half perturbation can hide missing commutators because its first-order period average vanishes.
+
 A simulation is trustworthy when all four hold and every `WARNING` line in the
 log is accounted for. Anything less is a run, not a result.
 

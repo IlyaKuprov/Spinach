@@ -6,7 +6,7 @@ Direct source: [kernel/operators/boson_ortho.m](https://github.com/IlyaKuprov/Sp
 
 ## Purpose
 
-Return the `boson_mono(nlevels)` monomials after sequential Gram–Schmidt subtraction with respect to the Frobenius inner product implemented by `hdot`. The source processes cells in their inherited `boson_mono` order. For each current operator `B{n}` and each preceding `B{k}`, it subtracts `B{k}*hdot(B{k},B{n})/hdot(B{k},B{k})`. Here `hdot(X,Y)=sum(conj(X).*Y,'all')`.
+Return the `boson_mono(nlevels)` monomials after two modified Gram–Schmidt sweeps per monomial with respect to the Frobenius inner product implemented by `hdot`. The source processes cells in their inherited `boson_mono` order. The second sweep removes residual overlaps due to cancellation between nearly dependent higher powers. In each sweep, for each current operator `B{n}` and each preceding `B{k}`, it subtracts `B{k}*hdot(B{k},B{n})/hdot(B{k},B{k})`. Here `hdot(X,Y)=sum(conj(X).*Y,'all')`.
 
 ## Ordering, dimensions, and normalisation
 

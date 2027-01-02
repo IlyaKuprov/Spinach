@@ -60,6 +60,16 @@ end
 result=test_close(result,'boson_ortho off-diagonal Gram',gram-diag(diag(gram)),zeros(size(gram)),1e-12,1e-12,...
                   'orthogonalised bosonic monomials have zero Hilbert-Schmidt overlap');
 
+% Check relative overlaps of nearly dependent diagonal monomials
+B=boson_ortho(16);
+D=B(cellfun(@isdiag,B));
+Q=zeros(16);
+for n=1:16
+    Q(:,n)=diag(D{n})/norm(D{n},'fro');
+end
+result=test_close(result,'boson_ortho relative Gram',Q'*Q,eye(16),1e-12,0,...
+                  'normalised diagonal monomials must remain mutually orthogonal');
+
 % Check single-transition basis indexing from the documented 4x4 map
 A=sin_tran(4);
 ref=sparse(1,4,1,4,4);

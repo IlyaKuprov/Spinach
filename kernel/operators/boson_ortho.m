@@ -25,10 +25,12 @@ grumble(nlevels);
 % Bosonic monomials
 B=boson_mono(nlevels);
 
-% Gram-Schmidt
+% Reorthogonalise each residual to suppress roundoff from near dependence
 for n=1:numel(B)
-    for k=1:(n-1)
-        B{n}=B{n}-B{k}*hdot(B{k},B{n})/hdot(B{k},B{k});
+    for p=1:2
+        for k=1:(n-1)
+            B{n}=B{n}-B{k}*hdot(B{k},B{n})/hdot(B{k},B{k});
+        end
     end
 end
 

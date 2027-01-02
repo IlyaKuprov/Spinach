@@ -18,6 +18,7 @@ Regression test for dynamic dispatch of `ttclass` operator and method overloads.
 - Checks `clearcoeff` (value preserved and coefficient set to 1), `pack` on `T+U`, `ttort` with and without a log-norm output (verifying `exp(lognrm)*full(normalised)` recovers `t_ref` and that `lognrm` is finite), `truncate`, `shrink` on `T+U`, and the Frobenius norm `norm(T,'fro')`.
 - Checks direct AMEn summation: `amensum(sum_train,1e-12,sum_opts)` on `ttclass(2,{1;1},0)+ttclass(3,{1;1},0)` with `sum_opts=struct('max_swp',10,'init_guess_rank',1,'enrichment_rank',0,'verb',0)`, expecting the value 5.
 - Checks the SPMD-safe save wrapper `save_anyway` by writing `t_ref` to a temporary `.mat` file, loading the `variable` field, deleting the file, and comparing the round-tripped data.
+- Compares default AMEn enrichment against the dense sum for two vector terms with mode lengths two and four, where the first bond cannot sustain the requested rank.
 - Checks `unit_like(T)` against `eye(2)`, `rand` on `ttclass(1,{A;B},0)` with rank 2 (seeded via `rng(20240512)`, requiring ranks `[1;2;1]` and finite values), `kron(T,U)` against dense Kronecker multiplication, and `vec(T)` against `t_ref(:)`.
 - Builds two-core trains `T2=ttclass(2,{A;B},0)` and `U2=ttclass(-1,{C;D},0)` with `C=[2 -1;0 3]` and `D=[1 0;0 -2]`, checking `full`, two-core `mtimes`, `vec` (against `2*kron(A(:),B(:))`), and `revert` (against `2*kron(B,A)`).
 - Compresses the sum of the two-core trains, checks that its internal rank is two, and compares every scalar entry with the explicit sum of Kronecker products.

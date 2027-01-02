@@ -167,6 +167,12 @@ delete(save_file);
 result=test_close(result,'save_anyway round trip',saved_data.variable,t_ref,1e-15,1e-15,...
                   'save_anyway() must write the supplied variable under the documented name');
 
+% Exercise default enrichment with a first mode narrower than the requested rank
+terms=ttclass([1 2],{[1;0],[0;1];[1;2;3;4],[4;3;2;1]},[0 0]);
+summed=amensum(terms,1e-10);
+result=test_close(result,'ttclass narrow AMEn enrichment',full(summed),full(terms),1e-10,0,...
+                  'default enrichment must respect the first mode dimension');
+
 % Exercise unit_like, rand, kron, and vec on object instances
 result=test_close(result,'ttclass unit_like',full(unit_like(T)),eye(2),1e-15,1e-15,...
                   'unit_like must build an identity tensor train with matching topology');

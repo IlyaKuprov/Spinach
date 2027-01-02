@@ -18,3 +18,5 @@ The source documents a target Frobenius error below `tol` times the Frobenius no
 ## Options and output
 
 `tol` is required. If `opts` is omitted, defaults are `max_swp=100`, `init_guess_rank=2`, `enrichment_rank=4`, and `verb=0`; setting `enrichment_rank=0` disables enrichment. `y` is one TT train with the same number of modes and physical mode dimensions as the input terms. Its TT bond ranks are selected during iteration; the routine records tolerance metadata on the result.
+
+Left and right orthogonalisation bound each auxiliary bond by the dimensions available on both sides, so the residual QR preserves the width of the projected enrichment.

@@ -56,9 +56,10 @@ if all(all(rnk==1))
     % Generate a random initial guess
     [y,~]=ttort(rand(x, opts.init_guess_rank),-1);
 
-    % Generate a random enrichment if requested
+    % Bound enrichment ranks from both ends before building the interfaces
     if opts.enrichment_rank>0
-        [z,~]=ttort(rand(x, opts.enrichment_rank),-1);
+        [z,~]=ttort(rand(x,opts.enrichment_rank),+1);
+        [z,~]=ttort(z,-1);
     end
 
     % Precompute interfaces of projections Y'X Z'X and Z'Y

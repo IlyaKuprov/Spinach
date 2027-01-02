@@ -58,16 +58,9 @@ except:
 #retrieve data
 dset = Xepr.XeprDataset()
 
-# no data? -- try to run current experiment (if possible)
+# Leave any further acquisition to the operator.
 if not dset.datasetAvailable():
-    try:
-        print("Trying to run current experiment to create some data...")
-        Xepr.XeprExperiment().aqExpRunAndWait()
-    except XeprAPI.ExperimentError:
-        print("No dataset available and no (working) experiment to run...giving up...")
-        sys.exit(5)
-if not dset.datasetAvailable():
-    print("(Still) no dataset available...giving up...")
+    print("No dataset available after acquisition.")
     sys.exit(6)
 
 # save data

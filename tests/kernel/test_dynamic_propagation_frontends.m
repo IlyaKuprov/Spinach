@@ -76,6 +76,26 @@ rho_obs=step(spin_system,{@(time,state)L,0.0,'PWCL'},rho,dt);
 result=test_close(result,'step function-handle branch',rho_obs,rho_ref,1e-12,1e-12,...
                   'step() must route state-dependent generator callbacks through iserstep()');
 
+% Prepare a single spin in wavefunction formalism
+sys.magnet=0; sys.isotopes={'1H'};
+inter.zeeman.scalar={0};
+bas.formalism='zeeman-wavef';
+bas.approximation={'none'};
+wave_system=test_spin_system(sys,inter,bas);
+
+% Exercise large endpoint commutators against the full quadrature exponent
+A=120*[0 1;1 0]; B=120*diag([1 -1]); v=[1;0];
+rho_obs=step(wave_system,{A,B},v,1);
+rho_ref=expm(-1i*isergen(A,[],B,1))*v;
+result=test_close(result,'step two-point commutator',rho_obs,rho_ref,1e-10,0,...
+                  'two-point subdivision must account for the endpoint commutator');
+
+% Check the smaller commutator coefficient with a zero midpoint
+rho_obs=step(wave_system,{A,zeros(2),B},v,1);
+rho_ref=expm(-1i*isergen(A,zeros(2),B,1))*v;
+result=test_close(result,'step three-point commutator',rho_obs,rho_ref,1e-10,0,...
+                  'three-point subdivision must account for the endpoint commutator');
+
 % Check the Hilbert-space commutator-series branch against unitary evolution
 spin_system=local_hilbert_system();
 spin_system.tols.small_matrix=1;

@@ -14,6 +14,6 @@ For each of the six states, it evaluates the squared Frobenius norm as `trace(A'
 
 ## Check and output
 
-The code compares the Zeeman-Hilbert and Zeeman-Liouville columns directly, and compares the Hilbert column with the spherical-tensor column multiplied by the multiplicity product. Each comparison uses the L1 norm of the six-element difference and fails when it exceeds 1e-6. On failure it raises Cross-formalism state norm test FAILED; otherwise it prints Cross-formalism state norm test PASSED. The internally assembled six-by-three array is not printed by the script.
+The code compares the Zeeman-Hilbert and Zeeman-Liouville columns directly, and compares the Hilbert column with the spherical-tensor column divided by the multiplicity product D. A Zeeman density term is X/D, whereas the squared spherical-tensor coordinate norm is tr(X†X)/D. The 1-norm tolerance on each six-element difference is 1e-6/D², equivalent to 1e-6 for the unweighted operators. On failure it raises Cross-formalism state norm test FAILED; otherwise it prints Cross-formalism state norm test PASSED. The internally assembled six-by-three array is not printed by the script.
 
 The conclusion is limited to these six constructed states, this two-spin configuration, and the three untruncated formalisms. This example does not test dynamics or establish equality without the spherical-tensor multiplicity scaling used in its comparison.

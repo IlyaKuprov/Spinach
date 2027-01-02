@@ -35,18 +35,12 @@ function A=xyz2hfc(exyz,nxyz,isotope)
 % Check consistency
 grumble(exyz,nxyz,isotope);
 
-% Fundamental constants
-hbar=1.054571730e-34; 
-mu0=4*pi*1e-7;
-
-% Get magnetogyric ratios
-gamma_n=spin(isotope);
-
 % Set the origin
 nxyz=nxyz-exyz;
-        
-% Collect fundamental constants
-C=10^4*gamma_n*hbar*mu0/(4*pi*(1e-10)^3);
+
+% Convert the dipolar prefactor to Gauss and cubic Angstroms
+constants=spin_constants();
+C=1e4*spin(isotope)*constants.hbar*constants.mu0/(4*pi*(1e-10)^3);
 
 % Compute the dipolar matrix
 D=3*(nxyz'*nxyz)/norm(nxyz,2)^5-eye(3)/norm(nxyz,2)^3;

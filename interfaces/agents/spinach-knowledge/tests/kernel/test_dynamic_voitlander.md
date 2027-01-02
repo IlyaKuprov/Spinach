@@ -6,13 +6,16 @@ Regression test for `voitlander()`, the adaptive Voitlander spherical-triangle o
 
 Source: https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_dynamic_voitlander.m
 
+An axial electron with principal g values (2, 2, 3) at 9.5 GHz has a polar resonance in the 0.220–0.235 T window. The triangle at polar angle 45 degrees with equally spaced azimuths must contribute even though all three corners and edge midpoints are outside that window.
+
 ## Behaviour
 
 - Announces the test target with `TESTING: Voitlander spherical-triangle integration`.
 - Builds an isotropic spin-half electron (`sys.magnet=1`, `sys.isotopes={'E'}`, Zeeman matrix `2.0023*eye(3)`, `bas.formalism='zeeman-hilb'`, `bas.approximation='none'`) via `test_spin_system`.
 - Sets field-swept EPR parameters: `mw_freq=9.5e9`, `fwhm=2e-3`, `window=[0.33 0.35]`, `npoints=9`, `tm_tol=0`, `rspt_order=Inf`, `int_tol=1e9`, `pp_tol=(window(2)-window(1))/(2*(npoints-1))`, `orientation=[0 0 0]`, `rho0=-state(spin_system,'Lz','E')`.
-- Obtains Zeeman, coupling, and microwave Hamiltonians with `hamiltonian(assume(...))`, symmetrises `Ic` and `Iz`, and builds `Hmw=(L+ + L-)/2`.
+- Obtains Zeeman, coupling, and microwave Hamiltonians with `hamiltonian(assume(...))`, symmetrises `Ic` and `Iz`, and builds the bare microwave operator Sx with `coil_state`.
 - Finds the isotropic transition with `eigenfields` at orientation `[0 0 0]` and checks:
+  - The squared microwave matrix element is 1/4. Both Liouville representations retain it above an absolute cutoff of 0.15.
   - `isscalar(tf)` — one allowed EPR transition in the window.
   - `tj` equals `spin_system.tols.freeg/2.0023` within `1e-10`/`1e-12` — the field-sweep Jacobian reduces to the free-g over effective-g ratio.
 - Defines the positive-octant spherical triangle with vertices `r1=[1;0;0]`, `r2=[0;1;0]`, `r3=[0;0;1]`, computes first-level subdivision midpoints with `sphtrsubd` and sub-triangle areas `area_a`–`area_d` with `sphtarea`.

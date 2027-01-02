@@ -1,4 +1,4 @@
-% Test: kernel/keyhole_guard | Liouville keyhole Hessian guard
+% Test: kernel/keyhole_guard | Liouville keyhole guards
 % Tests the supported boundaries of keyhole optimal control. Syntax:
 %
 %                    result=test_keyhole_guard()
@@ -18,8 +18,8 @@
 function result=test_keyhole_guard()
 
 % Declare the physically motivated regression
-result=new_test_result('kernel/keyhole_guard','State-vector keyhole Hessian guard',...
-                       'Unsupported Hessians must be refused without changing supported methods.');
+result=new_test_result('kernel/keyhole_guard','State-vector keyhole guards',...
+                       'Unsupported combinations must be refused without changing supported methods.');
 
 % Define a spin-half system with complex noncommuting controls
 spin_system.sys.output='hush';
@@ -206,6 +206,25 @@ for form_idx=1:numel(formalisms)
                          contains(error_text,'keyholes with Newton/Goodwin Hessians')&&...
                          contains(error_text,'not implemented'),...
                          'dissipative Newton keyholes are also explicitly unsupported');
+
+    end
+
+    % A final transverse spoiler changes the steady-state cycle
+    if form_idx==2
+
+        % Reuse the spherical-basis projector with a first-order method
+        control.method='lbfgs';
+        control.steady=true();
+        control.keyholes={[],[],keyhole};
+        error_text='';
+        try
+            optimcon(spin_system,control);
+        catch exception
+            error_text=exception.message;
+        end
+        result=test_true(result,'steady setup guard',...
+                         contains(error_text,'keyholes are not available with stroboscopic steady states'),...
+                         'the unprojected cycle cannot represent repeated spoiling');
 
     end
 

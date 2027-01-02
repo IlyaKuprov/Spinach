@@ -837,7 +837,9 @@ keyholes, multiple targets, phase cycling, wave bases); solid-state control is
 `static_powder_control.m` and `mas_powder_control.m`. Nonempty keyhole schedules
 with `newton` or `goodwin` are explicitly not implemented in `sphten-liouv`,
 `zeeman-liouv`, or `zeeman-wavef`, at setup and direct `grape_liouv` entry.
-First-order `lbfgs`/`rbfgs` keyhole methods, empty schedules, and existing
+Stroboscopic steady states require all keyhole slots to be empty, even for
+first-order methods. Outside steady-state mode, first-order `lbfgs`/`rbfgs`
+keyhole methods, empty schedules, and existing
 Hilbert-space keyhole Hessians remain available; no algorithm is substituted.
 Four-output Hessian requests with nonempty state-vector keyholes are refused
 even when the configured optimisation method is `lbfgs` or `rbfgs`.

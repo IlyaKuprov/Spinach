@@ -128,3 +128,10 @@ low ranks. The coupled state comes first; the two uncoupled states follow
 in their physical order. The former `cg_fast` function and rank-two SLE
 formula bypass have been removed. SLE product operators use the acting
 rank before the source rank and retain separate left and right projections.
+
+## Fluxonium basis truncation
+
+Check the entire oscillator ladder, not only a low transition in a large
+basis. With two states and zero external flux, the phase eigenvalues are
+opposites, so the Josephson cosine is scalar. The gap of `fluxonium` divided
+by `2*pi` must then be `sqrt(8*ec*el)` Hz even at positive Josephson energy.

@@ -104,26 +104,43 @@ parfor n=1:numel(sph_grid.weights) %#ok<*PFBNS>
     H=rotor_stack(spin_system,localpar,'esr');
     nsteps=numel(H); dt=1/(nsteps*localpar.rate);
     
-    % Rotor period integration
-    P=speye(size(H{1}));
+    % Include irradiation and relaxation throughout the rotor cycle
     for k=1:nsteps
-        P=propagator(spin_system,H{k}+localpar.mw_pwr*Hmw+1i*R,dt)*P; 
+        H{k}=H{k}+localpar.mw_pwr*Hmw+1i*R;
     end
-    
-    % Effective rotor period Liouvillian
-    L_eff=1i*localpar.rate*logm(P);
 
-    % Irradiate for the specified duration
-    rho_st=evolution(spin_system,L_eff,[],rho_eq,parameters.mw_time,1,'final');
+    % Repeat the cycle propagator for complete turns only
+    turns=localpar.mw_time*localpar.rate;
+    rho=rho_eq;
+    if turns>=1
+        P=speye(size(H{1}));
+        for k=1:nsteps
+            P=propagator(spin_system,H{k},dt)*P;
+        end
+        rho=P^floor(turns)*rho_eq;
+    end
 
-    % Rotor period trajectory
-    rho=zeros([numel(rho_eq) nsteps],'like',1i); rho(:,1)=rho_st;
-    for k=2:nsteps
-        rho(:,k)=step(spin_system,H{k-1}+localpar.mw_pwr*Hmw+1i*R,rho(:,k-1),dt);
+    % Advance to the interval containing the first sample
+    intervals=nsteps*mod(turns,1);
+    for k=1:floor(intervals)
+        rho=step(spin_system,H{k},rho,dt);
+    end
+
+    % Split each interval at the sampling phase
+    delay=dt*mod(intervals,1);
+    Hz_dnp=0;
+    for k=1:nsteps
+
+        % Sample at the same offset within successive intervals
+        L=H{1+mod(floor(intervals)+k-1,nsteps)};
+        rho=step(spin_system,L,rho,delay);
+        Hz_dnp=Hz_dnp+localpar.coil'*rho;
+        if k<nsteps, rho=step(spin_system,L,rho,dt-delay); end
+
     end
 
     % Enhancement factor
-    Hz_dnp=mean(localpar.coil'*rho);
+    Hz_dnp=Hz_dnp/nsteps;
     Hz_eq=localpar.coil'*rho_eq;
     dnp=dnp+sph_grid.weights(n)*Hz_dnp/Hz_eq;
     

@@ -137,16 +137,13 @@ switch type
        
     case {'smoothed','smoothed-adaptive'}
 
-        % Number of points to fade either side
-        np_do_smooth=nnz(time_grid>(50-smp)/100);
-
-        % Number of points to leave intact
-        np_no_smooth=npts-2*np_do_smooth;
-
-        % Compute the amplitude envelope
-        fade_in=sin(linspace(0,pi/2,np_do_smooth));
-        fade_out=fliplr(fade_in);
-        amps=[fade_in ones(1,np_no_smooth) fade_out];
+        % Measure each quarter-sine fade from the nearer pulse edge
+        if smp>0
+            edge_pct=100*(0.5-abs(time_grid));
+            amps=sin((pi/2)*min(1,edge_pct/smp));
+        else
+            amps=ones(size(time_grid));
+        end
         
     otherwise
         

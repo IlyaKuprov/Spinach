@@ -16,6 +16,8 @@ Builds a frequency-swept RF waveform calibrated for an inversion pulse. The swee
 - `type` — `'wurst'`, `'smoothed'`, or `'saltire'`; append `'-adaptive'` to use the nonlinear normalised time grid instead of the uniform grid.
 - `smp` — WURST edge power for the WURST family (the source accepts values of at least 1); for smoothed and saltire it is the percentage of duration affected by the quarter-sine edge ramps, from 0 (square envelope) through 50 (sine-bell envelope).
 
+For positive smoothing, each quarter-sine ramp spans `smp` percent of the pulse duration measured from the nearer edge, not a percentage of the samples. At 50 percent the smoothed envelope is proportional to `cos(pi*t)` on centred normalised time. Saltire retains only the real component of this modulated waveform.
+
 With a uniform grid the function returns N point samples, N piecewise-constant slice durations in `durs` summing to `dur`, and N−1 piecewise-linear interval durations in `ints`. The adaptive option uses a nonlinear normalised grid and returns the corresponding nonuniform durations. The phase is `pi*dur*bwidth*t.^2` and frequency is `bwidth*t` on normalised time `t`; the amplitude envelope is calibrated by `2*pi*sqrt(bwidth/dur)`.
 
 ## Outputs and checks

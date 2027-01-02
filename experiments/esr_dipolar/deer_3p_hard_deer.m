@@ -114,10 +114,9 @@ rho_stack(:,end:-1:1)=evolution(spin_system,L,[],rho_stack(:,end:-1:1),parameter
 % Third pulse
 rho_stack=step(spin_system,parameters.ex_prob,rho_stack,pi);
 
-% Evolution and detection on the probe spin
-signal=evolution(spin_system,L,parameters.coil_prob,rho_stack,parameters.stepsize,parameters.nsteps,'observable');
-
-% The echo is at the end of the last evolution period
+% Evolution and detection at the end of the period
+signal=evolution(spin_system,L,parameters.coil_prob,rho_stack,...
+                 parameters.stepsize*parameters.nsteps,1,'observable');
 deer.deer_trace=signal(end,:);
 
 end

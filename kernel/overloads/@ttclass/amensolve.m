@@ -410,8 +410,9 @@ while ~satisfied
         fprintf('amen_solve: iter=%d, err=%3.3e, res=%3.3e, rank=%d\n', iter, maximal_error, maximal_residual, max(rx));
     end
 
-    % Check the stopping criteria
-    satisfied=((maximal_error<tol)||(iter>=opts.nswp))&&(~flipped);
+    % Allow enrichment before accepting stationary local solutions
+    awaiting_enrichment=(d>1)&&(opts.enrichment_rank>0)&&(iter==1);
+    satisfied=~flipped&&((iter>=opts.nswp)||(~awaiting_enrichment&&(maximal_error<tol)));
 
     % Count the number of sweeps
     if ~flipped, iter=iter+1; end

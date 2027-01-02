@@ -19,7 +19,7 @@ A nonzero right-hand side can still project to zero on a solution interface. Lik
 
 ## Options
 
-If `opts` is omitted or empty, fields default to: `nswp=20`, `init_guess_rank=2`, `enrichment_rank=4`, `resid_damp=2`, `rmax=Inf`, `max_full_size=500`, `local_iters=100`, `sv_floor=1e-10`, and `verb=1`. `enrichment_rank=0` disables enrichment. The direct solve is selected when the local vector block size `rx(k)*sz(k)*rx(k+1)` is below `max_full_size`; otherwise the local system uses BiCGSTAB, capped by `local_iters`. The singular-value floor and `rmax` bound SVD truncation. Sweeps continue until the measured maximum local error is below `tol` or `nswp` is reached (with the implementation completing its sweep-direction pass).
+If `opts` is omitted or empty, fields default to: `nswp=20`, `init_guess_rank=2`, `enrichment_rank=4`, `resid_damp=2`, `rmax=Inf`, `max_full_size=500`, `local_iters=100`, `sv_floor=1e-10`, and `verb=1`. `enrichment_rank=0` disables enrichment. The direct solve is selected when the local vector block size `rx(k)*sz(k)*rx(k+1)` is below `max_full_size`; otherwise the local system uses BiCGSTAB, capped by `local_iters`. The singular-value floor and `rmax` bound SVD truncation. Sweeps continue until the measured maximum local error is below `tol` or `nswp` is reached (with the implementation completing its sweep-direction pass). For multiple cores with enrichment enabled, the local change test first applies after sweep two: a stationary first sweep can miss solution components orthogonal to the initial projections. The sweep limit still applies from sweep one.
 
 ## Output
 

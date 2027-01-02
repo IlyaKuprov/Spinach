@@ -55,7 +55,7 @@ For sampled product states, uncertainty is separate from deterministic propagati
 
 Native reduction does not forward the experiment-owned cce.propagator into the internal scalar-reduction validator. Propagation preferences cannot change the reduction algebra or its numerical budget.
 
-Native interlacing consumes factor, factor_valid, and factor_abs_error_bound once, leaving the conditional raw response intact. With a full-bath raw record, it returns that exact average directly and marks all unavailable lower prefixes NaN/Inf/false. A single truncated interlaced reference has unavailable sampling uncertainty (NaN), not zero; multiple references use their sample standard error, and an exact full-bath average has zero sampling uncertainty.
+Native interlacing consumes factor, factor_valid, and factor_abs_error_bound once, leaving the conditional raw response intact. With a full-bath raw record, it returns that exact average directly and marks all unavailable lower prefixes NaN/Inf/false. The full cluster removes sampling uncertainty only when a conditioning cylinder spans the bath. Otherwise, as at truncated order, one reference gives NaN and multiple references give their sample standard error.
 
 Validation is local to this service and its consumed numerical records. Public experiment and approximation options are validated by `cce_options` before native context dispatch.
 

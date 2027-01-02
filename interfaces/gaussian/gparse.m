@@ -73,7 +73,8 @@
 %                            or 'Erroneous write.', otherwise 0
 %
 %   props.complete         - initially 0, set to 1 by 'Normal termination'
-%                            and reset to 0 by 'Entering Gaussian System'
+%                            and reset to 0 by a new route echo or by
+%                            'Entering Gaussian System'
 %
 % Check normal termination and the requested properties for each
 % job separately. An interrupted log may have both flags set to 0.
@@ -569,7 +570,7 @@ for n=1:length(g03_output)
     if strncmp(current_line,'Normal termination',18)
         props.complete=1;
     end
-    if strncmp(current_line,'Entering Gaussian System',24)
+    if route_lines(n)||strncmp(current_line,'Entering Gaussian System',24)
         props.complete=0;
     end
 

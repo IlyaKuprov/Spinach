@@ -26,6 +26,6 @@ The parser checks the HFC unit columns using the factor `2.802495`. When it reco
 
 A finite discrepancy greater than `1e-3` ppm between the shielding trace divided by three and the printed isotropic shielding raises an error. Gaussian overflow asterisks become `NaN`, which can defeat this check. Verify that the tensor entries and printed isotropic values are finite.
 
-Both flags start at zero. A line beginning with `Error termination` or `Erroneous write.` sets `props.error` to one. `Normal termination` sets `props.complete` to one and `Entering Gaussian System` resets it to zero. An interrupted log may leave both flags at zero, producing a warning. These flags describe the log as a whole: check normal termination and the requested properties for each job separately.
+Both flags start at zero. A line beginning with `Error termination` or `Erroneous write.` sets `props.error` to one. `Normal termination` sets `props.complete` to one and either a route echo or `Entering Gaussian System` resets it to zero. An interrupted log may leave both flags at zero, producing a warning. Errors accumulate across jobs, but completion refers to the last job: check normal termination and the requested properties for each job separately.
 
 [Spinach Wiki: gparse.m](https://spindynamics.org/wiki/index.php?title=gparse.m)

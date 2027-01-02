@@ -495,6 +495,10 @@ default for the element's magnetic properties. Examples are `1H`, `13C`, `14N`, 
 `31P`, `33S`, and `35Cl`; selenium falls back to spin-zero `80Se`. Inspect
 `sys.isotopes` after import before deciding whether a substitution is needed.
 
+For Gaussian Link1 logs, check both `props.error` (any job) and
+`props.complete` (last job). A property may come from an earlier job
+if the last job did not print it.
+
 `g2spinach` proceeds when the parser output is unambiguous and otherwise stops
 with an error naming the field of `props` to edit: a missing or empty
 `props.isotopes` entry (always the case for `c2spinach` output), a non-magnetic

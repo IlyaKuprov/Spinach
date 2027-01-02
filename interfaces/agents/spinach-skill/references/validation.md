@@ -117,10 +117,8 @@ stock execution.
 
 ## Complex observable derivatives
 
-For a complex signal depending on real parameters, compare `jacobianest` with
-separate derivatives of the real and imaginary signals. Keep the sign of the
-imaginary derivative. Compare the reported error with `hypot` of the two
-component estimates, not with a complex residual.
+For a phased FID, compare `jacobianest` with the signed complex derivative.
+Both quadratures share one fit; the residual norm gives a real error estimate.
 
 ## Angular-momentum coefficients
 

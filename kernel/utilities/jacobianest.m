@@ -19,10 +19,9 @@
 %        and fun returns a vector of length n, then
 %        jac will be an array of size (n,p)
 %
-%  err - array of error estimates of the same size as jac.
-%        For complex outputs on real coordinates, the real
-%        and imaginary parts are fitted, trimmed, and selected
-%        independently. Their errors combine in quadrature.
+%  err - real error estimates of the same size as jac.
+%        Both quadratures of a complex signal share a
+%        single fit and residual norm.
 %
 % The centred differences have second-, fourth-, and sixth-order
 % error terms. Romberg extrapolation cancels the first two to give
@@ -93,15 +92,8 @@ for k=1:nx
     % Form second-order first derivatives for all trial steps
     derest=fdel.*repmat(0.5./delta,n,1);
 
-    % Put each quadrature on its own real scale before sorting
-    if ~isreal(derest)
-        derest=[real(derest);imag(derest)];
-    end
-
     % Extrapolate and trim each component separately
-    slopes=zeros(size(derest,1),1);
-    errors=slopes;
-    for j=1:size(derest,1)
+    for j=1:n
 
         % Extrapolate to zero step size
         [der_romb,errest]=rombextrap(step_ratio,derest(j,:),[2 4]);
@@ -115,18 +107,9 @@ for k=1:nx
         errest=errest(tags);
 
         % Now pick the estimate with the lowest predicted error
-        [errors(j),ind]=min(errest);
-        slopes(j)=der_romb(ind);
+        [err(j,k),ind]=min(errest);
+        jac(j,k)=der_romb(ind);
 
-    end
-
-    % Reassemble complex derivatives and combine errors in quadrature
-    if numel(slopes)>n
-        jac(:,k)=complex(slopes(1:n),slopes(n+1:end));
-        err(:,k)=hypot(errors(1:n),errors(n+1:end));
-    else
-        jac(:,k)=slopes;
-        err(:,k)=errors;
     end
 
 end
@@ -160,10 +143,10 @@ rmat(4,2:3)=srinv.^(3*rombexpon);
 ne=length(der_init);
 rhs=vec2mat(der_init,nexpon+2,ne-(nexpon+2));
 rombcoefs=rromb\(qromb'*rhs);
-der_romb=rombcoefs(1,:)';
+der_romb=rombcoefs(1,:).';
 
 % Uncertainty estimate of derivative prediction
-s=sqrt(sum((rhs-rmat*rombcoefs).^2,1));
+s=vecnorm(rhs-rmat*rombcoefs,2,1);
 rinv=rromb\eye(nexpon+1);
 cov1=sum(rinv.^2,2); % 1 spare dof
 errest=s'*12.7062047361747*sqrt(cov1(1));

@@ -14,26 +14,20 @@ function result=test_cplx_jacobian()
 
 % Initialise the result
 result=new_test_result('kernel/complex_jacobian','Complex finite differences',...
-                       'Check derivative phase and component error estimates.');
+                       'Check the phase and error of a complex derivative.');
 
-% Differentiate at a point where the function value is real
-[jac,err]=jacobianest(@(x)[x;1i*x;x^7;1i*x^7;(1+1i)*x^7],0);
-result=test_close(result,'linear derivatives',jac(1:2),[1;1i],1e-12,0,...
-                  'differentiation must preserve the imaginary sign');
-result=test_true(result,'seventh-power errors',...
-                 isreal(err)&&(err(3)>0)&&(err(4)==err(3)),...
-                 'a quarter turn must preserve the positive error estimate');
+% Differentiate a 10 ms FID sample with respect to offset in Hz
+[jac,err]=jacobianest(@(f)exp(-1i*2*pi*0.01*f),0);
+result=test_close(result,'offset derivative',jac,-1i*2*pi*0.01,1e-12,0,...
+                  'the FID phase must decrease with offset');
+result=test_true(result,'FID error',isreal(err)&&(err>=0),...
+                 'the error estimate must be real and non-negative');
 
-% Check two equal nonzero component errors
-result=test_true(result,'combined error',err(5)==hypot(err(3),err(4)),...
-                 'the component errors must combine in quadrature');
-
-% Compare a complex signal with separate quadrature estimates
-signal=jacobianest(@(x)exp(1i*x),1);
-in_phase=jacobianest(@cos,1);
-quadrature=jacobianest(@sin,1);
-result=test_close(result,'complex derivative',signal,in_phase+1i*quadrature,...
-                  1e-12,0,'the quadratures must differentiate independently');
+% Rotate a nonzero residual by a quarter turn
+[~,err]=jacobianest(@(x)[x^7;1i*x^7],0);
+result=test_true(result,'seventh-power errors',isreal(err)&&all(err>0)&&...
+                 (abs(err(1)-err(2))<=sqrt(eps)*err(1)),...
+                 'a quarter turn must preserve the error estimate');
 
 end
 

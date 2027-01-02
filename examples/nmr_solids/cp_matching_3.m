@@ -71,7 +71,7 @@ for n=1:numel(powers)
     
     % Plot as an image
     imagesc([min(powers) max(powers)],...
-            [min(powers) max(powers)],cp);
+            [min(powers) max(powers)],cp.');
     kxlabel('$^{1}$H spin-lock RF power, Hz'); 
     kylabel('$^{15}$N spin-lock RF power, Hz'); 
     set(gca,'YDir','normal'); drawnow();

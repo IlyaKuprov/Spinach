@@ -80,12 +80,12 @@ selected=freq_axis>=0;
 selected_freq=freq_axis(selected);
 selected_power=imag(spectrum(selected)).^2;
 
-% Squared Gaussian sine projections have a chi-square median with one degree of freedom
+% Scale the median sine power by the median of a squared unit normal
 noise_bin=median(selected_power(2:end))/(2*erfinv(0.5)^2);
 
-% Retain the receiver noise bounds in sine-transform power units
+% Apply the noise bounds to the peak-normalised trace in bin units
 bin_gain=sum(window.^2)/4;
-noise_bin=min(noise_bin,0.05*max(abs(signal).^2)*bin_gain);
+noise_bin=min(noise_bin,0.05*bin_gain);
 noise_bin=max(noise_bin,eps*norm(signal,2)^2*bin_gain/npts);
 
 % Locate the noise-limited spectral support
@@ -115,13 +115,6 @@ freq_hi=min(pi/dt,freq_mid+freq_span);
 % Choose a frequency grid at approximately twice the Fourier resolution
 resolution=ceil((freq_hi-freq_lo)*npts*dt/(2*pi));
 ngrid=min(400,max(160,2*resolution));
-
-% Use half-bin steps for unregularised full-band fits within the grid budget
-if (freq_lo==0)&&(freq_hi==pi/dt)&&(lambda==0)&&(npts<400)
-    ngrid=npts+1;
-end
-
-% Sample the selected support including both margins
 freq=linspace(freq_lo,freq_hi,ngrid).';
 
 % Second-difference regularisation matrix with clamped boundaries

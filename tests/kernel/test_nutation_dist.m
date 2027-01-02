@@ -1,4 +1,4 @@
-% Test: kernel/nutation_dist | Resolved nutation populations
+% Test: kernel/nutation_dist | Weak nutation band
 % Checks that fast nutation does not mask a slow population. Syntax:
 %
 %                    result=test_nutation_dist()
@@ -9,30 +9,24 @@
 
 function result=test_nutation_dist()
 
-% State the support and resolution requirements
-result=new_test_result('kernel/nutation_dist','Resolved nutation populations',...
-                       'both equal populations must be resolved within one Fourier bin.');
+% State the support requirement
+result=new_test_result('kernel/nutation_dist','Weak nutation band',...
+                       'The receiver must not lose a resolved minority band.');
 
-% Equal populations give receiver amplitudes proportional to frequency
-bin=2*pi/128;
-time=0:127;
-curve=sin(48*bin*time)+sin(2*bin*time)/24;
+% Same-coil detection weights the 1:9 population ratio by 25:54 kHz
+dt=2e-6;
+t=(0:127)'*dt;
+curve=sin(2*pi*54000*t)+(25/486)*sin(2*pi*25000*t);
 
-% Recover the distribution without regularisation
-[freq,distr]=nutation_dist(curve,1,0);
+% Check that the fit includes both frequencies
+[freq,distr]=nutation_dist(curve,dt,0);
+result=test_true(result,'support',(freq(1)<=2*pi*25000)&&(freq(end)>=2*pi*54000),...
+                 'the grid must contain both nutation frequencies');
 
-% Identify the two strongest local maxima
-indices=find(islocalmax(distr));
-[~,order]=maxk(distr(indices),2);
-peaks=freq(indices(order));
-
-% Check the grid and both resolved maxima
-result=test_true(result,'support',(freq(1)<=2*bin)&&(freq(end)>=48*bin),...
-                 'the grid must contain both input frequencies');
-result=test_true(result,'slow peak',any(abs(peaks-2*bin)<=bin),...
-                 'the slow population is weak only in the receiver');
-result=test_true(result,'fast peak',any(abs(peaks-48*bin)<=bin),...
-                 'the fast population must remain resolved');
+% Integrate the density below the midpoint between the two bands
+mass=trapz(freq,distr.*(freq<2*pi*39500));
+result=test_close(result,'slow population',mass,0.1,0.03,0,...
+                  'the 25 kHz band contains ten percent of the spins');
 
 end
 

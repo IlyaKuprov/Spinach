@@ -389,8 +389,9 @@ chemistry.
 Use `[freq,distr]=nutation_dist(curve,dt,lambda)` with the dwell time in
 seconds. Compare populations by integrating the density over rad/s, not
 by comparing raw amplitudes: reciprocity suppresses slow components.
-Support estimation uses median sine power and works best when most
-frequency bins are off peak. Check that the grid spans the expected bands.
+The median sine power estimates the background when most bins are off
+peak. Check that the grid spans the expected bands; even then, noise and
+regularisation can bias the populations.
 
 ## EPR, pulsed: ESEEM, HYSCORE, ENDOR
 

@@ -384,6 +384,15 @@ carries over. This solver supports spin-only and uniform-equilibrium
 gridfree inputs, not general MOMD orienting potentials or population-changing
 chemistry.
 
+## Same-coil nutation curves
+
+Use `[freq,distr]=nutation_dist(curve,dt,lambda)` with the dwell time in
+seconds. Compare populations by integrating the density over rad/s, not
+by comparing raw amplitudes: reciprocity suppresses slow components.
+The median sine power estimates the background when most bins are off
+peak. Check that the grid spans the expected bands; even then, noise and
+regularisation can bias the populations.
+
 ## EPR, pulsed: ESEEM, HYSCORE, ENDOR
 
 `esr_sol_pulsed/eseem_nitroxide_powder.m` runs `powder` with `@eseem` and

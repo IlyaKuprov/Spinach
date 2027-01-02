@@ -65,13 +65,6 @@ time=(0:(npts-1)).'*dt;
 % Normalise the receiver gain away
 signal=signal/norm(signal,inf);
 
-% Estimate the complex noise variance from the second difference
-diff_two=signal(3:end)-2*signal(2:end-1)+signal(1:end-2);
-noise_var=median(abs(diff_two).^2)/(6*log(2));
-signal_peak=max(abs(signal).^2);
-noise_var=min(noise_var,0.05*signal_peak);
-noise_var=max(noise_var,eps*norm(signal,2)^2/npts);
-
 % Rotate the receiver phase line onto the real axis
 line_phase=exp(1i*angle(sum(signal.^2))/2);
 rotated=real(conj(line_phase)*signal);
@@ -87,9 +80,16 @@ selected=freq_axis>=0;
 selected_freq=freq_axis(selected);
 selected_power=imag(spectrum(selected)).^2;
 
+% Scale the median sine power by the median of a squared unit normal
+noise_bin=median(selected_power(2:end))/(2*erfinv(0.5)^2);
+
+% Apply the noise bounds to the peak-normalised trace in bin units
+bin_gain=sum(window.^2)/4;
+noise_bin=min(noise_bin,0.05*bin_gain);
+noise_bin=max(noise_bin,eps*norm(signal,2)^2*bin_gain/npts);
+
 % Locate the noise-limited spectral support
 freq_step=2*pi/(nfft*dt);
-noise_bin=noise_var*sum(window.^2)/4;
 power_cut=max(10*noise_bin,1e-5*max(selected_power));
 active=find(selected_power>=power_cut);
 if isempty(active)

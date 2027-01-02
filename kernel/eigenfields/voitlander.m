@@ -61,7 +61,10 @@
 %
 %     spec        - ESR spectrum integral over the triangle, array
 %                   of the same dimension as parameters.b_axis
-%               
+%
+% Empty corners and edge midpoints trigger a centre probe. Narrow
+% off-centre features still require orientation grid convergence.
+%
 % ilya.kuprov@weizmann.ac.il
 %
 % <https://spindynamics.org/wiki/index.php?title=voitlander.m>
@@ -71,37 +74,33 @@ function spec=voitlander(spin_system,parameters,triangle,Ic,Iz,Qc,Qz,Hmw)
 % Check consistency
 grumble(spin_system,parameters,triangle,Ic,Iz,Qc,Qz,Hmw);
 
-% Get traingle subdivision midpoints
+% Resolve the three edge midpoints
 [r12,r23,r31]=sphtrsubd(triangle(1).xyz,...
                         triangle(2).xyz,...
                         triangle(3).xyz);
+eigenset12=resolve_point(spin_system,parameters,r12,Ic,Iz,Qc,Qz,Hmw);
+eigenset23=resolve_point(spin_system,parameters,r23,Ic,Iz,Qc,Qz,Hmw);
+eigenset31=resolve_point(spin_system,parameters,r31,Ic,Iz,Qc,Qz,Hmw);
 
-% First subdivision midpoint eigenset
-[phi,elev]=cart2sph(r12(1),r12(2),r12(3));
-parameters12=parameters; 
-parameters12.orientation=[0, pi/2-elev, phi];
-Hz=Iz+orientation(Qz,parameters12.orientation); 
-Hc=Ic+orientation(Qc,parameters12.orientation); 
-eigenset12=eigenfields(spin_system,parameters12,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
-eigenset12.xyz=[r12(1); r12(2); r12(3)];
+% Empty boundary samples can hide an interior resonance
+if isempty(vertcat(triangle.tf))&&isempty(eigenset12.tf)&&...
+   isempty(eigenset23.tf)&&isempty(eigenset31.tf)
 
-% Second subdivision midpoint eigenset
-[phi,elev]=cart2sph(r23(1),r23(2),r23(3));
-parameters23=parameters; 
-parameters23.orientation=[0, pi/2-elev, phi];
-Hz=Iz+orientation(Qz,parameters23.orientation); 
-Hc=Ic+orientation(Qc,parameters23.orientation); 
-eigenset23=eigenfields(spin_system,parameters23,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
-eigenset23.xyz=[r23(1); r23(2); r23(3)];
+    % Probe the normalised vertex sum
+    centre=triangle(1).xyz+triangle(2).xyz+triangle(3).xyz;
+    centre=resolve_point(spin_system,parameters,centre/norm(centre,2),Ic,Iz,Qc,Qz,Hmw);
+    spec=zeros(size(parameters.b_axis),'like',1i);
+    if isempty(centre.tf), return; end
 
-% Third subdivision midpoint eigenset
-[phi,elev]=cart2sph(r31(1),r31(2),r31(3));
-parameters31=parameters; 
-parameters31.orientation=[0, pi/2-elev, phi];
-Hz=Iz+orientation(Qz,parameters31.orientation); 
-Hc=Ic+orientation(Qc,parameters31.orientation); 
-eigenset31=eigenfields(spin_system,parameters31,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
-eigenset31.xyz=[r31(1); r31(2); r31(3)];
+    % Join each half-edge to the active centre
+    rim=[triangle(1) eigenset12 triangle(2) eigenset23 triangle(3) eigenset31 triangle(1)];
+    for n=1:6
+        face=[rim(n) rim(n+1) centre];
+        spec=spec+voitlander(spin_system,parameters,face,Ic,Iz,Qc,Qz,Hmw);
+    end
+    return;
+
+end
 
 % Eigensets for the vertices (three each) of the four subdivision traingles
 triangle_a(1)=triangle(1); triangle_a(2)=eigenset12;  triangle_a(3)=eigenset31;
@@ -140,6 +139,21 @@ else
     spec=spec_sim;
 
 end
+
+end
+
+% Resolve the transitions at a new spherical quadrature point
+function point=resolve_point(spin_system,parameters,xyz,Ic,Iz,Qc,Qz,Hmw)
+
+% Rotate both Hamiltonians into the selected orientation
+[phi,elev]=cart2sph(xyz(1),xyz(2),xyz(3));
+parameters.orientation=[0 pi/2-elev phi];
+Hz=Iz+orientation(Qz,parameters.orientation);
+Hc=Ic+orientation(Qc,parameters.orientation);
+
+% Retain the direction with its eigenset
+point=eigenfields(spin_system,parameters,(Hz+Hz')/2,(Hc+Hc')/2,Hmw);
+point.xyz=xyz(:);
 
 end
 

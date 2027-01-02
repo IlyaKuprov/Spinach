@@ -67,6 +67,23 @@ P=propagator(spin_system,L,dt);
 result=test_close(result,'nilpotent exponential',P,expm(full(-1i*L*dt)),1e-12,1e-12,...
                   'a finite nonnormal Taylor series must retain its exact stopping behaviour');
 
+% Exercise repeated GPU squaring with fill below the rounding grid
+if canUseGPU()
+
+    % Large diagonal phases require scaling while weak couplings stay sparse
+    control=spin_system;
+    control.sys.disable={'hygiene'};
+    generator=spdiags(ones(512,1)*[1e-5 32 1e-5],-1:1,512,512);
+    cpu=propagator(control,generator,1);
+    control.sys.enable={'gpu'};
+    gpu=propagator(control,generator,1);
+    result=test_true(result,'GPU sparse support',issparse(gpu)&&isequal(spones(gpu),spones(cpu)),...
+                     'rounded products must preserve the numerical sparsity pattern');
+    result=test_close(result,'GPU sparse squares',gpu,cpu,0,1e-8,...
+                      'rebuilding sparse storage must not change the propagator');
+
+end
+
 % Exercise a fresh shared-cache miss followed by a repeated hit
 spin_system.sys.enable={'prop_cache'};
 L=spdiags([-0.31*ones(200,1) (1:200)'/200 0.73*ones(200,1)],-1:1,200,200);

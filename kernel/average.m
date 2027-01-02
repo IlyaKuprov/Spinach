@@ -24,8 +24,8 @@
 %
 %            'ah_third_order'  - third order in Waugh theory
 %
-%            'matrix_log'      - exact algorithm (very expensive,
-%                                uses dense matrix algebra)
+%            'matrix_log'      - numerical time ordering and a dense
+%                                matrix logarithm (very expensive)
 %
 %            'kb_first_order'  - first order in Krylov-Bogolyubov
 %                                theory (DNP experiments only)
@@ -39,6 +39,12 @@
 % Outputs:
 %
 %      H  -  average Hamiltonian
+%
+% Note: matrix_log doubles the slice count until successive period
+%       maps agree in relative 1-norm to prop_chop or accumulated
+%       round-off. Away from the negative real axis the principal
+%       logarithm gives quasienergies modulo abs(omega), not an
+%       unwrapped spectrum.
 %
 % Note: Krylov-Bogolyubov averaging theory as applied to DNP systems is
 %       described in detail here:
@@ -165,27 +171,49 @@ switch theory
 
     case 'matrix_log'
 
-        % Discretise the period of the rotating frame, 16 intervals are enough
-        nslices=16; time_grid=linspace(0,2*pi/omega,nslices+1); time_step=time_grid(2);
+        % Reserve the chopping tolerance for the full period
+        tol=spin_system.tols.prop_chop;
+        spin_system.tols.prop_chop=0;
 
-        % Compute the product integral using 4th order Lie quadrature
-        P=eye(size(H0)); report(spin_system,'computing product integral...');
-        parfor n=1:nslices
+        % Start with the original mesh and halve the step on refinement
+        nslices=16; previous=[];
+        while true
 
-            % Report the interval index
-            report(spin_system,['interval ' num2str(n) ' out of ' num2str(nslices) '...']);
+            % Set up the signed period and the quadrature nodes
+            time_step=(2*pi/omega)/nslices;
+            time_grid=linspace(0,2*pi/omega,nslices+1);
+            report(spin_system,['computing product integral on ' num2str(nslices) ' intervals...']);
 
-            % Evaluate the Hamiltonian at the three quadrature nodes
-            HL=H0+exp(+1i*omega*(time_grid(n)+0.0*time_step))*Hp+exp(-1i*omega*(time_grid(n)+0.0*time_step))*Hm;
-            HM=H0+exp(+1i*omega*(time_grid(n)+0.5*time_step))*Hp+exp(-1i*omega*(time_grid(n)+0.5*time_step))*Hm;
-            HR=H0+exp(+1i*omega*(time_grid(n)+1.0*time_step))*Hp+exp(-1i*omega*(time_grid(n)+1.0*time_step))*Hm;
+            % Compute the ordered product using fourth-order Lie quadrature
+            P=eye(size(H0));
+            parfor n=1:nslices
 
-            % Accumulate the interval propagator
-            P=propagator(spin_system,isergen(HL,HM,HR,time_step),time_step)*P;
+                % Sample the left edge, midpoint, and right edge
+                HL=H0+exp(+1i*omega*(time_grid(n)+0.0*time_step))*Hp+exp(-1i*omega*(time_grid(n)+0.0*time_step))*Hm;
+                HM=H0+exp(+1i*omega*(time_grid(n)+0.5*time_step))*Hp+exp(-1i*omega*(time_grid(n)+0.5*time_step))*Hm;
+                HR=H0+exp(+1i*omega*(time_grid(n)+1.0*time_step))*Hp+exp(-1i*omega*(time_grid(n)+1.0*time_step))*Hm;
+
+                % Accumulate the interval propagator
+                P=propagator(spin_system,isergen(HL,HM,HR,time_step),time_step)*P;
+
+            end
+
+            % Allow for round-off accumulated over the product
+            if (~isempty(previous))&&(norm(P-previous,1)<=max(tol,nslices*eps)*norm(P,1))
+                break
+            end
+
+            % Limit refinement to a machine epsilon reduction in fourth-order error
+            if nslices>=16*eps^(-1/4)
+                error('period propagator failed to converge.');
+            end
+
+            % Retain the period map for the next comparison
+            previous=P; nslices=2*nslices;
 
         end
 
-        % Compute matrix logarithm (slow, needs work)
+        % Extract the principal logarithm without phase unwrapping
         report(spin_system,'computing matrix logarithm...');
         H=1i*(omega/(2*pi))*logm(P);
 

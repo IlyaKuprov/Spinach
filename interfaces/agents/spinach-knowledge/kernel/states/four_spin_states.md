@@ -31,6 +31,6 @@ To exchange the states of the physical pairs, reverse the selector tokens or swa
 
 ## Construction and output
 
-The routine calls `grumble` to enforce the input constraints, then builds one-, two-, three-, and four-spin operator components using `state(spin_system, ... )` with `Lx`, `Ly`, `Lz`, and identity `E` factors assigned in the order of `spins(:)`. A selector-specific explicit expansion of those components is returned as `rho`.
+The routine calls `grumble` to enforce the input constraints, then builds one-, two-, three-, and four-spin operator components using `state(spin_system, ... )` with `Lx`, `Ly`, `Lz`, and identity `E` factors assigned in the order of `spins(:)`. The selected projector expansion is multiplied by 16 to cancel the dimension of the four active spins. The physical trace is the host concentration, with spectators maximally mixed.
 
 The source documents `rho` as a density matrix in Hilbert formalism or a state vector in Liouville formalism. Its representation is therefore the one produced through Spinach's `state` machinery for the supplied system; the kernel does not promise one fixed array shape independent of formalism and basis. The available choices are limited to the sixteen pair-product states listed above, and all four selected spins must be spin-1/2.

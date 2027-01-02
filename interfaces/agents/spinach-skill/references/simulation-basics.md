@@ -251,6 +251,11 @@ sequence or bypassing the context system.
 memory but the Liouvillian will, use `krylov`; `step` applies a matrix
 exponential without forming it.
 
+For successive spin-lock contacts, as in `frydman_pump_b`, request all
+`N` steps of duration `T/N` for a contact lasting `T`. The Liouville
+`'trajectory'` includes the input state in column one. Keep columns
+`2:end` for post-step samples and pass the last state to the next pulse.
+
 For a hard-wall wavepacket in `oscillator`, initialise both endpoint amplitudes
 to zero. The kinetic stencil uses odd reflection across the
 walls; it does not remove nonzero amplitudes supplied at the endpoints.

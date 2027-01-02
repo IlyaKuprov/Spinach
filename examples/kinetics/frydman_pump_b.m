@@ -74,6 +74,7 @@ parameters.spins={'1H','15N','13C'};
 parameters.cp_dur=[11e-3 53e-3];
 parameters.cp_npt=[11 53];
 parameters.nloops=10;
+parameters.time_step=parameters.cp_dur./parameters.cp_npt;
 
 % Get system trajectory (sequence is below)
 traj=liquid(spin_system,@frydman_pump,parameters,'nmr');
@@ -91,17 +92,21 @@ Hz=real(Hz'*traj); Hx=real(Hx'*traj);
 Nz=real(Nz'*traj); Nx=real(Nx'*traj);
 COz=real(COz'*traj); COx=real(COx'*traj);
 
+% Cumulative contact time at the end of each step, ms
+steps=repelem(parameters.time_step,parameters.cp_npt);
+time_axis=cumsum(repmat(1e3*steps,1,parameters.nloops));
+
 % Plotting
 kfigure(); scale_figure([1.0 2.0]);
-subplot(3,1,1); plot([Hz' Hx']);
+subplot(3,1,1); plot(time_axis,[Hz' Hx']);
 klegend({'H$_{\rm{Z}}$','H$_{\rm{X}}$'},...
         'Location','Best'); xlim tight; kgrid;
 kylabel('expectation value'); kxlabel('time, ms');
-subplot(3,1,2); plot([Nz' Nx']);
+subplot(3,1,2); plot(time_axis,[Nz' Nx']);
 klegend({'N$_{\rm{Z}}$','N$_{\rm{X}}$'},...
         'Location','Best'); xlim tight; kgrid;
 kylabel('expectation value'); kxlabel('time, ms');
-subplot(3,1,3); plot([COz' COx']);
+subplot(3,1,3); plot(time_axis,[COz' COx']);
 klegend({'C$^{(\rm{O})}_{\rm{Z}}$','C$^{(\rm{O})}_{\rm{X}}$'},...
         'Location','Best'); xlim tight; kgrid;
 kxlabel('time, ms'); kylabel('expectation value');
@@ -134,8 +139,8 @@ spin_system=dictum(spin_system,{'1H','15N'},'ignore');   % Disconnect H-N J-coup
 spin_system=dictum(spin_system,{'1H','13C'},'ignore');   % Disconnect H-C J-coupling
 H_CP2=hamiltonian(spin_system); L_CP2=H_CP2+1i*R+1i*K;
 
-% Get the trajectory going
-time_step=parameters.cp_dur./parameters.cp_npt; traj=[];
+% Store the two contacts of each cycle
+contacts=cell(2,parameters.nloops);
 
 % N,C flip and crush
 rho=step(spin_system,Ny,rho,+pi/2);
@@ -151,17 +156,19 @@ for n=1:parameters.nloops
     rho=step(spin_system,Ny,rho,+pi/2);
 
     % First CP period
-    rho_stack=evolution(spin_system,L_CP1,[],rho,time_step(1),...
-                        parameters.cp_npt(1)-1,'trajectory');
-    traj=[traj rho_stack]; rho=rho_stack(:,end); %#ok<AGROW>
+    rho_stack=evolution(spin_system,L_CP1,[],rho,parameters.time_step(1),...
+                        parameters.cp_npt(1),'trajectory');
+    contacts{1,n}=rho_stack(:,2:end);
+    rho=rho_stack(:,end);
 
     % Proton back-flip
     rho=step(spin_system,Hy,rho,-pi/2);
 
     % Second CP period
-    rho_stack=evolution(spin_system,L_CP2,[],rho,time_step(2),...
-                        parameters.cp_npt(2)-1,'trajectory');
-    traj=[traj rho_stack]; rho=rho_stack(:,end); %#ok<AGROW>
+    rho_stack=evolution(spin_system,L_CP2,[],rho,parameters.time_step(2),...
+                        parameters.cp_npt(2),'trajectory');
+    contacts{2,n}=rho_stack(:,2:end);
+    rho=rho_stack(:,end);
 
     % Carbon and nitrogen back-flips
     rho=step(spin_system,Cy,rho,-pi/2);
@@ -171,6 +178,9 @@ for n=1:parameters.nloops
     rho=homospoil(spin_system,rho,'destroy');
 
 end
+
+% Assemble the contacts in time order
+traj=[contacts{:}];
 
 end
 

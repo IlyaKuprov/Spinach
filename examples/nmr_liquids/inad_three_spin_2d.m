@@ -8,7 +8,7 @@
 
 function inad_three_spin_2d()
 
-% Magnetic field (700 MHz)
+% Magnetic field (700 MHz proton frequency)
 sys.magnet=16.44;
 
 % Generic three-spin system
@@ -34,11 +34,11 @@ spin_system=basis(spin_system,bas);
 subsystems=dilute(spin_system,'13C',2);
 
 % Sequence parameters
-parameters.offset=17604.78;             % Offset at 100 ppm
+parameters.offset=7042;                 % 13C carrier in Hz (about 40 ppm)
 parameters.J=50;
 parameters.spins={'13C'};
 parameters.decouple={};
-parameters.sweep=[35213.086 34722.223]; % Sweep width of 200 ppm
+parameters.sweep=[35213.086 34722.223]; % F1 and F2 widths in Hz (about 200 and 197 ppm)
 parameters.npoints=[128 2048];
 parameters.zerofill=[512 8192];
 parameters.axis_units='ppm';
@@ -72,7 +72,7 @@ parfor n=1:numel(subsystems)
 
 end
 
-% Do the plotting
+% Reference F1 to twice the carrier for double-quantum evolution
 kfigure(); scale_figure([1.5 2.0]); 
 plot_parameters=parameters;
 plot_parameters.offset=[2*parameters.offset parameters.offset];

@@ -15,6 +15,6 @@ The source uses the `sphten-liouv` formalism with no basis approximation and cal
 
 ## Initial state and plotted observables
 
-The initial state is the sum of the two electrons' `Lx` coherences, each paired with cavity state `BL1` (the empty-mode level). Detection adds the two electron `Lx` operators and separately projects the cavity onto `(C-A)/2i`. The source plots the real parts against a `251`-sample time axis from 0 to 2.5 μs.
+The initial state is the sum of the two electrons' `Lx` coherences, each paired with cavity state `BL1` (the empty-mode level). This is a traceless transverse deviation, not a pure state to divide by its trace. The unweighted `coil_state` receivers measure the sum of the electron `Lx` operators and the cavity quadrature `(C-A)/2i`. The initial spin signal is 0.1 in this five-level truncation. The source plots the real parts against a `251`-sample time axis from 0 to 2.5 μs.
 
 These curves are simulated spin-coherence and cavity-quadrature trajectories for the declared coupled model. The source sets no independent drive-amplitude parameter, cavity linewidth, or relaxation term; its cavity-device context comes through `device(...,'cavity')` and the listed sequence parameters. The plot is not a measured spectrum or device-fidelity assessment, and no quantitative vacuum-Rabi splitting is asserted here.

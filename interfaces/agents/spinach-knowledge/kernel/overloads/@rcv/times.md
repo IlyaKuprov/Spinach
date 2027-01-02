@@ -2,6 +2,10 @@
 
 - Signature: `C=times(A,B)`
 
+## Device placement
+
+A GPU scalar moves the entire RCV operand to the GPU before arithmetic. A host scalar leaves the operand on its current device.
+
 ## Purpose
 
 Scale one RCV sparse matrix by a numeric scalar, with the scalar in either operand position.
@@ -22,7 +26,7 @@ Coordinates identify MATLAB matrix row and column positions. The `rcv` class fol
 
 ## Implementation
 
-After validating the operand types and scalar size, the overload multiplies each stored `val` by the scalar and returns the RCV operand. The coordinate vectors `row` and `col` and the explicit dimensions `numRows` and `numCols` are unchanged. Repeated coordinates are scaled independently in storage; later conversion to MATLAB sparse form sums duplicate coordinates. This is scalar scaling, not elementwise multiplication of two matrices or matrix multiplication. For the distinct `mtimes` operation with two RCV operands, the implementation checks `A.numCols == B.numRows`, converts both operands to MATLAB sparse matrices, and returns their MATLAB sparse product, with shape `A.numRows`-by-`B.numCols`.
+After validating the operand types and scalar size, the overload multiplies each stored `val` by the scalar and returns the RCV operand. The coordinate values in `row` and `col` and the explicit dimensions `numRows` and `numCols` are unchanged. Repeated coordinates are scaled independently in storage; later conversion to MATLAB sparse form sums duplicate coordinates. This is scalar scaling, not elementwise multiplication of two matrices or matrix multiplication. For the distinct `mtimes` operation with two RCV operands, the implementation checks `A.numCols == B.numRows`, converts both operands to MATLAB sparse matrices, and returns their MATLAB sparse product, with shape `A.numRows`-by-`B.numCols`.
 
 ## Sources
 

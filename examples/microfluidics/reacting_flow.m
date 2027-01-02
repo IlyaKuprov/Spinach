@@ -13,7 +13,7 @@ function reacting_flow()
 % Import hydrodynamics information
 comsol.mesh_file='chip_mesh.txt';
 comsol.velo_file='chip_velo.txt';
-comsol.crop={[286.8 287.5],[576.0 579.0]};
+comsol.crop={[0.2868 0.2875],[0.5760 0.5790]};
 comsol.inactivate=[9 10 19 30 20 25 14 13   ...
                    3372 3373 3380 3381 3382 ...
                    3386 3169 3185 3201 3054 ...
@@ -37,8 +37,8 @@ K=@(x)([-k1*x(2)-k2*x(2)  0                0      0     0;
          0                k2*x(1)          0      0     0; 
          0                0                0      0     0]);  
 
-% Strong diffusion
-parameters.diff=1e-7;
+% Diffusion coefficient
+parameters.diff=1e-13; % m^2/s
 
 % Timing parameters
 dt=20; npoints=280;
@@ -91,7 +91,7 @@ for n=1:size(traj,3)
     conc_plot(spin_system,conc');
     zlim(spin_system.mesh.zext);
     kzlabel('concentration, a.u.');
-    set(gca,'DataAspectRatio',[1 1 0.025]);
+    set(gca,'DataAspectRatio',[1 1 25]);
     camorbit(0.5,0.02); ktitle('cyclopentadiene');
 
     % Second reactant
@@ -102,7 +102,7 @@ for n=1:size(traj,3)
     conc_plot(spin_system,conc');
     zlim(spin_system.mesh.zext);
     kzlabel('concentration, a.u.');
-    set(gca,'DataAspectRatio',[1 1 0.025]);
+    set(gca,'DataAspectRatio',[1 1 25]);
     camorbit(0.5,0.02); ktitle('acrylonitrile');
 
     % First product
@@ -113,7 +113,7 @@ for n=1:size(traj,3)
     conc_plot(spin_system,conc');
     zlim(spin_system.mesh.zext);
     kzlabel('concentration, a.u.');
-    set(gca,'DataAspectRatio',[1 1 0.025/8]);
+    set(gca,'DataAspectRatio',[1 1 25/8]);
     camorbit(0.5,0.02); ktitle('exo-NBCN');
 
     % Second product
@@ -124,7 +124,7 @@ for n=1:size(traj,3)
     conc_plot(spin_system,conc');
     zlim(spin_system.mesh.zext);
     kzlabel('concentration, a.u.');
-    set(gca,'DataAspectRatio',[1 1 0.025/8]);
+    set(gca,'DataAspectRatio',[1 1 25/8]);
     camorbit(0.5,0.02); ktitle('endo-NBCN');
 
     % Draw the frame

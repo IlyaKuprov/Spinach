@@ -90,5 +90,18 @@ result=test_close(result,'flow_gen minimal diffusion',F,[-0.5 0.5;0.5 -0.5],1e-1
 result=test_close(result,'flow_gen column sums',sum(full(F),1),[0 0],1e-14,1e-14,...
                   'hydrodynamic flow/diffusion generator conserves total population');
 
+% Transport concentrations through a unit face between unequal cells
+flow_system.mesh.vor.weights=[1;2];
+flow_system.mesh.u=[2;2;0];
+F=flow_gen(flow_system,struct('diff',0.5));
+result=test_close(result,'forward flow on unequal cells',F,[-2.5 0.5;1.25 -0.25],1e-14,1e-14,...
+                  'the downstream concentration gains the face flux divided by its own area');
+
+% Reverse the flow without changing the diffusive exchange
+flow_system.mesh.u=[-2;-2;0];
+F=flow_gen(flow_system,struct('diff',0.5));
+result=test_close(result,'reverse flow on unequal cells',F,[-0.5 2.5;0.25 -1.25],1e-14,1e-14,...
+                  'the larger donor now loses concentration at half the rate');
+
 end
 

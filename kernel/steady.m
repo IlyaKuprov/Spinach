@@ -49,16 +49,11 @@ end
 % Check consistency before formalism-specific initialisation
 grumble(spin_system,P,rho,method);
 
-% Initialise the formalism-specific unit state
+% Start from the unit state or pin validated spherical populations exactly
 if isempty(rho)
-    switch spin_system.bas.formalism
-        case 'sphten-liouv'
-            rho=zeros([size(P,2) 1],'like',1i);
-            rho(spin_system.bas.offsets(1:end-1)+1)=spin_system.chem.concs;
-        case 'zeeman-liouv'
-            dim=sqrt(size(P,2));
-            rho=speye(dim); rho=spin_system.chem.concs(1)*complex(full(rho(:))/dim);
-    end
+    rho=complex(full(unit_state(spin_system)));
+elseif strcmp(spin_system.bas.formalism,'sphten-liouv')
+    rho(spin_system.bas.offsets(1:end-1)+1)=spin_system.chem.concs;
 end
 
 % Pick the method
@@ -245,7 +240,8 @@ if ~iscolumn(rho)
     error('rho must be a column vector.');
 end
 if strcmp(spin_system.bas.formalism,'sphten-liouv')
-    if any(rho(spin_system.bas.offsets(1:end-1)+1)~=spin_system.chem.concs(:))
+    concs=spin_system.chem.concs(:);
+    if ~all(abs(rho(units)-concs)<=eps(underlyingType(rho))*concs)
         error('every substance unit coordinate of rho must equal its concentration.');
     end
 else

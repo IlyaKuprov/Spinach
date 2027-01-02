@@ -11,7 +11,7 @@ Builds population and coherence state combinations for a pair of selected spin-1
 
 ## Basis and formalism
 
-The single-spin coordinate basis is ordered as alpha = [1;0;0], beta = [0;1;0], gamma = [0;0;1]. Every pair product is kron(first,second): spin_a is the first factor and spin_b the second. The helper uses the tensor products of irr_sph_ten(3) elements as its product basis and normalises each product basis operator to Frobenius norm 1. Spinach state descriptors are formed as T followed by the L,M indices for each selected site.
+The single-spin coordinate basis is ordered as alpha = [1;0;0], beta = [0;1;0], gamma = [0;0;1]. Every pair product is kron(first,second): spin_a is the first factor and spin_b the second. The helper expands each pair dyad in orthogonal tensor products of irr_sph_ten(3), dividing the Hilbert–Schmidt projection by the squared norm of the **two-spin** tensor. Spinach state descriptors are formed as T followed by the L,M indices for each selected site.
 
 The source constructs these labelled population states:
 
@@ -19,7 +19,7 @@ The source constructs these labelled population states:
 - T order is [T+,T0,T-]: T+ = (alpha x beta - beta x alpha)/sqrt(2); T0 = (alpha x gamma - gamma x alpha)/sqrt(2); T- = (beta x gamma - gamma x beta)/sqrt(2).
 - Q order is [Q++,Q+,Q0,Q-,Q--]: Q++ = alpha x alpha; Q+ = (alpha x beta + beta x alpha)/sqrt(2); Q0 = (alpha x gamma + 2 beta x beta + gamma x alpha)/sqrt(6); Q- = (beta x gamma + gamma x beta)/sqrt(2); Q-- = gamma x gamma.
 
-For 'zeeman-hilb', each generated state rho is normalised by its Frobenius norm. For 'zeeman-liouv' and 'sphten-liouv', each nonzero product state is normalised by its 2-norm. Products absent from a restricted spherical tensor basis contribute zero, without rescaling the retained expansion. Other formalisms raise an unsupported-formalism error. The source cautions that the labelled states are not irreducible spherical tensors.
+For a pair dyad A with spectator dimension s and host concentration c, the physical density is c A ⊗ I_s/s, zero outside the pair's substance. The active dimension 9 cancels the corresponding denominator in `state`. Products absent from a restricted spherical tensor basis contribute zero, without rescaling the retained expansion. Other formalisms raise an unsupported-formalism error. The source cautions that the labelled states are not irreducible spherical tensors.
 
 ## Inputs
 
@@ -37,6 +37,4 @@ For 'zeeman-hilb', each generated state rho is normalised by its Frobenius norm.
 
 The returned population and coherence entries are Spinach states in the selected formalism, not scalar probabilities. Coherence lists use the labels and ordering in the source.
 
-The tensor expansion uses unweighted `coil_state` before normalising each basis tensor. Outputs retain the existing projector normalisation independently of concentration, including a zero-population substance.
-
-Operator-shape expansions use the three-argument unweighted `coil_state` primitive.
+Every population has trace c, every coherence has trace zero, and an empty substance contributes zero. The equal mixture of the nine populations is the host unit state. For a unit-concentration pair in spherical coordinates, divide by nine to obtain bare detection operators; do not divide by a concentration. An equal ortho mixture averages the singlet and five quintet populations.

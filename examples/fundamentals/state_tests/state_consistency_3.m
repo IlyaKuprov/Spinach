@@ -65,10 +65,10 @@ spin_system=basis(spin_system,bas);
 % Deuterium pair singlet, triplet, and quintet populations
 [S,T,Q]=deut_pair(spin_system,1,2);
 
-% Unit state from Spinach
-U=state(spin_system,{'E','E'},{1 2});
+% Identity operator from Spinach
+U=coil_state(spin_system,{'E','E'},{1 2});
 
-% Summation into the unit state test
+% Sum of the nine projectors is the identity
 if norm(S+T{1}+T{2}+T{3}+Q{1}+Q{2}+Q{3}+Q{4}+Q{5}-U,1)>1e-6
     error('State construction test FAILED.');
 end

@@ -560,7 +560,8 @@ switch assumptions
         report(spin_system,'  electrons disallowed by the approximation,');
         report(spin_system,'  secular Zeeman terms for S=1/2 nuclei,');
         report(spin_system,'  all Zeeman terms for S>1/2 nuclei,');
-        report(spin_system,'  secular terms for couplings between S=1/2 nuclei,');
+        report(spin_system,'  secular couplings between like S=1/2 nuclei,');
+        report(spin_system,'  weak couplings between unlike S=1/2 nuclei,');
         report(spin_system,'  weak and pseudosecular terms for couplings between S=1/2 and S>1/2 nuclei,');
         report(spin_system,'  all terms for couplings between S>1/2 nuclei,');
         report(spin_system,'  all terms for nuclear quadrupolar couplings.');
@@ -616,8 +617,12 @@ switch assumptions
 
             elseif (spin_system.comp.mults(n)==2)&&(spin_system.comp.mults(k)==2)
 
-                % Couplings between S=1/2 nuclei should be secular
-                spin_system.inter.coupling.strength{q,3}='secular';
+                % Flip-flop terms survive only in a shared rotating frame
+                if strcmp(spin_system.comp.isotopes{n},spin_system.comp.isotopes{k})
+                    spin_system.inter.coupling.strength{q,3}='secular';
+                else
+                    spin_system.inter.coupling.strength{q,3}='zz';
+                end
 
             else
 

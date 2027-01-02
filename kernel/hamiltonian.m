@@ -36,7 +36,8 @@
 % Note: bosonic mode terms declared in inter.modes are added to the
 %       invariant part I at their input orientation; the Q part and
 %       the orientation machinery refer to the spin subsystem only,
-%       for which rotations are well-defined.
+%       for which rotations are well-defined. Laboratory-frame mode
+%       energies include the declared carrier plus the detuning.
 %
 % ilya.kuprov@weizmann.ac.il
 % ledwards@cbs.mpg.de
@@ -1022,8 +1023,12 @@ if isfield(spin_system.inter,'modes')
 
             case {'full','offset'}
 
-                % Subtract the reference frequency
-                omega=modes.frqs(k)-mode_refs(k);
+                % Restore declared carriers only in the laboratory frame
+                if strcmp(mstr.frqs,'full')
+                    omega=modes.frqs(k)+modes.carriers(k);
+                else
+                    omega=modes.frqs(k)-mode_refs(k);
+                end
 
                 % Update the Hamiltonian
                 if abs(omega)>spin_system.tols.liouv_zero

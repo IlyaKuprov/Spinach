@@ -162,7 +162,7 @@ result=test_close(result,'single-substance wavefunction',...
                   'the existing tensor-product wavefunction is retained for one substance');
 sys.isotopes={'1H','1H'};
 
-% Single-substance Zeeman units and Boltzmann states retain stock normalisation
+% Single-substance Zeeman units and Boltzmann states have unit trace
 inter=struct('temperature',298); bas.approximation={'none'};
 for formalism={'zeeman-hilb','zeeman-liouv'}
 
@@ -171,13 +171,13 @@ for formalism={'zeeman-hilb','zeeman-liouv'}
     beta=s.tols.hbar/(s.tols.kbol*inter.temperature);
     H=diag([-3 -1 1 3])/beta;
     expected=diag(exp(-beta*diag(H))); expected=expected/trace(expected);
-    unit=speye(4);
+    unit=speye(4)/4;
     if strcmp(formalism{1},'zeeman-liouv')
         H=kron(speye(4),H); expected=expected(:);
-        unit=unit(:)/norm(unit(:),2);
+        unit=unit(:);
     end
     result=test_close(result,['single-substance unit ' formalism{1}],...
-                      unit_state(s),unit,0,0,'single-substance unit normalisation is unchanged');
+                      unit_state(s),unit,0,0,'the four levels of the unit state have equal populations summing to one');
     result=test_close(result,['single-substance equilibrium ' formalism{1}],...
                       equilibrium(s,H),expected,1e-10,1e-10,...
                       'the state equals the trace-normalised Boltzmann exponential');
@@ -201,11 +201,12 @@ for formalism={'zeeman-hilb','zeeman-liouv'}
     fprintf('CWDM_COHERENT %s named_rejection=%d\n',formalism{1},rejected);
     local_bas=bas; local_bas.approximation={'none'};
     local=test_spin_system(sys,struct(),local_bas);
+    local.chem.concs=0.7;
     amps=[1 .5 .5^2/sqrt(2)]; amps=amps/norm(amps,2);
-    expected=kron(eye(2),amps'*amps);
+    expected=kron(0.7*eye(2)/2,amps'*amps);
     if strcmp(formalism{1},'zeeman-liouv'), expected=expected(:); end
     result=test_close(result,['single coherent ' formalism{1}],coherent(local,2,.5),...
-                      expected,1e-14,1e-14,'the supported truncated coherent product is unchanged');
+                      expected,1e-14,1e-14,'the mode carries the concentration and the proton is maximally mixed');
 
 end
 

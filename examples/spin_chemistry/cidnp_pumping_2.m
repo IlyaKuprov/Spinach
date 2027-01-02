@@ -1,5 +1,5 @@
-% A simulation of Figure 2A in IK's paper on chemically amplified 
-% NOEs (https://doi.org/10.1016/j.jmr.2004.01.011).
+% A better version of Figure 2A in IK's paper on chemically 
+% amplified NOEs (https://doi.org/10.1016/j.jmr.2004.01.011).
 %
 % Calculation time: seconds.
 %
@@ -17,7 +17,7 @@ sys.isotopes={'1H','19F'};
 inter.zeeman.scalar={0.0, 0.0};
 
 % Chemical shift anisotropies (DFT)
-inter.zeeman.eigs{1}=[0 0 0];
+inter.zeeman.eigs{1}=[-34  17  17];
 inter.zeeman.euler{1}=[0 0 0];
 inter.zeeman.eigs{2}=[-47 -16  63];
 inter.zeeman.euler{2}=[0 0 0];
@@ -40,9 +40,6 @@ inter.temperature=298;
 bas.formalism='sphten-liouv';
 bas.approximation={'none'};
 
-% Enable zero track elimination
-sys.enable={'zte'};
-
 % Spinach housekeeping
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
@@ -59,29 +56,27 @@ Fz=state(spin_system,{'Lz'},{2});
 HzFz=state(spin_system,{'Lz','Lz'},{1,2});
 coil=[Fz -HzFz Hz];
 
-% Add pumping terms
-R=magpump(spin_system,R,2*Hz,1.3);
-R=magpump(spin_system,R,2*Fz,34.0);
-
-% Proton also has other relaxation
-R=R-3.0*(Hz*Hz');
-
-% Start at equilibrium
-rho0=unit_state(spin_system)+2*Hz+2*Fz;
+% Add pumping in multiples of each spin's 
+% thermal polarisation per second
+rho_eq=equilibrium(spin_system);
+R=magpump(spin_system,R,Hz,1.3*real(Hz'*rho_eq));
+R=magpump(spin_system,R,Fz,34.0*real(Fz'*rho_eq));
 
 % Run the evolution
-answer=evolution(spin_system,H+1i*R,coil,rho0,0.1,40,'multichannel');
+answer=evolution(spin_system,H+1i*R,coil,rho_eq,0.1,40,'multichannel');
 
 % Do the plotting
-kfigure(); scale_figure([1.5 1.0]);
 time_axis=linspace(0,4,41);
+kfigure(); scale_figure([1.5 1.0]);
 subplot(1,3,1); plot(time_axis,real(answer(1,:)));
-ktitle('$F_{\mathrm{Z}}$'); kxlabel('time, s'); kgrid;
+kylabel('$F_{\mathrm{Z}}$'); kxlabel('time, s'); 
+kytickfix; kgrid; ylim padded;
 subplot(1,3,2); plot(time_axis,real(answer(2,:)));
-ktitle('$-H_{\mathrm{Z}}F_{\mathrm{Z}}$'); kxlabel('time, s'); kgrid;
+kylabel('$-H_{\mathrm{Z}}F_{\mathrm{Z}}$'); kgrid;
+kxlabel('time, s'); kytickfix; ylim padded;
 subplot(1,3,3); plot(time_axis,real(answer(3,:)));
-ktitle('$H_{\mathrm{Z}}$');
-kxlabel('time, s'); kgrid;
+kylabel('$H_{\mathrm{Z}}$'); ylim padded;
+kytickfix; kxlabel('time, s'); kgrid;
 
 end
 

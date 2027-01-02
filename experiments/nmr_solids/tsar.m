@@ -36,7 +36,7 @@
 %
 % Outputs:
 %
-%    signal - complex, Hilbert-dimension-normalised terminal signal
+%    signal - complex terminal signal
 %             with proton RF in rows and heavy-spin RF in columns
 %
 % talos@spindynamics.org
@@ -115,8 +115,8 @@ for n=1:numel(parameters.proton_rf)
 
         end
 
-        % Detect the dimension-normalised terminal observable
-        signal(n,k)=trace(parameters.coil'*U*parameters.rho0*U')/dim;
+        % Detect the terminal observable
+        signal(n,k)=trace(parameters.coil'*U*parameters.rho0*U');
 
     end
 

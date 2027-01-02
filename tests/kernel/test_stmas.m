@@ -56,6 +56,9 @@ lz=diag([1.5 0.5 -0.5 -1.5]);
 lp=diag([sqrt(3) 2 sqrt(3)],1);
 lx=(lp+lp')/2;
 
+% Distribute the longitudinal preparation over the four Zeeman levels
+rho0=lz/size(lz,1);
+
 % CT- receiver
 receiver=zeros(4);
 receiver(3,2)=1;
@@ -86,7 +89,7 @@ for quad_hz=[2100 0]
     for n=1:2
 
         % Apply excitation and select the satellite coherences
-        rho=(pulse{1}*lz*pulse{1}').*sat_support;
+        rho=(pulse{1}*rho0*pulse{1}').*sat_support;
 
         % Evolve the selected satellites and convert to central coherence
         free=expm(-1i*drift*sat_times(n));
@@ -113,7 +116,7 @@ for quad_hz=[2100 0]
               2*norm(lx,1)*dot(abs(parameters.pulse_amp),parameters.pulse_dur);
 
     % The initial state and receiver norms bound each detected sample
-    signal_scale=sqrt(numel(expected))*norm(lz,'fro')*norm(receiver,'fro');
+    signal_scale=sqrt(numel(expected))*norm(rho0,'fro')*norm(receiver,'fro');
 
     % Allow for Liouville dot-product roundoff and diagonal drift rounding
     echo_tol=signal_scale*(size(H,1)*eps*(1+max_phase)+...

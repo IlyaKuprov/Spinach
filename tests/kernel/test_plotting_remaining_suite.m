@@ -351,6 +351,22 @@ result=test_close(result,'int_2d box integral',str2double(value),...
                   'the integral of the unit offset is the area of the symmetric box');
 close(fig);
 
+% Select the other diagonal of the same box on a negative spectrum
+ranges{1}=flipud(ranges{1});
+save(range_file,'ranges');
+fig=figure('Visible','off');
+spin_system.sys.output=1;
+log_text=evalc(['int_2d(spin_system,-spectrum,parameters,4,[0.1 0.8 0.1 0.8],' ...
+                '1,32,2,''negative'',range_file);']);
+spin_system.sys.output='hush';
+
+% Reversing X must not reverse the sign of a negative peak
+value=extractAfter(strip(log_text),find(strip(log_text)==']',1,'last'));
+result=test_close(result,'int_2d negative box integral',str2double(value),...
+                  -32000,1e-8,1e-12,...
+                  'a negative unit offset gives minus the box area on either diagonal');
+close(fig);
+
 % Guard slice_2d by checking its validation path before mouse input
 bad_call=@()slice_2d(spin_system,spectrum,parameters,0,[0.1 0.8 0.1 0.8],1,32,2,'both');
 result=local_expect_error(result,'slice_2d invalid ncont',bad_call,'ncont parameter must be a positive integer',...

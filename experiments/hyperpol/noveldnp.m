@@ -52,7 +52,7 @@ function contact_curve=noveldnp(spin_system,parameters,H,R,K)
 grumble(parameters,H,R,K);
 
 % Build electron control operators
-Ep=operator(spin_system,'L+','E');
+Ep=operator(spin_system,'L+','electrons');
 Ex=(Ep+Ep')/2; Ey=(Ep-Ep')/2i;
 
 % Compose the Liouvillian

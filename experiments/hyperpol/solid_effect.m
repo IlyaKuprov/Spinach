@@ -64,7 +64,7 @@ grumble(spin_system,parameters)
 % Build H+ and add microwave term
 report(spin_system,'solid_effect: building H+...');
 [Hp,Q]=hamiltonian(assume(spin_system,'se_dnp_h+'));
-Hp=Hp+orientation(Q,[0 0 0])+0.25*parameters.mw_pwr*operator(spin_system,'L-','E');
+Hp=Hp+orientation(Q,[0 0 0])+0.25*parameters.mw_pwr*operator(spin_system,'L-','electrons');
 
 % Build H0
 report(spin_system,'solid_effect: building H0...');
@@ -74,7 +74,7 @@ H0=H0+orientation(Q,[0 0 0]);
 % Build H- and add microwave term
 report(spin_system,'solid_effect: building H-...');
 [Hm,Q]=hamiltonian(assume(spin_system,'se_dnp_h-'));
-Hm=Hm+orientation(Q,[0 0 0])+0.25*parameters.mw_pwr*operator(spin_system,'L+','E');
+Hm=Hm+orientation(Q,[0 0 0])+0.25*parameters.mw_pwr*operator(spin_system,'L+','electrons');
 
 % Decide how to proceed
 switch parameters.theory
@@ -83,7 +83,7 @@ switch parameters.theory
         
         % Build the exact Hamiltonian
         H=Hp+H0+Hm+parameters.nuclear_frq*operator(spin_system,'Lz','nuclei')+...
-                  -parameters.nuclear_frq*operator(spin_system,'Lz','E');
+                  -parameters.nuclear_frq*operator(spin_system,'Lz','electrons');
         
     otherwise
         

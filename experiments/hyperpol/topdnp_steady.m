@@ -62,8 +62,8 @@ function dnp=topdnp_steady(spin_system,parameters,H,R,K)
 grumble(parameters,H,R,K);
 
 % Build electron operators
-Ex=operator(spin_system,'Lx','E');
-Ez=operator(spin_system,'Lz','E');
+Ex=operator(spin_system,'Lx','electrons');
+Ez=operator(spin_system,'Lz','electrons');
 
 % Assemble the Liouvillian
 L=H+1i*R+1i*K;

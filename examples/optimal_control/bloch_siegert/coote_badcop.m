@@ -1,10 +1,11 @@
 % Reproduction of BADCOP-style selective decoupling logic
 % from (https://doi.org/10.1038/s41467-018-05400-4).
 % Both designs are evaluated with Bloch-Siegert shifts,
-% whether or not the optimiser accounts for them. The
-% RF limits apply to the XY magnitude. Durations,
-% RF scales, the contraction factor, and the inversion
-% bands follow Table 1 and the text of the paper. The
+% whether or not the optimiser accounts for them. RF
+% values set the optimisation scale; the peak XY
+% amplitude is not constrained. Durations, RF scales,
+% the contraction factor, and the inversion bands
+% follow Table 1 and the text of the paper. The
 % 53.2 ppm carrier follows Supplementary Figure 5. Only
 % BADCOP2 and BADCOP3 are asked to preserve C-beta
 % magnetisation outside their inversion band.
@@ -193,8 +194,8 @@ for k=1:numel(variants)
 
     % Plot the inversion profile
     subplot(numel(variants),1,k);
-    plot(eval_ppm,mz_bs); hold on;
-    plot(eval_ppm,mz_nobs); kgrid;
+    plot(eval_ppm,mz_nobs); hold on;
+    plot(eval_ppm,mz_bs); kgrid;
 
     % Shade chemical shifts without destination states
     if variants{k}.cb_prs
@@ -210,8 +211,8 @@ for k=1:numel(variants)
     % Label the panel
     kxlabel('$^{13}$C chemical shift / ppm'); 
     kylabel('Final $M_\textnormal{Z}$');  
-    klegend({'BSS applied',...
-             'BSS ignored'},'Location','SouthEast');
+    klegend({'BSS ignored',...
+             'BSS applied'},'Location','SouthEast');
     set(gca,'XDir','Reverse'); ylim padded;
     kletter(letters{k}); drawnow;
 

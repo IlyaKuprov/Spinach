@@ -58,6 +58,11 @@ else
     grumble(spin_system,L,rho);
 end
 
+% Allow for trace-normalised Zeeman coordinates in every substance
+if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+    spin_system.tols.zte_tol=spin_system.tols.zte_tol/sqrt(max(spin_system.bas.nstates));
+end
+
 % Run Zero Track Elimination
 if ~ismember('zte',spin_system.sys.enable)
 

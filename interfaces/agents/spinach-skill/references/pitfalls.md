@@ -81,6 +81,7 @@ arrays, each with its own exactly-worded message.
 | `spherical averaging grid must be specified in parameters.grid variable.` | Powder context only; e.g. `parameters.grid='rep_2ang_6400pts_sph'`. |
 | `list of decoupled spins (or an empty cell array) should be supplied in parameters.decouple variable.` | Set `parameters.decouple={}` when calling `acquire` directly; contexts default it with a logged warning. |
 | `transition moment tolerance must be specified in parameters.tm_tol variable.` | `fieldsweep` also needs `rspt_order` and `int_tol`; copy values from the nearest example. |
+| Missing narrow powder line in `fieldsweep` | Refine the initial orientation grid as well as `int_tol`. When all corners and edge midpoints are empty, `voitlander` checks the face centre, but a small off-centre resonance can still go unsampled. |
 
 When a required-field error surfaces from deep in the call stack, the fastest
 fix is to diff your `parameters` structure against the nearest working
@@ -196,7 +197,10 @@ especially after limiting correlation order or coherence projections.
 For two deuterons in an otherwise complete basis, `bas.projections={0}`
 retains all nine `deut_pair()` populations but removes the single-quantum
 coherences. Unlike `options.dephasing=1`, it keeps products with opposite
-nonzero local projections.
+nonzero local projections. Each population has the host concentration as its
+trace, with maximally mixed spectators. Average the nine populations to
+recover the host unit state, or average the singlet and five quintet
+populations for unpolarised ortho-D2.
 
 **Doubled couplings.** `create` adds `inter.coupling.scalar{i,j}` and
 `inter.coupling.scalar{j,i}` independently into the coupling matrix.
@@ -270,7 +274,10 @@ spins; beyond that, the basis restriction is the tool, not a bigger machine:
   unfiltered basis when practical.
 - `bas.sym_group`/`bas.sym_spins` exploit permutation symmetry - large
   savings for methyl groups and symmetric aromatics where the context supports
-  them. `imaging` rejects symmetry groups; do not carry this setting blindly
+  them. In `sphten-liouv`, each longitudinal and zero-quantum selection
+  must cover complete symmetry orbits. Manual subgraphs must include their
+  exchanged partners. Check that connectivity cut-offs do not split equivalent edges.
+  `imaging` rejects symmetry groups; do not carry this setting blindly
   from a liquid-state example into spatially resolved simulations.
 
 At run time path tracing can reduce the active dimension further. Zero-track
@@ -286,7 +293,12 @@ with `sys.disable={'pt','symmetry'}` for debugging, potentially at a large cost.
 Horizontal wavefunction and Liouville-state stacks are screened using their
 actual columns; enabled ZTE retains the union of their populated coordinates.
 ZTE propagates columns in bounded batches and scales each separately, so weak
-columns above `zte_tol` are not judged against another column's scale.
+columns above the effective cutoff are not judged against another column's scale.
+For Zeeman densities the irrep, path-tracing, and zero-track cutoffs used during
+evolution account for the reciprocal Hilbert dimension: the strictest block
+(largest dimension) sets the common scale. State rounding follows this scale,
+but coil rounding does not. These are still absolute cutoffs: check weak
+signals against tighter tolerances before concluding that a pathway is absent.
 
 Matrices switch to sparse algebra automatically, and above a state-space
 dimension of 10000 (a tunable tolerance) Spinach uses Krylov propagation
@@ -354,6 +366,8 @@ doublet has separation `abs(J)`; only for pure electron Zeeman resonance
 does the effective g-value alone set the field at a given microwave frequency.
 Compare numerically using tolerances that account for linewidth, acquisition
 time, and FFT bin spacing. Logged Zeeman terms are not multiplet positions.
+
+For field-dependent Hilbert-space populations in `eigenfields`, supply `parameters.rho0` as a function of field and Euler angles. Spinach evaluates it at resonance even if the eigenvectors are constant: a narrow polarisation peak can fall between field knots.
 
 **2. Invariants are intact.** `all(isfinite(fid(:)))` must be true. A detected FID
 is not generally monotonic: coherent transfer, J modulation, echoes, and an

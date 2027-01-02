@@ -39,7 +39,7 @@ projector=zte(spin_system,L,rho,nstates)
 
 ## Header notes
 
-Set `sys.tols.zte_tol` before `create` to change the default tolerance. ZTE is opt-in: add `'zte'` to `sys.enable`. With tiny interactions or nearly equivalent spins, leave it off.
+Set `sys.tols.zte_tol` before `create` to change the default tolerance. The effective threshold in Zeeman Liouville space is this setting divided by the largest substance Hilbert dimension, to account for the reciprocal dimension in the density. This changes screening, not the amplitudes used for explicit ranking. ZTE is opt-in: add `'zte'` to `sys.enable`. With tiny interactions or nearly equivalent spins, leave it off.
 
 Method reference: [Kuprov, JMR (2008), doi:10.1016/j.jmr.2008.08.008](https://doi.org/10.1016/j.jmr.2008.08.008). See also [the function Wiki page](https://spindynamics.org/wiki/index.php?title=zte.m).
 

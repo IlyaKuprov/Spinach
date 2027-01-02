@@ -131,8 +131,9 @@ switch parameters.calc_type
         % Get unthermalised relaxation superoperator
         spin_system.rlx.equilibrium='zero'; R=relaxation(spin_system,[0 0 0]);
         
-        % Remove unit state singularity
-        rho_unit=unit_state(spin_system); R=R-kron(rho_unit,rho_unit');
+        % Damp the identity direction independently of concentration
+        unit=coil_state(spin_system,'E',1);
+        R=R-(unit*unit')/norm(unit,2)^2;
         
         % Run the simulation
         answer=evolution(spin_system,H+1i*R,coils,-R*rho_eq,[],[],'total');
@@ -140,7 +141,8 @@ switch parameters.calc_type
     case 'trajectory' 
      
         % Get thermalised relaxation superoperator
-        spin_system.rlx.equilibrium='IME'; R=relaxation(spin_system);
+        spin_system.rlx.equilibrium='IME';
+        R=relaxation(spin_system,[0 0 0]);
         
         % Run the simulation
         answer=evolution(spin_system,H+1i*R,[],rho_eq,parameters.time_step,...

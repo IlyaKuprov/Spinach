@@ -8,7 +8,7 @@
 
 Fit the spectra assigned by the source to syn-3,5-difluoroheptane: one 19F trace and two distinct 1H traces. The source comment says methyl groups are ghosted because they do not influence the signals in question. See [10.1021/acs.joc.4c00670](https://doi.org/10.1021/acs.joc.4c00670); its runtime estimate is hours.
 
-The entry point loads `syn_dfh_fluorine.mat`, `syn_dfh_proton_a.mat`, and `syn_dfh_proton_b.mat` (each supplies `axis_ppm` and `spec`) and normalises each experimental spectrum by its maximum. The 15-element initial guess `[1.0552 1.1935 0.9043 -13.8188 4.8881 7.0776 4.4430 7.7255 -14.7896 18.3289 25.8358 48.5693 17.2030 30.4926 1.8459]` feeds `fminsearch` (`MaxIter=5000`, unlimited function evaluations): parameters 1–3 scale the three simulated data sets, while parameters 4–15 provide fitted scalar couplings, with equal parameters reused across paired couplings. Couplings to ghost spins are assigned 7.45 in the source rather than fitted.
+The entry point loads `syn_dfh_fluorine.mat`, `syn_dfh_proton_a.mat`, and `syn_dfh_proton_b.mat` (each supplies `axis_ppm` and `spec`) and normalises each experimental spectrum by its maximum. The 15-element initial guess `[1.0805 1.2221 0.9260 -13.8188 4.8881 7.0776 4.4430 7.7255 -14.7896 18.3289 25.8358 48.5693 17.2030 30.4926 1.8459]` feeds `fminsearch` (`MaxIter=5000`, unlimited function evaluations): parameters 1–3 scale the three simulated data sets, while parameters 4–15 provide fitted scalar couplings, with equal parameters reused across paired couplings. Couplings to ghost spins are assigned 7.45 in the source rather than fitted.
 
 ## Spin system and acquisitions
 

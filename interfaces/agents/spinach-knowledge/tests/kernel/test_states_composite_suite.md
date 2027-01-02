@@ -17,9 +17,9 @@ The function announces the test target with `fprintf('TESTING: Composite state g
 
 The suite then performs the following checks:
 
-1. **Unit state, Zeeman-Hilbert:** Builds a one-proton spin system (`sys.isotopes={'1H'}`, `bas.formalism='zeeman-hilb'`, `bas.approximation='none'`) using `test_spin_system`, then compares `unit_state(spin_system)` against `speye(2)` with tolerances `1e-15` (absolute and relative), asserting that the Hilbert-space unit state is the identity density matrix.
+1. **Unit state, Zeeman-Hilbert:** Builds a one-proton spin system (`sys.isotopes={'1H'}`, `bas.formalism='zeeman-hilb'`, `bas.approximation='none'`) using `test_spin_system`, then compares `unit_state(spin_system)` against `speye(2)/2` with tolerances `1e-15` (absolute and relative), asserting that the Hilbert-space unit state is maximally mixed.
 
-2. **Unit state, Zeeman-Liouville:** Rebuilds the spin system with `bas.formalism='zeeman-liouv'`, forms the vectorised normalised identity `unit=speye(2); unit=unit(:); unit=unit/norm(unit,2)`, and compares `unit_state(spin_system)` against this vector with tolerances `1e-15`, asserting that the Zeeman-Liouville unit state is the normalised vectorised identity.
+2. **Unit state, Zeeman-Liouville:** Rebuilds the spin system with `bas.formalism='zeeman-liouv'`, forms the vectorised trace-one density matrix `unit=[1;0;0;1]/2`, and compares `unit_state(spin_system)` against this vector with tolerances `1e-15`, asserting that the Zeeman-Liouville unit state is the vectorised maximally mixed state.
 
 3. **Singlet and triplet projectors:** Builds a two-proton spin system (`sys.isotopes={'1H','1H'}`, Zeeman-Hilbert formalism). Using the Zeeman product basis vectors `alpha=[1;0]`, `beta=[0;1]`, and their Kronecker products `aa`, `ab`, `ba`, `bb`, the suite constructs `sing=(ab-ba)/sqrt(2)` and `trip_zero=(ab+ba)/sqrt(2)` and checks:
    - `singlet(spin_system,1,2)` against `sing*sing'` with tolerances `1e-14`.

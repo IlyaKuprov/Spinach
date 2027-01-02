@@ -21,7 +21,7 @@ The source notes that Gauss is used for the hyperfine coupling because this conv
 
 The code uses the full supplied tensors in `pms_tensor = 1e6*(1/(4*pi))*A*chi/C`, with `pms = trace(pms_tensor)/3`. Unlike the PCS-only calculation, this routine does not first discard isotropic components, so its reported paramagnetic shift includes the contact as well as pseudocontact contribution.
 
-The code obtains `gamma_n=spin(isotope)`, and uses `hbar=1.05457173e-34` and `mu0=4*pi*1e-7`. Its conversion factor is `C=10^4*gamma_n*hbar*mu0/(4*pi*(1e-10)^3)`.
+The nuclear gyromagnetic ratio is `gamma_n=spin(isotope)`; `hbar` and `mu0` are the SI values from `spin_constants`. Its conversion factor is `C=10^4*gamma_n*hbar*mu0/(4*pi*(1e-10)^3)`.
 
 The input checks require both tensors to be real symmetric 3-by-3 matrices and `isotope` to be a character string. The routine transforms tensors; it is not a pulse-sequence function.
 

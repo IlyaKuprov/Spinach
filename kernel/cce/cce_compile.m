@@ -98,6 +98,14 @@ for r=find(from==to).'
 
 end
 
+% Flag periodic pairs with at least one recorded image inside the cutoff
+near_image=[];
+prox=spin_system.inter.proximity;
+if isfinite(cutoff)&&~isempty(prox)&&~isempty(spin_system.inter.pbc)
+    inside=cellfun(@(v)any(vecnorm(v,2,2)<=cutoff),prox(:,3));
+    near_image=sparse(cell2mat(prox(:,1)),cell2mat(prox(:,2)),inside,nspins,nspins);
+end
+
 % Combine opposite directions in ascending unordered physical pair order
 [k_ids,n_ids]=find(tril(index+index.',-1));
 for p=1:numel(n_ids)
@@ -155,7 +163,10 @@ for p=1:numel(n_ids)
         if isempty(spin_system.inter.coordinates{n})||isempty(spin_system.inter.coordinates{k})
             error('finite interaction_cutoff requires coordinates for every coupled pair.');
         end
-        if norm(spin_system.inter.coordinates{n}-spin_system.inter.coordinates{k},2)>cutoff
+
+        % Screen the summed tensor only if every separation exceeds the cutoff
+        if (isempty(near_image)||~(near_image(n,k)||near_image(k,n)))&&...
+           (norm(spin_system.inter.coordinates{n}-spin_system.inter.coordinates{k},2)>cutoff)
 
             % Record the omitted pair and suppress both directed interactions
             spin_system.cce.omitted_pairs(end+1,:)=[n k];

@@ -953,15 +953,10 @@ if isfield(spin_system.inter,'modes')
     mode_refs=zeros(1,spin_system.comp.nspins);
     if strcmp(mstr.frqs,'offset')
 
-        % Build the particle connectivity graph from every coupling channel
-        chan_flds={'exchange','dispersive','kerr','longitudinal',...
-                   'coupling_mod','zeeman_mod'};
-        conmat=speye(spin_system.comp.nspins);
-        for n=1:numel(chan_flds)
-            pairs=modes.(chan_flds{n});
-            conmat=conmat|sparse(cell2mat(pairs(:,1)),cell2mat(pairs(:,2)),true,...
-                                 spin_system.comp.nspins,spin_system.comp.nspins);
-        end
+        % Only exchange ties the rotating frames together
+        pairs=modes.exchange;
+        conmat=sparse(cell2mat(pairs(:,1)),cell2mat(pairs(:,2)),true,...
+                      spin_system.comp.nspins,spin_system.comp.nspins);
         conmat=conmat|conmat';
 
         % Loop over connected subgraphs
@@ -991,14 +986,11 @@ if isfield(spin_system.inter,'modes')
             no_carr=sub_modes(modes.carriers(sub_modes)==0);
             mode_refs(no_carr)=omega_ref;
 
-            % Declared carriers must agree with the connected spin carrier
-            for k=sub_modes
-                if (modes.carriers(k)>0)&&(omega_ref>0)&&...
-                   (abs(modes.carriers(k)-omega_ref)>spin_system.tols.liouv_zero*omega_ref)
-                    error(['bosonic mode ' num2str(k) ' declares a carrier of ' ...
-                           num2str(modes.carriers(k)/(2*pi)) ' Hz, but the spins it is '...
-                           'connected to have a carrier of ' num2str(omega_ref/(2*pi)) ' Hz.']);
-                end
+            % Without a spin reference compare the modes to the first one
+            frames=modes.carriers(sub_modes)+mode_refs(sub_modes);
+            if omega_ref==0, omega_ref=frames(1); end
+            if any(abs(frames-omega_ref)>spin_system.tols.liouv_zero*omega_ref)
+                error('static exchange requires a common carrier; specify detunings in that frame.');
             end
 
         end

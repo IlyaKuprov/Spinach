@@ -12,7 +12,7 @@
 %
 %    .drop_time    - drop time, seconds
 %
-%    .drop_npoints - number of discretisation points in the drop
+%    .drop_npoints - number of equal intervals sampled at midpoints
 % 
 %    .drop_rate    - field drop rate, Hz
 %
@@ -52,9 +52,10 @@ H_c=hamiltonian(assume(spin_system,'labframe','couplings'));
 % Normalise Zeeman to 1 Tesla
 H_z=H_z/spin_system.inter.magnet;
 
-% Generate an exponential drop
+% Sample the exponential field at the midpoint of each dwell
 drop=expdrop(spin_system.inter.magnet,parameters.drop_field,parameters.drop_time,...
-             parameters.drop_npoints,parameters.drop_rate);
+             2*parameters.drop_npoints+1,parameters.drop_rate);
+drop=drop(2:2:end);
 time_step=parameters.drop_time/parameters.drop_npoints;
 
 % Isotropic thermal equilibrium

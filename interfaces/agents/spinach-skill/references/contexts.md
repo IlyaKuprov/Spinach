@@ -506,6 +506,10 @@ Fourier transform the FID directly, without conjugation.
 `rydmr_exp`), `experiments/microfluidics/simple_flow` (meshflow context),
 `experiments/rdc/`, and `experiments/pseudocon/`.
 
+For `zulf_abrupt`, set `drop_npoints` to the number of equal time intervals,
+not the number of grid endpoints. Each interval uses the exponential field
+at its midpoint. Double the interval count to check FID convergence.
+
 For direct PCS fits with `ippcs` or `ilpcs`, use `s_chi(3,3)` for the uncertainty of the dependent diagonal element. Adding the other two variances alone misses their covariance. These local estimates require a full-column-rank residual Jacobian and positive residual degrees of freedom.
 
 ## Acquisition and processing conventions

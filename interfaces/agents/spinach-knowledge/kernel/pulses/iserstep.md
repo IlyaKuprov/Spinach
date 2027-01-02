@@ -16,17 +16,6 @@ Each call advances one supplied interval `dt`; it does not create a pulse wavefo
 
 Validation requires the three-element cell, a function handle, numeric scalar start time, a supported character method, numeric `rho_a`, and numeric scalar `dt`. The source does not impose a finite/positive check on `dt`.
 
-## LG4 with state feedback
-
-For smooth prescribed generators, the three samples give fourth-order
-global accuracy. With feedback, the frozen left generator predicts the
-midpoint state only to local error O(dt²). This can perturb the midpoint
-generator by O(dt²) and the final step by O(dt³), giving second-order
-global accuracy. Even commuting generators show the difference: starting
-at x=1, both x′=−x² and x′=−x/(1+t) have solution x=1/(1+t), but only
-the former feeds a predicted state back into the generator. Use `LG4A`
-for fourth-order accuracy with smooth state feedback.
-
 ## RKMK4 state feedback
 
 For the algebra generator `A=-1i*L`, let `A1` be its initial value and

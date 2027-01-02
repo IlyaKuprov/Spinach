@@ -14,11 +14,9 @@ The question is how each method's final magnetisation differs from a high-resolu
 
 ## Method and checks
 
-The reference stores the trajectory at 4,096 equally spaced points and uses RKMK-DP8. Ten benchmark grid sizes are formed by rounding up `2^x` for ten equally spaced values of `x` from 8 to 11. The methods are piecewise-constant left-edge (`PWCL`), second-order `LG2`, three-sample `LG4`, the alternate fourth-order `LG4A` formula attributed in the source to Casas-Iserles Appendix A1, and `RKMK4`, `RKMK-DP5`, and `RKMK-DP8`.
+The reference stores the trajectory at 4,096 equally spaced points and uses RKMK-DP8. Ten benchmark grid sizes are formed by rounding `2^x` for ten equally spaced values of `x` from 8 to 11. The methods are piecewise-constant left-edge (`PWCL`), Lie-group orders 2 and 4 (`LG2` and `LG4`), the alternate fourth-order `LG4A` formula attributed in the source to Casas-Iserles Appendix A1, and `RKMK4`, `RKMK-DP5`, and `RKMK-DP8`.
 
-The fourth-order guarantee for `LG4` applies to smooth prescribed generators. Here the midpoint magnetisation is predicted with the generator frozen at the left endpoint, so radiation damping feeds prediction error back into the generator.
-
-For each grid and method the endpoint error is `norm(mu - mu_ref) / norm(mu_ref)`. The source plots the reference magnetisation components on linear axes and the error curves on log-log axes, with the displayed error range limited to `1e-13` through `10`. It also fits a straight line to `log(error)` versus `log(grid size)` using benchmark entries 6 through 10 and prints the negative fitted slope as an empirical order. The plot bounds are not acceptance thresholds, and the fitted value is a diagnostic rather than a pass/fail test.
+For each grid and method the endpoint error is `norm(mu - mu_ref) / norm(mu_ref)`. The source plots the reference magnetisation components and the error curves on log-log axes, with the displayed error range limited to `1e-7` through `1`. It also fits a straight line to `log(error)` versus `log(grid size)` using benchmark entries 3 through 7 and prints the negative fitted slope as an empirical order. The plot bounds are not acceptance thresholds, and the fitted value is a diagnostic rather than a pass/fail test.
 
 ## Output and limitations
 

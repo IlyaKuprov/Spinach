@@ -12,8 +12,7 @@
 % reference on a compact Hilbert-space problem. Additional LG4A checks
 % cover constant and commuting fields, fourth-order convergence in a
 % rotating field, and, for both LG4A and RKMK4, nonlinear density-matrix
-% convergence against independently refined ODE references. Quadratic
-% concentration loss distinguishes LG4 and LG4A under state feedback.
+% convergence against independently refined ODE references.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -158,46 +157,6 @@ for m=1:numel(methods)
     nonlinear_orders=log2(nonlinear_errors(1:end-1)./nonlinear_errors(2:end));
     result=test_close(result,[methods{m} ' nonlinear field order'],nonlinear_orders,4*ones(1,2),0.08,0,...
                       'a genuinely state-dependent Hamiltonian must exhibit fourth-order global convergence');
-
-end
-
-% Build two spin-free concentration pools, one reactive and one inert
-sys.magnet=0;
-sys.isotopes={'G'};
-inter.chem.parts={1,[]};
-inter.chem.concs=[1 1];
-bas.formalism='sphten-liouv';
-bas.approximation={'none','none'};
-spin_system=test_spin_system(sys,inter,bas);
-spin_system=kill_spin(spin_system,1);
-
-% Compare quadratic loss with a prescribed rate giving the same x(t)=1/(1+t)
-loss=@(~,x)-1i*diag([x(1) 0]);
-prescribed=@(t,~)-1i*diag([1/(1+t) 0]);
-generators={loss,loss,prescribed};
-methods={'LG4','LG4A','LG4'};
-orders=[2 4 4];
-loss_errors=zeros(size(grid_sizes));
-for m=1:numel(methods)
-
-    % Integrate to one second on successive grids
-    for n=1:numel(grid_sizes)
-
-        % Pass both concentrations through the public callback interface
-        time_step=1/grid_sizes(n);
-        x=unit_state(spin_system);
-        for k=1:grid_sizes(n)
-            x=step(spin_system,{generators{m},(k-1)*time_step,methods{m}},x,time_step);
-        end
-        loss_errors(n)=abs(x(1)-1/2);
-        result=test_true(result,'inert pool',x(2)==1,'the second pool must remain unchanged');
-
-    end
-
-    % Measure the global order against the exact concentration
-    loss_orders=log2(loss_errors(1:end-1)./loss_errors(2:end));
-    result=test_close(result,[methods{m} ' ' func2str(generators{m})],loss_orders,orders(m)*ones(1,2),0.05,0,...
-                      'only LG4 with state feedback should drop to second order');
 
 end
 

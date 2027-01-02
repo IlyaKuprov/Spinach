@@ -6,11 +6,6 @@
 
 Regression test for the nonlinear high-order `iserstep` branches. It checks zero-step handling, nonlinear generator execution, and agreement of the high-order Lie and RKMK branches against a refined Dormand–Prince 8th-order (DP8) reference on a compact Hilbert-space problem.
 
-The concentration test fixes the exact trajectory while switching from a
-prescribed rate to quadratic loss. Step halving must give order four for
-prescribed LG4 and nonlinear LG4A, but order two for nonlinear LG4. A
-second, inert pool must remain unchanged.
-
 ## Behaviour
 
 - Announces the test target with `fprintf` and initialises a regression test result via `new_test_result` for `kernel/dynamic_iserstep_highorder`, describing the requirement that high-order Lie and RKMK solvers execute nonlinear generators while preserving density-matrix invariants.

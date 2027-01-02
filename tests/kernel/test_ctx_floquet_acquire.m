@@ -11,6 +11,7 @@
 % floquet() and checks the returned time-domain trace for basic physical
 % and dimensional invariants. A separate sequence samples the
 % isotropic spatial block of the preparation and detection vectors.
+% The axial CSA at the grid pole also checks the rotor tilt.
 %
 % ilya.kuprov@weizmann.ac.il
 
@@ -72,6 +73,24 @@ observed=floquet(spin_system,probe,parameters,'nmr');
 result=test_close(result,'floquet projected mode',observed,...
                   [parameters.rho0; parameters.coil],1e-12,1e-12,...
                   'The isotropic mode must contain the complete initial and detection states.');
+
+% Sample the zero harmonic with the rotor parallel to the field
+parameters.max_rank=2;
+parameters.sum_up=0;
+parameters.axis=[0 0 1];
+indices=parameters.max_rank*numel(parameters.rho0)+(1:numel(parameters.rho0));
+probe=@(~,~,F,~,~)F(indices,indices);
+parallel=floquet(spin_system,probe,parameters,'nmr');
+
+% Tilt the rotor perpendicular to the field
+parameters.axis=[1 0 0];
+transverse=floquet(spin_system,probe,parameters,'nmr');
+
+% Cancel the isotropic term by taking the pole minus equator contrast
+axial_csa=parallel{5}-parallel{1};
+tilted_csa=transverse{5}-transverse{1};
+result=test_close(result,'floquet rotor tilt',tilted_csa,-axial_csa/2,1e-12,1e-12,...
+                  'A perpendicular rotor must scale the axial CSA contrast by -1/2.');
 
 end
 

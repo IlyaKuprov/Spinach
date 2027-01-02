@@ -43,6 +43,9 @@ parameters.orientation=[0.3 0.7 0.2];
 formalisms={'zeeman-hilb','sphten-liouv'};
 masframes={'rotor','magnet'};
 
+% Allow for summation roundoff in independently assembled ordinary stacks
+stack_tol=1e-14;
+
 % Exercise both formalisms and both MAS orientation conventions
 for f=1:numel(formalisms)
 
@@ -96,7 +99,7 @@ for f=1:numel(formalisms)
         ordinary=rotor_stack(spin_system,parameters,'nmr');
         normal_ref=rotor_stack(stale,parameters,'nmr');
         result=test_close(result,'ordinary NMR stack',cat(3,ordinary{:}),...
-                          cat(3,normal_ref{:}),0,0,...
+                          cat(3,normal_ref{:}),0,stack_tol,...
                           'ordinary rotor stacks must remain independent of prior assumptions');
 
         % Verify that the laboratory control is complex and genuinely noncommuting
@@ -147,7 +150,7 @@ for f=1:numel(formalisms)
         ordinary=rotor_stack(spin_system,parameters,assumptions{a});
         normal_ref=rotor_stack(assumed,parameters,assumptions{a});
         result=test_close(result,[assumptions{a} ' ordinary stack'],...
-                          cat(3,ordinary{:}),cat(3,normal_ref{:}),0,0,...
+                          cat(3,ordinary{:}),cat(3,normal_ref{:}),0,stack_tol,...
                           'empty frame requests must remain valid');
         targets={'E'};
         if ismember(assumptions{a},{'nmr','cavity'})

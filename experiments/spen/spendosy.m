@@ -34,7 +34,7 @@
 %
 % parameters.Ge             encoding gradient in T/m
 %
-% parameters.chirptype      can be 'wurst' or 'smoothed'
+% parameters.chirptype      'wurst', 'smoothed', or 'saltire', optionally with '-adaptive'
 %
 % parameters.td             diffusion delay, at least
 %                           parameters.Tau+parameters.Te
@@ -78,8 +78,8 @@ Lx=kron(speye(prod(parameters.npts)),(Lp+Lp')/2);
 Ly=kron(speye(prod(parameters.npts)),(Lp-Lp')/2i);
 
 % Get the chirp pulse
-[Cx,Cy]=chirp_pulse(parameters.pulsenpoints,parameters.Te,parameters.BW,...
-                       parameters.smfactor,parameters.chirptype);
+[Cx,Cy,time_grid]=chirp_pulse(parameters.pulsenpoints,parameters.Te,parameters.BW,...
+                              parameters.smfactor,parameters.chirptype);
 
 % Get the gradient amplitude list
 gradient_amplitudes=parameters.Ge*ones(parameters.pulsenpoints,1);
@@ -91,7 +91,6 @@ rho=step(spin_system,Lx,parameters.rho0,pi/2);
 rho=coherence(spin_system,rho,{{parameters.spins{1},+1}});
 
 % Apply chirp pulse with a positive gradient
-time_grid=parameters.Te*ones(1,parameters.pulsenpoints)/parameters.pulsenpoints;
 rho=shaped_pulse_xy(spin_system,L,{Lx,Ly,G{1}},{Cx,Cy,+gradient_amplitudes},...
                     time_grid,rho,'expv-pwc');
 
@@ -271,7 +270,7 @@ elseif numel(parameters.Ge)~=1
     error('parameters.Ge array should have exactly one elements.');
 end
 if ~isfield(parameters,'chirptype')
-    error('chirptype, smoothed or wurst, should be specified in parameters.chirptype variable.');
+    error('chirp type should be specified in parameters.chirptype variable.');
 elseif ~ischar(parameters.chirptype)
     error('parameters.chirptype must be a character string.');
 end

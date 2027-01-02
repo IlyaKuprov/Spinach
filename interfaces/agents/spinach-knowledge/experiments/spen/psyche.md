@@ -13,6 +13,8 @@ The waveform comes from `chirp_pulse(pulsenpoints,duration,bandwidth,smfactor,ch
 
 F1 is represented by `npoints(1)` points: each half uses `timestep1/2` and `npoints(1)-1` propagation steps, first in trajectory mode and then in refocusing mode. F2 is observed with `coil` under `L`, using `timestep2` and `npoints(2)-1` steps. Thus `fid` carries the requested F1 and F2 axes with point counts `npoints(1)` and `npoints(2)`; it is a simulated FID, not a transformed spectrum or measured result.
 
+Equal slice widths are the default. With the `-adaptive` suffix, both chirps use the unequal slice widths returned by `chirp_pulse`, still totalling `duration` per pulse.
+
 ## Required inputs
 
 The function requires `rho0`, `coil`, one-element `spins`, `g_amp` (T/m), `dims` (m), `npts`, `npoints` (two integer axis lengths, each greater than one), `diff` (m^2/s), `pulsenpoints`, `duration` (s), `bandwidth` (Hz), `smfactor`, `chirptype`, `beta` (degrees), `timestep1` and `timestep2` (s), and `delta` (s). The checks require positive `dims`, `npts`, `pulsenpoints`, `duration`, `bandwidth`, and time steps; non-negative `diff` and `delta`; and finite real scalar gradient amplitude, smoothing factor, and flip angle. Supported `chirptype` values are `wurst`, `wurst-adaptive`, `smoothed`, `smoothed-adaptive`, `saltire`, and `saltire-adaptive`. The source requires `sphten-liouv` formalism; matrix inputs `H`, `R`, `K`, and `F` must have matching dimensions, and `G` must be a three-element cell array of numeric gradient operators.

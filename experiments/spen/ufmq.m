@@ -35,7 +35,7 @@
 %
 % parameters.Te             duration of the pulse, s
 %
-% parameters.chirptype      can be 'wurst' or 'smoothed'
+% parameters.chirptype      'wurst', 'smoothed', or 'saltire', optionally with '-adaptive'
 %
 % parameters.nWURST         chirp pulse smoothing parameter
 %
@@ -68,9 +68,8 @@ if ~ismember('polyadic',spin_system.sys.enable)
 end
 
 % Get chirp pulse waveform
-[Cx,Cy]=chirp_pulse(parameters.pulsenpoints,parameters.Te,...
-                       parameters.BW,parameters.nWURST,parameters.chirptype);
-time_grid=parameters.Te*ones(1,parameters.pulsenpoints)/parameters.pulsenpoints;
+[Cx,Cy,time_grid]=chirp_pulse(parameters.pulsenpoints,parameters.Te,...
+                              parameters.BW,parameters.nWURST,parameters.chirptype);
 
 % Get the gradient pulse waveform for spatial encoding
 gradient_amplitudes=parameters.Ge(1)*ones(parameters.pulsenpoints,1);
@@ -252,7 +251,7 @@ elseif numel(parameters.delay)~=1
     error('parameters.delay array should have exactly one elements.');
 end
 if ~isfield(parameters,'chirptype')
-    error('chirptype, smoothed or wurst, should be specified in parameters.chirptype variable.');
+    error('chirp type should be specified in parameters.chirptype variable.');
 elseif ~ischar(parameters.chirptype)
     error('parameters.chirptype must be a character string.');
 end

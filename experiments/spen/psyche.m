@@ -84,9 +84,9 @@ Lx=kron(speye(prod(parameters.npts)),(Lp+Lp')/2);
 Ly=kron(speye(prod(parameters.npts)),(Lp-Lp')/2i);
 
 % Get chirp pulse waveform
-[Cx,Cy]=chirp_pulse(parameters.pulsenpoints,parameters.duration,...
-                    parameters.bandwidth,parameters.smfactor,...
-                    parameters.chirptype);
+[Cx,Cy,durations]=chirp_pulse(parameters.pulsenpoints,parameters.duration,...
+                              parameters.bandwidth,parameters.smfactor,...
+                              parameters.chirptype);
 
 % Compute chirp RF amplitudes
 if strcmp(parameters.chirptype,'saltire')
@@ -126,7 +126,6 @@ rho_stack=evolution(spin_system,L+parameters.g_amp*G{1},[],...
 rho_stack=coherence(spin_system,rho_stack,{{parameters.spins{1},-1}});
 
 % Apply the 1st pulse of the PSYCHE element
-durations=ones(size(Cx))*parameters.duration/numel(Cx);
 rho_stack=shaped_pulse_xy(spin_system,L+parameters.g_amp*G{1},...
                           {Lx,Ly},{Cx,+Cy},durations,rho_stack,'expv-pwc');
 

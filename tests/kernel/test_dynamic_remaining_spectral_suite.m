@@ -153,6 +153,36 @@ result=test_true(result,'eigenfields two-root identities',isequal(ti,[1 2 1;1 2 
 result=test_close(result,'eigenfields two-root Jacobians',tj,abs(spin('E'))./(4*root_field)*[1;1],1e3,1e-12,...
                   'symmetric roots must carry the same absolute field-sweep Jacobian');
 
+% Sweep a two-level gap with a known non-zero minimum
+gamma_e=abs(spin('E'));
+Hz=gamma_e*diag([1 -1])/2;
+Hc=gamma_e*[0 1;1 0]/2;
+Hmw=[0 -1i;1i 0];
+parameters.window=[-0.09 0.09];
+parameters.pp_tol=1e-6;
+parameters.tm_tol=0.1;
+
+% A near miss is not a resonance
+parameters.mw_freq=0.9999995*gamma_e/(2*pi);
+tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
+result=test_true(result,'gap above resonance',isempty(tran.tf),...
+                 'no field can realise a frequency below the minimum gap');
+
+% A tangent resonance occurs only once
+parameters.mw_freq=gamma_e/(2*pi);
+tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
+result=test_close(result,'tangent resonance',tran.tf,0,parameters.pp_tol,0,...
+                  'the minimum gap occurs at zero field');
+result=test_true(result,'stationary Jacobian',isequal(tran.tj,Inf),...
+                 'the sweep slope vanishes at contact');
+
+% A slightly higher frequency gives two separate resonances
+parameters.mw_freq=1.0000005*gamma_e/(2*pi);
+tran=eigenfields(spin_system,parameters,Hz,Hc,Hmw);
+fields=sqrt(1.0000005^2-1)*[-1;1];
+result=test_close(result,'split resonance',tran.tf,fields,parameters.pp_tol,0,...
+                  'both crossings must be resolved without an extra tangent root');
+
 % Check one-dimensional gradient operator construction in Fokker-Planck space
 spin_system=local_created_system('zeeman-hilb',1);
 fp_par.dims=2;

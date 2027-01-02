@@ -278,17 +278,30 @@ switch spin_system.bas.formalism
                 turn_list=cubic_roots([0 3*gap_spline(1) ...
                                          2*gap_spline(2) ...
                                            gap_spline(3)],root_tol);
-                turn_gap=gap_spline(1)*turn_list.^3+...
-                         gap_spline(2)*turn_list.^2+...
-                         gap_spline(3)*turn_list+...
-                         gap_spline(4);
-                turn_list=turn_list(abs(turn_gap)<frq_gap_tol);
-                root_list=sort([root_list(:).' turn_list(:).']);
+                turn_list=turn_list(abs(polyval(gap_spline,turn_list))<frq_gap_tol);
+                for x=turn_list
+
+                    % Check the tracked gap at the spline extremum
+                    [levels,vectors]=rspt_eig(spin_system,parameters,Hz,Hc,Hmw,grid(n-1)+x*dx);
+                    [~,pair]=max(abs(V{n-1}(:,[source(k) destin(k)])'*vectors),[],2);
+                    residual=levels(pair(2))-levels(pair(1))-omega;
+
+                    % Resolve contact to the requested field precision, keeping both endpoint energies
+                    curvature=abs(3*gap_spline(1)*x+gap_spline(2))/dx^2;
+                    if abs(residual)<=curvature*parameters.pp_tol^2+eps(omega)
+                        root_list=x;
+                    elseif (x>root_tol)&&(x<1-root_tol)
+                        correction=(residual-polyval(gap_spline,x))/(x*(1-x));
+                        gap_spline(2:3)=gap_spline(2:3)+correction*[-1 1];
+                        root_list=cubic_roots(gap_spline,root_tol);
+                    end
+
+                end
                 if isempty(root_list), continue; end
                 root_list=root_list([true abs(diff(root_list))>root_tol]);
 
                 % Check state labelling stability
-                stable_states=(state_ovlp(source(k),source(k))>0.5)&&...
+                stable_states=isempty(turn_list)&&(state_ovlp(source(k),source(k))>0.5)&&...
                               (state_ovlp(destin(k),destin(k))>0.5);
 
                 % Loop over all roots in this field interval
@@ -349,7 +362,7 @@ switch spin_system.bas.formalism
                     end
 
                     % Scale the field-sweep Jacobian to electron EPR order
-                    if jac_slope==0
+                    if (jac_slope==0)||any(alpha==turn_list)
                         tj_base=Inf;
                     else
                         tj_base=abs(spin('E'))/abs(jac_slope);

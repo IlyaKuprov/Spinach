@@ -384,6 +384,10 @@ and compare spectra numerically - `norm(s1-s2)/norm(s1)` below a stated
 tolerance, not "looks the same". A converged result stops moving under
 refinement; an unconverged one can look entirely reasonable.
 
+For a stationary EPR transition, sweep the frequency across the gap
+minimum. Expect zero, one, then two fields. The single tangent has an
+infinite sweep Jacobian; the neighbouring crossings do not.
+
 **4. A limiting case reproduces a known answer.** An isolated Zeeman spin
 gives one line at its offset. Removing J collapses a multiplet if J is its
 only splitting. Expect Pascal's-triangle intensities for a resolved first-order

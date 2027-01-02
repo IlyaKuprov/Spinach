@@ -4,6 +4,9 @@
 %
 %               https://doi.org/10.1016/j.jmr.2021.106940
 %
+% System A variant: electron 2 differs from arXiv:2010.13088,
+% Table S1, in its g tensor, orientation, and position.
+%
 % Calculation time: seconds
 %
 % mariagrazia.concilio@sjtu.edu.cn

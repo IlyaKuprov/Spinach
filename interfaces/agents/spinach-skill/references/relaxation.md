@@ -85,6 +85,9 @@ raises `Spinach:relaxation:nottinghamSubstance` for every segmented descriptor,
 even when every substance contains an electron pair. The `create` restriction
 of two electrons overall is unchanged. Do not interpret Nottingham nuclear
 rate parameters as a standalone nucleus-only model.
+Supply total transverse rates. Electron single-quantum coherences decay at
+`nott_r2e`, and electron zero- and double-quantum coherences at twice that
+rate. Nuclear transverse magnetisation decays at `nott_r2n`.
 
 The trajectory-integral utility `ngce` supports a single chemical substance.
 Segmented inputs raise `Spinach:ngce:segmentedSubstances`, with or without

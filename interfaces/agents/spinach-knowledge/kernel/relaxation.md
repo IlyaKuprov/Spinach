@@ -23,6 +23,8 @@ Retention by longitudinal order or base frequency uses each substance’s local 
 
 Nottingham's four-level electron manifold is implemented for a single substance with exactly two electrons. `relaxation` rejects every segmented Nottingham descriptor with `Spinach:relaxation:nottinghamSubstance`, including separate two-electron substances; nucleus-only, spin-free, and split-electron partners are not assigned partial models. The existing `create` restriction of two electrons overall is unchanged.
 
+The Nottingham model counts one `nott_r2e` per transverse electron, so electron zero- and double-quantum coherences decay at twice the single-quantum rate, independently of the nuclei. The nuclear ladder terms contribute half of `nott_r1n` to transverse decay; only the remainder of `nott_r2n` is pure dephasing.
+
 ## Parameters / inputs
 
 - `spin_system` — Spinach system containing the selected relaxation theories and their parameters.

@@ -1097,6 +1097,10 @@ files for basis-truncation behaviour. `extremes/high_symmetry_1.m` needs tens
 of cores and over a hundred gigabytes; `nmr_stochastic/snmr_strychnine.m`
 requires a GPU.
 
+In `quantum_tech/transmon_ramsey_chevron.m`, sample the delay fast enough
+to resolve all coherences converted to population by the second pulse.
+The largest gap is 300 MHz, not the 20 MHz detuning limit.
+
 ## Periodic high-frequency effective generators
 
 For a finite Fourier series `H(t)=sum H_n*exp(1i*n*omega*t)`, use

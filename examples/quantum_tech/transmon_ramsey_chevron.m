@@ -37,7 +37,9 @@ N=operator(spin_system,'N',1);
 
 % Free-evolution parameters
 detunings=linspace(-20e6,20e6,256);
-time_axis=linspace(0,1.0e-6,256);
+
+% Resolve leakage fringes up to 300 MHz at a sampling rate of 1020 MHz
+time_axis=linspace(0,1.0e-6,1021);
 
 % Nominal pi/2 pulse propagator
 X=(Cr+An)/2; U90=expm(-1i*(pi/2)*full(X));

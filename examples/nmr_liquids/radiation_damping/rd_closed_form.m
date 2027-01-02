@@ -44,7 +44,7 @@ rho=step(spin_system,Ly,rho_eq,theta);
 G=@(t,rho)rate*(real(coil(:,2)'*rho)*Lx-...
                 real(coil(:,1)'*rho)*Ly)/mz_eq;
 
-% Fourth-order Lie-group product quadrature
+% LG4 is second order with radiation damping feedback
 magn=zeros(3,nsteps+1); magn(:,1)=real(coil'*rho)/mz_eq;
 for n=1:nsteps
     rho=iserstep(spin_system,{G,time(n),'LG4'},rho,dt);

@@ -29,8 +29,10 @@
 %
 %     method - 'PWCL', 'LG2', 'LG4', 'LG4A', 'RKMK4',
 %              'RKMK-DP5', 'RKMK-DP8', or 'RKMK-RKF45';
-%              'LG4' has a good balance of efficiency
-%               and numerical accuracy
+%              'LG4' balances efficiency and accuracy. It is
+%              fourth order for smooth prescribed generators
+%              but generally second order with state feedback.
+%              Use 'LG4A' for fourth order with smooth feedback.
 %
 % Outputs:
 %
@@ -74,7 +76,7 @@ switch method
         % Assume the generator stays constant
         rho_b=step(spin_system,LM,rho_a,dt);
 
-    case 'LG4'   % Fourth order Lie-group method
+    case 'LG4'   % Three-sample Lie-group method
 
         % Left generator from left state
         LL=L(t,rho_a);
@@ -86,7 +88,7 @@ switch method
         % Estimate endpoint using midpoint generator
         rho_b=step(spin_system,LM,rho_a,dt);
         
-        % Take the step using fourth-order Lie method
+        % With feedback, an O(dt^2) midpoint error can give O(dt^3) local error
         rho_b=step(spin_system,{LL,LM,L(t+dt,rho_b)},rho_a,dt);
     
     case 'LG4A' % https://doi.org/10.1088/0305-4470/39/19/S07

@@ -13,3 +13,5 @@ The method has three operation families:
 The scalar branches accept only `double` scalars; a non-scalar double is supported only on the right of a tensor train, and the tensor-train pair branch is the only other supported combination. Other combinations raise an error. Core products and scalar products do not conjugate either operand; conjugate transpose is not part of this method.
 
 No numeric example or DOI is present in the source or either existing page.
+
+The pair budget is the product term’s Frobenius norm times the sum of the two relative tolerances. Each relative tolerance divides the absolute budget by the represented summand’s Frobenius norm, including core scaling. A zero summand contributes no budget.

@@ -3,6 +3,10 @@
 - Signature: `A=rdivide(A,k)`
 - Source: [MATLAB source](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/overloads/@rcv/rdivide.m) · [Spin Dynamics Wiki](https://spindynamics.org/wiki/index.php?title=rcv/rdivide.m)
 
+## Device placement
+
+A GPU scalar moves the entire RCV operand to the GPU before arithmetic. A host scalar leaves the operand on its current device.
+
 ## Purpose
 
 Divides an RCV sparse matrix by a numeric scalar.

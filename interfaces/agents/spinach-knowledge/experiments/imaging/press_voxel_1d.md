@@ -6,11 +6,11 @@ Signature: `phan=press_voxel_1d(spin_system,parameters,H,R,K,G,F)`
 
 This imaging callback is normally invoked as imaging(spin_system,@press_voxel_1d,parameters). It is a diagnostic for the 1D PRESS selection profile, not an FID acquisition. The source accepts sphten-liouv or zeeman-liouv formalisms; H, R, K, and F must be same-sized matrices, and G must include G{1}.
 
-The function creates a uniform longitudinal initial state by repeating Lz for spins{1} across npts sample points. It applies the shaped RF pulse with +ss_grad_amp G{1}, then evolves under the opposite gradient for half the sum of the RF durations. Finally it projects the state onto Lz with fpl2phan using grid shape [npts 1]. Thus the returned phan is a one-dimensional longitudinal/excitation profile with npts elements (an npts by 1 column for the scalar npts accepted here). It is not an acquired FID, a measured phantom, or an image reconstruction.
+The function creates a uniform longitudinal initial state by repeating concentration-weighted Lz for spins{1} across npts sample points. It applies the shaped RF pulse with +ss_grad_amp G{1}, then evolves under the opposite gradient for half the sum of the RF durations. Finally it projects the state onto unweighted Lz from `coil_state` with fpl2phan using grid shape [npts 1]. Thus the returned phan is a one-dimensional longitudinal/excitation profile with npts elements (an npts by 1 column for the scalar npts accepted here). It is not an acquired FID, a measured phantom, or an image reconstruction.
 
 ## Parameters and units
 
-Required fields are spins (a nonempty cell array of spin labels), npts (positive integer scalar), ss_grad_amp (real scalar in T/m), rf_frq_list (Hz), rf_amp_list (rad/s), rf_dur_list (seconds), rf_phi (pulse phase), and positive-integer max_rank. The RF frequency, amplitude, and duration lists must have equal lengths. The function initialises its own uniform Lz state; it does not require the rho0 or coil fields used by the acquisition routine. max_rank controls the Fokker-Planck pulse operator; the source comment says 2 is usually enough.
+Required fields are spins (a nonempty cell array of spin labels), npts (positive integer scalar), ss_grad_amp (real scalar in T/m), rf_frq_list (Hz), rf_amp_list (rad/s), rf_dur_list (seconds), rf_phi (pulse phase), and positive-integer max_rank. The RF frequency, amplitude, and duration lists must have equal lengths. The imaging context still requires initial and receiver inputs (direct fields or paired phantoms), but this diagnostic constructs its own uniform Lz state and longitudinal detector. max_rank controls the Fokker-Planck pulse operator; the source comment says 2 is usually enough.
 
 ## Source-backed configuration example
 

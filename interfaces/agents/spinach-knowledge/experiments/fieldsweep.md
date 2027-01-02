@@ -14,10 +14,10 @@ Computes a simulated field-swept powder EPR spectrum by locating spin transition
 - parameters.fwhm: Lorentzian line full width at half maximum in tesla.
 - parameters.window: two-element field interval [Bmin Bmax] in tesla.
 - parameters.npoints: number of field samples.
-- parameters.tm_tol: relative transition-moment tolerance; 0.01 is the source's suggested starting value.
+- parameters.tm_tol: absolute threshold for squared microwave matrix elements; 0.01 is the source's suggested starting value.
 - parameters.rspt_order: required in all formalisms. In Hilbert space start with order 2 or use Inf for exact diagonalisation.
-- parameters.rho0: optional Hilbert-space density matrix or callback `rho0(B,alpha,beta,gamma)` returning one (field in tesla, Euler angles in radians). The diagonal in the energy eigenbasis gives the populations whose differences weight the lines. The default is thermal equilibrium. Both Liouville formalisms solve a generalised eigenproblem, ignore rho0 and rspt_order, and use unit population differences.
-- parameters.int_tol: powder-integration tolerance; the source gives no numeric setting.
+- parameters.rho0: optional Hilbert-space density matrix or callback `rho0(B,alpha,beta,gamma)` returning one (field in tesla, Euler angles in radians). The diagonal in the energy eigenbasis gives the populations whose differences weight the lines. The default is thermal equilibrium. Both Liouville formalisms solve a generalised eigenproblem, ignore rho0 and rspt_order, and use unit population differences. Their bare squared transition moments can be compared directly with Hilbert space; line intensities additionally require matching population differences.
+- parameters.int_tol: powder-integration tolerance; the source gives no numeric setting. A density supplied in `rho0` contains the reciprocal of the Hilbert dimension; in Hilbert space `fieldsweep` divides the tolerance by the same dimension internally, so the input does not change with the spin system or the formalism. Without `rho0` the tolerance is used as given. The returned parameters keep the value that the user supplied.
 - Spinach system field: set the system magnetic field to 1 tesla, irrespective of the sweep window, as required by the source.
 
 ## Calculation and returned axes

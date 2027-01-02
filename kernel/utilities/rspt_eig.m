@@ -58,8 +58,6 @@
 %       H=(B/R)*Hz+Hc, where R=spin_system.inter.magnet.
 %       Orders 1 to 4 assume weak mixing and non-degenerate
 %       diagonal levels. Use Inf for degeneracy or strong mixing.
-%       Within a repeated energy level, exact diagonalisation
-%       selects eigenvectors of the projected Zeeman operator.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -142,43 +140,18 @@ else
 
 end
 
-% Sort within each symmetry block, preserving its position in the direct sum
+% Sort within each symmetry block and diagonalise the Zeeman operator at repeated levels
 if ~isfield(spin_system.bas,'sym_fact')
-
-    % Apply the same permutation to energies and eigenvectors
-    [E,idx]=sort(E,'ascend');
-    V=V(:,idx);
-
-    % Resolve first-order splittings even in two-output symmetry calls
+    [E,idx]=sort(E,'ascend'); V=V(:,idx);
     if isinf(parameters.rspt_order)&&(nargout>1)
-
-        % Screen small non-zero gaps at the eigensolver roundoff scale
-        gaps=diff(E);
-        near=find((gaps>0)&(gaps<=numel(E)*eps(norm(E,inf))));
-        if ~isempty(near)
-
-            % Treat a gap as unresolved only if the residual bounds overlap
-            cols=unique([near;near+1]);
-            err=zeros(size(E));
-            err(cols)=vecnorm(H*V(:,cols)-V(:,cols).*E(cols).',2,1);
-            gaps(near)=gaps(near)-err(near)-err(near+1);
-
-        end
-
-        % Keep resolved levels separate even when the spectral range is large
-        edges=[0;find(gaps>0);numel(E)];
+        gap_tol=2*numel(E)*eps(norm(E,inf))*(~isdiag(H));
+        edges=[0;find(diff(E)>gap_tol);numel(E)];
         for n=find(diff(edges)>1).'
-
-            % Diagonalise the field derivative restricted to this eigenspace
             idx=(edges(n)+1):edges(n+1);
-            G=V(:,idx)'*Hz*V(:,idx);
-            [U,~]=eig((G+G')/2);
+            [U,~]=schur(V(:,idx)'*Hz*V(:,idx),'complex');
             V(:,idx)=V(:,idx)*U;
-
         end
-
     end
-
 end
 
 % Hellmann-Feynman dE/dB, if required

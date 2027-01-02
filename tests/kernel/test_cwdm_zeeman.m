@@ -38,7 +38,7 @@ s=test_spin_system(sys,inter,bas); s=assume(s,'nmr');
 bas.formalism='zeeman-liouv'; z=test_spin_system(sys,inter,bas); z=assume(z,'nmr');
 
 % Convert spherical-tensor coefficients to trace-one physical coordinates
-P=full(sphten2zeeman(s))/4;
+P=full(sphten2zeeman(s));
 rho_s=equilibrium(s); rho_z=equilibrium(z);
 H=hamiltonian(s); hz=hamiltonian(z);
 R=relaxation(s); bare=s; bare.rlx.equilibrium='zero';

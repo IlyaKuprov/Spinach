@@ -2,7 +2,9 @@
 
 ## Model and transport
 
-This example evolves concentrations on a cropped, inactivated COMSOL mesh with imported velocity data; it has no spin dynamics. Two competing second-order reaction channels are coupled to the shared flow-diffusion generator, with a fifth inert solvent component. The source sets `k1=2.0` toward exo and `k2=1.0` toward endo (bimolecular rate units `L/(mol*s)` for mol/L concentrations and seconds) and diffusion to `1e-7` (no unit is stated for that value). The mesh crop is x=`[286.8, 287.5]` and y=`[576.0, 579.0]`; the code also inactivates listed mesh indices. It seeds component 1 at cell 1240 with 0.50 and component 2 at cell 1246 with 0.25; these initial values have no unit specified, and the plotted fields are labelled a.u.
+The chip geometry, crop and viewing limits are in metres. The supplied flow field is in m/s. The SI dataset preserves the original numerical model, not the inconsistent unit labels of the old export.
+
+This example evolves concentrations on a cropped, inactivated COMSOL mesh with imported velocity data; it has no spin dynamics. Two competing second-order reaction channels are coupled to the shared flow-diffusion generator, with a fifth inert solvent component. The source sets `k1=2.0` toward exo and `k2=1.0` toward endo (bimolecular rate units `L/(mol*s)` for mol/L concentrations and seconds) and diffusion to `1e-13 m^2/s`. The mesh crop is x=`[0.2868, 0.2875]` and y=`[0.5760, 0.5790]`; the code also inactivates listed mesh indices. It seeds component 1 at cell 1240 with 0.50 and component 2 at cell 1246 with 0.25; these initial values have no unit specified, and the plotted fields are labelled a.u.
 
 ## Time stepping and observable
 

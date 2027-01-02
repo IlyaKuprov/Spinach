@@ -8,7 +8,9 @@
 
 There is no spatial-motion axis in this context: `parameters.spc_dim=1`, and `parameters.spn_dim=size(I,1)` for the Hamiltonian object `I` constructed in the selected spin basis. An orientation grid loaded from `parameters.grid` supplies `alphas`, `betas`, `gammas`, and `weights`. The three Euler angles rotate anisotropic spin-system contributions for each powder point; a function-handle initial state receives the angles in the ZYZ active convention. When `parameters.sum_up` is true, the outputs are summed with the grid weights; otherwise `answer` is a cell array with one pulse-sequence result per orientation. `sph_grid` returns the grid angles and weights.
 
-The equal weights of `icos_2ang_10242pts`, `icos_2ang_40962pts`, and `icos_2ang_163842pts` give spherical averages of 0.05642028, 0.05642225, and 0.05642277 for `P2(cos(beta))^3`, where `P2(x)=(3*x^2-1)/2`. All three are about 1.26% below the exact mean `2/35`. Check against an independent quadrature rather than relying on agreement between these refinements.
+The two-angle repulsion grids use equal weights on the full sphere. The hemisphere and octant files instead store Voronoi cell areas clipped to the sampled region and divided by its solid angle. Reflecting the nodes across the bounding planes before tessellation places the cell boundaries on those planes. The reduced grids require the corresponding symmetry of the observable.
+
+All eight icosahedral grids use spherical Voronoi cell areas divided by `4*pi`. Only the 12-point grid has equal areas. On the three finest grids the relative errors for the axial third moment are about −0.00652%, −0.00163%, and −0.000408%, respectively, in increasing point count. Substituting equal weights on `icos_2ang_10242pts`, `icos_2ang_40962pts`, and `icos_2ang_163842pts` gives spherical averages of 0.05642028, 0.05642225, and 0.05642277 for `P2(cos(beta))^3`, where `P2(x)=(3*x^2-1)/2`. All three are about 1.26% below the exact mean `2/35`. Check against an independent quadrature rather than relying on agreement between these refinements.
 
 ## Parameters and assumptions
 

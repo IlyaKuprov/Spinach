@@ -1,10 +1,11 @@
 % Reproduction of BADCOP-style selective decoupling logic
 % from (https://doi.org/10.1038/s41467-018-05400-4).
 % Both designs are evaluated with Bloch-Siegert shifts,
-% whether or not the optimiser accounts for them. The
-% RF scales are nominal, not peak limits. Durations,
-% RF scales, the contraction factor, and the inversion
-% bands follow Table 1 and the text of the paper. The
+% whether or not the optimiser accounts for them. RF
+% values set the optimisation scale; the peak XY
+% amplitude is not constrained. Durations, RF scales,
+% the contraction factor, and the inversion bands
+% follow Table 1 and the text of the paper. The
 % 53.2 ppm carrier follows Supplementary Figure 5. Only
 % BADCOP2 and BADCOP3 are asked to preserve C-beta
 % magnetisation outside their inversion band.
@@ -48,9 +49,7 @@ D=hamiltonian(assume(spin_system,'nmr'));
 carrier_ppm=53.2;
 alpha_scale=0.91;
 pulse_dur=1e-3;
-ca_ppm=linspace(40,72,100);
 co_ppm=linspace(165,185,30);
-ca_hz=ppm2hz(ca_ppm-carrier_ppm,sys.magnet,'13C');
 co_hz=ppm2hz(co_ppm-carrier_ppm,sys.magnet,'13C');
 
 % Build all three variants from Table 1
@@ -65,6 +64,14 @@ letters={'B','C','D'};
 
 % Design and evaluate each variant
 for k=1:numel(variants)
+
+    % BADCOP3 excludes glycine to avoid conflicting inversion targets
+    if k==3
+        ca_ppm=linspace(47,72,100);
+    else
+        ca_ppm=linspace(40,72,100);
+    end
+    ca_hz=ppm2hz(ca_ppm-carrier_ppm,sys.magnet,'13C');
 
     % Build the CB inversion grid
     cb_inv_ppm=linspace(variants{k}.cb_inv_ppm(1),...
@@ -93,7 +100,7 @@ for k=1:numel(variants)
         else
             rho_init{n}=Iy;
         end
-        rho_targ{n}=step(spin_system,2*pi*ca_hz(n)*Lz,rho_init{n},alpha_scale*pulse_dur);
+        rho_targ{n}=step(spin_system,-2*pi*ca_hz(n)*Lz,rho_init{n},alpha_scale*pulse_dur);
     end
     for n=1:numel(co_hz)
         idx=numel(ca_hz)+n;
@@ -121,9 +128,9 @@ for k=1:numel(variants)
     control.pwr_levels=2*pi*variants{k}.rf_hz;
     control.pulse_dt=(pulse_dur/200)*ones(1,200);
     control.offsets={all_hz};
-    control.off_ops={Lz};
+    control.off_ops={-Lz};
     control.method='rbfgs';
-    control.max_iter=300;
+    control.max_iter=500;
     control.penalties={'NS'};
     control.p_weights=0.01;
     control.tol_g=1e-4;
@@ -160,8 +167,8 @@ for k=1:numel(variants)
     mz_nobs=zeros(size(eval_hz));
     parfor n=1:numel(eval_hz) %#ok<*PFBNS>
 
-        % Add the offset term
-        Hn=D+2*pi*eval_hz(n)*Lz;
+        % Apply the nuclear chemical shift
+        Hn=D-2*pi*eval_hz(n)*Lz;
 
         % Add Bloch-siegert virtual control channels to adapted pulse
         [controls_aug,pulse_aug]=bloch_siegert(ss_bs,{Lx,Ly},pulse_bs);
@@ -187,8 +194,8 @@ for k=1:numel(variants)
 
     % Plot the inversion profile
     subplot(numel(variants),1,k);
-    plot(eval_ppm,mz_bs,'--'); hold on;
-    plot(eval_ppm,mz_nobs); kgrid;
+    plot(eval_ppm,mz_nobs); hold on;
+    plot(eval_ppm,mz_bs); kgrid;
 
     % Shade chemical shifts without destination states
     if variants{k}.cb_prs
@@ -204,8 +211,8 @@ for k=1:numel(variants)
     % Label the panel
     kxlabel('$^{13}$C chemical shift / ppm'); 
     kylabel('Final $M_\textnormal{Z}$');  
-    klegend({'BSS applied',...
-             'BSS ignored'},'Location','Best');
+    klegend({'BSS ignored',...
+             'BSS applied'},'Location','SouthEast');
     set(gca,'XDir','Reverse'); ylim padded;
     kletter(letters{k}); drawnow;
 

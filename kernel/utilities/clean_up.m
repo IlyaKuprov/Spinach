@@ -1,6 +1,7 @@
 % Array clean-up utility. Rounds real and imaginary parts separately
 % to the nearest multiple of nonzero_tol, with ties away from zero,
-% and selects sparse or full storage by non-zero density. Syntax:
+% and selects sparse or full storage by non-zero density. Implicit
+% identities and polyadic operators are returned unchanged. Syntax:
 %
 %                 A=clean_up(spin_system,A,nonzero_tol)
 %
@@ -35,31 +36,11 @@ if iscell(A)
     return
 end
 
-% Process polyadics recursively
-if isa(A,'polyadic')
-
-    % Clean the left and right factors
-    for n=1:numel(A.prefix)
-        A.prefix{n}=clean_up(spin_system,A.prefix{n},nonzero_tol);
-    end
-    for n=1:numel(A.suffix)
-        A.suffix{n}=clean_up(spin_system,A.suffix{n},nonzero_tol);
-    end
-
-    % Clean explicit cores without evaluating function handles
-    for n=1:numel(A.cores)
-        for k=1:numel(A.cores{n})
-            if ~isa(A.cores{n}{k},'function_handle')
-                A.cores{n}{k}=clean_up(spin_system,A.cores{n}{k},nonzero_tol);
-            end
-        end
-    end
-    return
-
-end
-   
 % Check consistency
 grumble(A,nonzero_tol);
+
+% The rounding scale applies to the product, not its factors
+if isa(A,'polyadic'), return; end
 
 % Check if clean-up is allowed
 if ~ismember('clean-up',spin_system.sys.disable)

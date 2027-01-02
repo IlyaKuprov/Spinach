@@ -146,5 +146,42 @@ expected=1e-3*(flow_x*profiles.').';
 result=test_close(result,'spin-component flow lifting',uniform_ref*profiles(:),...
                   expected(:),1e-12,1e-12,'each spin component follows its own voxel profile');
 
+% Specify diffusion along x on a periodic grid with ten micrometre spacing
+parameters.npts=[12 12];
+parameters.dims=[1.2e-4 1.2e-4];
+parameters.u=0;
+parameters.dxx=ones(12);
+parameters.dxy=zeros(12);
+parameters.dyx=zeros(12);
+parameters.dyy=zeros(12);
+
+% Compare the uniform voxel field with a rescaled unit diffusivity
+wave=repmat([1;0;-1;0],36,1);
+rhs=kron(wave,(1:4).');
+reference=v2fplanck(dense_system,parameters);
+parameters.dxx(:)=4e-11;
+F=v2fplanck(spin_system,parameters);
+result=test_close(result,'uniform diffusion scaling',F*rhs,4e-11*(reference*rhs),0,1e-10,...
+                  'Uniform diffusion must scale linearly with the voxel diffusivity.');
+
+% Keep the diffusivity between derivatives by layering across the wave
+parameters.dxx(:,7:12)=2e-11;
+spacing=parameters.dims(1)/parameters.npts(1);
+expected=kron(-parameters.dxx(:).*wave/spacing^2,(1:4).');
+
+% Each layer has the four-point flux decay rate Dxx/h^2
+F=v2fplanck(dense_system,parameters);
+result=test_close(result,'expanded diffusion',-1i*(F*rhs),expected,0,1e-10,...
+                  'The expanded generator must reproduce the discrete decay rate.');
+F=v2fplanck(spin_system,parameters);
+result=test_close(result,'voxel diffusion',-1i*(F*rhs),expected,0,1e-10,...
+                  'The decay rate is Dxx/h^2 even when Dxx is below the cleanup tolerance.');
+
+% Check the same mode without numerical cleanup
+spin_system.sys.disable{end+1}='clean-up';
+F=v2fplanck(spin_system,parameters);
+result=test_close(result,'uncleaned diffusion',-1i*(F*rhs),expected,0,1e-10,...
+                  'Disabling cleanup must not change the physical rate.');
+
 end
 

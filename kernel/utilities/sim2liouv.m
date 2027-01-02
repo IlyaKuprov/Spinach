@@ -21,8 +21,9 @@
 %                   (matrices or their horizontal concatena-
 %                   tions) are stretched into state vectors,
 %                   and the operator-like fields pulse_op,
-%                   mw_oper, ez_oper, and homodec_oper become
-%                   commutation superoperators, when present
+%                   mw_oper, ez_oper, homodec_oper, Lx, and Ly
+%                   become commutation superoperators when
+%                   present
 %
 %    H            - Hamiltonian operator, converted into a
 %                   commutation superoperator; an empty
@@ -121,7 +122,7 @@ if strcmp(spin_system.bas.formalism,'zeeman-hilb')
     end
 
     % Convert operator-like parameters within each substance
-    fields={'pulse_op','mw_oper','ez_oper','homodec_oper'};
+    fields={'pulse_op','mw_oper','ez_oper','homodec_oper','Lx','Ly'};
     for n=1:numel(fields)
         if isfield(parameters,fields{n})
             blocks=mat2cell(parameters.(fields{n}),dims,dims);
@@ -214,7 +215,7 @@ if (~isnumeric(H))||(~isnumeric(R))||(~isnumeric(K))
     error('H, R, and K must be numeric arrays.');
 end
 if strcmp(spin_system.bas.formalism,'zeeman-hilb')&&spin_system.bas.nsubst>1
-    fields={'pulse_op','mw_oper','ez_oper','homodec_oper','rho0','coil','screen'};
+    fields={'pulse_op','mw_oper','ez_oper','homodec_oper','Lx','Ly','rho0','coil','screen'};
     fields=fields(isfield(parameters,fields));
     matrices=[{H,R,K} cell(1,numel(fields))];
     for n=1:numel(fields)

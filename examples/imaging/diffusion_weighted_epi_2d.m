@@ -2,6 +2,9 @@
 % Stejskal-Tanner SE echo planar diffusion-weighted pulse sequence from
 % Figure 1 in (https://doi.org/10.1148/radiol.09090021).
 %
+% Each diffusion lobe winds the proton phase by less than 0.4 rad
+% per grid interval along any axis on this spatial mesh.
+%
 % Simulation time: minutes, faster with a Tesla V100 GPU.
 %
 % a.j.allami@soton.ac.uk
@@ -50,7 +53,7 @@ parameters.ro_grad_amp=5.3e-3;     % T/m
 parameters.pe_grad_amp=4.8e-3;     % T/m
 parameters.ro_grad_dur=2e-3;
 parameters.pe_grad_dur=2e-3;
-parameters.diff_g_amp=[1e-3 1e-3]; % T/m
+parameters.diff_g_amp=[70e-6 70e-6]; % T/m
 parameters.diff_g_dur=1e-2;
 
 % Relaxation superoperators

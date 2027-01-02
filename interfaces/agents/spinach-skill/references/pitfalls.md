@@ -280,6 +280,13 @@ spins; beyond that, the basis restriction is the tool, not a bigger machine:
   `imaging` rejects symmetry groups; do not carry this setting blindly
   from a liquid-state example into spatially resolved simulations.
 
+- In diffusion-weighted imaging, check the phase per spatial interval
+  `u=abs(gamma*G*t)*dx` along each grid axis after gradient rotation.
+  The three-point centred first derivative responds as `sin(u)`, not
+  `u`; its squared response vanishes at the Nyquist limit. Keep the
+  winding small and check echo attenuation under mesh refinement.
+  More acquired pixels do not refine the transport grid.
+
 At run time path tracing can reduce the active dimension further. Zero-track
 elimination is opt-in: add `'zte'` to `sys.enable` to activate it, and omit
 it to leave that reduction off. Enable it only for examples whose actual

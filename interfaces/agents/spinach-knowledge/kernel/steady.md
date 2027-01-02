@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Finds a state fixed by repeated application of the same propagator: the returned column state satisfies the solver's fixed-point problem for `P`. The propagator must include a thermalised relaxation superoperator. For the meaning and construction of a propagator, see [`propagator.m`](propagator.md).
+Seeks a fixed point of the repeated propagator to the requested solver tolerance. The propagator must include a thermalised relaxation superoperator. For the meaning and construction of a propagator, see [`propagator.m`](propagator.md).
 
 ## Supported representations and normalisation
 
@@ -15,7 +15,7 @@ For a supplied initial state, `sphten-liouv` allows a relative machine epsilon o
 ## Methods
 
 - `newton` is the default. It solves using the Jacobian `P-I`, pinning all substance unit coordinates in `sphten-liouv` or using a trace-pinned bordered system in `zeeman-liouv`. Iteration stops when the update norm is no greater than `spin_system.tols.stst_tol`; failure to converge within the source's iteration limit raises an error.
-- `squaring` repeatedly squares the propagator, preserving the trace row for `zeeman-liouv`, until successive propagators differ by no more than `spin_system.tols.stst_tol`; it then applies the resulting propagator once to `rho`. The source also has a bounded iteration guard that errors on stagnation.
+- `squaring` keeps weak thermalisation sources by squaring without rounding and pins the Zeeman trace. Near identity, the largest entrywise change is measured relative to the largest entry of `P²-I`; otherwise the absolute change is used. When the change meets `spin_system.tols.stst_tol`, the resulting power acts once on `rho`. An identity square or exhaustion of the iteration budget raises `Spinach:steady:convergence`. The stopping test distinguishes uniformly short cycles from equilibrium but does not bound errors in individual modes with widely separated rates.
 
 The returned `rho` is a column vector in the selected Liouville representation. This function contains no progress-print or summary-output call; it returns the state or raises an error.
 

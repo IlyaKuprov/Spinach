@@ -140,6 +140,31 @@ function result=local_test_steady(result)
 spin_system=liouville_system();
 dim=spin_system.bas.offsets(end);
 
+% Recover the longitudinal polarisation after repeated 80 microsecond cycles
+target=[1; 0; 5e-5; 0];
+R=(target*[1 0 0 0]-eye(dim))/25;
+rho_obs=steady(spin_system,expm(80e-6*R),[],'squaring');
+result=test_close(result,'steady short cycle',rho_obs,target,1e-12,0,...
+                  'squaring must retain the weak thermalisation source');
+
+% A 100 ns cycle must not look stationary on the first square
+try
+    rho_obs=steady(spin_system,expm(100e-9*R),[],'squaring');
+    accurate=norm(rho_obs-target,2)<=spin_system.tols.stst_tol;
+catch err
+    accurate=strcmp(err.identifier,'Spinach:steady:convergence');
+end
+result=test_true(result,'steady slow relaxation',accurate,...
+                 'small changes between powers must not certify a distant steady state');
+
+% Preserve a conserved mode independent of the unit coordinate
+P=diag([1 1 0.5 0.5]);
+P(3,1)=0.05;
+guess=[1; 0.3; 0; 0];
+rho_obs=steady(spin_system,P,guess,'squaring');
+result=test_close(result,'steady additional conserved mode',rho_obs,[1; 0.3; 0.1; 0],...
+                  1e-10,1e-10,'a stationary component retains its initial amplitude');
+
 % Construct a contractive affine propagator with a known fixed point
 rho_ss=zeros(dim,1);
 rho_ss(1)=1.0;

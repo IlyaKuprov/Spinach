@@ -293,6 +293,12 @@ In segmented `sphten-liouv`, `steady` pins the unit coordinate
 of round-off in a supplied guess. This applies to both Newton and squaring.
 Each block with non-unit coordinates needs its own active unit column;
 `Spinach:steady:unthermalisedSubstance` names any block that fails this check.
+
+For short cycles, pass an unrounded propagator to `steady`. Squaring
+retains weak thermalisation sources but cannot restore terms already
+rounded away. Near identity the stopping test uses the change relative
+to the departure from identity.
+
 Steady-state GRAPE dressing likewise removes every conserved unit direction from
 the adjoint solve and requires a traceless target in each substance.
 `magpump` likewise sources each target block through its own unit coordinate,

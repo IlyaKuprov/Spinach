@@ -88,6 +88,19 @@ result=test_close(result,'target-field finite-difference slopes',...
                   dE,(E_plus-E_minus)/(2*step),1e-8,1e-8,...
                   'Reference scaling must also apply to derivatives away from the reference field.');
 
+% Exercise the two-output recursion with a degenerate doublet and a singlet
+spin_system.inter.magnet=1;
+spin_system.bas.offsets=[0 3];
+spin_system.bas.sym_fact.irr_dimensions=[2 1];
+spin_system.bas.sym_fact.irr_projectors={[1 0;0 1;0 0],[0;0;1]};
+parameters.rho0=diag([0.8 0.2 0]);
+[~,~,dE,T,LP]=rspt_eig(spin_system,parameters,blkdiag([0 -1i;1i 0],0),...
+                       diag([1 1 -1]),diag([1 -1 0]),0);
+result=test_close(result,'projected crossing slopes',sort(dE(1:2)),[-1;1],1e-12,1e-12,...
+                  'Resolve the doublet without interleaving symmetry blocks.');
+result=test_close(result,'projected crossing observables',[T(1,2);LP],[1;0.5;0.5;0],1e-12,1e-12,...
+                  'Moments and populations must use the same slope eigenvectors.');
+
 % Require undefined or invalid reference fields to fail explicitly
 invalid={0,NaN,Inf,1i,[1 2],'one'};
 for reference=invalid

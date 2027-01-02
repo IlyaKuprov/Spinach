@@ -646,6 +646,11 @@ isotope sums contribute once per matching spin. Left/right identity actions
 give the local identity, anticommutators twice it, and commutators zero.
 Multi-substance Zeeman operators are local tensor products placed into their hosting direct-sum blocks. Isotope sums cover all matching substances.
 
+For a field crossing within a symmetry block, use `parameters.rspt_order=Inf`.
+`rspt_eig` resolves the Zeeman slopes inside the degenerate subspace. Compare
+their sorted values with right-hand energy differences: centred differences
+of sorted energies can average the two branches.
+
 Symmetry factorisations live in `bas.sym_fact(n)`. `reduce` and `rspt_eig`
 embed their local projector columns using `bas.offsets`; do not read the
 retired global `bas.irrep` field.

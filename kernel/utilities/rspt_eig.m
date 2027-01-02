@@ -140,9 +140,18 @@ else
 
 end
 
-% Sort within each symmetry block, preserving its position in the direct sum
+% Sort within each symmetry block and diagonalise the Zeeman operator at repeated levels
 if ~isfield(spin_system.bas,'sym_fact')
     [E,idx]=sort(E,'ascend'); V=V(:,idx);
+    if isinf(parameters.rspt_order)&&(nargout>1)
+        gap_tol=2*numel(E)*eps(norm(E,inf))*(~isdiag(H));
+        edges=[0;find(diff(E)>gap_tol);numel(E)];
+        for n=find(diff(edges)>1).'
+            idx=(edges(n)+1):edges(n+1);
+            [U,~]=schur(V(:,idx)'*Hz*V(:,idx),'complex');
+            V(:,idx)=V(:,idx)*U;
+        end
+    end
 end
 
 % Hellmann-Feynman dE/dB, if required

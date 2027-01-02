@@ -6,9 +6,9 @@
 
 ## Objective and source-linked parameter set
 
-The source estimates calculation time in minutes. The example formulates BADCOP-style selective carbon decoupling pulse design with Bloch-Siegert (BSS) corrections. Its code comments associate durations, peak RF limits, contraction factor, and inversion bands with Table 1 and the article text, and the carrier with Supplementary Figure 5 of the cited paper.
+The source estimates calculation time in minutes. The example formulates BADCOP-style selective carbon decoupling pulse design with Bloch-Siegert (BSS) corrections. Its code comments associate durations, RF scales, contraction factor, and inversion bands with Table 1 and the article text, and the carrier with Supplementary Figure 5 of the cited paper.
 
-The model is a single `13C` spin at 18.8 T (approximately 800 MHz for `1H`) with zero scalar offset at the reference carrier. The carrier is 53.2 ppm, the contraction factor `alpha_scale` is 0.91, and total pulse duration is 1 ms. The optimiser uses 200 equal slices (5 microseconds each), regularised BFGS (`rbfgs`) with at most 300 iterations per design, and a correlated ensemble objective. The three peak RF limits are 5.94 kHz (BADCOP1), 4.87 kHz (BADCOP2), and 7.22 kHz (BADCOP3); each is converted to an angular-frequency control level as `2*pi*rf_hz`. For both designs, the norm-square penalty (`NS`, weight 0.01) penalises the mean of x² + y² over the slices while `amp_tanh` bounds the resultant XY amplitude during optimisation and replay.
+The model is a single `13C` spin at 18.8 T (approximately 800 MHz for `1H`) with zero scalar offset at the reference carrier. The carrier is 53.2 ppm, the contraction factor `alpha_scale` is 0.91, and total pulse duration is 1 ms. The optimiser uses 200 equal slices (5 microseconds each), regularised BFGS (`rbfgs`) with at most 500 iterations per design, and a correlated ensemble objective. The three RF scales are 5.94 kHz (BADCOP1), 4.87 kHz (BADCOP2), and 7.22 kHz (BADCOP3); each is converted to an angular-frequency control level as `2*pi*rf_hz`. For both designs, the norm-square penalty (`NS`, weight 0.01) penalises the mean of x² + y² over the slices. Neither optimisation nor replay imposes a peak XY amplitude limit.
 
 ## Offset targets and constraints
 

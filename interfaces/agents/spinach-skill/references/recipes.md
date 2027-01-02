@@ -225,6 +225,8 @@ Use `examples/nmr_solids/tsar_matching.m` for signed terminal PAIN-CP,
 PAR, and PSPAR matching maps over independent heavy-spin and proton RF
 amplitudes. Pass `@tsar` to `singlerot` in `zeeman-hilb` and set
 `parameters.ticks` to the number of propagation ticks per rotor period.
+For both TSAR and windowed LG4, supply `rho0` from `state` and `coil` from
+`coil_state`. Detection takes the trace overlap without further scaling.
 The direct-only and proton-mediated PAIN-CP panels isolate
 different dipolar links; their signals do not add up to the full map.
 `pdsd_simple.m`. For TEDOR, `tedor_filter.m` demonstrates the ZF element
@@ -315,6 +317,11 @@ second-order rotating frames and DANTE excitation. Pure NQR sets `sys.magnet=0`
 and relies entirely on the quadrupolar tensor (`nqr/pure_nqr_nitrogen.m`);
 nitrogen-14 overtone detection is `nmr_overtone/mas_glycine_1.m`.
 
+For `overtone_dante`, `average(...,'matrix_log')` refines the time-ordered
+period propagator, not the logarithm branch. Compare quasienergies modulo
+`abs(omega)`; near a phase of π, compare period maps rather than expecting
+continuous eigenvalues across the branch cut.
+
 ## EPR, field-swept and CW
 
 For fixed-field orientation selection, use `epr_orisel_grid` and inspect
@@ -328,9 +335,21 @@ for `powder`. `plot_orisel` displays distinct full-sphere directions
 with visible axes. Row selection is a high-field electron-mS labelling
 approximation, not exact state tracking in strongly mixed systems.
 
+For thermal field sweeps use `zeeman-hilb` and omit `rho0`: Boltzmann
+populations are evaluated at the resonant field. The Liouville eigenfield
+pencil uses unit population differences, not a Gibbs density.
+
 `esr_sol_swept/fieldsweep_nitroxide.m` is the canonical CW powder calculation.
 It uses no context: `fieldsweep` is its own driver, works in `zeeman-hilb`, and
 `sys.magnet` must be `1` because the real field is in `parameters.window`.
+The microwave operator is bare. `tm_tol` is an absolute cutoff on its
+squared transition matrix elements. The Liouville eigenfield pencil
+uses unit population differences, not thermal populations or `rho0`.
+The integration tolerance is absolute. When `rho0` is supplied in Hilbert
+space, `fieldsweep` accounts for the reciprocal Hilbert dimension of the
+density internally; do not scale `int_tol` in the input. `intensity_cutoff`
+in orientation selection follows the same rule, and acts before the grid
+weights are normalised.
 
 ```matlab
 sys.magnet=1;                                  % must be 1 for a field sweep
@@ -341,6 +360,7 @@ parameters.fwhm=<line width, tesla>;
 parameters.window=[<lower> <upper>];           % tesla
 parameters.rspt_order=Inf;                     % exact, not perturbative
 parameters.rho0=-state(spin_system,'Lz','E');  % high-temperature approximation
+parameters.int_tol=10;                         % nitroxide example
 [spec,parameters]=fieldsweep(spin_system,parameters);
 ```
 
@@ -429,9 +449,9 @@ or `zeeman-liouv`. The context supplies the rotor-augmented generator and
 relaxation operators; pulses and the interpulse delay propagate directly,
 without a Hamiltonian rotor stack or `nphases`. `timestep` samples only the
 finite echo detection window. Retain `max_rank` for Fokker-Planck rotor
-resolution. With `state()` inputs, spin-tensor amplitudes have their own
-normalisation: compare spectral shapes or use `zeeman-liouv` for amplitudes
-matched to `zeeman-hilb`.
+resolution. Prepare `rho0` with `state()` and the detector with `coil_state()`.
+For a complete basis the same spin preparation gives the same absolute signal
+in all three density-matrix formalisms, subject to rotor and time discretisation.
 
 ## DEER
 
@@ -455,7 +475,7 @@ bas.approximation={'none'};
 spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 parameters.rho0=state(spin_system,'Lz','E');
-parameters.coil_prob=state(spin_system,{'L-'},{1});
+parameters.coil_prob=coil_state(spin_system,{'L-'},{1});
 parameters.ex_prob=operator(spin_system,{'Lx'},{1});
 parameters.ex_pump=operator(spin_system,{'Lx'},{2});
 parameters.stepsize=<time step, s>; parameters.nsteps=<steps>;
@@ -464,7 +484,10 @@ deer=powder(spin_system,@deer_3p_hard_deer,parameters,'deer');
 ```
 
 The observable is `imag(deer.deer_trace)`, and the basis is `zeeman-hilb` with
-no approximation. Variants: `hard_3_pulse_deer_gd_1.m` for other label
+no approximation. The DEER trace, the RIDME quadratures, and the detailed
+DEER excitation FIDs are raw projections, `trace(coil'*rho)`: a spin-1/2
+probe at unit concentration gives an echo amplitude of 1/4. Variants:
+`hard_3_pulse_deer_gd_1.m` for other label
 chemistries, `hard_3_pulse_deer_exchange.m` when exchange coupling matters,
 `soft_4_pulse_deer_2e.m` for shaped pulses and orientation selection,
 `ridme_cu_nitroxide.m` and `sifter_nitroxide_powder.m` for the
@@ -503,8 +526,10 @@ rotor- and powder-averaged enhancement. For a direct check, sample the
 prepared state first, then advance from the first rotor interval and omit
 the repeated boundary. See `dnp_mas/solid_effect_mas_powder.m`, with
 `*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
-physics; these use `inter.equilibrium='dibari'`, the correct treatment for a
-strongly polarised electron. MAS-DNP diagnostics are quiet by default;
+physics; these use `inter.equilibrium='dibari'`. Its one-sided thermal
+factor can break Hermiticity if the state does not commute with the
+lab-frame Hamiltonian (see [thermalisation limits](relaxation.md)).
+MAS-DNP diagnostics are quiet by default;
 set `parameters.verbose=1` only when debugging. Liquid-phase Overhauser DNP is
 `dnp_liq/odnp_liquid_1.m`, running `liquid` with `@dnp_time_dep` and `'esr'`
 assumptions; transfer comes from Redfield dipolar cross-relaxation, so geometry
@@ -535,7 +560,8 @@ be built from that pattern.
 `M=liquid(spin_system,@rydmr_exp,parameters,'labframe')`. `sys.magnet` is `1`
 for normalisation and the real sweep is `parameters.fields` in tesla, alongside
 `parameters.rates` in hertz, `parameters.electrons` and
-`parameters.needs={'zeeman_op'}`. The basis carries `bas.projections={0}` and
+`parameters.needs={'zeeman_op'}`. `rydmr_exp` gives yield per prepared pair,
+not an amount weighted by the host concentration. The basis carries `bas.projections={0}` and
 permutation symmetry on equivalent protons via `bas.sym_spins`/`bas.sym_group`,
 and ZTE must remain off (do not add `'zte'` to `sys.enable`) because the singlet start state is not
 the thermal one. For Haberkorn or Jones-Hore kinetics use `@rydmr` with
@@ -544,6 +570,9 @@ selectors (or their `jones-hore-` variants), electron indices, and numeric
 rates. Exactly one singlet-selector record defines the initial pair and
 yield prefactor in `rydmr`; all records must have empty products for this
 full-space resolvent (tracked products use time-domain propagation).
+Both yield routines condition on a prepared singlet pair, irrespective of
+its initial pool concentration. For absolute amounts propagate a
+concentration-weighted state and use unweighted product detectors instead.
 A nonzero BiCG flag raises `Spinach:rydmr:solverFailure`; do not interpret
 a failed orientation as zero yield. The
 exponential and selector routes must not be
@@ -758,6 +787,8 @@ pulse=fmaxnewton(spin_system,@grape_xy,guess);
 
 For nuclear chemical shifts, use `ppm2hz(shift_ppm-carrier_ppm,sys.magnet,isotope)` in `control.offsets` and `control.off_ops={-Lz}`. The optimiser adds the offset term. Use `-2*pi*offset_hz*Lz` in the free-precession and profile Hamiltonians.
 
+With `control.bsiegert=true()`, use unit transverse controls and mutually orthogonal axes on each carrier. A rotated X/Y pair is valid; two copies of X are not. In `coote_badcop`, the RF values scale the waveforms and `NS` penalises mean squared amplitude without capping the XY peak.
+
 For a soft quadratic target on selected waveform samples, set the corresponding `SNS` lower and upper bounds equal. The curvature persists at the target. With paired Cartesian controls and a zero `SNSA` ceiling, the penalty is equivalent to `NS`, even at zero amplitude.
 
 For terminal squared overlap, supply `control.gamma_groups` as a row of positive integer drift labels (for example, `[3 3]` for two drifts in one group). In contrast, optional `control.drift_weights` is a column (for example, `[1;2]`). Cases interfere only when the label and all non-drift catalogue coordinates match. Grouped objectives support first-derivative methods, not Hessians or trajectory penalties. Cooperative impurity gradients still use linear auxiliary overlaps. Diagnostic plots display individual squared overlaps, not complex amplitudes.
@@ -776,8 +807,18 @@ For a minutes-scale HADES demonstration, run `examples/optimal_control/features_
 
 For value-only HADES, use the **same** `fmaxnewton(spin_system,@grape_xy,guess)` entry with `control.method='hades'` and, for positive iteration counts, explicit `hades_length`, `hades_sigma`, and `hades_step`. The last two are in optimiser coordinates: e.g. a probe of norm 250 Hz at a single nominal 100 kHz power is `hades_sigma=250/100000`, not 250 and not a per-sample displacement. The paper's 15 iterations per draw are a problem choice, not a default. Omitting the maps gives one full, uniform group distributed across the available workers; group labels select training batches, not workers. A simple offset-batched example uses `control.hades_groups=@(c)c(:,4)` and `control.hades_check=@(c)c(:,4)==centre`. Supply nonuniform quadrature by `control.ens_weights=@(c)powder_weights(c(:,2))` with a **column** of powder weights. Use joint index predicates for phase-locked axes. The maps see the post-budget catalogue; zero weights disable cases. Setup publishes the whole distortion table, whereas each evaluation sends only the rows needed by the active cases. Compare fixed-set monitor lines between iterations and the full-ensemble score at the returned pulse, not scores on different training sets. The optimiser does not project waveforms onto a hard power bound.
 
-The state normalisation is not cosmetic: the fidelity functional assumes unit
-norm. `optimcon` distributes the drift generators over the workers of the pool
+GRAPE uses the supplied overlap without normalising either argument. For
+unit-norm transfer directions, use the vector 2-norm or the matrix Frobenius
+norm. For an absolute signal, prepare with `state` and detect with `coil_state`,
+as in `optimal_control/bloch_siegert/yusuke_dec.m`. A target built with `state`
+also carries the initial concentration and the Zeeman density scaling; it
+vanishes for an initially empty product. Rescaling the overlap changes the
+relative weight of waveform penalties and can cross absolute gradient thresholds.
+For a mixture with unequal Hilbert dimensions, use `sphten-liouv` for a
+spherical-tensor state overlap: ordinary Euclidean normalisation of the
+concatenated Zeeman density blocks gives a different metric.
+
+`optimcon` distributes the drift generators over the workers of the pool
 that is open when it runs and records that pool's identity; each worker then
 evaluates its own block of ensemble cases in `ens_block`. The pool must have
 `SpmdEnabled` true (the default), and `ensemble` refuses any other pool, even
@@ -869,7 +910,11 @@ err=norm(spec_expt-spec_theo)^2;
 Four things make this work. `sys.output='hush'` and `sys.disable={'hygiene'}`
 stop Spinach flooding the console and repeating consistency checks on every
 function evaluation. The fumarate fit varies linewidth and amplitude for
-each nucleus. The `interp1(...,'pchip')` resampling onto the experimental axis is what
+each nucleus. For a single substance of Hilbert dimension d, replacing a
+Zeeman initial state X by X/d divides the FID by d in a linear acquisition.
+Multiply only the initial receiver gains by d to preserve the starting
+spectrum; leave the coil and physical parameters alone.
+The `interp1(...,'pchip')` resampling onto the experimental axis is what
 makes a pointwise residual meaningful. Relative weighting between datasets
 comes from the pre-fit normalisation constants and nothing else; there is no
 regularisation anywhere in the shipped examples. Variants worth copying:
@@ -897,8 +942,12 @@ read between atoms one and four; the returned curve is
 context: the Hamiltonian is built with `hamiltonian(assume(spin_system,'nmr'))`,
 `Lx` and `Ly` operators are passed to the kernel function
 `m2s(spin_system,H,Cx,Cy,rho0,<J coupling, Hz>,<Zeeman frequency difference,
-Hz>)`, and the population is read off by projecting onto
-`singlet(spin_system,<spin a>,<spin b>)`. `s2m_example.m` is the reverse. Both
+Hz>)`. The signed singlet population deviation is read off by projecting
+the evolved traceless state onto
+`singlet(spin_system,<spin a>,<spin b>)/4` in this unit-concentration
+`sphten-liouv` example. The division converts the prepared density to the
+bare detection projector. For `s2m_example.m` the initial singlet already
+carries the full host concentration; do not divide it by four. Both
 functions accept either sign of the coupling and of the frequency difference:
 the echo-train repetition count uses their magnitudes and the phase of the
 90-degree pulse next to the lone tau delay follows the sign of J.
@@ -936,6 +985,9 @@ the usual sense and is lost under a tighter truncation. `point_vs_distr.m`
 compares the point-dipole approximation against a distributed susceptibility,
 `dft_density.m` uses DFT spin densities, and lanthanide-binding case studies
 are in `nmr_paramag/calbindin`.
+The inverse PCS fit in `tm_1igv_distr_fit.m` can keep other arrays resident
+on the GPU across calls to `ipcs`; budget device memory for those arrays
+as well as the reconstruction grid.
 
 Partial alignment is a separate mechanism. `liquid_crystals/rdc_twospin.m`
 supplies `inter.order_matrix` (a dimensionless 3x3 Saupe matrix) alongside
@@ -986,15 +1038,22 @@ parameters.nstates=<levels to track>;
 fieldscan_enlev(spin_system,parameters);
 ```
 
+For Gd-DOTA hole burning, `esr_sol_pulsed/holeburn_gd_dota_powder.m`
+uses `zfs_sampling(30,5,0)` for both spectra. The cutoff applies to each
+ZFS weight, not their cumulative sum. Before pruning, check the discarded
+mass and compare both spectra against the unpruned grid.
+
 Higher-rank crystal fields go in through `inter.giant.coeff`, a per-spin cell
 of rank-indexed vectors of length `2k+1` in hertz, with `inter.giant.euler`
 giving a rotation per rank. Stevens parameters from a ligand-field calculation
 are converted with `icm2hz` then `stev2sph` and rotated with `wigner`
 (`dy_lft_single_1.m`). Drivers: `fieldscan_enlev` for Zeeman diagrams,
-`fieldscan_magn` for finite-speed sweep magnetisation and hysteresis, `eqmag`
-for single-substance equilibrium molar magnetisation (mixture molar normalisation
-is not supported; `create` and `basis` must be re-run inside
-the loop when field or temperature changes), `fieldsweep` for powder EPR
+`fieldscan_magn` for finite-speed sweep magnetisation and hysteresis
+(moment per molecule, mole-fraction average for mixtures), `eqmag` for
+single-substance equilibrium molar magnetisation (independent of concentration,
+even at infinite dilution; mixture molar normalisation is not supported;
+`create` and `basis` must be re-run inside the loop when field or temperature
+changes), `fieldsweep` for powder EPR
 (`lanthanide_powder.m`), `geffect` for the effective g-tensor of a Kramers
 doublet. Relaxation work needs `sphten-liouv`: `lanthanide_redfield.m` for
 electron T1 and T2 against the axial ZFS parameter, `nuclear_relaxation_1.m`
@@ -1020,10 +1079,17 @@ with `parameters.orientation` set to `'111'`, `'110'`, or `'100'`. Set
 inequivalent 31P nuclei, ordered by decreasing hyperfine strength.
 
 `quantum_tech/jaynes_cummings_a.m` couples a spin to a cavity mode with a
-finite photon-number ladder. For absolute spin and cavity expectations from a
-trace-one state in the spherical tensor basis, see how
-`quantum_tech/jaynes_cummings_b.m` restores the Hilbert-space dimension at
-detection. The directory also covers Tavis-Cummings, Purcell
+finite photon-number ladder. A full product of level projectors describes a
+pure state, but `state` gives it only the weight of that level in the uniform
+ensemble. For a single occupied substance at unit concentration, see how
+`quantum_tech/jaynes_cummings_b.m` divides the preparation by its initial
+`chem_concs` value and uses `coil_state` for absolute detection. In Zeeman
+Hilbert space, `operator` gives the unweighted projector directly.
+If `inter.modes.carriers` is set, `inter.modes.frqs` gives detunings in Hz.
+The `cavity` Hamiltonian keeps them; `labframe` and `spin-phonon` restore the
+carrier for each mode. Thus `device` with `parameters.needs={'rho_eq'}`
+prepares the laboratory Gibbs state even for a rotating-frame sequence.
+The directory also covers Tavis-Cummings, Purcell
 decay, vacuum Rabi splitting, transmons, STIRAP and NV centres
 (`quantum_tech/diamond_defects`). `fundamentals` is where to look when a method
 rather than an experiment is in question: `strong_coupling.m` and

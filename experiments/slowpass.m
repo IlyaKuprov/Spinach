@@ -105,7 +105,7 @@ L=H+1i*R+1i*K;
 U=sparse(size(L,1),0);
 if ~strcmp(spin_system.bas.formalism,'zeeman-wavef')
 
-    % Get normalised unit states, one per substance
+    % Get identity directions, one per substance
     U=cell(1,spin_system.bas.nsubst);
     for n=1:spin_system.bas.nsubst
 

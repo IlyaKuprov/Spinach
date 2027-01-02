@@ -36,23 +36,20 @@ spin_system=basis(spin_system,bas);
 % Sequence parameters
 parameters.spins={'E'};
 parameters.offset=5e6;
-parameters.rho0=state(spin_system,{'Lx','BL1'},{1,2})+...
-                state(spin_system,{'E' ,'BL1'},{1,2})/2;
 parameters.sweep=1e8;
 parameters.npoints=251;
+
+% Prepare the spin along x with the cavity in its vacuum
+parameters.rho0=state(spin_system,{'Lx','BL1'},{1,2})+...
+                state(spin_system,{'E' ,'BL1'},{1,2})/2;
+parameters.rho0=parameters.rho0/chem_concs(spin_system,parameters.rho0);
 
 % Trajectory through the device context
 traj=device(spin_system,@traject,parameters,'cavity');
 
-% Convert dimension-normalised overlaps to expectation values at detection
-traj=prod(spin_system.comp.mults)*traj;
-
-% Detection state, spin
-S=state(spin_system,{'Lx'},{1});
-
-% Detection state, cavity mode
-B=(state(spin_system,{'C'},{2})-...
-   state(spin_system,{'A'},{2}))/2i;
+% Spin and cavity observables
+S=coil_state(spin_system,'Lx',1);
+B=(coil_state(spin_system,'C',2)-coil_state(spin_system,'A',2))/2i;
 
 % Project out the observables
 traj_s=S'*traj; traj_c=B'*traj;
@@ -70,9 +67,9 @@ kylabel('$(a^{+}-a)/2i$ of the mode');
 ktitle('cavity mode dynamics');
 
 % Cavity energy level population evolution
-L1=state(spin_system,{'E','BL1'},{1,2});
-L2=state(spin_system,{'E','BL2'},{1,2});
-L3=state(spin_system,{'E','BL3'},{1,2});
+L1=coil_state(spin_system,'BL1',2);
+L2=coil_state(spin_system,'BL2',2);
+L3=coil_state(spin_system,'BL3',2);
 pop_1=L1'*traj; pop_2=L2'*traj; pop_3=L3'*traj;
 
 % Plot the level populations

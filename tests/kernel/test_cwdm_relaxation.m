@@ -276,6 +276,15 @@ result=test_close(result,'NGCE single zero uncertainty',dR,sparse(size(H0,1),siz
 fprintf('CWDM_NGCE single_regularisation_error=%.16g uncertainty=%.16g\n',...
         norm(R-reference,'fro'),norm(dR,'fro'));
 
+% Check the same regulariser on the stretched spin-half identity
+local_bas.formalism='zeeman-liouv';
+zeeman=basis(local,local_bas);
+H0=1e-3*operator(zeeman,'Lz','all');
+R=ngce(zeeman,H0,H1,1,10,2);
+identity=[1;0;0;1];
+result=test_close(result,'Zeeman NGCE regularisation',R,identity*identity'-2*eye(4),0,1e-14,...
+                  'the regulariser preserves trace and damps traceless states at the specified rate');
+
 % Refuse loss of trace conservation or normalisation in a later substance
 bad=P; bad(units(2),units(2)+1)=0.1; rejected=false;
 try
@@ -340,7 +349,7 @@ fprintf('CWDM_SOLID_EFFECT named_rejection=%d\n',rejected);
 inter.chem.parts={1:2}; inter.chem.concs=1; bas.approximation={'none'};
 s=test_spin_system(sys,inter,bas); actual=solid_effect(s,parameters);
 [I,Q]=hamiltonian(assume(s,'labframe'),'left'); rho=equilibrium(s,I,Q,[0 0 0]);
-coils=[state(s,'Lz',1) state(s,'Lz',2)];
+coils=[coil_state(s,'Lz',1) coil_state(s,'Lz',2)];
 result=test_close(result,'single solid effect zero drive',actual,coils'*rho,...
                   1e-12,1e-12,'without microwave drive the steady state is thermal');
 
@@ -392,7 +401,7 @@ bas=struct('formalism','sphten-liouv','approximation',{{'none','none'}});
 s=assume(test_spin_system(sys,inter,bas),'esr');
 H=hamiltonian(s); R=relaxation(s); K=sparse(size(R,1),size(R,2));
 parameters=struct('mw_pwr',0,'mw_frq',0,'g_ref',s.tols.freeg,...
-                  'rho0',unit_state(s),'coil',state(s,'Lz',2),...
+                  'rho0',unit_state(s),'coil',coil_state(s,'Lz',2),...
                   'mw_oper',operator(s,'Lx',1),'ez_oper',operator(s,'Lz',1),...
                   'method','lvn-backs','fields',0);
 for scan={@dnp_freq_scan,@dnp_field_scan}
@@ -416,7 +425,8 @@ inter.chem.parts={1:2}; inter.chem.concs=1; bas.approximation={'none'};
 s=assume(test_spin_system(sys,inter,bas),'esr');
 H=hamiltonian(s); R=relaxation(s); K=sparse(size(R,1),size(R,2));
 parameters.rho0=unit_state(s)+.1*state(s,'Lz',2);
-parameters.coil=state(s,'Lz',2); parameters.mw_oper=operator(s,'Lx',1);
+parameters.coil=coil_state(s,'Lz',2);
+parameters.mw_oper=operator(s,'Lx',1);
 parameters.ez_oper=operator(s,'Lz',1); parameters.fields=[-.001 0 .001];
 actual=dnp_field_scan(s,parameters,H,R,K);
 expected=repmat(parameters.coil'*parameters.rho0,3,1);

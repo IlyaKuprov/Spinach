@@ -35,7 +35,7 @@ parameters.rlx_ph={zeros(parameters.npts,1)};
 parameters.rho0_ph={ones(parameters.npts,1)};
 parameters.coil_ph={ones(parameters.npts,1)};
 
-% Compare with the unweighted longitudinal norm in each representation
+% The mean squared proton spin projection is one quarter in either representation
 for f={'sphten-liouv','zeeman-liouv'}
 
     % Select the representation
@@ -51,8 +51,7 @@ for f={'sphten-liouv','zeeman-liouv'}
 
         % Check the whole profile to numerical precision
         profile=imaging(spin_system,@press_voxel_1d,parameters);
-        coil=coil_state(spin_system,'Lz','1H');
-        target=c*(coil'*coil)*ones(parameters.npts,1);
+        target=(c/4)*ones(parameters.npts,1);
         result=test_close(result,sprintf('%s c=%g',f{1},c),profile,target,0,1e-12,...
                           'concentration enters preparation only');
 

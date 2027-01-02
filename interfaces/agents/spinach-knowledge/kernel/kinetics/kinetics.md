@@ -18,7 +18,7 @@ Named singlet/triplet selectors use the left/right electronic projectors: Haberk
 
 ## Zeeman representation and matrix actions
 
-For Zeeman input, the same reaction compiler runs on a complete spherical-tensor basis for each substance. Its local maps are transformed with the physical `sphten2zeeman/D_n` matrix and its inverse. Numeric first-order maps are transformed once. A state-dependent map pulls back the instantaneous vector, evaluates the shared polynomial generator, and transforms its result independently per voxel. This small-system reference implementation pays for complete local bases and dense basis transformations; it does not duplicate the closure, matching, or selector physics.
+For Zeeman input, the same reaction compiler runs on a complete spherical-tensor basis for each substance. Its local maps are transformed with the `sphten2zeeman` matrix and its inverse. Numeric first-order maps are transformed once. A state-dependent map pulls back the instantaneous vector, evaluates the shared polynomial generator, and transforms its result independently per voxel. This small-system reference implementation pays for complete local bases and dense basis transformations; it does not duplicate the closure, matching, or selector physics.
 
 With nonempty `zeeman-hilb` reactions, `K(t,rho)` returns the matrix derivative through `hilb_action`. It is not a Hamiltonian and must not be supplied as a conjugation generator to `step`. Numeric and time-dependent first-order rates are supported. More than one reactant occurrence raises `Spinach:kinetics:hilbertMassAction` with the complete message “mass-action chemistry is not supported in zeeman-hilb formalism.” A ket formalism remains storage-only and rejects reaction records.
 

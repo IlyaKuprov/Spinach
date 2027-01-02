@@ -13,6 +13,10 @@ Required parameters include `mw_pwr` (source-documented microwave power in rad/s
 
 The source header describes `calc_type='time_dependence'` and `calc_type='steady_state'`; the executable code also has a `calc_type='trajectory'` branch. Time dependence returns coil-observable channels through the multichannel evolution path (one row per coil, with the initial sample plus `n_steps` propagated samples). The steady-state branch returns the coil-resolved result through the evolution total-output path; the trajectory branch returns state evolution rather than a coil signal. These are calculated outputs, not measured magnetisation.
 
+Both sampled modes use the same lab-frame equilibrium at Euler angles `[0 0 0]` for initialisation and IME relaxation. Zero rotation retains the anisotropic interactions; omitting the angles would instead give an isotropic relaxation target.
+
+The steady-state solve damps the unweighted identity direction to remove the trace singularity. The equilibrium source carries the concentration, so zero concentration yields zero signal.
+
 ## Spatial encoding and references
 
 There are no gradient, field-of-view, k-space, or FID parameters or outputs in this function. The source gives theory labels and units, but no example numeric parameter set or computed result; none is claimed here.
@@ -20,4 +24,4 @@ There are no gradient, field-of-view, k-space, or FID parameters or outputs in t
 - Large-scale solid-effect formalism: https://doi.org/10.1039/C2CP23233B
 - Spin Dynamics Wiki: https://spindynamics.org/wiki/index.php?title=solid_effect.m
 
-The steady-state branch requires one substance and raises `Spinach:solid_effect:segmentedSubstances` on segmented input, before constructing Hamiltonians or the single-unit relaxation projector. This restriction is specific to `steady_state`; the time-dependent branches retain their existing domain.
+The steady-state branch requires one substance and raises `Spinach:solid_effect:segmentedSubstances` on segmented input, before constructing Hamiltonians or the single-unit relaxation projector. The unweighted identity remains nonzero even in an empty sample. This restriction to a single substance is specific to `steady_state`; the time-dependent branches retain their existing domain.

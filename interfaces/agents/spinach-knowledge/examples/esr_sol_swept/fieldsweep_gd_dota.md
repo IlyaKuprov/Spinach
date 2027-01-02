@@ -8,7 +8,7 @@ This example calculates a powder-averaged, W-band field-swept ESR spectrum for a
 
 The code builds a `zeeman-hilb` basis with no basis approximation and calls `fieldsweep`; its source header describes the calculation as exact diagonalisation. This is a field sweep, not a pulse sequence. The powder average uses `rep_2ang_100pts_sph`. The initial state is `-state(spin_system,'Lz','E8')`, identified in the source as the high-temperature approximation.
 
-The scan settings are `mw_freq=90e9` (the source labels the example W-band but does not annotate the parameter's unit), field window `[3.05 3.4]`, and `npoints=4096`; the plotted field axis is labelled in tesla. The file sets `fwhm=2e-4`, `int_tol=10.0/8` (absolute tolerance scaled with the high-temperature density), `tm_tol=0.1`, and `rspt_order=Inf`; units for `fwhm` and the tolerance parameters are not stated in this source. `sys.magnet=1` is explicitly commented “must be 1”; it is not the scan window.
+The scan settings are `mw_freq=90e9` (the source labels the example W-band but does not annotate the parameter's unit), field window `[3.05 3.4]`, and `npoints=4096`; the plotted field axis is labelled in tesla. The file sets `fwhm=2e-4`, `int_tol=10.0`, `tm_tol=0.1`, and `rspt_order=Inf`; units for `fwhm` and the tolerance parameters are not stated in this source. `sys.magnet=1` is explicitly commented “must be 1”; it is not the scan window.
 
 ## Output and scope
 

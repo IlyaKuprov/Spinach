@@ -35,9 +35,8 @@ end
 rho{2}=reshape(rho{2},[96 96]);
 
 % Sphten-liouv to zeeman-hilb
-mult_factor=prod(spin_system.comp.mults);
 rho{3}=sphten2zeeman(spin_system)*rho{3};
-rho{3}=reshape(rho{3},[96 96])/mult_factor;
+rho{3}=reshape(rho{3},[96 96]);
 
 % Check the differences
 if (norm(rho{1}-rho{2},2)>1e-8)||(norm(rho{2}-rho{3},2)>1e-8)

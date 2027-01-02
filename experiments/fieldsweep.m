@@ -49,7 +49,10 @@
 %
 %     parameters.int_tol   -  powder integration tolerance,
 %                             a balance between speed and
-%                             integration accuracy
+%                             integration accuracy; when
+%                             rho0 is used, its reciprocal
+%                             Hilbert space dimension is
+%                             accounted for internally
 %
 % Outputs:
 %
@@ -131,6 +134,12 @@ for n=1:grid_size
                       cos(betas(n))];
 end
 
+% Match the integration tolerance to the scale of the user density
+localpar=parameters;
+if strcmp(spin_system.bas.formalism,'zeeman-hilb')&&isfield(parameters,'rho0')
+    localpar.int_tol=parameters.int_tol/max(spin_system.bas.nstates);
+end
+
 % Preallocate asynchronous work outputs
 spec(1:size(hull,1))=parallel.Future;
 
@@ -144,7 +153,7 @@ for n=1:size(hull,1)
     triangle=eigensets([a b c]); 
     
     % Call recursive Voitlander integrator
-    spec(n)=parfeval(@voitlander,1,spin_system,parameters,...
+    spec(n)=parfeval(@voitlander,1,spin_system,localpar,...
                                    triangle,Ic,Iz,Qc,Qz,Hmw);
 
 end

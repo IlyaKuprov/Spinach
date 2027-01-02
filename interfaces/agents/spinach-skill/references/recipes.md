@@ -345,10 +345,11 @@ It uses no context: `fieldsweep` is its own driver, works in `zeeman-hilb`, and
 The microwave operator is bare. `tm_tol` is an absolute cutoff on its
 squared transition matrix elements. The Liouville eigenfield pencil
 uses unit population differences, not thermal populations or `rho0`.
-The integration tolerance is absolute: scaling a supplied density by a
-positive factor and scaling `int_tol` by the same factor preserves the
-adaptive quadrature criterion. `intensity_cutoff` in orientation selection
-also acts on absolute intensities, before the grid weights are normalised.
+The integration tolerance is absolute. When `rho0` is supplied in Hilbert
+space, `fieldsweep` accounts for the reciprocal Hilbert dimension of the
+density internally; do not scale `int_tol` in the input. `intensity_cutoff`
+in orientation selection follows the same rule, and acts before the grid
+weights are normalised.
 
 ```matlab
 sys.magnet=1;                                  % must be 1 for a field sweep
@@ -359,7 +360,7 @@ parameters.fwhm=<line width, tesla>;
 parameters.window=[<lower> <upper>];           % tesla
 parameters.rspt_order=Inf;                     % exact, not perturbative
 parameters.rho0=-state(spin_system,'Lz','E');  % high-temperature approximation
-parameters.int_tol=10/prod(spin_system.comp.mults); % nitroxide example
+parameters.int_tol=10;                         % nitroxide example
 [spec,parameters]=fieldsweep(spin_system,parameters);
 ```
 

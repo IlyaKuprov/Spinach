@@ -37,7 +37,8 @@ An=operator(spin_system,'A',1);
 H=H+2*pi*25e6*(Cr+An)/2;
 
 % Initial condition
-rho=operator(spin_system,'BL1',1);
+rho=state(spin_system,'BL1',1);
+rho=rho/chem_concs(spin_system,rho);
 
 % Trajectory of the driven transmon
 traj=evolution(spin_system,H,[],rho,1e-9,400,'trajectory');

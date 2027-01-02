@@ -54,7 +54,7 @@ for f={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
     probe=device(s,@(~,p,H,~,~){p.rho0,H},par,'cavity');
     prepared=probe{1}(:);
     if strcmp(f{1},'sphten-liouv')
-        prepared=sphten2zeeman(s)*prepared/numel(n);
+        prepared=sphten2zeeman(s)*prepared;
     end
     target=inter.chem.concs*diag(p)/sum(p);
     result=test_close(result,[f{1} ' device'],prepared,target(:),1e-9,0,...

@@ -32,8 +32,8 @@ Cy=operator(spin_system,'Ly','13C');
 % Start with longitudinal magnetisation
 rho0=state(spin_system,'Lz','all');
 
-% Detect singlet state
-coil=singlet(spin_system,1,2)/4;
+% Detect singlet state, pure singlet reads one
+coil=singlet(spin_system,1,2); coil=coil/norm(coil,2)^2;
 
 % Call the M2S sequence
 rho=m2s(spin_system,H,Cx,Cy,rho0,55,6.0);

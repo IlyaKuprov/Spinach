@@ -101,7 +101,7 @@ for formalism={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
     rho=deut_pair(s,1,2);
     observed=rho(:);
     if strcmp(bas.formalism,'sphten-liouv')
-        observed=sphten2zeeman(s)*observed/size(reference,1);
+        observed=sphten2zeeman(s)*observed;
     end
     result=test_close(result,['pair density ' bas.formalism],observed,reference(:),...
                       1e-12,0,'the proton is maximally mixed and the pair carries the host concentration');

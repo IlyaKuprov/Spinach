@@ -321,9 +321,9 @@ once per substance; `equilibrium` has trace `c` per substance. To populate a
 rank-`r` projector on `m` active levels with maximally mixed spectators,
 multiply its state term by `m/r`. Detect with unweighted `coil_state` (three
 arguments, no method selector): use `trace(C'*rho)`
-in Hilbert space or `C'*rho` in Liouville space, with no further scaling. Each
-block `S` of `sphten2zeeman` converts a spherical-tensor state by `S/d` and
-a coil by `S`; a truncated basis retains only the projected components.
+in Hilbert space or `C'*rho` in Liouville space, with no further scaling.
+`sphten2zeeman` converts states, not coils; a truncated basis retains only
+the projected components.
 Wavefunctions remain unweighted kets, not concentration-weighted mixtures.
 
 `operator_type` applies in Liouville space and is ignored in Hilbert space:

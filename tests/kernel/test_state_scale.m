@@ -37,6 +37,15 @@ for f={'sphten-liouv','zeeman-liouv','zeeman-hilb'}
     spin_system=test_spin_system(sys,inter,bas);
     unit=unit_state(spin_system);
     rho=unit+state(spin_system,'Lz','all')/2;
+
+    % Convert the density between the two Liouville space bases
+    if strcmp(f{1},'sphten-liouv'), converted=sphten2zeeman(spin_system)*rho; end
+    if strcmp(f{1},'zeeman-liouv')
+        result=test_close(result,'basis conversion',converted,rho,1e-14,0,...
+                          'the conversion matrix needs no dimension factor from the user');
+    end
+
+    % Check the zero-field limit
     result=test_close(result,[f{1} ' zero field'],unit,equilibrium(spin_system),1e-14,0,...
                       'the zero-field thermal density is the weighted unit state');
 

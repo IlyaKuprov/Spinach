@@ -74,9 +74,10 @@ relaxan(spin_system);
 % Maximally mixed free D2 and an empty bound pool
 rho0=unit_state(spin_system);
 
-% Bare traceless detectors for the unit-concentration free pair
+% Traceless population detectors, a pure state reads one
 coils=[S    T{1} T{2} T{3} ...
-       Q{1} Q{2} Q{3} Q{4} Q{5}]/9;
+       Q{1} Q{2} Q{3} Q{4} Q{5}];
+coils=coils./sum(abs(coils).^2,1);
 coils(spin_system.bas.offsets(1:end-1)+1,:)=0;
 
 % Assumptions

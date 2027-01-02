@@ -650,10 +650,10 @@ Symmetry factorisations live in `bas.sym_fact(n)`. `reduce` and `rspt_eig`
 embed their local projector columns using `bas.offsets`; do not read the
 retired global `bas.irrep` field.
 
-Converters preserve the substance direct sum. In each block of Hilbert
-dimension `D`, use `sphten2zeeman` without scaling for an observable
-and divide its result by `D` for a density. The first spherical density
-coordinate is the physical trace. `hilb2liouv` accepts explicit cells of Hilbert blocks;
+Converters preserve the substance direct sum. `sphten2zeeman` converts
+densities without further scaling; build observables with `coil_state` in
+the target formalism. The first spherical density coordinate is the
+physical trace. `hilb2liouv` accepts explicit cells of Hilbert blocks;
 numeric matrices retain their single-block meaning. `sim2liouv` uses
 compiled block dimensions, migrates `sym_fact`, and refreshes the hash
 from the descriptor cells, new dimensions, and substance membership.

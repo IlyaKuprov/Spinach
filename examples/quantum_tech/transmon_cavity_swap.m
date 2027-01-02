@@ -30,7 +30,8 @@ spin_system=create(sys,inter);
 spin_system=basis(spin_system,bas);
 
 % Sequence parameters
-parameters.rho0=operator(spin_system,{'BL2','BL1'},{1,2});
+parameters.rho0=state(spin_system,{'BL2','BL1'},{1,2});
+parameters.rho0=parameters.rho0/chem_concs(spin_system,parameters.rho0);
 parameters.sweep=2e9;
 parameters.npoints=301;
 

@@ -15,15 +15,13 @@
 %    P - projector matrix that is to be used in the fol-
 %        lowing way:
 %
-%                  coil_zeeman=P*coil_sphten
-%                   rho_zeeman=P*rho_sphten/d  (one substance)
+%                   rho_zeeman=P*rho_sphten
 %
 % Note: the projector need not be square and may be huge. Each
 %       substance is converted separately, with destination dimension
-%       D_n^2. The unit coordinate maps to vec(I_D_n). For an
-%       observable this coordinate is trace(O_n)/D_n. For a density
-%       it is trace(rho_n): divide the converted block by D_n for
-%       state, unit_state, and equilibrium, but not for coils.
+%       D_n^2. The unit coordinate of a density is its trace, and maps
+%       to vec(I_D_n)/D_n. This function converts density matrices;
+%       use coil_state to obtain observables in the Zeeman basis.
 %
 % ilya.kuprov@weizmann.ac.il
 % enu.jamila@proton.me
@@ -42,7 +40,7 @@ for s=1:spin_system.bas.nsubst
     % Read the local descriptor and multiplicities
     descriptor=spin_system.bas.basis{s};
     mults=spin_system.comp.mults(spin_system.chem.parts{s});
-    destin_norm=sqrt(prod(mults));
+    destin_norm=1/sqrt(prod(mults));
     block=spalloc(prod(mults.^2),spin_system.bas.nstates(s),0);
 
     % Convert the local spherical tensor basis

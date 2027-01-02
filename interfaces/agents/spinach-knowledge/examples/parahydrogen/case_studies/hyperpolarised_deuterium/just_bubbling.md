@@ -17,6 +17,6 @@ The trajectory calls use step intervals of 0.007 and 0.03 with 1,000 steps each,
 
 Zero track elimination is explicitly enabled with `zte` in `sys.enable`.
 
-The pump uses the traceless part of the equal mixture of the singlet and five quintet populations. The unit-concentration free pair has nine levels, so the spherical density coordinates divided by nine give bare detection operators; the plotted deviations omit the unit component. Initial units carry [1, 0]; chemical transfer evolves these populations, and magpump scales each substance source by its instantaneous population.
+The pump uses the traceless part of the equal mixture of the singlet and five quintet populations. Dividing each unit-concentration pair state by its squared norm gives the detection operator for which that pure state reads one; the plotted deviations omit the unit component. Initial units carry [1, 0]; chemical transfer evolves these populations, and magpump scales each substance source by its instantaneous population.
 
 At exchange equilibrium the free-D2 fraction is 5000/5001. A constant source would ignore the depletion as D2 binds to the catalyst.

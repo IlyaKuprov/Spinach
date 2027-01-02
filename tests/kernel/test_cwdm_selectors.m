@@ -38,7 +38,7 @@ singlet_ket=[0;1;-1;0]/sqrt(2);
 singlet_proj=kron(singlet_ket*singlet_ket',eye(2)); triplet_proj=eye(8)-singlet_proj;
 rng(14); trial=randn(8)+1i*randn(8);
 rho=trial*trial'; rho=0.7*rho/trace(rho);
-eta=zeros(69,1); eta(source)=P(source,source)\(8*rho(:));
+eta=zeros(69,1); eta(source)=P(source,source)\rho(:);
 
 % Compare selective loss and arrival with direct Hilbert multiplication
 selected=singlet_proj*rho*singlet_proj; nuclear=zeros(2);
@@ -47,11 +47,11 @@ for n=1:4
 end
 expected=-singlet_rx.rate*(singlet_proj*rho+rho*singlet_proj)/2 ...
          -triplet_rx.rate*(triplet_proj*rho+rho*triplet_proj)/2;
-deriv=K*eta; observed=reshape(P(source,source)*deriv(source),8,8)/8;
+deriv=K*eta; observed=reshape(P(source,source)*deriv(source),8,8);
 result=test_close(result,'T14 Haberkorn drain',observed,expected,1e-12,0,...
                   'selective loss is the anticommutator with each Hilbert projector');
 result=test_close(result,'T15 projected partial trace',...
-                  reshape(P(product,product)*deriv(product),2,2)/2,...
+                  reshape(P(product,product)*deriv(product),2,2),...
                   singlet_rx.rate*nuclear,1e-12,0,...
                   'electron tracing retains the projected nuclear density matrix');
 expected=[-2*trace(singlet_proj*rho)-3*trace(triplet_proj*rho),2*trace(singlet_proj*rho),3*trace(triplet_proj*rho)];
@@ -134,7 +134,7 @@ jones.chem.reactions{2}.selector{1}='jones-hore-triplet';
 jones_gen=kinetics(jones); deriv=jones_gen*eta;
 expected=-2*(rho-triplet_proj*rho*triplet_proj)-3*(rho-singlet_proj*rho*singlet_proj);
 result=test_close(result,'T14 Jones-Hore drain',...
-                  reshape(P(source,source)*deriv(source),8,8)/8,expected,1e-12,0,...
+                  reshape(P(source,source)*deriv(source),8,8),expected,1e-12,0,...
                   'each channel retains the complementary projected state');
 result=test_close(result,'Jones-Hore projected arrival',deriv(product),...
                   K(product,:)*eta,1e-12,0,'channel dephasing changes loss, not projected arrival');
@@ -167,7 +167,7 @@ for n=1:64
 end
 reference=expm([loss zeros(64,5);arrival zeros(5)]*0.43)*[rho(:);zeros(5,1)];
 final=expm(full(K-1i*H)*0.43)*eta;
-observed=[P(source,source)*final(source)/8;P(product,product)*final(product)/2;final(sink)];
+observed=[P(source,source)*final(source);P(product,product)*final(product);final(sink)];
 result=test_close(result,'T15 integrated product source',observed,reference,1e-10,0,...
                   'the augmented Hilbert exponential integrates kS times the projected nuclear source');
 

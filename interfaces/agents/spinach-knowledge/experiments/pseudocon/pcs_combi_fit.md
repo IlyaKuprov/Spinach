@@ -14,7 +14,7 @@ The input is a `parameters` structure with these fields:
 - `isotopes`: cell array of isotope-name character strings in group order, then in index order within each group, one label per spin, for example {'1H','1H'}.
 - `spin_groups`: cell array of integer index vectors, one per spin group, listing its indices into `hfcs`; the source gives `{[28 22 30]; [25 33 81]}` as an example.
 - `d_shifts` and `p_shifts`: vectors of diamagnetic and paramagnetic chemical shifts, respectively, in ppm, with one entry per spin group. Different groups may have equal shifts.
-- `d_ambig` and `p_ambig`: cell arrays of integer index groups marking shift entries whose diamagnetic or paramagnetic assignment may be permuted. These indices rearrange the corresponding shift vectors.
+- `d_ambig` and `p_ambig`: cell arrays of integer index groups marking shift entries whose diamagnetic or paramagnetic assignment may be permuted. Each cell defines a separate block: shifts may move within that block only. Row and column cell arrays specify the same search, and unlisted groups retain their shifts.
 
 The source checks required fields and rejects an obsolete `nel` field because hyperfine tensors are normalised per unpaired electron. Only the hyperfine tensors and shifts are expanded over the groups. The isotope labels are passed unchanged with these arrays to `pcs2chi`, which checks their compatible lengths and tensor/isotope types.
 

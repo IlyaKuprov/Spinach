@@ -584,6 +584,10 @@ fid=apodisation(spin_system,fid,{{'exp',6}});
 spectrum=fftshift(fft(fid,parameters.zerofill));
 ```
 
+For `ufdosycosy_2spin`, choose the carrier so both doublets fit within
+both bandwidths: `parameters.sweep` in dimension 2 and
+`1/(2*parameters.npoints1*parameters.deltat)` in dimension 3.
+
 Explicit axes, when needed: `ax=ft_axis(offset,sweep,npoints)`,
 `[f_shift,f,df]=fft_freq_axis(npts,dt,zf)`,
 `[t_shift,t,dt]=ifft_time_axis(npts,df,zf)`,

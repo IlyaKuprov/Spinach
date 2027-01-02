@@ -1,8 +1,6 @@
-% Ensemble case catalogue for optimal control problems. Enumerates the
-% Cartesian product of the state pairs or gate targets, the drifts,
-% the control power levels, the resonance offsets, the phase cycle
-% lines, and the distortion functions; then applies the ensemble
-% correlation filters and the ensemble budget. Each catalogue row
+% Ensemble case catalogue for optimal control problems. Enumerates
+% independent ensemble dimensions, assigns correlated indices,
+% and applies the ensemble budget. Each catalogue row
 % is one ensemble case to be simulated at each evaluation of the
 % control sequence fidelity. Syntax:
 %
@@ -58,6 +56,13 @@ n_distortions=size(control.distortion,1);
 ens_sizes=[n_targets n_ens_systems n_power_levls...
            n_offset_vals n_phase_specs n_distortions];
 
+% Enumerate only independent target and power settings
+rho_ens=ismember('rho_ens',control.ens_corrs);
+rho_drift=ismember('rho_drift',control.ens_corrs);
+power_drift=ismember('power_drift',control.ens_corrs);
+if rho_ens||rho_drift, n_targets=1; end
+if power_drift, n_power_levls=1; end
+
 % Create a catalogue of the ensemble
 catalog=(1:n_targets)';
 catalog=[kron(ones(n_ens_systems,1),catalog) kron((1:n_ens_systems)',ones(size(catalog,1),1))];
@@ -72,21 +77,16 @@ else
     catalog=[kron(ones(n_distortions,1),catalog) kron((1:n_distortions)',ones(size(catalog,1),1))];
 end
 
-% Ensemble correlation: own state pair or gate target for each member
-if ismember('rho_ens',control.ens_corrs)
-    catalog=catalog(:,2:end);
-    catalog=unique(catalog,'rows','stable');
-    catalog=[(1:size(catalog,1))' catalog];
+% Assign targets in member order or by drift
+if rho_ens
+    catalog(:,1)=(1:size(catalog,1))';
+elseif rho_drift
+    catalog(:,1)=catalog(:,2);
 end
 
-% Ensemble correlation: own state pair or gate target for each drift
-if ismember('rho_drift',control.ens_corrs)
-    catalog(catalog(:,1)~=catalog(:,2),:)=[];
-end
-
-% Ensemble correlation: own control power for each drift
-if ismember('power_drift',control.ens_corrs)
-    catalog(catalog(:,3)~=catalog(:,2),:)=[];
+% Assign the corresponding power level to each drift
+if power_drift
+    catalog(:,3)=catalog(:,2);
 end
 
 % Count the full ensemble size

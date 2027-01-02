@@ -10,7 +10,7 @@ Jointly fits the proton and carbon spectra of a slightly asymmetric maleate dies
 
 ## Data and fit vector
 
-The function expects `maleate_1h.mat` and `maleate_13c.mat` in the MATLAB working directory. Each file supplies `axis_hz` and `data_expt`; the script retains the axes and normalises each spectrum by its own maximum. A shared 12-element vector sets `c_shift_1`, `c_shift_2`, `h_shift_1`, `h_shift_2`, then `j_cc`, far and near `j_ch`, and `j_hh` entries, followed by proton/carbon signal scales `a_h`, `a_c` and apodisation settings `lw_h`, `lw_c`. The initial guess is `[-0.0560, 0.0358, 0.0005, -0.0013, 71.6099, -1.1646, 166.5465, 11.9548, 0.0385, 0.0344, 10.1085, 6.2780]`; it is not a fitted result. The source assigns these values to shift/coupling/apodisation fields but does not state their units.
+The function expects `maleate_1h.mat` and `maleate_13c.mat` in the MATLAB working directory. Each file supplies `axis_hz` and `data_expt`; the script retains the axes and normalises each spectrum by its own maximum. A shared 12-element vector sets `c_shift_1`, `c_shift_2`, `h_shift_1`, `h_shift_2`, then `j_cc`, far and near `j_ch`, and `j_hh` entries, followed by proton/carbon signal scales `a_h`, `a_c` and apodisation settings `lw_h`, `lw_c`. The initial guess is `[-0.0560, 0.0358, 0.0005, -0.0013, 71.6099, -1.1646, 166.5465, 11.9548, 0.6160, 0.5504, 10.1085, 6.2780]`; it is not a fitted result. The source assigns these values to shift/coupling/apodisation fields but does not state their units.
 
 ## Spin and acquisition model
 

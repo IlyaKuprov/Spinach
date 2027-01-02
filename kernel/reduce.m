@@ -82,6 +82,9 @@ switch spin_system.bas.formalism
     
     case 'zeeman-hilb'
         
+        % Allow for the smallest Zeeman identity entries in the mixture
+        spin_system.tols.irrep_drop=spin_system.tols.irrep_drop/max(spin_system.bas.nstates);
+
         % Screen every supplied density matrix in its original phase
         if ~iscell(rho), rho={rho}; end
         
@@ -216,6 +219,13 @@ switch spin_system.bas.formalism
         end
 
     case {'zeeman-liouv','sphten-liouv'}
+
+        % Screen on the scale of the largest Hilbert block
+        if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+            dim=sqrt(max(spin_system.bas.nstates));
+            spin_system.tols.irrep_drop=spin_system.tols.irrep_drop/dim;
+            spin_system.tols.subs_drop=spin_system.tols.subs_drop/dim;
+        end
 
         % Run symmetry factorisation and ZTE
         if ismember('symmetry',spin_system.sys.disable)

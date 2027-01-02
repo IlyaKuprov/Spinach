@@ -22,18 +22,8 @@ function C=mtimes(A,B)
 % Check consistency
 grumble(A,B);
 
-% RCV sparse by a scalar
-if isa(A,'rcv')&&isscalar(B)&&isnumeric(B)
-
-    % Scale the stored values of the left factor
-    A.val=A.val*B; C=A;
-
-elseif isa(B,'rcv')&&isscalar(A)&&isnumeric(A)
-
-    % Scale the stored values of the right factor
-    B.val=B.val*A; C=B;
-
-elseif isa(A,'rcv')&&isa(B,'rcv')
+% Distinguish matrix products from scalar scaling
+if isa(A,'rcv')&&isa(B,'rcv')
 
     % Check dimensions for RCV sparse by RCV sparse
     if A.numCols~=B.numRows
@@ -42,6 +32,12 @@ elseif isa(A,'rcv')&&isa(B,'rcv')
 
     % Result is Matlab sparse
     C=sparse(A)*sparse(B);
+
+elseif (isa(A,'rcv')&&isscalar(B)&&isnumeric(B))||...
+       (isa(B,'rcv')&&isscalar(A)&&isnumeric(A))
+
+    % Use the elementwise scalar path for either operand order
+    C=times(A,B);
 
 elseif isa(A,'rcv')&&issparse(B)
 

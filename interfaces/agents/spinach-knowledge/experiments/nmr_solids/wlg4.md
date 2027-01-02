@@ -19,4 +19,5 @@ Hamiltonians are Fourier-interpolated at the step midpoints using its
 signed rotor frequency and retained harmonics. Relaxation and kinetics
 must be zero. With initial density matrix `rho0` and detection operator
 `coil` in `parameters`, the result is a complex row of `npoints` receiver
-overlaps divided by the Hilbert-space dimension, with no rephasing.
+overlaps without rephasing. Use `state` for `rho0` and `coil_state` for
+`coil`; the receiver applies no further normalisation.

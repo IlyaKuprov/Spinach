@@ -55,7 +55,7 @@ R_sle=sle2rlx(spin_system,L,P,P);
 % Pertinent matrix elements
 disp('Nitroxide radical, rad/s:');
 Ez=state(spin_system,'Lz','E'); Ep=state(spin_system,'L+','E');
-EpNz=state(spin_system,{'L+','Lz'},{1,2});
+EpNz=state(spin_system,{'L+','Lz'},{2,1});
 disp_element('<Ez|R|Ez>/<Ez|Ez>',Ez,Ez,R_rf,R_sle);
 disp_element('<E+|R|E+>/<E+|E+>',Ep,Ep,R_rf,R_sle);
 disp_element('<E+Nz|R|E+>/|E+Nz||E+|',EpNz,Ep,R_rf,R_sle);

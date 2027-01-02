@@ -83,6 +83,21 @@ result=test_true(result,'nonzero anisotropic spectrum',norm(refined_named,2)>0,.
 result=test_true(result,'adaptive subdivision used',...
                  norm(refined_named-coarse_named,2)>sqrt(eps)*norm(refined_named,2),...
                  'tightening the recursion criterion changes the integrated spectrum beyond roundoff');
+
+% Supply the thermal state as a user density for the same Hamiltonian
+[Iz,Qz]=hamiltonian(assume(spin_system,'labframe','zeeman'));
+beta=spin_system.tols.hbar/(spin_system.tols.kbol*spin_system.rlx.temperature);
+unit_trace=@(rho)rho/trace(rho); user=parameters;
+user.rho0=@(B,alp,bet,gam)unit_trace(expm(-beta*B*full(Iz+orientation(Qz,[alp bet gam]))));
+
+% The user tolerance is twice the thermal one in a two-level system
+user.int_tol=2*parameters.int_tol;
+[user_spec,userpar]=fieldsweep(spin_system,user);
+result=test_close(result,'user density tolerance',user_spec,refined_struct,...
+                  1e-12,1e-9,'the reciprocal dimension of a density is accounted for internally');
+result=test_close(result,'returned tolerance',userpar.int_tol,user.int_tol,...
+                  0,0,'the returned parameters must be reusable without repeated scaling');
+
 fprintf('FIELDSWEEP_ADAPTIVE_DELTA %.17g NAMED_STRUCT_ERROR %.17g\n',...
         norm(refined_named-coarse_named,2),norm(refined_struct-refined_named,2));
 

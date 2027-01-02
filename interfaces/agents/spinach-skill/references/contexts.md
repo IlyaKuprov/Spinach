@@ -124,7 +124,7 @@ For periodic transport, sample each axis of length `L` at intervals of `L/N`, no
 
 For imaging flow/diffusion with `parameters.deriv={'fourier'}` and polyadics enabled, `hydrodynamics` retains FFT derivative cores rather than dense matrices. These outputs and the inherited `v2fplanck` flow/diffusion generators are action-only: neither `inflate` nor `full` can materialise them. Disable polyadics when a sparse numeric operator is required. Tensor ordering, physical lengths, and products of first derivatives in `v2fplanck` are unchanged, including even-grid Nyquist treatment. The periodic finite-difference option is unchanged.
 
-Imaging gradients sample voxel centres at spacing `dims./npts`, matching transport. A singleton axis contributes zero. Remove any `(N-1)/N` correction from custom sequences: the context accounts for cell spacing before gradient rotation. Standalone `g2fplanck` retains endpoint sampling unless `parameters.cell_centres=true`. Integer box lengths and grid counts permit fractional voxel positions; single precision lengths give single precision coordinates.
+`imaging` samples voxel centres at spacing `dims./npts` before rotating the gradients. Do not apply another `(N-1)/N` factor in a sequence. Standalone `g2fplanck` takes the span between the outermost samples.
 
 ### Distant dipolar fields in imaging
 

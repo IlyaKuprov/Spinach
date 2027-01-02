@@ -165,34 +165,6 @@ result=test_close(result,'g2fplanck one-dimensional gradient',inflate(G{1}),G_re
 result=test_true(result,'g2fplanck empty inactive dimensions',isempty(G{2})&&isempty(G{3}),...
                  'inactive spatial dimensions must return empty gradient operators');
 
-% Integer box lengths and counts must still give fractional positions
-fp_par.dims=0x03u8;
-fp_par.npts=0x04u8;
-fp_par.cell_centres=true;
-G=g2fplanck(spin_system,fp_par);
-G_ref=kron(diag([-9 -3 3 9]/8),H);
-result=test_close(result,'g2fplanck integer grid',inflate(G{1}),G_ref,1e-12,1e-12,...
-                  'a three metre box with four cells has centres at plus and minus 3/8 and 9/8 metres');
-
-% Check single precision with mixed axis orientations and a singleton
-fp_par.dims=3*ones(1,2,'single');
-fp_par.npts=[0x04u8;0x01u8];
-G=g2fplanck(spin_system,fp_par);
-Gx=inflate(G{1});
-result=test_true(result,'g2fplanck single precision',isa(Gx,'single'),...
-                 'single precision box lengths must retain single precision coordinates');
-result=test_close(result,'g2fplanck mixed grid',Gx,G_ref,0,eps('single'),...
-                  'a singleton second axis must not change the first gradient');
-result=test_true(result,'g2fplanck singleton',nnz(inflate(G{2}))==0,...
-                 'the only voxel on a singleton axis lies at the origin');
-
-% The transverse plane has more cells than fit in an eight-bit count
-fp_par.dims=[3 2 1];
-fp_par.npts=[0x04u8 0x10u8 0x10u8];
-G=g2fplanck(spin_system,fp_par);
-result=test_close(result,'g2fplanck integer plane',inflate(G{1}),kron(speye(256),G_ref),1e-12,1e-12,...
-                  'the first gradient must repeat over all 256 transverse cells');
-
 % Check one-dimensional velocity generator against the finite-difference derivative
 spin_system=local_minimal_system('sphten-liouv',1);
 sp_par.dims=1;

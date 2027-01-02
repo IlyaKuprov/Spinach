@@ -70,6 +70,17 @@ coords=(-4.5:4.5)*1e-3;
 result=test_close(result,'imaging voxel centres',answer.G{1},kron(diag(coords),Z),1e-12,1e-12,...
                   'adjacent voxels under uniform flow must be one millimetre apart');
 
+% Rotate the same line of voxels towards a singleton axis
+line_grid=rmfield(parameters,'u');
+line_grid.npts=[10 1 1];
+line_grid.dims=[10 1 1]*1e-3;
+line_grid.mask=true(line_grid.npts);
+line_grid.deriv={'faces','reflecting'};
+line_grid.grad_angles=[pi/4 0 0];
+tilted=imaging(spin_system,@local_context_probe,line_grid);
+result=test_close(result,'rotated voxel centres',tilted.G{2},answer.G{1}/sqrt(2),1e-12,1e-12,...
+                  'the singleton axis contributes no displacement before rotation');
+
 % A declared but disabled symmetry must leave imaging unchanged
 sys.isotopes={'1H','1H'}; sys.disable={'symmetry'};
 inter.zeeman.scalar={0,0}; bas.sym_group={{'S2'}};

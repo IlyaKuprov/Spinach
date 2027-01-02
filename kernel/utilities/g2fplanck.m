@@ -5,24 +5,18 @@
 %
 % Parameters:
 %
-%   spin_system             - Spinach spin system description object
+%   parameters.dims    - spans between outermost grid points in
+%                        metres, zero allowed only on singleton axes
 %
-%   parameters.dims         - a vector with one, two or three
-%                             elements giving the dimensions
-%                             of the box, metres
-%
-%   parameters.npts         - a vector with one, two or three
-%                             elements giving number of points
-%                             in each dimension of the box
-%
-%   parameters.cell_centres - logical scalar, true for voxel centres,
-%                             false (default) for box endpoints
+%   parameters.npts    - a vector with one, two or three
+%                        elements giving number of points
+%                        in each dimension of the box
 %
 % Outputs:
 %
 %   G - a cell array with the three gradient operators 
 %       ordered as {Gx,Gy,Gz}, normalised to 1 T/m, empty
-%       matrices for non-existent dimensions
+%       matrices for non-exitent dimensions
 %
 % Note: gradients are assumed to be linear and centred on the
 %       middle of the sample.
@@ -51,40 +45,25 @@ H=hamiltonian(assume(spin_system,'labframe','zeeman'))/spin_system.inter.magnet;
 % Empty arrays as default
 Gx=[]; Gy=[]; Gz=[]; %#ok<NASGU>
 
-% Place the origin halfway across each box dimension
-coords=cell(1,numel(parameters.npts));
-units=cell(1,numel(parameters.npts));
-for k=1:numel(parameters.npts)
-
-    % Measure the half-width from the two box boundaries
-    radius=mean([0 parameters.dims(k)]);
-    grid=linspace(-1,1,parameters.npts(k));
-    n=numel(grid);
-
-    % Move each extreme inwards by half a voxel before rotation
-    if isfield(parameters,'cell_centres')&&parameters.cell_centres
-        radius=radius*((n-1)/n);
-    end
-
-    % Match the identity factors to the actual grid lengths
-    coords{k}=spdiags(radius*grid',0,n,n);
-    units{k}=opium(n,1);
-
-end
-
 % Build gradient operators
 switch numel(parameters.npts)
 
     case 1
 
         % Generate normalised gradient operators in 1D
-        Gx=polyadic({{coords{1},H}});
-
+        Gx=linspace(-0.5,0.5,parameters.npts(1));
+        Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
+        Gx=parameters.dims(1)*polyadic({{Gx,H}});
+        
     case 2
 
         % Generate normalised gradient operators in 2D
-        Gx=polyadic({{units{2},coords{1},H}});
-        Gy=polyadic({{coords{2},units{1},H}});
+        Gx=parameters.dims(1)*linspace(-0.5,0.5,parameters.npts(1));
+        Gy=parameters.dims(2)*linspace(-0.5,0.5,parameters.npts(2));
+        Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
+        Gy=spdiags(Gy',0,parameters.npts(2),parameters.npts(2));
+        Gx=polyadic({{opium(parameters.npts(2),1),Gx,H}}); 
+        Gy=polyadic({{Gy,opium(parameters.npts(1),1),H}});
         
         % Rotate gradients if necessary
         if isfield(parameters,'grad_angles')
@@ -101,9 +80,15 @@ switch numel(parameters.npts)
     case 3
 
         % Generate normalised gradient operators
-        Gx=polyadic({{units{3},units{2},coords{1},H}});
-        Gy=polyadic({{units{3},coords{2},units{1},H}});
-        Gz=polyadic({{coords{3},units{2},units{1},H}});
+        Gx=parameters.dims(1)*linspace(-0.5,0.5,parameters.npts(1));
+        Gy=parameters.dims(2)*linspace(-0.5,0.5,parameters.npts(2));
+        Gz=parameters.dims(3)*linspace(-0.5,0.5,parameters.npts(3));
+        Gx=spdiags(Gx',0,parameters.npts(1),parameters.npts(1));
+        Gy=spdiags(Gy',0,parameters.npts(2),parameters.npts(2));
+        Gz=spdiags(Gz',0,parameters.npts(3),parameters.npts(3));
+        Gx=polyadic({{opium(parameters.npts(3),1),opium(parameters.npts(2),1),Gx,H}});
+        Gy=polyadic({{opium(parameters.npts(3),1),Gy,opium(parameters.npts(1),1),H}});
+        Gz=polyadic({{Gz,opium(parameters.npts(2),1),opium(parameters.npts(1),1),H}});
         
         % Rotate gradients if necessary
         if isfield(parameters,'grad_angles')
@@ -134,16 +119,12 @@ function grumble(spin_system,parameters)
 if spin_system.inter.magnet==0
     error('the primary magnet field must be non-zero.');
 end
-if isfield(parameters,'cell_centres')&&...
-   ((~islogical(parameters.cell_centres))||(~isscalar(parameters.cell_centres)))
-    error('parameters.cell_centres must be a logical scalar.');
-end
 if ~isfield(parameters,'dims')
     error('sample dimensions must be specified in parameters.dims field.');
 end
 if (~isnumeric(parameters.dims))||(~isreal(parameters.dims))||...
-   any(parameters.dims<=0)||((numel(parameters.dims)<1)||(numel(parameters.dims)>3))
-    error('parameters.dims must be a vector with one, two or three positive real elements.');
+   any(parameters.dims<0)||((numel(parameters.dims)<1)||(numel(parameters.dims)>3))
+    error('parameters.dims must be a vector with one, two or three non-negative real elements.');
 end
 if ~isfield(parameters,'npts')
     error('grid point counts must be specified in parameters.npts field.');
@@ -155,6 +136,9 @@ if (~isnumeric(parameters.npts))||(~isreal(parameters.npts))||...
 end
 if numel(parameters.dims)~=numel(parameters.npts)
     error('parameters.dims and parameters.npts must have the same number of elements.');
+end
+if any((parameters.dims(:)==0)&(parameters.npts(:)~=1))
+    error('zero span requires a single grid point.');
 end
 end
 

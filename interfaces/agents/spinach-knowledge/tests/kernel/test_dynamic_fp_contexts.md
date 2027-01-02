@@ -9,7 +9,7 @@ Regression test for the compact `imaging()` and `meshflow()` context hand-off pa
 ## What the suite checks
 
 - The `imaging` context on a one-dimensional periodic grid and the `meshflow` context on a closed finite-volume mesh must pass the spin basis dimension and the product of spin and spatial dimensions into the pulse sequence. Their assembled generators must have that product dimension, be square and contain finite entries; the constructed initial state and detection coil must reproduce the specified spin vectors in every active spatial cell.
-- A ten-voxel, 10 mm imaging grid under uniform flow must encode positions from −4.5 to +4.5 mm in 1 mm steps and leave the transverse gradient operators empty. Both flow operators must conserve total spatial mass: their column sums vanish, within the test tolerances, for periodic imaging and closed-boundary mesh diffusion.
+- A ten-voxel, 10 mm imaging grid under uniform flow must encode positions from −4.5 to +4.5 mm in 1 mm steps and leave the transverse gradient operators empty. Rotating the same line by 45 degrees on a masked grid checks that singleton axes add no displacement. Both flow operators must conserve total spatial mass: their column sums vanish, within the test tolerances, for periodic imaging and closed-boundary mesh diffusion.
 - The checks exercise the production context hand-off and report structural and conservation assertions. They do not establish a particular image, spectrum or timed numerical benchmark.
 
 ## Inputs and outputs

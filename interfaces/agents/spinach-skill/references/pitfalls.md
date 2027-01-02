@@ -197,7 +197,10 @@ especially after limiting correlation order or coherence projections.
 For two deuterons in an otherwise complete basis, `bas.projections={0}`
 retains all nine `deut_pair()` populations but removes the single-quantum
 coherences. Unlike `options.dephasing=1`, it keeps products with opposite
-nonzero local projections.
+nonzero local projections. Each population has the host concentration as its
+trace, with maximally mixed spectators. Average the nine populations to
+recover the host unit state, or average the singlet and five quintet
+populations for unpolarised ortho-D2.
 
 **Doubled couplings.** `create` adds `inter.coupling.scalar{i,j}` and
 `inter.coupling.scalar{j,i}` independently into the coupling matrix.
@@ -290,7 +293,12 @@ with `sys.disable={'pt','symmetry'}` for debugging, potentially at a large cost.
 Horizontal wavefunction and Liouville-state stacks are screened using their
 actual columns; enabled ZTE retains the union of their populated coordinates.
 ZTE propagates columns in bounded batches and scales each separately, so weak
-columns above `zte_tol` are not judged against another column's scale.
+columns above the effective cutoff are not judged against another column's scale.
+For Zeeman densities the irrep, path-tracing, and zero-track cutoffs used during
+evolution account for the reciprocal Hilbert dimension: the strictest block
+(largest dimension) sets the common scale. State rounding follows this scale,
+but coil rounding does not. These are still absolute cutoffs: check weak
+signals against tighter tolerances before concluding that a pathway is absent.
 
 Matrices switch to sparse algebra automatically, and above a state-space
 dimension of 10000 (a tunable tolerance) Spinach uses Krylov propagation
@@ -358,6 +366,8 @@ doublet has separation `abs(J)`; only for pure electron Zeeman resonance
 does the effective g-value alone set the field at a given microwave frequency.
 Compare numerically using tolerances that account for linewidth, acquisition
 time, and FFT bin spacing. Logged Zeeman terms are not multiplet positions.
+
+For field-dependent Hilbert-space populations in `eigenfields`, supply `parameters.rho0` as a function of field and Euler angles. Spinach evaluates it at resonance even if the eigenvectors are constant: a narrow polarisation peak can fall between field knots.
 
 **2. Invariants are intact.** `all(isfinite(fid(:)))` must be true. A detected FID
 is not generally monotonic: coherent transfer, J modulation, echoes, and an

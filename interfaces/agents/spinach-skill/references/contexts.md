@@ -106,13 +106,14 @@ of a spatial intensity cell array and an operator or state cell array:
 ```matlab
 parameters.rlx_ph={Ph1,...,PhN};  parameters.rlx_op={R1,...,RN};
 parameters.rho0_ph={Ph1,...,PhN}; parameters.rho0_st={rho1,...,rhoN};
-parameters.coil_ph={Ph1,...,PhN}; parameters.coil_st={rho1,...,rhoN};
+parameters.coil_ph={Ph1,...,PhN}; parameters.coil_st={coil1,...,coilN};
 ```
 
 The relaxation pair is `_ph`/`_op`; the state pairs are `_ph`/`_st`, and the
 consistency checks enforce those names, which the file header states
 correctly. Each `Ph` has the dimension of the voxel grid, and
-each `rho` comes from `state`. The direct product order is Z(x)Y(x)X(x)Spin,
+each `rho` comes from `state`. Use `coil_state` for each `coil` so that
+only the preparation carries the substance weight. The direct product order is Z(x)Y(x)X(x)Spin,
 corresponding to column-wise vectorisation of a 3D array with dimensions
 ordered `[X Y Z]`. `meshflow`, the microfluidics and magnetohydrodynamics
 context on an imported mesh, needs five phantom pairs on the same pattern:
@@ -214,7 +215,7 @@ implemented by `evolution`.
 |---|---|
 | `'final'` | final state vector, or a horizontal stack thereof |
 | `'trajectory'` | the stack of state vectors over the requested steps |
-| `'total'` | integral of the observable trace from start to infinity; requires relaxation and is supported by `evolution` only |
+| `'total'` | real part of the infinite-time Liouville integral; one row per coil and one column per input state, including for a zero source. Each retained block must be nonsingular and contributing modes must decay, for example by relaxation or reaction loss. `evolution` only. |
 | `'refocus'` | evolves the first vector zero steps, the second one step, the third two, matching indirect evolution after a refocusing pulse |
 | `'observable'` | time dynamics of one observable against `coil` |
 | `'multichannel'` | several observables as rows, `coil` carrying one column each; a channels-by-time-by-states array for a stack of initial states |
@@ -311,11 +312,27 @@ Valid labels are `'E'` (identity), `'Lz'`, `'Lx'`, `'Ly'`, `'L+'`, `'L-'`,
 isotope names plus `'electrons'`, `'nuclei'`, and `'all'`.
 
 `method` in `state` is `'exact'` by default; `'chem'` is a deprecated alias.
-Density matrices and Liouville vectors are weighted by `inter.chem.concs` in
-both cases; wavefunctions remain unweighted. Detection uses `coil_state` with
-all three arguments and no method selector. `operator_type` applies in Liouville
-space and is ignored
-in Hilbert space: `'comm'` (commutation, the default), `'left'`, `'right'`,
+For density matrices and Liouville vectors, both methods build a linear
+operator term, not necessarily a physical density. For each substance let `c`
+be its entry in `inter.chem.concs` and `d` the product of its multiplicities,
+including spectators and retained boson levels (`d=1` for a spin-free pool).
+A term `X` gives `c*X/d` in Zeeman Hilbert space
+or its column vectorisation in Zeeman Liouville space; the population is
+`c*trace(X)/d`, the first spherical-tensor coordinate. A physical preparation
+must be positive semidefinite with the intended trace. Even for `E`, a sum
+contributes once per selected spin and a product once per host. Use one product
+specification, not a product of weighted states. `unit_state` gives `c*I/d`
+once per substance; `equilibrium` has trace `c` per substance. To populate a
+rank-`r` projector on `m` active levels with maximally mixed spectators,
+multiply its state term by `m/r`. Detect with unweighted `coil_state` (three
+arguments, no method selector): use `trace(C'*rho)`
+in Hilbert space or `C'*rho` in Liouville space, with no further scaling.
+`sphten2zeeman` converts states, not coils; a truncated basis retains only
+the projected components.
+Wavefunctions remain unweighted kets, not concentration-weighted mixtures.
+
+`operator_type` applies in Liouville space and is ignored in Hilbert space:
+`'comm'` (commutation, the default), `'left'`, `'right'`,
 `'acomm'`. `format` is `'csc'` for a MATLAB sparse matrix (default) or
 `'xyz'` for a `[rows, cols, vals]` array; adding `'op_cache'` to `sys.enable`
 turns on operator caching.
@@ -353,6 +370,10 @@ they build their own generators.
 (frequency-domain slow passage), `respiration`, `cp_acquire_soft`,
 `cp_contact_hard`, `cp_contact_soft`, `relaxan`, `eqmag`, `fieldsweep`,
 `fieldscan_enlev`, `fieldscan_magn`, `rapidscan`.
+
+`sat_rec` requires thermalised relaxation. In `zeeman-liouv` it sets each
+saturated block to trace equal to its concentration; do not compensate for
+different Hilbert dimensions when comparing recovered intensities.
 
 `slowpass` takes a two-element `sweep` interval in Hz, `npoints>=2`,
 `rho0`, and `coil`, and returns the FFT-normalised frequency-domain response.
@@ -430,6 +451,9 @@ analytical two-spin trace `deer=deer_analyt(D,J,t)`, plus `eseem`,
 **EPR hyperfine** (`experiments/esr_hyperfine/`) - `endor_cw` (fast
 isotropic CW-ENDOR), `endor_davies` (explicit soft pulses, orientation
 selection), `endor_mims`, `endor_mims_ideal`, `endor_mims_echo`, `hyscore`.
+In `endor_cw` the initial state is a sum of nuclear Lz states weighted by
+their isotropic hyperfine couplings in rad/s; the signal is proportional to
+concentration.
 For `endor_mims_echo` and `endor_mims_ideal`, set `parameters.electrons` to
 a row of site indices for electrons only (e.g. `E` or `E8`), independently
 of the working channel in `parameters.spins`.
@@ -449,6 +473,8 @@ traces: the last two contact times exceed the 6 μs axis limit.
 build their own generators and take no `H,R,K`. For `solid_effect`, project
 the `trajectory` output with `parameters.coil' * trajectory` to recover
 `time_dependence`; both use the zero Euler angles for thermalisation.
+The single-substance `steady_state` signal scales with concentration,
+including zero. Use `coil_state` for the receiver.
 
 **Imaging** (`experiments/imaging/`, signature `(…,H,R,K,G,F)`) -
 `basic_1d_hard`, `slice_select_1d`, `spin_echo`, `grad_echo`,

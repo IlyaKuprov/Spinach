@@ -297,9 +297,6 @@ function rho=comm_series(spin_system,L,rho,time_step,nsteps)
 % Convergence tolerance
 tol=eps('double');
 
-% Clean up the density matrix
-rho=clean_up(spin_system,rho,tol);
-
 % Get the scaling factor
 scaling=cheap_norm(rho);
 
@@ -309,8 +306,8 @@ if scaling==0
     return;
 end
 
-% Scale density matrix
-rho=rho/scaling;
+% Scale before rounding so that weak states survive
+rho=clean_up(spin_system,rho/scaling,tol);
 
 % Loop over substeps
 for n=1:nsteps

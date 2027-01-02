@@ -242,7 +242,11 @@ coordinates, `create` computes the paramagnetic shielding tensor with `xyz2pms`
 and adds it, in ppm, to that nucleus's Zeeman tensor; electrons are unaffected.
 Quantum chemistry quotes susceptibility in cgs-ppm (cm³/mol), so convert with
 `cgsppm2ang` first. `chi=g2chi(g,T,S)` is the high-temperature Curie estimate
-from a g-tensor, `T` in kelvin.
+from a g-tensor, `T` in kelvin. It gives a molecular susceptibility in Å³,
+not a molar one. For a distributed centre, `chi_eff` uses the same first
+and last sample coordinates as `kpcs` and normalises the density using the
+volume of one grid voxel. When `xyz2hfc` supplies the input for `hfc2pms`
+or `hfc2pcs`, the dipolar prefactor cancels from the geometrical shift.
 
 ## Giant spin (ligand field) terms
 
@@ -604,7 +608,9 @@ with `comsol.crop` and `comsol.inactivate` controlling the retained region.
 `conc_plot(spin_system,conc,obs)` then draws concentrations on that mesh as
 vertical bars after `mesh_plot` has drawn it. Supply both COMSOL files in
 the same length unit and velocities in m/s. Crop and plot bounds are in
-metres; Voronoi areas are in square metres. The plot colours each cell by one
+metres; Voronoi areas are in square metres. `flow_gen` operates on concentrations:
+use `mesh.vor.weights` to integrate amounts, not an unweighted sum over cells.
+The plot colours each cell by one
 (phase), two (phase and amplitude), or three (phase, amplitude, and
 longitudinal) observables; a zero peak amplitude gives zero saturation and a
 constant longitudinal observable gives full value, so such inputs render
@@ -644,9 +650,10 @@ Symmetry factorisations live in `bas.sym_fact(n)`. `reduce` and `rspt_eig`
 embed their local projector columns using `bas.offsets`; do not read the
 retired global `bas.irrep` field.
 
-Converters preserve the substance direct sum. `sphten2zeeman` maps each
-unit coordinate to `vec(I_D)` (Hilbert trace divided by `D` is the source
-unit coordinate). `hilb2liouv` accepts explicit cells of Hilbert blocks;
+Converters preserve the substance direct sum. `sphten2zeeman` converts
+densities without further scaling; build observables with `coil_state` in
+the target formalism. The first spherical density coordinate is the
+physical trace. `hilb2liouv` accepts explicit cells of Hilbert blocks;
 numeric matrices retain their single-block meaning. `sim2liouv` uses
 compiled block dimensions, migrates `sym_fact`, and refreshes the hash
 from the descriptor cells, new dimensions, and substance membership.
@@ -670,6 +677,8 @@ symmetry projection and keeps it during subsequent population screening.
 Trajectory analysis uses local descriptors and global spin labels. `trajan`
 removes each unit independently and converts level populations per substance;
 `trajsimil` groups equivalent tracks only within the same substance.
+Its ungrouped scores use the spherical density metric in both Liouville
+bases: each Zeeman density scalar product carries its local Hilbert dimension.
 
 `kill_spin` and `dilute` rebuild an existing basis after particle removal.
 Local manual columns and global numeric filter labels are reindexed. Isotope
@@ -708,8 +717,8 @@ alongside single-substance spin permutations and empty reaction maps.
 
 Single-substance Zeeman symmetry remains available through `bas.sym_fact(1)`;
 multi-substance Zeeman symmetry and analytical filters remain explicitly rejected.
-Zeeman units and equilibrium states are assembled independently per substance;
-geometric units retain stock normalisations, while thermal blocks have trace c_n.
+In each substance of Hilbert dimension `d` and concentration `c`,
+`unit_state` gives `c*I/d` and `equilibrium` has trace `c`.
 Single-substance descriptor consumers use `bas.basis{1}` and dimension consumers
 use `bas.offsets(end)`. Identity states retain the selected substance: each
 selected spin contributes one local unit in a sum, a local product contributes
@@ -726,7 +735,7 @@ does not inherit the preceding substance's proximity depth.
 Segmented Zeeman-Liouville states use local identities. The weighted `state`
 wrapper rejects segmented wavefunctions with `Spinach:state:segmentedZeeman`;
 `coil_state` can store the unweighted direct sum of local product kets.
-Single-substance state numerics are unchanged.
+Single-substance Zeeman density terms also carry the factor `c/d`.
 
 Before basis compilation, `chem.parts` must cover every global spin; omitted
 spins raise `Spinach:basis:incompletePartition`. Empty substances are permitted.
@@ -738,22 +747,26 @@ tensor expansions, including chemical concentration weighting.
 the substance hosting the fixed and partner spins. Padding identities in its
 returned descriptors do not imply populations in other substances.
 
-Segmented coherent states and Zeeman steady solves are explicitly deferred.
+For a single substance, `coherent` returns a truncated mode projector
+with maximally mixed spectators and trace equal to the concentration
+in either Zeeman density formalism. Segmented coherent states and
+segmented Zeeman steady solves are unsupported.
 Steady-state `solid_effect` and both DNP scans require a single substance;
 these experiments retain their supported single-substance algorithms.
 
 ### Explicit chemistry records
 
-Use `inter.chem.reactions`, a cell array of records containing `reactants`, `products`, `matching`, and `rate`. Substance indices are row vectors (repeats carry stoichiometry); matching is a two-column global spin map, and `zeros(0,2)` is an empty map. Empty products denote untracked loss. Rates may be non-negative scalars or time handles. `closure` defaults to `additive`; select `product` explicitly to retain cross-reactant polarisation products. Legacy rate-matrix and radical-pair input fields are retired. The original paired `inter.flux_rate`/`flux_type` inputs remain supported independently of reaction records: matrix entry `(from,to)` is a directed spin flux in Hz, with `intramolecular` correlation transfer or `intermolecular` correlation damping. They contribute through relaxation in `sphten-liouv`. `create` reports their nonzero rates and type through `summary_rlx_flux`. `kinetics(spin_system)` has one argument and does not print summaries. Named selectors carry two electron indices on a single reactant; user selector matrices are substance-local. `merge_inp` shifts record substance and spin indices, not local selector matrices; entirely empty chemistry groups retain the default single-substance contract.
+Use `inter.chem.reactions`, a cell array of records containing `reactants`, `products`, `matching`, and `rate`. Substance indices are row vectors (repeats carry stoichiometry); matching is a two-column global spin map, and `zeros(0,2)` is an empty map. Empty products denote untracked loss. Rates may be non-negative scalars or time handles. `closure` defaults to `additive`; select `product` explicitly to retain cross-reactant polarisation products. Legacy rate-matrix and radical-pair input fields are retired. The original paired `inter.flux_rate`/`flux_type` inputs remain supported independently of reaction records: matrix entry `(from,to)` is a directed spin flux in Hz, with `intramolecular` correlation transfer or `intermolecular` correlation damping. Within a substance, intramolecular transfer preserves every spectator tensor even for non-adjacent exchange sites; orders already involving both sites are stationary. They contribute through relaxation in `sphten-liouv`. `create` reports their nonzero rates and type through `summary_rlx_flux`. `kinetics(spin_system)` has one argument and does not print summaries. Named selectors carry two electron indices on a single reactant; user selector matrices are substance-local. `merge_inp` shifts record substance and spin indices, not local selector matrices; entirely empty chemistry groups retain the default single-substance contract.
 
 `unit_state`, `state`, and `equilibrium` return concentration-weighted density
 matrices and Liouville states; storage-only wavefunctions remain unweighted.
-Geometric detection and normalised operator vectors use `coil_state`, including
-pulse-sequence receivers, voxel projection operators, normalised ENDOR sums,
-relaxation-analysis probes, and microwave transition operators. Prepared densities
+Geometric detection uses `coil_state`, including pulse-sequence receivers,
+voxel projection operators, relaxation-analysis probes, and microwave
+transition operators. Prepared densities
 retain `state`; do not apply concentration factors to receivers. IME
 `thermalize` instead takes unit-concentration target shapes: request equilibrium
 on a copy with all `chem.concs` entries one, as `relaxation` does internally.
+The IME trace check allows for rounding at the target’s precision.
 The propagated unit coordinates supply the instantaneous concentrations; neither
 thermalisation nor pumping divides by a concentration. `magpump` takes an
 unweighted `coil_state` target, and `steady` pins the supplied concentrations.

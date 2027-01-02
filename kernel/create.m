@@ -547,8 +547,8 @@ if isfield(inter,'modes')
     if (~isfield(inter,'temperature'))&&any(spin_system.inter.modes.damp>0)
         nbar_list='';
         for n=find(spin_system.inter.modes.damp>0)
-            nbar_298=1/(exp(spin_system.tols.hbar*phys_frqs(n)/...
-                            (spin_system.tols.kbol*298))-1);
+            nbar_298=1/expm1(spin_system.tols.hbar*phys_frqs(n)/...
+                             (spin_system.tols.kbol*298));
             nbar_list=[nbar_list ' mode ' int2str(n) ...
                        ': nbar=' num2str(nbar_298,'%0.4g') ';']; %#ok<AGROW>
         end
@@ -571,7 +571,7 @@ if isfield(inter,'modes')
     if mode_temp>0
         beta_facs=spin_system.tols.hbar*phys_frqs(therm_mask)/...
                   (spin_system.tols.kbol*mode_temp);
-        nbars(therm_mask)=1./(exp(beta_facs)-1);
+        nbars(therm_mask)=1./expm1(beta_facs);
     end
 
     % Absorb mode coherence times as pure dephasing rates

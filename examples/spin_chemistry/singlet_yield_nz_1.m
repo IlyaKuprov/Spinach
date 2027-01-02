@@ -114,9 +114,9 @@ H=hamiltonian(assume(spin_system,'labframe'));
 R=relaxation(spin_system);
 K=kinetics(spin_system);
 
-% Singlet projector and triplet-born initial state
+% Singlet and sum of all four pair populations
 S=singlet(spin_system,1,2);
-EE=state(spin_system,{'E','E'},{1,2});
+EE=4*unit_state(spin_system);
 rho0=(EE-S)/3;
 
 % Resolvent solve for the reaction integral

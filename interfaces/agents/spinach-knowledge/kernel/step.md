@@ -12,7 +12,7 @@ For vector quadrature with unequal endpoints, add the product of the endpoint no
 
 A single `L` gives the one-point, piecewise-constant rule. A two-matrix cell `{L_left,L_right}` uses the piecewise-linear rule; a three-matrix cell `{L_left,L_mid,L_right}` uses the piecewise-quadratic rule. For a manually assembled generator, the source documents `L=H+1i*R+1i*K`, where `H`, `R`, and `K` are the Hamiltonian commutation, relaxation, and kinetics superoperators. A three-element cell whose first entry is a function handle is passed to [`iserstep.m`](pulses/iserstep.md) for state-dependent evolution; the source header identifies `L{2}` as the current time and `L{3}` as the `iserstep` method.
 
-The vector-action form is used for `sphten-liouv`, `zeeman-liouv`, and `zeeman-wavef`; other formalisms use left and right action on a density matrix. Small density matrices (below `spin_system.tols.small_matrix`) use an explicit propagator after combining any samples with `isergen`, giving `P*rho*P'` with `P=expm(-1i*L*time_step)`. Larger density matrices use a commutator series. Numeric states or cells of states are accepted; stack processing may use `parfor`.
+The vector-action form is used for `sphten-liouv`, `zeeman-liouv`, and `zeeman-wavef`; other formalisms use left and right action on a density matrix. Small density matrices (below `spin_system.tols.small_matrix`) use an explicit propagator after combining any samples with `isergen`, giving `P*rho*P'` with `P=expm(-1i*L*time_step)`. Larger density matrices use a commutator series. Its initial rounding acts on the scaled density matrix, not on the absolute entries of a weak input. The original scale is restored after propagation. Numeric states or cells of states are accepted; stack processing may use `parfor`.
 
 Vector action uses Taylor subdivision even for small matrices. The nominal count is `ceil(norm_mat/2)`, where the scale for a single generator is `cheap_norm(L)*abs(time_step)`. For quadrature the starting scale is the largest scaled sample norm.
 
@@ -24,7 +24,7 @@ The function normally returns the propagated state without a numeric progress su
 
 When GPU support is enabled in `spin_system.sys.enable`, the function converts numeric generators and states to GPU arrays as needed. This direct implementation does not write files or assign into `spin_system`; it may use GPU arrays and a parallel pool for computation. The state-dependent branch delegates to `iserstep.m`.
 
-The small-Hilbert explicit-exponential route converts a sparse GPU generator to full GPU storage before `expm`, including when the caller already supplied a GPU array without enabling GPU promotion. This local conversion preserves the generator values and accommodates MATLAB's restriction on non-diagonal sparse GPU exponentials; CPU generators, zero-time returns, and the larger-matrix route are unchanged.
+The small-Hilbert explicit-exponential route converts a sparse GPU generator to full GPU storage before `expm`, including when the caller already supplied a GPU array without enabling GPU promotion. This local conversion preserves the generator values and accommodates MATLAB's restriction on non-diagonal sparse GPU exponentials. This conversion is not needed for CPU generators, zero-time returns, or the commutator series.
 
 ## Links
 

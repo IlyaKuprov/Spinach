@@ -100,6 +100,11 @@ mean anything, because they return objects expressed in that basis. Calling
 
 Use `state` for preparation and `coil_state` for detection: in Liouville
 space, `state` already weights each substance by its initial concentration.
+For an operator X in a substance of Hilbert dimension d and concentration c,
+the physical density contribution is cX/d. An actual population on a
+q-dimensional subsystem needs q times the expansion of a unit-trace
+projector; `singlet`, `triplet`, `four_spin_states`, and `zftrip` include
+this factor. Use the bare projector for detection, not the prepared density.
 This applies even when preparing and detecting the same operator, as in
 the longitudinal `Lz` profile returned by `press_voxel_1d`.
 

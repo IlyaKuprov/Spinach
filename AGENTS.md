@@ -26,6 +26,22 @@
 
 * **Code overrules documentation:** Where code and documentation disagree, and the code is physically / mathematically correct, update the documentation to match the code.
 
+### Changes Not Worth Making
+
+A mathematically true statement is not by itself a reason to change the code. Before correcting or hardening an existing function, and again before opening a pull request, answer three questions: which realistic calculation goes wrong without the change, by how much, and why the change cannot be smaller. Put the answers into the pull request description. If the first question has no answer, leave the code alone. A realistic calculation is a shipped example, a documented use, or a script that a competent spectroscopist would write; a case constructed for the regression test does not count. Avoid the following:
+
+* **Contrived triggers.** Do not add code for inputs that nobody supplies: integer or single precision parameters where every caller uses doubles, empty or NaN values, coincidences to many digits, absurd magnitudes, or scaling factors that cancel.
+
+* **Invisible improvements.** Do not chase differences at rounding level, or differences well below the linewidth, noise, powder grid error, or model error of the calculation they affect.
+
+* **Formal purity.** Do not replace a standard approximation or a working algorithm with a stricter one when no spectrum, rate, population, geometry, or fidelity changes noticeably.
+
+* **Superfluous guards.** Do not add a check where the calculation already stops with an error, where the user would see the mistake at once, or where the refused input is physically legitimate. A new refusal in an existing function is justified only when *Spinach* silently returns a wrong physical answer for input that a competent user would plausibly supply; it should then take a line or two in the grumbler.
+
+* **Patches out of proportion.** A wrong sign, factor, index, unit, or transpose is always worth correcting, however rarely the line is reached. A new branch, tolerance, flag, helper, or header paragraph for a rare case is not. If the defining equation is harder to recognise after the change, find a simpler change or make none.
+
+Ask the same questions when reviewing a pull request: recommend closing it if no realistic calculation is affected, and recommend the smaller change if there is one. A clean automated review does not answer them.
+
 ## Spinach Programming Style Guidelines
 
 All code contributions must follow *Spinach*’s existing coding style and structure. When writing code, adhere to the following rules:

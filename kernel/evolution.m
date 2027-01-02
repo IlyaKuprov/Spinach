@@ -28,7 +28,9 @@
 %                'total'   - returns the real part of the coil-detected
 %                            integral from zero to infinity, summing
 %                            real(coil'*((1i*L)\rho)) over retained
-%                            blocks. A unique solve requires nonsingular
+%                            blocks. Rows index coils and columns index
+%                            input states, even if no blocks survive.
+%                            A unique solve requires nonsingular
 %                            blocks; convergence requires decay of modes
 %                            contributing to the trace.
 %
@@ -174,6 +176,12 @@ switch spin_system.bas.formalism
             
         end
         
+        % Round states, but not coils, on the Zeeman density scale
+        coil_tol=spin_system.tols.zte_tol;
+        if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+            spin_system.tols.zte_tol=coil_tol/sqrt(max(spin_system.bas.nstates));
+        end
+
         % Count subspaces
         nsubs=numel(projectors);
         
@@ -304,8 +312,8 @@ switch spin_system.bas.formalism
                     coil_sub{sub}=projectors{sub}'*coil;
                 end
                 
-                % Start with zero
-                answer=0;
+                % Keep every coil and input state even if no subspace survives
+                answer=real(zeros(size(coil,2),size(rho,2),'like',rho));
                 
                 % Loop in parallel over independent subspaces
                 parfor (sub=1:nsubs,nworkers)
@@ -317,7 +325,7 @@ switch spin_system.bas.formalism
                     L_loc=L_sub{sub}; rho_loc=rho_sub{sub}; coil_loc=coil_sub{sub}; 
                     L_loc=clean_up(spin_system,L_loc,spin_system.tols.liouv_zero);
                     rho_loc=clean_up(spin_system,rho_loc,spin_system.tols.zte_tol);
-                    coil_loc=clean_up(spin_system,coil_loc,spin_system.tols.zte_tol);
+                    coil_loc=clean_up(spin_system,coil_loc,coil_tol);
                     
                     % Compute the integral
                     report(spin_system,'integrating the trajectory...');
@@ -546,7 +554,7 @@ switch spin_system.bas.formalism
                     L_loc=L_sub{sub}; rho_loc=rho_sub{sub}; coil_loc=coil_sub{sub}; 
                     L_loc=clean_up(spin_system,L_loc,spin_system.tols.liouv_zero);
                     rho_loc=clean_up(spin_system,rho_loc,spin_system.tols.zte_tol);
-                    coil_loc=clean_up(spin_system,coil_loc,spin_system.tols.zte_tol);
+                    coil_loc=clean_up(spin_system,coil_loc,coil_tol);
                     
                     % Propagate the system
                     if ((size(L_loc,2)<spin_system.tols.krylov_tol)||...
@@ -632,7 +640,7 @@ switch spin_system.bas.formalism
                     L_loc=L_sub{sub}; rho_loc=rho_sub{sub}; coil_loc=coil_sub{sub}; 
                     L_loc=clean_up(spin_system,L_loc,spin_system.tols.liouv_zero);
                     rho_loc=clean_up(spin_system,rho_loc,spin_system.tols.zte_tol);
-                    coil_loc=clean_up(spin_system,coil_loc,spin_system.tols.zte_tol);
+                    coil_loc=clean_up(spin_system,coil_loc,coil_tol);
                     
                     % Propagate the system
                     if ((size(L_loc,2)<spin_system.tols.krylov_tol)||...

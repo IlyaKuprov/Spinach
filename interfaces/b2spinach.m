@@ -8,8 +8,11 @@
 % Parameters:
 %
 %     inpath  -  character string with the path to the numbered
-%                Bruker experiment directory containing the ac-
-%                qus file and the fid or ser file
+%                Bruker experiment directory containing the
+%                acqus file and the fid or ser file. Direct
+%                acquisition requires interleaved quadrature
+%                data; single-channel QF (AQ_mod=0) is not
+%                supported.
 %
 % Outputs:
 %
@@ -148,6 +151,11 @@ bdata.arraydim=1;
 if bdata.ndims_data>=2, bdata.arraydim=bdata.arraydim*bdata.acqu2s.TD; end
 if bdata.ndims_data>=3, bdata.arraydim=bdata.arraydim*bdata.acqu3s.TD; end
 if bdata.ndims_data>=4, bdata.arraydim=bdata.arraydim*bdata.acqu4s.TD; end
+
+% QF stores successive time samples rather than quadrature pairs
+if isfield(bdata.acqus,'AQ_mod')&&(bdata.acqus.AQ_mod==0)
+    error('QF acquisition (AQ_mod=0) is not supported: quadrature data required.');
+end
 
 % Complex points per fid
 bdata.npoints=bdata.acqus.TD/2;

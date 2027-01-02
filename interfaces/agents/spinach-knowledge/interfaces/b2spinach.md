@@ -7,6 +7,8 @@
 
 Imports time-domain NMR data from a numbered Bruker experiment directory. `inpath` must be a character array naming an existing folder with an `acqus` file. A one-dimensional acquisition is read from `fid`; two or more dimensions use `ser`, with dimensionality inferred from the highest present `acqu2s`, `acqu3s`, or `acqu4s` status file. An `acqu5s` file causes an explicit error: more than four dimensions are unsupported.
 
+Direct acquisition requires interleaved quadrature samples. An explicit `AQ_mod=0` in `acqus` is rejected because adjacent QF words are successive real time samples, not components of a complex point. If the field is absent, the importer still reads quadrature pairs.
+
 ## Returned structure
 
 - `bdata.fid` is a complex matrix with one FID per column, in binary-file order. Each column contains `bdata.npoints` complex points. The source documents the indirect-dimension loop order for three-or-more-dimensional data as determined by `AQSEQ` in `acqus`; the returned data remain a column matrix.

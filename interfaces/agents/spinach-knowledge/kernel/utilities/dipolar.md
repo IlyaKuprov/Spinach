@@ -8,6 +8,8 @@ Computes dipolar couplings in the presence or absence of periodic boundary condi
 
 ## Physical construction
 
+For `sodd`, let `G_n` and `G_k` be the dimensionless Zeeman multipliers in `ddscal`. The directed record `(n,k)` stores the scaled spatial tensor in the order `G_kᵀ D G_n` because the static Hamiltonian contracts its transpose with spins `n` and `k`. Interchanging the multipliers can reverse the antisymmetric part even when both g tensors are diagonal.
+
 For coordinate-bearing spin pairs within each chemical species, an isolated system contributes one separation vector. With periodic boundary conditions, integer-translated images contribute along one, two or three lattice vectors, from `-dd_ncells` to `+dd_ncells` in each periodic direction. Only separations shorter than `spin_system.tols.prox_cutoff` (ångström) enter the proximity network; a separation below `0.5` Å is treated as an atomic collision.
 
 Each retained image contributes a dipolar tensor proportional to `gamma_n*gamma_k/r^3` and to the traceless axial form given by the identity matrix minus three times the outer product of the unit separation vector with itself; `r` is converted from ångström to metres. The prefactor contains `0.5` to compensate for counting ordered spin pairs twice. When the `sodd` spin-orbit option is enabled, Zeeman anisotropy scaling acts on the tensor; its numerical isotropic trace is then removed. Contributions from accepted images sum into the pair’s dipolar coupling matrix.

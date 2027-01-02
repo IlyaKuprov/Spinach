@@ -454,7 +454,8 @@ in all three density-matrix formalisms, subject to rotor and time discretisation
 Spinach computes the anisotropic point-dipole tensor from the displacement
 in `inter.coordinates`. The example uses no spin-orbit correction. To include
 the approximate g-tensor correction, set `sys.enable={'sodd'}` before
-`create`. The assumptions string is `'deer'`.
+`create`. Each g tensor acts on its own spin, so the resulting dipolar
+coupling need not be symmetric. The assumptions string is `'deer'`.
 
 Both `hard_3_pulse_deer_cu.m` and `ridme_cu_nitroxide.m` use this correction
 for the Cu(II)–nitroxide pair. The separate analytical DEER estimate uses

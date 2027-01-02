@@ -549,7 +549,8 @@ entry, only \code{zeeman-hilb} supports analytic Hessians.
 \label{sec:ensembles}
 
 A pulse is useful when it works over the instrument and sample
-inhomogeneities. Spinach optimises the \emph{ensemble average fidelity}
+inhomogeneities. With uniform weights and no coherent grouping (the
+default), Spinach optimises the \emph{ensemble average fidelity}
 \begin{equation}
   \bar{f}=\frac{1}{M}\sum_{i=1}^{M}f_i,
   \qquad
@@ -596,6 +597,26 @@ robustness at fixed cost. The bookkeeping lives in a six-column integer
 catalog rows. The client restores fidelity values to catalog order,
 but the grouping of derivative sums depends on the worker blocks.
 Changing the pool size can therefore change round-off errors.
+
+Correlations select cases; quadrature weights determine their contributions.
+For ungrouped cases, replace $1/M$ in both sums by $w_i/\sum_j w_j$.
+Supply either \code{control.ens\_weights}, a function handle mapping the
+retained catalog to a column of weights, or \code{control.drift\_weights},
+a column of weights indexed by drift. Weights must be finite, real and
+non-negative with positive total mass. Drift weights require a full
+budget and equal case counts per drift after filtering.
+
+For terminal \code{square} fidelity, \code{control.gamma\_groups} may
+assign a positive integer label to each drift in a row vector. Cases
+combine coherently only if their labels and all five non-drift indices
+match. For complex overlaps $o_i$ and group masses $W_g=\sum_{i\in g}w_i$,
+the objective is
+\begin{equation}
+  \bar f=\frac{1}{\sum_i w_i}\sum_{g:W_g>0}W_g
+  \left|\frac{1}{W_g}\sum_{i\in g}w_i o_i\right|^2.
+\end{equation}
+This option requires \code{lbfgs} or \code{rbfgs} and excludes trajectory
+penalties.
 
 \subsection{Penalty functionals}
 \label{sec:penalties}
@@ -681,9 +702,12 @@ $\boldsymbol{\sigma}\to e^{i\varphi_{\mathrm{targ}}}\boldsymbol{\sigma}$,
 and each X/Y control pair rotated through its phase,
 $(u_X+iu_Y)\to e^{i\varphi_k}(u_X+iu_Y)$. The returned gradient (and
 Hessian) is rotated back through $e^{-i\varphi_k}$, which is the exact
-chain rule of the rotation. Maximising the phase-cycled average fidelity
-produces pulses whose \emph{coherence-pathway-selected sum} behaves as
-specified.
+chain rule of the rotation. For \code{real} and \code{imag}, averaging
+the scores gives the corresponding component of the phase-selected
+mean overlap. In contrast, \code{square} averages intensities across
+cycle lines. Two equally weighted lines with overlaps $+1$ and $-1$
+score one even though their coherent sum vanishes. Drift grouping
+does not combine different cycle lines (Section~\ref{sec:ensembles}).
 
 Cooperative pulses~(\code{grape\_coop}) push this one step further for
 phase-modulated point-to-point transfers: two pulses are optimised
@@ -1074,7 +1098,7 @@ inter.coupling.scalar{1,2}=140;
 
 % Basis set: full spherical tensor basis, Liouville space
 bas.formalism='sphten-liouv';
-bas.approximation='none';
+bas.approximation={'none'};
 
 % Spinach housekeeping
 spin_system=create(sys,inter);
@@ -1259,10 +1283,10 @@ this way.
 \code{control.phase\_cycle} requires an even number of controls arranged
 in X/Y pairs. Each row is one cycle line:
 $[\varphi_{\mathrm{init}},\varphi_1,\ldots,\varphi_{K/2},
-\varphi_{\mathrm{targ}}]$, radians. The optimiser then maximises the
-average fidelity of the cycle, i.e.\ designs the pulse so that the
-\emph{sum} of the phase-shifted experiments performs the transfer while
-the unwanted pathways cancel. Note that the number of columns is
+\varphi_{\mathrm{targ}}]$, radians. Use \code{real} or \code{imag} to optimise
+a quadrature of the phase-selected signal. With \code{square}, receiver
+phase alone cannot distinguish constructive from destructive interference
+between lines (Section~\ref{sec:phasecycle}). The number of columns is
 $K/2+2$; a receiver phase is folded into $\varphi_{\mathrm{targ}}$.
 
 \subsection{Waveform distortions}
@@ -1593,6 +1617,11 @@ arrays; arrays are incompatible with SNSA and with amplitude-profile
 optimisations\\
 \code{ens\_corrs} & \code{\{\}} & ensemble correlations from
 \code{'rho\_ens'}, \code{'rho\_drift'}, \code{'power\_drift'}\\
+\code{ens\_weights} & none & case weight callback, mutually exclusive
+with \code{drift\_weights}\\
+\code{drift\_weights} & none & quadrature weight column, one entry per drift\\
+\code{gamma\_groups} & none & drift labels for coherent averaging
+before squaring (Section~\ref{sec:ensembles})\\
 \code{budget} & \code{Inf} & ensemble budget: integer member count
 ($>1$) or fraction ($\leq1$); reproducible random subset\\
 \code{plotting} & \code{\{\}} & diagnostic panels
@@ -1675,7 +1704,9 @@ returned control structure: they are stored in the two constants.
 \item[\code{[catalog,ens\_sizes]=ens\_catalog(control)}] --- the
   ensemble case catalog: one row per case, columns indexing the state
   pair, drift, power, offset combination, phase cycle line, and
-  distortion row.
+  distortion row. The optional third output \code{case\_weights} gives
+  normalised drift-derived or uniform weights in catalog order;
+  \code{optimcon()} applies the \code{ens\_weights} callback separately.
 \item[\code{[p,pg,ph]=penalty(wf,type,fb,cb)}] --- penalty value,
   gradient, and Hessian for a waveform between floor and ceiling
   bounds.

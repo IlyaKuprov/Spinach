@@ -4,11 +4,11 @@
 
 ## Purpose
 
-Regression test for the supported boundaries of keyhole optimal control in Spinach. It verifies that spin-state projectors acting between noncommuting spin-half pulse slices are handled correctly: density-vector and wavefunction bases must reject Newton/Goodwin keyhole methods at both setup and direct-engine entry while retaining first derivatives, and empty schedules and Hilbert-space keyhole Hessians must remain supported. A driven decay chain checks the unprojected steady-state gradient against an analytic derivative and a centred difference, and requires both entry points to refuse a projector that removes the target.
+Regression test for the supported boundaries of keyhole optimal control in Spinach. It verifies that spin-state projectors acting between noncommuting spin-half pulse slices are handled correctly: density-vector and wavefunction bases must reject Newton/Goodwin keyhole methods at both setup and direct-engine entry while retaining first derivatives, and empty schedules and Hilbert-space keyhole Hessians must remain supported. In stroboscopic steady-state mode, `optimcon` must reject a final transverse spoiler even with a first-order method.
 
 ## Behaviour
 
-- Declares a regression named `kernel/keyhole_guard` ("State-vector keyhole Hessian guard") with the requirement that unsupported Hessians are refused without changing supported methods.
+- Declares a regression named `kernel/keyhole_guard` ("State-vector keyhole guards") with the requirement that unsupported combinations are refused without changing supported methods.
 - Builds a spin-half system with `spin_system.sys.output='hush'`, empty enable/disable lists, tolerances (`liouv_zero=1e-14`, `small_matrix=64`, `dense_matrix=0.5`, `prop_chop=1e-14`), and isotope `1H`.
 - Uses Pauli operators `pauli(2)` to define initial and target states `rho_init=spin_ops.y+0.2*spin_ops.z` and `rho_targ=spin_ops.z-0.4*spin_ops.x`, a control waveform `[-4 2 1;1 -3 5]`, methods `{'lbfgs','rbfgs','newton','goodwin'}`, and formalisms `{'zeeman-liouv','sphten-liouv','zeeman-hilb','zeeman-wavef'}`.
 - Transforms into normalised spherical tensors (identity, T11, T10, T1-1) using the explicit coordinate matrix `Q=[1/sqrt(2) 0 1/sqrt(2) 0; 0 0 0 1; 0 -1 0 0; 1/sqrt(2) 0 -1/sqrt(2) 0]` for the `sphten-liouv` formalism.
@@ -17,7 +17,7 @@ Regression test for the supported boundaries of keyhole optimal control in Spina
 - Verifies that `optimcon` never substitutes another optimisation algorithm (`method retained` check for every method/formalism combination).
 - For first-order methods (`lbfgs`, `rbfgs`) on non-Hilbert formalisms, requires both `grape_xy` and direct `grape_liouv` calls to refuse requested keyhole Hessians with errors mentioning `keyholes Hessians` / `not implemented`.
 - Keeps empty keyhole schedules (`cell(1,3)`) available for both exact-Hessian methods and verifies their gradients and Hessians.
-- Independently validates gradients (and Hessians for `method_idx>2`) by central finite differences with `step_size=1e-4` and tolerance `1e-9`, comparing against `grape_xy` outputs.
+- Independently validates gradients (and Hessians for `method_idx>2`) by central finite differences with `step_size=eps('double')^(1/3)` and tolerance `1e-9`, comparing against `grape_xy` outputs.
 - For Liouville formalisms, additionally tests that dissipative Newton keyholes (drift modified by `-1i*0.3*(eye(4)-P)` with the projector in the chosen basis) are refused at setup with the same unsupported-combination error.
 
 ## Inputs and outputs

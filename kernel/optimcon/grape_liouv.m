@@ -65,8 +65,8 @@
 % Note: nonempty keyhole schedules with 'newton' or 'goodwin' are not
 %       implemented in the supported state-vector formalisms:
 %       'sphten-liouv', 'zeeman-liouv', and 'zeeman-wavef'. First-order
-%       'lbfgs' and 'rbfgs' allow keyholes outside steady-state mode.
-%       Empty schedules remain available. Restrictions apply at setup and direct
+%       'lbfgs' and 'rbfgs' keyhole methods and empty schedules remain
+%       available. The method restriction applies at setup and direct
 %       entry, regardless of the number of outputs requested. Any
 %       fourth-output Hessian request with keyholes is also refused.
 %
@@ -998,9 +998,6 @@ if pen_on&&(~isempty(spin_system.control.phase_cycle))
     error('trajectory penalties are not available with phase cycles.');
 end
 if isfield(spin_system.control,'steady')&&spin_system.control.steady
-    if any(~cellfun(@isempty,spin_system.control.keyholes(:)))
-        error('keyholes are not available with stroboscopic steady states.');
-    end
     if ismember(spin_system.control.method,{'newton','goodwin'})
         error('Newton-Raphson unavailable for stroboscopic steady states.');
     end

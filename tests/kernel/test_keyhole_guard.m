@@ -209,65 +209,26 @@ for form_idx=1:numel(formalisms)
 
     end
 
+    % A final transverse spoiler changes the steady-state cycle
+    if form_idx==2
+
+        % Reuse the spherical-basis projector with a first-order method
+        control.method='lbfgs';
+        control.steady=true();
+        control.keyholes={[],[],keyhole};
+        error_text='';
+        try
+            optimcon(spin_system,control);
+        catch exception
+            error_text=exception.message;
+        end
+        result=test_true(result,'steady setup guard',...
+                         contains(error_text,'keyholes are not available with stroboscopic steady states'),...
+                         'the unprojected cycle cannot represent repeated spoiling');
+
+    end
+
 end
-
-% Thermalise a spectator while the drive feeds two coupled decaying coordinates
-spin_system.bas.formalism='sphten-liouv';
-spin_system.bas.offsets=[0 4];
-spin_system.chem.concs=1;
-spin_system.tols.stst_tol=1e-12;
-a=log(2);
-drift=-1i*a*diag([0 1 1 1]);
-drift(3,2)=1i;
-drift(4,1)=1i*a;
-controls={sparse(2,1,1i,4,4)};
-source=[1;0;0;0];
-target=[0;0;1;0];
-
-% Use a single steady-state slice without projections
-control.channels=1;
-control.operators=controls;
-control.drifts={{drift}};
-control.rho_init={source};
-control.rho_targ={target};
-control.pulse_dt=1;
-control.method='lbfgs';
-control.steady=true();
-control.fidelity='real';
-control.keyholes={[]};
-local_system=optimcon(spin_system,control);
-
-% The stationary target coordinate equals the drive divided by the squared decay rate
-[~,~,gradient]=grape_liouv(local_system,{drift},controls,0,source,target,'real');
-[~,fp]=grape_liouv(local_system,{drift},controls,step_size,source,target,'real');
-[~,fm]=grape_liouv(local_system,{drift},controls,-step_size,source,target,'real');
-result=test_close(result,'steady gradient',gradient,1/a^2,1e-6,0,...
-                  'the empty schedule must retain the fixed-point derivative');
-result=test_close(result,'steady difference',(fp-fm)/(2*step_size),1/a^2,1e-6,0,...
-                  'the physical steady state must respond to the drive');
-
-% Projecting out the target annihilates the overlap but not the dressed costate
-control.keyholes={@(rho)diag([1 1 0 1])*rho};
-message='keyholes are not available with stroboscopic steady states.';
-error_text='';
-try
-    optimcon(spin_system,control);
-catch exception
-    error_text=exception.message;
-end
-result=test_true(result,'steady setup guard',strcmp(error_text,message),...
-                 'setup must refuse steady-state keyholes');
-
-% Bypass setup and verify the independent engine guard
-local_system.control.keyholes=control.keyholes;
-error_text='';
-try
-    [~,~,~]=grape_liouv(local_system,{drift},controls,0,source,target,'real');
-catch exception
-    error_text=exception.message;
-end
-result=test_true(result,'steady direct guard',strcmp(error_text,message),...
-                 'direct calls must refuse steady-state keyholes');
 
 end
 

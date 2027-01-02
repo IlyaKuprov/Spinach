@@ -88,12 +88,12 @@ end
 % Steady state
 rho_st=steady(spin_system,P,[],'newton');
 
-% Rotor period trajectory
+% Sample the steady state at the start of each rotor interval
 rho=zeros(numel(rho_st),nsteps,'like',1i); rho(:,1)=rho_st;
 for n=2:nsteps
-    rho(:,n)=step(spin_system,H{n}+2*pi*parameters.mw_pwr*Hmw+...
-                                   2*pi*parameters.mw_off*HzE+1i*R,...
-                                   rho(:,n-1),1/(nsteps*parameters.rate));
+    rho(:,n)=step(spin_system,H{n-1}+2*pi*parameters.mw_pwr*Hmw+...
+                                     2*pi*parameters.mw_off*HzE+1i*R,...
+                  rho(:,n-1),1/(nsteps*parameters.rate));
 end
 
 % Trajectory analysis

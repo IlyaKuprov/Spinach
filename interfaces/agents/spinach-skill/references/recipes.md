@@ -533,6 +533,11 @@ each build-up is tracked separately. For resonant irradiation, set
 `parameters.mw_off` to the isotropic electron Zeeman frequency minus the
 free-electron frequency in rad/s, not to zero when the two differ.
 
+In the single-crystal `*_steady.m` examples,
+the fixed point of `U_N ... U_1` precedes interval 1. For a period mean,
+sample before each step, starting with that fixed point; applying `U_N`
+should close the orbit, not contribute another sample.
+
 ## PHIP and SABRE
 
 `parahydrogen/pasadena_propanal.m` is high-field PHIP: the hyperpolarised

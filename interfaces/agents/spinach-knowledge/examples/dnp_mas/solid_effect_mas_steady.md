@@ -14,4 +14,4 @@ The ESR rotor stack uses axis `[sqrt(2/3) 0 sqrt(1/3)]`, empty rotor frames, ori
 
 ## Output and scope
 
-Starting from that steady state, the code steps through the rotor-stack elements and calls `trajan(spin_system,rho,'level_populations')`. This yields the level-population trajectory for analysis. The script does not call powder averaging or print a separate scalar proton enhancement.
+The level-population plot samples the start of each rotor interval, beginning with the periodic state before the first interval. The closing endpoint is not counted again. The example prints the real part of the mean proton `Lz` signal over these samples divided by its thermal equilibrium value. There is no powder averaging.

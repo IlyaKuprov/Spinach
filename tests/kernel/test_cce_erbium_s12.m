@@ -134,6 +134,19 @@ cancelled=clexpn(mixed_system,@hahn_echo,parameters,'labframe');
 result=test_close(result,'Mixed hyperfine cancellation',cancelled,ones(size(times)),1e-12,0,...
                   'Measured and point-dipole tensors must add with the native electron sign.');
 
+% Periodic images are absent from the coordinate differences
+periodic=inter;
+periodic.pbc={[100 0 0]};
+periodic_system=create(sys,periodic);
+rejected=false;
+try
+    clexpn(periodic_system,@hahn_echo,parameters,'labframe');
+catch exception
+    rejected=strcmp(exception.identifier,'clexpn:analyticalHahn');
+end
+result=test_true(result,'Periodic bath rejected',rejected,...
+                 'Periodic images must not be silently omitted.');
+
 % Unequal nuclear shifts do not refocus as a common frequency
 mixed.zeeman.scalar{2}=10;
 mixed_system=create(sys,mixed);

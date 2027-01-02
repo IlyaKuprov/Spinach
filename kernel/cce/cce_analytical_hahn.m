@@ -112,6 +112,9 @@ if (comp.nspins<2)||~strcmp(comp.isotopes{1},'E')||~isnucleus(comp.isotopes{2})|
    any(cellfun(@isempty,spin_system.inter.coordinates(2:end)))
     error('clexpn:analyticalHahn','Analytical Hahn pairs require one electron followed by a located bath of identical spin-1/2 nuclei.');
 end
+if ~isempty(spin_system.inter.pbc)
+    error('clexpn:analyticalHahn','Analytical Hahn pairs require an isolated spin system with empty inter.pbc.');
+end
 if ~isempty(spin_system.inter.coordinates{1})&&...
    any(all(vertcat(spin_system.inter.coordinates{2:end})==spin_system.inter.coordinates{1},2))
     error('clexpn:analyticalHahn','Analytical Hahn pairs require every bath nucleus to be away from the electron.');

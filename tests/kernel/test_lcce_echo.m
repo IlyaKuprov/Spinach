@@ -39,6 +39,19 @@ system=lcce_compile(system,3,3.5);
 result=test_close(result,'Unique centre attribution',system.lcce.centres,[1;3;4],0,0,...
                   'Duplicate neighbourhoods belong to their first file-order generators.');
 
+% Periodic images are absent from the coordinate differences
+periodic=inter;
+periodic.pbc={[6 0 0]};
+periodic_system=create(sys,periodic);
+rejected=false;
+try
+    lcce_compile(periodic_system,3,3.5);
+catch exception
+    rejected=strcmp(exception.identifier,'lcce_compile:periodic');
+end
+result=test_true(result,'Periodic bath rejected',rejected,...
+                 'Periodic images must not be silently omitted.');
+
 % Build the independent stock laboratory-frame model with explicit secular tensors
 dd=1e30*system.tols.mu0*system.tols.hbar*spin('1H')^2/(4*pi);
 for k=1:5

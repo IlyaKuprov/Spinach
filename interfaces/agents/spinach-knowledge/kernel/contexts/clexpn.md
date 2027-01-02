@@ -43,6 +43,8 @@ The optional cce.bath_radius is forwarded to graph selection. It retains bath si
 
 An incomplete partition is rejected with `clexpn:partition` before its candidate groups are installed or production tasks are scheduled. Pilot/held-out failure and exhausted probe, capacity, or iteration budgets therefore cannot return an ordinary numeric answer, even for a one-output call. Completed partitions preserve their production grouping and diagnostics.
 
+The analytical Hahn backend requires an isolated system with empty `inter.pbc`: its point dipoles do not include periodic images.
+
 For a single crystal, supply `parameters.orientation` (Euler angles in radians). Alternatively supply `parameters.grid` for orientation-resolved cluster generators. The same four-argument context call returns the weighted signal or the individual responses (`parameters.sum_up=false`). Cluster reduction before and after orientational averaging are distinct estimators.
 
 For analytical Hahn, pairs in `inter.ignore` in either order contribute neither explicit nor coordinate-derived interactions. An excluded electron–nuclear pair has zero longitudinal hyperfine coupling; the nucleus can still interact with other nuclei. Excluded bath pairs do not count as screening loss.

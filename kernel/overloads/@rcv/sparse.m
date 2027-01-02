@@ -19,18 +19,8 @@ function A=sparse(A)
 % Check consistency
 grumble(A);
 
-% Check if empty
-if isempty(A.col)
-
-    % Empty matrix of a specified size
-    A=spalloc(A.numRows,A.numCols,0);
-
-else
-
-    % Call Matlab's sparse matrix constructor
-    A=sparse(A.row,A.col,A.val,A.numRows,A.numCols);
-
-end
+% Let the stored triplets determine the device even for empty matrices
+A=sparse(A.row,A.col,A.val,A.numRows,A.numCols);
 
 end
 

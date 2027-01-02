@@ -3,8 +3,8 @@
 % tion catalyst. Bubbling is followed by a 45-degree
 % pulse. Paper link to follow in due course.
 %
-% Pumping scales with the instantaneous free-D2 population. Unlike
-% the former shared-unit source, it decreases as D2 binds to catalyst.
+% Pumping scales with the instantaneous free-D2 population and
+% decreases as D2 binds to the catalyst.
 %
 % thhu@mpinat.mpg.de
 % anakin.aden@mpinat.mpg.de
@@ -26,18 +26,14 @@ inter.coupling.scalar=cell(4,4);
 inter.coupling.scalar{1,2}=12.0;
 inter.coupling.scalar{3,4}=0.24;
 
-% DFT NQI tensors rotated from Gaussian abc axes to standard orientation
-inter.coupling.matrix{3,3}=1e3*[ 106.7   -6.2   31.9
-                                  -6.2  -55.5    3.3
-                                  31.9    3.3  -51.2];
-inter.coupling.matrix{4,4}=1e3*[ -53.7   11.8  -19.7
-                                  11.8   -5.3  -73.8
-                                 -19.7  -73.8   59.0];
+% Import the bound deuterons in Gaussian standard orientation
+props=gparse('ir_active_efg.out');
+[sys_dft,inter_dft]=g2spinach(props,{'H'},0);
+idx=find(strcmp(sys_dft.isotopes,'2H'));
 
-% Cartesian coordinates, DFT calculation
-inter.coordinates={[]; []; % None for D2
-                   [-1.962    0.573   -0.576];
-                   [-0.175    1.399   -1.630]};
+% Take quadrupolar couplings and coordinates from the same frame
+inter.coupling.matrix(3:4,3:4)=inter_dft.coupling.matrix(idx,idx);
+inter.coordinates=[{[]; []}; inter_dft.coordinates(idx)];
 
 % Kinetics
 inter.chem.parts={[1 2],[3 4]};
@@ -75,7 +71,7 @@ relaxan(spin_system);
 % Spin states
 [S,~,Q]=deut_pair(spin_system,1,2);
 
-% Initial spin state: nothing
+% Maximally mixed free D2 and an empty bound pool
 rho0=unit_state(spin_system);
 
 % Assumptions
@@ -89,7 +85,8 @@ R=relaxation(spin_system);
 KF=kinetics(spin_system);
 
 % Kinetics with bubbling (a guess, needs proper rate)
-pumped_state=S+Q{1}+Q{2}+Q{3}+Q{4}+Q{5}; pumped_state(spin_system.bas.offsets(1:end-1)+1)=0;
+pumped_state=(S+Q{1}+Q{2}+Q{3}+Q{4}+Q{5})/6;
+pumped_state(spin_system.bas.offsets(1:end-1)+1)=0;
 KB=magpump(spin_system,KF,pumped_state,1e-1);
 
 % Run the bubbling for 7 seconds

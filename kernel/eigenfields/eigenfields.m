@@ -33,8 +33,8 @@
 %                            one, with B in Tesla. The default is
 %                            thermal equilibrium for Hc+B*Hz.
 %
-%     parameters.tm_tol   -  relative transition moment 
-%                            tolerance
+%     parameters.tm_tol   -  absolute cutoff on the squared
+%                            microwave matrix element
 %
 %     parameters.pp_tol   -  peak position tolerance in Tesla,
 %                            this should be much smaller than
@@ -52,7 +52,8 @@
 %
 %     tran.tf     -  vector of transition fields in Tesla
 %
-%     tran.tm     -  vector of transition moments
+%     tran.tm     -  squared microwave matrix elements, without
+%                    population factors
 %
 %     tran.tw     -  vector of transition FWHMs in Tesla
 %
@@ -312,8 +313,8 @@ switch spin_system.bas.formalism
                     % Get the transition frequency slope
                     jac_slope=(3*gap_spline(1)*alpha^2+2*gap_spline(2)*alpha+gap_spline(3))/dx;
 
-                    % Rediagonalise at unstable roots
-                    if ~stable_states
+                    % Thermal and callback populations can vary between field knots
+                    if (~stable_states)||(~isfield(parameters,'rho0'))||isa(parameters.rho0,'function_handle')
 
                         % Evaluate the resonance properties at the interpolated field
                         reson_field=grid(n-1)+alpha*dx;
@@ -411,7 +412,14 @@ switch spin_system.bas.formalism
         % Normalise dyadics
         uv_norm=sqrt(sum(abs(uv).^2,1)); uv=uv./uv_norm;
         
-        % Compute transition moments
+        % Match the bare microwave operator to unit Frobenius dyadics
+        if strcmp(spin_system.bas.formalism,'sphten-liouv')
+            for s=1:spin_system.bas.nsubst
+                rows=spin_system.bas.offsets(s)+(1:spin_system.bas.nstates(s));
+                dim=prod(spin_system.comp.mults(spin_system.chem.parts{s}));
+                Hmw(rows)=sqrt(dim)*Hmw(rows);
+            end
+        end
         tran.tm=abs(Hmw'*uv).^2;
 
         % Compute scaled field-sweep Jacobians

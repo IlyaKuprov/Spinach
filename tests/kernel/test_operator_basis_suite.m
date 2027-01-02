@@ -125,6 +125,18 @@ sys.isotopes={'1H','1H'};
 inter.zeeman.scalar={0,0};
 bas.formalism='zeeman-hilb'; bas.approximation={'none'};
 spin_system=test_spin_system(sys,inter,bas);
+
+% Total spin ladders must give the same rank-one central component
+Tp=twospinist(spin_system,1,2,[1 +1],'comm');
+T0=twospinist(spin_system,1,2,[1  0],'comm');
+Tm=twospinist(spin_system,1,2,[1 -1],'comm');
+Jp=operator(spin_system,'L+','all');
+result=test_close(result,'twospinist lowering',comm(Jp',Tp),sqrt(2)*T0,1e-14,0,...
+                  'lowering the positive projection must give sqrt(2) times the central component');
+result=test_close(result,'twospinist raising',comm(Jp,Tm),sqrt(2)*T0,1e-14,0,...
+                  'raising the negative projection must give sqrt(2) times the central component');
+
+% Rank-two central component in terms of spin products
 T20=twospinist(spin_system,1,2,[2 0],'comm');
 T20_ref=sqrt(2/3)*(operator(spin_system,{'Lz','Lz'},{1 2})-...
           (operator(spin_system,{'L+','L-'},{1 2})+operator(spin_system,{'L-','L+'},{1 2}))/4);

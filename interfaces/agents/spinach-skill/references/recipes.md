@@ -242,6 +242,8 @@ reference only after complex powder averaging, masking unresolved points.
 and `@dipshift`. Compare finite X,Y pulses to zero-width X,Y pulses on the
 same timing schedule, not to the distinct X-only sequence. The complex
 output is indexed by pulse displacement, not directly acquired time.
+Check powder convergence separately from rotor discretisation: the
+−23 kHz X-only minimum needs a finer Lebedev grid than the −10 kHz curves.
 
 For coherent windowed LG4 homonuclear decoupling under MAS, use
 `singlerot(spin_system,@wlg4,parameters,'nmr')` in Zeeman Hilbert space.

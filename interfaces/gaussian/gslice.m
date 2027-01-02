@@ -1,16 +1,18 @@
 % Prepares Gaussian property inputs from a scan log and a header
 % file selected interactively. For each -- Stationary point found.
-% marker, uses the nearest preceding Standard orientation: block
-% without checking whether the stationary point is a minimum.
+% marker, uses the last Standard, Input, or Z-Matrix orientation
+% since the previous marker or job boundary. Stationary points
+% are not checked for being minima.
 % Edit the hard-coded Windows paths as appropriate.
 %
 % Syntax:
 %
 %                   gslice()
 %
-% Note: use a fresh working directory. Existing g16_input_N.gjf
-%       files are overwritten for the geometries exported, and
-%       compute.bat is overwritten even if no markers are found.
+% Note: a scan without markers or with a missing or incomplete
+%       orientation is rejected before export. Use a fresh working
+%       directory: export overwrites compute.bat and the numbered
+%       g16_input_N.gjf files for the geometries exported.
 %
 % ilya.kuprov@weizmann.ac.il
 %
@@ -32,46 +34,50 @@ periodic_table={'H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si',
 g03_output=textread([g03_output_path g03_output],'%s','bufsize',65536,'delimiter','\n'); %#ok<DTXTRD>
 
 % Locate the stationary point reports
-minima=[];
-for n=1:length(g03_output)
-    if strcmp(deblank(g03_output(n)),'-- Stationary point found.')
-        minima=[minima n]; %#ok<AGROW>
-    end
+g03_output=strtrim(g03_output);
+markers=find(strcmp(g03_output,'-- Stationary point found.'));
+if isempty(markers)
+    error('no stationary points found in the scan.');
 end
-disp(['slice: ' num2str(length(minima)) ' stationary point flags found.']);
-               
-% Locate standard orientation entry points
-std_geom_start=[];
-for n=minima
-    for k=n:-1:1
-        if strcmp(deblank(g03_output(k)),'Standard orientation:')
-            std_geom_start=[std_geom_start k+5]; %#ok<AGROW>
-            break
-        end
-    end
-end
-disp(['slice: ' num2str(length(std_geom_start)) ' standard orientation headers located.']);
+disp(['slice: ' num2str(numel(markers)) ' stationary point flags found.']);
 
-% Locate standard orientation end points
-std_geom_end=[];
-for n=std_geom_start
-    for k=n:length(g03_output)
-        if strcmp(deblank(g03_output(k)),'---------------------------------------------------------------------')
-            std_geom_end=[std_geom_end k-1]; %#ok<AGROW>
-            break
-        end
-    end
-end
-disp(['slice: ' num2str(length(std_geom_start)) ' standard orientation footers located.']);
+% Restrict each geometry to its own scan interval
+heads=ismember(g03_output,{'Standard orientation:','Input orientation:','Z-Matrix orientation:'});
+stops=heads|startsWith(g03_output,{'Normal termination','Entering Gaussian System'});
+separator=strcmp(g03_output,repmat('-',1,69));
+coord_blocks=cell(numel(markers),1);
+previous=0;
+for n=1:numel(markers)
 
-% Read the standard orientations
-coord_blocks=cell(length(std_geom_start),1);
-for n=1:length(std_geom_start)
-    coord_blocks{n}=zeros(std_geom_end(n)-std_geom_start(n),6);
-    for k=std_geom_start(n):std_geom_end(n)
-        coord_blocks{n}(k-std_geom_start(n)+1,:)=cell2mat(textscan(g03_output{k},'%n %n %n %n %n %n'));
+    % Select the last orientation since the previous stationary point
+    block=previous+find(stops(previous+1:markers(n)-1),1,'last');
+    if isempty(block)||~heads(block)
+        error('missing orientation at scan point %d.',n);
     end
+
+    % Require both header separators, atom rows, and a closing separator
+    first=block+5;
+    rows=find(separator(first:markers(n)-1),1)-1;
+    if isempty(rows)||(rows==0)||~separator(block+1)||~separator(block+4)
+        error('incomplete orientation at scan point %d.',n);
+    end
+
+    % Check each row before any output file is opened
+    coord_blocks{n}=zeros(rows,6);
+    for k=1:rows
+        row=str2double(strsplit(g03_output{first+k-1}));
+        if (numel(row)~=6)||~isreal(row)||any(~isfinite(row))||...
+           ~ismember(row(2),1:numel(periodic_table))
+            error('invalid atom record at scan point %d.',n);
+        end
+        coord_blocks{n}(k,:)=row;
+    end
+
+    % Advance to the next scan interval
+    previous=markers(n);
+
 end
+disp(['slice: ' num2str(numel(markers)) ' orientations read.']);
 
 % Get the header
 [g03_header,g03_header_path]=uigetfile('*.*','Gaussian header');

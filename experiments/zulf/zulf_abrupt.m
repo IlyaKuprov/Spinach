@@ -12,8 +12,7 @@
 %
 %    .drop_time    - drop time, seconds
 %
-%    .drop_npoints - number of equal intervals in the drop,
-%                    each sampled at its midpoint
+%    .drop_npoints - number of equal intervals sampled at midpoints
 % 
 %    .drop_rate    - field drop rate, Hz
 %
@@ -54,11 +53,10 @@ H_c=hamiltonian(assume(spin_system,'labframe','couplings'));
 H_z=H_z/spin_system.inter.magnet;
 
 % Sample the exponential field at the midpoint of each dwell
-nsteps=double(parameters.drop_npoints);
 drop=expdrop(spin_system.inter.magnet,parameters.drop_field,parameters.drop_time,...
-             2*nsteps+1,parameters.drop_rate);
+             2*parameters.drop_npoints+1,parameters.drop_rate);
 drop=drop(2:2:end);
-time_step=parameters.drop_time/nsteps;
+time_step=parameters.drop_time/parameters.drop_npoints;
 
 % Isotropic thermal equilibrium
 rho=equilibrium(spin_system);

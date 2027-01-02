@@ -43,8 +43,8 @@ own_path=own_path(1:(end-17));
 table_file=[own_path 'bos_product_table_' ...
             num2str(nlevels) '.mat'];
 
-% Ignore tables built before reorthogonalisation
-if exist(table_file,'file')&&ismember('reorthogonalised',who('-file',table_file))
+% Check the cache
+if exist(table_file,'file')
     
     % Lift data from the cache if the file is already available
     load(table_file,'product_table_left','product_table_right');
@@ -91,9 +91,8 @@ else
 
     % Try to save a cache record, but do not insist
     try
-        reorthogonalised=true;
         save(table_file,'product_table_left',...
-                        'product_table_right','reorthogonalised','-v7.3'); drawnow;
+                        'product_table_right','-v7.3'); drawnow;
     catch
         warning('Spinach directory appears to be write-protected');
     end

@@ -11,7 +11,7 @@ function plain_diff()
 % Import hydrodynamics information
 comsol.mesh_file='chip_mesh.txt';
 comsol.velo_file='chip_velo.txt';
-comsol.crop={[286.8 287.5],[576.0 579.0]};
+comsol.crop={[0.2868 0.2875],[0.5760 0.5790]};
 comsol.inactivate=[9 10 19 30 20 25 14 13   ...
                    3372 3373 3380 3381 3382 ...
                    3386 3169 3185 3201 3054 ...
@@ -70,7 +70,7 @@ parameters.R_ph={ones(2659,1)};
 % Just diffusion
 spin_system.mesh.u=0*spin_system.mesh.u;
 spin_system.mesh.v=0*spin_system.mesh.v;
-parameters.diff=1e-7; % m^2/s
+parameters.diff=1e-13; % m^2/s
 
 % Drainage in the distal pipe
 drainage=zeros(2659,1); 
@@ -106,7 +106,7 @@ for n=1:size(traj,2)
     conc_plot(spin_system,conc);
     zlim(spin_system.mesh.zext);
     kzlabel('concentration, a.u.');
-    set(gca,'DataAspectRatio',[1 1 0.05]);
+    set(gca,'DataAspectRatio',[1 1 50]);
     camorbit(0.5,0); drawnow();
         
 end 

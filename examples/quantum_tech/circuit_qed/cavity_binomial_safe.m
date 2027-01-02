@@ -71,7 +71,7 @@ noise_op=num_b+sens_c*operator(ss_hilb,'N',2)+sens_x*operator(ss_hilb,{'N','N'},
 % Positions of the bare |g,n> states
 idx=zeros(1,5);
 for n=1:5
-    idx(n)=find(diag(state(ss_hilb,{'BL1',['BL' int2str(n)]},{1,2}))>0.5);
+    idx(n)=find(diag(operator(ss_hilb,{'BL1',['BL' int2str(n)]},{1,2}))>0.5);
 end
 
 % Flux noise dephasing rates of the code coherences with and without the drive, Eq. (4.93) with |ln(omega_ir*t)|=4

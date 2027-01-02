@@ -51,6 +51,7 @@ G=-1i*H+R;
 
 % Fock state and coherent state as initial conditions
 rho_fock=state(spin_system,'BL5',1);
+rho_fock=rho_fock/chem_concs(spin_system,rho_fock);
 rho_coh=coherent(spin_system,1,1.5);
 
 % Fock level population detection states

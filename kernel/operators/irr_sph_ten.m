@@ -70,9 +70,46 @@ elseif nargin==2
         % Get the top state
         T{1}=((-1)^k)*(2^(-k/2))*L.p^k;
         
-        % Apply sequential lowering using Racah's commutation rule
-        for n=2:(2*k+1)
-            q=k-n+2; T{n}=(1/sqrt((k+q)*(k-q+1)))*(L.m*T{n-1}-T{n-1}*L.m);
+        % Fix the common tensor norm from the highest projection
+        scale=norm(T{1},'fro');
+        dim=size(L.p,1);
+        T{end}=(-1)^k*T{1}';
+
+        % Squared ladder amplitudes including the two vanishing edges
+        ladder=(0:dim).*(dim:-1:0);
+
+        % Solve the adjoint Casimir equation on each superdiagonal
+        for q=0:(k-1)
+
+            % Start at the upper edge with the Condon-Shortley sign
+            width=dim-q;
+            vals=zeros(1,width);
+            vals(1)=(-1)^q;
+            prev=0;
+
+            % Recur only to the centre to avoid the growing solution
+            for n=1:floor((width-1)/2)
+
+                % Advance the three-term recurrence by one row
+                diag_val=ladder(n)+ladder(n+q+1)-(k-q)*(k+q+1);
+                off_diag=sqrt(ladder(n+1)*ladder(n+q+1));
+                vals(n+1)=(diag_val*vals(n)-prev)/off_diag;
+                prev=off_diag*vals(n);
+
+            end
+
+            % Reflect by parity and restore the common rank norm
+            vals(end:-1:width-floor(width/2)+1)=(-1)^(k-q)*vals(1:floor(width/2));
+            if mod(width,2)&&mod(k-q,2)
+                vals((width+1)/2)=0;
+            end
+            vals=vals*(scale/norm(vals,2));
+            rows=1:width;
+            T{k+1-q}=sparse(rows,rows+q,vals,dim,dim);
+            if q>0
+                T{k+1+q}=(-1)^q*T{k+1-q}';
+            end
+
         end
 
     end

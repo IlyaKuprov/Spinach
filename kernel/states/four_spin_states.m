@@ -3,9 +3,10 @@
 %
 %     rho=four_spin_states(spin_system,spins,spin_state)
 %
-% Arguments:
+% Parameters:
 %
-%   spins      - a row vector of four spin numbers
+%   spins      - a row vector of four distinct spin numbers
+%                belonging to the same substance
 %
 %   spin_state - one of the possible singlet-triplet
 %                product states, see below
@@ -13,7 +14,9 @@
 % Outputs:
 %
 %   rho     - a density matrix (Hilbert space) or
-%             a state vector (Liouville space) 
+%             a state vector (Liouville space), with trace
+%             equal to the host concentration and maximally
+%             mixed spectators
 %
 % ilya.kuprov@weizmann.ac.il
 % ttheis@ncsu.edu
@@ -180,6 +183,9 @@ switch spin_state
         error('unknown spin state.');
 
 end
+
+% Cancel the four active spin dimensions, leaving spectators maximally mixed
+rho=16*rho;
 
 end
 

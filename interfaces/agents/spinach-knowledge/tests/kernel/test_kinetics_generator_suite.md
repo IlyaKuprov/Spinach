@@ -13,7 +13,7 @@ Regression test suite for the kinetics and flow generator helpers in Spinach. It
 - **Intramolecular flux conservation**: a unit-rate spin-swapping self-reaction has zero generator column sums, with absolute and relative whole-vector tolerances of `1e-14`.
 - **Matched two-substance transport**: the forward record maps every product descriptor to the corresponding source descriptor. Two opposite unit-rate records give the independent block generator `[-eye(4) eye(4);eye(4) -eye(4)]` to absolute and relative whole-matrix tolerances of 1e-14.
 - **`flow_gen` minimal diffusion**: constructs a minimal two-cell mesh with `mesh.vor.ncells=2`, `mesh.vor.weights=[1;1]`, `mesh.vor.vertices=[0 0; 0 1]`, `mesh.vor.cells={[1 2],[1 2]}`, `mesh.idx.active=[1;2]`, `mesh.idx.triangles=[1 2 3]`, `mesh.x=[0;1;0]`, `mesh.y=[0;0;1]`, and zero velocity components `mesh.u`, `mesh.v`. With `flow_system.sys.output='hush'` and diffusion option `struct('diff',0.5)`, checks that `F` equals `[-0.5 0.5;0.5 -0.5]` to `1e-14`, since two identical cells sharing a unit boundary with `D=0.5` give a symmetric conservative diffusion generator.
-- **`flow_gen` column sums**: checks that column sums of `full(F)` equal `[0 0]` to `1e-14`, i.e. the hydrodynamic flow/diffusion generator conserves total population.
+- **`flow_gen` column sums**: checks that column sums of `full(F)` equal `[0 0]` to `1e-14`, as appropriate for equal areas. With unequal areas, the conserved quantity is the area-weighted concentration sum. Forward and reverse tests check the actual face fluxes as well as conservation.
 
 ## Inputs and outputs
 

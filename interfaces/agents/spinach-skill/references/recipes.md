@@ -1071,7 +1071,8 @@ between tensor types because their eigenvalues do. Examples: `cst_strychnine.m`,
 For `quantum_tech/transmon_cavity_swap.m` with unequal resonance frequencies,
 use a common `inter.modes.carriers` value for both modes and put their
 detunings in `inter.modes.frqs` (Hz). Different rotating frames would make
-the exchange term time dependent.
+the exchange term time dependent. Dispersive and cross-Kerr shifts do not
+require a common frame.
 
 For phosphorus defects in diamond, use `[sys,inter]=diamond_p(parameters)`
 with `parameters.orientation` set to `'111'`, `'110'`, or `'100'`. Set

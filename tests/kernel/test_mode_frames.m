@@ -47,6 +47,18 @@ H=hamiltonian(assume(spin_system,'cavity'));
 result=test_close(result,'Kerr shift',H(5,5)/(2*pi),20e6,0,1e-12,...
                   'the two number operators are invariant under frame changes');
 
+% A dispersive spin shift is also independent of the two carriers
+qubit.isotopes={'E','C3'};
+qubit.magnet=0.33;
+readout.modes.frqs={[] 0};
+readout.modes.carriers={[] 6e9};
+readout.modes.dispersive=cell(2);
+readout.modes.dispersive{1,2}=656.2e3;
+s=test_spin_system(qubit,readout,bas);
+H=hamiltonian(assume(s,'cavity'));
+result=test_close(result,'dispersive shift',(H(2,2)-H(5,5))/(2*pi),656.2e3,0,1e-12,...
+                  'Lz and N both commute with frame rotations');
+
 % Compare single-excitation transfer at the first maximum
 inter.modes.carriers={5e9 5e9};
 for delta=[0 1e9]

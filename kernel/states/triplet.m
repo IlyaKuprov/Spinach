@@ -17,10 +17,10 @@
 %               state vectors (Liouville space) of 
 %               TU, T0, and TD projections
 %
-% Note: state weights the unit-trace pair projectors by the host
-%       concentration. Spectator spins in that substance carry
-%       identities; other substance blocks are zero. For unweighted
-%       detection, use the same combinations of coil_state terms.
+% Note: the trace of each population equals the host concentration,
+%       with maximally mixed spectators and zero in other blocks.
+%       For detection, use the bare pair projector with spectator
+%       identities, without concentration or dimension factors.
 %
 % Note: sphten-liouv projects each state onto the chosen basis.
 %
@@ -41,10 +41,10 @@ XX=state(spin_system,{'Lx','Lx'},{spin_a,spin_b});
 YY=state(spin_system,{'Ly','Ly'},{spin_a,spin_b});
 ZZ=state(spin_system,{'Lz','Lz'},{spin_a,spin_b});
 
-% Build the triplet states
-TU=EE/4+(ZE+EZ)/2+ZZ;  % up
-T0=EE/4+XX+YY-ZZ;      % middle
-TD=EE/4-(ZE+EZ)/2+ZZ;  % down
+% Give each pure pair the full host concentration
+TU=EE+2*(ZE+EZ)+4*ZZ;  % up
+T0=EE+4*(XX+YY-ZZ);    % middle
+TD=EE-2*(ZE+EZ)+4*ZZ;  % down
 
 end
 

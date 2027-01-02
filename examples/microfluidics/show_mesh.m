@@ -11,7 +11,7 @@ function show_mesh()
 % Import hydrodynamics information
 comsol.mesh_file='chip_mesh.txt';
 comsol.velo_file='chip_velo.txt';
-comsol.crop={[286.8 287.5],[576.0 579.0]};
+comsol.crop={[0.2868 0.2875],[0.5760 0.5790]};
 comsol.inactivate=[9 10 19 30 20 25 14 13   ...
                    3372 3373 3380 3381 3382 ...
                    3386 3169 3185 3201 3054 ...
@@ -26,7 +26,7 @@ spin_system.mesh=mesh;
 
 % Draw the mesh
 kfigure(); mesh_plot(spin_system,2,0); 
-xlim([286.88  287.42]); ylim([578.07  578.50]);
+xlim([0.28688  0.28742]); ylim([0.57807  0.57850]);
 klegend({'triangles','rectangles',...
          'tessellation','velocities'},'Location','Best');
 

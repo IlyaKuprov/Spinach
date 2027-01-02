@@ -54,17 +54,14 @@ ReferenceFrame::ReferenceFrame(Matrix3x3^ anotherMatrix3x3)
 */
 Tensor::Tensor(Atom^ A, Atom^ B, InteractionKind Kind, ::Matrix3x3^ anotherMatrix3x3):Interaction(A,B,Kind)
 { 
-	//Always Symmetrize-Make Diagonal
+	// Hyperfine tensors can contain a physical antisymmetric component.
 	aMatrix3x3=gcnew ::Matrix3x3();
-	aMatrix3x3[0]=anotherMatrix3x3[0];
-	aMatrix3x3[4]=anotherMatrix3x3[4];
-	aMatrix3x3[8]=anotherMatrix3x3[8];
-	aMatrix3x3[1]=(anotherMatrix3x3[1]+anotherMatrix3x3[3])/2.0f;
-	aMatrix3x3[3]=aMatrix3x3[1];
-	aMatrix3x3[2]=(anotherMatrix3x3[2]+anotherMatrix3x3[6])/2.0f;
-	aMatrix3x3[6]=aMatrix3x3[2];
-	aMatrix3x3[5]=(anotherMatrix3x3[5]+anotherMatrix3x3[7])/2.0f;
-	aMatrix3x3[7]=aMatrix3x3[5];
+	for(int i=0;i<9;i++)
+	{
+		int reverse=3*(i%3)+i/3;
+		aMatrix3x3[i]=(Kind==InteractionKind::HFC || reverse==i) ? anotherMatrix3x3[i] :
+			(anotherMatrix3x3[i]+anotherMatrix3x3[reverse])/2.0;
+	}
 
 	//Calculate the eigenvalues and eigenvectors of the interaction
 	Calculate_EigenStates();
@@ -89,7 +86,7 @@ System::Void Tensor::Calculate_EigenStates()
 		aMatrix3x3[6],aMatrix3x3[7],aMatrix3x3[8];
 
 	//Solve the eigenvalue problem
-	SelfAdjointEigenSolver<Matrix3d> eigensolver(A);
+	SelfAdjointEigenSolver<Matrix3d> eigensolver((A+A.transpose())*0.5);
 	if (eigensolver.info() != Success) abort();
 
 	//Pass it back to the eigen value matrix
@@ -927,7 +924,7 @@ System::Void Model::MakeInteractionLabFrame(int ID)
 		((Tensor ^)InteractionCollection[ID])->matrix3x3[7],
 		((Tensor ^)InteractionCollection[ID])->matrix3x3[8];
 
-	SelfAdjointEigenSolver<Matrix3d> eigensolver(A);
+	SelfAdjointEigenSolver<Matrix3d> eigensolver((A+A.transpose())*0.5);
 	if (eigensolver.info() != Success) abort();
 	Matrix3d Q=eigensolver.eigenvectors();
 	Matrix3d QInv=eigensolver.eigenvectors().inverse();
@@ -961,7 +958,7 @@ System::Void Model::MakeInteractionLabFrame(int ID)
 				((Tensor ^)InteractionCollection[j])->matrix3x3[8];
 			matrix=QInv*(matrix*Q);
 
-			for(int i=0;i<9;i++) ((Tensor ^)InteractionCollection[j])->matrix3x3[i]=matrix(i);
+			for(int i=0;i<9;i++) ((Tensor ^)InteractionCollection[j])->matrix3x3[i]=matrix(i/3,i%3);
 
 		}
 	};

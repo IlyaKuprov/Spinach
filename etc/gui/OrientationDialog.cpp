@@ -118,20 +118,23 @@ System::Void SpinachGUI::OrientationDialog::InteractionMatrix_KeyPress(System::O
 						Interact_Mat[8]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
 					}
 					break;
-				case 2: //For XY, convert to double and update automatically YX
-					Interact_Mat[1]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
-					Interact_Mat[3]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
+				case 2: // XY
+					if(InterKind==InteractionKind::HFC) Interact_Mat[3]+=result-Interact_Mat[1];
+					else Interact_Mat[3]=result;
+					Interact_Mat[1]=result;
 					break;
-				case 3://For XZ, convert to double and update automatically ZX
-					Interact_Mat[2]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
-					Interact_Mat[6]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
+				case 3: // XZ
+					if(InterKind==InteractionKind::HFC) Interact_Mat[6]+=result-Interact_Mat[2];
+					else Interact_Mat[6]=result;
+					Interact_Mat[2]=result;
 					break;
 				case 4: //For YY, convert to double
 					Interact_Mat[4]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
 					break;
-				case 5: //For YZ, convert to double and update automatically ZY
-					Interact_Mat[5]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
-					Interact_Mat[7]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
+				case 5: // YZ
+					if(InterKind==InteractionKind::HFC) Interact_Mat[7]+=result-Interact_Mat[5];
+					else Interact_Mat[7]=result;
+					Interact_Mat[5]=result;
 					break;
 				case 6: //For ZZ, convert to double
 					Interact_Mat[8]=Convert::ToDouble(((TextBox^)sender)->Text, System::Globalization::CultureInfo::InvariantCulture);
@@ -212,22 +215,7 @@ System::Void SpinachGUI::OrientationDialog::textBoxeuler_KeyPress(System::Object
 				//In order to work correcly, according to Spinach, convert to gradiants
 				nOrient= gcnew SpinachGUI::Orientation(gcnew EulerAngles(gamma*PI/180.0f,beta*PI/180.0f,alpha*PI/180.0f));
 
-				//Convert to dcm
-				Matrix3x3^ dc=nOrient->GetAsDCM();
-
-				//Update dcm matrix
-				eigenvec[0]=dc->xx;
-				eigenvec[1]=dc->xy;
-				eigenvec[2]=dc->xz;
-				eigenvec[3]=dc->yx;
-				eigenvec[4]=dc->yy;
-				eigenvec[5]=dc->yz;
-				eigenvec[6]=dc->zx;
-				eigenvec[7]=dc->zy;
-				eigenvec[8]=dc->zz;
-
-				//Calculate all the forms and update the text boxes, the model and 3d model
-				Calculate_TensorfromEigen();
+				Calculate_TensorfromEigen(nOrient->GetAsDCM());
 				UpdateInteraction();
 				UpdateEigenState();
 				UpdateIsotropic();
@@ -393,7 +381,7 @@ System::Void SpinachGUI::OrientationDialog::textBoxEigen_KeyPress(System::Object
 				};
 
 				//Calculate all the forms and update the text boxes, the model and 3d model
-				Calculate_TensorfromEigen();
+				Calculate_TensorfromEigen(nullptr);
 				UpdateInteraction();
 				UpdateEigenState();
 				UpdateIsotropic();
@@ -446,11 +434,7 @@ System::Void SpinachGUI::OrientationDialog::textBoxAngle_KeyPress(System::Object
 				//Set up orientation object from angle axis parameters
 				nOrient= gcnew SpinachGUI::Orientation(gcnew AngleAxis(naxis.x(), naxis.y(), naxis.z(), nangleaxis));
 
-				//Convert to dcm matrix
-				Matrix3x3^ dc=nOrient->GetAsDCM();
-				eigenvec[0]=dc->xx;eigenvec[1]=dc->xy;eigenvec[2]=dc->xz;
-				eigenvec[3]=dc->yx;eigenvec[4]=dc->yy;eigenvec[5]=dc->yz;
-				eigenvec[6]=dc->zx;eigenvec[7]=dc->zy;eigenvec[8]=dc->zz;
+				Calculate_TensorfromEigen(nOrient->GetAsDCM());
 
 				//Calculate all the forms and update the text boxes, the model and 3d model
 				CreateOrient();
@@ -459,7 +443,6 @@ System::Void SpinachGUI::OrientationDialog::textBoxAngle_KeyPress(System::Object
 				UpdateWignerMatrix();
 				UpdateEigenState();
 				UpdateIsotropic();
-				Calculate_TensorfromEigen();
 				UpdateInteraction();
 				UpdateSphericaTensor();
 				UpdateModel();
@@ -1123,7 +1106,7 @@ void SpinachGUI::OrientationDialog::Calculate_Eigen()
 		Interact_Mat[6],Interact_Mat[7],Interact_Mat[8];
 
 	//Set eigen solver ans solve 
-	SelfAdjointEigenSolver<Matrix3d> eigensolver(A);
+	SelfAdjointEigenSolver<Matrix3d> eigensolver((A+A.transpose())*0.5);
 	if (eigensolver.info() != Success) abort();
 	//Migrate eigen matrix to matrix, eigen values
 	eigenval[0]=eigensolver.eigenvalues()[0];
@@ -1143,41 +1126,35 @@ void SpinachGUI::OrientationDialog::Calculate_Eigen()
 	eigenvec[8]=-eigensolver.eigenvectors()(8);
 }
 
-/**
-* @brief Function for calculating  tensor matrix from eigen vector(dcm) and eigen values.
-*/
-void SpinachGUI::OrientationDialog::Calculate_TensorfromEigen()
+// Reconstruct the tensor after a change of axes or principal values
+void SpinachGUI::OrientationDialog::Calculate_TensorfromEigen(Matrix3x3^ axes)
 {
-	Matrix3d result,eigenVectors,eigenValues;
+	// Read the local tensor and its principal axes in row order
+	Matrix3d A,previous,result;
+	for(int k=0;k<9;k++)
+	{
+		A(k/3,k%3)=Interact_Mat[k];
+		previous(k/3,k%3)=eigenvec[k];
+	}
 
-	//Migrate matrix to eigen matrix
-	//In order to work correcly, according to Spinach
-	eigenVectors(0)=eigenvec[0];
-	eigenVectors(1)=eigenvec[3];
-	eigenVectors(2)=eigenvec[6];
-	eigenVectors(3)=eigenvec[1];
-	eigenVectors(4)=eigenvec[4];
-	eigenVectors(5)=eigenvec[7];
-	eigenVectors(6)=eigenvec[2];
-	eigenVectors(7)=eigenvec[5];
-	eigenVectors(8)=eigenvec[8];
+	if(axes!=nullptr)
+	{
+		// Rotate the entire tensor with the principal axes
+		axes->toEigen();
+		Matrix3d current=axes->matrix3d->transpose();
+		Matrix3d R=current*previous.transpose();
+		result=R*A*R.transpose();
+		for(int k=0;k<9;k++) eigenvec[k]=current(k/3,k%3);
+	}
+	else
+	{
+		// Principal values describe only the symmetric part
+		Vector3d values(eigenval[0],eigenval[1],eigenval[2]);
+		result=previous*values.asDiagonal()*previous.transpose();
+		if(InterKind==InteractionKind::HFC) result+=0.5*(A-A.transpose());
+	}
 
-	//Migrate matrix to eigen matrix
-	eigenValues(0)=eigenval[0];
-	eigenValues(1)=0.0;
-	eigenValues(2)=0.0;
-	eigenValues(3)=0.0;
-	eigenValues(4)=eigenval[1];
-	eigenValues(5)=0.0;
-	eigenValues(6)=0.0;
-	eigenValues(7)=0.0;
-	eigenValues(8)=eigenval[2];
-
-	//Multiply D*E*D^T
-	result= (eigenVectors*eigenValues)*eigenVectors.transpose();
-
-	//Migrate eigen matrix to matrix
-	for(int j=0;j<9;j++) Interact_Mat[j]=result(j);
+	for(int k=0;k<9;k++) Interact_Mat[k]=result(k/3,k%3);
 }
 
 /**

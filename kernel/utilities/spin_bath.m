@@ -162,14 +162,15 @@ if isfield(s,'remove_ids')
 end
 if isfield(s,'selection')
 
-    % Find the distance from each site to its nearest selection centre
-    nearest=inf(numel(ids),1);
+    % Include sites lying in at least one closed shell
+    selected=false(size(ids));
     for n=1:size(s.selection.centres_A,1)
-        nearest=min(nearest,vecnorm(xyz-s.selection.centres_A(n,:),2,2));
+        distance=vecnorm(xyz-s.selection.centres_A(n,:),2,2).';
+        selected=selected|((distance>=s.selection.inner_A)&(distance<=s.selection.outer_A));
     end
 
-    % Apply the shell limits
-    keep=keep&(nearest.'>=s.selection.inner_A)&(nearest.'<=s.selection.outer_A);
+    % Honour explicit site deletions
+    keep=keep&selected;
 
 end
 

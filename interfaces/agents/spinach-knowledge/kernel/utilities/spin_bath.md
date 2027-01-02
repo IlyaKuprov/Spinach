@@ -23,3 +23,5 @@ Tensor-free appended electrons also retain the standalone magnet-frequency and u
 Existing `inter.r1_rates` and `inter.r2_rates` are unchanged. Before calling `create`, append one entry to each rate table per retained spin in `bath.spins` order. Supply zero explicitly for a vanishing rate.
 
 When `inter.giant` is supplied, its native `coeff` and `euler` tables gain one empty entry per appended physical spin. Existing site entries are unchanged; `create` still rotates the supplied coefficients and converts Hz to rad/s. An absent giant-spin declaration remains absent.
+
+A site passes selection if its distance from at least one row of `selection.centres_A` lies in the closed interval `[inner_A, outer_A]` in angstroms. Explicit `remove_ids` exclusions take precedence.

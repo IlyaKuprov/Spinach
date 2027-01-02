@@ -88,22 +88,65 @@ for k=mode_list
     report(spin_system,['bosonic mode ' num2str(k) ': kappa = ' num2str(kappa) ...
                         ' s^-1, gamma_phi = ' num2str(gphi) ' s^-1, nbar = ' num2str(nbar)]);
 
-    % Get the ladder superoperators
-    a_left=operator(spin_system,{'A'},{k},'left');
-    a_right=operator(spin_system,{'A'},{k},'right');
-    c_left=operator(spin_system,{'C'},{k},'left');
-    c_right=operator(spin_system,{'C'},{k},'right');
+    % Get the number superoperators
     n_left=operator(spin_system,{'N'},{k},'left');
     n_right=operator(spin_system,{'N'},{k},'right');
 
-    % Add the cooling dissipator
-    R=R+kappa*(1+nbar)*(a_left*c_right-0.5*(n_left+n_right));
+    % Form the recycling map before restricting the basis
+    if kappa>0
 
-    % Add the heating dissipator
-    if nbar>0
-        ac_left=operator(spin_system,{'AC'},{k},'left');
-        ac_right=operator(spin_system,{'AC'},{k},'right');
-        R=R+kappa*nbar*(c_left*a_right-0.5*(ac_left+ac_right));
+        % Zeeman space retains the intermediate coherences
+        if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+
+            % Apply the two sides of the cooling jump
+            jump=operator(spin_system,{'A'},{k},'left')*...
+                 operator(spin_system,{'C'},{k},'right');
+
+        else
+
+            % Build orthonormal mode tensors in column-stacked form
+            mult=spin_system.comp.mults(k);
+            tensors=irr_sph_ten(mult);
+            for n=1:numel(tensors)
+                tensors{n}=tensors{n}(:)/norm(tensors{n},'fro');
+            end
+            U=[tensors{:}];
+
+            % Transform the complete cooling jump into tensor coordinates
+            W=weyl(mult);
+            local_jump=U'*kron(conj(W.a),W.a)*U;
+
+            % Group states by spectator tensors and conserved mode projection
+            s=which_subst(spin_system,k);
+            col=find(spin_system.chem.parts{s}==k);
+            descriptor=spin_system.bas.basis{s};
+            states=full(descriptor(:,col));
+            [~,projection]=lin2lm(states);
+            descriptor(:,col)=projection;
+            [~,~,groups]=unique(descriptor,'rows');
+
+            % Match retained endpoints within each group
+            match=sparse(1:numel(groups),groups,1);
+            [rows,cols]=find(match*match');
+            idx=sub2ind(size(local_jump),states(rows)+1,states(cols)+1);
+
+            % Embed the jump in the hosting substance
+            offset=spin_system.bas.offsets(s);
+            dim=spin_system.bas.offsets(end);
+            jump=sparse(rows+offset,cols+offset,local_jump(idx),dim,dim);
+
+        end
+
+        % Add the cooling dissipator
+        R=R+kappa*(1+nbar)*(jump-0.5*(n_left+n_right));
+
+        % The heating jump is the adjoint of the cooling jump
+        if nbar>0
+            ac_left=operator(spin_system,{'AC'},{k},'left');
+            ac_right=operator(spin_system,{'AC'},{k},'right');
+            R=R+kappa*nbar*(jump'-0.5*(ac_left+ac_right));
+        end
+
     end
 
     % Add the pure dephasing dissipator

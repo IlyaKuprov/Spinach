@@ -67,6 +67,10 @@ temperature: at positive T the thermal occupation is `1/expm1(h*nu/(k*T))`
 with the physical frequency in Hz, including any declared carrier.
 Zero temperature gives the vacuum bath. See `kernel/utilities/rlx_modes.m`.
 
+For longitudinal-only modes, use `rlx_modes` rather than multiplying
+restricted sided ladder operators: the intermediate coherence is absent
+even though both populations are retained.
+
 | Theory | Physical model | Required inputs | Typical use |
 |---|---|---|---|
 | `redfield` | Bloch-Redfield-Wangsness theory: rotational modulation of anisotropic interactions | `inter.tau_c` | Liquid-state NMR from first principles: NOE, cross-correlation, DD/CSA interference |

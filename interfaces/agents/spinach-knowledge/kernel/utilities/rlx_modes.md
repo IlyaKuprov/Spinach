@@ -19,9 +19,10 @@ Builds the bosonic mode dissipation superoperator: thermalised GKSL dissipators 
   - Otherwise `nbar=1/expm1(beta_factor)` with `beta_factor=spin_system.tols.hbar*phys_frq/(spin_system.tols.kbol*spin_system.rlx.temperature)` (Bose-Einstein statistics at the physical frequency), and the used frequency and `nbar` are reported to the user.
   - Without damping or at zero temperature, `nbar=0`. The Spinach convention that zero temperature means the high-temperature limit does not apply to bosonic modes: zero temperature here produces zero thermal occupation numbers.
 - Reports `kappa` (s^-1), `gamma_phi` (s^-1) and `nbar` for each dissipative mode.
-- Builds left/right ladder superoperators with `operator(spin_system,{'A'|'C'|'N'|'AC'},{k},'left'/'right')`, truncated to the level count of each mode, and accumulates:
-  - Cooling dissipator: `kappa*(1+nbar)*(a_left*c_right-0.5*(n_left+n_right))`, i.e. `kappa*(1+nbar)*D[a]` where `D[x]` is the GKSL dissipator of operator `x`.
-  - Heating dissipator, added only when `nbar>0`: `kappa*nbar*(c_left*a_right-0.5*(ac_left+ac_right))`, i.e. `kappa*nbar*D[c]`.
+- In spherical tensor coordinates, transforms the truncated cooling map `jump(ρ)=aρa†` before restricting its endpoints to retained states with identical spectator tensors and mode projection. In Zeeman coordinates the sided ladder operators can be multiplied directly. The heating map is the adjoint in either orthogonal, equally normalised basis.
+- Uses the sided number and truncated annihilation–creation products for the loss terms and accumulates:
+  - Cooling dissipator: `kappa*(1+nbar)*(jump-0.5*(n_left+n_right))`, i.e. `kappa*(1+nbar)*D[a]` where `D[x]` is the GKSL dissipator of operator `x`.
+  - Heating dissipator, added only when `nbar>0`: `kappa*nbar*(jump'-0.5*(ac_left+ac_right))`, i.e. `kappa*nbar*D[c]`.
   - Pure dephasing dissipator, added only when `gphi>0`: `2*gphi*(n_left*n_right-0.5*(n_left*n_left+n_right*n_right))`, i.e. `2*gamma_phi*D[n]`.
 
 ## Inputs and outputs

@@ -190,5 +190,35 @@ for coupling=[100 0]
 
 end
 
+% Isolate a three-level cavity with unit damping
+sys=struct(); inter=struct(); bas=struct();
+sys.magnet=1; sys.isotopes={'C3'};
+inter.modes.frqs={1e9}; inter.modes.lifetimes={1};
+bas.formalism='sphten-liouv'; bas.approximation={'none'};
+bas.longitudinal={{1}};
+
+% Check both cooling and stimulated transitions
+for t=[0 0.1]
+
+    % Convert the restricted generator to population coordinates
+    inter.temperature=t;
+    spin_system=test_spin_system(sys,inter,bas);
+    P=sphten2zeeman(spin_system);
+    P=P(1:4:9,:);
+    rates=P*rlx_modes(spin_system)/P;
+
+    % Account for the upper edge of the truncated ladder
+    nbar=0;
+    if t>0
+        nbar=1/expm1(spin_system.tols.hbar*2*pi*1e9/(spin_system.tols.kbol*t));
+    end
+    cooling=[0  1  0; 0 -1  2; 0  0 -2];
+    heating=[-1  0 0; 1 -2 0; 0  2 0];
+    result=test_close(result,['cavity populations at ' num2str(t) ' K'],...
+                      rates,(1+nbar)*cooling+nbar*heating,1e-12,0,...
+                      'longitudinal filtering must preserve population transfer');
+
+end
+
 end
 

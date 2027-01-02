@@ -16,9 +16,8 @@
 %                         the pulse sequence involves, e.g. 
 %                         {'1H','13C'}
 %
-%   parameters.offset   - a cell array giving transmitter off-
-%                         sets in Hz on each of the spins listed
-%                         in parameters.spins array
+%   parameters.offset   - numeric array of transmitter offsets in Hz,
+%                         one per channel in parameters.spins
 %
 %   parameters.orientation - a row vector of the three Euler angles
 %                           (in radians) giving the orientation of

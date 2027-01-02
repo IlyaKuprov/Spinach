@@ -6,6 +6,8 @@
 
 `powder(spin_system,pulse_sequence,parameters,assumptions)` is the static-powder interface; the source directs MAS calculations to `singlerot`. The pulse sequence must be a function handle, and the assumptions string is passed to `assume`. The context constructs the spin Hamiltonian in the chosen basis, the relaxation and kinetics operators, and any requested initial/detection information, then runs the sequence independently at each orientation.
 
+For `se_dnp_h+` and `se_dnp_h-`, the sequence receives the requested nuclear ladder component at each orientation without averaging it with its adjoint.
+
 There is no spatial-motion axis in this context: `parameters.spc_dim=1`, and `parameters.spn_dim=size(I,1)` for the Hamiltonian object `I` constructed in the selected spin basis. An orientation grid loaded from `parameters.grid` supplies `alphas`, `betas`, `gammas`, and `weights`. The three Euler angles rotate anisotropic spin-system contributions for each powder point; a function-handle initial state receives the angles in the ZYZ active convention. When `parameters.sum_up` is true, the outputs are summed with the grid weights; otherwise `answer` is a cell array with one pulse-sequence result per orientation. `sph_grid` returns the grid angles and weights.
 
 The two-angle repulsion grids use equal weights on the full sphere. The hemisphere and octant files instead store Voronoi cell areas clipped to the sampled region and divided by its solid angle. Reflecting the nodes across the bounding planes before tessellation places the cell boundaries on those planes. The reduced grids require the corresponding symmetry of the observable.

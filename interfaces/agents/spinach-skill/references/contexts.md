@@ -171,7 +171,7 @@ run under another.
 generator. All contexts that build a spatial subspace also set
 `parameters.spc_dim` and `parameters.spn_dim`, the spatial and spin subspace
 dimensions, before calling the sequence; `crystal` sets `spc_dim` to 1.
-With `se_dnp_h+` or `se_dnp_h-`, `crystal` passes the requested nuclear raising
+With `se_dnp_h+` or `se_dnp_h-`, `crystal` and `powder` pass the requested nuclear raising
 or lowering component without Hermitian averaging. Leave `parameters.rframes`
 empty for these components.
 

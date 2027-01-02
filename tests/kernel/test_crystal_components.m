@@ -41,8 +41,11 @@ result=test_close(result,'raising',H_plus,I+orientation(Q,parameters.orientation
                   'The raising component must not be averaged with its adjoint.');
 result=test_close(result,'lowering',H_minus,H_plus',0,1e-12,...
                   'The lowering component is the adjoint of the raising component.');
-result=test_true(result,'distinct components',norm(H_plus-H_minus,'fro')>norm(H_plus,'fro'),...
-                 'The two non-zero transitions have disjoint matrix elements.');
+
+% A single powder orientation must give the same raising component
+parameters.grid=struct('alphas',0.4,'betas',1.2,'gammas',2.5,'weights',1);
+result=test_close(result,'powder',powder(spin_system,observe,parameters,'se_dnp_h+'),H_plus,0,1e-12,...
+                  'Powder and crystal must preserve the same transition.');
 
 end
 

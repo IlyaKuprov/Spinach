@@ -6,6 +6,8 @@ Use `[answer,diagnostics]=cce_converge(spin_system,parameters,pulse_sequence,ass
 
 Declare independent ladders in parameters.cce.convergence using the paths cce.order, cce.bath_spins, bath_samples, or times. Every ladder starts at the supplied baseline. Every refinement is compared with that baseline, including its numerical masks and error bounds. Orders above the finite bath size evaluate the same full-bath family. Time ladders retain every preceding time exactly; interpolation is not used.
 
+The `disjoint` and `disjoint_inter` expansions fix the group order at one and two respectively, subject to bath size. A `cce.order` ladder is rejected for either family before the baseline runs. Other ladder fields remain available.
+
 Supply atol, rtol, and max_work. Sampling ladders require a held-out bath-state seed in checks; nested cce overrides replace only the specified algorithm controls. Shared checkpoints are rejected before any evaluation. The second output contains convergence (converged, limit_reached, or not_converged), the original input_parameters, and convergence_report with comparisons, work, coverage, and budgets. The diagnostic reduction and ensemble remain those of the unchanged baseline.
 
 ## Convergence meaning

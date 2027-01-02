@@ -276,6 +276,10 @@ for k=1:numel(control.ladders)
        ~iscell(ladder.values)||numel(ladder.values)<2
         error('cce_converge:input','Each supported ladder needs at least two explicit values.');
     end
+    if strcmp(ladder.field,'cce.order')&&isfield(parameters.cce,'expansion')&&...
+       any(strcmp(parameters.cce.expansion,{'disjoint','disjoint_inter'}))
+        error('cce_converge:fixedOrder','Disjoint expansions have fixed order and cannot use a cce.order ladder.');
+    end
     if strcmp(ladder.field,'cce.order')&&...
        ~all(cellfun(@(value)isnumeric(value)&&isreal(value)&&isscalar(value)&&...
                     isfinite(value)&&value>=0&&value==fix(value),ladder.values))

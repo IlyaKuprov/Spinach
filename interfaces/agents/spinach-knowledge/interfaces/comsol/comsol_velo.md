@@ -8,7 +8,7 @@
 
 ## Accepted input and transformation
 
-`file_name` must satisfy `ischar`. The file must contain a `% Nodes: N` line, exactly four intervening lines (skipped without inspection), then `N` numeric rows of five columns in mesh order. For each row, columns 1 and 2 are read as x and y coordinates, columns 4 and 5 as the two velocity components; column 3 is ignored. The routine compares the file's coordinate vectors with `mesh.x` and `mesh.y` in their existing order. It raises an error if either vector's 1-norm difference exceeds `1e-6`; it does not reorder or interpolate the readouts.
+`file_name` must satisfy `ischar`. After `% Nodes: N` and three metadata lines, the field header must begin with `% x y`. The reader uses the unique `u` and `v` labels, not fixed offsets. Both `% x y meshelement u v` and `% x y v p u` therefore identify the same velocity components; pressure and mesh element numbers are not velocities. [comsol_fields](comsol_fields.md) checks row widths and strips units and parameter tags. The routine compares the file's coordinate vectors with `mesh.x` and `mesh.y` in their existing order. It raises an error if either vector's 1-norm difference exceeds `1e-6`; it does not reorder or interpolate the readouts.
 
 ## Output and units
 

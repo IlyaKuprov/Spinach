@@ -6,7 +6,11 @@
 %
 %    spin_system  - Spinach spin system object
 %
-%    file_name    - a character string
+%    file_name    - character array naming the ASCII export with
+%                   three metadata lines after % Nodes: N, then
+%                   a header starting with x y and N vertex rows.
+%                   All remaining fields except meshelement must
+%                   be concentrations with unique labels.
 %
 % Outputs:
 %
@@ -25,44 +29,17 @@ function spin_system=comsol_conc(spin_system,file_name)
 % Check consistency
 grumble(spin_system,file_name);
 
-% Open the file
-fid=fopen(file_name,'r');
-
-% Concentration readout count
-while true
-
-    % Find the node count in the header
-    next_line=fgetl(fid);
-    if contains(next_line,'% Nodes:')
-
-        % Read the count and skip to the data
-        ncon=textscan(next_line,'%s %s %f');
-        ncon=ncon{3}; fgetl(fid); fgetl(fid);
-        fgetl(fid); fgetl(fid); break
-
-    end
-
-end
-report(spin_system,[num2str(ncon) ' concentration readouts']);
-
-% Read concentrations
-X=nan(ncon,1); Y=nan(ncon,1); C=cell(ncon,1);
-for n=1:ncon
-
-    % Separate coordinates from concentration samples
-    VS=textscan(fgetl(fid),'%f'); VS=VS{1};
-    X(n)=VS(1); Y(n)=VS(2); C{n}=VS(4:end)'; 
-
-end
-spin_system.mesh.c=cell2mat(C);
-report(spin_system,['for ' num2str(size(spin_system.mesh.c,2)) ' substances']);
-
-% Close the file
-fclose(fid);
+% Keep all species in file order
+[labels,data]=comsol_fields(file_name);
+species=~ismember(labels,{'x','y','meshelement'});
+if ~any(species), error('no concentration fields found.'); end
+spin_system.mesh.c=data(:,species);
+report(spin_system,[num2str(size(data,1)) ' concentration readouts']);
+report(spin_system,['for ' num2str(nnz(species)) ' substances']);
 
 % Check that vertex locations are the same
-if (norm(spin_system.mesh.x-X,1)>1e-6)||...
-   (norm(spin_system.mesh.y-Y,1)>1e-6)
+if (norm(spin_system.mesh.x-data(:,1),1)>1e-6)||...
+   (norm(spin_system.mesh.y-data(:,2),1)>1e-6)
     error('vertex locations are different in the concentrations file.');
 end
 

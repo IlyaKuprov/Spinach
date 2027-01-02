@@ -6,11 +6,14 @@
 %
 % Parameters:
 %
-%   a,b   - polyadic objects
+%   a     - polyadic, numeric matrix, or numeric scalar
+%
+%   b     - same as a; at least one operand must be polyadic
 %
 % Outputs:
 %
-%   c     - polyadic object
+%   c     - simplified result; a numeric scalar acts on
+%           every entry of the represented matrix
 %
 % Note: use this operation sparingly - the subtractions are simply 
 %       buffered, and all subsequent operations will be slower.
@@ -21,8 +24,12 @@
 
 function a=minus(a,b)
 
-% Just call plus
-a=plus(a,(-1)*b);
+% Buffer a scalar before negation can unwrap a single matrix core
+if ~isa(a,'polyadic')&&isscalar(a)
+    a=(-1)*plus(b,-a);
+else
+    a=plus(a,(-1)*b);
+end
 
 end
 

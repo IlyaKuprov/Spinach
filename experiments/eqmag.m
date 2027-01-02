@@ -30,7 +30,8 @@ function magn=eqmag(spin_system,parameters)
 % Check consistency
 grumble(spin_system,parameters)
 
-% Get the number of spins
+% A molar moment is independent of the sample concentration
+spin_system.chem.concs=1;
 nspins=spin_system.comp.nspins;
 
 % Get the g-tensor for each spin in Bohr magneton units
@@ -87,9 +88,6 @@ parfor k=1:numel(weights) %#ok<*PFBNS>
     % Get the equilibrium density matrix
     rho=equilibrium(spin_system,I,Q,[alphas(k) betas(k) gammas(k)]);
     
-    % Normalise density
-    rho=rho./trace(rho);
-
     % Get the magnetisation vector in Bohr magnetons per mol
     magn=magn+sph_grid.weights(k)*[trace(rho*mx) trace(rho*my) trace(rho*mz)];
 

@@ -71,15 +71,11 @@ context can compute. The accepted strings differ by context:
 | `.serial` | true disables automatic parallelisation | `powder`, `singlerot`, `doublerot`, `floquet` |
 | `.sum_up` | 1 (default) returns the powder average, 0 returns a cell array of per-orientation answers | `powder`, `singlerot`, `doublerot`, `floquet` |
 
-Use an octant grid only when the omitted reflections leave the complete
-observable invariant. In MAS fits such as `vfit_4sim_ik`, varying the relative
-tensor orientation can break those symmetries. Average rotor axes over the
-full sphere and check the spectra against a finer grid before interpreting
-the fit. Rotor phase averaging alone does not supply missing axes.
-
 In `powder`, `parameters.rho0` may be a function handle of the three ZYZ
 active Euler angles. In `singlerot`, two-angle grids belong in Liouville
-space and three-angle grids in Hilbert space; `singlerot` supports
+space and three-angle grids in Hilbert space. Both `singlerot` and `floquet`
+use molecule-to-rotor grid angles. Floquet harmonics project this rotation
+before the rotor tilt, preserving crystallite identity. `singlerot` supports
 arbitrary-order rotating-frame corrections and `floquet` does not.
 `doublerot` supports the same opt-in FFT differentiation in both Liouville formalisms. It uses independent outer and inner phase axes, keeps their specified ranks, and passes polyadic Hamiltonian/rotor, relaxation, and kinetics generators to the callback. Use implicit exponential actions; the Hilbert Hamiltonian-stack route is unchanged.
 
@@ -110,13 +106,14 @@ of a spatial intensity cell array and an operator or state cell array:
 ```matlab
 parameters.rlx_ph={Ph1,...,PhN};  parameters.rlx_op={R1,...,RN};
 parameters.rho0_ph={Ph1,...,PhN}; parameters.rho0_st={rho1,...,rhoN};
-parameters.coil_ph={Ph1,...,PhN}; parameters.coil_st={rho1,...,rhoN};
+parameters.coil_ph={Ph1,...,PhN}; parameters.coil_st={coil1,...,coilN};
 ```
 
 The relaxation pair is `_ph`/`_op`; the state pairs are `_ph`/`_st`, and the
 consistency checks enforce those names, which the file header states
 correctly. Each `Ph` has the dimension of the voxel grid, and
-each `rho` comes from `state`. The direct product order is Z(x)Y(x)X(x)Spin,
+each `rho` comes from `state`. Use `coil_state` for each `coil` so that
+only the preparation carries the substance weight. The direct product order is Z(x)Y(x)X(x)Spin,
 corresponding to column-wise vectorisation of a 3D array with dimensions
 ordered `[X Y Z]`. `meshflow`, the microfluidics and magnetohydrodynamics
 context on an imported mesh, needs five phantom pairs on the same pattern:
@@ -199,6 +196,10 @@ the generator handle and propagate with
 `rho=step(spin_system,{generator,time,'LG4'},rho,dt);` at each step start
 time so that each stage uses its own state, as in `ddf_sequence`.
 
+For vector propagation with two or three samples, `step` budgets for
+the endpoint commutator as well as the largest sample. If the substep
+count becomes excessive, shorten the interval and resample the generator.
+
 | Function | Signature |
 |---|---|
 | `evolution` | `answer=evolution(spin_system,L,coil,rho,timestep,nsteps,output,destination)` |
@@ -214,7 +215,7 @@ implemented by `evolution`.
 |---|---|
 | `'final'` | final state vector, or a horizontal stack thereof |
 | `'trajectory'` | the stack of state vectors over the requested steps |
-| `'total'` | integral of the observable trace from start to infinity; requires relaxation and is supported by `evolution` only |
+| `'total'` | real part of the infinite-time Liouville integral; one row per coil and one column per input state, including for a zero source. Each retained block must be nonsingular and contributing modes must decay, for example by relaxation or reaction loss. `evolution` only. |
 | `'refocus'` | evolves the first vector zero steps, the second one step, the third two, matching indirect evolution after a refocusing pulse |
 | `'observable'` | time dynamics of one observable against `coil` |
 | `'multichannel'` | several observables as rows, `coil` carrying one column each; a channels-by-time-by-states array for a stack of initial states |
@@ -306,11 +307,27 @@ Valid labels are `'E'` (identity), `'Lz'`, `'Lx'`, `'Ly'`, `'L+'`, `'L-'`,
 isotope names plus `'electrons'`, `'nuclei'`, and `'all'`.
 
 `method` in `state` is `'exact'` by default; `'chem'` is a deprecated alias.
-Density matrices and Liouville vectors are weighted by `inter.chem.concs` in
-both cases; wavefunctions remain unweighted. Detection uses `coil_state` with
-all three arguments and no method selector. `operator_type` applies in Liouville
-space and is ignored
-in Hilbert space: `'comm'` (commutation, the default), `'left'`, `'right'`,
+For density matrices and Liouville vectors, both methods build a linear
+operator term, not necessarily a physical density. For each substance let `c`
+be its entry in `inter.chem.concs` and `d` the product of its multiplicities,
+including spectators and retained boson levels (`d=1` for a spin-free pool).
+A term `X` gives `c*X/d` in Zeeman Hilbert space
+or its column vectorisation in Zeeman Liouville space; the population is
+`c*trace(X)/d`, the first spherical-tensor coordinate. A physical preparation
+must be positive semidefinite with the intended trace. Even for `E`, a sum
+contributes once per selected spin and a product once per host. Use one product
+specification, not a product of weighted states. `unit_state` gives `c*I/d`
+once per substance; `equilibrium` has trace `c` per substance. To populate a
+rank-`r` projector on `m` active levels with maximally mixed spectators,
+multiply its state term by `m/r`. Detect with unweighted `coil_state` (three
+arguments, no method selector): use `trace(C'*rho)`
+in Hilbert space or `C'*rho` in Liouville space, with no further scaling.
+`sphten2zeeman` converts states, not coils; a truncated basis retains only
+the projected components.
+Wavefunctions remain unweighted kets, not concentration-weighted mixtures.
+
+`operator_type` applies in Liouville space and is ignored in Hilbert space:
+`'comm'` (commutation, the default), `'left'`, `'right'`,
 `'acomm'`. `format` is `'csc'` for a MATLAB sparse matrix (default) or
 `'xyz'` for a `[rows, cols, vals]` array; adding `'op_cache'` to `sys.enable`
 turns on operator caching.
@@ -349,6 +366,10 @@ they build their own generators.
 `cp_contact_hard`, `cp_contact_soft`, `relaxan`, `eqmag`, `fieldsweep`,
 `fieldscan_enlev`, `fieldscan_magn`, `rapidscan`.
 
+`sat_rec` requires thermalised relaxation. In `zeeman-liouv` it sets each
+saturated block to trace equal to its concentration; do not compensate for
+different Hilbert dimensions when comparing recovered intensities.
+
 `slowpass` takes a two-element `sweep` interval in Hz, `npoints>=2`,
 `rho0`, and `coil`, and returns the FFT-normalised frequency-domain response.
 Relaxation is required and must not be thermalised. Liouville identity
@@ -376,6 +397,11 @@ commutation superoperator alongside the other operator-like fields.
 `coloc`, `inept`, `dept`, `deptq`, `inadequate`, `inadequate_2d`, `mqs`,
 `mqs_refocus`, `crazed`, `pansy_cosy`, `pansy_triple`.
 
+For homonuclear `inadequate_2d`, check that the coupled pairs’ frequency
+sums lie within half the F1 sweep of twice the carrier frequency. Plot F1
+with this doubled offset and F2 with the original offset, as in
+`inad_three_spin_2d`. Changing the plot reference cannot undo aliasing.
+
 `hsqc` takes `sweep` and `npoints` as `[F1 F2]` vectors, `spins` as `{F1 F2}`
 nuclei, `parameters.J` (working scalar coupling, Hz), `decouple_f2` (nuclei
 decoupled in F2) and `decouple_f1` (nuclei receiving midpoint 180-degree
@@ -402,6 +428,8 @@ pair the first-point magnitudes should agree and be non-zero.
 
 **Protein** (`experiments/nmr_protein/`) - `hnca`, `hnco`, `hncoca`,
 `hncaco`, `hcanh`, `hcch_cosy`, all with pre-set protein J-couplings.
+For `hncaco`, choose `T > 1/J_nh` and keep the last 15N sample within
+the constant-time window: `(npoints(1)-1)/sweep(1) <= T`.
 
 **Solids** (`experiments/nmr_solids/`) - `cn2d_dq`, `cn2d_sq`, `dante`,
 `fslghetcor`, `mqmas`, `pdsd`, `redor`, `wise`. Overtone and NQR variants are
@@ -418,6 +446,12 @@ analytical two-spin trace `deer=deer_analyt(D,J,t)`, plus `eseem`,
 **EPR hyperfine** (`experiments/esr_hyperfine/`) - `endor_cw` (fast
 isotropic CW-ENDOR), `endor_davies` (explicit soft pulses, orientation
 selection), `endor_mims`, `endor_mims_ideal`, `endor_mims_echo`, `hyscore`.
+In `endor_cw` the initial state is a sum of nuclear Lz states weighted by
+their isotropic hyperfine couplings in rad/s; the signal is proportional to
+concentration.
+For `endor_mims_echo` and `endor_mims_ideal`, set `parameters.electrons` to
+a row of site indices for electrons only (e.g. `E` or `E8`), independently
+of the working channel in `parameters.spins`.
 In `endor_mims_ideal`, the spectrum has the same shape as the RF offset grid
 `parameters.n_frq`.
 
@@ -426,9 +460,16 @@ In `endor_mims_ideal`, the spectrum has the same shape as the RF offset grid
 `topdnp`, `xixdnp` with their `_steady` steady-state versions.
 In XiX distance ensembles that scan T1e, use the same T1e for the electron
 rate `1/T1e` and the fourth argument of `r1n_dnp`; the fifth argument is
-the independent bulk proton lifetime.
+the independent bulk proton lifetime. When comparing a rerun of
+`xix_q_con_time_ensemble_r_T1e` with its saved figure, match lines by
+`DisplayName` and compare `XData` and `YData` rather than the visible
+traces: the last two contact times exceed the 6 μs axis limit.
 `solid_effect(spin_system,parameters)` and `masdnp(spin_system,parameters)`
-build their own generators and take no `H,R,K`.
+build their own generators and take no `H,R,K`. For `solid_effect`, project
+the `trajectory` output with `parameters.coil' * trajectory` to recover
+`time_dependence`; both use the zero Euler angles for thermalisation.
+The single-substance `steady_state` signal scales with concentration,
+including zero. Use `coil_state` for the receiver.
 
 **Imaging** (`experiments/imaging/`, signature `(…,H,R,K,G,F)`) -
 `basic_1d_hard`, `slice_select_1d`, `spin_echo`, `grad_echo`,
@@ -438,15 +479,26 @@ build their own generators and take no `H,R,K`.
 parameter idiom, from `phase_enc_2d`: `t_echo` (seconds), `pe_grad_amp` and
 `ro_grad_amp` (T/m), `pe_grad_dur` and `ro_grad_dur` (seconds), `image_size`,
 and the optional `diff_g_amp`.
+For `epi_2d` and `epi_3d`, the echo spacing is `ro_grad_dur` plus one
+phase blip, `pe_grad_dur/(image_size(1)-1)`, at either readout polarity.
 For `press_2d`, supply calibrated 90- and 180-degree waveforms. Reuse them
 for `press_voxel_2d`: the diagnostic halves the second pulse durations itself.
+For `fse`, the first echo time and echo spacing are both
+`ro_grad_dur+2*pe_grad_dur` seconds, even when the gradient amplitudes vanish.
+To check static refocusing, compare complex echo centres with and without
+offset row by row. The ratio cancels common reconstruction phases; omit
+rows where the apodisation window vanishes.
 To audit a diffusion waveform independently of propagation, pass its signed
 XYZ gradient endpoints (T/m) and interval durations (s) to `diff_btensor`.
 Check the residual dephasing at the echo before interpreting the tensor.
+For `fse`, use odd image sizes in phase and readout order. The returned
+image already includes echo sign correction and centring on both axes.
 
 **Spatially encoded and diffusion** (`experiments/spen/`, also
 `(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,
 `spendosycosy`, `ufmq`, `dosy_oneshot`, `idosyzs`, `st_ideal`.
+Use `L+` detection for the +1, −1, 0, −1, +1 echo in `dosy_oneshot`.
+Fourier transform the FID directly, without conjugation.
 
 **Other** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`),
 `experiments/singlets/` (`m2s`, `s2m`, both

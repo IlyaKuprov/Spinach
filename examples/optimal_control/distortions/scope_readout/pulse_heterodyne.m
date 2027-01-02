@@ -32,6 +32,7 @@ dt=time_grid(2)-time_grid(1);
 stride=20000;
 real_bruk=resample(real_bruk,1,stride);
 imag_bruk=resample(imag_bruk,1,stride);
+scope_end=time_grid(end);
 time_grid=time_grid(1:stride:end);
 cplx_bruk=real_bruk+1i*imag_bruk;
 ampl_bruk=abs(cplx_bruk);
@@ -45,9 +46,11 @@ time_theo=linspace(0,0.1,size(pulse,2));
 cplx_theo=pulse(1,:)+1i*pulse(2,:);
 ampl_theo=abs(cplx_theo);
 
-% Match the experimental amplitude to theory
-cplx_bruk=cplx_bruk*(max(ampl_theo)/max(ampl_bruk));
-ampl_bruk=ampl_bruk*(max(ampl_theo)/max(ampl_bruk));
+% Match peaks over the recorded interval
+recorded=(time_theo>=time_grid(1))&(time_theo<=scope_end);
+gain=max(ampl_theo(recorded))/max(ampl_bruk);
+cplx_bruk=gain*cplx_bruk;
+ampl_bruk=gain*ampl_bruk;
 
 % Plot the comparison of amplitudes
 subplot(2,2,2); stairs(time_grid,ampl_bruk); 

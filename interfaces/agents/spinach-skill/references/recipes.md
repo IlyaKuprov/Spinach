@@ -862,6 +862,8 @@ capability probe finds that operation unavailable. Such a skip is not a pass.
 
 When comparing a recorded pulse with its ideal control in `pulse_heterodyne`, use the scope clock for the measured traces. After delay-compensated resampling by 1/20,000, the last output sample need not coincide with the end of the recording.
 
+In `pulse_heterodyne`, match peaks over the original recording interval only; later ideal peaks must not set the antenna gain.
+
 Optimal control of a quadrupolar nucleus under MAS in Hilbert space is the
 `case_studies/Smelko_ChemRxiv_2026` folder (27Al 3QMAS and 5QMAS excitation,
 conversion, and central-transition selective pulses). `mas_drifts.m` builds

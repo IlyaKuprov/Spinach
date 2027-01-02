@@ -160,7 +160,7 @@ much of it to keep. Together they decide whether a simulation is feasible.
 | `sphten-liouv` | Liouville space in irreducible spherical tensors; required for Redfield and extended T1/T2 relaxation and the state-space restrictions described here. Other dissipators also support `zeeman-liouv`; check the chosen theory and context. |
 | `zeeman-hilb` | Small systems needing exact Hilbert-space treatment; field-swept EPR; propagator inspection. |
 | `zeeman-liouv` | Liouville space in the Zeeman basis; occasional diagnostic and dissipative work. |
-| `zeeman-wavef` | Wavefunction (state-vector) dynamics; no relaxation. |
+| `zeeman-wavef` | Wavefunction (state-vector) dynamics; no relaxation. Use numeric spin projections in `state` and `coil_state`, not operator labels. Use Hilbert or Liouville space for `triplet` and `zftrip`. |
 
 Only `bas.formalism` is a character vector at the top level. Supply every
 other field as a cell array with one element per substance, for example

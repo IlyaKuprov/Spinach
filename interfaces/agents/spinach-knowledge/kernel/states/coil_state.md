@@ -6,7 +6,7 @@ In spherical-tensor Liouville space, exact construction multiplies tensor-descri
 
 Concentrations never enter this constructor. Zero population does not suppress detection terms retained by the basis. Use `state` for a preparation `c*X/d` in a block of concentration `c` and Hilbert dimension `d`. A rank-`r` projector on `m` active levels requires the factor `m/r` for full preparation, not detection. Zeeman Liouville construction uses a direct sum of vectorised local identities; Hilbert construction returns the block-local operator.
 
-In wavefunction formalism, this unweighted primitive stacks one product ket per substance, including the scalar ket for a spin-free block. This is storage only: no concentration weighting or incoherent mixing is represented. The concentration-weighted `state` wrapper rejects segmented wavefunction requests.
+In wavefunction formalism, `states` must give one numeric projection per spin, not operator labels. This unweighted primitive stacks one product ket per substance, including the scalar ket for a spin-free block. This is storage only: no concentration weighting or incoherent mixing is represented. The concentration-weighted `state` wrapper rejects segmented wavefunction requests.
 
 Direct spherical-tensor projection hashes full query descriptor rows and matches them to cached `bas.row_hash{n}` using `hash_ismember`; reference basis rows are not rehashed.
 

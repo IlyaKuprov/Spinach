@@ -112,13 +112,37 @@ result=test_close(result,'deut_pair completeness',projector_sum,speye(9),1e-12,1
 result=test_close(result,'deut_pair traces',[trace(Sd) cellfun(@trace,Td) cellfun(@trace,Qd)],[1 ones(1,3) ones(1,5)],1e-12,1e-12,...
                   'all deuteron-pair population states are unit-trace projectors');
 
-% Zero-field triplet projection must preserve density-matrix trace and Hermiticity
+% Set up the spin-one electron for the triplet tests
 syse.magnet=0;
 syse.isotopes={'E3'};
 intere.zeeman.scalar={0};
 spine=test_spin_system(syse,intere,bas2);
 ZFS=diag([-1 0 1])*1e6;
 Z=eye(3)*28e9;
+
+% Operator labels and density operators cannot specify wavefunctions
+bas.formalism='zeeman-wavef';
+proton=test_spin_system(sys,inter,bas);
+pair=test_spin_system(sys2,inter2,bas);
+electron=test_spin_system(syse,intere,bas);
+calls={@()state(proton,'ZL1',1),@()coil_state(proton,'Lz',1),...
+       @()state(pair,{'E','E'},{1,2}),@()triplet(pair,1,2),...
+       @()zftrip(electron,ZFS,[1/3 1/3 1/3],Z,0.01,1)};
+for n=1:numel(calls)
+
+    % Require the constructor to explain the representation mismatch
+    rejected=false;
+    try
+        calls{n}();
+    catch err
+        rejected=strcmp(err.message,'zeeman-wavef requires numeric spin projections.');
+    end
+    result=test_true(result,func2str(calls{n}),rejected,...
+                     'wavefunction construction must reject operator specifications');
+
+end
+
+% Zero-field triplet projection must preserve density-matrix trace and Hermiticity
 rho_zf=zftrip(spine,ZFS,[0.2 0.3 0.5],Z,0.01,1);
 result=test_close(result,'zftrip trace',trace(rho_zf),1,1e-12,1e-12,...
                   'zero-field triplet population projection must preserve unit trace');

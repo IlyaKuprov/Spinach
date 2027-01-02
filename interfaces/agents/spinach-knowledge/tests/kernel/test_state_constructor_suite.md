@@ -8,6 +8,8 @@ Source: https://github.com/IlyaKuprov/Spinach/blob/main/tests/kernel/test_state_
 
 ## Behaviour
 
+- Wavefunction constructors reject operator labels and products; triplet projector and population constructors reject wavefunction mode.
+
 - Announces the test target with `fprintf('TESTING: State-constructor functions\n')` and initialises a test result object via `new_test_result('kernel/state_constructor_suite', ...)`.
 - **One-spin unit and thermal states**: builds a single `1H` spin system with zero scalar Zeeman interaction and `inter.temperature=300`.
   - `zeeman-hilb` formalism: `unit_state` must equal `speye(2)/2` (tolerances `1e-15`), and `equilibrium` with a zero Hamiltonian must equal `speye(2)/2` (tolerances `1e-14`).

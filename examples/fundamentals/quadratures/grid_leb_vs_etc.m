@@ -10,12 +10,8 @@ load(fullfile('..','..','..','kernel','grids','leb_2ang_rank_29.mat'),...
      'alphas','betas','gammas','weights');
 perf_leb=grid_test(alphas,betas,gammas,weights,4:2:60,'Y_lm');
  
-% Evaluate Repulsion grid with Voronoi weights
-[alphas,betas,gammas]=repulsion(numel(alphas),3,10000);
-[~,~,~,weights]=voronoisphere([sin(betas').*cos(gammas');
-                               sin(betas').*sin(gammas');
-                               cos(betas')]);
-weights=weights/(4*pi);
+% Evaluate the repulsion grid with its native equal weights
+[alphas,betas,gammas,weights]=repulsion(numel(alphas),3,10000);
 perf_rep=grid_test(alphas,betas,gammas,weights,4:2:60,'Y_lm');
 
 % Evaluate ZCWn grid with Voronoi weights

@@ -21,7 +21,7 @@ The source notes that Gauss is used for the hyperfine coupling because this conv
 
 Before multiplying the tensors, the function converts the hyperfine tensor to spherical-tensor components and reconstructs it from rank 2 only. This removes the contact contribution. The susceptibility tensor is used in full. With `A2` denoting the reconstructed rank-2 hyperfine tensor, the implemented calculation is `pcs_tensor = 1e6*(1/(4*pi))*A2*chi/C`, followed by `pcs = trace(pcs_tensor)/3`. Because `A2` is traceless, the isotropic part equals that of `A2*chi2`. Adding the contact tensor `1e6*(1/(4*pi))*(trace(A)/3)*chi/C` to `pcs_tensor` gives the `pms_tensor` returned by `hfc2pms`.
 
-The code obtains `gamma_n=spin(isotope)`, and uses `hbar=1.05457173e-34` and `mu0=4*pi*1e-7`. Its conversion factor is `C=10^4*gamma_n*hbar*mu0/(4*pi*(1e-10)^3)`.
+The nuclear gyromagnetic ratio is `gamma_n=spin(isotope)`; `hbar` and `mu0` are the SI values from `spin_constants`. Its conversion factor is `C=10^4*gamma_n*hbar*mu0/(4*pi*(1e-10)^3)`.
 
 The input checks require both tensors to be real symmetric 3-by-3 matrices and `isotope` to be a character string. The routine performs a tensor conversion; it is not a pulse-sequence function.
 

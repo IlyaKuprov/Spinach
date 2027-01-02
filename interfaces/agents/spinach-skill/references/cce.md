@@ -137,6 +137,8 @@ Interlaced native diagnostics distinguish conditional raw responses from irreduc
 
 For checkpointed native experiments, place file and optional logical resume under parameters.cce.checkpoint. Resume may change the pool size, but not physical tensors, tolerances, sampled configurations, time mesh, or experiment. For checkpointed anonymous experiments, keep captures to plain numeric, logical, character, or string data and cells or structures of those values. Changing a capture invalidates the ledger. Avoid nested functions and captured handles. Do not pass checkpoint requests to cce_evaluate or cce_interlace directly, or combine them with interlaced sampling or independent convergence ladders. Adaptive partition pilot and held-out work run without the production checkpoint.
 
+The `kernel/cce_parallel` and `kernel/clexpn_orientation` tests reuse the current process pool without resizing it. A single worker exercises client execution; use a fresh session or a pool with at least two processes to exercise concurrent scheduling.
+
 Cluster tasks run on the pool that `create` starts from `sys.parallel`, and in the client when that pool has one worker. The memory preflight includes unprojected observed-plus-bath construction, simultaneous Hilbert/Liouville workspaces, all detector columns, and the master-generator arrays retained by completed tasks. The scheduler uses as many workers as `sys.tols.cce_mem` admits and refuses only when a single task does not fit; no silent task dropping or model truncation occurs.
 
 The compiled `spin_system.cce.source_hash` represents physical/numerical inputs, not execution choices. Changing checkpoint/resume, pool size, raw-retention preference, or convergence orchestration does not change this fingerprint; changes to tensors, tolerances, bath states, or experiment parameters do. This also keeps retained generator provenance identical across a partial restart.
@@ -188,7 +190,9 @@ The compiler, partition selector, convergence driver, diagnostics, and orientati
 
 CPMG and ESEEM retain a floating-point propagation estimate per time and receiver, including the actual normalisation reference. A valid full-bath signal can exceed the numerical budget; zero elapsed time incurs no propagation error.
 
-### Analytical Hahn pair limit
+### Analytical Hahn pair limit and exclusions
+
+In analytical Hahn, use `inter.ignore={[2 3]}` before `create` to exclude the interaction of physical spins 2 and 3, including both point dipole and exchange. Either order works. With `inter.ignore={[1 2]}`, spin 2 remains in the bath but its total longitudinal coupling to the electron is zero. Do not use `dictum` for these exclusions: it edits existing strength rows, not dipoles generated from coordinates. Rebuild previously saved systems from their input if they used exclusions.
 
 For the analytical Hahn pair expansion, set `parameters.cce.backend='analytical_hahn'` and create the system with `sys.tols.prox_cutoff=0`, so that `create` builds no dipolar network. Supply the bath through `sys.isotopes` and `inter.coordinates` (Å). A located electron uses its Zeeman g tensor for dipolar hyperfine interactions; leave its position empty for purely measured hyperfine tensors in `inter.coupling.matrix{1,k}` (Hz). Supply isotropic bath exchange in `inter.coupling.scalar{i,j}` (Hz). A methyl tunnel splitting t gives exchange J = −2t/3. Nuclear dipolar interactions are calculated from the isotope and coordinates as each pair is needed.
 

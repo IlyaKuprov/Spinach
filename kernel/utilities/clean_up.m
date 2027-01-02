@@ -7,7 +7,7 @@
 %
 % Parameters:
 %
-%            A  - a numerical array, an operator, or a cell array thereof
+%            A  - a numerical array or a cell array thereof
 %
 %   nonzero_tol - rounding grid spacing
 %
@@ -39,7 +39,7 @@ end
 % Check consistency
 grumble(A,nonzero_tol);
 
-% Reciprocal rescaling of polyadic factors leaves the operator unchanged
+% The rounding scale applies to the product, not its factors
 if isa(A,'polyadic'), return; end
 
 % Check if clean-up is allowed
@@ -67,7 +67,7 @@ end
 
 % Consistency enforcement
 function grumble(A,nonzero_tol)
-if (~isnumeric(A))&&(~isa(A,'polyadic'))
+if (~isnumeric(A))
     error('A must be numeric.');
 end
 if ~isnumeric(nonzero_tol)

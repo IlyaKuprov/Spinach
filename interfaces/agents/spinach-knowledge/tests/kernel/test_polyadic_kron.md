@@ -25,7 +25,7 @@ Complex scalar addition and subtraction in both operand orders are checked again
 - For non-scalar velocities, `hydrodynamics(spin_system,parameters)` is called and the test checks that `flow_x*parameters.u(:)` equals `zeros(100,1)` within `1e-12` (label `flow divergence`), confirming the transverse shear is divergence-free.
 - Each flow case checks that `size(Q)` is `[400 400]` (label with ` dimensions`), that `full(Q)` matches the reference (label with ` full`), and that `Q*rhs` matches `ref*rhs` for a complex two-column right-hand side (label with ` action`), all with tolerances `1e-12` except the dimension check which uses `0`.
 - The uniform-flow generator must match independent spatial differentiation of each spin-component profile, with spin components grouped by voxel.
-- Cleanup must preserve the identity when reciprocal powers of two move between Kronecker factors. A uniform voxel diffusivity must reproduce the expanded unit-diffusivity action scaled by that coefficient.
+- A uniform voxel diffusivity must reproduce the expanded unit-diffusivity action scaled by that coefficient.
 - Two layers normal to y keep the diffusivity between the two x derivatives. On a periodic grid with spacing 10 µm, the four-point x wave has flux-form decay rates Dxx/h² = 0.4 and 0.2 s⁻¹ for Dxx = 4 × 10⁻¹¹ and 2 × 10⁻¹¹ m²/s. Expanded and polyadic generators must reproduce both rates, including with polyadic cleanup disabled.
 
 ## Inputs and outputs

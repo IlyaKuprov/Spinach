@@ -105,15 +105,6 @@ spin_system=basis(spin_system,bas);
 dense_system=spin_system;
 dense_system.sys.enable={};
 
-% Transfer a power of two between factors without changing the identity
-rhs=(1:4).';
-P=polyadic({{eye(2),eye(2)}});
-Q=polyadic({{2^-22*eye(2),2^22*eye(2)}});
-result=test_close(result,'identity cleanup',clean_up(spin_system,P,2^-20)*rhs,rhs,0,0,...
-                  'Cleanup must preserve the identity.');
-result=test_close(result,'rescaled cleanup',clean_up(spin_system,Q,2^-20)*rhs,rhs,0,0,...
-                  'The absolute tolerance applies to the operator, not its factors.');
-
 % Compare scalar flow with identical voxel flow and divergence-free shear
 parameters.npts=[10 10];
 parameters.dims=[0.01 0.01];
@@ -159,7 +150,7 @@ result=test_close(result,'spin-component flow lifting',uniform_ref*profiles(:),.
 parameters.npts=[12 12];
 parameters.dims=[1.2e-4 1.2e-4];
 parameters.u=0;
-parameters.dxx=4e-11*ones(12);
+parameters.dxx=ones(12);
 parameters.dxy=zeros(12);
 parameters.dyx=zeros(12);
 parameters.dyy=zeros(12);
@@ -167,9 +158,8 @@ parameters.dyy=zeros(12);
 % Compare the uniform voxel field with a rescaled unit diffusivity
 wave=repmat([1;0;-1;0],36,1);
 rhs=kron(wave,(1:4).');
-unit_diff=parameters;
-unit_diff.dxx=ones(12);
-reference=v2fplanck(dense_system,unit_diff);
+reference=v2fplanck(dense_system,parameters);
+parameters.dxx(:)=4e-11;
 F=v2fplanck(spin_system,parameters);
 result=test_close(result,'uniform diffusion scaling',F*rhs,4e-11*(reference*rhs),0,1e-10,...
                   'Uniform diffusion must scale linearly with the voxel diffusivity.');

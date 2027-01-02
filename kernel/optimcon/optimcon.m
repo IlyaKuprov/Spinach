@@ -601,6 +601,10 @@ if isfield(control,'bsiegert')
         % Get the isotope for each control channel
         ch_isotopes=spin_system.control.isotopes(spin_system.control.channels);
 
+        % Keep the directions of the unit transverse controls
+        quad_axes=cell(size(ch_isotopes));
+        quad_tol=1e-6;
+
         % Corrected channels need waveform values to be physical nutation frequencies
         for n=1:numel(ch_isotopes)
 
@@ -614,8 +618,20 @@ if isfield(control,'bsiegert')
 
             % Require a unit quadrature of the canonical operators
             resid=spin_system.control.operators{n}-quad_x*Lx_ch-quad_y*Ly_ch;
-            if (norm(resid,'fro')>1e-6*norm(Lx_ch,'fro'))||(abs(quad_x^2+quad_y^2-1)>1e-6)
+            if (norm(resid,'fro')>quad_tol*norm(Lx_ch,'fro'))||(abs(quad_x^2+quad_y^2-1)>quad_tol)
                 error('with control.bsiegert, control operators must be unit quadratures of Lx and Ly on their channel isotope.');
+            end
+
+            % Squared amplitudes add only for orthogonal axes on the same carrier
+            axis_xy=[quad_x;quad_y];
+            quad_axes{n}=axis_xy/norm(axis_xy,2);
+            for k=1:(n-1)
+                if strcmp(ch_isotopes{k},ch_isotopes{n})&&...
+                   (abs(dot(quad_axes{k},quad_axes{n}))>quad_tol)
+                    error('Spinach:optimcon:bss_quadratures',...
+                          'with control.bsiegert, controls %d and %d on %s must be orthogonal quadratures.',...
+                          k,n,ch_isotopes{n});
+                end
             end
 
         end

@@ -79,7 +79,7 @@ rho=equilibrium(spin_system);
 
 % Fully polarise the exchange-coupled water protons
 Wz=coil_state(spin_system,'Lz',11:20);
-rho=rho-Wz*(Wz'*rho)/norm(Wz,2)^2+Wz;
+rho=rho-Wz*(Wz'*rho)/norm(Wz,2)^2+2*Wz;
 
 % Get detection states
 H_aliph=[6 7 8]; H_alpha=5;

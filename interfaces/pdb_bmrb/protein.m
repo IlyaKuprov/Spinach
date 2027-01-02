@@ -120,9 +120,10 @@ end
 % Parse the BMRB file
 [bmrb_aa_num,bmrb_aa_typ,bmrb_atom_id,bmrb_chemsh]=read_bmrb(bmrb_file);
 
-% Remove oxygens, sulphurs and terminal atoms
+% Remove oxygens, sulphurs, hydroxyl protons, and terminal atoms
 kill_mask=ismember(pdb_atom_id,{'O','OE','OE1','OE2','OD1','OD2','OG','OG1','HG1',...
                                 'OG2','OH','HH','SD','SG','OXT','O''','O'''''});
+kill_mask=kill_mask|(strcmp(pdb_aa_typ,'SER')&strcmp(pdb_atom_id,'HG'));
 pdb_aa_num(kill_mask)=[]; pdb_atom_id(kill_mask)=[];
 pdb_aa_typ(kill_mask)=[]; pdb_coords(kill_mask)=[]; pdb_ser(kill_mask)=[];
 disp('WARNING: oxygen, sulphur, and OH protons will not appear in the simulation.');
@@ -168,11 +169,6 @@ for n=1:numel(pdb_atom_id)
         
         % Ignore the N-terminal amino group nitrogen (usually hard to assign)
         disp(['WARNING: N-terminal NH2 group of ' pdb_aa_typ{n} '(' num2str(pdb_aa_num(n)) ')' ' ignored.']);
-        
-    elseif ismember(pdb_atom_id{n},{'HG'})&&ismember(pdb_aa_typ(n),{'SER'})
-        
-        % Ignore OH protons in serine (usually rapid exchange)
-        disp(['WARNING: OH group of ' pdb_aa_typ{n} '(' num2str(pdb_aa_num(n)) ')' ' ignored.']);
         
     elseif ismember(pdb_atom_id{n},{'HG1'})&&ismember(pdb_aa_typ(n),{'THR'})
         

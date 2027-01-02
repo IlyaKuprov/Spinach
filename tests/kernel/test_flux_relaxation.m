@@ -142,5 +142,26 @@ reduced=kill_spin(s,2);
 result=test_true(result,'kill spin reindex',...
                  isequal(reduced.rlx.flux_rate,cell(0,3)),...
                  'Deleted spin removes all incident rate records.');
+
+% Transfer between non-adjacent sites without changing the middle spin
+sys.isotopes={'1H','1H','1H'};
+inter=struct();
+inter.relaxation={'flux'};
+inter.flux_type='intramolecular';
+inter.flux_rate=[0 0 3;0 0 0;0 0 0];
+inter.rlx_keep='labframe';
+inter.equilibrium='zero';
+s=test_spin_system(sys,inter,bas);
+F=relaxation(s);
+source=state(s,{'Lx','Ly'},{1,2});
+target=state(s,{'Lx','Ly'},{3,2});
+result=test_close(result,'spectator correlation transfer',F*source,3*(target-source),...
+                  100*eps(norm(source,1)),0,'Exchange preserves the spectator tensor label.');
+
+% Keep orders involving both sites stationary
+shared=state(s,{'Lx','Ly'},{1,3});
+result=test_close(result,'shared correlation',F*shared,0*shared,0,0,...
+                  'Intramolecular flux does not transfer a shared correlation.');
+
 end
 

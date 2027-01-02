@@ -75,7 +75,7 @@ spin_system=basis(spin_system,bas);
 
 % Sequence parameters
 parameters.spins={'103Rh'};
-parameters.coil=state(spin_system,'L+','103Rh');
+parameters.coil=coil_state(spin_system,'L+','103Rh');
 parameters.decouple={};
 parameters.offset=0;
 parameters.sweep=500;
@@ -112,7 +112,7 @@ H_sec=hamiltonian(assume(spin_system,'nmr'));
 % with 0.01 s^{-1} singlet pumping 
 spin_system.rlx.keep='diagonal';
 R_diag=relaxation(spin_system); 
-rho=singlet(spin_system,5,6); rho(1)=0;
+rho=singlet(spin_system,5,6)/4; rho(1)=0;
 R_diag=magpump(spin_system,R_diag,rho,0.01);
 
 % Evolution propagator, dt arbitrary
@@ -147,7 +147,7 @@ H_lab=hamiltonian(assume(spin_system,'labframe'));
 % with 0.01 s^{-1} singlet pumping 
 spin_system.rlx.keep='diagonal';
 R_diag=relaxation(spin_system); 
-rho=singlet(spin_system,5,6); rho(1)=0;
+rho=singlet(spin_system,5,6)/4; rho(1)=0;
 R_diag=magpump(spin_system,R_diag,rho,0.01);
 
 % Evolution propagator, dt arbitrary
@@ -182,7 +182,7 @@ H_sec=hamiltonian(assume(spin_system,'nmr'));
 % with 0.01 s^{-1} singlet pumping 
 spin_system.rlx.keep='labframe'; 
 R_full=relaxation(spin_system); 
-rho=singlet(spin_system,5,6); rho(1)=0;
+rho=singlet(spin_system,5,6)/4; rho(1)=0;
 R_full=magpump(spin_system,R_full,rho,0.01);
 
 % Evolution propagator, dt arbitrary
@@ -217,7 +217,7 @@ H_lab=hamiltonian(assume(spin_system,'labframe'));
 % with 0.01 s^{-1} singlet pumping 
 spin_system.rlx.keep='labframe'; 
 R_full=relaxation(spin_system); 
-rho=singlet(spin_system,5,6); rho(1)=0;
+rho=singlet(spin_system,5,6)/4; rho(1)=0;
 R_full=magpump(spin_system,R_full,rho,0.01);
 
 % Evolution propagator, dt arbitrary

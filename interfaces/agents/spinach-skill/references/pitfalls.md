@@ -239,6 +239,8 @@ when unset, and logs that it did. A mirrored spectrum, or peaks at the
 negatives of the expected shifts, is usually an axis convention mismatch, not
 a physics error - fix the plot parameters before touching the simulation.
 
+For `tikhoind`, supply one regulariser column per unknown. Use `speye(n)` for a unit penalty on all n components and a single row of ones to penalise only their sum.
+
 **Unconverged results.** An insufficient `bas.inter_level`, a too-coarse powder
 grid, or a too-long timestep does not crash; it produces a smooth, wrong
 spectrum (missing multiplet components, distorted powder lineshapes, phase

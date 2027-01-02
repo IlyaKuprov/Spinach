@@ -5,9 +5,9 @@
 %
 % Parameters:
 %
-%    K      - kernel matrix, may be complex, may be non-square
+%    K      - m-by-n kernel matrix, may be complex
 %
-%    D      - regularisation matrix
+%    D      - p-by-n regularisation matrix
 %
 %    y      - a column vector, may be complex
 %
@@ -50,6 +50,9 @@ function grumble(K,D,y,lam)
 if (~isnumeric(K))||(~isnumeric(D))||...
    (~isnumeric(y))||(~isnumeric(lam))
     error('all inputs must be numeric.');
+end
+if (~ismatrix(K))||(~ismatrix(D))||(size(K,2)~=size(D,2))
+    error('K and D must be matrices with the same number of columns.');
 end
 if size(K,1)~=size(y,1)
     error('dimensions of K and y are not consistent.');

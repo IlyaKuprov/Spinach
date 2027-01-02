@@ -46,8 +46,11 @@ coil=coil_state(spin_system,'L+','electrons');
 Ep=operator(spin_system,'L+','electrons'); Ey=(Ep-Ep')/2i;
 Np=operator(spin_system,'L+','nuclei'); Ny=(Np-Np')/2i;
         
-% Apply the initial pulses
+% Select the electron pathway that rephases into the L+ receiver
 rho=step(spin_system,Ey,rho,pi/2);
+rho=coherence(spin_system,rho,{{'electrons',-1}});
+
+% Store the electron coherence after the first delay
 rho=evolution(spin_system,L,[],rho,parameters.tau,1,'final');
 rho=step(spin_system,Ey,rho,pi/2);
 

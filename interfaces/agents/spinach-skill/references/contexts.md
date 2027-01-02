@@ -455,6 +455,9 @@ of the working channel in `parameters.spins`.
 In `endor_mims_ideal`, the spectrum has the same shape as the RF offset grid
 `parameters.n_frq`.
 
+In `endor_mims`, the electron pathway -1 → 0 → +1 selects the stimulated echo;
+both nuclear single-quantum orders contribute to the indirect dimension.
+
 **Hyperpolarisation** (`experiments/hyperpol/`) - `dnp_field_scan`,
 `dnp_freq_scan`, `dnp_time_dep`, `beamdnp`, and the pairs `noveldnp`,
 `topdnp`, `xixdnp` with their `_steady` steady-state versions.

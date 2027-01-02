@@ -113,8 +113,10 @@
 %        standard one because all tensors refer to it.
 %
 %        In multi-job (Link1) logs, the last occurrence of each
-%        quantity is returned. A warning is printed when the
-%        number of atoms changes between jobs.
+%        quantity is returned, with the standard orientation
+%        or its input fallback taken from the last job printing
+%        coordinates. A warning is printed when the number of
+%        atoms changes between jobs.
 %
 %        Parsed g-tensors, shielding tensors, and hyperfine
 %        couplings are checked against the principal g-shifts,
@@ -186,8 +188,16 @@ for n=1:length(g03_output)
     if strcmp(current_line,'Input orientation:')||strcmp(current_line,'Z-Matrix orientation:')||...
        strcmp(current_line,'Standard orientation:')
 
+        % Reset the geometry at the first coordinate table of each job
+        if new_job
+
+            % Start fresh atomic records and allow an input-only frame
+            atoms=[]; atomic_numbers=[]; new_job=false;
+            if isfield(props,'std_geom'), props=rmfield(props,'std_geom'); end
+
+        end
+
         % Start the coordinate table for this orientation
-        if new_job, atoms=[]; atomic_numbers=[]; new_job=false; end
         k=n+5; m=0; S=sscanf(char(g03_output(k)),'%f');
         while numel(S)>=4
 

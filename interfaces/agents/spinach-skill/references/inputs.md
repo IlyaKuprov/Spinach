@@ -441,7 +441,8 @@ hertz, not rad/s, however large the numbers look.
 - When selecting nuclei from a parsed EPR log, apply the same atom indices
   to `props.symbols`, `props.hfc.full.matrix`, `props.isotopes`, and
   `props.std_geom` when coordinates are included. `gparse` uses the input
-  geometry if no standard geometry was printed; alternatively set
+  geometry if the last job printing coordinates has no standard
+  orientation; alternatively set
   `options.no_xyz=1` to omit coordinates.
 - `elements` — cell array of element symbols, e.g. `{'C','N'}`. Including an
   electron, as in `{'E','H'}`, switches the function into **EPR mode**: chemical

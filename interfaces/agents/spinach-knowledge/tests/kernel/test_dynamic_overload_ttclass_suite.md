@@ -25,6 +25,8 @@ Regression test for dynamic dispatch of `ttclass` operator and method overloads.
 - Verifies that direct `mldivide(T,3)` rejects a non-tensor right-hand side, using `try`/`catch` and `test_true` with a check that the error message contains `'both arguments should be tensor trains'`.
 - Numerical comparisons use `test_close` with tolerances of `1e-15` for exact one-core operations, `1e-12` for tensor-train products and compression operations, `1e-10` for two-core multiplication and AMEn solve, and `0` for exact integer/structural comparisons. Structural predicate checks append `PASS` messages directly to `result.messages` and raise errors on failure.
 
+The zero cases check dense values, local dimensions, coefficients, and tolerances for rectangular arithmetic, compression, Kronecker products, and a zero right-hand side.
+
 ## Inputs and outputs
 
 ```matlab

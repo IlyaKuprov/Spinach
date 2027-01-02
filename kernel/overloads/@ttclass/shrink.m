@@ -13,8 +13,8 @@
 %             if the train is nonzero and all physical modes are
 %             singletons
 %
-% Note: a zero train requires equal row and column sizes at each
-% core and returns a zero tensor train without recompression.
+% Note: a zero train retains both physical dimensions at each
+% core and returns without recompression.
 %
 % d.savostyanov@soton.ac.uk
 % ilya.kuprov@weizmann.ac.il
@@ -34,7 +34,7 @@ ttrain=ttort(ttrain,+1);
 
 % Check the norm and escape if the object is zero
 nrm=ttrain.coeff*norm(ttrain.cores{d,1}(:),2);
-if nrm==0, ttrain=0*unit_like(ttrain); return; end
+if nrm==0, ttrain=zero_like(ttrain); return; end
 
 % Truncation
 ttrain=truncate(ttrain);

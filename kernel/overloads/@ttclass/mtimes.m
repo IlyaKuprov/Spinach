@@ -151,7 +151,7 @@ elseif isa(a,'ttclass')&&isa(b,'ttclass')
         c.cores=c.cores(:,pos);
         c.tolerance=c.tolerance(pos);
     else
-        c=0*unit_like(c);
+        c=zero_like(c);
     end
     
     % Compress the answer

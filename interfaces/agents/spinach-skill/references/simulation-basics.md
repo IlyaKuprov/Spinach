@@ -201,6 +201,10 @@ at mean `abs(alpha)^2` is negligible for the observable. Check the loss
 reported by `coherent`, not the mode trace: the retained state is normalised
 even when the cutoff discards substantial population.
 
+When reconstructing a bosonic operator from `oper2bm`, keep the returned
+coefficients even when tiny. The monomials are not normalised; assess
+accuracy by comparing the reconstructed matrix with the input.
+
 ## Choosing the context
 
 The context supplies the physical setting: it builds the Hamiltonian,

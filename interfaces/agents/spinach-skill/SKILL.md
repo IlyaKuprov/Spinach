@@ -209,9 +209,10 @@ Set `op_cache`, `ham_cache`, or `prop_cache` in `sys.enable` to preserve the
 existing parallel pool's ValueStore across `create` calls. With none of these
 options enabled, `create` clears the ValueStore when reusing the pool.
 
-For disk cleanup, `wipe_cache()` targets the installation's scratch folder
-without replacing an existing process pool. For a custom scratch location,
-use `wipe_cache(spin_system)`. Keep results outside top-level `spinach_*` entries.
+For disk cleanup, `wipe_cache()` uses `sys.scratch` from `autoexec.m` or the
+installation's scratch folder, preserving the current pool and its ValueStore.
+Use `wipe_cache(spin_system)` for a specific system's scratch folder. Keep
+results outside top-level `spinach_*` entries.
 
 ## Native cluster-expansion input services
 

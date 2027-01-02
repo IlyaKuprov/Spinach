@@ -5,7 +5,7 @@
 
 ## Contract
 
-Requests cache cleanup using the scratch-folder settings in a Spinach system object. Without an argument it uses the installation's scratch directory without initialising a simulation or replacing an existing process pool. It returns immediately if that directory is absent. It then checks that `spin_system.sys.scratch` is present and names an existing directory, reports the request, sets `spin_system.tols.cache_mem = 0`, and calls `cacheman(spin_system)`. The function has no explicit return value.
+With an argument, `wipe_cache(spin_system)` uses the existing directory in `spin_system.sys.scratch`. Without one, it reads `sys.scratch` from `autoexec.m`, falling back to the installation's scratch folder. The no-argument call silently skips a missing folder and does not initialise a simulation, replace the current process pool, or clear its ValueStore. Both forms request zero-day retention from `cacheman` and return no value.
 
 ## What the cleanup call does
 

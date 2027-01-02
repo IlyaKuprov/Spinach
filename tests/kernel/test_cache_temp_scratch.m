@@ -71,14 +71,18 @@ cacheman(spin_system);
 result=test_true(result,'cacheman removes Spinach directory',exist(spinach_dir,'dir')==0,...
                  'cacheman() must remove matching out-of-date Spinach cache directories');
 
-% Isolate the no-argument call from the installation's real scratch folder
+% Relocate scratch in a temporary installation, leaving a decoy in the default folder
 cache_dir=fullfile(scratch,'kernel','cache');
 default_dir=fullfile(scratch,'scratch');
-mkdir(cache_dir); mkdir(default_dir);
+mkdir(cache_dir);
+mkdir(default_dir);
 copyfile(which('wipe_cache'),cache_dir);
+override=fullfile(cache_dir,'autoexec.m');
+writelines(["% Use the temporary scratch directory";...
+            "sys.scratch=fileparts(fileparts(pwd));";""],override);
 probe_file=fullfile(default_dir,'spinach_probe.mat');
-keep_file=fullfile(default_dir,'ordinary.mat');
-save(probe_file,'payload'); save(keep_file,'payload');
+save(probe_file,'payload');
+save(spinach_file,'payload');
 
 % Mark the existing pool without overwriting any user data
 current_pool=gcp('nocreate');
@@ -92,6 +96,7 @@ start_dir=pwd;
 dir_cleanup=onCleanup(@()cd(start_dir));
 cd(cache_dir);
 assert(strcmp(which('wipe_cache'),fullfile(cache_dir,'wipe_cache.m')));
+assert(strcmp(which('autoexec'),override));
 wipe_cache();
 clear dir_cleanup
 
@@ -99,8 +104,9 @@ clear dir_cleanup
 result=test_true(result,'default wipe preserves pool',isvalid(current_pool)&&...
                  isequal(current_pool,gcp('nocreate'))&&isKey(store,key)&&isequal(store(key),payload),...
                  'wipe_cache() must preserve the current pool and its ValueStore');
-result=test_true(result,'default wipe selects cache files',~isfile(probe_file)&&isfile(keep_file),...
-                 'wipe_cache() must remove only the matching file in the default scratch folder');
+result=test_true(result,'configured scratch only',...
+                 ~isfile(spinach_file)&&isfile(ordinary_file)&&isfile(probe_file),...
+                 'wipe_cache() must use the scratch directory specified by autoexec');
 
 % Locate the shipped kernel cache directory
 cache_root=fileparts(which('cacheman'));

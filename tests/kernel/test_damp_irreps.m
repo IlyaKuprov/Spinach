@@ -35,10 +35,10 @@ for a=[false true]
     bas.sym_a1g_only={a};
     spin_system=assume(basis(create(sys,inter),bas),'nmr');
     R=relaxation(spin_system);
-    [spin_system,params,~,R]=sim2liouv(spin_system,parameters,[],R,[]);
+    [converted,params,~,R]=sim2liouv(spin_system,parameters,[],R,[]);
 
     % Only the traceless part of each state should decay
-    rho=evolution(spin_system,1i*R,[],params.rho0,1,1,'final');
+    rho=evolution(converted,1i*R,[],params.rho0,1,1,'final');
     result=test_close(result,['identity, A1g only: ' num2str(a)],rho(:,1),I(:),1e-10,1e-10,...
                       'the identity must be stationary');
     result=test_close(result,['triplet, A1g only: ' num2str(a)],rho(:,2),...
@@ -46,6 +46,11 @@ for a=[false true]
                       'triplet population must feed the singlet without losing trace');
 
 end
+
+% Without damping the triplet block is closed
+converted=sim2liouv(spin_system,parameters,[],sparse(4,4),[]);
+result=test_true(result,'undamped triplet',converted.bas.sym_fact.irr_dimensions==9,...
+                 'zero damping must retain the nine triplet coordinates');
 
 end
 

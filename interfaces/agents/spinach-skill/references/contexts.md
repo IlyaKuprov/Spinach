@@ -495,7 +495,9 @@ For `fse`, use odd image sizes in phase and readout order. The returned
 image already includes echo sign correction and centring on both axes.
 
 **Spatially encoded and diffusion** (`experiments/spen/`, also
-`(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy`, `spendosy`,
+`(…,H,R,K,G,F)`) - `psyche`, `psycosy`, `spencosy` (each selection lobe lasts
+`Tp` seconds; `Tp=0` omits both intervals, whereas `Gp=0` removes only the
+gradient), `spendosy`,
 `spendosycosy`, `ufmq`, `dosy_oneshot`, `idosyzs`, `st_ideal`.
 Use `L+` detection for the +1, −1, 0, −1, +1 echo in `dosy_oneshot`.
 Fourier transform the FID directly, without conjugation.

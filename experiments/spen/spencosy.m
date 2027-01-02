@@ -97,9 +97,9 @@ rho=shaped_pulse_xy(spin_system,L,{Lx,Ly,G{1}},{Cx,Cy,-gradient_amplitudes},...
                     time_grid,rho,'expv-pwc');
 
 % Apply the second pulse with coherence selection
-rho=step(spin_system,parameters.Gp*G{1},rho,parameters.Tp);
+rho=step(spin_system,L+parameters.Gp*G{1},rho,parameters.Tp);
 rho=step(spin_system,Lx,rho,pi/2);
-rho=step(spin_system,parameters.Gp*G{1},rho,parameters.Tp);
+rho=step(spin_system,L+parameters.Gp*G{1},rho,parameters.Tp);
 
 % Apply prephasing
 Taq=parameters.npoints*parameters.deltat;

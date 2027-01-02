@@ -287,12 +287,6 @@ density term to add to `unit_state` is `2*delta_p*state(spin_system,'Lz',n)`.
 Its detected moment is `c*delta_p/2`, not the coefficient of the template.
 IME requires block-diagonal relaxation: cross-substance entries of `R` raise
 `Spinach:thermalize:crossSubstanceRelaxation` even when they preserve unit states.
-For a thermalised cycle, both methods of `steady` initialise the substance
-populations from `spin_system.chem.concs` if the guess is empty.
-
-For a supplied spherical guess, set
-`rho(spin_system.bas.offsets(1:end-1)+1)=spin_system.chem.concs(:)`.
-For example, consider two spin-bearing substances at unit concentration:
 
 In segmented `sphten-liouv`, `steady` pins the unit coordinate
 `bas.offsets(n)+1` to `chem.concs(n)`, allowing a relative machine epsilon
@@ -300,10 +294,10 @@ of round-off in a supplied guess. This applies to both Newton and squaring.
 Each block with non-unit coordinates needs its own active unit column;
 `Spinach:steady:unthermalisedSubstance` names any block that fails this check.
 
-For short dissipative cycles, a small change between propagator powers need
-not imply equilibrium. The `squaring` method of `steady` checks the state
-correction against the original cycle with a trace-constrained linear solve.
-If that check fails, try a longer cycle made of complete repeats.
+For short cycles, pass an unrounded propagator to `steady`. Squaring
+retains weak thermalisation sources but cannot restore terms already
+rounded away. Near identity the stopping test uses the change relative
+to the departure from identity.
 
 Steady-state GRAPE dressing likewise removes every conserved unit direction from
 the adjoint solve and requires a traceless target in each substance.

@@ -19,8 +19,7 @@
 %
 %    method - 'newton' (default) for the Newton-Raphson
 %             steady state solver, 'squaring' for propa-
-%             gator squaring with a trace-constrained
-%             convergence check (more expensive)
+%             gator squaring (more expensive)
 %
 % Outputs:
 %
@@ -61,9 +60,6 @@ switch method
 
     case 'squaring'
 
-        % Keep the original cycle Jacobian for the convergence check
-        J=P-speye(size(P));
-
         % Iteration stats
         cheap_diff=Inf;
         n_iter=1;
@@ -76,45 +72,29 @@ switch method
         % Keep going
         while cheap_diff>spin_system.tols.stst_tol
 
-            % Compute the square
-            Psq=clean_up(spin_system,P*P,spin_system.tols.prop_chop);
+            % Keep weak thermalisation sources through successive squares
+            Psq=P*P;
 
             % Pin the trace conservation row exactly
             if strcmp(spin_system.bas.formalism,'zeeman-liouv')
                 Psq=Psq-(u0/dim)*(u0'*Psq-u0');
             end
 
-            % Compute the difference and close the loop
-            cheap_diff=max(abs(Psq-P),[],'all');
-            P=Psq; n_iter=n_iter+1;
+            % Measure the change relative to the departure from identity
+            scale=max(abs(Psq-speye(size(P))),[],'all');
+            if (scale==0)||(n_iter>=30)
+                error('Spinach:steady:convergence','steady state convergence failure.');
+            end
+            cheap_diff=max(abs(Psq-P),[],'all')/min(1,scale);
 
-            % Enforce the iteration limit
-            if n_iter>30, error('steady state convergence failure.'); end
+            % Advance to the doubled cycle
+            P=Psq;
+            n_iter=n_iter+1;
 
         end
         
-        % Compute the candidate state and its trace constraints
+        % Compute the state
         rho=P*rho;
-        if strcmp(spin_system.bas.formalism,'sphten-liouv')
-            units=spin_system.bas.offsets(1:end-1)+1;
-            traces=sparse(1:numel(units),units,1,numel(units),size(P,2));
-        else
-            traces=u0';
-        end
-
-        % Scale each relaxation equation before numerical rank detection
-        scales=max(abs(J),[],2);
-        scales(scales==0)=1;
-        J=spdiags(1./scales,0,size(J,1),size(J,2))*J;
-
-        % Check the distance to the fixed-point space without moving conserved modes
-        A=[J; traces];
-        r=[J*rho; traces*rho-spin_system.chem.concs(:)];
-        du=lsqminnorm(A,r,max(size(A))*eps(norm(A,1)));
-        if ~(norm(du,2)<=spin_system.tols.stst_tol&&...
-             norm(A*du-r,2)<=spin_system.tols.stst_tol)
-            error('Spinach:steady:convergence','steady state convergence failure.');
-        end
 
     case 'newton'
 

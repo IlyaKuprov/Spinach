@@ -18,7 +18,7 @@ Regression test for the dynamic equilibrium front-end kernels: `thermalize()`, `
   - DiBari mode: choose the temperature so the proton gap is one thermal energy. For the left product `Z` of a spin-half `Lz`, `Z^2=I/4`, so the thermalised map is `R*(cosh(1/2)*I-2*sinh(1/2)*Z)`. The test compares against this closed form to absolute and relative tolerances of `1e-14`.
   - Zero splitting leaves the relaxation map unchanged. DiBari must reject Hilbert input by formalism, independently of the decay rate. A six-level damping map in `zeeman-liouv` must be accepted after entrywise rounding and at a rate of `1e8` per second, and refused when it has already been thermalised.
 - **Steady subtest:** builds the same one-spin system and constructs a contractive affine propagator `P` with a known fixed point `rho_ss = [1.0; 0.20; -0.10; 0.05]` using `contract = diag([0.25 0.50 0.75])`:
-  - A slow cycle relaxing a fraction `4e-9` of the distance to the same target must yield an accurate state or an explicit convergence failure, not a near-initial state.
+  - For a 25 s relaxation time, 80 µs repeats recover the longitudinal coefficient `5e-5`. At 100 ns the solver must reach the target or report nonconvergence.
   - With a second conserved coordinate, squaring must retain its initial amplitude while the driven coordinate relaxes to `0.1`.
   - Verifies `P*rho_ss` equals `rho_ss` to tolerances `1e-14`.
   - Newton mode: `steady(spin_system,P,[],'newton')` must recover the fixed point to tolerances `1e-12`.

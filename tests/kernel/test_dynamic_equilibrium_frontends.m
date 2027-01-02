@@ -140,27 +140,19 @@ function result=local_test_steady(result)
 spin_system=liouville_system();
 dim=spin_system.bas.offsets(end);
 
-% Set the target for the slow and fast cycles
-rho_ss=zeros(dim,1);
-rho_ss(1)=1.0;
-rho_ss(2)=0.20;
-rho_ss(3)=-0.10;
-rho_ss(4)=0.05;
+% Recover the longitudinal polarisation after repeated 80 microsecond cycles
+target=[1; 0; 5e-5; 0];
+R=(target*[1 0 0 0]-eye(dim))/25;
+rho_obs=steady(spin_system,expm(80e-6*R),[],'squaring');
+result=test_close(result,'steady short cycle',rho_obs,target,1e-12,0,...
+                  'squaring must retain the weak thermalisation source');
 
-% A short cycle changes little even far from its fixed point
-d=4e-9;
-P=(1-d)*eye(dim)+d*rho_ss*[1 0 0 0];
+% A 100 ns cycle must not look stationary on the first square
 try
-
-    % Only an accurate steady state may be returned
-    rho_obs=steady(spin_system,P,[],'squaring');
-    accurate=norm(rho_obs-rho_ss,2)<=spin_system.tols.stst_tol;
-
+    rho_obs=steady(spin_system,expm(100e-9*R),[],'squaring');
+    accurate=norm(rho_obs-target,2)<=spin_system.tols.stst_tol;
 catch err
-
-    % The squaring limit may preclude resolution of this slow mode
     accurate=strcmp(err.identifier,'Spinach:steady:convergence');
-
 end
 result=test_true(result,'steady slow relaxation',accurate,...
                  'small changes between powers must not certify a distant steady state');
@@ -174,6 +166,11 @@ result=test_close(result,'steady additional conserved mode',rho_obs,[1; 0.3; 0.1
                   1e-10,1e-10,'a stationary component retains its initial amplitude');
 
 % Construct a contractive affine propagator with a known fixed point
+rho_ss=zeros(dim,1);
+rho_ss(1)=1.0;
+rho_ss(2)=0.20;
+rho_ss(3)=-0.10;
+rho_ss(4)=0.05;
 contract=diag([0.25 0.50 0.75]);
 P=zeros(dim);
 P(1,1)=1.0;

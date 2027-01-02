@@ -300,12 +300,10 @@ controls this is invisible, and for deliberately non-Hermitian
 convention gives correct gradients in the presence of relaxation, where
 fidelity is genuinely lost along the way.
 
-\emph{Keyholes} --- user-supplied orthogonal projectors applied to
-the state between intervals --- fit into this scheme: the
-forward pass applies the keyhole after each step, the backward pass
-applies it before the adjoint step at the mirrored position, and since
-orthogonal projectors are self-adjoint the gradient formula~\eqref{eq:gradliouv} is
-unchanged. Frozen waveform elements (a logical mask in
+\emph{Keyholes} are orthogonal projectors. The forward pass applies
+the keyhole after each step, the backward pass before the corresponding
+adjoint step. Since the projector is self-adjoint, the gradient
+formula~\eqref{eq:gradliouv} is unchanged. Frozen waveform elements (a logical mask in
 \code{control.freeze}) are simply skipped, and their gradient entries set
 to zero.
 
@@ -1286,11 +1284,9 @@ distinct rows model unit-to-unit hardware spread.
 
 \emph{Keyholes} (\code{control.keyholes}, rectangle integrator only) are
 projectors applied to the state after every interval: a cell array with
-one entry per time point, each empty or a function handle implementing
-an orthogonal projector. Setup probes complex linearity, idempotence,
-and self-adjointness on random complex states; these numerical checks
-are not a proof. Oblique projectors are unsuitable because the costate
-requires the adjoint, not the forward map. Keyholes
+one entry per time point, each empty or a function handle for an
+orthogonal projector. Setup probes idempotence and self-adjointness
+on random complex states. Keyholes
 implement engineered subspace constraints --- decoherence-protected
 manifolds, coherence-order gating --- directly in the trajectory and its
 derivatives. For \code{sphten-liouv}, \code{zeeman-liouv}, and

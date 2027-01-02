@@ -88,7 +88,7 @@ switch method
         % Estimate endpoint using midpoint generator
         rho_b=step(spin_system,LM,rho_a,dt);
         
-        % Apply the three-point quadrature to the estimated generators
+        % With feedback, an O(dt^2) midpoint error can give O(dt^3) local error
         rho_b=step(spin_system,{LL,LM,L(t+dt,rho_b)},rho_a,dt);
     
     case 'LG4A' % https://doi.org/10.1088/0305-4470/39/19/S07

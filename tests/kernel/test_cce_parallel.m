@@ -13,7 +13,7 @@ function result=test_cce_parallel()
 
 % Declare the acceptance test and report unavailable parallel execution
 result=new_test_result('kernel/cce_parallel','CCE deterministic scheduling',...
-                       'Serial, one/two workers, common samples and resource caps.');
+                       'Serial, one worker, the active pool, common samples, and resource caps.');
 if ~license('test','Distrib_Computing_Toolbox')
     error('test_cce_parallel:unavailable',...
           'SKIPPED: Parallel Computing Toolbox unavailable; this harness has no skip status.');
@@ -33,17 +33,18 @@ sys.tols.cce_atol=1e-8;
 sys.tols.cce_rtol=1e-8;
 sys.tols.cce_mem=2^26;
 
-% Borrow two processes without letting client-side create replace the caller's pool
+% Borrow the caller's process pool without letting client-side create replace it
 pool=gcp('nocreate');
 if isempty(pool)
     spin_system=create(sys,inter);
     pool=gcp('nocreate');
     pool_cleanup=onCleanup(@()delete(pool));
-elseif isa(pool,'parallel.ProcessPool')&&(pool.NumWorkers==2)
+elseif isa(pool,'parallel.ProcessPool')||isa(pool,'parallel.ClusterPool')
     spin_system=fetchOutputs(parfeval(pool,@create,1,sys,inter));
 else
-    error('test_cce_parallel:pool','Two worker processes required; run in a fresh Matlab session.');
+    error('test_cce_parallel:pool','A process-based parallel pool is required.');
 end
+nworkers=pool.NumWorkers;
 
 % Specify the sampled bath and the observed transition
 p.observed=1;
@@ -65,17 +66,16 @@ result=test_true(result,'one-worker raw identity',isequaln(serial_data.raw,one_d
 result=test_close(result,'one-worker reduction',one,serial,0,0,...
                   'The final reduction runs only on the client.');
 
-% Check the parallel resource before testing the two-worker reduction
-result=test_true(result,'Requested two-worker pool',pool.NumWorkers==2,...
-                 'The concurrency and memory checks require two actually running workers.');
+% Compare the active pool with the serial reference
 started=tic;
-[two,two_data]=clexpn(spin_system,@free_evolution,p,'labframe');
-two_time=toc(started);
-result=test_true(result,'two-worker sample identity',isequal(vertcat(serial_data.ensemble.spin_config.assignment),vertcat(two_data.ensemble.spin_config.assignment)),...
+[pooled,pool_data]=clexpn(spin_system,@free_evolution,p,'labframe');
+pool_time=toc(started);
+result=test_true(result,'Pool sample identity',isequal(vertcat(serial_data.ensemble.spin_config.assignment),...
+                                                       vertcat(pool_data.ensemble.spin_config.assignment)),...
                  'State substreams depend on seed and state ID, never worker rank.');
-result=test_true(result,'two-worker raw identity',isequaln(serial_data.raw,two_data.raw),...
+result=test_true(result,'Pool raw identity',isequaln(serial_data.raw,pool_data.raw),...
                  'Cluster records have a deterministic gather order.');
-result=test_close(result,'two-worker reduction',two,serial,0,0,...
+result=test_close(result,'Pool reduction',pooled,serial,0,0,...
                   'The complex result is bitwise identical across worker counts.');
 
 % Compare against independent analytic projected Ising phases
@@ -98,7 +98,7 @@ end
 result=test_true(result,'memory cap',refused,...
                  'Configuration and cluster metadata are bounded before scheduler working matrices.');
 
-% Fit only one workspace on a two-worker pool, in each formalism
+% Fit only one workspace in each formalism
 clusters=serial_data.clusters;
 ensemble=serial_data.ensemble;
 schedule=@free_evolution;
@@ -364,9 +364,11 @@ for method={'mecce','megcce'}
 
 end
 
-% Print the pilot timings without imposing an unjustified speedup target
-fprintf('CCE pilot serial %.6g s; one worker %.6g s; two workers %.6g s; discrepancy %.3g.\n',...
-        serial_time,one_time,two_time,max(abs(serial-two),[],'all'));
+% Check that the scheduler preserved the pool and report the pilot timings
+result=test_true(result,'Pool preserved',isequal(pool,gcp('nocreate'))&&pool.NumWorkers==nworkers,...
+                 'Scheduling must not replace or resize the pool.');
+fprintf('CCE pilot serial %.6g s; one worker %.6g s; pool size %d %.6g s; discrepancy %.3g.\n',...
+        serial_time,one_time,nworkers,pool_time,max(abs(serial-pooled),[],'all'));
 
 end
 

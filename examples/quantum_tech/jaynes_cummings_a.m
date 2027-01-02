@@ -37,8 +37,8 @@ H_JC=hamiltonian(spin_system);
 Ez=operator(spin_system,{'Lz'},{1});
 
 % Locate the one-excitation manifold
-spin_exc=state(spin_system,{'ZL2','BL1'},{1,2});
-cav_exc=state(spin_system,{'ZL1','BL2'},{1,2});
+spin_exc=operator(spin_system,{'ZL2','BL1'},{1,2});
+cav_exc=operator(spin_system,{'ZL1','BL2'},{1,2});
 one_quant=speye(size(H_JC,1));
 one_quant=one_quant(:,[find(diag(spin_exc)>0.5)...
                        find(diag(cav_exc)>0.5)]);

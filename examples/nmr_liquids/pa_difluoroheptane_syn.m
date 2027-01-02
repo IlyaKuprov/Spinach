@@ -86,7 +86,7 @@ bas.manual{1}(2,[12 13 10 11 8 9 17 18 19 20])=1;
 bas.manual{1}(3,[8 9 17 18 19 20 21 22 23])=1;
 bas.sym_group={{'S3','S3'}};
 bas.sym_spins={{[14 15 16],[21 22 23]}};
-bas.longitudinal={{'19F'}};
+bas.zero_quantum={{'19F'}};
 bas.projections={1};
 
 % sys.enable={'gpu'}; % GPU acceleration is useful here

@@ -57,7 +57,7 @@ parameters.amplitudes={2*pi*[12 0 -16]*1e6,2*pi*[0 20 8]*1e6};
 
 % Initialise the independent reference signal before irradiation
 reference=zeros(8,1);
-rho=Ex;
+rho=Ex/size(Ex,1);
 reference(1)=trace(receiver'*rho);
 
 % Build the reference signals by reapplying each physical slice

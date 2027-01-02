@@ -4,10 +4,8 @@
 %
 %               https://doi.org/10.1016/j.jmr.2021.106940
 %
-% Note: this variant of System A differs from Table S1 of
-% arXiv:2010.13088. Electron 2 has an axial g tensor (gzz=1.978000
-% rather than 1.979000), Euler beta=-0.100 rather than +0.100 rad,
-% and (y,z)=(0.2051,-1.0001) rather than (0.2015,1.0001) Angstrom.
+% System A variant: electron 2 differs from arXiv:2010.13088,
+% Table S1, in its g tensor, orientation, and position.
 %
 % Calculation time: seconds
 %

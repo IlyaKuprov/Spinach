@@ -45,7 +45,7 @@ Nc=operator(spin_system,'N',1);
 Nm=operator(spin_system,'N',2);
 
 % Empty cavity and second phonon Fock state
-rho=state(spin_system,{'BL1','BL3'},{1,2});
+rho=operator(spin_system,{'BL1','BL3'},{1,2});
 
 % Time grid of the source calculation
 nsteps=250; dt=0.2; time_axis=dt*(0:nsteps);

@@ -56,7 +56,6 @@ parameters.tol=1e-2;
 parameters.sum_up=0;
 
 % Optional GPU arithmetic
-
 % sys.enable={'gpu'};
 
 % Spinach housekeeping

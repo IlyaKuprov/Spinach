@@ -1,5 +1,5 @@
 % Test: interfaces/p1_axes | P1 carbon principal axes
-% Check the carbon tensors with nonorthogonal tabulated axes. Syntax:
+% Check all carbon tensors against their tabulated principal values. Syntax:
 %
 %                     result=test_p1_axes()
 %
@@ -15,11 +15,25 @@ function result=test_p1_axes()
 result=new_test_result('interfaces/p1_axes','P1 carbon principal axes',...
                        'the tabulated principal values must survive rotation.');
 
-% Sorted G4, G5, and G10 principal values in Hz
-sites=[4 5 10];
-values=1e6*[8.122 8.579 11.757;
-            1.000 1.100  2.800;
-            2.700 2.700  4.800];
+% Sorted principal values for G1 through G18 in Hz
+values=1e6*[139.531 139.531 338.171;
+            -26.488 -25.319 -22.771;
+             -5.000  -4.400  -1.800;
+              8.122   8.579  11.757;
+              1.000   1.100   2.800;
+              3.700   3.900   5.800;
+              2.500   2.700   3.800;
+             30.921  31.662  40.292;
+              3.200   3.500   4.800;
+              2.700   2.700   4.800;
+              2.300   2.400   3.400;
+              1.000   1.000   1.700;
+              1.500   1.600   2.200;
+             10.618  10.638  14.153;
+              4.300   4.300   5.600;
+              0.800   0.800   1.400;
+              1.500   1.500   2.600;
+              1.200   1.300   1.800];
 
 % Rotate the unique G10 axis from cubic to laboratory coordinates
 for v={'100','110','111'}
@@ -34,10 +48,10 @@ for v={'100','110','111'}
         parameters.nitrogen=q{1};
         [sys,inter]=diamond_p1_13c(parameters);
         label=[v{1} ' ' q{1} ' '];
-        for n=1:numel(sites)
+        for n=1:size(values,1)
 
             % Allow roundoff from the rotations and eigensolver
-            k=sites(n)+2;
+            k=n+2;
             A=inter.coupling.matrix{1,k};
             result=test_close(result,[label sys.labels{k}],sort(eig(A)),values(n,:)',0,100*eps,...
                               'the principal values must match the source table.');

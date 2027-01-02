@@ -66,8 +66,8 @@ noise_op=operator(ss_hilb,'N',1)+sens_c*operator(ss_hilb,'N',2)+...
          sens_x*operator(ss_hilb,{'N','N'},{1,2});
 
 % Positions of the bare |g,0> and |g,1> states
-idx0=find(diag(state(ss_hilb,{'BL1','BL1'},{1,2}))>0.5);
-idx1=find(diag(state(ss_hilb,{'BL1','BL2'},{1,2}))>0.5);
+idx0=find(diag(operator(ss_hilb,{'BL1','BL1'},{1,2}))>0.5);
+idx1=find(diag(operator(ss_hilb,{'BL1','BL2'},{1,2}))>0.5);
 
 % Analytical sweet spot drive amplitude, Eq. (4.22), rad/s
 omega0_an=2*pi*sqrt(delta_bd^3/(4*anharm));

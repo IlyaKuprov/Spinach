@@ -99,6 +99,38 @@ if ~update_four
     result.messages{end+1}='Unverified GPU library: direct call rejected, native wrapper tested.';
 end
 
+% Stored zeros must not expand the next symbolic product
+if update_four
+
+    % Exercise both the narrow and wide output paths
+    for width=[32 8192]
+
+        % Leave one imaginary or real survivor among rounded zeros
+        for phase=[1 1i]
+
+            % Do not inspect the rounded operand before the gateway reads it
+            seed=sparse([1 1 2],[1 2 3],phase*[1 0.25 0.25],width,width);
+            A=round(gpuArray(seed));
+            I=gpuArray.speye(width);
+            left=cuda_sparse_by_sparse_mex(A,I,0);
+            right=cuda_sparse_by_sparse_mex(I,A,0);
+            result=test_true(result,'rounded CSR support',nzmax(left)==1&&nzmax(right)==1,...
+                             'neither operand may contribute stored zeros to the output pattern');
+            result=test_true(result,'rounded CSR values',isequal(gather(left),round(seed))&&...
+                             isequal(gather(right),round(seed)),'retain both real and imaginary survivors');
+
+            % All stored entries round to zero
+            Z=round(gpuArray(seed/4));
+            empty_product=cuda_sparse_by_sparse_mex(Z,I,0);
+            result=test_true(result,'empty CSR product',nnz(empty_product)==0,...
+                             'zero numerical support must give an empty product');
+
+        end
+
+    end
+
+end
+
 % Strict dropping preserves the threshold boundary and removes cancellations
 for kind=1:2
 

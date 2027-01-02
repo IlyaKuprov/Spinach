@@ -16,11 +16,13 @@ Estimate the Jacobian of a vector-valued function at a numeric vector or array `
 - `jac` has one row per element of `fun(x0)` and one column per element of `x0` (the function output is vectorised internally).
 - `err` has the same shape as `jac` and contains the estimated error associated with each selected derivative.
 
+For a complex signal on real coordinates, both quadratures share one fit and one step selection. The derivative retains its phase and the error estimate uses the Euclidean norm of the complex residual.
+
 ## Numerical method
 
 The function evaluates `fun(x0)` once to establish the number of output components. For each input coordinate it forms a geometrically spaced set of 26 perturbations. For a nonzero coordinate, the signed perturbations are `x0(i)*100*(2.0000001).^(0:-1:-25)`; for a zero coordinate, the same relative scale is used without multiplying by zero. Each perturbation gives a centred finite-difference derivative, `(f(x0+h)-f(x0-h))/(2*h)`.
 
-For each output component, `rombextrap` combines successive finite-difference values using the error powers `[2 4]`, cancelling the leading second- and fourth-order error terms, extrapolates towards zero step, and estimates uncertainty from the residual of that extrapolation. The selection step is important: it sorts the *extrapolated derivative values* in ascending numerical order, removes the three smallest and three largest values, and keeps the uncertainty estimates associated with the remaining candidates. It then selects the retained derivative whose estimated error is smallest. It does **not** trim the endpoints of the step-size sequence: the trim acts only after extrapolated derivative candidates and their uncertainties have been formed.
+For each output component, `rombextrap` combines successive finite-difference values using the error powers `[2 4]`, cancelling the leading second- and fourth-order error terms, extrapolates towards zero step, and estimates uncertainty from the residual of that extrapolation. The selection step is important: it sorts the *extrapolated derivative values* in ascending order (by magnitude for complex estimates), removes the three smallest and three largest values, and keeps the uncertainty estimates associated with the remaining candidates. It then selects the retained derivative whose estimated error is smallest. It does **not** trim the endpoints of the step-size sequence: the trim acts only after extrapolated derivative candidates and their uncertainties have been formed.
 
 ## Shape and edge cases
 

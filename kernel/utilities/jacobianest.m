@@ -19,8 +19,9 @@
 %        and fun returns a vector of length n, then
 %        jac will be an array of size (n,p)
 %
-%  err - vector of error estimates corresponding to
-%        each partial derivative in jac.
+%  err - real error estimates of the same size as jac.
+%        Both quadratures of a complex signal share a
+%        single fit and residual norm.
 %
 % The centred differences have second-, fourth-, and sixth-order
 % error terms. Romberg extrapolation cancels the first two to give
@@ -142,10 +143,10 @@ rmat(4,2:3)=srinv.^(3*rombexpon);
 ne=length(der_init);
 rhs=vec2mat(der_init,nexpon+2,ne-(nexpon+2));
 rombcoefs=rromb\(qromb'*rhs);
-der_romb=rombcoefs(1,:)';
+der_romb=rombcoefs(1,:).';
 
 % Uncertainty estimate of derivative prediction
-s=sqrt(sum((rhs-rmat*rombcoefs).^2,1));
+s=vecnorm(rhs-rmat*rombcoefs,2,1);
 rinv=rromb\eye(nexpon+1);
 cov1=sum(rinv.^2,2); % 1 spare dof
 errest=s'*12.7062047361747*sqrt(cov1(1));

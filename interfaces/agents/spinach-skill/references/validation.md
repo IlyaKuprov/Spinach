@@ -115,6 +115,11 @@ old-kernel comparison additionally requires a separately captured stock result
 and an explicit descriptor embedding. Do not treat the algebraic test as a
 stock execution.
 
+## Complex observable derivatives
+
+For a phased FID, compare `jacobianest` with the signed complex derivative.
+Both quadratures share one fit; the residual norm gives a real error estimate.
+
 ## Angular-momentum coefficients
 
 For `wigner_3j(j1,m1,j2,m2,j3,m3)`, use the Condon–Shortley phase

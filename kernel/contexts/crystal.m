@@ -16,9 +16,8 @@
 %                         the pulse sequence involves, e.g. 
 %                         {'1H','13C'}
 %
-%   parameters.offset   - a cell array giving transmitter off-
-%                         sets in Hz on each of the spins listed
-%                         in parameters.spins array
+%   parameters.offset   - numeric array of transmitter offsets in Hz,
+%                         one per channel in parameters.spins
 %
 %   parameters.orientation - a row vector of the three Euler angles
 %                           (in radians) giving the orientation of
@@ -114,7 +113,12 @@ I=frqoffset(spin_system,I,parameters);
 
 % Build the Hamiltonian and tidy up
 H=I+orientation(Q,parameters.orientation);
-H=(H+H')/2; clear('I','Q');
+clear('I','Q');
+
+% Preserve the separate nuclear raising and lowering components
+if ~ismember(assumptions,{'se_dnp_h+','se_dnp_h-'})
+    H=(H+H')/2;
+end
 
 % Get the lab frame Zeeman operator at the current orientation
 if ismember('zeeman_op',parameters.needs)

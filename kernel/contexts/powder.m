@@ -259,7 +259,12 @@ parfor (n=1:n_orients,nworkers)
     localpar.current_angles=[alphas(n) betas(n) gammas(n)];
     
     % Assemble the full Hamiltonian at the current orientation
-    H=I+orientation(Q,[alphas(n) betas(n) gammas(n)]); H=(H+H')/2;
+    H=I+orientation(Q,localpar.current_angles);
+
+    % Preserve the separate nuclear raising and lowering components
+    if ~ismember(assumptions,{'se_dnp_h+','se_dnp_h-'})
+        H=(H+H')/2;
+    end
     
     % Get the lab frame Zeeman operator at the current orientation
     if ismember('zeeman_op',parameters.needs)

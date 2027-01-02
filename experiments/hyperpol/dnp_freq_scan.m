@@ -91,53 +91,37 @@ switch parameters.method
         % Get problem dimensions
         spc_dim=parameters.nphases; spn_dim=size(H,1);
 
-        % Select the implicit derivative for the iterative solver only
-        use_poly=ismember('polyadic',spin_system.sys.enable)&&strcmp(parameters.method,'fp-gmres');
-        deriv_system=spin_system;
-        if ~use_poly
-            deriv_system.sys.enable=setdiff(spin_system.sys.enable,{'polyadic'});
-        end
-        [phases,d_dphi]=fourdif(deriv_system,spc_dim,1);
-
-        % Keep the spin-sized static generator for Fourier-block solves
-        static_gen=H+1i*R+1i*K;
+        % Fourier multipliers with the even-grid Nyquist mode suppressed
         wave_nums=fftdiff(1,spc_dim,2*pi/spc_dim);
         if mod(spc_dim,2)==0, wave_nums(spc_dim/2+1)=0; end
 
-        % Lift operators without opening implicit Fourier factors
-        cosines=spdiags(cos(phases),0,spc_dim,spc_dim);
+        % Use the phase grid for implicit GMRES and harmonics for explicit solves
+        static_gen=H+1i*R+1i*K;
+        use_poly=ismember('polyadic',spin_system.sys.enable)&&strcmp(parameters.method,'fp-gmres');
         if use_poly
 
             % Keep the phase and spin factors separate
+            [phases,d_dphi]=fourdif(spin_system,spc_dim,1);
+            cosines=spdiags(cos(phases),0,spc_dim,spc_dim);
             PT=polyadic({{d_dphi,opium(spn_dim,1)}});
-            H=polyadic({{opium(spc_dim,1),H}});
-            R=polyadic({{opium(spc_dim,1),R}});
-            K=polyadic({{opium(spc_dim,1),K}});
-            MW=polyadic({{cosines,parameters.mw_pwr*parameters.mw_oper}});
+            L0=polyadic({{opium(spc_dim,1),static_gen},{cosines,parameters.mw_pwr*parameters.mw_oper}});
+            b=full(kron(ones(spc_dim,1),R*parameters.rho0));
 
         else
 
-            % Form the explicit Kronecker products
-            PT=kron(d_dphi,speye(spn_dim,spn_dim));
-            H=kron(speye(spc_dim,spc_dim),H);
-            R=kron(speye(spc_dim,spc_dim),R);
-            K=kron(speye(spc_dim,spc_dim),K);
-            MW=parameters.mw_pwr*kron(cosines,parameters.mw_oper);
+            % The cosine couples adjacent harmonics; only the constant mode is pumped
+            shift=circshift(speye(spc_dim),1,1);
+            PT=kron(spdiags(wave_nums(:),0,spc_dim,spc_dim),speye(spn_dim));
+            L0=kron(speye(spc_dim),static_gen)+kron(shift+shift.',parameters.mw_pwr*parameters.mw_oper/2);
+            b=kron(sparse(1,1,1,spc_dim,1),R*parameters.rho0);
 
-        end
-
-        % Precompute the right hand side
-        if use_poly
-            b=R*full(kron(ones(spc_dim,1),parameters.rho0));
-        else
-            b=R*kron(ones(spc_dim,1),parameters.rho0);
         end
 
         % Loop in parallel over the frequencies
         parfor n=1:numel(parameters.mw_frq)
 
             % Build the evolution generator without materialising FFT cores
-            L=H+1i*R+1i*K+MW+1i*parameters.mw_frq(n)*PT; %#ok<PFBNS>
+            L=L0+1i*parameters.mw_frq(n)*PT; %#ok<PFBNS>
             if ~use_poly, L=sparse(L); end
 
             % Get the steady state DNP
@@ -181,8 +165,11 @@ switch parameters.method
 
             end
 
-            % Fold phase dimension and compute observables
-            dnp(n,:)=parameters.coil'*mean(reshape(big_inv,[spn_dim spc_dim]),2);
+            % The phase average is the zeroth Fourier coefficient
+            if use_poly
+                big_inv=mean(reshape(big_inv,[spn_dim spc_dim]),2);
+            end
+            dnp(n,:)=parameters.coil'*big_inv(1:spn_dim);
 
         end
 

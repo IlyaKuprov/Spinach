@@ -84,5 +84,37 @@ for formalism={'sphten-liouv','zeeman-liouv'}
 
 end
 
+% At a physical carrier frequency an uncoupled proton must stay thermal
+sys.magnet=3.4;
+bath.relaxation={'lindblad'};
+bath.lind_r1_rates=[100 0.1];
+bath.lind_r2_rates=[1e5 1e3];
+bath.rlx_keep='labframe';
+bath.equilibrium='zero';
+bath.temperature=300;
+bas.formalism='zeeman-liouv';
+spin_system=assume(test_spin_system(sys,bath,bas),'labframe');
+H=hamiltonian(spin_system);
+R=relaxation(spin_system);
+K=kinetics(spin_system);
+
+% Measure enhancement with the microwaves off and on
+parameters.method='fp-backs';
+parameters.nphases=5;
+parameters.g_ref=spin_system.tols.freeg;
+parameters.mw_frq=0;
+parameters.rho0=equilibrium(spin_system,hamiltonian(spin_system,'left'));
+parameters.coil=coil_state(spin_system,'Lz','1H');
+parameters.mw_oper=operator(spin_system,'Lx','E');
+for power=[0 2*pi*100e3]
+
+    % Allow for cancellation of Zeeman populations at room temperature
+    parameters.mw_pwr=power;
+    signal=dnp_freq_scan(spin_system,parameters,H,R,K);
+    result=test_close(result,'uncoupled proton',signal/(parameters.coil'*parameters.rho0),1,1e-4,0,...
+                      'Electron irradiation cannot polarise an uncoupled proton.');
+
+end
+
 end
 

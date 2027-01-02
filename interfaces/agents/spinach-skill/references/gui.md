@@ -33,9 +33,9 @@ H -0.240  0.927  0.000
 
 For electronic-structure data choose Gaussian, ORCA or CASTEP. Select the reader for the **program**, not just the filename suffix. Pick one independently identifiable atom, one nonzero diagonal, one off-diagonal and, where available, a coupling pair from the original output. Check their isotope, frame, unit and imported values. When filtering is offered, distinguish exclusion from the model from hiding a term in Visualization. Record the threshold and the shielding reference if either affects the model.
 
-Open `examples/standard_systems/spinxml/nitroxide.sxml` and check the Spinach export: coupling {1,31} starts with `1e6*gauss2mhz` and its xx component is about 14.42 MHz, not 5.146 Hz.
-
 Use **Spinach export** for a MATLAB spin-system function. Check the isotope ordering, empty electron coordinate slots, coupling units and the lab-frame Zeeman matrices in the generated file. A quadrupole tensor should be traceless, and a Gaussian susceptibility should have a centre at the origin. The editable SpinXML writer does not preserve the separate molecular susceptibility field; keep the calculation output. Use a valid MATLAB function name when saving. Run the generated function with Spinach on the MATLAB path before claiming it executes; creating a system and basis does not by itself calculate an experimental observable.
+
+Open `examples/standard_systems/spinxml/nitroxide.sxml` and check the Spinach export: coupling {1,31} starts with `1e6*gauss2mhz` and its xx component is about 14.42 MHz, not 5.146 Hz.
 
 For EasySpin, SIMPSON and SpinEvolution, use the corresponding exporter and inspect the destination-specific channel list, units and experiment settings. Do not infer simulator acceptance from a successful preview or file write.
 

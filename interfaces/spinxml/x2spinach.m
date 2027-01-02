@@ -857,19 +857,18 @@ for n=1:numel(xml.children)
 
     end
     
-    % Check for missing interaction ids
-    if norm(diff(diff(sort(interaction_ids,'ascend'))),1)>1e-6
-        warning('interaction id numbers are not sequential integers.');
-    end
-
 end
 
-% Leave magnet frequencies to create unless Zeeman data were supplied
+% Interaction records may arrive in any order
+if ~isequal(sort(interaction_ids(:).'),1:numel(interaction_ids))
+    warning('interaction id numbers are not sequential integers.');
+end
+
+% Use free-electron defaults only in the absence of Zeeman data
 missing=cellfun(@isempty,inter.zeeman.matrix);
-if all(missing)
+if any(cellfun(@iselectron,sys.isotopes(missing)))
+    if ~all(missing), error('missing electron g-tensor in SpinXML Zeeman data.'); end
     inter=rmfield(inter,'zeeman');
-elseif any(cellfun(@iselectron,sys.isotopes(missing)))
-    error('missing electron g-tensor in SpinXML Zeeman data.');
 end
 
 end

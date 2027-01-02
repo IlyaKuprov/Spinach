@@ -594,9 +594,9 @@ in hertz, converted to `pi*FWHM` inverse seconds. Its pure damping uses
 the spherical-tensor generator and supporting `zeeman-liouv` without
 requesting unsupported diagonal retention.
 `[sys,inter]=x2spinach(filename,shielding_refs)` reads SpinXML files.
-If any shift, shielding, or g-tensor is supplied, include a `gtensor` in
-`bohr` for each electron. Otherwise the importer leaves `inter.zeeman`
-absent so that `create` uses the magnet frequencies.
+For systems containing electrons, either supply a `gtensor` in `bohr` for
+each electron or omit all Zeeman data for free-electron frequencies.
+Purely nuclear imports retain their Zeeman cells even without shifts.
 
 Three importers handle data rather than parameters, and none of them produces
 `sys` or `inter`. `vdata=v2spinach(inpath)` reads experimental FIDs in Varian

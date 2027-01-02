@@ -62,5 +62,12 @@ result=test_true(result,'complete data',...
                  isequal(inter.zeeman.matrix,{2.1*eye(3),5*eye(3)}),...
                  'Both supplied tensors retain their original units.');
 
+% Assign a single shift after importing a purely nuclear system
+writelines("<spin_system><spin id='1' isotope='1H'/><spin id='2' isotope='13C'/></spin_system>",file_name);
+[~,inter]=x2spinach(file_name,{});
+inter.zeeman.matrix{1}=5*eye(3);
+result=test_true(result,'nuclear shifts',isequal(inter.zeeman.matrix,{5*eye(3),[]}),...
+                 'The unassigned carbon shift must retain its cell.');
+
 end
 

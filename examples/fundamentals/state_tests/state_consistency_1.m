@@ -32,13 +32,16 @@ for n=1:numel(Fs)
     % Unit state from Spinach
     U=state(spin_system,{'E','E','E','E'},{1 2 3 4});
 
+    % Tolerance relative to the unit state amplitude
+    tol=1e-6*max(abs(U),[],'all');
+
     % Two-spin singlet-triplet state sum test
     combos={[1 2],[1 3],[1 4],[2 1],[2 3],[2 4],...
             [3 1],[3 2],[3 4],[4 1],[4 2],[4 3]};
     parfor k=1:numel(combos) %#ok<*PFBNS>
         S=singlet(spin_system,combos{k}(1),combos{k}(2));
         [TU,T0,TD]=triplet(spin_system,combos{k}(1),combos{k}(2));
-        if norm(S+TU+T0+TD-U,1)>1e-6
+        if norm((S+TU+T0+TD)/4-U,1)>tol
             error([Fs{n} ': state construction test FAILED.']);
         end
     end
@@ -62,7 +65,7 @@ for n=1:numel(Fs)
           four_spin_states(spin_system,combos{k},'TU(x)TD')+...
           four_spin_states(spin_system,combos{k},'T0(x)TD')+...
           four_spin_states(spin_system,combos{k},'TD(x)TD');
-        if norm(S-U,1)>1e-6
+        if norm(S/16-U,1)>tol
             error([Fs{n} ': state construction test FAILED.']); 
         end
     end

@@ -3,8 +3,8 @@
 % designs are evaluated with Bloch-Siegert shifts,
 % whether or not the optimiser accounts for them. The
 % pulse targets contracted-time C-alpha evolution and
-% CO inversion. The RF scale is nominal, not a peak
-% limit. The duration, RF scale, contraction factor,
+% CO inversion. The RF limit applies to the XY
+% magnitude. The duration, RF scale, contraction factor,
 % and ensemble bands follow Table 1 and the text of
 % the paper; the 53.2 ppm carrier follows Supplementary
 % Figure 5.
@@ -67,7 +67,7 @@ for n=1:numel(ca_hz)
     else
         rho_init{n}=Iy;
     end
-    rho_targ{n}=step(spin_system,2*pi*ca_hz(n)*Lz,rho_init{n},alpha_scale*pulse_dur);
+    rho_targ{n}=step(spin_system,-2*pi*ca_hz(n)*Lz,rho_init{n},alpha_scale*pulse_dur);
 end
 for n=1:numel(co_hz)
     idx=numel(ca_hz)+n;
@@ -85,7 +85,7 @@ control.rho_targ=rho_targ;
 control.pwr_levels=2*pi*max_rf_hz;
 control.pulse_dt=(pulse_dur/75)*ones(1,75);
 control.offsets={all_hz};
-control.off_ops={Lz};
+control.off_ops={-Lz};
 control.method='rbfgs';
 control.max_iter=300;
 control.penalties={'NS'};
@@ -93,6 +93,10 @@ control.p_weights=0.01;
 control.tol_g=1e-4;
 control.ens_corrs={'rho_ens'};
 control.plotting={};
+
+% Enforce the peak RF limit in optimisation and replay
+peak=control.pwr_levels;
+control.distortion={@(w)amp_tanh(w,peak)};
 
 % Enable BSS corrections
 control.bsiegert=true();
@@ -103,7 +107,7 @@ spin_system_bs=optimcon(spin_system,control);
 % Optimise the waveform with BSS
 guess=randn(2,numel(control.pulse_dt))/8;
 pulse_bs=fmaxnewton(spin_system_bs,@grape_xy,guess);
-pulse_bs=control.pwr_levels*pulse_bs;
+pulse_bs=amp_tanh(peak*pulse_bs,peak);
 pulse_bs=mat2cell(pulse_bs,[1 1]);
 
 % Disable BSS corrections
@@ -114,7 +118,7 @@ spin_system_nobs=optimcon(spin_system,control);
 
 % Optimise the waveform without BSS
 pulse_nobs=fmaxnewton(spin_system_nobs,@grape_xy,guess);
-pulse_nobs=control.pwr_levels*pulse_nobs;
+pulse_nobs=amp_tanh(peak*pulse_nobs,peak);
 pulse_nobs=mat2cell(pulse_nobs,[1 1]);
 
 % Validate on a dense ppm grid
@@ -124,8 +128,8 @@ mz_bs=zeros(size(eval_hz));
 mz_nobs=zeros(size(eval_hz));
 parfor n=1:numel(eval_hz) %#ok<*PFBNS>
 
-    % Add the offset term
-    Hn=D+2*pi*eval_hz(n)*Lz;
+    % Apply the nuclear chemical shift
+    Hn=D-2*pi*eval_hz(n)*Lz;
 
     % Add Bloch-siegert virtual control channels to adapted pulse
     [controls_aug,pulse_aug]=bloch_siegert(spin_system_bs,{Lx,Ly},pulse_bs);

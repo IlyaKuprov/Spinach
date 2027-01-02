@@ -8,7 +8,7 @@
 
 ## Aim and model
 
-This example models soft-pulse spectral hole burning for a powder of Gd(III) centres. It samples a zero-field-splitting (ZFS) distribution using `zfs_sampling(30,5,1e-2)`; the source says its statistical parameters come from Figure 5 of Raitsimring et al. The run samples each returned `D,E` pair with weight `W`, and applies a numerical powder grid and a numerical second-order rotating-frame transformation.
+This example models soft-pulse spectral hole burning for a powder of Gd(III) centres. It samples a zero-field-splitting (ZFS) distribution using `zfs_sampling(30,5,0)`; the source says its statistical parameters come from Figure 5 of Raitsimring et al. The zero cutoff preserves all 186 pairs. A per-node cutoff of 0.01 would discard 40.82% of the probability before renormalisation and narrow the distribution of |D|. The run samples each returned `D,E` pair with weight `W`, and applies a numerical powder grid and a numerical second-order rotating-frame transformation.
 
 For each ZFS sample, the system is `E8` (the electron-spin label used for Gd(III)) at 3.5 T, with isotropic Zeeman scalar 2.002319 and a ZFS matrix formed as `0.56e9*zfs2mat(D(n),E(n),0,0,0)`. The basis is spherical-tensor Liouville space, exact (`approximation='none'`), with projections `-3:3`; trajectory-level SSR algorithms are disabled. The factor and arguments are recorded as coded; the source does not state separate units for the ZFS sampler outputs.
 
@@ -22,4 +22,4 @@ The initial state is `Lz` on `E8`, the detection operator is `L+`, and no spins 
 
 For each ZFS sample, the two FIDs receive exponential apodisation with parameter 10, are Fourier transformed, and are accumulated with that sample's weight. The real accumulated spectrum for A is plotted in red and B in blue, with the plot refreshed during the weighted ZFS loop. The example plots the spectra and does not write a data or figure file.
 
-The source notes that non-central Gd(III) transition holes are very shallow and estimates a calculation time of minutes. The cited distribution source is Raitsimring et al., *Applied Magnetic Resonance* 28, 281–295 (2005), Figure 5 ([DOI](https://doi.org/10.1007/BF03166762)).
+The source notes that non-central Gd(III) transition holes are very shallow and estimates a calculation time of minutes for the earlier 34-node approximation. The cited distribution source is Raitsimring et al., *Applied Magnetic Resonance* 28, 281–295 (2005), Figure 5 ([DOI](https://doi.org/10.1007/BF03166762)).

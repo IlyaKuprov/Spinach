@@ -1,6 +1,7 @@
 % Methylaziridine pulse-acquire, showing the effect of the scalar
 % relaxation of the second kind due to the fast quadrupolar rela-
-% xation of the 14N nuclei.
+% xation of the 14N nuclei (the signal at 0.1 ppm is significant-
+% ly broader than the rest).
 %
 % Calculation time: minutes
 %
@@ -93,7 +94,7 @@ inter.relaxation={'redfield','SRSK'};
 inter.equilibrium='zero';
 inter.srsk_sources=4;
 inter.rlx_keep='secular';
-inter.tau_c={200e-12};
+inter.tau_c={10e-12};
 
 % Algorithmic options
 sys.tols.inter_cutoff=2.0;
@@ -111,11 +112,11 @@ spin_system=basis(spin_system,bas);
 parameters.spins={'1H'};
 parameters.rho0=state(spin_system,'L+','1H');
 parameters.coil=coil_state(spin_system,'L+','1H');
-parameters.decouple={};
-parameters.offset=500;
-parameters.sweep=1400;
-parameters.npoints=4096;
-parameters.zerofill=16536;
+parameters.decouple={'14N'}; % Avoid double counting
+parameters.offset=500;       % of the 14N relaxation
+parameters.sweep=1400;       % contribution
+parameters.npoints=8096;
+parameters.zerofill=32768;
 parameters.axis_units='ppm';
 parameters.invert_axis=1;
 

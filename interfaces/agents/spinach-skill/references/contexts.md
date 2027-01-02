@@ -446,9 +446,9 @@ analytical two-spin trace `deer=deer_analyt(D,J,t)`, plus `eseem`,
 **EPR hyperfine** (`experiments/esr_hyperfine/`) - `endor_cw` (fast
 isotropic CW-ENDOR), `endor_davies` (explicit soft pulses, orientation
 selection), `endor_mims`, `endor_mims_ideal`, `endor_mims_echo`, `hyscore`.
-In `endor_cw` the unweighted hyperfine probe Y is normalised by the
-square root of the sum of trace(Y†Y)/d over substance blocks of dimension d;
-stored concentrations do not set its amplitude.
+In `endor_cw` the initial state is a sum of nuclear Lz states weighted by
+their isotropic hyperfine couplings in rad/s; the signal is proportional to
+concentration.
 For `endor_mims_echo` and `endor_mims_ideal`, set `parameters.electrons` to
 a row of site indices for electrons only (e.g. `E` or `E8`), independently
 of the working channel in `parameters.spins`.

@@ -479,9 +479,9 @@ deer=powder(spin_system,@deer_3p_hard_deer,parameters,'deer');
 ```
 
 The observable is `imag(deer.deer_trace)`, and the basis is `zeeman-hilb` with
-no approximation. The hard DEER trace and the RIDME quadratures divide by
-the probe norm, using the mean square per Hilbert state in each substance.
-The detailed DEER excitation FIDs are raw projections. Variants:
+no approximation. The DEER trace, the RIDME quadratures, and the detailed
+DEER excitation FIDs are raw projections, `trace(coil'*rho)`: a spin-1/2
+probe at unit concentration gives an echo amplitude of 1/4. Variants:
 `hard_3_pulse_deer_gd_1.m` for other label
 chemistries, `hard_3_pulse_deer_exchange.m` when exchange coupling matters,
 `soft_4_pulse_deer_2e.m` for shaped pulses and orientation selection,

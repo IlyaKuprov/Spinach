@@ -52,9 +52,7 @@
 %   deer.pump_pulse_fid  - ('detailed') free induction decay
 %                          after just the pump pulse
 %
-%   deer.deer_trace      - DEER signal divided by the probe norm:
-%                          the square root of the sum of tr(C'*C)/d
-%                          over substances of Hilbert dimension d
+%   deer.deer_trace      - DEER signal
 %
 % Note: hard pulses are only appropriate for spin-1/2 systems; for
 %       higher spin systems transition selective pulse operators
@@ -116,25 +114,11 @@ rho_stack(:,end:-1:1)=evolution(spin_system,L,[],rho_stack(:,end:-1:1),parameter
 % Third pulse
 rho_stack=step(spin_system,parameters.ex_prob,rho_stack,pi);
 
-% Evolution
-rho_stack=evolution(spin_system,L,[],rho_stack,parameters.stepsize,parameters.nsteps,'final');
+% Evolution and detection on the probe spin
+signal=evolution(spin_system,L,parameters.coil_prob,rho_stack,parameters.stepsize,parameters.nsteps,'observable');
 
-% Use the normalised trace in each substance for the probe norm
-scaled_probe=parameters.coil_prob;
-if ismember(spin_system.bas.formalism,{'zeeman-liouv','zeeman-hilb'})
-    for n=1:spin_system.bas.nsubst
-        rows=(spin_system.bas.offsets(n)+1):spin_system.bas.offsets(n+1);
-        dim=prod(spin_system.comp.mults(spin_system.chem.parts{n}));
-        scaled_probe(rows,:)=scaled_probe(rows,:)/sqrt(dim);
-    end
-end
-
-% Observe with the original geometric coil
-if strcmp(spin_system.bas.formalism,'zeeman-hilb')
-    deer.deer_trace=cellfun(@(x)trace(parameters.coil_prob'*x),rho_stack)/norm(scaled_probe,'fro');
-else
-    deer.deer_trace=parameters.coil_prob'*rho_stack/norm(scaled_probe,2);
-end
+% The echo is at the end of the last evolution period
+deer.deer_trace=signal(end,:);
 
 end
 

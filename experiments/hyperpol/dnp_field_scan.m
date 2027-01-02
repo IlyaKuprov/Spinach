@@ -59,21 +59,9 @@ function dnp=dnp_field_scan(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(spin_system,parameters,H,R,K);
 
-% Damp the trace direction and check
-switch spin_system.bas.formalism
-
-    case 'sphten-liouv'
-
-        % Unit state carries the trace
-        R(1,1)=-mean(abs(diag(R)));
-
-    case 'zeeman-liouv'
-
-        % Trace direction is the stretched unit matrix
-        dim=sqrt(size(R,1)); u0=speye(dim); u0=u0(:);
-        R=R-(mean(abs(diag(R)))/dim)*(u0*u0');
-
-end
+% Damp the identity direction and check
+unit=coil_state(spin_system,'E',1);
+R=R-mean(abs(diag(R)))*(unit*unit')/norm(unit,2)^2;
 Rc=condest(R);
 if Rc>1e9, error('R must be non-singular.'); end
 if any(ismember({'redfield','naka-zwan'},spin_system.rlx.theories))&&...

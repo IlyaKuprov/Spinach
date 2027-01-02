@@ -1,5 +1,5 @@
 % Test: kernel/esr_amplitudes | Dipolar ESR signal amplitudes
-% Checks normalised probe detection in unequal spin spaces. Syntax:
+% Checks probe detection in spin spaces of unequal size. Syntax:
 %
 %                   result=test_esr_amplitudes()
 %
@@ -46,11 +46,11 @@ for k=1:numel(formalisms)
     parameters.output='brief';
     deer=deer_3p_hard_deer(s,parameters,H,Z,Z);
 
-    % Each spin-half pair contributes i cos(2 pi J t)/4 before coil normalisation
+    % Each spin-half pair contributes i cos(2 pi J t)/4 at unit sensitivity
     phase=2*pi*1e6*parameters.stepsize*(0:parameters.nsteps);
-    ref=1i*(0.7*cos(phase)+0.6*cos(2*phase))/(4*sqrt(5/2));
+    ref=1i*(0.7*cos(phase)+0.6*cos(2*phase))/4;
     result=test_close(result,[bas.formalism ' DEER'],deer.deer_trace,ref,1e-10,0,...
-                      'the squared receiver norm is (1^2+2^2)/2');
+                      'the signal is the trace of the receiver with the density matrix');
 
     % RIDME uses a relaxation superoperator in Liouville space
     if k==3, continue; end
@@ -66,7 +66,7 @@ for k=1:numel(formalisms)
 
     % The two y rotations invert both quadratures relative to the x cycle
     time=2*sum(parameters.nsteps)*parameters.stepsize+parameters.tmix;
-    ref=0.3*(1/2+1i/4)*exp(-rate*time)*ones(1,sum(parameters.nsteps)+1);
+    ref=0.3*(1/4+1i/8)*exp(-rate*time)*ones(1,sum(parameters.nsteps)+1);
     channels={'pxpxpx','pypypx','mxmxpx','mymypx'};
     for n=1:numel(channels)
 
@@ -74,7 +74,7 @@ for k=1:numel(formalisms)
         signal=out.(channels{n});
         result=test_close(result,[bas.formalism ' ' channels{n}],...
                           signal.real+1i*signal.imag,(-1)^(n+1)*ref,1e-10,0,...
-                          'the spin-half transverse coil norm is 1/2');
+                          'a spin-half transverse state has a quarter of a unit of signal');
 
     end
 

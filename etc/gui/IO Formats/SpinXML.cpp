@@ -85,10 +85,14 @@ bool SpinXML::LoadFile(void)
 		String ^element="";
 		int value;
 
-		//Import coordinates
-		nAtom->X=XMLSpinSystem->coordinates[i]->x;
-		nAtom->Y=XMLSpinSystem->coordinates[i]->y;
-		nAtom->Z=XMLSpinSystem->coordinates[i]->z;
+		// Coordinates belong to the spin and may be absent for an electron
+		auto coords=XMLSpinSystem->spin[i]->GetcoordinatesRows();
+		if(coords->Length)
+		{
+			nAtom->X=coords[0]->x;
+			nAtom->Y=coords[0]->y;
+			nAtom->Z=coords[0]->z;
+		}
 
 		//Read each character in the isotope string in order to seperate numerics and characters
 		//and find mass number and isotopes
@@ -99,10 +103,9 @@ bool SpinXML::LoadFile(void)
 			else
 				element=element+System::Convert::ToString(XMLSpinSystem->spin[i]->isotope[j]);
 		};
-		value=System::Convert::ToInt32(mass);
-
-		//Find the isotope form the element and mass number
-		nAtom->isotope=Isotopes::FindIsotope(element,0, value);
+		// SpinXML denotes a spin-half electron by E without a mass number
+		nAtom->isotope=XMLSpinSystem->spin[i]->isotope=="E" ? Isotopes::FindIsotope("e",0,0) :
+			Isotopes::FindIsotope(element,0,Convert::ToInt32(mass));
 
 		//Import the label if exist
 		if(XMLSpinSystem->spin[i]->IslabelNull()) nAtom->Label="";
@@ -287,6 +290,16 @@ bool SpinXML::LoadFile(void)
 			eigenvalues[2]=XMLSpinSystem->interaction[i]->GeteigenvaluesRows()[0]->zz;
 		};
 
+		// Anisotropy and asymmetry in the convention of anas2mat
+		auto aa=XMLSpinSystem->interaction[i]->Getaniso_asymmRows();
+		if(aa->Length)
+		{
+			double third=aa[0]->aniso/3.0;
+			eigenvalues[0]=aa[0]->iso-third*(1+aa[0]->asymm);
+			eigenvalues[1]=aa[0]->iso-third*(1-aa[0]->asymm);
+			eigenvalues[2]=aa[0]->iso+2*third;
+		}
+
 		//Check if interaction is written in Axiality-Rombicity form and 
 		// save it in a calculated eigen matrix
 		double ax, rh, iso;
@@ -423,10 +436,11 @@ bool SpinXML::LoadFile(void)
 			if (XMLSpinSystem->interaction[i]->units=="Unitless" ) nInteraction->unit=Units::Unitless;
 			else if (XMLSpinSystem->interaction[i]->units=="Joule" ) nInteraction->unit=Units::Joule;
 			else if (XMLSpinSystem->interaction[i]->units=="Hz" ) nInteraction->unit=Units::Hz;
-			else if (XMLSpinSystem->interaction[i]->units=="KHz" ) nInteraction->unit=Units::KHz;
+			else if (XMLSpinSystem->interaction[i]->units=="kHz" || XMLSpinSystem->interaction[i]->units=="KHz") nInteraction->unit=Units::KHz;
 			else if (XMLSpinSystem->interaction[i]->units== "MHz" ) nInteraction->unit=Units::MHz;
 			else if (XMLSpinSystem->interaction[i]->units=="eV" ) nInteraction->unit=Units::eV;
-			else if (XMLSpinSystem->interaction[i]->units=="Gauss" ) nInteraction->unit=Units::Gauss;
+			else if (XMLSpinSystem->interaction[i]->units=="GHz") nInteraction->unit=Units::GHz;
+			else if (XMLSpinSystem->interaction[i]->units=="gauss" || XMLSpinSystem->interaction[i]->units=="Gauss") nInteraction->unit=Units::Gauss;
 			else if (XMLSpinSystem->interaction[i]->units=="ppm" ) nInteraction->unit=Units::ppm;
 			else if (XMLSpinSystem->interaction[i]->units=="Bohr magneton" ) nInteraction->unit=Units::Mi_b;
 			else if (XMLSpinSystem->interaction[i]->units=="cm^-1" ) nInteraction->unit=Units::rev_cm;

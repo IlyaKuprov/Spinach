@@ -581,7 +581,8 @@ acids, taking shifts from an ASCII file formatted as
 reduces the affected J-couplings; `options.noshift` behaves as above.
 Use H2′ for the ribose carbon proton and HO2′ or HO′2 for the excluded
 hydroxyl. When legacy H2′ is closer to O2′ than to C2′, the carbon proton
-keeps its H2pp label for deuteration; its H2″ shift takes precedence over H2′.
+keeps its H2pp label and needs its own H2″ assignment. The two RNA naming
+conventions use the same ribose coupling estimates.
 `read_pdb_pro(pdb_file_name,mod_id)`, `read_pdb_nuc(pdb_file_name)` and
 `read_bmrb(bmrb_file_name)` are the underlying record readers. The protein reader uses fixed PDB
 columns for standard ATOM records and accepts historical space-delimited

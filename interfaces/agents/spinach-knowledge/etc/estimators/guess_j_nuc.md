@@ -12,6 +12,8 @@ Each input describes the same atom list: `nuc_num` is the nucleotide number, `nu
 
 ## How assignments are made
 
+For coupling lookup only, a lone `H2p` uses the ribose `H2pp` entries. If the residue also contains `H2pp`, the two deoxyribose protons retain distinct keys.
+
 Connectivity is inferred by joining every pair of coordinates whose Euclidean separation is less than 1.55 in the supplied coordinate units. The routine enumerates connected pairs, triples, and four-atom paths and matches their atom labels against RNA-specific and generic tables. Consequently, the coordinate scale and atom naming must be compatible with the source's cutoff and nomenclature; this is not a general J-coupling calculator.
 
 - **One bond:** a pair-label lookup uses literature entries where present and generic values otherwise. Generic examples in the source are `J_NH = −86`, `J_CN = −20`, `J_CH = 180`, and `J_CC = 65 Hz`.

@@ -22,38 +22,35 @@ cleanup=onCleanup(@()delete(pdb_file,shift_file));
 atoms=["ATOM     26  C2' GUA     1       5.680  -0.199  -2.100  1.00  0.00      A";...
        "ATOM     27  H2' GUA     1       6.341   0.611  -1.802  1.00  0.00      A";...
        "ATOM     28  O2' GUA     1       6.381  -1.306  -2.631  1.00  0.00      A";...
-       "ATOM     29 HO2' GUA     1       6.565  -1.110  -3.550  1.00  0.00      A"];
-writelines(sprintf("1\tC2'\t112.571\n1\tH2'\t4.956"),shift_file);
+       "ATOM     29 HO2' GUA     1       6.565  -1.110  -3.550  1.00  0.00      A";...
+       "ATOM     30  C3' GUA     1       4.766  -0.586  -0.954  1.00  0.00      A";...
+       "ATOM     31  H3' GUA     1       4.431   0.272  -0.373  1.00  0.00      A"];
+shifts=sprintf("1\tC2'\t112.571\n1\tH2'\t4.956\n1\tC3'\t112.361\n1\tH3'\t4.755");
 options.deut_list={};
-for label={'GUA(1):H2p','GUA(1):H2pp'}
+options.noshift='keep';
 
-    % Check both missing-shift policies
-    writelines(atoms,pdb_file);
-    for policy={'keep','delete'}
+% Retain the conventional ribose proton but not the hydroxyl
+writelines(atoms,pdb_file);
+writelines(shifts,shift_file);
+[sys,inter]=nuclacid(pdb_file,shift_file,options);
+result=test_true(result,'ribose',isequal(sys.labels,{'GUA(1):C2p','GUA(1):H2p','GUA(1):C3p','GUA(1):H3p'})&&...
+                 isequal(inter.zeeman.scalar{2},4.956)&&isequal(inter.coupling.scalar{1,2},180)&&...
+                 isequal(inter.coupling.scalar{2,4},5.82),'retain the assigned carbon proton and its couplings');
 
-        % Require the carbon proton at its original position
-        options.noshift=policy{1};
-        [sys,inter]=nuclacid(pdb_file,shift_file,options);
-        result=test_true(result,[label{1} ' ' policy{1}],...
-                         isequal(sys.labels,{'GUA(1):C2p',label{1}})&&...
-                         isequal(inter.coordinates{2},[6.341 0.611 -1.802])&&...
-                         isequal(inter.zeeman.scalar,{112.571,4.956})&&...
-                         isequal(inter.coupling.scalar{1,2},180),...
-                         'retain the assigned C-H pair and exclude the hydroxyl');
+% A shift for the legacy hydroxyl must not transfer to the carbon proton
+atoms(2)=replace(atoms(2),"  H2'"," H2''");
+atoms(4)=replace(atoms(4),"HO2'"," H2'");
+writelines(atoms,pdb_file);
+options.noshift='delete';
+sys=nuclacid(pdb_file,shift_file,options);
+result=test_true(result,'missing shift',numel(sys.labels)==3,'H2″ needs its own shift');
 
-    end
-
-    % Switch to legacy atom names
-    atoms(2)=replace(atoms(2),"  H2'"," H2''");
-    atoms(4)=replace(atoms(4),"HO2'"," H2'");
-
-end
-
-% Check explicit double-prime assignment precedence
-writelines(sprintf("1\tC2'\t112.571\n1\tH2'\t4.956\n1\tH2''\t4.8"),shift_file);
-[~,inter]=nuclacid(pdb_file,shift_file,options);
-result=test_true(result,'exact shift',isequal(inter.zeeman.scalar,{112.571,4.8}),...
-                 'prefer the explicit assignment for the legacy carbon proton');
+% The same ribose in legacy notation must give the same couplings
+writelines([shifts;sprintf("1\tH2''\t4.8")],shift_file);
+[sys,legacy]=nuclacid(pdb_file,shift_file,options);
+result=test_true(result,'legacy ribose',strcmp(sys.labels{2},'GUA(1):H2pp')&&...
+                 isequal(legacy.zeeman.scalar{2},4.8)&&isequal(legacy.coupling.scalar,inter.coupling.scalar),...
+                 'the legacy carbon proton keeps its own shift and ribose couplings');
 
 % Replace the hydroxyl with a second carbon proton
 atoms(3)="ATOM     28  H2'  DG     1       6.208  -1.034  -2.500  1.00  0.00      A";

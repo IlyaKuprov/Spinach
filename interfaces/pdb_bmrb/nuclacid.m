@@ -95,14 +95,7 @@ for n=find(strcmp(pdb_atom_id,"O2'"))'
 
     % Exclude oxygen-bound H2' without changing the PDB labels
     if norm(pdb_coords{proton}-pdb_coords{n},2)<norm(pdb_coords{proton}-pdb_coords{carbon},2)
-
-        % Map a conventional H2' shift onto legacy H2'' unless explicitly assigned
         kill_mask(proton)=true;
-        shifts=(bmrb_res_num==pdb_res_num(n));
-        if ~any(strcmp(bmrb_atom_id(shifts),"H2''"))
-            bmrb_atom_id(shifts&strcmp(bmrb_atom_id,"H2'"))={'H2'''''};
-        end
-
     end
 
 end

@@ -1,5 +1,5 @@
-% Test: kernel/step_polyadic | Polyadic wavefunction propagation
-% Tests vector propagation when norm probes miss the active
+% Test: kernel/step_polyadic | Polyadic spin exchange
+% Tests vector and density matrix propagation when norm probes miss the active
 % subspace of a polyadic generator. Syntax:
 %
 %                    result=test_step_polyadic()
@@ -14,7 +14,7 @@ function result=test_step_polyadic()
 
 % State the propagation target
 result=new_test_result('kernel/step_polyadic',...
-                       'Polyadic wavefunction propagation',...
+                       'Polyadic spin exchange',...
                        'a zero norm estimate must not suppress evolution.');
 
 % Build a two-proton wavefunction basis
@@ -43,10 +43,13 @@ for n=1:numel(generators)
 
 end
 
-% A genuinely zero generator must still preserve the state
-psi=step(spin_system,polyadic({{zeros(4)}}),e2,pi/2);
-result=test_close(result,'zero generator',psi,e2,0,0,...
-                  'a zero generator leaves the wavefunction unchanged');
+% Exercise the commutator series at the same exchange time
+bas.formalism='zeeman-hilb';
+sys.tols.small_matrix=4;
+spin_system=test_spin_system(sys,inter,bas);
+rho=step(spin_system,L,e2*e2',pi/2);
+result=test_close(result,'density matrix',rho,e3*e3',1e-12,0,...
+                  'the population must transfer to the third basis state');
 
 end
 

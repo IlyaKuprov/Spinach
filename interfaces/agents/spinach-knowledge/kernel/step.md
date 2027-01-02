@@ -14,11 +14,11 @@ A single `L` gives the one-point, piecewise-constant rule. A two-matrix cell `{L
 
 The vector-action form is used for `sphten-liouv`, `zeeman-liouv`, and `zeeman-wavef`; other formalisms use left and right action on a density matrix. Small density matrices (below `spin_system.tols.small_matrix`) use an explicit propagator after combining any samples with `isergen`, giving `P*rho*P'` with `P=expm(-1i*L*time_step)`. Larger density matrices use a commutator series. Its initial rounding acts on the scaled density matrix, not on the absolute entries of a weak input. The original scale is restored after propagation. Numeric states or cells of states are accepted; stack processing may use `parfor`.
 
-Vector action uses Taylor subdivision even for small matrices. The nominal count is `ceil(norm_mat/2)`, where the scale for a single generator is `cheap_norm(L)*abs(time_step)`. For quadrature the starting scale is the largest scaled sample norm.
+Vector action uses Taylor subdivision even for small matrices. The count is `max(1,ceil(norm_mat/2))`, where the scale for a single generator is `cheap_norm(L)*abs(time_step)`. For quadrature the starting scale is the largest scaled sample norm.
 
 ## Reporting and side effects
 
-A polyadic generator can annihilate the norm probes without annihilating the state. The vector path takes at least one substep, using `max(1,ceil(norm_mat/2))`. This prevents skipped evolution but cannot correct an underestimated scale.
+A polyadic generator can annihilate the norm probes without annihilating the state. Both vector and commutator series take at least one substep. This prevents skipped evolution but cannot correct an underestimated scale.
 
 The function normally returns the propagated state without a numeric progress summary. It calls `report` with an all-zero-state warning and returns early for a zero state; when more than 100 substeps are required it reports the substep count and suggests `evolution()`. More than `1e4` substeps raises an error. The Taylor-times-vector routine also calls MATLAB `warning` if its Taylor index exceeds 32. These messages carry counts but no physical units.
 

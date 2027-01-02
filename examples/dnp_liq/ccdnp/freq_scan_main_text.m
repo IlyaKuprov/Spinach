@@ -46,7 +46,7 @@ sys.tols.rlx_integration=1e-10; % Needs to be this tight
 
 % Sequence parameters
 parameters.spins={'E'};
-parameters.mw_pwr=2*pi*1e6;
+parameters.mw_pwr=2*pi*2e6; % 1 MHz per electron after rotating-wave averaging
 parameters.method='lvn-backs';
 parameters.needs={'rho_eq'};
 parameters.g_ref=mean(inter.zeeman.eigs{1,2});
@@ -78,7 +78,7 @@ parfor n=1:numel(field_grid)
     
     % Relevant operators and states
     localpar.coil=coil_state(spin_system,'Lz','1H');
-    localpar.mw_oper=operator(spin_system,'Lx','E')/2;
+    localpar.mw_oper=operator(spin_system,'Lx','E');
     localpar.ez_oper=operator(spin_system,'Lz','E');
 
     % Isotropic thermal equilibrium

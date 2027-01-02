@@ -15,7 +15,7 @@ Call the no-argument MATLAB function `freq_scan_si_sys_b()` with Spinach on the 
 - Isotopes are `{'1H','E','E'}`. The proton Zeeman principal values are `[0 10 20]` with zero Euler angles. Electron Zeeman values are `[1.9778 1.9776 1.9776]` and `[2.0068 2.0038 2.0038]`; their Euler triples are `[-0.180 0.017 0.194]` and `[0.632 0.783 1.086]`.
 - The scalar electron-electron coupling is assigned as `5e6`. Coordinates are `[0 0 0]`, `[6.000 0.030 0.317]`, and `[-6.000 -0.038 0.535]`. The source gives no units for these values or coordinates.
 - Basis: `sphten-liouv` with `none` approximation. Relaxation is Redfield, equilibrium mode `zero`, and relaxation terms are kept in the `secular` setting. The source sets temperature to `298`, `tau_c={100e-12}` (commented as TEMPOL in water), and relaxation-integration tolerance to `1e-10`; it does not state units for these literals.
-- The driven electron is `E`; `mw_pwr=2*pi*2e6`, method `lvn-backs`, and `rho_eq` is requested. The reference g value is the mean of electron 1's three listed principal values. The power literal has no unit stated in the file.
+- Both electrons are driven; `mw_pwr=2*pi*2e6` (1 MHz nutation per electron), method `lvn-backs`, and `rho_eq` is requested. The reference g value is the mean of electron 1's three listed principal values.
 - Microwave offsets use `2*pi*linspace(-15,15,512)*1e6`; the plotted axis expresses this as MHz relative to the electron-1 reference. The field grid is 128 points from 1 to 30 Tesla (the source explicitly labels the field in Tesla).
 
 ## Output and interpretation

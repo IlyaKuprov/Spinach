@@ -18,7 +18,7 @@ Run in MATLAB with Spinach and its example/plotting functions on the MATLAB path
 - Nuclear Zeeman entries are `[0 10 20]` with Euler angles `[0 0 0]`. The electron tensors are `[2.0034 2.0038 2.0038]` at `[-0.872 -0.013 0.868]`, and `[2.0057 2.0030 2.0030]` at `[-1.145 0.061 1.143]`.
 - Scalar coupling is set at `inter.coupling.scalar{2,3}=3e6`. Coordinates are `[0 0 0]`, `[5.090 0.010 0.958]`, and `[-5.090 0.061 1.032]`. The source does not state units for the coupling value, coordinates, or Euler angles.
 - Use the full `sphten-liouv` basis (`bas.approximation='none'`) and Redfield relaxation with `inter.equilibrium='zero'`, secular retention, and `inter.temperature=298`. The source says the relaxation-integration tolerance `sys.tols.rlx_integration=1e-10` “needs to be this tight”; no temperature unit is stated there.
-- The DNP settings are `parameters.spins={'E'}`, `mw_pwr=2*pi*1e6`, `mw_frq=2*pi*(-0.62e6)`, `method='lvn-backs'`, and `needs={'rho_eq'}`; `g_ref` is the mean of electron 1's listed Zeeman values. No unit is given for the microwave expressions in this source.
+- The DNP settings are `parameters.spins={'E'}`, `mw_pwr=2*pi*2e6` (1 MHz nutation per electron), `mw_frq=2*pi*(-0.62e6)`, `method='lvn-backs'`, and `needs={'rho_eq'}`; `g_ref` is the mean of electron 1's listed Zeeman values.
 
 The 64-point correlation-time grid runs from `50e-12` to `500e-12` (the plot labels this axis in ps). At each point the script constructs the spin system and basis, builds 12 coil/detection states, and calls `liquid(spin_system,@dnp_freq_scan,locpar,'esr')` for the steady state.
 

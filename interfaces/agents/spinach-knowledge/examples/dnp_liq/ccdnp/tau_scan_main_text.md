@@ -17,7 +17,7 @@ Run in MATLAB with Spinach and its example/plotting functions on the MATLAB path
 - The field is 14.1 T; isotope order is `{'1H','E','E'}`. The nuclear Zeeman entries are `[0 10 20]` with Euler angles `[0 0 0]`.
 - Electron tensors are `[2.0034 2.0038 2.0038]` at `[-0.872 -0.013 0.868]` and `[2.0057 2.0030 2.0030]` at `[-1.145 0.061 1.143]`. The pair's scalar coupling entry is `3e6`; coordinates are `[0 0 0]`, `[5.090 0.010 0.958]`, and `[-5.090 0.061 1.032]`. No units are stated for these coordinates, scalar entry, or Euler angles.
 - Use `sphten-liouv` with `approximation='none'`; relaxation is Redfield with zero equilibrium polarisation, secular retention, temperature entry 298, and `sys.tols.rlx_integration=1e-10` (the source says this tolerance needs to be this tight). Temperature units are not specified in the file.
-- DNP settings are `spins={'E'}`, `mw_pwr=2*pi*1e6`, `method='lvn-backs'`, `needs={'rho_eq'}`, with `g_ref` the mean of electron 1's Zeeman entries. Microwave offsets are set by `2*pi*linspace(-5,10,512)*1e6`; the figure labels this axis in MHz as offset from `g_iso^(1)`.
+- DNP settings are `spins={'E'}`, `mw_pwr=2*pi*2e6` (1 MHz nutation per electron), `method='lvn-backs'`, `needs={'rho_eq'}`, with `g_ref` the mean of electron 1's Zeeman entries. Microwave offsets are set by `2*pi*linspace(-5,10,512)*1e6`; the figure labels this axis in MHz as offset from `g_iso^(1)`.
 
 The scan uses 128 correlation times from `50e-12` to `500e-12`, plotted in ps. For each time, the script builds the spin system and basis, measures the proton `Lz` coil, sets electron microwave operators, and evaluates `liquid(spin_system,@dnp_freq_scan,localpar,'esr')` over the 512 offsets.
 

@@ -18,7 +18,7 @@ Run in MATLAB with Spinach and its example/plotting functions on the MATLAB path
 - Electron 1 uses `[1.9778 1.9776 1.9776]` at `[-0.180 0.017 0.194]`; electron 2 uses `[2.0068 2.0038 2.0038]` at `[0.632 0.783 1.086]`.
 - The scalar entry for the electron pair is `5e6`. Coordinates are `[0 0 0]`, `[6.000 0.030 0.317]`, and `[-6.000 -0.038 0.535]`. The source gives no units for the coupling, coordinates, or Euler angles.
 - Use the full `sphten-liouv` basis without approximation. Relaxation settings are Redfield, zero equilibrium polarisation, secular retention, temperature entry 298, and `sys.tols.rlx_integration=1e-10` (commented as needing to be this tight); the file does not state the temperature unit.
-- DNP setup: `spins={'E'}`, `mw_pwr=2*pi*1e6`, `mw_frq=2*pi*3.2e6`, `method='lvn-backs'`, `needs={'rho_eq'}`, and `g_ref` equal to the mean of electron 1's Zeeman entries. Units for these microwave expressions are not given in the source.
+- DNP setup: `spins={'E'}`, `mw_pwr=2*pi*2e6` (1 MHz nutation per electron), `mw_frq=2*pi*3.2e6`, `method='lvn-backs'`, `needs={'rho_eq'}`, and `g_ref` equal to the mean of electron 1's Zeeman entries.
 
 The 64-point correlation-time grid is `50e-12` to `500e-12` (the plot axis is ps). Each `parfor` iteration constructs the spin system/basis, sets the corresponding correlation time, and evaluates `liquid(spin_system,@dnp_freq_scan,locpar,'esr')`. The same 12-element coil-state grouping is plotted: electron transverse combinations, mixed proton/electron terms, and longitudinal terms.
 

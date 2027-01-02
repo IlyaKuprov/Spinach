@@ -15,7 +15,7 @@ Overrides default assumptions about which interaction terms survive rotating fra
 - Any other input syntax raises the error `'incorrect input syntax.'`.
 - Reporting is done via the `report` function, printing the spin indices, isotope names, the old assumption, and the new assumption.
 
-For distinct spin numbers or isotope names, the two characters of `z*`, `*z`, `z+`, `+z`, `z-`, and `-z` refer to the selected spins in the order supplied. A reverse record gets the reversed label so that the same physical spin carries the longitudinal operator even when both records contribute. Identical isotope names do not distinguish the endpoints: the label then applies in record order. Use spin numbers to specify a direction in that case.
+The operators in `z*`, `*z`, `z+`, `+z`, `z-`, and `-z` follow the selector order, even when the coupling is split across opposite records. Identical isotope names leave the label in record order; use spin numbers to distinguish those sites.
 
 ## Inputs and outputs
 

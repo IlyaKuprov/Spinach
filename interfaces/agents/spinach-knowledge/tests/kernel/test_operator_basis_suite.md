@@ -9,7 +9,7 @@ Source: [tests/kernel/test_operator_basis_suite.m](https://github.com/IlyaKuprov
 ## Behaviour
 
 - Announces the test target with `fprintf('TESTING: Operator-basis construction functions\n')` and initialises a test result object via `new_test_result('kernel/operator_basis_suite', ...)`.
-- **Irreducible spherical tensors**: for multiplicity 3, checks `[Lz, T(k,m)] = m*T(k,m)` for rank-2 tensors with projections `2:-1:-2` (tolerance `1e-13`), and that `irr_sph_ten(mult)` returns `mult^2` operators.
+- **Irreducible spherical tensors**: for multiplicity 3, checks `[Lz, T(k,m)] = m*T(k,m)` for rank-2 tensors with projections `2:-1:-2` (tolerance `1e-13`), and that `irr_sph_ten(mult)` returns `mult^2` operators. At multiplicity 48, every rank-16 component is checked for spherical conjugation and the adjoint Casimir eigenvalue 272.
 - **Stevens operators**: verifies `stevens(3,1,0)` equals the angular momentum `Lz` operator (tolerance `1e-14`).
 - **Weyl boson operators**: for `weyl(4)`, checks `c*a = n`, `[n,c] = c`, and `[n,a] = -a` (tolerance `1e-14`).
 - **Bosonic monomials**: checks `boson_mono(3)` first element is the identity (`speye(3)`) and second element is the creation operator `weyl(3).c`; checks `boson_ortho(3)` elements have zero mutual Hilbert-Schmidt overlap (tolerance `1e-12`).

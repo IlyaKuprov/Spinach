@@ -200,7 +200,22 @@ switch spin_system.bas.formalism
         for n=2:numel(grid)
 
             % Build a one-to-one state assignment
-            perm=track_states(V{n-1},V{n});
+            state_ovlp=abs(V{n-1}'*V{n});
+            perm=zeros(size(E,1),1);
+            state_hit=false(size(E,1),1);
+            for k=1:size(E,1)
+
+                % Match the largest remaining eigenvector overlap
+                [max_ovlp,linear_idx]=max(state_ovlp(:));
+                if max_ovlp<sqrt(eps), error('state tracking failed'); end
+                [left_idx,right_idx]=ind2sub(size(state_ovlp),linear_idx);
+                perm(left_idx)=right_idx;
+                state_hit(left_idx)=true;
+                state_ovlp(left_idx,:)=-Inf;
+                state_ovlp(:,right_idx)=-Inf;
+
+            end
+            if any(~state_hit), error('state tracking failed'); end
 
             % Reorder right-knot quantities into left-knot labelling
             E(:,n)=E(perm,n); dE(:,n)=dE(perm,n);
@@ -259,73 +274,34 @@ switch spin_system.bas.formalism
                 % Find all real roots inside the field interval
                 root_list=cubic_roots(gap_spline,root_tol);
 
-                % Identify extrema requiring a direct resonance check
+                % Add tangent roots at spline extrema
                 turn_list=cubic_roots([0 3*gap_spline(1) ...
                                          2*gap_spline(2) ...
                                            gap_spline(3)],root_tol);
-                turn_gap=gap_spline(1)*turn_list.^3+...
-                         gap_spline(2)*turn_list.^2+...
-                         gap_spline(3)*turn_list+...
-                         gap_spline(4);
-                refine=any(abs(turn_gap)<frq_gap_tol);
-                if refine
+                turn_list=turn_list(abs(polyval(gap_spline,turn_list))<frq_gap_tol);
+                for x=turn_list
 
-                    % Evaluate the tracked gap and its field derivative
-                    pair=[source(k) destin(k)];
-                    gap=@(x,order)tracked_gap(spin_system,parameters,Hz,Hc,Hmw,...
-                                              grid(n-1)+x*dx,V{n-1},pair,omega,order);
+                    % Check the tracked gap at the spline extremum
+                    [levels,vectors]=rspt_eig(spin_system,parameters,Hz,Hc,Hmw,grid(n-1)+x*dx);
+                    [~,pair]=max(abs(V{n-1}(:,[source(k) destin(k)])'*vectors),[],2);
+                    residual=levels(pair(2))-levels(pair(1))-omega;
 
-                    % Separate the two possible derivative roots
-                    edges=[0 (turn_list(1:end-1)+turn_list(2:end))/2 1];
-                    cuts=[0 1];
-                    for m=1:numel(turn_list)
-
-                        % Locate the actual extremum within its bracket
-                        bracket=edges(m:m+1);
-                        if isinf(parameters.rspt_order)
-
-                            % Exact eigenvectors give Hellmann-Feynman derivatives
-                            if gap(bracket(1),1)*gap(bracket(2),1)<0
-                                cuts(end+1)=fzero(@(x)gap(x,1),bracket); %#ok<AGROW>
-                            end
-
-                        else
-
-                            % Approximate eigenvectors need not differentiate truncated energies
-                            sense=sign(3*gap_spline(1)*turn_list(m)+gap_spline(2));
-                            objective=@(x)sense*gap(x,0);
-                            [turn,value]=fminbnd(objective,bracket(1),bracket(2),...
-                                                optimset('TolX',eps));
-
-                            % Exclude boundary minima on monotone segments
-                            if value<min(arrayfun(objective,bracket))
-                                cuts(end+1)=turn; %#ok<AGROW>
-                            end
-
-                        end
-
+                    % Resolve contact to the requested field precision, keeping both endpoint energies
+                    curvature=abs(3*gap_spline(1)*x+gap_spline(2))/dx^2;
+                    if abs(residual)<=curvature*parameters.pp_tol^2+eps(omega)
+                        root_list=x;
+                    elseif (x>root_tol)&&(x<1-root_tol)
+                        correction=(residual-polyval(gap_spline,x))/(x*(1-x));
+                        gap_spline(2:3)=gap_spline(2:3)+correction*[-1 1];
+                        root_list=cubic_roots(gap_spline,root_tol);
                     end
-
-                    % Accept contact only within the energy roundoff scale
-                    cuts=sort(cuts);
-                    residual=arrayfun(@(x)gap(x,0),cuts);
-                    energy_scale=max(abs(E(:,n-1:n)),[],'all');
-                    residual(abs(residual)<=2*size(E,1)*eps(energy_scale))=0;
-                    root_list=cuts(residual==0);
-
-                    % Bracket each crossing separately on the monotone pieces
-                    for m=find(residual(1:end-1).*residual(2:end)<0)
-                        root_list(end+1)=fzero(@(x)gap(x,0),cuts(m:m+1)); %#ok<AGROW>
-                    end
-                    root_list=sort(root_list);
 
                 end
                 if isempty(root_list), continue; end
                 root_list=root_list([true abs(diff(root_list))>root_tol]);
 
-                % Allow interpolation only at unrefined roots with stable state labels
-                stable_states=(~refine)&&...
-                              (state_ovlp(source(k),source(k))>0.5)&&...
+                % Check state labelling stability
+                stable_states=isempty(turn_list)&&(state_ovlp(source(k),source(k))>0.5)&&...
                               (state_ovlp(destin(k),destin(k))>0.5);
 
                 % Loop over all roots in this field interval
@@ -358,7 +334,22 @@ switch spin_system.bas.formalism
                         [~,V_root,dE_root,T_root,LP_root]=rspt_eig(spin_system,parameters,Hz,Hc,Hmw,reson_field);
 
                         % Match root eigenvectors to the left knot
-                        perm=track_states(V{n-1},V_root);
+                        root_ovlp=abs(V{n-1}'*V_root);
+                        perm=zeros(size(E,1),1);
+                        state_hit=false(size(E,1),1);
+                        for m=1:size(E,1)
+
+                            % Match the largest remaining eigenvector overlap
+                            [max_ovlp,linear_idx]=max(root_ovlp(:));
+                            if max_ovlp<sqrt(eps), error('state tracking failed'); end
+                            [left_idx,right_idx]=ind2sub(size(root_ovlp),linear_idx);
+                            perm(left_idx)=right_idx;
+                            state_hit(left_idx)=true;
+                            root_ovlp(left_idx,:)=-Inf;
+                            root_ovlp(:,right_idx)=-Inf;
+
+                        end
+                        if any(~state_hit), error('state tracking failed'); end
 
                         % Reorder root quantities into left-knot labelling
                         dE_root=dE_root(perm);
@@ -370,8 +361,8 @@ switch spin_system.bas.formalism
 
                     end
 
-                    % Interior cuts are stationary even if approximate eigenvectors give a non-zero slope
-                    if (jac_slope==0)||(refine&&any(alpha==cuts(2:end-1)))
+                    % Scale the field-sweep Jacobian to electron EPR order
+                    if (jac_slope==0)||any(alpha==turn_list)
                         tj_base=Inf;
                     else
                         tj_base=abs(spin('E'))/abs(jac_slope);
@@ -480,46 +471,6 @@ tran.ti=tran.ti(idx,:);
 
 % Blank coordinates for later
 tran.xyz=[NaN; NaN; NaN];
-
-end
-
-% Evaluate a tracked transition residual or its field derivative
-function value=tracked_gap(spin_system,parameters,Hz,Hc,Hmw,field,left,pair,omega,order)
-
-% Match the eigensystem to the left knot
-[energies,vectors,slopes]=rspt_eig(spin_system,parameters,Hz,Hc,Hmw,field);
-perm=track_states(left,vectors);
-idx=perm(pair);
-
-% Return the requested quantity
-if order==0
-    value=energies(idx(2))-energies(idx(1))-omega;
-else
-    value=slopes(idx(2))-slopes(idx(1));
-end
-
-end
-
-% Match eigenvectors by descending overlap without reusing a state
-function perm=track_states(left,right)
-
-% Build a one-to-one state assignment
-state_ovlp=abs(left'*right);
-perm=zeros(size(left,2),1);
-state_hit=false(size(left,2),1);
-for k=1:size(left,2)
-
-    % Match the largest remaining eigenvector overlap
-    [max_ovlp,linear_idx]=max(state_ovlp(:));
-    if max_ovlp<sqrt(eps), error('state tracking failed'); end
-    [left_idx,right_idx]=ind2sub(size(state_ovlp),linear_idx);
-    perm(left_idx)=right_idx;
-    state_hit(left_idx)=true;
-    state_ovlp(left_idx,:)=-Inf;
-    state_ovlp(:,right_idx)=-Inf;
-
-end
-if any(~state_hit), error('state tracking failed'); end
 
 end
 

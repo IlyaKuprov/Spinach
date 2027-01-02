@@ -92,6 +92,11 @@ regularisation; its scalar unit-state projection must not be applied to a
 direct sum of substances. Its projector uses a unit-length identity direction,
 not a unit-trace Zeeman density vector.
 
+When refining the trajectory grid, compare
+`liouv_zero` with the mean relaxation rate, not with individual lag
+contributions: `ngce` rounds the mean before adding regularisation and
+estimates its uncertainty from unrounded stripe integrals.
+
 Two settings become mandatory the moment `inter.relaxation` is present:
 
 ```matlab

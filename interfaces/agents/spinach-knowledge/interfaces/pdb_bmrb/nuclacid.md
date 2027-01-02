@@ -11,7 +11,7 @@ The PDB reader supplies residue numbers/types, atom IDs, and coordinates. Before
 
 Only retained atom IDs beginning with `H`, `C`, `N`, or `P` are mapped, respectively, to `1H`, `13C`, `15N`, or `31P`; another initial atom character raises an error. Couplings are estimated by `guess_j_nuc` from the retained residue numbers, residue types, normalised atom IDs, and coordinates. The importer does not estimate CSA here.
 
-The importer treats `OP1` and `OP2` as aliases of `O1P` and `O2P`, so both phosphate naming conventions give the same exclusions.
+The exclusion list also removes the non-bridging phosphate oxygens `OP1` and `OP2` directly.
 
 ## Missing shifts and deuteration
 

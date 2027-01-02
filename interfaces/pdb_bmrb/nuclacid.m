@@ -54,10 +54,6 @@ grumble(pdb_file,shift_file,options);
 % Parse the PDB file
 [pdb_res_num,pdb_res_typ,pdb_atom_id,pdb_coords]=read_pdb_nuc(pdb_file);
 
-% Normalise the non-bridging phosphate oxygen names
-pdb_atom_id(strcmp(pdb_atom_id,'OP1'))={'O1P'};
-pdb_atom_id(strcmp(pdb_atom_id,'OP2'))={'O2P'};
-
 % Open the shift file
 file_id=fopen(shift_file,'r');
 
@@ -86,7 +82,7 @@ bmrb_chemsh=bmrb_chemsh';
 fclose(file_id);
 
 % Remove oxygen, phosphorus and the exchangeable protons
-kill_mask=ismember(pdb_atom_id,{'O5''','O4''','O4','O6','O2','O2''','O3''','O1P','O2P','P','H2''','H5T','HO''2'});
+kill_mask=ismember(pdb_atom_id,{'O5''','O4''','O4','O6','O2','O2''','O3''','O1P','O2P','OP1','OP2','P','H2''','H5T','HO''2'});
 pdb_res_num(kill_mask)=[]; pdb_atom_id(kill_mask)=[]; 
 pdb_res_typ(kill_mask)=[]; pdb_coords(kill_mask)=[];
 disp('WARNING: oxygen atoms will not appear in the simulation.');

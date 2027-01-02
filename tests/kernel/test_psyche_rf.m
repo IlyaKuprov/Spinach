@@ -53,5 +53,19 @@ adaptive=psyche(spin_system,parameters,Z,Z,Z,{Z,Z,Z},Z);
 result=test_close(result,'Saltire grids',adaptive,uniform,sqrt(eps),0,...
                   'The same X rotation must give the same selected signal.');
 
+% The final PSYCOSY quarter turn halves the detected coherence
+parameters.gamp=parameters.g_amp;
+parameters.sal_ang=parameters.beta;
+parameters.sal_dur=parameters.duration;
+parameters.sal_swp=parameters.bandwidth;
+parameters.sal_smf=parameters.smfactor;
+parameters.sal_npt=parameters.pulsenpoints;
+parameters.sal_del=0.05;
+parameters.sweep=3000;
+parameters.tmix=0.07;
+cosy=psycosy(spin_system,parameters,Z,Z,Z,{Z,Z,Z},Z);
+result=test_close(result,'PSYCOSY saltire',cosy,uniform/2,sqrt(eps),0,...
+                  'The same saltire calibration must apply to PSYCOSY.');
+
 end
 

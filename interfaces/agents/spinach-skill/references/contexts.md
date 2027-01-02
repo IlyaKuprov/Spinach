@@ -502,7 +502,7 @@ Fourier transform the FID directly, without conjugation.
 
 For `psyche`, specify `beta` in degrees per chirp. Both `saltire` and
 `saltire-adaptive` use the same peak RF calibration for a given sweep
-width and duration at fixed `beta`.
+width and duration at fixed `beta`. The saltire pair in `psycosy` uses the same calibration with `sal_ang` in degrees.
 
 **Other** - `experiments/zulf/` (`zerofield`, `zulf_abrupt`),
 `experiments/singlets/` (`m2s`, `s2m`, both

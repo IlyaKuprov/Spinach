@@ -85,15 +85,6 @@ bool SpinXML::LoadFile(void)
 		String ^element="";
 		int value;
 
-		// Coordinates belong to the spin and may be absent for an electron
-		auto coords=XMLSpinSystem->spin[i]->GetcoordinatesRows();
-		if(coords->Length)
-		{
-			nAtom->X=coords[0]->x;
-			nAtom->Y=coords[0]->y;
-			nAtom->Z=coords[0]->z;
-		}
-
 		//Read each character in the isotope string in order to seperate numerics and characters
 		//and find mass number and isotopes
 		for(int j=0;j<XMLSpinSystem->spin[i]->isotope->Length;j++)
@@ -106,6 +97,17 @@ bool SpinXML::LoadFile(void)
 		// SpinXML denotes a spin-half electron by E without a mass number
 		nAtom->isotope=XMLSpinSystem->spin[i]->isotope=="E" ? Isotopes::FindIsotope("e",0,0) :
 			Isotopes::FindIsotope(element,0,Convert::ToInt32(mass));
+
+		// Coordinates belong to the spin and may be absent for an electron
+		auto coords=XMLSpinSystem->spin[i]->GetcoordinatesRows();
+		if(coords->Length)
+		{
+			nAtom->X=coords[0]->x;
+			nAtom->Y=coords[0]->y;
+			nAtom->Z=coords[0]->z;
+		}
+		else if(nAtom->isotope->Element!="e")
+			throw gcnew Exception("Missing nuclear coordinates for spin "+XMLSpinSystem->spin[i]->id);
 
 		//Import the label if exist
 		if(XMLSpinSystem->spin[i]->IslabelNull()) nAtom->Label="";

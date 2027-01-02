@@ -12,9 +12,10 @@
 %            time (seconds), end time (seconds)]
 %
 %    time_grid - optional vector of time grid ticks; when
-%                omitted, the step is at most a quarter
-%                period of the highest absolute frequency
-%                and no longer than the shortest event
+%                omitted, sample [start,end) with step at
+%                most the shortest gate or a quarter cycle
+%                of the fastest carrier. Explicit grids
+%                include both gate edges.
 %
 % Output:
 %
@@ -22,7 +23,7 @@
 %            with two rows, corresponding to X and Y compo-
 %            nents
 %
-%    dt    - step duration of the time grid, seconds
+%    dt    - step in seconds, empty for an explicit grid
 %
 %    time_grid - row vector of time grid ticks
 %
@@ -88,7 +89,8 @@ for n=1:numel(fapt)
     start_time=fapt{n}(4); end_time=fapt{n}(5);
     
     % Get the time interval mask
-    time_mask=(time_grid>=start_time)&(time_grid<=end_time);
+    time_mask=(time_grid>=start_time)&(time_grid<end_time);
+    if isempty(dt), time_mask(time_grid==end_time)=true; end
 
     % Add event to the waveform, anticlockwise rotation sense
     wave(1,:)=wave(1,:)+ampl*cos(2*pi*freq*time_grid+phi).*time_mask;

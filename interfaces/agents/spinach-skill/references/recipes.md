@@ -746,7 +746,7 @@ For root-sigmoidal amplifier compression, use `@(w)amp_root(w,sat_lvls,s)` with 
 
 For measured transmit fields, pass a distortion handle `@(w)rf_gain(w,gain)` with one complex row per X,Y channel pair and one column per waveform node. For a spinning sample, sample the map at the same rotor phases as the drift; apply any receive or sample-density weight to the objective, not to the RF waveform.
 
-When converting RF events with `fapt2sfo`, the automatic step is limited by the fastest carrier and the shortest event. Supply an explicit finer grid to check convergence of pulse areas, and always specify the grid if all carriers are zero.
+`fapt2sfo` samples automatic grids at left edges, with a step limited by the fastest carrier and shortest gate. An explicit grid includes both gate endpoints and is required if all carriers are zero.
 
 For single-pole filtering with `@(w)spf(w,p)`, supply one stable pole per X,Y pair. A zero pole passes that pair unchanged, so it can leave one channel unfiltered while the others ring down.
 

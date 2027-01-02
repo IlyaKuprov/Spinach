@@ -40,8 +40,8 @@
 %      parameters.smfactor       chirp smoothing parameter, see the
 %                                header of chirp_pulse.m
 %
-%      parameters.chirptype      'wurst', 'smoothed', or 'saltire'; append
-%                                '-adaptive' for nonuniform slice widths
+%      parameters.chirptype      chirp waveform type, see the header
+%                                of chirp_pulse.m
 %
 %      parameters.beta           flip angle of the PSYCHE element,
 %                                degrees

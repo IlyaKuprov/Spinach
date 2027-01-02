@@ -9,13 +9,11 @@ Spinach Wiki: https://spindynamics.org/wiki/index.php?title=psyche.m
 
 From `rho0`, a hard 90-degree pulse about `Lx` precedes the first half of F1 evolution. The sequence selects `+1` coherence, evolves for `delta` under `L+g_amp*G{1}`, applies a hard 180-degree pulse about `Lx`, and repeats that gradient-containing interval before selecting `-1` coherence. The PSYCHE element is a pair of chirps under the same gradient-containing generator: the first uses quadratures `{Cx,+Cy}`; after selection of zero coherence, the second uses `{Cx,-Cy}`. The pathway is then selected at `+1` and the second half of F1 is propagated in refocusing mode.
 
-The waveform comes from `chirp_pulse(pulsenpoints,duration,bandwidth,smfactor,chirptype)`. The source normalises both components by `max(Cx)` and scales them by `2*pi*rfbeta`. For `saltire`, `rfbeta=(beta/360)*sqrt(2*bandwidth/duration)`; for unidirectional chirps it computes `q_beta=-(2*log(cosd(beta)/2+1/2))/pi` and `rfbeta=sqrt(duration*bandwidth*q_beta/(2*pi))/duration`. Each chirp lasts `duration`, divided equally across the waveform points on uniform grids.
+The waveform comes from `chirp_pulse(pulsenpoints,duration,bandwidth,smfactor,chirptype)`. The source normalises both components by `max(Cx)` and scales them by `2*pi*rfbeta`. For `chirptype='saltire'`, `rfbeta=(beta/360)*sqrt(2*bandwidth/duration)`; for other supported chirp types it computes `q_beta=-(2*log(cosd(beta)/2+1/2))/pi` and `rfbeta=sqrt(duration*bandwidth*q_beta/(2*pi))/duration`. Each chirp lasts `duration`, divided equally across the waveform points.
 
 F1 is represented by `npoints(1)` points: each half uses `timestep1/2` and `npoints(1)-1` propagation steps, first in trajectory mode and then in refocusing mode. F2 is observed with `coil` under `L`, using `timestep2` and `npoints(2)-1` steps. Thus `fid` carries the requested F1 and F2 axes with point counts `npoints(1)` and `npoints(2)`; it is a simulated FID, not a transformed spectrum or measured result.
 
-Slice widths do not determine RF calibration. For the bidirectional `saltire-adaptive` waveform, check whether the saltire calibration includes that exact name. If it does, use the same RF amplitude as for `saltire`; if it matches only the literal `saltire`, the adaptive waveform instead uses the `q_beta` formula.
-
-Both chirps use the piecewise-constant slice widths from `chirp_pulse`, uniform by default or nonuniform with the `-adaptive` suffix, summing to `duration` per pulse.
+Equal slice widths are the default. With the `-adaptive` suffix, both chirps use the unequal slice widths returned by `chirp_pulse`, still totalling `duration` per pulse.
 
 ## Required inputs
 

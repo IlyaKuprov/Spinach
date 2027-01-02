@@ -39,8 +39,7 @@
 %
 % parameters.Tp             duration of the coherence selection gradient
 %
-% parameters.chirptype      'wurst', 'smoothed', or 'saltire'; append
-%                           '-adaptive' for nonuniform slice widths
+% parameters.chirptype      'wurst', 'smoothed', or 'saltire', optionally with '-adaptive'
 %
 % H                         Fokker-Planck Hamiltonian
 %

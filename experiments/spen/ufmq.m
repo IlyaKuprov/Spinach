@@ -35,8 +35,7 @@
 %
 % parameters.Te             duration of the pulse, s
 %
-% parameters.chirptype      'wurst', 'smoothed', or 'saltire'; append
-%                           '-adaptive' for nonuniform slice widths
+% parameters.chirptype      'wurst', 'smoothed', or 'saltire', optionally with '-adaptive'
 %
 % parameters.nWURST         chirp pulse smoothing parameter
 %

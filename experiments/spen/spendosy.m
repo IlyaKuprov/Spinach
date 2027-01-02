@@ -34,8 +34,7 @@
 %
 % parameters.Ge             encoding gradient in T/m
 %
-% parameters.chirptype      'wurst', 'smoothed', or 'saltire'; append
-%                           '-adaptive' for nonuniform slice widths
+% parameters.chirptype      'wurst', 'smoothed', or 'saltire', optionally with '-adaptive'
 %
 % parameters.td             diffusion delay, at least
 %                           parameters.Tau+parameters.Te

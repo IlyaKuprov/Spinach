@@ -33,15 +33,13 @@ for n=1:numel(formalisms)
     % Get analytical derivatives
     [DL_anl,DR_anl]=trapdiff(spin_system,Hd,Hc,dt,cL,cR);
 
-    % Get numerical derivatives
+    % Perturb each endpoint in the full interval propagator
+    HL=Hd{1}+cL*Hc;
+    HR=Hd{2}+cR*Hc;
+    P=@(L,R)expm(-1i*dt*((L+R)/2+(1i*dt/12)*(L*R-R*L)));
     dc=eps('double')^(1/3);
-    H_dir_L=(1/2)*Hc+1i*dt*(sqrt(3)/12)*(Hc*Hd{2}-Hd{2}*Hc);
-    H_dir_R=(1/2)*Hc+1i*dt*(sqrt(3)/12)*(Hd{1}*Hc-Hc*Hd{1});
-    H=(Hd{1}+Hd{2})/2+cL*H_dir_L+cR*H_dir_R;
-    DL_num=(expm(-1i*dt*(H+dc*H_dir_L))-...
-            expm(-1i*dt*(H-dc*H_dir_L)))/(2*dc);
-    DR_num=(expm(-1i*dt*(H+dc*H_dir_R))-...
-            expm(-1i*dt*(H-dc*H_dir_R)))/(2*dc);
+    DL_num=(P(HL+dc*Hc,HR)-P(HL-dc*Hc,HR))/(2*dc);
+    DR_num=(P(HL,HR+dc*Hc)-P(HL,HR-dc*Hc))/(2*dc);
 
     % Test analytical against finite difference
     if (norm(DL_anl-DL_num,2)<10*sqrt(eps('double')))&&...

@@ -5,13 +5,10 @@
 % 
 % The derivatives are of the following propagator:
 %
-%          expm(-i*((HL+HR)/2+i*dt*(sqrt(3)/12)*[HL,HR])*dt)
+%          expm(-i*((HL+HR)/2+(i*dt/12)*[HL,HR])*dt)
 % 
-% with respect to the coefficients cL,cR in the evolution generators
-% HL and HR on the left and the right side of the interval respecti-
-% vely. Evolution generators HL and HR are split into the drift part
-% Ho and the control part Hc, such that HL=Ho+cL*Hc and HR=Ho+cR*Hc
-% on the left and the right edge of the interval. 
+% with respect to the control coefficients cL and cR. The left and
+% right generators are HL=Hd{1}+cL*Hc and HR=Hd{2}+cR*Hc.
 %
 % The derivatives are calculated using Eq 16 of Goodwin and Kuprov
 %
@@ -55,13 +52,16 @@ function [DL,DR]=trapdiff(spin_system,Hd,Hc,dt,cL,cR)
 % Check consistency
 grumble(Hd,Hc,dt,cL,cR)
 
-% Precompute directions
-H_dir_L=(1/2)*Hc+1i*dt*(sqrt(3)/12)*(Hc*Hd{2}-Hd{2}*Hc);
-H_dir_R=(1/2)*Hc+1i*dt*(sqrt(3)/12)*(Hd{1}*Hc-Hc*Hd{1});
+% Build the trapezium generator from the full endpoints
+HL=Hd{1}+cL*Hc;
+HR=Hd{2}+cR*Hc;
+H=(HL+HR)/2+(1i*dt/12)*comm(HL,HR);
 
 % Call directional derivative function
-D=dirdiff(spin_system,(Hd{1}+Hd{2})/2+cL*H_dir_L+cR*H_dir_R,H_dir_L,dt,2); DL=D{2};
-D=dirdiff(spin_system,(Hd{1}+Hd{2})/2+cL*H_dir_L+cR*H_dir_R,H_dir_R,dt,2); DR=D{2};
+D=dirdiff(spin_system,H,Hc/2+(1i*dt/12)*comm(Hc,HR),dt,2);
+DL=D{2};
+D=dirdiff(spin_system,H,Hc/2+(1i*dt/12)*comm(HL,Hc),dt,2);
+DR=D{2};
 
 end
 

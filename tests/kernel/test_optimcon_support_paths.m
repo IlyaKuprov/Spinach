@@ -139,16 +139,20 @@ result=test_close(result,'SNSA zero ceiling',hess_snsa,eye(4),0,0,...
 S=pauli(2);
 Hd={2*pi*3*S.z+0.1*S.x, -2*pi*2*S.z+0.2*S.y};
 Hc=S.x+0.3*S.z;
-dt=1e-3;
+dt=1e-2;
 cL=2.0;
 cR=-1.5;
 [DL,DR]=trapdiff(spin_system,Hd,Hc,dt,cL,cR);
-H_dir_L=(1/2)*Hc+1i*dt*(sqrt(3)/12)*(Hc*Hd{2}-Hd{2}*Hc);
-H_dir_R=(1/2)*Hc+1i*dt*(sqrt(3)/12)*(Hd{1}*Hc-Hc*Hd{1});
-H=(Hd{1}+Hd{2})/2+cL*H_dir_L+cR*H_dir_R;
+
+% Perturb each endpoint in the full interval propagator
+HL=Hd{1}+cL*Hc;
+HR=Hd{2}+cR*Hc;
+P=@(L,R)expm(-1i*dt*((L+R)/2+(1i*dt/12)*(L*R-R*L)));
 dc=eps('double')^(1/3);
-DL_ref=(expm(-1i*dt*(H+dc*H_dir_L))-expm(-1i*dt*(H-dc*H_dir_L)))/(2*dc);
-DR_ref=(expm(-1i*dt*(H+dc*H_dir_R))-expm(-1i*dt*(H-dc*H_dir_R)))/(2*dc);
+DL_ref=(P(HL+dc*Hc,HR)-P(HL-dc*Hc,HR))/(2*dc);
+DR_ref=(P(HL,HR+dc*Hc)-P(HL,HR-dc*Hc))/(2*dc);
+
+% Check both endpoint derivatives
 result=test_close(result,'trapdiff left derivative',DL,DL_ref,1e-10,1e-10,...
                   'left-edge trapezium derivative must match finite differences');
 result=test_close(result,'trapdiff right derivative',DR,DR_ref,1e-10,1e-10,...

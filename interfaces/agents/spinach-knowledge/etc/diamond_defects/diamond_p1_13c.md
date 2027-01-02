@@ -19,6 +19,8 @@ The carbon sites are labelled `G1_C1` through `G18`; the source identifies five 
 
 The tensors and site assignments draw on Barklie & Guven (1981), Cox et al. (1994), and Peaker et al. (2016). The coordinate model is deliberately representative, not a set of relaxed Cartesian coordinates: it uses ideal diamond-lattice directions, Peaker's tabulated distances `d/a0`, and `a0 = 3.567` Å. Nitrogen is at the origin. The electron coordinate is left empty so Spinach does not add point-dipolar electron–nuclear couplings on top of the explicit measured/calculated hyperfine tensors. Each carbon tensor's principal axes are rotated into the chosen field orientation before insertion into `inter.coupling.matrix`.
 
+Axial tensors use only the unique third axis, so rounding of the transverse directions cannot split their equal principal values. For rhombic tensors the orthogonal polar factor gives the nearest orthogonal frame in Frobenius norm.
+
 For G2_C3, G8_C2, and G14_C4, a cyclic permutation of the cubic axes takes the tabulated `x=y` tensor representatives to the `y=z` mirror plane of the chosen sites. This rotation about [111] preserves the principal values.
 
 ## Outputs and scope

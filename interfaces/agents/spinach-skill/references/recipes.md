@@ -518,8 +518,8 @@ first signal entry is before irradiation.
 
 MAS-DNP has a dedicated non-context driver, `masdnp`, returning the
 rotor- and powder-averaged enhancement. For a direct check, sample the
-prepared state first, then advance from the first rotor interval and omit
-the repeated boundary. See `dnp_mas/solid_effect_mas_powder.m`, with
+prepared state at `parameters.mw_time`, continue from that rotor phase,
+and omit the repeated boundary. See `dnp_mas/solid_effect_mas_powder.m`, with
 `*_enlev.m`, `*_dynam.m` and `*_steady.m` companions decomposing the same
 physics; these use `inter.equilibrium='dibari'`. Its one-sided thermal
 factor can break Hermiticity if the state does not commute with the

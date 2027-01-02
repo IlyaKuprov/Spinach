@@ -1,8 +1,6 @@
 % Test: kernel/masdnp | Rotor phase of MAS DNP readout
-% Compare one period of preparation and three left endpoint
-% samples with direct matrix exponentials for a tilted g tensor.
-% The absolute tolerance allows for the matrix logarithm and
-% numerical propagation of a dimensionless signal of order one.
+% Compare integer and fractional turns with direct matrix
+% exponentials for a tilted g tensor.
 % Syntax:
 %
 %                    result=test_masdnp()
@@ -17,7 +15,7 @@ function result=test_masdnp()
 
 % Declare the test
 result=new_test_result('kernel/masdnp','Rotor phase of MAS DNP readout',...
-                       'Readout begins at the first rotor interval.');
+                       'Readout begins at the end of microwave preparation.');
 
 % Tilted anisotropic electron at X band
 sys.magnet=0.35;
@@ -51,8 +49,10 @@ H=rotor_stack(spin_system,par,'esr');
 X=operator(spin_system,'Lx','E');
 R=relaxation(spin_system);
 U=cell(1,3);
+V=cell(1,3);
 for k=1:3
-    U{k}=expm(full(-1i*(H{k}+par.mw_pwr*X+1i*R)/(3*par.rate)));
+    V{k}=expm(full(-1i*(H{k}+par.mw_pwr*X+1i*R)/(6*par.rate)));
+    U{k}=V{k}*V{k};
 end
 
 % Prepare with the full cycle and sample before each interval
@@ -64,6 +64,14 @@ ref=detection*(rho+U{1}*rho+U{2}*U{1}*rho);
 % Check the normalised rotor average
 result=test_close(result,'rotor average',actual,ref,1e-10,0,...
                   'The first interval advances the prepared state to sample two.');
+
+% At one and a half turns the samples fall halfway through intervals 2, 3, and 1
+par.mw_time=1.5/par.rate;
+actual=masdnp(spin_system,par);
+rho=U{1}*rho;
+ref=detection*(V{2}*rho+V{3}*U{2}*rho+V{1}*U{3}*U{2}*rho);
+result=test_close(result,'fractional turn',actual,ref,1e-10,0,...
+                  'Preparation and readout must share the same rotor phase.');
 
 end
 

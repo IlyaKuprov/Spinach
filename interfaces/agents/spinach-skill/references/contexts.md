@@ -109,6 +109,10 @@ parameters.rho0_ph={Ph1,...,PhN}; parameters.rho0_st={rho1,...,rhoN};
 parameters.coil_ph={Ph1,...,PhN}; parameters.coil_st={coil1,...,coilN};
 ```
 
+For a spatial mean, normalise `coil_ph` alone. In `dpfgse_signal_select`,
+check grid refinement on the residual water signal: a refocused pathway
+has no net phase winding and cannot reveal spatial undersampling.
+
 The relaxation pair is `_ph`/`_op`; the state pairs are `_ph`/`_st`, and the
 consistency checks enforce those names, which the file header states
 correctly. Each `Ph` has the dimension of the voxel grid, and

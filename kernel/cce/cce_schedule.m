@@ -193,6 +193,12 @@ positions(order)=1:numel(order);
 identity=struct();
 if isfield(options,'checkpoint')
 
+    % Include captured experiment settings as well as the function text
+    callback=functions(pulse_sequence);
+    if isfield(callback,'workspace')
+        payload.experiment={payload.experiment,md5_hash(callback.workspace)};
+    end
+
     % Available memory is a dispatch limit, not part of the physical calculation
     physical=payload;
     physical.model.tols=rmfield(physical.model.tols,'cce_mem');

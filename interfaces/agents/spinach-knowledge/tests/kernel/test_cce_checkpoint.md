@@ -8,6 +8,8 @@ Partial ledger resume, identity rejection, and write integrity.
 
 ## Behaviour
 
+A wrapper around `free_evolution` can resume with the same carrier offset. Changing the captured offset invalidates both complete and partial checkpoints.
+
 Checks the following named assertions in the source:
 
 - `partial raw restart`.

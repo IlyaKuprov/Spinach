@@ -34,7 +34,7 @@ bas.approximation={'IK-0'};
 bas.inter_level={4};
 
 % Ignore interactions below 200 Hz
-sys.tols.inter_cutoff=2*pi*200;
+sys.tols.inter_cutoff=200;
 
 % Enable zero track elimination, with optional GPU arithmetic
 sys.enable={'zte'};

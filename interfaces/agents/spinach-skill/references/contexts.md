@@ -240,6 +240,11 @@ Ly=operator(spin_system,'Ly',parameters.spins{1});
 rho=step(spin_system,Ly,rho,pi/2);
 ```
 
+For Taylor propagation, do not use a zero `cheap_norm` estimate to skip a
+polyadic generator. Its probes may miss the active subspace. For nonzero
+time and state, `step` takes at least one Taylor substep; if scaling is in
+doubt, compare with shorter steps or a small explicit reference.
+
 Coherence selection is analytical rather than by phase cycling:
 
 - `rho=coherence(spin_system,rho,spec)` keeps chosen coherence orders;

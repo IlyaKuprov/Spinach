@@ -143,8 +143,9 @@ if ~expm_times_vec
 
     else
 
-        % Subdivide the time step to ensure monotonic convergence
-        norm_gen=cheap_norm(L)*abs(time_step); nsteps=ceil(norm_gen/2);
+        % A zero polyadic norm estimate does not imply a zero generator
+        norm_gen=cheap_norm(L)*abs(time_step);
+        nsteps=max(1,ceil(norm_gen/2));
 
         % Step checks
         if nsteps>1e4
@@ -244,7 +245,9 @@ else  % expm(A)*rho
         end
 
     end
-    nsteps=ceil(norm_mat/2);
+
+    % A zero polyadic norm estimate does not imply a zero generator
+    nsteps=max(1,ceil(norm_mat/2));
 
     % Step checks
     if nsteps>1e4

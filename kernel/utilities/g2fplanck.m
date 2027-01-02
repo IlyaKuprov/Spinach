@@ -5,9 +5,8 @@
 %
 % Parameters:
 %
-%   parameters.dims    - a vector with one, two or three 
-%                        elements giving the dimensions
-%                        of the box, metres
+%   parameters.dims    - spans between outermost grid points in
+%                        metres, zero allowed only on singleton axes
 %
 %   parameters.npts    - a vector with one, two or three
 %                        elements giving number of points
@@ -124,8 +123,8 @@ if ~isfield(parameters,'dims')
     error('sample dimensions must be specified in parameters.dims field.');
 end
 if (~isnumeric(parameters.dims))||(~isreal(parameters.dims))||...
-   any(parameters.dims<=0)||((numel(parameters.dims)<1)||(numel(parameters.dims)>3))
-    error('parameters.dims must be a vector with one, two or three positive real elements.');
+   any(parameters.dims<0)||((numel(parameters.dims)<1)||(numel(parameters.dims)>3))
+    error('parameters.dims must be a vector with one, two or three non-negative real elements.');
 end
 if ~isfield(parameters,'npts')
     error('grid point counts must be specified in parameters.npts field.');
@@ -137,6 +136,9 @@ if (~isnumeric(parameters.npts))||(~isreal(parameters.npts))||...
 end
 if numel(parameters.dims)~=numel(parameters.npts)
     error('parameters.dims and parameters.npts must have the same number of elements.');
+end
+if any((parameters.dims(:)==0)&(parameters.npts(:)~=1))
+    error('zero span requires a single grid point.');
 end
 end
 

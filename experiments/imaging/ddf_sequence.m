@@ -39,11 +39,6 @@ for q=1:nspins
     rf_ops{q,2}=operator(spin_system,'Ly',q);
 end
 
-% Convert endpoint-to-endpoint context ramps into cell-centred ramps
-for a=1:3
-    G{a}=G{a}*((parameters.npts(a)-1)/parameters.npts(a));
-end
-
 % Assemble the common drift and initialise the receiver
 fixed=F+1i*R+1i*K;
 if ~isa(H,'function_handle')

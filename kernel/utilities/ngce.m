@@ -134,19 +134,20 @@ parfor s=1:nstripes % Inefficient, investigate
         F=F+(f_curr+f_next)/2; f_curr=f_next;
     end
 
-    % Keep real symmetric trace-preserving part
-    F=real(F+F')/2; F=F-(U'*F*U)*USP;
+    % Keep the Hermitian part without discarding imaginary couplings
+    F=(F+F')/2;
+    F=F-(U'*F*U)*USP;
     
     % Get stripe integral as a sparse array
     [stripe_rows,stripe_cols,stripe_vals]=find(F);
     rows{s}=stripe_rows; cols{s}=stripe_cols; vals{s}=stripe_vals;
 
-    % Get stripe integral squared element by element
-    if calc_err, vals_sq{s}=stripe_vals.^2; end
+    % Get squared magnitudes for the complex variance
+    if calc_err, vals_sq{s}=abs(stripe_vals).^2; end
     
 end
 
-% Assemble the superoperator and keep real symmetric part
+% Average the stripe integrals
 rows=cell2mat(rows); cols=cell2mat(cols); vals=cell2mat(vals);
 R_sum=sparse(rows,cols,vals,size(H0,1),size(H0,2));
 R=R_sum/nstripes;
@@ -156,10 +157,11 @@ if calc_err
 
     % Assemble the matrix of variances
     R_sq_sum=sparse(rows,cols,cell2mat(vals_sq),size(H0,1),size(H0,2));
-    dR_var=(R_sq_sum-(R_sum.^2)/nstripes)/(nstripes*(nstripes-1));
+    dR_var=(R_sq_sum-abs(R_sum).^2/nstripes)/(nstripes*(nstripes-1));
 
     % Get the standard deviations of the mean
-    dR_var=real(dR_var); dR_var(dR_var<0)=0; dR=sqrt(dR_var);
+    dR_var(dR_var<0)=0;
+    dR=sqrt(dR_var);
 
 end
 

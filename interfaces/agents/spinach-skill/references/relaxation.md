@@ -87,6 +87,9 @@ of two electrons overall is unchanged. Do not interpret Nottingham nuclear
 rate parameters as a standalone nucleus-only model.
 
 The trajectory-integral utility `ngce` supports a single chemical substance.
+Its laboratory-frame generator is Hermitian, not necessarily real. Keep
+imaginary couplings for tilted noise axes; the elementwise standard error
+uses squared magnitudes of complex deviations.
 Segmented inputs raise `Spinach:ngce:segmentedSubstances`, with or without
 regularisation; its scalar unit-state projection must not be applied to a
 direct sum of substances. Its projector uses a unit-length identity direction,

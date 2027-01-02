@@ -20,6 +20,8 @@ The system includes spin and bosonic particles. The context accepts spin-channel
 
 `assumptions` must select one of `'labframe'`, `'cavity'`, or `'spin-phonon'`; the context applies it through `assume.m` before constructing operators. `parameters.rframes` requests rotating frames for spin species without rotating bosonic terms. Use `parameters.rframes={{'E',2}}` only with `'labframe'`. All spins under `'cavity'` and electrons under `'spin-phonon'` are already in rotating frames. `parameters.decouple` selects spin decoupling and defaults to empty.
 
+Decoupling applies to both the generators and the initial state, whether supplied by the caller or computed at equilibrium.
+
 ## Optional equilibrium state and formalism
 
 Put `'rho_eq'` in `parameters.needs` to initialise `parameters.rho0` with the Gibbs state of the represented laboratory-frame Hamiltonian before detuning. For a mode with a declared carrier the Gibbs energy uses the carrier plus the input detuning, even when the sequence evolves in the cavity frame. Specify a nonzero `inter.temperature` in kelvin. Any requested decoupling is applied afterwards. Bose-Einstein populations apply in the limit of uncoupled harmonic modes with negligible truncation. Dissipative bosonic modes require a Liouville-space formalism. Coherent simulations may also use `zeeman-hilb`, as stated in the source header.

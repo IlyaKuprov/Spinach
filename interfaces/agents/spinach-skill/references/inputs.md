@@ -852,6 +852,8 @@ dot-read interception: the compiled objects remain ordinary MATLAB structs.
 
 Linear contexts (`liquid`, `imaging`, `crystal`, `powder`, `device`, `floquet`, `singlerot`, `doublerot`, and `gridfree`) reject state-dependent kinetics handles. Use a custom pulse sequence with `step`/`iserstep` for multi-reactant or callback-rate records; `examples/kinetics/nonlinear/bimolecular_closures.m` and `examples/microfluidics/reacting_flow_nmr.m` demonstrate that route.
 
+In `device`, `parameters.decouple` removes spin polarisation from a supplied `parameters.rho0` before the sequence runs. Request `'rho_eq'` to replace the supplied state with thermal equilibrium before decoupling.
+
 ## Explicit point-to-point flux relaxation
 
 Set inter.relaxation={'redfield','flux'} (or select 'flux' alone) and supply inter.flux_rate and inter.flux_type. Nonzero rates compile to directed `{source,destination,rate}` rows in `spin_system.rlx.flux_rate`, including diagonal bath rates, and the flux type is stored as `spin_system.rlx.flux_type`; flux is not chemistry-owned. Rates alone do not activate flux: relaxation calls rlx_flux(spin_system) only when 'flux' is selected in spin_system.rlx.theories. With flux disabled, no point-to-point contribution is added. When enabled, it is appended exactly once after retention and thermalisation. Imaging does not inject flux; callers supply the complete relaxation operator R.

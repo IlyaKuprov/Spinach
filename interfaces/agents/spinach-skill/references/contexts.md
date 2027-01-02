@@ -109,14 +109,9 @@ parameters.rho0_ph={Ph1,...,PhN}; parameters.rho0_st={rho1,...,rhoN};
 parameters.coil_ph={Ph1,...,PhN}; parameters.coil_st={coil1,...,coilN};
 ```
 
-For a spatial average, match the weights to the gradient positions.
-With no transport, `dpfgse_signal_select` uses standalone `g2fplanck`
-to include both endpoints for Simpson quadrature. Applying the same
-rule to voxel centres would omit two half-cells. Put
-normalised quadrature weights in `coil_ph` only. Weighting `rho0_ph` as
-well would square them. In `dpfgse_signal_select`, check grid refinement
-against the residual unrefocused signal: a perfectly refocused pathway
-has no net spatial phase and cannot reveal undersampling.
+For a spatial mean, normalise `coil_ph` alone. In `dpfgse_signal_select`,
+check grid refinement on the residual water signal: a refocused pathway
+has no net phase winding and cannot reveal spatial undersampling.
 
 The relaxation pair is `_ph`/`_op`; the state pairs are `_ph`/`_st`, and the
 consistency checks enforce those names, which the file header states

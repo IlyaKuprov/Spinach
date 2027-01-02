@@ -67,35 +67,26 @@ parameters.rf_frq_list=750*ones(1,pulse_nsteps);
 parameters.rf_amp_list=2*pi*340*pulse_shape('gaussian',pulse_nsteps);     
 parameters.rf_dur_list=(10e-3/pulse_nsteps)*ones(1,pulse_nsteps);
 
-% Resolve the unrefocused water phase (about 401 radians across the sample)
+% Resolve the 401 radians of unrefocused water phase across the sample
 parameters.dims=0.30;
-parameters.npts=513;
+parameters.npts=512;
 parameters.deriv={'period',3};
 
 % Relaxation phantoms and operators
 parameters.rlx_ph={}; parameters.rlx_op={};
 
-% Uniform initial magnetisation
+% Initial and detection state phantoms
 parameters.rho0_ph={ones(parameters.npts,1)};
 parameters.rho0_st={state(spin_system,'Lz','1H')};
-
-% Average over the sample using composite Simpson weights at detection
-weights=ones(parameters.npts,1);
-weights(2:2:end-1)=4;
-weights(3:2:end-2)=2;
-parameters.coil_ph={weights/sum(weights)};
+parameters.coil_ph={ones(parameters.npts,1)/parameters.npts};
 parameters.coil_st={coil_state(spin_system,'L+','1H')};
 
 % No diffusion or flow
 parameters.u=zeros(parameters.npts,1);
 parameters.diff=0;
 
-% Use endpoint gradients for Simpson quadrature instead of transport cell centres
-G=complex(inflate(g2fplanck(spin_system,parameters)));
-sequence=@(sys,par,H,R,K,~,F)dpfgse_select(sys,par,H,R,K,G,F);
-
 % Run simulation
-fid=imaging(spin_system,sequence,parameters);
+fid=imaging(spin_system,@dpfgse_select,parameters);
 
 % Apodisation
 fid=apodisation(spin_system,fid,{{'exp',6}});

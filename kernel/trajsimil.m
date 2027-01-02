@@ -1,13 +1,12 @@
-% Computes trajectory similarity scores. Returns a function representing 
-% "similarity" of the two state space trajectories at different points in
-% time. See http://dx.doi.org/10.1016/j.jmr.2013.02.012 for further infor-
-% mation. Syntax:
+% Computes the similarity of two density trajectories at each time
+% point. See http://dx.doi.org/10.1016/j.jmr.2013.02.012 for further
+% information. Syntax:
 %
 %    score=trajsimil(spin_system,trajectory_1,trajectory_2,scorefcn)
 %
 % Parameters:
 %
-%   trajectory_1,2 - spin system trajectories, supplied as nstates
+%   trajectory_1,2 - density trajectories, supplied as nstates
 %                    x nsteps matrices.
 %
 %   scorefcn       - similarity scoring method; possibilities are:
@@ -17,10 +16,9 @@
 %                              responding vectors of the trajec-
 %                              tories.
 %
-%                     'RDN'  - running difference norm. The two
-%                              trajectories are subtracted and 
-%                              one minus half the difference 2-norm
-%                              is returned at each time point.
+%                     'RDN'  - one minus half the norm of the
+%                              difference in the spherical density
+%                              metric at each time point.
 %
 %                     'SG-'  - prefix that turns on state grou-
 %                              ping. T(l,m) and T(l,-m) states
@@ -48,7 +46,10 @@
 %        score - the similarity score vector, one element
 %                per time slice
 %
-% Note: SG and BSG options require sphten-liouv formalism.
+% Note: scores use the spherical density metric. For Zeeman
+%       densities A and B, a substance of Hilbert dimension d
+%       contributes d*trace(A'*B). Amplitudes are not normalised.
+%       SG and BSG options require sphten-liouv formalism.
 %
 % ilya.kuprov@weizmann.ac.il
 % kpervushin@ntu.edu.sg
@@ -112,6 +113,13 @@ if strncmp(scorefcn,'SG-',3)||strncmp(scorefcn,'BSG',3)
     
 end
 
+% Weight each vectorised Zeeman density by its local Hilbert dimension
+if strcmp(spin_system.bas.formalism,'zeeman-liouv')
+    weight=repelem(sqrt(spin_system.bas.nstates),spin_system.bas.nstates,1);
+else
+    weight=1;
+end
+
 % Preallocate the result array
 trajectory_length=size(trajectory_1,2);
 score=zeros(1,trajectory_length);
@@ -123,14 +131,15 @@ switch scorefcn
         
         % Compute running scalar product scores
         for n=1:trajectory_length
-            score(n)=dot(trajectory_1(:,n),trajectory_2(:,n));
+            score(n)=dot(trajectory_1(:,n),weight.*trajectory_2(:,n));
         end
         
     case 'RDN'
         
         % Compute running difference norm scores
+        scale=sqrt(weight);
         for n=1:trajectory_length
-            score(n)=1-norm(trajectory_1(:,n)-trajectory_2(:,n),2)/2;
+            score(n)=1-norm(scale.*(trajectory_1(:,n)-trajectory_2(:,n)),2)/2;
         end
        
     otherwise

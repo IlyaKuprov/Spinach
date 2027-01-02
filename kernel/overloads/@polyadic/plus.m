@@ -6,11 +6,14 @@
 %
 % Parameters:
 %
-%   a,b   - polyadic objects
+%   a     - polyadic, numeric matrix, or numeric scalar
+%
+%   b     - same as a; at least one operand must be polyadic
 %
 % Outputs:
 %
-%   c     - polyadic object
+%   c     - simplified result; a numeric scalar acts on
+%           every entry of the represented matrix
 %
 % Note: use this operation sparingly - the additions are simply 
 %       buffered, and all subsequent operations will be slower.
@@ -24,9 +27,21 @@ function c=plus(a,b)
 % Check consistency
 grumble(a,b);
 
+% Put a numeric scalar on the right
+if ~isa(a,'polyadic')&&isscalar(a)
+    [a,b]=deal(b,a);
+end
+
+% Factor the constant matrix into columns and rows of ones
+if ~isa(b,'polyadic')&&isscalar(b)&&b~=0
+    cols=arrayfun(@(n)ones(n,1,'like',b),factor(size(a,1)),'UniformOutput',false);
+    rows=arrayfun(@(n)ones(1,n,'like',b),factor(size(a,2)),'UniformOutput',false);
+    b=polyadic({[cols {b} rows]});
+end
+
 % Run shortcuts
-if nnz(a)==0, c=simplify(b); return, end
 if nnz(b)==0, c=simplify(a); return, end
+if nnz(a)==0, c=simplify(b); return, end
 
 % Possible cases
 if ~isa(a,'polyadic')

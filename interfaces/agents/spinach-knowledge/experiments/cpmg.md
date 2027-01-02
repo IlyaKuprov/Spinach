@@ -14,6 +14,6 @@ This routine generates a Carr–Purcell or CPMG echo train from a caller-supplie
 
 ## Output
 
-`fid` is a row vector of coil-detected samples: the initial half-echo followed by the sampled echoes. The detection is the conjugate-transpose projection `parameters.coil' * trajectory`, so complex signal values are retained. `npoints` sets the initial half-echo sampling; each repeated echo is propagated over `2*parameters.npoints-1` steps.
+`fid` is a row vector of coil-detected samples: the initial half-echo followed by the sampled echoes. The detection is the conjugate-transpose projection `parameters.coil' * trajectory`, so complex signal values are retained. The first refocusing pulse follows `npoints` dwells, with subsequent pulses separated by `2*npoints` dwells. Each interval includes its initial sample but excludes its endpoint, so a pulse time is sampled only after the pulse. The `(2*nloops+1)*npoints` samples start at zero and are spaced by `timestep`.
 
 [Source page](https://spindynamics.org/wiki/index.php?title=cpmg.m)

@@ -1,5 +1,5 @@
 % Test: kernel/cpmg | Carr-Purcell and Meiboom-Gill echo phases
-% Checks signed echoes of an isolated resonant proton. Syntax:
+% Checks timing and signed echoes of an isolated resonant proton. Syntax:
 %
 %                    result=test_cpmg()
 %
@@ -40,6 +40,14 @@ tol=sqrt(eps);
 fid=cpmg(spin_system,parameters,Z,Z,Z);
 result=test_close(result,'Carr-Purcell',fid([3 7])/fid(1),[-1 1],tol,0,...
                   'Each x refocusing pulse reverses the y magnetisation.');
+
+% Use transverse relaxation as a clock across both refocusing pulses
+rate=150;
+R=-rate*operator(spin_system,'Lz',1)^2;
+fid=cpmg(spin_system,parameters,Z,R,Z);
+expected=[1 1 -1 -1 -1 -1 1 1 1 1].*exp(-rate*parameters.timestep*(0:9));
+result=test_close(result,'Echo timing',fid/fid(1),expected,tol,0,...
+                  'Sample once per dwell, after any pulse at that time.');
 
 % Orthogonal pulses preserve the detected component
 parameters.refocus_op=operator(spin_system,'Ly',1);

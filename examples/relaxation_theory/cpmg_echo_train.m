@@ -45,7 +45,7 @@ fid=powder(spin_system,@cpmg,parameters,'nmr');
 
 % Plotting
 kfigure(); scale_figure([1.00 0.65])
-x_axis=linspace(0,parameters.timestep*size(fid,2),size(fid,2));
+x_axis=(0:numel(fid)-1)*parameters.timestep;
 plot(x_axis,real(fid)); kxlabel('time, seconds');
 kylabel('$S_{\rm{X}}$ expectation value');
 xlim tight; ylim padded; kgrid;

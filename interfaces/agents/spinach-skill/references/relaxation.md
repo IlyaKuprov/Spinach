@@ -51,9 +51,9 @@ small molecules. Read `etc/rotcorr_sources.md` for parameters, temperature
 ranges, sources, and applicability, and the `kernel/utilities/rotcorr`
 knowledge entry for usage.
 
-In the sphten direct sum, `unit_state` populates every substance unit coordinate,
-and `equilibrium` returns independently normalised, unweighted blocks. IME acts
-on each block separately. T1/T2 rates use the local descriptor columns and
+In the sphten direct sum, `unit_state` and `equilibrium` both carry the
+concentration of each substance in its unit coordinate. IME acts independently
+on each block. T1/T2 rates use the local descriptor columns and
 `chem.parts` spin map; diagonal retention and damping preserve every unit.
 
 ## Selecting a relaxation theory
@@ -61,9 +61,11 @@ on each block separately. T1/T2 rates use the local descriptor columns and
 `inter.relaxation` is a cell array of strings and more than one may be
 given. The accepted set is exactly `'damp'`, `'t1_t2'`, `'redfield'`,
 `'naka-zwan'`, `'lindblad'`, `'nottingham'`, `'weizmann'`, `'SRFK'`,
-`'SRSK'`; anything else is refused by `create`. If the field is absent, `R` is zero only when there are also no dissipative
-bosonic modes. Mode damping or dephasing can contribute automatically; see
-`kernel/relaxation.m` and `kernel/utilities/rlx_modes.m`.
+`'SRSK'`, and `'flux'`. If the field is absent, `R` is zero only when there are
+also no dissipative bosonic modes. For a damped mode use an explicit
+temperature: at positive T the thermal occupation is `1/expm1(h*nu/(k*T))`
+with the physical frequency in Hz, including any declared carrier.
+Zero temperature gives the vacuum bath. See `kernel/utilities/rlx_modes.m`.
 
 | Theory | Physical model | Required inputs | Typical use |
 |---|---|---|---|
@@ -87,7 +89,8 @@ rate parameters as a standalone nucleus-only model.
 The trajectory-integral utility `ngce` supports a single chemical substance.
 Segmented inputs raise `Spinach:ngce:segmentedSubstances`, with or without
 regularisation; its scalar unit-state projection must not be applied to a
-direct sum of substances.
+direct sum of substances. Its projector uses a unit-length identity direction,
+not a unit-trace Zeeman density vector.
 
 Two settings become mandatory the moment `inter.relaxation` is present:
 
@@ -222,6 +225,15 @@ IME or DiBari-Levitt method is applied once to the accumulated spin relaxation.
 The recursive contribution excludes mode dissipation; the original-temperature
 bosonic dissipators are appended once, after outer spin thermalisation.
 
+In the fast-source limit, propagating a coherent heteronuclear scalar
+coupling alongside SRSK counts the longitudinal source fluctuations twice.
+Keep the coupling for rate construction, then exclude it from propagation.
+In `maz_noesy_2` and `maz_pulse_acquire`, `parameters.decouple={'14N'}`
+projects out the source after relaxation is built. The proton SRSK rates
+are retained, even when the sequence also projects relaxation and kinetics.
+See the NOESY sequence for the operators projected separately; acquire
+projects the full Liouvillian and the initial state. Use this only when the source spin need not be observed.
+
 ## Which terms of R survive
 
 `inter.rlx_keep` is mandatory whenever relaxation is switched on.
@@ -251,41 +263,52 @@ is how inverted spin temperatures are specified.
 
 | `inter.equilibrium` | Meaning |
 |---|---|
-| `'zero'` | Relaxation drives the state vector to zero. Correct wherever the equilibrium magnetisation is subtracted out |
+| `'zero'` | No thermal correction. Bare unital Liouville relaxation preserves the trace and damps relaxing deviations from the identity |
 | `'IME'` | Inhomogeneous master equation: `equilibrium.m` supplies the lab frame equilibrium state and R is corrected to drive the system there |
 | `'dibari'` | DiBari-Levitt: R is multiplied by the imaginary-time propagator of the lab frame Hamiltonian left side product superoperator |
 
 `equilibrium` checks each Liouville Hamiltonian block on its own unit state;
-a vanishing action raises `Spinach:equilibrium:notLeftProduct` with the substance
-number. An exactly zero Hamiltonian is a valid left product for a single
-substance or a block in a mixture. It gives the concentration-weighted
-maximally mixed state in either Liouville formalism.
+an action vanishing relative to that block's scale raises
+`Spinach:equilibrium:notLeftProduct` with the substance number. An exactly
+zero Hamiltonian is a valid left product for a single substance or a block
+in a mixture. It gives the concentration-weighted
+maximally mixed state in either Liouville formalism. Imaginary-time
+propagation removes each block's mean energy and normalises between
+intervals. At infinite temperature `equilibrium` and `unit_state` agree.
 Any cross-substance entries in the Hamiltonian assembled from `I` and oriented
 `Q` raise `Spinach:equilibrium:crossSubstanceHamiltonian` before propagation.
 
-Both `'IME'` and `'dibari'` require `inter.temperature`. IME needs the unit
-state population to be exactly 1; general propagation does not enforce initial
-normalisation, so a badly normalised state gives incorrect source amplitudes.
+Both `'IME'` and `'dibari'` require `inter.temperature`. IME needs unit population
+in each target block, not in the evolving state. A traceless deviation receives
+no thermal source; add it to `unit_state` for recovery at the specified concentrations.
+Use `coil_state` to measure the recovered magnetisation. For an uncoupled
+spin half with signed level difference `delta_p=P(1)-P(2)`, the longitudinal
+density term to add to `unit_state` is `2*delta_p*state(spin_system,'Lz',n)`.
+Its detected moment is `c*delta_p/2`, not the coefficient of the template.
 IME requires block-diagonal relaxation: cross-substance entries of `R` raise
 `Spinach:thermalize:crossSubstanceRelaxation` even when they preserve unit states.
 
-In segmented `sphten-liouv`, `steady` initialises and pins the unit coordinate
-`bas.offsets(n)+1` of every substance to one; supplied guesses must obey the
-same unweighted normalisation. Both Newton and squaring methods accept this layout.
-Each unit column must drive an active coordinate in its own substance block;
+In segmented `sphten-liouv`, `steady` pins the unit coordinate
+`bas.offsets(n)+1` to `chem.concs(n)`, allowing a relative machine epsilon
+of round-off in a supplied guess. This applies to both Newton and squaring.
+Each block with non-unit coordinates needs its own active unit column;
 `Spinach:steady:unthermalisedSubstance` names any block that fails this check.
 Steady-state GRAPE dressing likewise removes every conserved unit direction from
 the adjoint solve and requires a traceless target in each substance.
 `magpump` likewise sources each target block through its own unit coordinate,
 including targets spanning several substances, and rejects unit-state pumping
-in every block.
+in every block. For rates in thermal enhancements per second, convert to
+absolute coefficients using each normalised target’s equilibrium projection
+at unit population, as in `cidnp_pumping_1`.
 
-DiBari-Levitt is more expensive but better behaved in exotic regimes; it
-demands a positive real temperature and refuses the high-temperature
-approximation (`inter.temperature=0`), and `equilibrium.m` refuses absolute
-zero outright since ground states are commonly degenerate. Where Euler
-angles are available both methods recompute the equilibrium state at the
-current orientation.
+DiBari requires Liouville space and a positive real temperature. Zero
+splitting needs no correction. For symmetric transition rates its one-sided
+factor enforces population detailed balance, but need not preserve Hermiticity
+on coherences. IME makes its target stationary without guaranteeing positive
+transition rates far from equilibrium. See [Bengs and Levitt, Section 4.2](https://doi.org/10.1016/j.jmr.2019.106645)
+for the distinction between equilibrium, detailed balance, and coherence
+decay. Both methods use the current orientation when supplied.
+`equilibrium.m` refuses absolute zero because ground states can be degenerate.
 
 Pulse sequences ask for a thermal initial state through `parameters.needs`,
 which places the result in `parameters.rho0`: `'rho_eq'` in `liquid`,
@@ -334,6 +357,8 @@ P=sparse(1,1,1,sle.spc_dim,1);
   those blocks are negligible. Higher ranks add further coupling paths.
 - Example: `examples/relaxation_theory/sle2rlx_vs_redfield.m`; test:
   `tests/kernel/test_sle2rlx.m`.
+  For the nitroxide, `g2spinach` appends the electron after the nitrogen,
+  so E+Nz places `L+` on spin 2 and `Lz` on spin 1.
 
 
 ## Chemical kinetics
@@ -363,7 +388,9 @@ fluxes are equal. `state(spin_system,'Lz','1H')` applies initial concentrations
 without a chemistry qualifier; `coil_state(spin_system,'Lz','1H')`
 is unweighted detection. `equilibrate(K,c0)` may still calculate stationary
 concentrations of the separate classical network `dc/dt=K*c`; the classical
-matrix is not a chemistry input field. First-order reaction rates have units
+matrix is not a chemistry input field. Use the output of `scan2kin1d` or
+`scan2kin2d` directly: conservation is checked on each column’s own rate scale.
+First-order reaction rates have units
 of inverse seconds. Higher-order rates multiply the other reactant
 concentrations, so their units depend on the chosen concentration unit.
 `kinetics` returns a sparse matrix for constant first-order records, or
@@ -451,8 +478,17 @@ unit sum. Two-angle grids store `alphas` as zeros and sample `betas` and
 | Lebedev, two-angle | `leb_2ang_rank_<L>`, L = 5, 11, 17, ... 131 | Spherical harmonics exact to rank L |
 | Lebedev, single-angle | `leb_1ang_rank_<L>`, L = 3, 7, 15, ... 8191 | Beta only |
 | Lebedev, three-angle | `leb_3ang_rank_<L>`, L = 5, 11, ... 131 | Wigner functions to rank L |
-| Icosahedral | `icos_2ang_<N>pts`, N = 12, 42, 162, ... 163842 | Icosahedron subdivisions |
+| Icosahedral | `icos_2ang_<N>pts`, N = 12, 42, 162, ... 163842 | Icosahedron subdivisions; use the stored spherical Voronoi weights at every resolution (equal only at 12 points) |
 | Single orientation | `single_crystal` | One point at zero Euler angles |
+
+Use the stored weights: two-angle repulsion grids have equal weights on
+the full sphere, but the hemisphere and octant weights are proportional
+to Voronoi cell areas clipped to the respective domain.
+
+For generated grids, take the fourth output of the generator as in
+`grid_leb_vs_etc`: `repulsion(N,3,niter)` returns equal weights, whereas
+`grid_fibon` (`fib`, `zcw`, and `zcwn`), `grid_igloo`, and `grid_trian`
+return normalised spherical Voronoi areas.
 
 The point count in the repulsion file names refers to the parent full sphere
 grid; the reduced files hold fewer points, so `rep_2ang_400pts_sph` has 400,

@@ -6,6 +6,8 @@
 
 Regression test for affixed polyadic tensor products and spin-space flow lifting. The test verifies that Kronecker products preserve all prefixes and suffixes, and that polyadic and sparse production generators agree.
 
+Complex scalar addition and subtraction in both operand orders are checked against the final rectangular matrices. A single sparse core also tests compact storage and the row-sum action of a scalar minus a matrix.
+
 ## Behaviour
 
 - The function creates a test result via `new_test_result` with the identifier `kernel/polyadic_kron`, the description `Affixed polyadic tensor products`, and the message `Kronecker products must preserve all prefixes and suffixes.`

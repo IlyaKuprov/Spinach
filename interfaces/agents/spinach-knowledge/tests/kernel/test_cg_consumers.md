@@ -14,3 +14,4 @@ angular-momentum commutator.
 PCS checks use an off-diagonal susceptibility tensor: the rank-zero density
 must reproduce the point model, and a rank-fourteen expansion of three
 non-axial point sources must reproduce their weighted point-model shifts.
+Signed solid harmonics are compared with the angular convention. A translated central point and a central voxel check monopole normalisation, vanishing higher moments, rank ordering and volume weighting.

@@ -139,9 +139,8 @@ spin_system=dictum(spin_system,{'1H','15N'},'ignore');   % Disconnect H-N J-coup
 spin_system=dictum(spin_system,{'1H','13C'},'ignore');   % Disconnect H-C J-coupling
 H_CP2=hamiltonian(spin_system); L_CP2=H_CP2+1i*R+1i*K;
 
-% Allocate one column per completed contact step
-traj=zeros(size(rho,1),parameters.nloops*sum(parameters.cp_npt));
-offset=0;
+% Store the two contacts of each cycle
+contacts=cell(2,parameters.nloops);
 
 % N,C flip and crush
 rho=step(spin_system,Ny,rho,+pi/2);
@@ -159,8 +158,7 @@ for n=1:parameters.nloops
     % First CP period
     rho_stack=evolution(spin_system,L_CP1,[],rho,parameters.time_step(1),...
                         parameters.cp_npt(1),'trajectory');
-    traj(:,offset+(1:parameters.cp_npt(1)))=rho_stack(:,2:end);
-    offset=offset+parameters.cp_npt(1);
+    contacts{1,n}=rho_stack(:,2:end);
     rho=rho_stack(:,end);
 
     % Proton back-flip
@@ -169,8 +167,7 @@ for n=1:parameters.nloops
     % Second CP period
     rho_stack=evolution(spin_system,L_CP2,[],rho,parameters.time_step(2),...
                         parameters.cp_npt(2),'trajectory');
-    traj(:,offset+(1:parameters.cp_npt(2)))=rho_stack(:,2:end);
-    offset=offset+parameters.cp_npt(2);
+    contacts{2,n}=rho_stack(:,2:end);
     rho=rho_stack(:,end);
 
     % Carbon and nitrogen back-flips
@@ -181,6 +178,9 @@ for n=1:parameters.nloops
     rho=homospoil(spin_system,rho,'destroy');
 
 end
+
+% Assemble the contacts in time order
+traj=[contacts{:}];
 
 end
 

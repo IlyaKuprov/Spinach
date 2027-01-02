@@ -71,7 +71,7 @@ for k=mode_list
         % Bose-Einstein statistics at the physical frequency
         beta_factor=spin_system.tols.hbar*phys_frq/...
                     (spin_system.tols.kbol*spin_system.rlx.temperature);
-        nbar=1/(exp(beta_factor)-1);
+        nbar=1/expm1(beta_factor);
 
         % Inform the user which frequency has been used
         report(spin_system,['bosonic mode ' num2str(k) ': thermal occupation from a '...

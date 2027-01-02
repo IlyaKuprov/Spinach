@@ -34,6 +34,24 @@ Tall=irr_sph_ten(mult);
 result=test_close(result,'irr_sph_ten all ranks count',numel(Tall),mult^2,0,0,...
                   'a spin with multiplicity m has m^2 single-spin irreducible tensor operators');
 
+% Test rank purity where sequential lowering amplifies roundoff
+J=pauli(48);
+tensors=irr_sph_ten(48,16);
+for q=-16:16
+
+    % The adjoint reverses the projection
+    X=tensors{17-q};
+    result=test_close(result,['tensor adjoint q=' int2str(q)],X',...
+                      (-1)^q*tensors{17+q},0,1e-12,...
+                      'opposite projections must obey spherical conjugation');
+
+    % The adjoint Casimir distinguishes ranks at the same projection
+    C=comm(J.x,comm(J.x,X))+comm(J.y,comm(J.y,X))+comm(J.z,comm(J.z,X));
+    result=test_close(result,['tensor rank q=' int2str(q)],C,16*17*X,0,1e-11,...
+                      'the Casimir eigenvalue must be k(k+1) for rank k');
+
+end
+
 % Stevens rank-one zero-projection operator is Lz
 result=test_close(result,'stevens rank-one z',stevens(3,1,0),L.z,1e-14,1e-14,...
                   'the rank-one q=0 Stevens operator is the angular momentum z operator');

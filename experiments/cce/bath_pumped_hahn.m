@@ -372,11 +372,7 @@ for n=1:numel(parameters.times)
     for k=1:numel(coil)
 
         % Evaluate the fixed physical receiver
-        if isvector(rho)
-            value=coil{k}'*rho;
-        else
-            value=trace(coil{k}'*rho);
-        end
+        value=hdot(coil{k},rho);
         if meta.normalized
             value=value/reference(k);
         end

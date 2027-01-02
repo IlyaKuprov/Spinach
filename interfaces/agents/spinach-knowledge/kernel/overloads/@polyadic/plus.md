@@ -6,15 +6,15 @@ A `polyadic` stores each additive term as an unopened Kronecker product: an oute
 
 ## Behaviour and dimensions
 
-The method first checks operand sizes. If both operands are non-scalar, unequal row or column dimensions raise `operands must represent matrices of the same dimension.`. If either operand is scalar, this mismatch check is skipped; the method does not implement general array broadcasting.
+A numeric scalar shifts every entry of the represented matrix, not just its diagonal. The constant term is a Kronecker product of columns of ones, the scalar, and rows of ones. Their lengths factor the final row and column dimensions, so the shift is outside any prefix or suffix and never needs a dense constant matrix. The row factors act first in a matrix-vector product, summing the input before the column factors replicate the result.
 
-It next tests `nnz`: if `a` has zero stored-factor count it returns `simplify(b)`, and conversely for `b`. Otherwise it represents the sum without opening the Kronecker products:
+Non-scalar operands must have equal matrix dimensions; there is no general array broadcasting. Zero stored-factor counts allow the other operand to be simplified directly. Otherwise the sum is buffered:
 
 - Numeric matrix plus polyadic: when the polyadic has no prefix or suffix, append the numeric matrix as a one-factor term; with buffered actions, construct two one-factor terms for the operands.
 - Polyadic plus numeric matrix: symmetric handling, testing the polyadic operand's prefix and suffix.
 - Two polyadics with no prefix or suffix: concatenate their core-term lists, preserving the sum as separate Kronecker terms. If either has buffered actions, wrap the two operands as separate one-factor terms.
 
-The result is passed to `simplify` immediately. The mapped method does not call `full`, but `simplify` can merge adjacent eligible non-`opium` factors with `kron` and unwrap a lone factor from a buffer-free single-term result; some factor products can therefore be materialised eagerly. The mapped method uses ordinary addition and introduces no complex conjugation or non-scalar broadcasting. Use repeated polyadic addition sparingly: sums are buffered as separate terms, and `simplify` does not expand the complete sum; later operations traverse a growing term list and can be slower.
+Simplification can unwrap a single remaining factor or combine adjacent identity factors. Repeated addition grows the term list and can make later operations slower. No conjugation is involved.
 
 ## Inputs and output
 

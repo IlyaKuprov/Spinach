@@ -27,6 +27,10 @@
 %       reopened later with openfig.m, Matlab refits them to the
 %       screen and the size requested here is lost.
 %
+% Note: the figure is placed at the default figure position; if it
+%       fits the screen, but would run off the edge from there, it
+%       is moved onto the screen.
+%
 % Note: panel letters drawn by kletter.m in the source figures are
 %       re-applied to the retiled axes, so that their offsets from
 %       the plot box edges are those of kletter.m.
@@ -54,9 +58,9 @@ end
 % Note the figure visibility the caller has set as the default
 def_visible=get(groot,'defaultFigureVisible');
 
-% Create the new figure off the screen at the size requested
-fig_obj=kfigure('Units','pixels','Position',[0 0 fig_size],...
-                'Visible','off');
+% Create the new figure at the default position and the size requested
+fig_obj=kfigure('Units','pixels','Visible','off');
+fig_obj.Position(3:4)=fig_size;
 
 % Create a loose tiled layout
 tile_obj=tiledlayout(fig_obj,tile_rows,tile_cols,'TileSpacing','loose',...
@@ -391,9 +395,10 @@ set(groot,'Units','pixels');
 screen_size=get(groot,'ScreenSize');
 set(groot,'Units',root_units);
 
-% Show the figure at the caller's default when its outer extent fits
+% Show the figure on screen at the caller's default when its outer extent fits
 outer_size=get(fig_obj,'OuterPosition');
 if all(outer_size(3:4)<=screen_size(3:4))
+    movegui(fig_obj,'onscreen');
     set(fig_obj,'Visible',def_visible);
 else
     warning(['the merged figure is bigger than the screen, it stays '...

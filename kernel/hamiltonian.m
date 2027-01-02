@@ -1496,9 +1496,9 @@ elseif ns==ps
 
 else
 
-    % Bilinear forms expand into raising, lowering, and z operator pairs
+    % Match the static coupling convention: rows act on the second spin
     wmat=[1/2 1/2 0; -1i/2 1i/2 0; 0 0 1];
-    bmat=wmat.'*dblock*wmat; base={'L+','L-','Lz'};
+    bmat=wmat.'*dblock.'*wmat; base={'L+','L-','Lz'};
     sops=cell(1,9); sidx=cell(1,9); scoeff=zeros(1,9);
     for p=1:3
         for q=1:3

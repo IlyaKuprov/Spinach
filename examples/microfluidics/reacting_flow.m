@@ -30,12 +30,8 @@ spin_system.mesh=mesh;
 k1=2.0;  % towards exo  
 k2=1.0;  % towards endo
 
-% Cycloaddition reaction generator, including solvent
-K=@(x)([-k1*x(2)-k2*x(2)  0                0      0     0;      
-         0               -k1*x(1)-k2*x(1)  0      0     0;           
-         0                k1*x(1)          0      0     0;
-         0                k2*x(1)          0      0     0; 
-         0                0                0      0     0]);  
+% Total rate constant for both cycloaddition channels
+k_total=k1+k2;
 
 % Diffusion coefficient
 parameters.diff=1e-13; % m^2/s
@@ -57,19 +53,23 @@ for n=1:npoints
     report(spin_system,['chemistry time step ' int2str(n) ...
                         '/' int2str(npoints)]);
 
-    % Build a kinetics generator in each cell
-    GK=zeros([5 5 spin_system.mesh.vor.ncells],'like',1i);
-    parfor k=1:spin_system.mesh.vor.ncells
-        GK(:,:,k)=K(traj(:,k,n));
-    end
+    % Transport all species for half a step
+    conc=step(spin_system,1i*GF,traj(:,:,n).',dt/2);
 
-    % Assemble the evolution generator
-    G=1i*sp_block_diag(GK)+1i*kron(GF,speye(5));
+    % Integrate the bimolecular rate law, including equal concentrations
+    a=conc(:,1); b=conc(:,2);
+    gap=abs(a-b);
+    factor=k_total*dt*ones(size(gap));
+    idx=(gap~=0);
+    factor(idx)=-expm1(-k_total*dt*gap(idx))./gap(idx);
+    extent=a.*b.*factor./(1+min(a,b).*factor);
 
-    % Take the time step
-    x_curr=traj(:,:,n); x_curr=x_curr(:);
-    x_next=step(spin_system,G,x_curr,dt);
-    traj(:,:,n+1)=reshape(x_next,[5 spin_system.mesh.vor.ncells]);
+    % Consume both reactants equally and partition the products
+    conc(:,1:2)=conc(:,1:2)-extent;
+    conc(:,3:4)=conc(:,3:4)+extent*[k1 k2]/k_total;
+
+    % Complete the transport step
+    traj(:,:,n+1)=step(spin_system,1i*GF,conc,dt/2).';
 
 end
 

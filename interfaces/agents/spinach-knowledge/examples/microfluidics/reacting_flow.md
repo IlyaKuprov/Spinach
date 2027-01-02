@@ -8,7 +8,7 @@ This example evolves concentrations on a cropped, inactivated COMSOL mesh with i
 
 ## Time stepping and observable
 
-The script takes 280 steps of 20 seconds. At each step it evaluates the concentration-dependent reaction matrix in every cell, combines those matrices with the flow-diffusion generator, and advances the flattened state with `step`. Four mesh concentration fields are animated in a 2-by-2 plot: cyclopentadiene, acrylonitrile, exo-NBCN, and endo-NBCN. The source header describes runtime as seconds; this is not a measured runtime. No separate boundary-condition rule is stated beyond using the imported, cropped and inactivated mesh.
+The script takes 280 steps of 20 seconds. Two half-steps of flow and diffusion bracket an exact local reaction step (Strang splitting). For reactant concentrations a and b, put d=|a−b| and f=(1−exp(−(k1+k2)dt d))/d, with limit (k1+k2)dt at d=0. The common loss ab f/(1+min(a,b) f) preserves the local reactant difference during chemistry and feeds exo and endo in a 2:1 ratio. Four mesh concentration fields are animated in a 2-by-2 plot: cyclopentadiene, acrylonitrile, exo-NBCN, and endo-NBCN. The source header describes runtime as seconds; this is not a measured runtime. No separate boundary-condition rule is stated beyond using the imported, cropped and inactivated mesh.
 
 ## Source
 

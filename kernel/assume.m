@@ -49,9 +49,8 @@
 %                             secular, mode-mode and nucleus-mode
 %                             exchange terms retained in full,
 %                             longitudinal, dispersive, and diagonal
-%                             mode terms retained; modulation must
-%                             conserve electron projection at nonzero
-%                             field
+%                             mode terms retained; modulation secular
+%                             in the rotating frame
 %
 %    retention  -  'zeeman' drops all spin-spin interactions 
 %
@@ -705,8 +704,7 @@ switch assumptions
         report(spin_system,'  all terms for inter-nuclear couplings,');
         report(spin_system,'  electron-mode exchange terms dropped as non-secular in this frame,');
         report(spin_system,'  mode-mode and nucleus-mode exchange terms retained in full,');
-        report(spin_system,'  all longitudinal and dispersive terms retained,');
-        report(spin_system,'  modulation conserves electron projection at nonzero field.');
+        report(spin_system,'  full longitudinal and dispersive terms, secular modulation.');
 
         % Process Zeeman interactions
         for n=1:spin_system.comp.nspins

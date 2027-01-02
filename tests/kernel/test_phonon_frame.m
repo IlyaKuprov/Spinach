@@ -17,7 +17,8 @@ result=new_test_result('kernel/phonon_frame','Spin-phonon carrier averaging',...
 
 % Couple a vibration to two electrons and a laboratory proton
 sys.isotopes={'E','E','1H','V3'};
-bas.formalism='zeeman-hilb'; bas.approximation={'none'};
+bas.formalism='zeeman-hilb';
+bas.approximation={'none'};
 inter.modes.frqs={[],[],[],1e6};
 inter.modes.zeeman_mod=cell(4);
 inter.modes.zeeman_mod{4,4}={{[100 0 100],[],[100 0 0],[]},[]};
@@ -35,7 +36,8 @@ for b=[0 1]
     spin_system=test_spin_system(sys,inter,bas);
     H=hamiltonian(assume(spin_system,'labframe'));
     R=hamiltonian(assume(spin_system,'spin-phonon'));
-    H=H-diag(diag(H)); R=R-diag(diag(R));
+    H=H-diag(diag(H));
+    R=R-diag(diag(R));
 
     % Check the laboratory electron flip between mode levels zero and one
     result=test_close(result,'laboratory flip',full(H(1,14)),150*pi/sqrt(2),...
@@ -47,6 +49,21 @@ for b=[0 1]
                       'electron flip-flops and laboratory nuclear transitions survive');
 
 end
+
+% A full Zeeman override restores the transverse derivative
+sys.isotopes={'E','V3'};
+sys.magnet=1;
+inter.modes=struct();
+inter.modes.frqs={[],1e6};
+inter.modes.zeeman_mod=cell(2);
+inter.modes.zeeman_mod{2,2}={{[1e5 0 0],[]},[]};
+s=test_spin_system(sys,inter,bas);
+H=hamiltonian(assume(s,'labframe'));
+s=assume(s,'spin-phonon');
+R=hamiltonian(s);
+F=hamiltonian(dictum(s,1,'full'));
+result=test_close(result,'transverse derivative',[R(1,5) F(1,5)],[0 H(1,5)],0,1e-12,...
+                  'only the rotating frame removes the electron flip');
 
 end
 

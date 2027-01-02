@@ -1341,8 +1341,8 @@ if isfield(spin_system.inter,'modes')
 
             case {'full','secular'}
 
-                % Only rotating electrons contribute carrier phases
-                rotating=startsWith(spin_system.comp.isotopes,'E')&...
+                % Only spins in rotating frames contribute carrier phases
+                rotating=strcmp(spin_system.inter.zeeman.strength,'secular')&...
                          (spin_system.inter.magnet~=0)&strcmp(mstr.(mod_names{f}),'secular');
 
                 % Loop over mode pairs

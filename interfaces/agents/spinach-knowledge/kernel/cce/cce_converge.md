@@ -4,7 +4,7 @@
 
 Use `[answer,diagnostics]=cce_converge(spin_system,parameters,pulse_sequence,assumptions)`. The experiment and assumptions are explicit, exactly as in clexpn; the primary result is the unchanged numeric baseline, never a wrapper or a silently substituted refined result.
 
-For a powder grid, leave `sum_up` true. The audit gathers propagation records from the positive-weight orientations but tests coverage and error budgets on the combined reduction in either averaging mode. Unsummed node cells are not numeric convergence targets, including in independent checks.
+For a powder grid, leave `sum_up` true. Coverage, numerical bounds, and density tests apply to the combined reduction, including for analytical Hahn echoes without raw cluster records. Unsummed node cells are rejected in the baseline and independent checks.
 
 Declare independent ladders in parameters.cce.convergence using the paths cce.order, cce.bath_spins, bath_samples, or times. Every ladder starts at the supplied baseline. Every refinement is compared with that baseline, including its numerical masks and error bounds. Orders above the finite bath size evaluate the same full-bath family. Time ladders retain every preceding time exactly; interpolation is not used.
 

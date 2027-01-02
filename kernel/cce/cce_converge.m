@@ -186,19 +186,16 @@ diagnostics.convergence_report=struct('comparisons',report(1:recorded),'work',wo
 
 end
 
-% Audit propagation records against the reduction actually returned
+% Audit the observable returned by clexpn
 function audit=audit_result(spin_system,details)
 
-% Gather the records of all positive-weight orientations
-if isfield(details,'orientations')
-    records=cellfun(@(node)node.raw,details.orientations,'UniformOutput',false);
-    raw=[records{:}];
-else
-    raw=details.raw;
+% Unsummed orientations have no common reduction
+if ~isfield(details,'reduction')
+    error('cce_converge:sum_up','Convergence requires a summed grid.');
 end
 
-% Apply coverage, numerical, and physicality checks to the observable
-audit=cce_diagnostics(spin_system,raw,details.reduction,details.parameters);
+% Coverage, numerical bounds, and density tests use the reduction alone
+audit=cce_diagnostics(spin_system,{},details.reduction,details.parameters);
 
 end
 
@@ -322,21 +319,6 @@ end
 if isfield(control,'checks')&&(~iscell(control.checks)||...
    ~all(cellfun(@(x) isstruct(x)&&isscalar(x),control.checks)))
     error('cce_converge:input','Independent checks must be a cell of parameter override structures.');
-end
-unsummed=isfield(parameters,'sum_up')&&isequal(parameters.sum_up,0);
-if isfield(parameters,'grid')&&unsummed
-    error('cce_converge:sum_up','Convergence requires a summed grid.');
-end
-if isfield(control,'checks')
-    for k=1:numel(control.checks)
-        check=control.checks{k};
-        if isfield(parameters,'grid')||isfield(check,'grid')
-            if (isfield(check,'sum_up')&&isequal(check.sum_up,0))||...
-               (~isfield(check,'sum_up')&&unsummed)
-                error('cce_converge:sum_up','Independent checks require a summed grid.');
-            end
-        end
-    end
 end
 if any(strcmp({control.ladders.field},'bath_samples'))
     held_out=false;

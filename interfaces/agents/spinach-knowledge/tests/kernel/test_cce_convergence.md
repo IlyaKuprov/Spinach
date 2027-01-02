@@ -45,4 +45,4 @@ Native convergence uses an explicit registered experiment and assumptions in `[a
 
 Four native-boundary checks reject NaN, infinity, fractional values, and text in an order ladder before any baseline evaluation. The original finite-bath order-three refinement remains accepted.
 
-A weighted two-node grid checks full-bath order saturation against the direct signal and verifies that unsummed outputs are rejected.
+The analytical Hahn ladder compares the weighted singleton and pair echoes with direct evaluations. Both the baseline and the independent check reject unsummed output.

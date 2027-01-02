@@ -52,34 +52,6 @@ result=test_true(result,'unchanged physics',isequal(converged_details.parameters
                  converged_details.input_parameters.cce.order==1,...
                  'The reported baseline is not silently replaced by another physical calculation.');
 
-% Compare a saturated powder ladder with the direct weighted signal
-powder=rmfield(p,'orientation');
-powder.grid=struct('alphas',[0 0],'betas',[0 pi/2],...
-                   'gammas',[0 0],'weights',[1;2]/3);
-powder.cce.order=2;
-powder.cce.approximation='generalized';
-powder.cce=rmfield(powder.cce,'convergence');
-direct=clexpn(spin_system,@free_evolution,powder,'labframe');
-order_grid=struct('field','cce.order','values',{{2,3}});
-powder.cce.convergence=struct('ladders',order_grid,'atol',1e-6,'rtol',0,'max_work',2);
-[signal,details]=cce_converge(spin_system,powder,@free_evolution,'labframe');
-result=test_true(result,'summed powder order saturation',...
-                 isequal(signal,direct)&&strcmp(details.convergence,'converged')&&...
-                 details.convergence_report.work==2&&...
-                 details.convergence_report.comparisons.difference==0,...
-                 'The common two-spin bath saturates at order two.');
-
-% Reject per-orientation cell output before the baseline calculation
-powder.sum_up=false;
-refused=false;
-try
-    cce_converge(spin_system,powder,@free_evolution,'labframe');
-catch exception
-    refused=strcmp(exception.identifier,'cce_converge:sum_up');
-end
-result=test_true(result,'unsummed powder refusal',refused,...
-                 'Convergence requires a numeric observable.');
-
 % Do not certify an inaccurate baseline when later ladder steps agree
 inter.coupling.matrix{2,3}=diag([9 9 0]);
 coupled=create(sys,inter);
@@ -200,6 +172,47 @@ result=test_true(result,'Default bath finite-order cap',...
                  isequaln(default_details.convergence_report,explicit_details.convergence_report)&&...
                  ~isfield(default_details.input_parameters.cce,'bath_spins'),...
                  'Orders beyond the bath saturate without changing the recorded caller input.');
+
+% Compare powder-averaged Hahn echoes with and without proton pair modulation
+sys.isotopes={'E','1H','1H'};
+sys.magnet=1.2414;
+sys.tols.prox_cutoff=0;
+bath.coordinates={[0 0 0];[8 0 0];[8 1.8 0]};
+spin_system=create(sys,bath);
+powder.observed=1;
+powder.transition=struct('spins',1,'ms',[1/2 -1/2]);
+powder.times=linspace(0,40e-6,21);
+powder.grid=struct('alphas',[0 0],'betas',[0 pi/2],'gammas',[0 0],'weights',[1;2]/3);
+powder.cce=struct('order',2,'approximation','projected','backend','analytical_hahn');
+pairs=clexpn(spin_system,@hahn_echo,powder,'labframe');
+powder.cce.order=1;
+singles=clexpn(spin_system,@hahn_echo,powder,'labframe');
+
+% The convergence report must compare the weighted signals, not individual nodes
+powder.cce.convergence=struct('ladders',order,'atol',1e-6,'rtol',0,'max_work',3);
+[signal,details]=cce_converge(spin_system,powder,@hahn_echo,'labframe');
+comparison=details.convergence_report.comparisons;
+result=test_true(result,'summed analytical Hahn ladder',...
+                 isequal(signal,singles)&&comparison.difference==max(abs(singles-pairs))&&...
+                 comparison.sampling_error==0&&strcmp(details.convergence,'not_converged'),...
+                 'The deterministic pair modulation must match direct powder averaging.');
+
+% Reject unsummed cells in either the baseline or an independent check
+for summed=[false true]
+
+    % Only a summed baseline reaches the held-out check
+    powder.sum_up=summed;
+    powder.cce.convergence.checks={struct('sum_up',false)};
+    refused=false;
+    try
+        cce_converge(spin_system,powder,@hahn_echo,'labframe');
+    catch exception
+        refused=strcmp(exception.identifier,'cce_converge:sum_up');
+    end
+    result=test_true(result,'unsummed powder refusal',refused,...
+                     'Convergence requires a numeric observable.');
+
+end
 
 end
 

@@ -82,7 +82,7 @@ bmrb_chemsh=bmrb_chemsh';
 fclose(file_id);
 
 % Remove oxygen, phosphorus and the exchangeable protons
-kill_mask=ismember(pdb_atom_id,{'O5''','O4''','O4','O6','O2','O2''','O3''','O1P','O2P','P','H5T','HO''2','HO2'''});
+kill_mask=ismember(pdb_atom_id,{'O5''','O4''','O4','O6','O2','O2''','O3''','O1P','O2P','OP1','OP2','P','H5T','HO''2','HO2'''});
 
 % Identify legacy ribose hydroxyls by their nearest heavy atom
 for n=find(strcmp(pdb_atom_id,"O2'"))'

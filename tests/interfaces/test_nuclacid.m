@@ -1,5 +1,5 @@
 % Test: interfaces/nuclacid | Ribose proton assignment
-% Checks RNA hydroxyl exclusion and DNA proton retention. Syntax:
+% Checks hydroxyl and phosphate oxygen exclusion and DNA proton retention. Syntax:
 %
 %                    result=test_nuclacid()
 %
@@ -24,7 +24,9 @@ atoms=["ATOM     26  C2' GUA     1       5.680  -0.199  -2.100  1.00  0.00      
        "ATOM     28  O2' GUA     1       6.381  -1.306  -2.631  1.00  0.00      A";...
        "ATOM     29 HO2' GUA     1       6.565  -1.110  -3.550  1.00  0.00      A";...
        "ATOM     30  C3' GUA     1       4.766  -0.586  -0.954  1.00  0.00      A";...
-       "ATOM     31  H3' GUA     1       4.431   0.272  -0.373  1.00  0.00      A"];
+       "ATOM     31  H3' GUA     1       4.431   0.272  -0.373  1.00  0.00      A";...
+       "ATOM     34  OP1 GUA     2       6.720  -2.010   2.009  1.00  0.00      A";...
+       "ATOM     35  OP2 GUA     2       5.268   0.103   1.921  1.00  0.00      A"];
 shifts=sprintf("1\tC2'\t112.571\n1\tH2'\t4.956\n1\tC3'\t112.361\n1\tH3'\t4.755");
 options.deut_list={};
 options.noshift='keep';

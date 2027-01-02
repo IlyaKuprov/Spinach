@@ -31,11 +31,12 @@ grumble(A);
 T=irr_sph_ten(size(A,1));
 
 % Get expansion coefficients and states
-coeffs=cellfun(@(X)full(hdot(X,A)/hdot(X,X)),T);
+norm_sq=cellfun(@(X)full(hdot(X,X)),T);
+coeffs=cellfun(@(X)full(hdot(X,A)),T)./norm_sq;
 states=transpose(0:(numel(T)-1));
 
-% Drop negligible states
-idx=(abs(coeffs)>10*eps('double'));
+% Screen contributions relative to the operator Frobenius norm
+idx=(abs(coeffs).*sqrt(norm_sq)>10*eps('double')*norm(A,'fro'));
 coeffs=coeffs(idx); states=states(idx);
 
 end

@@ -75,11 +75,8 @@ Ly=kron(speye(prod(parameters.npts)),(Lp-Lp')/2i);
 % Normalise chirp amplitude
 norm_factor=max(Cx); Cx=Cx/norm_factor; Cy=Cy/norm_factor;
     
-% Q factor for saltire flip angle  
-q_beta=-(2*log(cosd(parameters.sal_ang)/2+1/2))/pi; 
-        
-% RF field strength of saltire chirp based on Q factor (Hz)
-rfbeta=sqrt(parameters.sal_swp*q_beta/(2*pi*parameters.sal_dur));    
+% Peak RF field for two counter-sweeping chirps (Hz)
+rfbeta=(parameters.sal_ang/360)*sqrt(2*parameters.sal_swp/parameters.sal_dur);
 
 % Calibrate chirps
 Cx=2*pi*rfbeta*Cx; Cy=2*pi*rfbeta*Cy;

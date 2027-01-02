@@ -176,6 +176,7 @@ parameters.sweep=[4000 4000];
 parameters.npoints=[128 128];
 parameters.zerofill=[512 512];
 parameters.spins={'1H'};
+parameters.decouple={'14N'}; % SRSK already accounts for nitrogen-induced dephasing
 parameters.axis_units='ppm';
 parameters.tmix=0.800;
 

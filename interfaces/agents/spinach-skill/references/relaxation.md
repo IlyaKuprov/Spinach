@@ -218,6 +218,11 @@ heteronuclear partner using the isotropic part of the coupling tensor
 between them. A source that relaxes too slowly for the treatment to hold
 stops the run with `SRSK theory is not applicable: source spin relaxation is
 too slow`. Contributions are additive and reported in hertz.
+When SRSK replaces dephasing by explicit scalar coupling to a rapidly
+relaxing source, retain that coupling for relaxation construction but
+remove it from coherent evolution. For example, the aziridine EXSY
+examples set `parameters.decouple={'14N'}`; `noesy` applies this projection
+after `liquid` builds `R`.
 SRSK with `zeeman-liouv` is explicitly refused as not implemented; no
 alternative high-spin Lindblad model is substituted.
 The additive SRSK contribution is built without thermalisation; the chosen

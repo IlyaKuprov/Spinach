@@ -393,6 +393,10 @@ destination-state screen that prunes the propagation. Apodisation is applied to
 `mean(fid)-fid`: subtracting the mean removes the unmodulated component so the
 envelope modulation is visible, and this step is specific to ESEEM.
 
+After `assume`, `dictum(spin_system,{'E','1H'},'z*')` keeps the electron
+secular in either storage order. Use spin numbers to distinguish sites of
+the same isotope.
+
 For stimulated-echo ESEEM, see `esr_sol_pulsed/eseem_3p_powder.m`: call
 `powder` with `@eseem_3p` and `'esr'` assumptions on a complete Liouville basis.
 Supply a prepared transverse electron state; only the two 90° pulses flanking

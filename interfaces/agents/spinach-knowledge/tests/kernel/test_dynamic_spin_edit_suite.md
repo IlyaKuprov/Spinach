@@ -11,7 +11,7 @@ Regression test suite for the deterministic spin-system editing support utilitie
 ## What the suite checks
 
 - **Removing a spin:** `kill_spin` preserves consistent isotope/label identity, coordinate and chemical-partition dimensions, and renumbers spin-dependent indices such as SRSK sources. Obsolete basis and interaction metadata cannot survive a changed spin list. A numeric spin index and the equivalent logical deletion mask must yield the same reduced system.
-- **Isotopic dilution and assumptions:** `dilute` constructs separate subsystems with a single selected low-abundance `13C` at each labelled site. `dictum` changes the intended Zeeman or coupling strength through numeric spin/pair selectors or an isotope selector without changing unrelated assignments.
+- **Isotopic dilution and assumptions:** `dilute` constructs separate subsystems with a single selected low-abundance `13C` at each labelled site. `dictum` changes the intended Zeeman or coupling strength through numeric spin/pair selectors or an isotope selector without changing unrelated assignments. For split coupling records, numeric and isotope selections in opposite orders must keep the longitudinal operator on the same spin for the wildcard, raising, and lowering selectors.
 - **Merging input structures:** `merge_inp` concatenates extensive spin fields, block-merges pair matrices, offsets spin and chemical-subsystem indices, and retains common settings such as the shared temperature. It must reject conflicting common values, partially specified nested groups, unknown fields and missing isotope lists rather than silently producing inconsistent combined inputs.
 
 ## Inputs and outputs

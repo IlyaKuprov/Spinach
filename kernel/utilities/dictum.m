@@ -19,7 +19,10 @@
 %
 %     strength      - new strength specification, see
 %                     the source code of assume.m for
-%                     the available strength specs
+%                     the available strength specs.
+%                     The labels z*, z+, z-, and their
+%                     reverses follow selector order.
+%                     Use numbers for like isotopes.
 %
 % Outputs:
 %
@@ -49,17 +52,24 @@ if numel(spins)==2
         n=pairs{q,1};
         k=pairs{q,2};
         if isnumeric(spins)
-            match=((n==spins(1))&&(k==spins(2)))||((k==spins(1))&&(n==spins(2)));
+            forward=(n==spins(1))&&(k==spins(2));
+            reverse=(k==spins(1))&&(n==spins(2));
         else
-            isotopes=spin_system.comp.isotopes([n k]);
-            match=isequal(isotopes,spins(:)')||isequal(fliplr(isotopes),spins(:)');
+            isotopes=spin_system.comp.isotopes;
+            forward=strcmp(isotopes{n},spins{1})&&strcmp(isotopes{k},spins{2});
+            reverse=strcmp(isotopes{k},spins{1})&&strcmp(isotopes{n},spins{2});
+        end
+        if ~(forward||reverse), continue; end
+
+        % Keep each operator on the requested spin
+        replacement=strength;
+        if ~forward&&ismember(strength,{'z*','*z','z+','+z','z-','-z'})
+            replacement=fliplr(strength);
         end
 
         % Report and replace the matching assumption
-        if match
-            report(spin_system,sprintf('spins %d, %d: %s changed to %s.',n,k,pairs{q,3},strength));
-            pairs{q,3}=strength;
-        end
+        report(spin_system,sprintf('spins %d, %d: %s changed to %s.',n,k,pairs{q,3},replacement));
+        pairs{q,3}=replacement;
 
     end
     spin_system.inter.coupling.strength=pairs;

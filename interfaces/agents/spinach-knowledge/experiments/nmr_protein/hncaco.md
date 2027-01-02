@@ -21,7 +21,7 @@ The code initialises positive and negative 15N states to emulate the INEPT block
 
 ## Timing and output
 
-From the supplied `J_nh`, the source calculates `tau=abs(1/(4*parameters.J_nh))` and `delta=abs(1/(2*parameters.J_nh))`; J is in Hz and the resulting times are in seconds. `T` is divided into two `T/2` intervals around the N/CA inversion block. In each half of the sequence, two `delta2` delays flank the CO/CA inversion, giving four such delays in total.
+From the supplied `J_nh`, the source calculates `tau=abs(1/(4*parameters.J_nh))` and `delta=abs(1/(2*parameters.J_nh))`; J is in Hz and the resulting times are in seconds. `T` is divided into two `T/2` intervals around the N/CA inversion block. Refocusing leaves a forward delay of `(T-t1)/2` after inversion, so the final 15N sample must satisfy `(n1-1)/f1 <= T`. Equality gives zero delay. In each half of the sequence, two `delta2` delays flank the CO/CA inversion, giving four such delays in total.
 
 The returned structure has `fid.pos_pos`, `fid.pos_neg`, `fid.neg_pos`, and `fid.neg_neg`, the four States sign combinations across F1 and F2. Each FID has size `[n1 n2 n3]` given by `parameters.npoints`, in `[t1 t2 t3]` order. Dimension 3 is the detection axis.
 

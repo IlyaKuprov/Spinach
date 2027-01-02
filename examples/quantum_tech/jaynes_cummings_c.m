@@ -50,13 +50,9 @@ parameters.npoints=251;
 % Trajectory through the device context
 traj=device(spin_system,@traject,parameters,'cavity');
 
-% Detection state, spins
-S=state(spin_system,{'Lx'},{1})+...
-  state(spin_system,{'Lx'},{2});
-
-% Detection state, cavity mode
-B=(state(spin_system,{'C'},{3})-...
-   state(spin_system,{'A'},{3}))/2i;
+% Spin and cavity observables
+S=coil_state(spin_system,'Lx','E');
+B=(coil_state(spin_system,'C',3)-coil_state(spin_system,'A',3))/2i;
 
 % Project out the observables
 traj_s=S'*traj; traj_c=B'*traj;

@@ -549,9 +549,9 @@ with the convention H = -2J(Sa·Sb). `karplus_fit(dir_path,atoms)` fits a
 Karplus curve to a Gaussian dihedral scan.
 
 To prepare Gaussian property jobs from a relaxed scan, run `gslice()` in a
-fresh directory. Each stationary point needs its own complete standard
-orientation since the previous point. Check the Windows paths in the
-generated `compute.bat` before running it.
+fresh directory. Each stationary point needs its own complete
+Standard, Input, or Z-Matrix orientation within the same job.
+Check the Windows paths in the generated `compute.bat` before running it.
 
 ## Importing structures and databases
 

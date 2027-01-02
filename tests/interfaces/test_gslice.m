@@ -41,9 +41,11 @@ first=[" Standard orientation:";bar;...
        " 1 1 0 0.000000 0.000000 -0.360000";...
        " 2 1 0 0.000000 0.000000  0.360000";bar];
 second=replace(first,"360000","400000");
+input_geom=replace(second,"Standard","Input");
+restart=[first;flag;first;" Normal termination of Gaussian 16";" Entering Gaussian System"];
 
 % Reject missing, empty, and unterminated tables before export
-scans={first,[flag;second;flag],[first;flag;flag],[flag;flag],...
+scans={first,[flag;second;flag],[restart;flag],...
        [first;flag;second(1:5);bar;flag],[first;flag;second(1:end-1);flag;bar]};
 writelines("sentinel",'compute.bat');
 sentinel=fileread('compute.bat');
@@ -55,7 +57,7 @@ for n=1:numel(scans)
     try
         gslice();
     catch err
-        rejected=contains(err.message,{'stationary points','standard orientation'});
+        rejected=contains(err.message,{'stationary points','orientation'});
     end
 
     % Check the original script and absence of numbered inputs
@@ -65,8 +67,14 @@ for n=1:numel(scans)
 
 end
 
-% Use the last orientation within each interval, in scan order
-writelines([second;first;flag;second;flag],'scan.log');
+% Export a scan without standard orientations
+writelines([input_geom;flag],'scan.log');
+gslice();
+result=test_true(result,'input orientation',contains(fileread('g16_input_1.gjf'),'-0.40000000'),...
+                 'an input-only scan must supply its own coordinates');
+
+% Ignore a repeated standard orientation before a restart
+writelines([second;restart;input_geom;flag],'scan.log');
 gslice();
 result=test_true(result,'geometry order',numel(dir('*.gjf'))==2&&...
                  contains(fileread('g16_input_1.gjf'),'-0.36000000')&&...

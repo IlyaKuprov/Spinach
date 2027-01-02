@@ -1,8 +1,8 @@
 % Prepares Gaussian property inputs from a scan log and a header
 % file selected interactively. For each -- Stationary point found.
-% marker, uses the nearest preceding Standard orientation: block
-% after the previous marker, without checking whether the
-% stationary point is a minimum.
+% marker, uses the last Standard, Input, or Z-Matrix orientation
+% since the previous marker or job boundary. Stationary points
+% are not checked for being minima.
 % Edit the hard-coded Windows paths as appropriate.
 %
 % Syntax:
@@ -42,30 +42,32 @@ end
 disp(['slice: ' num2str(numel(markers)) ' stationary point flags found.']);
 
 % Restrict each geometry to its own scan interval
-orientations=strcmp(g03_output,'Standard orientation:');
+heads=ismember(g03_output,{'Standard orientation:','Input orientation:','Z-Matrix orientation:'});
+stops=heads|startsWith(g03_output,{'Normal termination','Entering Gaussian System'});
 separator=strcmp(g03_output,repmat('-',1,69));
 coord_blocks=cell(numel(markers),1);
 previous=0;
 for n=1:numel(markers)
 
     % Select the last orientation since the previous stationary point
-    block=previous+find(orientations(previous+1:markers(n)-1),1,'last');
-    if isempty(block)
-        error('missing standard orientation at scan point %d.',n);
+    block=previous+find(stops(previous+1:markers(n)-1),1,'last');
+    if isempty(block)||~heads(block)
+        error('missing orientation at scan point %d.',n);
     end
 
     % Require both header separators, atom rows, and a closing separator
     first=block+5;
     rows=find(separator(first:markers(n)-1),1)-1;
     if isempty(rows)||(rows==0)||~separator(block+1)||~separator(block+4)
-        error('incomplete standard orientation at scan point %d.',n);
+        error('incomplete orientation at scan point %d.',n);
     end
 
     % Check each row before any output file is opened
     coord_blocks{n}=zeros(rows,6);
     for k=1:rows
         row=str2double(strsplit(g03_output{first+k-1}));
-        if (numel(row)~=6)||~isreal(row)||any(~isfinite(row))
+        if (numel(row)~=6)||~isreal(row)||any(~isfinite(row))||...
+           ~ismember(row(2),1:numel(periodic_table))
             error('invalid atom record at scan point %d.',n);
         end
         coord_blocks{n}(k,:)=row;
@@ -75,20 +77,11 @@ for n=1:numel(markers)
     previous=markers(n);
 
 end
-disp(['slice: ' num2str(numel(markers)) ' standard orientations read.']);
+disp(['slice: ' num2str(numel(markers)) ' orientations read.']);
 
 % Get the header
 [g03_header,g03_header_path]=uigetfile('*.*','Gaussian header');
 header=textread([g03_header_path g03_header],'%s','delimiter','\n'); %#ok<DTXTRD>
-
-% Check all symbol indices before opening any output files
-for n=1:numel(coord_blocks)
-    z=coord_blocks{n}(:,2);
-    row=find((z<1)|(z>numel(periodic_table))|(z~=fix(z)),1);
-    if ~isempty(row)
-        error('geometry %d, row %d: unsupported atomic number %.17g.',n,row,z(row));
-    end
-end
 
 % Write the inputs
 runscript=fopen('compute.bat','w');

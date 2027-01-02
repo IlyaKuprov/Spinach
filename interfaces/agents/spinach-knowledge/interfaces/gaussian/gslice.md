@@ -6,7 +6,7 @@
 
 ## Inputs and selection
 
-This is an interactive MATLAB utility with no input arguments. It prompts for a Gaussian relaxed-geometry scan log and for a separate text file containing the Gaussian calculation header. It scans the log for the exact marker `-- Stationary point found.`; for each such marker it searches backwards for the nearest preceding `Standard orientation:` block since the previous marker or the start of the log. A scan without markers, or a point with no such block or an incomplete table, is rejected before any output is opened.
+This is an interactive MATLAB utility with no input arguments. It prompts for a Gaussian relaxed-geometry scan log and for a separate text file containing the Gaussian calculation header. It scans the log for the exact marker `-- Stationary point found.`; for each such marker it searches backwards for the last Standard, Input, or Z-Matrix orientation since the previous marker or job boundary. A scan without markers, or a point with no such block or an incomplete table, is rejected before any output is opened.
 
 From each selected orientation it reads the centre/atomic-number/coordinate rows and converts atomic numbers to element symbols. It writes a new input geometry for each selected orientation, using the provided header followed by the selected coordinates formatted to eight decimal places. The function does not distinguish minima from saddle points or compute or validate energies or property values at those geometries; it prepares input files only.
 

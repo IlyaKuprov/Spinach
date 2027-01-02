@@ -408,7 +408,10 @@ decoupled in F2) and `decouple_f1` (nuclei receiving midpoint 180-degree
 refocusing pulses in F1); it defaults `rho0` to `'Lz'` and `coil` to `'L+'`
 on `parameters.spins{2}`. `noesy` takes `parameters.tmix` (mixing time,
 seconds) and `parameters.oldschool` to disable the homospoil gradient before
-mixing. `gcosy` takes `parameters.angle` (second pulse angle in radians,
+mixing. In `sphten-liouv`, `noesy` applies `parameters.decouple` to the initial
+state, Hamiltonian, relaxation, and kinetics throughout the sequence. Leave
+the list empty to retain cross-relaxation through those spins.
+`gcosy` takes `parameters.angle` (second pulse angle in radians,
 allowing COSY45 and COSY60), `g_amp` (Gauss/cm, default 3), `g_dur` (seconds,
 default 2e-3), `g_stab_del` (default 2e-4), `s_len` (active sample length in
 cm, default 1.5), and `parameters.pathway`, one of `'P'` (default), `'N'`, or

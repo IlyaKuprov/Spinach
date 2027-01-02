@@ -83,6 +83,8 @@ Ly=operator(spin_system,'Ly',parameters.spins{1});
 if isfield(parameters,'decouple')
     [H,parameters.rho0]=decouple(spin_system,H,parameters.rho0,...
                                                parameters.decouple);
+    R=decouple(spin_system,R,[],parameters.decouple);
+    K=decouple(spin_system,K,[],parameters.decouple);
 end
 
 % First pulse

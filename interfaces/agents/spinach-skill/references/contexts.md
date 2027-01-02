@@ -79,6 +79,8 @@ before the rotor tilt, preserving crystallite identity. `singlerot` supports
 arbitrary-order rotating-frame corrections and `floquet` does not.
 `doublerot` supports the same opt-in FFT differentiation in both Liouville formalisms. It uses independent outer and inner phase axes, keeps their specified ranks, and passes polyadic Hamiltonian/rotor, relaxation, and kinetics generators to the callback. Use implicit exponential actions; the Hilbert Hamiltonian-stack route is unchanged.
 
+At nonzero field, `spin-phonon` retains derivatives conserving total projection on rotating spins, including electron flip-flops. Use `dictum` with `full` Zeeman strength to restore laboratory-frame modulation on a spin.
+
 For traditional MAS stacks, `rotor_stack` applies its explicit assumptions
 to both Hamiltonian construction and numerical `parameters.rframes`,
 regardless of prior assumptions on the input object. Numerical frames reject

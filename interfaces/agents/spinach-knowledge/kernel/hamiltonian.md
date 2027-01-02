@@ -38,6 +38,8 @@ The function packs eight descriptor slots per spin into `D1` and a 3-by-3 operat
 
 When `ham_cache` is enabled, the cache key includes the descriptor, `operator_type`, isotope hash, basis hash, and giant-spin terms; if modes exist it also includes the mode data and base frequencies. The key also includes `liouv_zero`, `small_matrix`, `dense_matrix`, and whether `clean-up` is disabled, so preserved records respect the requested rounding and storage policy. A client without an existing parallel pool skips the cache; workers use their current `ValueStore`. During worker-dispatched construction the client installs a `DataQueue` progress callback, reports completed operator counts and throughput after more than five seconds or at completion, and records construction/assembly timings and average worker transfer sizes; workers do not run the client diagnostic callback.
 
+`coupling_mod` and `zeeman_mod` also accept `secular`. Under `spin-phonon` at nonzero field, derivative terms survive when coherence orders on rotating spins sum to zero. This retains electron flip-flops. Spins restored to the laboratory frame with `dictum` contribute no carrier phase.
+
 ## References
 
 - [MATLAB source](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/hamiltonian.m)

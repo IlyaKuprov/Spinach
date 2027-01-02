@@ -48,9 +48,9 @@
 %                             mode exchange terms dropped as non-
 %                             secular, mode-mode and nucleus-mode
 %                             exchange terms retained in full,
-%                             longitudinal, dispersive, and modula-
-%                             tion terms and all diagonal mode
-%                             terms retained
+%                             longitudinal, dispersive, and diagonal
+%                             mode terms retained; modulation secular
+%                             in the rotating frame
 %
 %    retention  -  'zeeman' drops all spin-spin interactions 
 %
@@ -704,7 +704,7 @@ switch assumptions
         report(spin_system,'  all terms for inter-nuclear couplings,');
         report(spin_system,'  electron-mode exchange terms dropped as non-secular in this frame,');
         report(spin_system,'  mode-mode and nucleus-mode exchange terms retained in full,');
-        report(spin_system,'  all longitudinal, dispersive, and modulation terms retained.');
+        report(spin_system,'  full longitudinal and dispersive terms, secular modulation.');
 
         % Process Zeeman interactions
         for n=1:spin_system.comp.nspins
@@ -765,15 +765,15 @@ switch assumptions
         % Process bosonic mode terms
         if isfield(spin_system.inter,'modes')
 
-            % Set the exchange approximation and retain the other mode terms
+            % Set the exchange and modulation approximations
             spin_system.inter.modes.strength.frqs='full';
             spin_system.inter.modes.strength.anharms='full';
             spin_system.inter.modes.strength.exchange='nonelec';
             spin_system.inter.modes.strength.kerr='full';
             spin_system.inter.modes.strength.longitudinal='full';
             spin_system.inter.modes.strength.dispersive='full';
-            spin_system.inter.modes.strength.coupling_mod='full';
-            spin_system.inter.modes.strength.zeeman_mod='full';
+            spin_system.inter.modes.strength.coupling_mod='secular';
+            spin_system.inter.modes.strength.zeeman_mod='secular';
 
         end
 

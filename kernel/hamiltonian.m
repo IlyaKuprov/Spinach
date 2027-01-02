@@ -1339,7 +1339,11 @@ if isfield(spin_system.inter,'modes')
                 % Inform the user
                 report(spin_system,[mod_names{f} ' terms ignored.']);
 
-            case 'full'
+            case {'full','secular'}
+
+                % Only spins in rotating frames contribute carrier phases
+                rotating=strcmp(spin_system.inter.zeeman.strength,'secular')&...
+                         (spin_system.inter.magnet~=0)&strcmp(mstr.(mod_names{f}),'secular');
 
                 % Loop over mode pairs
                 for n=1:size(pairs,1)
@@ -1388,7 +1392,7 @@ if isfield(spin_system.inter,'modes')
                                                 ', norm ' num2str(norm(dblock(:),2)/(2*pi)) ' Hz']);
 
                             % Get the spin operator factor expansion
-                            [sops,sidx,scoeff]=spin_facts(dblock,ns,ps);
+                            [sops,sidx,scoeff]=spin_facts(dblock,ns,ps,rotating);
 
                             % Assemble the operator products
                             for p=1:numel(sops)
@@ -1477,12 +1481,13 @@ end
 end
 
 % Spin operator factor expansion for Hamiltonian modulation blocks
-function [sops,sidx,scoeff]=spin_facts(dblock,ns,ps)
+function [sops,sidx,scoeff]=spin_facts(dblock,ns,ps,rotating)
 if isequal(size(dblock),[1 3])
 
     % Effective field vectors expand into single-spin operators
     sops={{'L+'},{'L-'},{'Lz'}}; sidx={{ns},{ns},{ns}};
     scoeff=[(dblock(1)-1i*dblock(2))/2 (dblock(1)+1i*dblock(2))/2 dblock(3)];
+    if rotating(ns), scoeff(1:2)=0; end
 
 elseif ns==ps
 
@@ -1493,6 +1498,7 @@ elseif ns==ps
     end
     sops={{'T2,+2'},{'T2,+1'},{'T2,0'},{'T2,-1'},{'T2,-2'}};
     sidx={{ns},{ns},{ns},{ns},{ns}}; scoeff=phi;
+    if rotating(ns), scoeff([1 2 4 5])=0; end
 
 else
 
@@ -1500,11 +1506,14 @@ else
     wmat=[1/2 1/2 0; -1i/2 1i/2 0; 0 0 1];
     bmat=wmat.'*dblock*wmat; base={'L+','L-','Lz'};
     sops=cell(1,9); sidx=cell(1,9); scoeff=zeros(1,9);
+    orders=[1 -1 0];
     for p=1:3
         for q=1:3
             sops{3*(p-1)+q}={base{p},base{q}};
             sidx{3*(p-1)+q}={ns,ps};
-            scoeff(3*(p-1)+q)=bmat(p,q);
+            if rotating(ns)*orders(p)+rotating(ps)*orders(q)==0
+                scoeff(3*(p-1)+q)=bmat(p,q);
+            end
         end
     end
 

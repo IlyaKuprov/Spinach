@@ -49,7 +49,7 @@ parameters.exc_opers={0*Hy 0*Ny};
 parameters.rho0=state(spin_system,'Lx','1H');
 parameters.coil=coil_state(spin_system,'Lx','15N');
 parameters.time_steps=4e-5*ones(1,10);
-parameters.grid='rep_2ang_200pts_oct';
+parameters.grid='rep_2ang_200pts_sph';
 
 % Parallel loop over power levels
 cp=zeros(numel(powers),numel(powers)); kfigure();
@@ -71,7 +71,7 @@ for n=1:numel(powers)
     
     % Plot as an image
     imagesc([min(powers) max(powers)],...
-            [min(powers) max(powers)],cp);
+            [min(powers) max(powers)],cp.');
     kxlabel('$^{1}$H spin-lock RF power, Hz'); 
     kylabel('$^{15}$N spin-lock RF power, Hz'); 
     set(gca,'YDir','normal'); drawnow();

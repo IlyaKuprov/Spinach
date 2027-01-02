@@ -212,6 +212,9 @@ together. `gridfree` takes the same three but no grid, `doublerot` handles DOR.
 Cross polarisation is `cp_powder_static_nh.m` and
 `cp_contact_mas_nh_fplanck.m`; recoupling is `redor_curve.m` and
 `pdsd_simple.m`.
+For the MAS scans in `cp_matching_1.m` to `cp_matching_3.m`, use a full
+sphere: reflecting a single coordinate changes the oblique H–N dipolar
+tensor. Rotor phase averaging does not restore the missing bond tilts.
 For static PISEMA, `pisema_tilt.m` compares aligned and tilted nitrogen–proton
 pairs with `crystal(spin_system,@pisema_trace,parameters,'nmr')`. Set
 `parameters.spins={'15N','1H'}`, supply the unrotated state and nitrogen

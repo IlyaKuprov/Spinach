@@ -33,8 +33,8 @@
 %
 %     parameters.npoints   -  number of points in the sweep
 %
-%     parameters.tm_tol    -  relative transition moment to-
-%                             lerance, 0.01 is a good start
+%     parameters.tm_tol    -  absolute cutoff on the squared
+%                             microwave matrix element, e.g. 0.01
 %
 %     parameters.rspt_order - required in all formalisms. In
 %                             Hilbert space start with order 2
@@ -47,12 +47,12 @@
 %                             line intensities; the default is
 %                             thermal equilibrium.
 %
-% In Liouville space the generalised eigenproblem ignores rho0
-% and rspt_order and uses unit population differences.
-%
 %     parameters.int_tol   -  powder integration tolerance,
 %                             a balance between speed and
-%                             integration accuracy
+%                             integration accuracy; when
+%                             rho0 is used, its reciprocal
+%                             Hilbert space dimension is
+%                             accounted for internally
 %
 % Outputs:
 %
@@ -61,6 +61,10 @@
 %     parameters - updated parameters structure with the mag-
 %                  netic field axis for plotting returned in
 %                  parameters.b_axis
+%
+% Note: in Liouville space the generalised eigenproblem ignores rho0
+%       and rspt_order and uses unit population differences. Compare
+%       intensities with Hilbert space only at matched populations.
 %
 % Note: irrespective of the actual sweep extents, the magnetic field
 %       in sys.magnet should be set to 1 Tesla.
@@ -85,7 +89,7 @@ parameters.pp_tol=0.25*window_size/(parameters.npoints-1);
 [Iz,Qz]=hamiltonian(assume(spin_system,'labframe','zeeman'));
 Ic=(Ic+Ic')/2; Iz=(Iz+Iz')/2; 
 
-% Get the microwave operator (state in Liouville space)
+% Get the bare microwave operator in the current representation
 Hmw=coil_state(spin_system,'Lx',parameters.spins{1});
 
 % Get the initial grid and compute its convex hull
@@ -130,6 +134,12 @@ for n=1:grid_size
                       cos(betas(n))];
 end
 
+% Match the integration tolerance to the scale of the user density
+localpar=parameters;
+if strcmp(spin_system.bas.formalism,'zeeman-hilb')&&isfield(parameters,'rho0')
+    localpar.int_tol=parameters.int_tol/max(spin_system.bas.nstates);
+end
+
 % Preallocate asynchronous work outputs
 spec(1:size(hull,1))=parallel.Future;
 
@@ -143,7 +153,7 @@ for n=1:size(hull,1)
     triangle=eigensets([a b c]); 
     
     % Call recursive Voitlander integrator
-    spec(n)=parfeval(@voitlander,1,spin_system,parameters,...
+    spec(n)=parfeval(@voitlander,1,spin_system,localpar,...
                                    triangle,Ic,Iz,Qc,Qz,Hmw);
 
 end

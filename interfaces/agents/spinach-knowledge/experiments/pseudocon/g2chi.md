@@ -12,7 +12,7 @@ Calculates a high-temperature Curie-law magnetic-susceptibility tensor from an i
 - `T` is a positive real scalar temperature in Kelvin.
 - `S` is a positive real scalar integer or half-integer spin. The source examples are 1/2, 1, and 3/2.
 
-The code forms `prefactor = S*(S+1)*mu_0*mu_b^2/(3*k_b*T)` and returns `chi = 1e30*prefactor*(g*transpose(g))`. Its constants are `mu_b=9.274009994e-24`, `mu_0=4*pi*1e-7`, and `k_b=1.38064852e-23`.
+The code forms `prefactor = S*(S+1)*mu_0*mu_b^2/(3*k_b*T)` and returns `chi = 1e30*prefactor*(g*transpose(g))`. The SI constants come from `spin_constants`, as in the spin-system Hamiltonian.
 
 ## Output
 

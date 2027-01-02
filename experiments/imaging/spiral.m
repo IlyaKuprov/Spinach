@@ -113,7 +113,17 @@ fid(isnan(fid))=0;
 fid=apodisation(spin_system,fid,{{'sqsin'},{'sqsin'}});
 
 % Fourier transform
-mri=real(fftshift(fft2(ifftshift(fid))));
+mri=fftshift(fft2(ifftshift(fid)));
+
+% Even symmetric grids sample half a bin above the FFT lattice on both axes
+npts=size(fid,1);
+if mod(npts,2)==0
+    phase=exp(-1i*pi*(-npts/2:npts/2-1)/npts);
+    mri=phase.'.*mri.*phase;
+end
+
+% Retain the in-phase image
+mri=real(mri);
 
 end
 

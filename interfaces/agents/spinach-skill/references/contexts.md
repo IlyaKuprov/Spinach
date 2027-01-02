@@ -589,6 +589,9 @@ Explicit axes, when needed: `ax=ft_axis(offset,sweep,npoints)`,
 `[t_shift,t,dt]=ifft_time_axis(npts,df,zf)`,
 `axis_hz=sweep2ticks(offs,sweep,npoints)`.
 
+For `spiral`, use the returned signed real image directly: the reconstruction
+already corrects the half-bin offset of even symmetric k-space grids.
+
 ### Plotting
 
 ```matlab

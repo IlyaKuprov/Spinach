@@ -282,7 +282,7 @@ coefficient in Hz (`spin_system.inter.basefrqs(n)/(2*pi)`). `famn_conversion` co
 finite-pulse MQ-to-CT conversion on separate design and validation sets. The
 time grid follows the rotor phase continuously across pulse boundaries.
 
-`dnp_freq_scan` honours the polyadic enable switch for `fp-gmres`, using FFT phase differentiation and a spin-sized Fourier-block preconditioner. Nonconverged implicit solves fail explicitly. `fp-backs` retains direct matrix solves, and LvN methods are unchanged. This is a CPU steady-state route, not GPU GMRES.
+`dnp_freq_scan` honours the polyadic enable switch for `fp-gmres`, using FFT phase differentiation and a spin-sized Fourier-block preconditioner. Nonconverged implicit solves fail explicitly. `fp-backs` and non-polyadic `fp-gmres` solve in Fourier harmonics and read the phase average from the constant mode. This is a CPU steady-state route, not GPU GMRES.
 
 ## The `state` and `operator` grammar
 

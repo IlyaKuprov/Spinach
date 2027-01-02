@@ -77,6 +77,14 @@ catch exception
 end
 result=test_true(result,'Direct noise output memory preflight',refused,...
                  'The covariance and first-moment arrays must fit the declared byte budget.');
+
+% Fit the Hilbert workspace and output without reserving a bath Liouvillian
+local.tols.cce_mem=32768;
+values=noise_correlation(local,q,ham,R,K);
+result=test_close(result,'Unitary noise memory preflight',values(1),trace(B*B*rho)-trace(B*rho)^2,...
+                  1e-12,1e-12,'The initial covariance must fit without Liouville workspace.');
+
+% Compare the supplied bath state in both orderings
 for ordering={'ordered','symmetrized'}
 
     % Select the moment ordering for the observed state

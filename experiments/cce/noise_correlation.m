@@ -51,6 +51,17 @@ bath_dim=spin_system.cce.bath_dimension;
 dimension=obs_dim*bath_dim;
 ids=spin_system.cce.ids;
 
+% Reserve bath Liouville workspace only for nonzero relaxation
+has_loss=any(R,'all');
+workspace=8*dimension^2+4*numel(parameters.times);
+if has_loss
+    workspace=workspace+8*bath_dim^4;
+end
+if 16*workspace>spin_system.tols.cce_mem
+    error('noise_correlation:memory',...
+          'Noise propagation exceeds the declared memory budget.');
+end
+
 % Form the product bath density and the retained fluctuation operator
 B=zeros(dimension);
 density=1;
@@ -126,8 +137,8 @@ else
 end
 
 % Restrict bath-only jump dynamics to the selected observed-spin block
-loss=zeros(bath_dim^2);
-if ~isempty(R)&&any(R,'all')
+loss=[];
+if has_loss
     slots=reshape(1:dimension^2,dimension,dimension);
     slots=slots(1:bath_dim,1:bath_dim);
     loss=R(slots(:),slots(:));
@@ -258,12 +269,6 @@ if ~isfield(parameters,'times')||any(~isfinite(parameters.times))||...
    any(parameters.times<0)||any(diff(parameters.times)<0)
     error('noise_correlation:times',...
           'Elapsed times must be finite, nonnegative and increasing.');
-end
-dimension=system.cce.observed_dimension*system.cce.bath_dimension;
-if 16*(8*dimension^2+8*system.cce.bath_dimension^4+4*numel(parameters.times))>...
-   system.tols.cce_mem
-    error('noise_correlation:memory',...
-          'Noise propagation exceeds the declared memory budget.');
 end
 if isfield(noise,'terms')
     for term=noise.terms

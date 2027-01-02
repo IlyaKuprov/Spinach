@@ -18,7 +18,7 @@ For Zeeman density matrices and their vectorisations, divide the irrep cutoff an
 
 Horizontal stacks of wavefunctions or Liouville states retain their actual complex columns during symmetry screening. The matrix 1-norm of a projected stack is its largest column 1-norm, so occupancy is tested without averaging columns or discarding their phases. Liouville stacks continue through ZTE and path tracing without disabling useful reduction. ZTE normalises columns separately for propagation and restores their scales before screening. Each batch takes at most `zte_nsteps` samples, including the initial state, stopping when no new coordinate-column pair exceeds `zte_tol`. Apart from protected unit support, ZTE drops coordinates whose maximum absolute amplitude across columns and samples is below the effective `zte_tol` (divided by the largest Hilbert dimension for Zeeman Liouville space), even if they become important later.
 
-Hilbert-space density matrices in cell arrays are screened one by one in their original phase; any matrix that occupies an irrep keeps that sector, without averaging or magnitude proxies. Input validation precedes reduction.
+Hilbert-space density matrices in cell arrays are screened one by one in their original phase; any matrix that occupies an irrep keeps that sector, without averaging or magnitude proxies. A nonzero off-diagonal block between distinct irreps with matrix 1-norm at least `irrep_drop` in any supplied density matrix requires the scalar identity projector. Independent diagonal blocks cannot represent such coherences, even when the Hamiltonian preserves symmetry. Input validation precedes reduction.
 
 ## Syntax
 

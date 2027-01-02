@@ -10,6 +10,8 @@ Regression tests for reduction of horizontal stacks of true state columns, inclu
 
 A magnetically equivalent proton pair supplies symmetric and antisymmetric sectors in `sphten-liouv`, `zeeman-liouv`, and `zeeman-wavef`. Single, repeated, phase-shifted, mixed-sector, and complex columns are compared with direct matrix exponentiation; Liouville-space generators also include scalar dissipative decay. Projector checks require both state preservation and genuinely smaller state spaces.
 
+In `zeeman-hilb`, the difference of proton polarisations connects the singlet and central triplet. Under a collective longitudinal field, its unnormalised autocorrelation must remain two for both matrix and cell-array acquisition.
+
 ## Numerical / algorithmic content
 
 The test compares stacked ZTE with the union of independently screened trajectories and checks zero-generator coordinate masks, explicit `nstates` bounds, mandatory spherical-tensor unit support, and row ranking. Density, small-norm, and not-enabled shortcuts retain their existing precedence. Disconnected-subspace path tracing must preserve the support of complex columns.

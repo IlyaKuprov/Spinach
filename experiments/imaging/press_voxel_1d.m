@@ -61,8 +61,9 @@ rho=shaped_pulse_af(spin_system,L+parameters.ss_grad_amp*G{1},Lx,Ly,...
 rho=evolution(spin_system,L-parameters.ss_grad_amp*G{1},[],...
               rho,sum(parameters.rf_dur_list)/2,1,'final');
             
-% Get the phantom
-phan=fpl2phan(rho,Lz,[parameters.npts 1]);
+% Detect longitudinal magnetisation without weighting concentration again
+coil=coil_state(spin_system,'Lz',parameters.spins{1});
+phan=fpl2phan(rho,coil,[parameters.npts 1]);
             
 end
 

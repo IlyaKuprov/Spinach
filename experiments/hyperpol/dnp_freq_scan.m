@@ -64,21 +64,9 @@ function dnp=dnp_freq_scan(spin_system,parameters,H,R,K)
 % Check consistency
 grumble(spin_system,parameters,H,R,K);
 
-% Damp the trace direction and check
-switch spin_system.bas.formalism
-
-    case 'sphten-liouv'
-
-        % Unit state carries the trace
-        R(1,1)=-mean(abs(diag(R)));
-
-    case 'zeeman-liouv'
-
-        % Trace direction is the stretched unit matrix
-        dim=sqrt(size(R,1)); u0=speye(dim); u0=u0(:);
-        R=R-(mean(abs(diag(R)))/dim)*(u0*u0');
-
-end
+% Damp the identity direction
+unit=coil_state(spin_system,'E',1);
+R=R-mean(abs(diag(R)))*(unit*unit')/norm(unit,2)^2;
 
 % Check conditioning after damping the trace direction
 Rc=condest(R);

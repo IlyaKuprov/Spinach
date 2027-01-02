@@ -12,9 +12,10 @@
 %            time (seconds), end time (seconds)]
 %
 %    time_grid - optional vector of time grid ticks; when
-%                not provided, the grid is made at twice 
-%                the Nyquist-Shannon minimum sampling ra-
-%                te of the highest frequency present
+%                omitted, sample [start,end) with step at
+%                most the shortest gate or a quarter cycle
+%                of the fastest carrier. Explicit grids
+%                include both gate edges.
 %
 % Output:
 %
@@ -22,7 +23,7 @@
 %            with two rows, corresponding to X and Y compo-
 %            nents
 %
-%    dt    - step duration of the time grid, seconds
+%    dt    - step in seconds, empty for an explicit grid
 %
 %    time_grid - row vector of time grid ticks
 %
@@ -57,8 +58,10 @@ if ~exist('time_grid','var')
     % Find the end time of the sequence
     end_time=max(cellfun(@(x)x(5),fapt));
 
-    % Use a grid spacing no greater than 1/(4*max_freq)
-    dt_hn=1/(4*max_freq); npts=ceil(end_time/dt_hn)+1;
+    % Resolve both carrier oscillations and short RF gates
+    min_duration=min(cellfun(@(x)x(5)-x(4),fapt));
+    max_step=min(1/(4*max_freq),min_duration);
+    npts=ceil(end_time/max_step)+1;
     time_grid=linspace(0,end_time,npts); dt=time_grid(2);
 
 else
@@ -86,7 +89,8 @@ for n=1:numel(fapt)
     start_time=fapt{n}(4); end_time=fapt{n}(5);
     
     % Get the time interval mask
-    time_mask=(time_grid>=start_time)&(time_grid<=end_time);
+    time_mask=(time_grid>=start_time)&(time_grid<end_time);
+    if isempty(dt), time_mask(time_grid==end_time)=true; end
 
     % Add event to the waveform, anticlockwise rotation sense
     wave(1,:)=wave(1,:)+ampl*cos(2*pi*freq*time_grid+phi).*time_mask;

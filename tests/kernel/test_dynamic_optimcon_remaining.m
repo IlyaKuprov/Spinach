@@ -233,6 +233,20 @@ result=test_true(result,'fapt2sfo supplied dt',isempty(dt),...
 result=test_close(result,'fapt2sfo grid passthrough',grid_out,time_grid,0,0,...
                   'fapt2sfo must preserve a user-supplied time grid');
 
+% Place adjacent 90 degree X and Y gates between carrier sampling ticks
+fapt={[0 2*pi*25e3 0 10e-6 20e-6],[0 2*pi*12.5e3 pi/2 20e-6 40e-6],...
+      [5e3 2*pi*1e3 0 0.5e-3 1e-3]};
+[wave,dt,grid_out]=fapt2sfo(fapt);
+areas=dt*sum(wave(:,grid_out<0.5e-3),2);
+result=test_close(result,'fapt2sfo adjacent gates',areas,[pi/2;pi/2],1e-14,0,...
+                  'the common boundary must belong to the second gate only');
+
+% Move the X gate off the automatic grid
+fapt{1}(4:5)=[55e-6 65e-6];
+[wave,~,grid_out]=fapt2sfo(fapt([1 3]));
+result=test_true(result,'fapt2sfo off-grid gate',nnz(wave(1,grid_out<0.5e-3))==1,...
+                 'the short X gate must occupy one sample');
+
 % Check instantaneous frequency for a quadratic phase signal
 sample_dt=1e-3;
 time_axis=0:sample_dt:(6*sample_dt);

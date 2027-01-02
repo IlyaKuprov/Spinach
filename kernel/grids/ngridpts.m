@@ -26,6 +26,10 @@
 %
 %   n - the minimum recommended number of discretisation points
 %
+% The gradient grid includes both endpoints. For nonzero winding,
+% the phase step must be strictly below pi radians; a uniform
+% phase requires only one point.
+%
 % Note: the function returns the minimum number of points, it may
 %       in practice be necessary to have several times the number,
 %       depending on your accuracy requirements.
@@ -45,8 +49,12 @@ worst_case_grad=sum(abs(grad_amps.*grad_durs));
 % Compute the spatial frequency of the worst-case spiral
 worst_case_freq=abs(max_coh_order*spin(isotope)*worst_case_grad);
 
-% Determine the minimum number of points required
-n=ceil(worst_case_freq*sample_size/pi);
+% Choose strictly more intervals than half-turns, then count endpoints
+if worst_case_freq==0
+    n=1;
+else
+    n=floor(worst_case_freq*sample_size/pi)+2;
+end
 
 end
 

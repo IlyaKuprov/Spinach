@@ -93,6 +93,10 @@ supplying `parameters.grid` is an error; it is Liouville-space only, and its
 correlation times go in `parameters.tau_c`, not `inter.tau_c`, which is used
 only by the Redfield module.
 
+For each gradient axis, use `ngridpts` to estimate the minimum point count
+for the sample length. It includes both endpoints for nonzero winding.
+Increase the count as needed for spatial accuracy and derivative stencils.
+
 `imaging` builds the spatial Fokker-Planck generator from `parameters.u`,
 `.v`, `.w` (X, Y, Z velocity components at each sample point, m/s),
 `parameters.diff` (diffusion coefficient or 3x3 tensor in m^2/s, for the case

@@ -162,14 +162,24 @@ profile=grid_test(0,0,0,1,0,'D_lmn');
 result=test_close(result,'grid_test rank zero residual',profile,0,1e-15,1e-15,...
                   'a single unit-weight point integrates the constant Wigner function exactly');
 
-% Pin the spatial-grid point estimate as a change detector for the implemented formula
+% Resolve the worst-case spiral on the endpoint-inclusive gradient grid
 amps=[0.01 -0.02];
 durs=[1e-3 2e-3];
 coh_order=2;
 sample_size=0.01;
-n_ref=ceil(abs(coh_order*spin('1H')*sum(abs(amps.*durs)))*sample_size/pi);
-result=test_close(result,'ngridpts change detector',ngridpts(amps,durs,'1H',coh_order,sample_size),n_ref,0,0,...
-                  'change detector: the reference mirrors the implemented worst-case spiral formula, not an independent derivation');
+npts=ngridpts(amps,durs,'1H',coh_order,sample_size);
+phase=coh_order*abs(spin('1H'))*5e-5*linspace(-sample_size/2,sample_size/2,npts);
+result=test_true(result,'ngridpts phase step',all(diff(phase)<pi),...
+                 'opposite gradient lobes can reinforce when the coherence order changes sign');
+result=test_true(result,'ngridpts minimality',phase(end)-phase(1)>=(npts-2)*pi,...
+                 'one fewer interval would reach or exceed the Nyquist limit');
+
+% Distinguish the exact Nyquist boundary from zero winding
+sample_size=pi/(abs(spin('1H'))*1e-3);
+result=test_close(result,'ngridpts half-turn',ngridpts(1,1e-3,'1H',1,sample_size),3,0,0,...
+                  'two endpoints alone cannot distinguish opposite half-turns');
+result=test_close(result,'ngridpts uniform phase',ngridpts(0,1e-3,'1H',1,sample_size),1,0,0,...
+                  'a uniform phase needs only one point');
 
 % Check seeded repulsion grid invariants without relying on a particular random cloud
 rng_state=rng;

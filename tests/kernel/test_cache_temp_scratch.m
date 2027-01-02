@@ -35,10 +35,27 @@ spin_system.sys.enable={};
 spin_system.sys.disable={};
 spin_system.tols.cache_mem=365;
 
-% Ensure cacheman() uses a small process pool instead of auto-starting a large one
-current_pool=gcp('nocreate');
-if isempty(current_pool)
-    parpool('Processes',1);
+% Exercise pool reuse only when the test can own the pool
+if isempty(gcp('nocreate'))
+
+    % Start a single worker in the isolated scratch directory
+    sys.scratch=scratch;
+    sys.parallel={'processes',1};
+    sys.output='hush';
+    sys.disable={'hygiene'};
+    sys.isotopes={'1H'};
+    sys.magnet=9.4;
+    create(sys);
+    pool=gcp('nocreate');
+
+    % Repeated construction must not allocate unused job directories
+    create(sys);
+    reused=create(sys);
+    jobs=dir(fullfile(scratch,'spinach_job_*'));
+    result=test_true(result,'pool storage reuse',isequal(pool,gcp('nocreate'))&&...
+                     strcmp(reused.sys.job_dir,pool.Cluster.JobStorageLocation)&&isscalar(jobs),...
+                     'reusing a pool must retain its storage without creating extra job directories');
+
 end
 
 % Create Spinach and non-Spinach scratch files
@@ -55,19 +72,37 @@ result=test_true(result,'cacheman keeps fresh cache file',exist(spinach_file,'fi
 result=test_true(result,'cacheman ignores ordinary file',exist(ordinary_file,'file')==2,...
                  'files not matching the spinach_* cache pattern must be ignored');
 
+% Model another session's job storage alongside an ordinary cache directory
+job_dir=fullfile(scratch,'spinach_job_0123456789abcdef0123456789abcdef');
+job_file=fullfile(job_dir,'Job1','payload.mat');
+spinach_dir=fullfile(scratch,'spinach_old_dir');
+mkdir(fileparts(job_file));
+save(job_file,'payload');
+mkdir(spinach_dir);
+save(fullfile(spinach_dir,'payload.mat'),'payload');
+
 % Check that wipe_cache() deletes Spinach cache files but not unrelated files
 wipe_cache(spin_system);
 result=test_true(result,'wipe_cache removes Spinach file',exist(spinach_file,'file')==0,...
                  'wipe_cache() must remove matching Spinach cache files in scratch');
 result=test_true(result,'wipe_cache keeps ordinary file',exist(ordinary_file,'file')==2,...
                  'wipe_cache() must not remove unrelated scratch files');
+result=test_true(result,'wipe_cache keeps other pool storage',isfile(job_file),...
+                 'wipe_cache() must preserve another pool''s job files');
+result=test_true(result,'wipe_cache removes Spinach directory',~isfolder(spinach_dir),...
+                 'wipe_cache() must remove expired cache directories');
 
-% Check that cacheman() removes matching cache directories under a zero horizon
-spinach_dir=fullfile(scratch,'spinach_old_dir');
+% Restore the fixtures for an independent zero-horizon check
+if ~isfolder(fileparts(job_file)), mkdir(fileparts(job_file)); end
+save(job_file,'payload');
 mkdir(spinach_dir);
 save(fullfile(spinach_dir,'payload.mat'),'payload');
+
+% Check that immediate eviction protects job storage but not cache directories
 spin_system.tols.cache_mem=0;
 cacheman(spin_system);
+result=test_true(result,'cacheman keeps other pool storage',isfile(job_file),...
+                 'cacheman() must preserve another pool''s job files');
 result=test_true(result,'cacheman removes Spinach directory',exist(spinach_dir,'dir')==0,...
                  'cacheman() must remove matching out-of-date Spinach cache directories');
 
@@ -115,6 +150,12 @@ end
 
 % Clean up the disposable scratch directory
 function local_remove_dir(path_name)
+
+% Close only the pool using this temporary directory before removing its storage
+pool=gcp('nocreate');
+if ~isempty(pool)&&strcmp(fileparts(pool.Cluster.JobStorageLocation),path_name)
+    delete(pool);
+end
 
 % Remove a temporary directory if it still exists
 if exist(path_name,'dir')

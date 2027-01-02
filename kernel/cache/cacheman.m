@@ -4,7 +4,7 @@
 % The function inspects the scratch folder and attempts to delete files and
 % directories matching spinach_* that are older than the threshold specified
 % in the spin_system.tols.cache_mem field (default is 365 days). It skips the
-% current parallel pool directory.
+% current parallel pool directory and all spinach_job_* directories.
 %
 % Syntax:
 %
@@ -49,8 +49,9 @@ catch
 
 end
 
-% Look into the scratch directory
+% Exclude job storage belonging to this or other MATLAB sessions
 dir_cont=dir([spin_system.sys.scratch filesep 'spinach_*']);
+dir_cont([dir_cont.isdir]&startsWith({dir_cont.name},'spinach_job_'))=[];
 if any([dir_cont.datenum]<time_horizon)
     report(spin_system,'cleaning up disk cache, this can take a few seconds...');
 end

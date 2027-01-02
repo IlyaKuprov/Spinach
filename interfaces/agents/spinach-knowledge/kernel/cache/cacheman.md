@@ -4,6 +4,6 @@
 
 A write probe creates, saves, and removes a temporary MAT-file in the scratch directory. The function errors if it cannot write there or if the scratch directory is missing. It examines direct entries matching `spinach_*` and treats entries with a modification date earlier than the cutoff as stale. Stale files are deleted; stale directories are removed recursively. Individual deletion failures are caught quietly, and successful file and directory removals are reported.
 
-If a parallel pool already exists, the helper obtains its `Cluster.JobStorageLocation` without starting a pool. It will not recursively remove an expired directory whose full path exactly matches that pool directory.
+Top-level `spinach_job_*` directories are excluded regardless of age because they may belong to other MATLAB sessions sharing scratch. If a parallel pool already exists, the helper obtains its `Cluster.JobStorageLocation` without starting a pool. It will not recursively remove an expired directory whose full path exactly matches that pool directory.
 
 [MATLAB implementation](https://github.com/IlyaKuprov/Spinach/blob/main/kernel/cache/cacheman.m) · [Spinach Wiki](https://spindynamics.org/wiki/index.php?title=cacheman.m)

@@ -615,6 +615,8 @@ The plot colours each cell by one
 longitudinal) observables; a zero peak amplitude gives zero saturation and a
 constant longitudinal observable gives full value, so such inputs render
 instead of producing NaN face colours.
+Check that all coordinate pairs are distinct before tessellation: inactivation
+leaves the vertices in the mesh, so it cannot resolve duplicate sites.
 
 Complete ready-made systems live in `etc/molecules/` (`strychnine(spins)`,
 `cyprinol()`, `lactate(spins)`, `allyl_pyruvate(spins)`,

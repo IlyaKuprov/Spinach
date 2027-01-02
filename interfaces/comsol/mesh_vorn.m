@@ -4,7 +4,8 @@
 %
 % Parameters:
 %
-%    mesh - Spinach mesh object
+%    mesh - Spinach mesh object with distinct coordinate pairs
+%           across all vertices, including inactive ones
 %
 % Outputs:
 %
@@ -57,6 +58,9 @@ end
 function grumble(mesh)
 if (~isfield(mesh,'idx'))||(~isfield(mesh.idx,'active'))
     error('active vertex index is missing from mesh structure.');
+end
+if size(unique([mesh.x mesh.y],'rows'),1)<size(mesh.x,1)
+    error('duplicate vertex coordinates in the mesh.');
 end
 end
 

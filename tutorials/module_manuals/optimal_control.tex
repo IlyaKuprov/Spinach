@@ -300,12 +300,10 @@ controls this is invisible, and for deliberately non-Hermitian
 convention gives correct gradients in the presence of relaxation, where
 fidelity is genuinely lost along the way.
 
-\emph{Keyholes} --- user-supplied linear idempotent maps (projectors)
-applied to the state between intervals --- commute with this scheme: the
-forward pass applies the keyhole after each step, the backward pass
-applies it before the adjoint step at the mirrored position, and since
-projectors are Hermitian the gradient formula~\eqref{eq:gradliouv} is
-unchanged. Frozen waveform elements (a logical mask in
+\emph{Keyholes} are orthogonal projectors. The forward pass applies
+the keyhole after each step, the backward pass before the corresponding
+adjoint step. Since the projector is self-adjoint, the gradient
+formula~\eqref{eq:gradliouv} is unchanged. Frozen waveform elements (a logical mask in
 \code{control.freeze}) are simply skipped, and their gradient entries set
 to zero.
 
@@ -1286,8 +1284,9 @@ distinct rows model unit-to-unit hardware spread.
 
 \emph{Keyholes} (\code{control.keyholes}, rectangle integrator only) are
 projectors applied to the state after every interval: a cell array with
-one entry per time point, each empty or a linear idempotent function
-handle (both properties are verified numerically at setup). They
+one entry per time point, each empty or a function handle for an
+orthogonal projector. Setup probes idempotence and self-adjointness
+on random complex states. Keyholes
 implement engineered subspace constraints --- decoherence-protected
 manifolds, coherence-order gating --- directly in the trajectory and its
 derivatives. For \code{sphten-liouv}, \code{zeeman-liouv}, and
@@ -1581,7 +1580,7 @@ radians; requires an even control count; $K/2+2$ columns\\
 functions, \code{pulse\_ntpts} columns; optimisation runs in
 coefficient space; incompatible with \code{freeze}\\
 \code{keyholes} & none & cell of \code{pulse\_ntpts} entries, each
-empty or a linear idempotent function handle; rectangle integrator
+empty or a function handle for an orthogonal projector; rectangle integrator
 only\\
 \code{penalties} + \code{p\_weights} & \code{\{'SNS'\}}, \code{100} &
 penalty types from \code{'none'}, \code{'NS'}, \code{'SNS'},

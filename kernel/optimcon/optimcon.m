@@ -1035,16 +1035,20 @@ if isfield(control,'keyholes')
         if isa(control.keyholes{n},'function_handle')
 
             % Generate two test states for the keyhole
-            a=randn(size(spin_system.control.rho_init{1}));
-            b=randn(size(spin_system.control.rho_init{1}));
+            dims=size(spin_system.control.rho_init{1});
+            a=randn(dims)+1i*randn(dims);
+            b=randn(dims)+1i*randn(dims);
             keyhole=control.keyholes{n};
+            ka=keyhole(a);
 
-            % Test idempotence and additivity
-            if norm(keyhole(a)-keyhole(keyhole(a)),2)/norm(a,2)>1e-6
+            % Check idempotence and self-adjointness for the costate sweep
+            if ~(norm(ka-keyhole(ka),'fro')<=1e-6*norm(a,'fro'))
                 error('keyhole functions must be idempotent.');
             end
-            if norm(keyhole(a)+keyhole(b)-keyhole(a+b),2)/norm(a+b,2)>1e-6
-                error('keyhole functions must be linear.');
+            lhs=hdot(a,keyhole(b));
+            rhs=hdot(ka,b);
+            if ~(abs(lhs-rhs)<=1e-6*max(abs(lhs),abs(rhs)))
+                error('keyhole functions must be self-adjoint.');
             end
 
         end

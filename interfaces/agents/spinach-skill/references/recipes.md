@@ -830,7 +830,9 @@ it is applied after the user-supplied Jacobian pullback, not to intermediate
 Cartesian controls. This also masks the pulled-back penalty gradients.
 Sweeping `pwr_levels` and `offsets` makes B1 inhomogeneity and
 transmitter misplacement part of the optimisation target rather than something
-discovered afterwards. Verify by propagating with `shaped_pulse_xy` and taking
+discovered afterwards. Rectangle keyholes must be orthogonal projectors:
+the costate sweep reuses the forward map.
+Verify by propagating with `shaped_pulse_xy` and taking
 `real(rho_targ'*rho)`. The `features_*.m` files demonstrate one concept each
 (amplitude constraints, dissipative drift, time-step optimisation, freezing,
 keyholes, multiple targets, phase cycling, wave bases); solid-state control is

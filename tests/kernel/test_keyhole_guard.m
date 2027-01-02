@@ -85,6 +85,23 @@ for form_idx=1:numel(formalisms)
     control.max_iter=0; control.penalties={'none'}; control.p_weights=0;
     control.l_bound=-100; control.u_bound=100; control.plotting={};
 
+    % A full spin reset is idempotent but not self-adjoint
+    if form_idx==3
+
+        % The costate requires the adjoint of the reset map
+        control.method='lbfgs';
+        control.keyholes={@(rho)diag([trace(rho) 0]),[],[]};
+        error_text='';
+        try
+            optimcon(spin_system,control);
+        catch exception
+            error_text=exception.message;
+        end
+        result=test_true(result,'spin reset',contains(error_text,'self-adjoint'),...
+                         'an oblique projector gives the wrong costate');
+
+    end
+
     % Check first-order projection derivatives and every exact-Hessian boundary
     for method_idx=1:numel(methods)
 

@@ -582,7 +582,9 @@ reduces the affected J-couplings; `options.noshift` behaves as above.
 `read_pdb_pro(pdb_file_name,mod_id)`, `read_pdb_nuc(pdb_file_name)` and
 `read_bmrb(bmrb_file_name)` are the underlying record readers. The protein reader uses fixed PDB
 columns for standard ATOM records and accepts historical space-delimited
-records. Resolve alternate locations before BMRB matching: the reader retains
+records. The protein reader rejects residue insertion codes (column 27);
+renumber affected residues consistently in both PDB and BMRB inputs.
+Resolve alternate locations before BMRB matching: the reader retains
 the alternate-location character as a prefix on the residue label.
 
 `[sys,inter]=gissmo2spinach(filename,subsystem)` reads a GISSMO XML file and

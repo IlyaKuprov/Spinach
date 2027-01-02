@@ -16,8 +16,17 @@ function result=test_pdb_residues()
 result=new_test_result('interfaces/pdb_residues','PDB residue numbers',...
                        'adjacent chain and residue fields are read independently.');
 
-% Use consecutive records from deposited 1IRK and one space-delimited record
+% Fail before installing a cleanup guard for an invalid file identifier
 file_name=[tempname '.pdb'];
+rejected=false;
+try
+    read_pdb_pro(file_name,1);
+catch err
+    rejected=contains(err.message,'cannot open PDB file');
+end
+result=test_true(result,'missing file',rejected,'report a failed PDB file open');
+
+% Use consecutive records from deposited 1IRK and one space-delimited record
 cleanup=onCleanup(@()delete(file_name));
 lines=["ATOM    147  CD2 LEU A 999      -8.329  74.278  16.744  1.00 17.16";...
        "ATOM    148  N   ARG A1000      -4.096  75.622  19.832  1.00 19.83";...
@@ -65,6 +74,18 @@ writelines(lines,file_name);
 [res,types]=read_pdb_pro(file_name,1);
 result=test_true(result,'alternate locations',isequal(res,[1051;1051])&&...
                  isequal(types,{'AMET';'BMET'}),'do not collapse alternate locations onto MET');
+
+% Reject distinct residues sharing the same numeric sequence number
+lines=["ATOM    123  CA  GLY A1234      12.090  68.381   9.108  1.00 36.86           C";...
+       "ATOM    124  CA  GLY A1234B     13.090  68.381   9.108  1.00 36.86           C"];
+writelines(lines,file_name);
+rejected=false;
+try
+    read_pdb_pro(file_name,1);
+catch err
+    rejected=contains(err.message,'insertion codes');
+end
+result=test_true(result,'insertion code',rejected,'reject residue A1234B explicitly');
 
 end
 

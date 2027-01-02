@@ -125,5 +125,16 @@ result=test_close(result,'zftrip trace',trace(rho_zf),1,1e-12,1e-12,...
 result=test_close(result,'zftrip Hermiticity',rho_zf,rho_zf',1e-12,1e-12,...
                   'projected zero-field triplet density matrix must be Hermitian');
 
+% A scalar energy shift must leave the Cartesian Z projector unchanged
+ZFS=diag([-3 -1 4]);
+for k=0:1
+
+    % Compare the pure Z state with the spin-one zero-projection state
+    rho_zf=zftrip(spine,ZFS+k*eye(3),[0 0 1],eye(3),0,1);
+    result=test_close(result,['zftrip Z projector at offset ' int2str(k)],rho_zf,diag([0 1 0]),1e-12,0,...
+                      'an isotropic ZFS offset must not permute the Cartesian populations');
+
+end
+
 end
 

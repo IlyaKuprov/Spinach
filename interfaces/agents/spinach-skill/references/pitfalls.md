@@ -154,6 +154,10 @@ forbids R2 < 0.5*R1 on thermodynamic grounds.` (hard bound on input rates);
 
 ### State and spin specification
 
+For `zftrip`, a scalar shift of the zero-field splitting tensor must not
+relabel its Cartesian states. Check a pure population before and after
+adding a multiple of the identity; trace and Hermiticity alone miss swaps.
+
 `physically impossible state requested in opspec.` means that the requested
 operator is incompatible with the spin multiplicity. For `spins and operators
 cell arrays should have the same number of elements.`, pair each operator

@@ -9,7 +9,9 @@
 %
 %    ZFS      - 3x3 ZFS tensor (Hz) in the laboratory frame
 %               of reference; use zfs2mat() to get it from
-%               D, E, and molecular Euler angles
+%               D, E, and molecular Euler angles. Only the
+%               traceless part is used for labelling and
+%               projection.
 %
 %    pops     - a three-element vector with populations of
 %               X, Y, and Z eigenstates of the ZFS tensor
@@ -64,6 +66,9 @@ grumble(spin_system,ZFS,pops,Z,B,idx);
 
 % Get electron spin-1 operators
 A=pauli(3); Ex=A.x; Ey=A.y; Ez=A.z;
+
+% Remove the common energy shift before sorting by absolute energy
+ZFS=ZFS-eye(3)*trace(ZFS)/3;
 
 % Build ZFS Hamiltonian in the laboratory frame
 H_ZFS=2*pi*(ZFS(1,1)*Ex*Ex+ZFS(1,2)*Ex*Ey+ZFS(1,3)*Ex*Ez+...
